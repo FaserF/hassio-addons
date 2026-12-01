@@ -22,7 +22,7 @@ RUN \
 
 # Download wings binary with multi-arch support
 # Pin to specific version for reproducible builds
-ARG WINGS_VERSION=v1.13.5
+ARG WINGS_VERSION=v1.13.6
 ENV WINGS_VERSION=${WINGS_VERSION}
 ARG TARGETARCH
 # SHA256 checksums for version v1.13.5 (from official release)
