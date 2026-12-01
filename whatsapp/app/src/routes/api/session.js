@@ -1,5 +1,5 @@
 import { anyAuthMiddleware, apiLimiter } from '../../middleware.js';
-import { ADMIN_NUMBERS } from '../../config.js';
+import { ADMIN_NUMBERS, BAILEYS_VERSION, BAILEYS_CHANNEL } from '../../config.js';
 import { logger } from '../../logger.js';
 import {
   getReqSession,
@@ -145,6 +145,8 @@ export function registerSessionRoutes(app) {
         connected: session.isConnected,
         connecting: session.isConnecting,
         session_id: session.id,
+        version: BAILEYS_VERSION,
+        baileys_channel: BAILEYS_CHANNEL,
         user: session.sock?.user || null,
         stats: session.stats,
         admin_numbers: ADMIN_NUMBERS || [],
@@ -181,6 +183,10 @@ export function registerSessionRoutes(app) {
       const isConnected = Boolean(session.isConnected);
       res.json({
         ...session.stats,
+        version: BAILEYS_VERSION,
+        baileys_channel: BAILEYS_CHANNEL,
+        uptime: Math.floor(process.uptime()),
+        last_update: Date.now(),
         connected: isConnected,
         isConnected,
         isConnecting: Boolean(session.isConnecting),
