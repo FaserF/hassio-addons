@@ -34,6 +34,8 @@ jobs:
       - name: Start WhatsApp Addon Service (Background)
         run: |
           cd whatsapp/app
+          export DATA_DIR="/tmp/whatsapp-e2e-data"
+          mkdir -p "$DATA_DIR"
           npm ci || npm install
           nohup npm start > whatsapp_app.log 2>&1 &
           sleep 5
