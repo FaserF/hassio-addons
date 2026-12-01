@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'node:crypto';
 import { logger } from './logger.js';
+import { classifyReleaseChannel } from './utils/versionChannel.js';
 
 /**
  * Reads an environment variable case-insensitively and returns its string value or default.
@@ -164,6 +165,7 @@ function getBaileysVersion() {
 }
 
 export const BAILEYS_VERSION = getBaileysVersion();
+export const BAILEYS_CHANNEL = classifyReleaseChannel(BAILEYS_VERSION);
 
 function getPackageVersion(packageName) {
   try {
