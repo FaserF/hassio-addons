@@ -12,6 +12,12 @@ ENV APP_SLUG="pterodactyl_wings"
 ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 ENV APP_UNSUPPORTED="false"
 
+# App metadata (injected by CI)
+ENV APP_VERSION="2.4.14"
+ENV APP_NAME="pterodactyl Wings Gameserver"
+ENV APP_SLUG="pterodactyl_wings"
+ENV APP_UNSUPPORTED="false"
+
 RUN \
     echo "http://dl-cdn.alpinelinux.org/alpine/v3.23/main" > /etc/apk/repositories \
     && echo "http://dl-cdn.alpinelinux.org/alpine/v3.23/community" >> /etc/apk/repositories \
