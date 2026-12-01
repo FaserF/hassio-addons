@@ -230,7 +230,7 @@ export function renderDashboard(sessionId) {
             <div class="sys-info-text">
                 <a href="#" onclick="openUpdateModal('addon'); return false;" class="sys-info-link">Addon: <span id="addon-version-sidebar" class="sys-info-val">...</span><span id="addon-update-badge" class="update-badge" style="display:none;" title="Update Available!" data-i18n-title="shell.update_available">⚡ Update</span></a>
                 <a href="#" onclick="openUpdateModal('integration'); return false;" class="sys-info-link">Integration: <span id="int-version-sidebar" class="sys-info-val">...</span><span id="int-update-badge" class="update-badge" style="display:none;" title="Update Available!" data-i18n-title="shell.update_available">⚡ Update</span></a>
-                <a href="#" onclick="openDependencyModal('Baileys'); return false;" class="sys-info-link">Baileys: <span id="baileys-version" class="sys-info-val">...</span><span id="baileys-update-badge" class="update-badge dep-badge" style="display:none;" title="Updated via Addon update" data-i18n-title="shell.updated_via_addon">⚡ Info</span></a>
+                <a href="#" onclick="openDependencyModal('Baileys'); return false;" class="sys-info-link">Baileys: <span id="baileys-version" class="sys-info-val">...</span> <span id="baileys-channel-badge" class="channel-badge" style="display:none;"></span><span id="baileys-update-badge" class="update-badge dep-badge" style="display:none;" title="Updated via Addon update" data-i18n-title="shell.updated_via_addon">⚡ Info</span></a>
                 <a href="#" onclick="openDependencyModal('Node.js'); return false;" class="sys-info-link">Node: <span id="node-version" class="sys-info-val">...</span><span id="node-update-badge" class="update-badge dep-badge" style="display:none;" title="Updated via Addon update" data-i18n-title="shell.updated_via_addon">⚡ Info</span></a>
                 <a href="#" onclick="openDependencyModal('Express'); return false;" class="sys-info-link">Express: <span id="express-version" class="sys-info-val">...</span><span id="express-update-badge" class="update-badge dep-badge" style="display:none;" title="Updated via Addon update" data-i18n-title="shell.updated_via_addon">⚡ Info</span></a>
                 <a href="#" onclick="openDependencyModal('Alpine Linux'); return false;" class="sys-info-link">Alpine: <span id="alpine-version" class="sys-info-val">...</span><span id="alpine-update-badge" class="update-badge dep-badge" style="display:none;" title="Updated via Addon update" data-i18n-title="shell.updated_via_addon">⚡ Info</span></a>
@@ -715,7 +715,11 @@ export function renderDashboard(sessionId) {
         };
         setVal('sys-modal-addon', data.addonVersion);
         setVal('sys-modal-int', data.integrationVersion);
-        setVal('sys-modal-baileys', data.baileysVersion);
+        const baileysChannelSuffix =
+            data.baileysChannel && data.baileysChannel !== 'unknown'
+                ? ' (' + data.baileysChannel + ')'
+                : '';
+        setVal('sys-modal-baileys', (data.baileysVersion || 'N/A') + baileysChannelSuffix);
         setVal('sys-modal-node', data.nodeVersion);
         setVal('sys-modal-express', data.expressVersion);
         setVal('sys-modal-alpine', data.alpineVersion);

@@ -2696,6 +2696,31 @@ button > span,
   box-shadow: 0 0 8px rgba(52, 152, 219, 0.5);
 }
 
+.channel-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.channel-badge.stable {
+  background-color: rgba(0, 168, 132, 0.16);
+  color: var(--primary);
+}
+.channel-badge.rc {
+  background-color: rgba(243, 156, 18, 0.18);
+  color: #f39c12;
+}
+.channel-badge.prerelease {
+  background-color: rgba(231, 76, 60, 0.18);
+  color: #e74c3c;
+}
+
 @keyframes badgePulse {
   0% {
     transform: scale(1);

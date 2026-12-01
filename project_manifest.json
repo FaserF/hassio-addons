@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-11-25T22:38:17.982466",
+  "timestamp": "2026-12-01T16:08:11.609652",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -254,7 +254,7 @@
       "slug": "paseo",
       "rel_path": "paseo",
       "name": "Paseo",
-      "version": "0.3.1",
+      "version": "0.3.3",
       "description": "Autonomous AI Code Studio & Web IDE powered by OmniRoute and OpenCode.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-paseo-{arch}",
@@ -302,7 +302,7 @@
       "slug": "pterodactyl-wings",
       "rel_path": "pterodactyl-wings",
       "name": "pterodactyl Wings Gameserver",
-      "version": "2.4.13",
+      "version": "2.4.14",
       "description": "Open Source Gameserver",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-pterodactyl_wings-{arch}",
@@ -892,6 +892,7 @@
       "test-stt.js",
       "test-telegram-bridge.js",
       "test-ui-render.js",
+      "test-version-channel.js",
       "validate-ui-scope.js"
     ],
     "whatsapp/app/src": [
@@ -955,6 +956,7 @@
       "gatewayTranslator.js",
       "jid.js",
       "security.js",
+      "versionChannel.js",
       "versionCheck.js"
     ],
     "whatsapp/app/src/whatsapp": ["actions.js", "connection.js", "export.js", "sttHandler.js"],

@@ -141,12 +141,16 @@ jobs:
                 const buildStatus = buildSkipped ? "⏭️ Skipped (docs-only)" : "✅ Successful";
 
                 const author = fullPr.user.login;
-                const isMaintainer = ['FaserF', 'dependabot[bot]', 'renovate[bot]', 'github-actions[bot]'].includes(author);
+                const selfDevAuthors = ['FaserF', 'faserf-hermes-agent', 'faserf-hermes-agent[bot]', 'app/faserf-hermes-agent'];
+                const botAuthors = ['dependabot[bot]', 'app/dependabot', 'renovate[bot]', 'app/renovate', 'github-actions[bot]'];
+                const isSelfDev = selfDevAuthors.includes(author);
+                const isMaintainer = isSelfDev || botAuthors.includes(author);
+                const isCompactAuthor = isMaintainer;
 
                 let autoMergeNote = "";
                 if (allSkipped) {
                     autoMergeNote = "\n\n> ⚠️ **No CI jobs ran** for this PR (likely docs-only or workflow files).\n> Auto-merge is **disabled** when no verification occurs.";
-                } else if (isMaintainer) {
+                } else if (isMaintainer && !isCompactAuthor) {
                     autoMergeNote = "\n\n🚀 **Auto-merge will be enabled** if branch protection rules are satisfied.";
                 }
 
@@ -156,7 +160,9 @@ jobs:
                     skipped: allSkipped,
                     buildStatus: buildStatus,
                     autoMergeNote: autoMergeNote,
-                    previousErrorsNote: ""
+                    previousErrorsNote: "",
+                    isSelfDev: isSelfDev,
+                    isCompact: isCompactAuthor
                 });
 
                 await github.rest.issues.createComment({

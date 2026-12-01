@@ -9,7 +9,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # hadolint ignore=DL3016
 
 # App metadata (injected by CI)
-ENV APP_VERSION="0.3.1"
+ENV APP_VERSION="0.3.3"
 ENV APP_NAME="Paseo"
 ENV APP_SLUG="paseo"
 ENV APP_UNSUPPORTED="false"
@@ -28,9 +28,12 @@ RUN \
         procps \
         net-tools \
         python3 \
+        make \
+        g++ \
         python3-pip \
         python3-venv \
         bzip2 \
+        build-essential \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' nginx)" ge "1.26.3-3+deb13u11" \
     && mkdir -p /etc/apt/keyrings \
     && curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg \
