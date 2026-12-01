@@ -255,7 +255,11 @@ export async function connectToWhatsApp(sessionId = 'default', sessions, getSess
 
   sock.ev.on('connection.update', async (update) => {
     const { connection, lastDisconnect, qr } = update;
-    logger.info({ sessionId, connection, hasQR: !!qr }, '🔄 connection.update');
+    if (connection || qr || lastDisconnect || update.receivedPendingNotifications !== undefined) {
+      logger.info({ sessionId, connection, hasQR: !!qr }, '🔄 connection.update');
+    } else {
+      logger.debug({ sessionId, isOnline: update.isOnline }, '🔄 connection.update (keepalive)');
+    }
 
     if (session.sock !== sock) {
       logger.debug({ sessionId }, 'Old socket event received, ignoring');

@@ -289,6 +289,14 @@ github_token: ''
 - `/data`: Used for persistent session data (`auth_info_baileys`), API tokens (`api_token.txt`), and logs. This ensure you don't have to scan the QR code frequently.
 - `/config`: Home Assistant configuration directory (mapped but not used by the app directly).
 
+## 📦 Baileys Release Channels & Update Policy
+
+The Web UI sidebar and Home Assistant `binary_sensor` (`baileys_channel` attribute) classify the bundled `@whiskeysockets/baileys` engine into:
+
+- **`stable`** (`X.Y.Z`): Production-ready releases; automatically merged and auto-released.
+- **`rc`** (`X.Y.Z-rc.N` / `X.Y.Z-rcN`): Release candidates; opened for manual review only (no auto-merge, no auto-release).
+- **`prerelease`** (`alpha`, `beta`, `dev`, `next`): Ignored for automated updates.
+
 ## Troubleshooting
 
 ### "Browser Context Closed"

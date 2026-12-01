@@ -4,10 +4,27 @@
  * Runs all unit tests and validation checks in a single Node process.
  */
 
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import { performance } from 'perf_hooks';
+
+function ensureWritableTestDataDir() {
+  if (process.env.DATA_DIR) return null;
+  if (process.platform === 'win32') return null;
+  try {
+    fs.accessSync('/data', fs.constants.W_OK);
+    return null;
+  } catch {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'whatsapp-addon-test-'));
+    process.env.DATA_DIR = tmpDir;
+    return tmpDir;
+  }
+}
 
 async function run() {
   const startTime = performance.now();
+  const tempDataDir = ensureWritableTestDataDir();
   console.log('🚀 Running WhatsApp Addon Unified Test Suite...\n');
 
   try {
@@ -46,17 +63,22 @@ async function run() {
     console.log('\n--- 11/12 Testing Data Export Engine ---');
     await import('./test-export.js');
 
-    console.log('\n--- 12/13 Testing Messaging Mentions & JID ---');
+    console.log('\n--- 12/14 Testing Messaging Mentions & JID ---');
     await import('./test-messaging-mentions.js');
 
-    console.log('\n--- 13/13 Testing Reaction Events & Newsletter Channels ---');
+    console.log('\n--- 13/14 Testing Reaction Events & Newsletter Channels ---');
     await import('./test-reactions-and-channels.js');
+
+    console.log('\n--- 14/14 Testing Release Channel & Baileys Patches ---');
+    await import('./test-version-channel.js');
 
     const duration = ((performance.now() - startTime) / 1000).toFixed(2);
     console.log(`\n🎉 ALL TEST SUITES PASSED IN ${duration}s!`);
+    if (tempDataDir) fs.rmSync(tempDataDir, { recursive: true, force: true });
     process.exit(0);
   } catch (err) {
     console.error('\n❌ TEST SUITE FAILED:', err);
+    if (tempDataDir) fs.rmSync(tempDataDir, { recursive: true, force: true });
     process.exit(1);
   }
 }

@@ -447,11 +447,27 @@
       "ignoreUnstable": false
     },
     {
-      "description": "Allow pre-releases for Baileys (WhatsApp Addon)",
+      "description": "Baileys base policy: semver versioning, allow Stable and RC only (block alpha/beta/dev/next pre-releases)",
       "matchDepNames": ["@whiskeysockets/baileys"],
-      "versioning": "loose",
+      "versioning": "semver",
       "ignoreUnstable": false,
+      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+(-rc\\.?\\d+)?$/"
+    },
+    {
+      "description": "Baileys Stable (x.y.z): auto-merge and allow WhatsApp auto-release",
+      "matchDepNames": ["@whiskeysockets/baileys"],
+      "matchNewValue": "/^\\d+\\.\\d+\\.\\d+$/",
+      "addLabels": ["baileys-stable"],
       "automerge": true
+    },
+    {
+      "description": "Baileys Release Candidates (-rc*): manual review PR only (no automerge, no auto-release)",
+      "matchDepNames": ["@whiskeysockets/baileys"],
+      "matchNewValue": "/-rc\\.?\\d+$/",
+      "addLabels": ["baileys-rc", "no-release", "needs-review"],
+      "branchTopic": "baileys-rc-{{newVersion}}",
+      "prHeader": "⚠️ **Baileys Release Candidate (RC)** — manual testing required. Auto-merge and WhatsApp auto-release are disabled.",
+      "automerge": false
     },
     {
       "description": "Restrict websockets to <17.0.0 for AegisBot due to google-genai dependency compatibility",

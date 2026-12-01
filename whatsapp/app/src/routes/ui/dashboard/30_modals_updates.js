@@ -112,7 +112,10 @@ function openDependencyModal(depName) {
     Baileys: {
       repo: 'https://github.com/WhiskeySockets/Baileys',
       releases: 'https://github.com/WhiskeySockets/Baileys/releases',
-      version: data.baileysVersion || 'N/A',
+      version:
+        data.baileysChannel && data.baileysChannel !== 'unknown'
+          ? `${data.baileysVersion || 'N/A'} (${data.baileysChannel})`
+          : data.baileysVersion || 'N/A',
       role: window.t ? window.t('dashboard.role_baileys') : 'WhatsApp Web Protocol Engine',
     },
     'Node.js': {

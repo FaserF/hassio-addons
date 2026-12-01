@@ -33,14 +33,36 @@ Initiates a new session. If not connected, it starts the QR code generation proc
 
 #### `GET /status`
 
-Returns connection status and library version.
+Returns connection status, Baileys library version, and release channel (`stable`, `rc`, `prerelease`, or `unknown`).
 
 **Response:**
 
 ```json
 {
   "connected": true,
-  "version": "6.5.0"
+  "connecting": false,
+  "session_id": "default",
+  "version": "7.0.0",
+  "baileys_channel": "stable"
+}
+```
+
+#### `GET /stats`
+
+Returns message counters, process `uptime` (seconds), `last_update` timestamp, `version`, and `baileys_channel` for the Home Assistant integration.
+
+**Response:**
+
+```json
+{
+  "connected": true,
+  "version": "7.0.0",
+  "baileys_channel": "stable",
+  "uptime": 3600,
+  "last_update": 1796140000000,
+  "sent": 10,
+  "received": 25,
+  "failed": 0
 }
 ```
 

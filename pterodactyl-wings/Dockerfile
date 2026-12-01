@@ -12,6 +12,12 @@ ENV APP_SLUG="pterodactyl_wings"
 ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 ENV APP_UNSUPPORTED="false"
 
+# App metadata (injected by CI)
+ENV APP_VERSION="2.4.14"
+ENV APP_NAME="pterodactyl Wings Gameserver"
+ENV APP_SLUG="pterodactyl_wings"
+ENV APP_UNSUPPORTED="false"
+
 RUN \
     echo "http://dl-cdn.alpinelinux.org/alpine/v3.23/main" > /etc/apk/repositories \
     && echo "http://dl-cdn.alpinelinux.org/alpine/v3.23/community" >> /etc/apk/repositories \
@@ -22,12 +28,12 @@ RUN \
 
 # Download wings binary with multi-arch support
 # Pin to specific version for reproducible builds
-ARG WINGS_VERSION=v1.13.5
+ARG WINGS_VERSION=v1.13.6
 ENV WINGS_VERSION=${WINGS_VERSION}
 ARG TARGETARCH
-# SHA256 checksums for version v1.13.5 (from official release)
-ARG WINGS_SHA256_AMD64=231134aa6d5aa02aac4f6384b50c76860637858cbc056268b9f96ac42f7f5393
-ARG WINGS_SHA256_ARM64=04303d7cb19e4037902d154d4f07eb643b948429f8fdc0adbc6bf7ea93f31897
+# SHA256 checksums for version v1.13.6 (from official release)
+ARG WINGS_SHA256_AMD64=ce89437f232227cb7a5939e37babbdf4ec320f4b78a096ba1805840579a27ef3
+ARG WINGS_SHA256_ARM64=49f0c89345b4f4e5197e25f6e5a36e4564feae5a0b7859118c25d401de40432a
 # hadolint ignore=DL4006,SC3040,SC2039
 RUN set -o pipefail && \
     if [ "${TARGETARCH}" = "arm64" ]; then ARCH="arm64"; CHECKSUM="${WINGS_SHA256_ARM64}"; else ARCH="amd64"; CHECKSUM="${WINGS_SHA256_AMD64}"; fi && \
