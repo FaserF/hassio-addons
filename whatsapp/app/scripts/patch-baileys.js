@@ -149,12 +149,17 @@ if (fs.existsSync(mediaFile)) {
     );
     changed = true;
   }
-  if (!content.includes('urls.thumbnailDirectPath = result.thumbnail_info')) {
+  if (!content.includes('thumbnailDirectPath: result.thumbnail_info.thumbnail_direct_path')) {
+    const before = content;
     content = content.replace(
       'urls = {\n                        mediaUrl: result.url,\n                        directPath: result.direct_path,',
       'urls = {\n                        mediaUrl: result.url,\n                        directPath: result.direct_path,\n                        ...(result.thumbnail_info && {\n                            thumbnailDirectPath: result.thumbnail_info.thumbnail_direct_path,\n                            thumbnailSha256: result.thumbnail_info.thumbnail_sha256\n                        }),'
     );
-    changed = true;
+    if (content !== before) {
+      changed = true;
+    } else {
+      console.warn('⚠️ Could not find thumbnail_info anchor in Utils/messages-media.js');
+    }
   }
   if (changed) {
     fs.writeFileSync(mediaFile, content, 'utf8');

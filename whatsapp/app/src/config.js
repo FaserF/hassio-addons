@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'node:crypto';
 import { logger } from './logger.js';
+import { classifyReleaseChannel } from './utils/versionChannel.js';
 
 /**
  * Reads an environment variable case-insensitively and returns its string value or default.
@@ -43,7 +44,7 @@ export const PORT = parseEnvInt('PORT', 8066);
 
 // --- Paths & Directories ---
 export const IS_WIN = process.platform === 'win32';
-export const DATA_DIR = IS_WIN ? path.resolve('data') : '/data';
+export const DATA_DIR = getEnv('DATA_DIR') || (IS_WIN ? path.resolve('data') : '/data');
 export const AUTH_DIR = path.join(DATA_DIR, 'auth_info_baileys');
 export const MEDIA_DIR =
   getEnv('MEDIA_FOLDER') || getEnv('MEDIA_DIR') || path.join(process.cwd(), 'media');
@@ -73,7 +74,7 @@ function loadOrGenerateToken() {
 export const API_TOKEN = loadOrGenerateToken();
 
 // Ensure data root exists
-if (IS_WIN && !fs.existsSync(DATA_DIR)) {
+if ((IS_WIN || getEnv('DATA_DIR')) && !fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
@@ -164,6 +165,7 @@ function getBaileysVersion() {
 }
 
 export const BAILEYS_VERSION = getBaileysVersion();
+export const BAILEYS_CHANNEL = classifyReleaseChannel(BAILEYS_VERSION);
 
 function getPackageVersion(packageName) {
   try {

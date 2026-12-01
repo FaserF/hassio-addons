@@ -20,6 +20,7 @@ import {
   ADDON_VERSION,
   INTEGRATION_VERSION,
   BAILEYS_VERSION,
+  BAILEYS_CHANNEL,
   EXPRESS_VERSION,
   ALPINE_VERSION,
   NODE_VERSION,
@@ -186,6 +187,7 @@ export function registerSystemRoutes(app) {
         addonVersion: ADDON_VERSION,
         integrationVersion: INTEGRATION_VERSION,
         baileysVersion: BAILEYS_VERSION,
+        baileysChannel: BAILEYS_CHANNEL,
         expressVersion: EXPRESS_VERSION,
         addonSlug: ADDON_SLUG,
         isStandalone: !process.env.SUPERVISOR_TOKEN,
@@ -267,6 +269,7 @@ export function registerSystemRoutes(app) {
           addonVersion: ADDON_VERSION,
           integrationVersion: INTEGRATION_VERSION,
           baileysVersion: BAILEYS_VERSION,
+          baileysChannel: BAILEYS_CHANNEL,
         },
       };
 

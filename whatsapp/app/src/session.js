@@ -3,7 +3,13 @@ import fs from 'fs';
 import { LRUCache } from 'lru-cache';
 import { BufferJSON, delay } from '@whiskeysockets/baileys';
 import { logger } from './logger.js';
-import { DATA_DIR, AUTH_DIR, BAILEYS_VERSION, MESSAGE_SEND_INTERVAL } from './config.js';
+import {
+  DATA_DIR,
+  AUTH_DIR,
+  BAILEYS_VERSION,
+  BAILEYS_CHANNEL,
+  MESSAGE_SEND_INTERVAL,
+} from './config.js';
 import { formatHATime } from './utils/format.js';
 
 export const sessions = new Map();
@@ -110,6 +116,7 @@ export function getSession(rawSessionId) {
         start_time: Date.now(),
         my_number: 'Unknown',
         version: BAILEYS_VERSION,
+        baileys_channel: BAILEYS_CHANNEL,
       },
     });
     loadStats(sessions.get(sessionId));
@@ -299,6 +306,8 @@ export function loadStats(session) {
   if (!session.stats.first_install_time) {
     session.stats.first_install_time = Date.now();
   }
+  session.stats.version = BAILEYS_VERSION;
+  session.stats.baileys_channel = BAILEYS_CHANNEL;
   saveStats(session);
 }
 

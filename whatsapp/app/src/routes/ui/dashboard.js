@@ -2,19 +2,60 @@
 
 function isNewerVersion(curr, latest) {
   if (!curr || !latest) return false;
-  const cleanC = curr.replace(/^v/, '').trim();
-  const cleanL = latest.replace(/^v/, '').trim();
-  if (!cleanL || cleanC === cleanL || cleanC === 'Unknown') {
-    return false;
-  }
-  const partsC = cleanC.split('.').map((p) => parseInt(p, 10) || 0);
-  const partsL = cleanL.split('.').map((p) => parseInt(p, 10) || 0);
-  const maxLen = Math.max(partsC.length, partsL.length);
-  for (let i = 0; i < maxLen; i++) {
-    const valC = partsC[i] || 0;
-    const valL = partsL[i] || 0;
+  const parseSemver = (v) => {
+    const clean = String(v).replace(/^v/i, '').trim().split('+')[0];
+    if (!clean || clean.toLowerCase() === 'unknown') return null;
+    let core = clean;
+    let pre = '';
+    const dashIdx = clean.indexOf('-');
+    if (dashIdx !== -1) {
+      core = clean.slice(0, dashIdx);
+      pre = clean.slice(dashIdx + 1);
+    } else {
+      const compact = clean.match(/^(\d+\.\d+\.\d+)([a-zA-Z]+\.?\d*)$/);
+      if (compact) {
+        core = compact[1];
+        pre = compact[2];
+      }
+    }
+    if (!/^\d+(\.\d+)*$/.test(core)) return null;
+    const coreParts = core.split('.').map((p) => parseInt(p, 10) || 0);
+    while (coreParts.length < 3) coreParts.push(0);
+    const preTokens = pre
+      ? (pre.match(/[a-zA-Z]+|\d+/g) || []).map((t) =>
+          /^\d+$/.test(t) ? Number(t) : t.toLowerCase()
+        )
+      : [];
+    return { coreParts, preTokens };
+  };
+  const a = parseSemver(curr);
+  const b = parseSemver(latest);
+  if (!a || !b) return false;
+  const maxCore = Math.max(a.coreParts.length, b.coreParts.length);
+  for (let i = 0; i < maxCore; i++) {
+    const valC = a.coreParts[i] || 0;
+    const valL = b.coreParts[i] || 0;
     if (valL > valC) return true;
     if (valL < valC) return false;
+  }
+  if (a.preTokens.length === 0 && b.preTokens.length === 0) return false;
+  if (a.preTokens.length === 0) return false;
+  if (b.preTokens.length === 0) return true;
+  const weight = (t) =>
+    ({ dev: 0, nightly: 0, canary: 1, alpha: 2, a: 2, beta: 3, b: 3, rc: 4 })[t] ?? 2;
+  const maxPre = Math.max(a.preTokens.length, b.preTokens.length);
+  for (let i = 0; i < maxPre; i++) {
+    const ta = a.preTokens[i];
+    const tb = b.preTokens[i];
+    if (ta === undefined) return true;
+    if (tb === undefined) return false;
+    if (ta === tb) continue;
+    if (typeof ta === 'number' && typeof tb === 'number') return tb > ta;
+    if (typeof ta !== typeof tb) return typeof tb !== 'number';
+    const wa = weight(ta);
+    const wb = weight(tb);
+    if (wa !== wb) return wb > wa;
+    return tb > ta;
   }
   return false;
 }
@@ -85,13 +126,28 @@ async function updateDashboard() {
     setElText('addon-version-sidebar', data.addonVersion || 'N/A');
     setElText('int-version-sidebar', data.integrationVersion || 'N/A');
     setElText('baileys-version', data.baileysVersion || 'N/A');
+    const baileysChannelBadge = document.getElementById('baileys-channel-badge');
+    const baileysChannel =
+      data.baileysChannel && data.baileysChannel !== 'unknown' ? data.baileysChannel : '';
+    if (baileysChannelBadge) {
+      if (baileysChannel) {
+        baileysChannelBadge.textContent = baileysChannel;
+        baileysChannelBadge.className = `channel-badge ${baileysChannel}`;
+        baileysChannelBadge.style.display = 'inline-flex';
+      } else {
+        baileysChannelBadge.style.display = 'none';
+      }
+    }
     setElText('express-version', data.expressVersion || 'N/A');
 
     const infoBadge = document.getElementById('sidebar-info-badge');
     if (infoBadge) {
+      const baileysLabel = baileysChannel
+        ? `${data.baileysVersion || 'N/A'} (${baileysChannel})`
+        : data.baileysVersion || 'N/A';
       infoBadge.setAttribute(
         'data-tooltip',
-        `Addon: ${data.addonVersion || 'N/A'}\nIntegration: ${data.integrationVersion || 'N/A'}\nBaileys: ${data.baileysVersion || 'N/A'}\nNode: ${data.nodeVersion || 'N/A'}\nExpress: ${data.expressVersion || 'N/A'}\nAlpine: ${data.alpineVersion || 'N/A'}`
+        `Addon: ${data.addonVersion || 'N/A'}\nIntegration: ${data.integrationVersion || 'N/A'}\nBaileys: ${baileysLabel}\nNode: ${data.nodeVersion || 'N/A'}\nExpress: ${data.expressVersion || 'N/A'}\nAlpine: ${data.alpineVersion || 'N/A'}`
       );
     }
 
@@ -926,7 +982,10 @@ function openDependencyModal(depName) {
     Baileys: {
       repo: 'https://github.com/WhiskeySockets/Baileys',
       releases: 'https://github.com/WhiskeySockets/Baileys/releases',
-      version: data.baileysVersion || 'N/A',
+      version:
+        data.baileysChannel && data.baileysChannel !== 'unknown'
+          ? `${data.baileysVersion || 'N/A'} (${data.baileysChannel})`
+          : data.baileysVersion || 'N/A',
       role: window.t ? window.t('dashboard.role_baileys') : 'WhatsApp Web Protocol Engine',
     },
     'Node.js': {
