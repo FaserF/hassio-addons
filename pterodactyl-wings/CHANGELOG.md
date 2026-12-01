@@ -3,12 +3,13 @@
 ## 2.4.14 (2026-12-01)
 
 ### ✨ Features
+
 - move to stable root, bump to 0.1.9, fix ingress route ([`011d85f1`](https://github.com/FaserF/hassio-addons/commit/011d85f1c36cbf299d180bc3e120ba368abb8e38))
 
 ### 📦 Dependencies
+
 - update checksums for pterodactyl-wings v1.13.6 ([`bed30688`](https://github.com/FaserF/hassio-addons/commit/bed30688d4ce1c6e1b153b2bf44c314e23eb7c60))
 - ⬆️ Update dependency pterodactyl/wings to v[1.13.6](https://github.com/pterodactyl/wings/releases/tag/1.13.6) ([`ed854a49`](https://github.com/FaserF/hassio-addons/commit/ed854a494352787efb585c31a7e6eb9bc040adc4))
-
 
 ## 2.4.13 (2026-11-12)
 
