@@ -4,10 +4,27 @@
  * Runs all unit tests and validation checks in a single Node process.
  */
 
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import { performance } from 'perf_hooks';
+
+function ensureWritableTestDataDir() {
+  if (process.env.DATA_DIR) return null;
+  if (process.platform === 'win32') return null;
+  try {
+    fs.accessSync('/data', fs.constants.W_OK);
+    return null;
+  } catch {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'whatsapp-addon-test-'));
+    process.env.DATA_DIR = tmpDir;
+    return tmpDir;
+  }
+}
 
 async function run() {
   const startTime = performance.now();
+  const tempDataDir = ensureWritableTestDataDir();
   console.log('🚀 Running WhatsApp Addon Unified Test Suite...\n');
 
   try {
@@ -54,9 +71,11 @@ async function run() {
 
     const duration = ((performance.now() - startTime) / 1000).toFixed(2);
     console.log(`\n🎉 ALL TEST SUITES PASSED IN ${duration}s!`);
+    if (tempDataDir) fs.rmSync(tempDataDir, { recursive: true, force: true });
     process.exit(0);
   } catch (err) {
     console.error('\n❌ TEST SUITE FAILED:', err);
+    if (tempDataDir) fs.rmSync(tempDataDir, { recursive: true, force: true });
     process.exit(1);
   }
 }
