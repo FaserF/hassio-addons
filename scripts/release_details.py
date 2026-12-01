@@ -14,9 +14,7 @@ from pathlib import Path
 
 from version_manager import calculate_version, get_current_version
 
-TAG_RE = re.compile(
-    r"^v?\d+\.\d+\.\d+(?:(?:b|a|rc|-beta|-alpha|-rc|-dev|-nightly)\.?\d*)?$"
-)
+TAG_RE = re.compile(r"^v?\d+\.\d+\.\d+(?:(?:b|a|rc|-beta|-alpha|-rc|-dev|-nightly)\.?\d*)?$")
 
 
 def run_git(args: list[str]) -> str:
@@ -30,8 +28,7 @@ def detect_project_title(repo: str) -> str:
     manifests = sorted(glob.glob("custom_components/*/manifest.json"))
     if manifests:
         return str(
-            json.loads(Path(manifests[0]).read_text(encoding="utf-8")).get("name")
-            or Path(manifests[0]).parent.name
+            json.loads(Path(manifests[0]).read_text(encoding="utf-8")).get("name") or Path(manifests[0]).parent.name
         )
     if Path("pyproject.toml").is_file():
         m = re.search(
@@ -48,18 +45,12 @@ def is_tag_prerelease(tag: str, channel: str, override_flag: str) -> bool:
     """Determine GitHub prerelease boolean from explicit flag, channel, or tag suffix."""
     if override_flag in ("true", "false"):
         return override_flag == "true"
-    if channel in ("beta", "nightly", "dev"):
+    if channel in ("rc", "beta", "nightly", "dev"):
         return True
-    return bool(
-        re.search(
-            r"(?:\d(?:b|a|rc)\d*$|-(?:beta|alpha|rc|dev|nightly))", tag, re.IGNORECASE
-        )
-    )
+    return bool(re.search(r"(?:\d(?:b|a|rc)\d*$|-(?:beta|alpha|rc|dev|nightly))", tag, re.IGNORECASE))
 
 
-def choose_changelog_base(
-    tags: list[str], target_tag: str, channel: str, re_release: bool
-) -> tuple[str, str]:
+def choose_changelog_base(tags: list[str], target_tag: str, channel: str, re_release: bool) -> tuple[str, str]:
     """Select meaningful previous tag baseline based on release channel."""
     candidates = [t for t in tags if t != target_tag]
     if not candidates:
@@ -77,12 +68,17 @@ def choose_changelog_base(
             if stable_tags
             else ("", "initial stable release")
         )
+    if channel == "rc":
+        same_rcs = [t for t in candidates if re.match(rf"^v?{re.escape(base_ver)}-?rc\.?\d+$", t, re.IGNORECASE)]
+        if same_rcs:
+            return same_rcs[0], f"since previous RC (`{same_rcs[0]}`)"
+        return (
+            (stable_tags[0], f"since `{stable_tags[0]}` (first RC of {base_ver})")
+            if stable_tags
+            else (candidates[0], f"since `{candidates[0]}`")
+        )
     if channel == "beta":
-        same_betas = [
-            t
-            for t in candidates
-            if re.match(rf"^v?{re.escape(base_ver)}(?:b|-beta)\d+$", t)
-        ]
+        same_betas = [t for t in candidates if re.match(rf"^v?{re.escape(base_ver)}(?:b|-beta)\d+$", t)]
         if same_betas:
             return same_betas[0], f"since previous beta (`{same_betas[0]}`)"
         return (
@@ -93,41 +89,28 @@ def choose_changelog_base(
     return candidates[0], f"since `{candidates[0]}`"
 
 
-def build_impact_banner(
-    changelog_from: str, channel: str, target_ref: str
-) -> tuple[str, int]:
+def build_impact_banner(changelog_from: str, channel: str, target_ref: str) -> tuple[str, int]:
     """Analyze changed file categories & breaking change risk level."""
     diff_range = f"{changelog_from}..{target_ref}" if changelog_from else target_ref
     commits = int(run_git(["rev-list", "--count", diff_range]) or "0")
     changed = [
         f
         for f in run_git(
-            ["diff", "--name-only", changelog_from, target_ref]
-            if changelog_from
-            else ["ls-files"]
+            ["diff", "--name-only", changelog_from, target_ref] if changelog_from else ["ls-files"]
         ).splitlines()
         if f.strip()
     ]
 
     core_cnt = sum(
-        1
-        for f in changed
-        if f.startswith(("custom_components/", "app/", "src/"))
-        and "/translations/" not in f
+        1 for f in changed if f.startswith(("custom_components/", "app/", "src/")) and "/translations/" not in f
     )
-    trans_cnt = sum(
-        1 for f in changed if "/translations/" in f or f.endswith("strings.json")
-    )
+    trans_cnt = sum(1 for f in changed if "/translations/" in f or f.endswith("strings.json"))
     test_cnt = sum(1 for f in changed if f.startswith("tests/"))
     ci_cnt = sum(1 for f in changed if f.startswith((".github/", "scripts/")))
     docs_cnt = sum(1 for f in changed if f.startswith("docs/") or f.endswith(".md"))
 
     log_msgs = run_git(["log", "--format=%B", diff_range])
-    breaking_cnt = len(
-        re.findall(
-            r"\bBREAKING CHANGE\b|\bBREAKING:\b|^[a-zA-Z]+!:", log_msgs, re.MULTILINE
-        )
-    )
+    breaking_cnt = len(re.findall(r"\bBREAKING CHANGE\b|\bBREAKING:\b|^[a-zA-Z]+!:", log_msgs, re.MULTILINE))
 
     severity, alert_type, preamble = (
         "Low",
@@ -144,10 +127,10 @@ def build_impact_banner(
         severity, alert_type = "Medium", "TIP"
         preamble = "Contains feature updates and enhancements."
 
-    if channel != "stable":
-        preamble = (
-            f"ℹ️ **Pre-release `{channel}` build** intended for testing.  \n{preamble}"
-        )
+    if channel == "rc":
+        preamble = f"ℹ️ **Release Candidate (`rc`) build** for final verification.  \n{preamble}"
+    elif channel != "stable":
+        preamble = f"ℹ️ **Pre-release `{channel}` build** intended for testing.  \n{preamble}"
 
     areas = []
     for icon, label, cnt in (
@@ -180,26 +163,16 @@ def main() -> int:
         version = explicit_tag.lstrip("vV")
         tag = explicit_tag if explicit_tag.startswith("v") else f"v{explicit_tag}"
     elif re_release:
-        version = (
-            version_override.lstrip("vV") if version_override else get_current_version()
-        )
+        version = version_override.lstrip("vV") if version_override else get_current_version()
         tag = f"v{version}"
     else:
         version = calculate_version(channel, bump_level, override=version_override)
         tag = f"v{version}"
 
     is_pre = is_tag_prerelease(tag, channel, pre_flag)
-    all_tags = [
-        t.strip()
-        for t in run_git(["tag", "-l", "--sort=-v:refname"]).splitlines()
-        if TAG_RE.match(t.strip())
-    ]
+    all_tags = [t.strip() for t in run_git(["tag", "-l", "--sort=-v:refname"]).splitlines() if TAG_RE.match(t.strip())]
     from_tag, cl_label = choose_changelog_base(all_tags, tag, channel, re_release)
-    target_ref = (
-        tag
-        if (re_release and run_git(["rev-parse", "-q", "--verify", f"refs/tags/{tag}"]))
-        else "HEAD"
-    )
+    target_ref = tag if (re_release and run_git(["rev-parse", "-q", "--verify", f"refs/tags/{tag}"])) else "HEAD"
 
     cl_script = Path("scripts/generate_changelog.py")
     if not cl_script.is_file():
@@ -208,15 +181,14 @@ def main() -> int:
     if from_tag:
         cl_args.extend(["--from-tag", from_tag])
     changelog_md = (
-        subprocess.check_output(cl_args, text=True).strip()
-        if cl_script.is_file()
-        else "_No changelog available._"
+        subprocess.check_output(cl_args, text=True).strip() if cl_script.is_file() else "_No changelog available._"
     )
 
     banner, commit_count = build_impact_banner(from_tag, channel, target_ref)
     title_name = detect_project_title(repo)
     badge = {
         "stable": "![Stable](https://img.shields.io/badge/channel-stable-brightgreen?style=flat-square)",
+        "rc": "![RC](https://img.shields.io/badge/channel-rc-yellow?style=flat-square)",
         "beta": "![Beta](https://img.shields.io/badge/channel-beta-orange?style=flat-square)",
     }.get(
         channel,
@@ -247,13 +219,9 @@ def main() -> int:
     if gh_out:
         delim = f"EOF_{uuid.uuid4().hex}"
         with open(gh_out, "a", encoding="utf-8") as fh:
-            fh.write(
-                f"version={version}\ntag={tag}\nis_prerelease={'true' if is_pre else 'false'}\n"
-            )
+            fh.write(f"version={version}\ntag={tag}\nis_prerelease={'true' if is_pre else 'false'}\n")
             fh.write(f"from_tag={from_tag}\nbody<<{delim}\n{body}\n{delim}\n")
-    print(
-        f"Release resolved: tag={tag}, version={version}, prerelease={is_pre}, re_release={re_release}"
-    )
+    print(f"Release resolved: tag={tag}, version={version}, prerelease={is_pre}, re_release={re_release}")
     return 0
 
 

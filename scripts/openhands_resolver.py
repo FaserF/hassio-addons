@@ -60,16 +60,10 @@ def sanitize_untrusted_text(text: str, max_len: int = 3000) -> str:
 
 def sanitized_shell_env() -> dict[str, str]:
     """Return subprocess env with all tokens/secrets stripped to prevent exfiltration."""
-    return {
-        k: v
-        for k, v in os.environ.items()
-        if not any(marker in k.upper() for marker in SECRET_ENV_MARKERS)
-    }
+    return {k: v for k, v in os.environ.items() if not any(marker in k.upper() for marker in SECRET_ENV_MARKERS)}
 
 
-def _tool(
-    name: str, desc: str, props: dict[str, Any], req: list[str] | None = None
-) -> dict[str, Any]:
+def _tool(name: str, desc: str, props: dict[str, Any], req: list[str] | None = None) -> dict[str, Any]:
     return {
         "type": "function",
         "function": {
@@ -149,15 +143,9 @@ def run_cmd(cmd: list[str], timeout: int = 120) -> tuple[int, str, str]:
     return res.returncode, res.stdout.strip(), res.stderr.strip()
 
 
-def gh_api(
-    path: str, token: str, method: str = "GET", body: dict[str, Any] | None = None
-) -> Any:
+def gh_api(path: str, token: str, method: str = "GET", body: dict[str, Any] | None = None) -> Any:
     """Call GitHub REST API cleanly."""
-    url = (
-        path
-        if path.startswith("https://")
-        else f"https://api.github.com/{path.lstrip('/')}"
-    )
+    url = path if path.startswith("https://") else f"https://api.github.com/{path.lstrip('/')}"
     headers = {
         "Accept": "application/vnd.github.v3+json",
         "User-Agent": "FaserF-OpenHands-Resolver",
@@ -183,12 +171,8 @@ def safe_repo_path(rel_path: str, for_write: bool = False) -> Path:
     rel_posix = target.relative_to(REPO_ROOT).as_posix().lower()
     if lower == ".env" or lower.startswith(".env.") or lower.endswith((".pem", ".key")):
         raise ValueError(f"Access to sensitive file denied: {rel_path}")
-    if for_write and rel_posix.startswith(
-        (".github/workflows/", ".github/actions/", ".git/")
-    ):
-        raise ValueError(
-            f"Modification of protected workflow/git path denied: {rel_path}"
-        )
+    if for_write and rel_posix.startswith((".github/workflows/", ".github/actions/", ".git/")):
+        raise ValueError(f"Modification of protected workflow/git path denied: {rel_path}")
     return target
 
 
@@ -277,61 +261,38 @@ def build_context_prompt(
 
     if is_pr:
         run_cmd(["git", "fetch", "origin", base_ref])
-        merge_res = run_cmd(
-            ["git", "merge", f"origin/{base_ref}", "--no-commit", "--no-ff"]
-        )
+        merge_res = run_cmd(["git", "merge", f"origin/{base_ref}", "--no-commit", "--no-ff"])
         if merge_res[0] != 0:
-            _, status_out, _ = run_cmd(
-                ["git", "diff", "--name-only", "--diff-filter=U"]
-            )
+            _, status_out, _ = run_cmd(["git", "diff", "--name-only", "--diff-filter=U"])
             conflict_files = [f for f in status_out.splitlines() if f.strip()]
-            sections.append(
-                f"MERGE CONFLICTS DETECTED against {base_ref}: {conflict_files}"
-            )
+            sections.append(f"MERGE CONFLICTS DETECTED against {base_ref}: {conflict_files}")
         else:
             run_cmd(["git", "merge", "--abort"])
 
-        _, diff_stat, _ = run_cmd(
-            ["git", "diff", f"origin/{base_ref}...HEAD", "--stat"]
-        )
+        _, diff_stat, _ = run_cmd(["git", "diff", f"origin/{base_ref}...HEAD", "--stat"])
         sections.append(f"PR Diff Stat:\n{diff_stat[:2000]}")
 
         if repo and number > 0:
             try:
                 comments = gh_api(f"repos/{repo}/issues/{number}/comments", token) or []
-                review_comments = (
-                    gh_api(f"repos/{repo}/pulls/{number}/comments", token) or []
-                )
+                review_comments = gh_api(f"repos/{repo}/pulls/{number}/comments", token) or []
                 reviews = gh_api(f"repos/{repo}/pulls/{number}/reviews", token) or []
                 fb_lines = []
                 for item in reviews + review_comments + comments[-10:]:
                     author = ((item.get("user") or {}).get("login") or "").lower()
                     txt = (item.get("body") or "").strip()
-                    if txt and any(
-                        k in author
-                        for k in ("coderabbit", "hermes", "faserf", "github-actions")
-                    ):
-                        loc = (
-                            f"{item.get('path')}:{item.get('line')} "
-                            if item.get("path")
-                            else ""
-                        )
+                    if txt and any(k in author for k in ("coderabbit", "hermes", "faserf", "github-actions")):
+                        loc = f"{item.get('path')}:{item.get('line')} " if item.get("path") else ""
                         fb_lines.append(f"- [{author}] {loc}{txt[:500]}")
                 if fb_lines:
-                    sections.append(
-                        "Review Comments / Bot Feedback:\n" + "\n".join(fb_lines[:15])
-                    )
+                    sections.append("Review Comments / Bot Feedback:\n" + "\n".join(fb_lines[:15]))
             except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
                 sections.append(f"(Could not load PR comments cleanly: {exc})")
 
         if failed_run_id:
-            code, out, _ = run_cmd(
-                ["gh", "run", "view", failed_run_id, "--log-failed"], timeout=60
-            )
+            code, out, _ = run_cmd(["gh", "run", "view", failed_run_id, "--log-failed"], timeout=60)
             if code == 0 and out:
-                sections.append(
-                    f"Failing Workflow Run #{failed_run_id} Log Tail:\n{out[-5000:]}"
-                )
+                sections.append(f"Failing Workflow Run #{failed_run_id} Log Tail:\n{out[-5000:]}")
     else:
         if repo and number > 0:
             try:
@@ -541,9 +502,7 @@ def main() -> int:
             return 1
         head_ref = branch_name
 
-    prompt_ctx, _ = build_context_prompt(
-        repo, token, is_pr, number, title, body, base_ref, failed_run_id
-    )
+    prompt_ctx, _ = build_context_prompt(repo, token, is_pr, number, title, body, base_ref, failed_run_id)
     try:
         status, summary = run_agent_loop(base_url, api_key, model, prompt_ctx, max_iter)
     except urllib.error.URLError as exc:

@@ -66,11 +66,7 @@ def update_template(file_path: Path, integration_version: str, ha_version: str) 
 
 def main() -> int:
     """Update all YAML issue forms in .github/ISSUE_TEMPLATE."""
-    ver = (
-        sys.argv[1]
-        if len(sys.argv) > 1
-        else os.environ.get("RELEASE_VERSION", "v1.0.0")
-    )
+    ver = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("RELEASE_VERSION", "v1.0.0")
     tdir = Path(".github/ISSUE_TEMPLATE")
     if not tdir.is_dir():
         return 0
