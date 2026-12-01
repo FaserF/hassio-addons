@@ -1,4 +1,4 @@
-ARG BUILD_FROM=ghcr.io/hassio-addons/base:21.0.12
+ARG BUILD_FROM=ghcr.io/hassio-addons/base:21.1.1
 FROM ${BUILD_FROM}
 
 # Set shell

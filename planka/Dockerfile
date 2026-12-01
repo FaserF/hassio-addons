@@ -1,4 +1,4 @@
-ARG BUILD_FROM=ghcr.io/hassio-addons/base:21.0.12
+ARG BUILD_FROM=ghcr.io/hassio-addons/base:21.1.1
 FROM ghcr.io/plankanban/planka:2.3.1 AS planka
 
 FROM ${BUILD_FROM}
