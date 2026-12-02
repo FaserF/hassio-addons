@@ -9,6 +9,8 @@
 
 > A standalone Home Assistant Core instance for testing purposes.
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/homeassistant-test-instance/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/homeassistant-test-instance/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 ## 📖 About

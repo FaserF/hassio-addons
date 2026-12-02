@@ -28,14 +28,14 @@ def check_readme(addon_path, fix=False):
     my_ha_badge = "https://my.home-assistant.io/badges/supervisor_addon.svg"
 
     # Calculate correct slug: hash_directory
-    # Repo Hash for https://github.com/FaserF/hassio-addons is c1e285b7
-    repo_hash = "c1e285b7"
+    # Repo Hash for https://github.com/FaserF/hassio-addons is 605cee21
+    repo_hash = "605cee21"
     slug = f"{repo_hash}_{os.path.basename(addon_path)}"
 
     my_ha_link = f"https://my.home-assistant.io/redirect/supervisor_addon/?addon={slug}"
 
     badge_markdown = (
-        f"[![Open your Home Assistant instance and show the add-on dashboard.]({my_ha_badge})]({my_ha_link})"
+        f"[![Open your Home Assistant instance and show the app dashboard.]({my_ha_badge})]({my_ha_link})"
     )
 
     # Check if correct badge is present

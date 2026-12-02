@@ -89,3 +89,16 @@ configuration:
     vfs_read_ahead:
       name: "VFS-Read-Ahead"
       description: "Vorauslese-Puffer für unterbrechungsfreie Wiedergabe (z. B. 64M)."
+    transcode_enabled:
+      name: "Live-Transcoder aktivieren"
+      description: "Aktiviert Live-Transkodierung nach H.264 + AAC unter /transcode/ für inkompatible TV-Codecs (z. B. AV1)."
+    transcode_hwaccel:
+      name: "Transcoder-Hardwarebeschleunigung"
+      description: "Hardwarebeschleunigungs-Modus für Live-Transkodierung (auto, vaapi oder cpu)."
+    transcode_port:
+      name: "Interner Transcoder-Port"
+      description: "Interner Loopback-Port für den Python/FFmpeg Live-Transcoding-Dienst."
+network:
+  80/tcp: HTTP-Weboberfläche
+  443/tcp: HTTPS-SSL-Weboberfläche
+  8097/tcp: Media-Stream-Gateway & Live-Transcoder-Proxy

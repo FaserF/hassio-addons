@@ -9,6 +9,8 @@
 
 > Railway departure display (formerly db-fakescreen) as a Home Assistant App.
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/dbf/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/dbf/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 ## 📖 About

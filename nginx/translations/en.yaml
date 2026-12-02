@@ -89,3 +89,16 @@ configuration:
     vfs_read_ahead:
       name: "VFS Read Ahead"
       description: "Read ahead buffer size for smooth streaming playback (e.g. 64M)."
+    transcode_enabled:
+      name: "Enable Live Transcoder"
+      description: "Enable on-the-fly FFmpeg H.264 + AAC transcoding at /transcode/ for incompatible TV codecs (e.g. AV1)."
+    transcode_hwaccel:
+      name: "Transcoder Hardware Acceleration"
+      description: "Hardware acceleration mode for live transcoding (auto, vaapi, or cpu)."
+    transcode_port:
+      name: "Internal Transcoder Port"
+      description: "Internal loopback port for the Python/FFmpeg live transcoding service."
+network:
+  80/tcp: HTTP web interface
+  443/tcp: HTTPS SSL web interface
+  8097/tcp: Media Stream Gateway & live transcoder proxy

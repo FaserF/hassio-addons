@@ -9,6 +9,8 @@
 
 > Trade Republic Headless Browser & Session Provider (WAF Solver & Keep-Alive).
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/traderepublic/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/traderepublic/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 ## 📖 About

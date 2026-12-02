@@ -9,6 +9,8 @@
 
 > SAP ABAP Platform Trial for local ABAP development (Unsupported)
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/sap-abap-cloud-dev/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/sap-abap-cloud-dev/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 > [!CAUTION]

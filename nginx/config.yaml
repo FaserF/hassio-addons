@@ -2,7 +2,7 @@
 name: NGINX
 version: 0.4.17
 slug: nginx
-description: Open Source Webserver with PHP and MariaDB.
+description: High-performance NGINX App with PHP 8.5, MariaDB client, and optional Media Stream Gateway & Live Transcoder.
 url: https://github.com/FaserF/hassio-addons/tree/master/nginx
 arch:
   - aarch64
@@ -49,6 +49,9 @@ options:
     vfs_read_chunk_size_limit: "64M"
     buffer_size: "32M"
     vfs_read_ahead: "64M"
+    transcode_enabled: false
+    transcode_hwaccel: "auto"
+    transcode_port: 8099
 schema:
   document_root: str
   php_ini: str
@@ -81,6 +84,9 @@ schema:
     vfs_read_chunk_size_limit: str?
     buffer_size: str?
     vfs_read_ahead: str?
+    transcode_enabled: bool?
+    transcode_hwaccel: list(auto|vaapi|cpu)?
+    transcode_port: port?
 ports:
   80/tcp: 80
   443/tcp: 8324

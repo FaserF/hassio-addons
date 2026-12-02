@@ -426,22 +426,22 @@ if bashio::config.true 'stream_gateway.enabled'; then
 				rc_vfs_cache_max_age=$(bashio::config 'stream_gateway.vfs_cache_max_age')
 			fi
 
-			rc_vfs_read_chunk_size="8M"
+			rc_vfs_read_chunk_size="32M"
 			if bashio::config.has_value 'stream_gateway.vfs_read_chunk_size'; then
 				rc_vfs_read_chunk_size=$(bashio::config 'stream_gateway.vfs_read_chunk_size')
 			fi
 
-			rc_vfs_read_chunk_size_limit="64M"
+			rc_vfs_read_chunk_size_limit="256M"
 			if bashio::config.has_value 'stream_gateway.vfs_read_chunk_size_limit'; then
 				rc_vfs_read_chunk_size_limit=$(bashio::config 'stream_gateway.vfs_read_chunk_size_limit')
 			fi
 
-			rc_buffer_size="32M"
+			rc_buffer_size="64M"
 			if bashio::config.has_value 'stream_gateway.buffer_size'; then
 				rc_buffer_size=$(bashio::config 'stream_gateway.buffer_size')
 			fi
 
-			rc_vfs_read_ahead="64M"
+			rc_vfs_read_ahead="128M"
 			if bashio::config.has_value 'stream_gateway.vfs_read_ahead'; then
 				rc_vfs_read_ahead=$(bashio::config 'stream_gateway.vfs_read_ahead')
 			fi
@@ -461,6 +461,9 @@ if bashio::config.true 'stream_gateway.enabled'; then
 					--buffer-size "${rc_buffer_size}" \
 					--vfs-read-ahead "${rc_vfs_read_ahead}" \
 					--drive-pacer-min-sleep 10ms \
+					--drive-chunk-size 64M \
+					--tpslimit 40 \
+					--transfers 8 \
 					--vfs-fast-fingerprint \
 					--no-modtime
 			EOF
@@ -471,6 +474,24 @@ if bashio::config.true 'stream_gateway.enabled'; then
 	fi
 
 	mkdir -p /etc/nginx/sites-enabled
+	tc_location=""
+	if bashio::config.true 'stream_gateway.transcode_enabled'; then
+		tc_port=$(bashio::config 'stream_gateway.transcode_port' '8099')
+		tc_location=$(
+			cat <<-TCEOF
+				    location ^~ /transcode/ {
+				        proxy_pass http://127.0.0.1:${tc_port};
+				        proxy_http_version 1.1;
+				        proxy_buffering off;
+				        proxy_request_buffering off;
+				        proxy_read_timeout 86400s;
+				        proxy_send_timeout 86400s;
+				        proxy_set_header Host \$host;
+				        proxy_set_header X-Real-IP \$remote_addr;
+				    }
+			TCEOF
+		)
+	fi
 	cat >/etc/nginx/sites-enabled/stream_gateway.conf <<-EOF
 		server {
 		    listen ${sg_port};
@@ -497,6 +518,8 @@ if bashio::config.true 'stream_gateway.enabled'; then
 		        proxy_set_header X-Real-IP \$remote_addr;
 		        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
 		    }
+
+		${tc_location}
 		}
 	EOF
 	bashio::log.info "Stream Gateway listening on port ${sg_port}"

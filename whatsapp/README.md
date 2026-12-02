@@ -9,6 +9,8 @@
 
 > Home Assistant WhatsApp App (Baileys/Node.js).
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/whatsapp/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/whatsapp/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 ## 📖 About

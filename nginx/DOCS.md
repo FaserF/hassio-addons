@@ -1,26 +1,28 @@
-# NGINX Documentation
+# NGINX App Documentation
 
-A lightweight NGINX web server for Home Assistant OS, with PHP 8.5 and MariaDB support.
+High-performance **NGINX** web server, reverse proxy, and optional **Media Stream Gateway & Live Transcoder** for Home Assistant OS, powered by PHP 8.5, MariaDB client, `rclone`, and `ffmpeg`.
 
-## ⚙️ Configuration
+---
 
-Configure the app via the **Configuration** tab in the Home Assistant App page.
+## 🌐 Network Ports
 
-### Port Configuration
+| Container Port | Default Host Port | Protocol | Purpose |
+| :--- | :--- | :--- | :--- |
+| `80/tcp` | `80` | HTTP | Primary web server & Ingress backend |
+| `443/tcp` | `8324` | HTTPS | TLS web server (avoids host port `443` conflicts) |
+| `8097/tcp` | `8097` | HTTP | Media Stream Gateway (`/stream/`, `/transcode/`, `/health`) |
 
-By default, HTTPS is mapped to external port **8324** instead of the standard port 443. This avoids conflicts with other services that may use port 443. When accessing your website via HTTPS, use the mapped port (e.g., `https://your-ip:8324`).
+---
 
-### SSL/HTTPS Configuration
+## 🔒 SSL / HTTPS Configuration
 
-> **⚠️ Important**: SSL is **disabled by default** (`ssl: false`) to allow the app to start without pre-existing certificates.
+> [!IMPORTANT]
+> SSL is **disabled by default** (`ssl: false`) so the App can start cleanly before certificates exist.
 
-**To enable SSL/HTTPS:**
-
-1. **Place your SSL certificates** in the `/ssl` directory:
-   - Certificate file: `/ssl/fullchain.pem` (default, or specify custom filename)
-   - Private key file: `/ssl/privkey.pem` (default, or specify custom filename)
-
-2. **Update the configuration**:
+1. Place your TLS certificates inside `/ssl`:
+   - Certificate chain: `/ssl/fullchain.pem`
+   - Private key: `/ssl/privkey.pem`
+2. Enable SSL in the App **Configuration** tab:
 
    ```yaml
    ssl: true
@@ -28,42 +30,70 @@ By default, HTTPS is mapped to external port **8324** instead of the standard po
    keyfile: privkey.pem
    ```
 
-3. **Restart the app** to apply the changes.
+3. Restart the App to apply changes.
 
-- the app will **fail to start** if `ssl: true` is set but the certificate files are missing.
-- Ensure certificates are in place **before** enabling SSL.
-- The `certfile` and `keyfile` options are only used when `ssl: true`.
+### Local Access & Certificate Warning Troubleshooting
 
-#### 🔒 SSL & Local Access Troubleshooting
+- **Local testing via IP (`https://192.168.x.x:8324`):** Browsers show `NET::ERR_CERT_COMMON_NAME_INVALID` because public certificates are issued for domain names, not LAN IPs. Use `ssl: false` on HTTP port `80` for plain LAN testing.
+- **Production / remote access:** Access your instance using the exact domain matching your certificate (e.g. `https://your-domain.example:8324`).
 
-If you access your website locally using its IP address (e.g., `https://192.168.1.50:8324`), your browser will display an SSL/TLS warning (such as `NET::ERR_CERT_COMMON_NAME_INVALID` or "Your connection is not private").
+---
 
-This is expected behavior. SSL/TLS certificates (like those from Let's Encrypt or DuckDNS) are issued to validate specific domain names, not local IP addresses.
+## 🎬 Media Stream Gateway & Live Transcoder
 
-To avoid this issue:
+When `stream_gateway.enabled: true` is set, NGINX runs an optimized high-throughput streaming proxy on port `8097` (and TLS `:8324`):
 
-- **For local testing/development**: Set `ssl: false` in the addon configuration and access the site via HTTP on port `80`.
-- **For production/remote access**: Access the website using the domain name for which the certificate was issued (e.g., `https://your-domain.duckdns.org:8324`).
+- **Rclone VFS Backend (`rclone_enabled`):** Streams directly from cloud remotes (`rclone_remote`) with configurable chunk scaling (`vfs_read_chunk_size`, `vfs_read_chunk_size_limit`, `vfs_read_ahead`) and sparse disk cache (`vfs_cache_mode: full`).
+- **Live On-the-Fly Transcoding (`transcode_enabled`):** Exposes `/transcode/<path>` backed by `ffmpeg`, automatically transcoding incompatible codecs (e.g. AV1, Hi10P, VC-1) to `H.264 (yuv420p)` + `AAC 2.0` Matroska using hardware acceleration (`vaapi` on `/dev/dri/renderD128` when available) with automatic `libx264` CPU fallback and paced initial burst buffering (`-readrate 2.0 -readrate_initial_burst 10`).
 
-### Options
+---
+
+## ⚙️ Configuration Options
 
 ```yaml
-certfile: fullchain.pem
+document_root: /share/htdocs
+php_ini: default
 default_conf: default
 default_ssl_conf: default
-document_root: /share/htdocs
-init_commands: []
-keyfile: privkey.pem
-php_ini: default
+website_name: "web.local"
 ssl: false
-website_name: null
+certfile: fullchain.pem
+keyfile: privkey.pem
+log_level: "notice"
+init_commands: []
+stream_gateway:
+  enabled: false
+  port: 8097
+  rclone_enabled: false
+  rclone_config: "/share/rclone/rclone.conf"
+  rclone_remote: "cloud_pool_crypt:"
+  cache_enabled: true
+  cache_path: "/share/nginx/stream_cache"
+  cache_size: "10g"
+  upstream_url: ""
+  vfs_cache_mode: "full"
+  cache_dir: "/data/rclone_cache"
+  vfs_cache_max_size: "10G"
+  vfs_cache_max_age: "24h"
+  vfs_read_chunk_size: "8M"
+  vfs_read_chunk_size_limit: "64M"
+  buffer_size: "32M"
+  vfs_read_ahead: "64M"
+  transcode_enabled: false
+  transcode_hwaccel: "auto"
+  transcode_port: 8099
 ```
 
-## 📂 Folder Usage
+---
 
-- `/share`: Used to store your website files. The default location is `/share/htdocs`. This allows you to easily edit your website files from outside the app container.
-- `/ssl`: Used for SSL certificates (`certfile` and `keyfile`). **Required** if `ssl: true` is enabled. Place your certificate files here before enabling SSL.
-- `/data`: Used for persistent storage of the MariaDB database and internal configurations.
+## 📂 Mapped Folders
+
+| Folder | Purpose |
+| :--- | :--- |
+| `/share` | Website files (`document_root`, default `/share/htdocs`), custom `rclone.conf`, and stream cache |
+| `/ssl` | TLS certificates (`certfile` and `keyfile`) when `ssl: true` |
+| `/config` | Home Assistant configuration directory (for Webserver App integration sync) |
+| `/data` | Internal persistent App state and `rclone` sparse VFS cache |
 
 <!-- PHP_INFO_START -->
 ## 🐘 PHP Information
@@ -115,6 +145,11 @@ website_name: null
 - zip
 <!-- PHP_INFO_END -->
 
-## Support
+---
 
-For issues and feature requests, please use the GitHub repository issues.
+## 💬 Support & Links
+
+- 📖 [App Overview (`README.md`)](https://github.com/FaserF/hassio-addons/blob/master/nginx/README.md)
+- 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/nginx/CHANGELOG.md)
+- 🏠 [Webserver App Integration](https://github.com/FaserF/ha-webserver)
+- 🐛 [Report an Issue](https://github.com/FaserF/hassio-addons/issues)

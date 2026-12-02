@@ -9,11 +9,13 @@
 
 > Open Source Webserver without PHP and minimal extra modules.
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/apache2-minimal/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/apache2-minimal/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 ## 📖 About
 
-A lightweight, security-focused version of the Apache HTTP Server. This addon provides a bare-bones web server optimized for static content and performance. It excludes PHP and extra modules to minimize the footprint and attack surface, making it perfect for simple HTML sites, documentation, or serving assets.
+A lightweight, security-focused version of the Apache HTTP Server. This App provides a bare-bones web server optimized for static content and performance. It excludes PHP and extra modules to minimize the footprint and attack surface, making it perfect for simple HTML sites, documentation, or serving assets.
 
 ### Apache2 Variant Comparison
 
@@ -28,8 +30,8 @@ A lightweight, security-focused version of the Apache HTTP Server. This addon pr
 
 ## 🏠 Home Assistant Integration
 
-This addon supports the **Webserver App** integration for Home Assistant.
-The integration is automatically installed/updated when the addon starts.
+This Home Assistant App supports the **Webserver App** integration for Home Assistant.
+The integration is automatically installed/updated when the App starts.
 
 For more information and configuration details, please refer to the [Integration README](https://github.com/FaserF/ha-webserver).
 

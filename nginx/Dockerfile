@@ -83,7 +83,9 @@ RUN mkdir -p /run/nginx /var/log/nginx /var/lib/nginx \
     mosquitto \
     mariadb-client \
     ffmpeg \
-    musl-locales
+    python3 \
+    musl-locales \
+    && if [ "$(uname -m)" = "x86_64" ]; then apk add --no-cache intel-media-driver libva-utils; fi
 
 # Configure Logging
 # shellcheck disable=SC2015

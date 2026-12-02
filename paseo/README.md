@@ -9,6 +9,8 @@
 
 > Autonomous AI Code Studio & Web IDE powered by OmniRoute and OpenCode.
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/paseo/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/paseo/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 > [!CAUTION]

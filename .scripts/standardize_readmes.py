@@ -45,8 +45,8 @@ from addons_config import (  # noqa: E402
 WEBSERVER_INTEGRATION_NOTICE = """
 ## 🏠 Home Assistant Integration
 
-This addon supports the **Webserver App** integration for Home Assistant.
-The integration is automatically installed/updated when the addon starts.
+This Home Assistant App supports the **Webserver App** integration for Home Assistant.
+The integration is automatically installed/updated when the App starts.
 
 For more information and configuration details, please refer to the [Integration README](https://github.com/FaserF/ha-webserver).
 """
@@ -219,6 +219,10 @@ def clean_existing_content(content):
                 cleaned_lines.append(line)
                 continue
 
+            # Filter old top navigation / doc link line to avoid duplicates
+            if "DOCS.md)" in sline and "CHANGELOG.md)" in sline:
+                continue
+
             # Normal text -> Content (e.g. usage instructions)
             skip_mode = False
             cleaned_lines.append(line)
@@ -298,6 +302,10 @@ def clean_existing_content(content):
 
             # Filter legacy markdown reference badges (e.g. ![...][...-shield])
             if re.search(r"!\[.*\]\[.*-shield\]", sline, re.IGNORECASE):
+                continue
+
+            # Filter old top navigation / doc link line to avoid duplicates
+            if "DOCS.md)" in sline and "CHANGELOG.md)" in sline:
                 continue
 
             cleaned_lines.append(line)
@@ -399,12 +407,22 @@ def process_addon(addon_path):
     # Detect relative path for absolute raw URL
     rel_path = os.path.relpath(addon_path, base_path).replace("\\", "/")
     raw_logo_url = f"https://raw.githubusercontent.com/{MAINTAINER}/hassio-addons/master/{rel_path}/logo.png"
+    has_docs_md = os.path.exists(os.path.join(addon_path, "DOCS.md"))
+    has_changelog_md = os.path.exists(os.path.join(addon_path, "CHANGELOG.md"))
 
     # Header
     new_content = f"# {name}\n\n"
     new_content += f'<img src="{raw_logo_url}" width="100" alt="Logo" />\n\n'
     new_content += generate_badges(slug, name, addon_path) + "\n\n"
     new_content += f"> {description}\n\n"
+
+    doc_links = []
+    if has_docs_md:
+        doc_links.append(f"📖 [Documentation]({REPO_URL}/blob/master/{rel_path}/DOCS.md)")
+    if has_changelog_md:
+        doc_links.append(f"📝 [Changelog]({REPO_URL}/blob/master/{rel_path}/CHANGELOG.md)")
+    doc_links.append(f"🐛 [Report Issue]({REPO_URL}/issues)")
+    new_content += " | ".join(doc_links) + "\n\n"
     new_content += "---\n\n"
 
     # Development / Beta Warning
@@ -418,16 +436,24 @@ def process_addon(addon_path):
     # About
     new_content += "## 📖 About\n\n"
 
-    # Special Handling for Webserver Addons About Section
+    # Special Handling for Webserver Apps About Section
     if addon_dirname in WEBSERVER_ADDONS:
         if addon_dirname == "apache2":
-            new_content += "Apache HTTP Server is a powerful, flexible, and robust open-source web server. This addon provides a pre-configured Apache2 environment with full PHP support and MariaDB client integration, making it ideal for hosting dynamic websites and PHP-based applications (like WordPress or custom dashboards) directly within Home Assistant.\n\n"
+            new_content += "Apache HTTP Server is a powerful, flexible, and robust open-source web server. This App provides a pre-configured Apache2 environment with full PHP support and MariaDB client integration, making it ideal for hosting dynamic websites and PHP-based applications (like WordPress or custom dashboards) directly within Home Assistant.\n\n"
         elif addon_dirname == "apache2-minimal":
-            new_content += "A lightweight, security-focused version of the Apache HTTP Server. This addon provides a bare-bones web server optimized for static content and performance. It excludes PHP and extra modules to minimize the footprint and attack surface, making it perfect for simple HTML sites, documentation, or serving assets.\n\n"
+            new_content += "A lightweight, security-focused version of the Apache HTTP Server. This App provides a bare-bones web server optimized for static content and performance. It excludes PHP and extra modules to minimize the footprint and attack surface, making it perfect for simple HTML sites, documentation, or serving assets.\n\n"
         elif addon_dirname == "apache2-minimal-mariadb":
-            new_content += "This version of the Apache web server strikes a balance between performance and functionality. It includes the MariaDB client and essential PHP modules needed for database communication, while remaining more lightweight than the full Apache2 addon. Recommended for database-driven applications that don't require the full suite of Apache modules.\n\n"
+            new_content += "This version of the Apache web server strikes a balance between performance and functionality. It includes the MariaDB client and essential PHP modules needed for database communication, while remaining more lightweight than the full Apache2 App. Recommended for database-driven applications that don't require the full suite of Apache modules.\n\n"
         elif addon_dirname == "nginx":
-            new_content += "NGINX is a high-performance HTTP server and reverse proxy renowned for its stability, rich feature set, and low resource consumption. This addon provides NGINX with PHP-FPM and MariaDB client support, offering a modern and extremely fast alternative to Apache for serving complex web applications and handling high-concurrency environments.\n\n"
+            new_content += (
+                "NGINX is a high-performance HTTP server and reverse proxy renowned for its stability, rich feature set, and low resource consumption. "
+                "This Home Assistant App provides NGINX with PHP-FPM 8.5, MariaDB client support, and an optional **Media Stream Gateway** with Rclone VFS proxy and hardware-accelerated (`VAAPI`) / `libx264` live transcoding.\n\n"
+                "### ✨ Key Features\n\n"
+                "- **⚡ High-Performance Webserver**: NGINX 1.30 with HTTP/HTTPS (`80`/`8324`), Home Assistant Ingress, and full PHP 8.5 + MariaDB client support.\n"
+                "- **🎬 Media Stream Gateway (`stream_gateway`)**: Optional high-throughput proxy on port `8097` with disk chunk caching and Rclone VFS cloud remote streaming.\n"
+                "- **🔄 Live On-the-Fly Transcoder**: Built-in `/transcode/` FFmpeg H.264 + AAC transcoding endpoint (`VAAPI` hardware acceleration with automatic `libx264` CPU fallback).\n"
+                "- **🏠 Webserver App Integration**: Automatic Home Assistant discovery and configuration sync.\n\n"
+            )
 
         # Add Comparison Table for Apache2 variants
         if addon_dirname.startswith("apache2"):

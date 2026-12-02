@@ -9,6 +9,8 @@
 
 > Unsupported - Bluetooth MQTT Gateway Server (no longer maintained) (Unsupported)
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/bt-mqtt-gateway/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/bt-mqtt-gateway/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 ## 📖 About

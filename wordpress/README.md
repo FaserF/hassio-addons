@@ -9,6 +9,8 @@
 
 > The most popular publication platform on the Web.
 
+📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/wordpress/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 > [!CAUTION]
