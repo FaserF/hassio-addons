@@ -3,16 +3,19 @@
 ## 2.2.0 (2026-12-01)
 
 ### ✨ Features
+
 - expose baileys channel and uptime in stats, silence keepalive log spam, add tests ([`0e538e73`](https://github.com/FaserF/hassio-addons/commit/0e538e737c01b928285584233ec7c29d0ca8b510))
 - upgrade Baileys to stable 7.0.0, remove jimp peer conflict, and enforce stable/rc/prerelease tiers ([`3ab88181`](https://github.com/FaserF/hassio-addons/commit/3ab88181ff8a951d7507fa82d27eef3be8c0d3a9))
 
 ### 🐛 Bug Fixes
+
 - ack top-level status stanzas and expose disconnect reason (fixes FaserF/ha-whatsapp#136, fixes #1300) ([`dc9778b8`](https://github.com/FaserF/hassio-addons/commit/dc9778b88750321756274891a00763e644528f14))
 - remove duplicated closing brace causing SyntaxError in messaging.js ([`6609db60`](https://github.com/FaserF/hassio-addons/commit/6609db606b42153cbf80b3114eaa66c78f62790b))
 - sanitize all image URLs in /send_image to prevent SSRF ([`ef5df544`](https://github.com/FaserF/hassio-addons/commit/ef5df544735f109dab505cdb5b3483d5bc18f0d2))
 - prevent SSRF vulnerability in /send_image route ([`6dd89c2a`](https://github.com/FaserF/hassio-addons/commit/6dd89c2aec11ae815dc8e288596a17b988dbbb3f))
 
 ### 📦 Dependencies
+
 - ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) (#1405) ([`2756ef60`](https://github.com/FaserF/hassio-addons/commit/2756ef60b93ccdb66919836f51b098aaa6736b12))
 - ⬆️ Update dependency uvicorn to v0.55.0 (#1420) ([`e6a8dc2f`](https://github.com/FaserF/hassio-addons/commit/e6a8dc2f84d4046c3a34d114e8f652e55c623add))
 - ⬆️ Update dependency brace-expansion to v5.1.2 ([`8c7b4bbd`](https://github.com/FaserF/hassio-addons/commit/8c7b4bbdf8ef8bf15ab5fc0c197230e946f9c9c6))
@@ -26,8 +29,8 @@
 - ⬆️ Update dependency fastapi to v0.164.0 (#1362) ([`fb0db6ac`](https://github.com/FaserF/hassio-addons/commit/fb0db6acc6c53a84936467f741a86878c90d530f))
 
 ### 🚀 Other
-- document incoming reaction events (#1353) ([`cf9e2db7`](https://github.com/FaserF/hassio-addons/commit/cf9e2db74a5c85bfaf04c0fb4366ad97e460d3ce))
 
+- document incoming reaction events (#1353) ([`cf9e2db7`](https://github.com/FaserF/hassio-addons/commit/cf9e2db74a5c85bfaf04c0fb4366ad97e460d3ce))
 
 ## 2.1.10 (2026-11-15)
 

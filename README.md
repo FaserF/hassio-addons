@@ -50,11 +50,11 @@ Required for **in-development Apps** (such as AegisBot, Alivro, Antigravity, Ent
 > This takes longer and uses more resources than pre-built images.
 > In-development Apps may contain experimental features or undergo rapid changes.
 
-| Channel         | Included Apps                     | Pre-built Images    | Update Speed | Stability |
-| --------------- | --------------------------------- | ------------------- | ------------ | --------- |
-| **Stable**      | Stable Releases only              | ✅ Yes              | Fast         | 🟢 High   |
-| **Edge**        | **All Apps** (Stable + In-Dev)    | ❌ No (local build) | Slow         | 🟡 Medium |
-| **Unsupported** | Archived & Deprecated only        | ❌ No (local build) | N/A          | 🔴 None   |
+| Channel         | Included Apps                  | Pre-built Images    | Update Speed | Stability |
+| --------------- | ------------------------------ | ------------------- | ------------ | --------- |
+| **Stable**      | Stable Releases only           | ✅ Yes              | Fast         | 🟢 High   |
+| **Edge**        | **All Apps** (Stable + In-Dev) | ❌ No (local build) | Slow         | 🟡 Medium |
+| **Unsupported** | Archived & Deprecated only     | ❌ No (local build) | N/A          | 🔴 None   |
 
 ## Apps List 📦
 

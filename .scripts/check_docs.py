@@ -34,9 +34,7 @@ def check_readme(addon_path, fix=False):
 
     my_ha_link = f"https://my.home-assistant.io/redirect/supervisor_addon/?addon={slug}"
 
-    badge_markdown = (
-        f"[![Open your Home Assistant instance and show the app dashboard.]({my_ha_badge})]({my_ha_link})"
-    )
+    badge_markdown = f"[![Open your Home Assistant instance and show the app dashboard.]({my_ha_badge})]({my_ha_link})"
 
     # Check if correct badge is present
     if my_ha_link not in content:

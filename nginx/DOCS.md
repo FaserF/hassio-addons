@@ -6,11 +6,11 @@ High-performance **NGINX** web server, reverse proxy, and optional **Media Strea
 
 ## 🌐 Network Ports
 
-| Container Port | Default Host Port | Protocol | Purpose |
-| :--- | :--- | :--- | :--- |
-| `80/tcp` | `80` | HTTP | Primary web server & Ingress backend |
-| `443/tcp` | `8324` | HTTPS | TLS web server (avoids host port `443` conflicts) |
-| `8097/tcp` | `8097` | HTTP | Media Stream Gateway (`/stream/`, `/transcode/`, `/health`) |
+| Container Port | Default Host Port | Protocol | Purpose                                                     |
+| :------------- | :---------------- | :------- | :---------------------------------------------------------- |
+| `80/tcp`       | `80`              | HTTP     | Primary web server & Ingress backend                        |
+| `443/tcp`      | `8324`            | HTTPS    | TLS web server (avoids host port `443` conflicts)           |
+| `8097/tcp`     | `8097`            | HTTP     | Media Stream Gateway (`/stream/`, `/transcode/`, `/health`) |
 
 ---
 
@@ -55,32 +55,32 @@ document_root: /share/htdocs
 php_ini: default
 default_conf: default
 default_ssl_conf: default
-website_name: "web.local"
+website_name: 'web.local'
 ssl: false
 certfile: fullchain.pem
 keyfile: privkey.pem
-log_level: "notice"
+log_level: 'notice'
 init_commands: []
 stream_gateway:
   enabled: false
   port: 8097
   rclone_enabled: false
-  rclone_config: "/share/rclone/rclone.conf"
-  rclone_remote: "cloud_pool_crypt:"
+  rclone_config: '/share/rclone/rclone.conf'
+  rclone_remote: 'cloud_pool_crypt:'
   cache_enabled: true
-  cache_path: "/share/nginx/stream_cache"
-  cache_size: "10g"
-  upstream_url: ""
-  vfs_cache_mode: "full"
-  cache_dir: "/data/rclone_cache"
-  vfs_cache_max_size: "10G"
-  vfs_cache_max_age: "24h"
-  vfs_read_chunk_size: "8M"
-  vfs_read_chunk_size_limit: "64M"
-  buffer_size: "32M"
-  vfs_read_ahead: "64M"
+  cache_path: '/share/nginx/stream_cache'
+  cache_size: '10g'
+  upstream_url: ''
+  vfs_cache_mode: 'full'
+  cache_dir: '/data/rclone_cache'
+  vfs_cache_max_size: '10G'
+  vfs_cache_max_age: '24h'
+  vfs_read_chunk_size: '8M'
+  vfs_read_chunk_size_limit: '64M'
+  buffer_size: '32M'
+  vfs_read_ahead: '64M'
   transcode_enabled: false
-  transcode_hwaccel: "auto"
+  transcode_hwaccel: 'auto'
   transcode_port: 8099
 ```
 
@@ -88,19 +88,21 @@ stream_gateway:
 
 ## 📂 Mapped Folders
 
-| Folder | Purpose |
-| :--- | :--- |
-| `/share` | Website files (`document_root`, default `/share/htdocs`), custom `rclone.conf`, and stream cache |
-| `/ssl` | TLS certificates (`certfile` and `keyfile`) when `ssl: true` |
-| `/config` | Home Assistant configuration directory (for Webserver App integration sync) |
-| `/data` | Internal persistent App state and `rclone` sparse VFS cache |
+| Folder    | Purpose                                                                                          |
+| :-------- | :----------------------------------------------------------------------------------------------- |
+| `/share`  | Website files (`document_root`, default `/share/htdocs`), custom `rclone.conf`, and stream cache |
+| `/ssl`    | TLS certificates (`certfile` and `keyfile`) when `ssl: true`                                     |
+| `/config` | Home Assistant configuration directory (for Webserver App integration sync)                      |
+| `/data`   | Internal persistent App state and `rclone` sparse VFS cache                                      |
 
 <!-- PHP_INFO_START -->
+
 ## 🐘 PHP Information
 
 **PHP Version**: 8.5
 
 **Available PHP Modules**:
+
 - bcmath
 - bz2
 - calendar
@@ -143,6 +145,7 @@ stream_gateway:
 - xmlreader
 - xmlwriter
 - zip
+
 <!-- PHP_INFO_END -->
 
 ---

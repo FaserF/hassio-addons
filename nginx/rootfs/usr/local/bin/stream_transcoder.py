@@ -31,13 +31,28 @@ def has_vaapi() -> bool:
         return False
     proc = subprocess.run(
         [
-            "ffmpeg", "-hide_banner", "-loglevel", "error",
-            "-f", "lavfi", "-i", "testsrc=duration=0.2:size=640x360",
-            "-vaapi_device", "/dev/dri/renderD128",
-            "-vf", "format=nv12,hwupload",
-            "-c:v", "h264_vaapi", "-f", "null", "-",
+            "ffmpeg",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc=duration=0.2:size=640x360",
+            "-vaapi_device",
+            "/dev/dri/renderD128",
+            "-vf",
+            "format=nv12,hwupload",
+            "-c:v",
+            "h264_vaapi",
+            "-f",
+            "null",
+            "-",
         ],
-        capture_output=True, text=True, timeout=10, check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
     )
     _VAAPI_READY = proc.returncode == 0
     return _VAAPI_READY
@@ -69,7 +84,7 @@ class TranscodeHandler(BaseHTTPRequestHandler):
             self.send_header("Connection", "close")
             self.end_headers()
             return
-        if not parsed.path.startswith("/transcode/") or not sanitize_rel_path(parsed.path[len("/transcode/"):]):
+        if not parsed.path.startswith("/transcode/") or not sanitize_rel_path(parsed.path[len("/transcode/") :]):
             self.send_error(HTTPStatus.FORBIDDEN, "Invalid media path")
             return
         self.send_response(HTTPStatus.OK)
@@ -93,21 +108,45 @@ class TranscodeHandler(BaseHTTPRequestHandler):
             self.send_error(HTTPStatus.NOT_FOUND, "Not found")
             return
 
-        rel = sanitize_rel_path(parsed.path[len("/transcode/"):])
+        rel = sanitize_rel_path(parsed.path[len("/transcode/") :])
         if not rel:
             self.send_error(HTTPStatus.FORBIDDEN, "Invalid media path")
             return
 
         src_url = f"{UPSTREAM_BASE}/{quote(rel)}"
         cmd = [
-            "ffmpeg", "-hide_banner", "-loglevel", "error",
-            "-readrate", "2.0", "-readrate_initial_burst", "10",
-            "-i", src_url, "-map", "0:v:0", "-map", "0:a:0?",
+            "ffmpeg",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-readrate",
+            "2.0",
+            "-readrate_initial_burst",
+            "10",
+            "-i",
+            src_url,
+            "-map",
+            "0:v:0",
+            "-map",
+            "0:a:0?",
         ]
         if has_vaapi():
-            cmd.extend(["-vaapi_device", "/dev/dri/renderD128", "-vf", "format=nv12,hwupload", "-c:v", "h264_vaapi", "-qp", "22"])
+            cmd.extend(
+                [
+                    "-vaapi_device",
+                    "/dev/dri/renderD128",
+                    "-vf",
+                    "format=nv12,hwupload",
+                    "-c:v",
+                    "h264_vaapi",
+                    "-qp",
+                    "22",
+                ]
+            )
         else:
-            cmd.extend(["-c:v", "libx264", "-preset", "ultrafast", "-crf", "22", "-pix_fmt", "yuv420p", "-threads", "4"])
+            cmd.extend(
+                ["-c:v", "libx264", "-preset", "ultrafast", "-crf", "22", "-pix_fmt", "yuv420p", "-threads", "4"]
+            )
         cmd.extend(["-c:a", "aac", "-ac", "2", "-b:a", "192k", "-f", "matroska", "pipe:1"])
 
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
