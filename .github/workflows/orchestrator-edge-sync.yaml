@@ -275,16 +275,14 @@ jobs:
           # Synchronize versions across all edge add-ons (master stable + 1 patch + dev suffix)
           python3 .scripts/sync_edge_versions.py
 
-          # Also generate changelog for changed apps
-          if [ -n "$CHANGED_AppS" ]; then
-            for App in $CHANGED_AppS; do
-              if [ -f "$App/config.yaml" ]; then
-                CURRENT_EDGE_VER=$(grep -E "^version:" "$App/config.yaml" | head -1 | sed 's/version:[[:space:]]*["'"'"']\?\([^"'"'"']*\)["'"'"']\?/\1/')
-                echo "📝 Updating dev changelog for $App (version: $CURRENT_EDGE_VER)..."
-                python3 .scripts/bump_version.py "$App" patch --target-version "$CURRENT_EDGE_VER" --dev --changelog --changelog-only || echo "⚠️ Skipping changelog for $App"
-              fi
-            done
-          fi
+          # Rebuild edge dev changelog entries for ALL edge add-ons (since edge resets from master)
+          for App in $ALL_AppS; do
+            if [ -f "$App/config.yaml" ]; then
+              CURRENT_EDGE_VER=$(grep -E "^version:" "$App/config.yaml" | head -1 | sed 's/version:[[:space:]]*["'"'"']\?\([^"'"'"']*\)["'"'"']\?/\1/')
+              echo "📝 Updating dev changelog for $App (version: $CURRENT_EDGE_VER)..."
+              python3 .scripts/bump_version.py "$App" patch --target-version "$CURRENT_EDGE_VER" --dev --changelog --changelog-only --no-api || echo "⚠️ Skipping changelog for $App"
+            fi
+          done
       - name: 🚀 Push edge branch
         if: |
           github.event_name == 'workflow_dispatch' ||
