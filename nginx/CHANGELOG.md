@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.17 (2026-12-02)
+
+### 📦 Dependencies
+- ⬆️ Update dependency alpine_edge/nginx to v1.30.8-r3 (#1428) ([`871d3000`](https://github.com/FaserF/hassio-addons/commit/871d30007f88de82cf87f8f303b6108e5b5116e7))
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) (#1405) ([`2756ef60`](https://github.com/FaserF/hassio-addons/commit/2756ef60b93ccdb66919836f51b098aaa6736b12))
+- ⬆️ Update dependency alpine_edge/nginx to v1.30.8-r1 (#1425) ([`5e4be230`](https://github.com/FaserF/hassio-addons/commit/5e4be2304dd38a0ab12bff0ea150184e264a6f33))
+- ⬆️ Update dependency alpine_edge/nginx to v1.30.8-r0 (#1411) ([`1e319275`](https://github.com/FaserF/hassio-addons/commit/1e3192759b4324756b15dd4b6312dbf6f207c9f1))
+- ⬆️ Update dependency alpine_edge/nginx to v1.30.7-r0 (#1365) ([`65a5f6ce`](https://github.com/FaserF/hassio-addons/commit/65a5f6ce163524f6b05d6ea001e50f3b06a2572f))
+
+### 🚀 Other
+- reduce log noise by setting log_level to notice ([`05025f7f`](https://github.com/FaserF/hassio-addons/commit/05025f7f7e814b8d745b8657c70cab01385932ea))
+
+
 ## 0.4.16 (2026-12-01)
 
 ### 📦 Dependencies
