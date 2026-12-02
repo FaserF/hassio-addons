@@ -14,15 +14,17 @@ from pathlib import Path
 
 from generate_changelog import categorize_commits, collect_commits, render_changelog
 from version_manager import (
+    VER_RE,
     _read_hermes_release_config,
+    _version_sort_key,
     calculate_version,
     get_current_version,
     is_hotfix_version,
 )
 
-__version__ = "2.0.0"
+__version__ = "2.2.0"
 
-TAG_RE = re.compile(r"^v?\d+\.\d+\.\d+(?:\.\d+)?(?:(?:b|a|rc|-beta|-alpha|-rc|-dev|-nightly)\.?\d*)?$")
+TAG_RE = VER_RE
 
 
 def run_git(args: list[str]) -> str:
@@ -168,11 +170,11 @@ def build_impact_banner(
         preamble = "Contains feature updates and enhancements."
 
     if is_hotfix:
-        preamble = f"🩹 **One-sided critical hotfix release.**  \n{preamble}"
+        preamble = f"🩹 **One-sided critical hotfix release.**  \n> {preamble}"
     elif channel == "rc":
-        preamble = f"ℹ️ **Release Candidate (`rc`) build** for final verification.  \n{preamble}"
+        preamble = f"ℹ️ **Release Candidate (`rc`) build** for final verification.  \n> {preamble}"
     elif channel != "stable":
-        preamble = f"ℹ️ **Pre-release `{channel}` build** intended for testing.  \n{preamble}"
+        preamble = f"ℹ️ **Pre-release `{channel}` build** intended for testing.  \n> {preamble}"
 
     areas = []
     for icon, label, cnt in (
@@ -184,7 +186,8 @@ def build_impact_banner(
     ):
         if cnt:
             pct = round((cnt / max(len(changed), 1)) * 100)
-            areas.append(f"{icon} {label} ({cnt} files · {pct}%)")
+            unit = "file" if cnt == 1 else "files"
+            areas.append(f"{icon} {label} ({cnt} {unit} · {pct}%)")
 
     banner = f"> [!{alert_type}]\n> **Release Risk: {severity}**  \n> {preamble}  \n> **Affected areas:** {' · '.join(areas) if areas else 'Metadata/maintenance only.'}\n"
     return banner, commits
@@ -256,21 +259,26 @@ def main() -> int:
 
     is_pre = is_tag_prerelease(tag, channel, pre_flag)
     is_hotfix = is_hotfix_version(version) or bump_level == "hotfix"
-    all_tags = [t.strip() for t in run_git(["tag", "-l", "--sort=-v:refname"]).splitlines() if TAG_RE.match(t.strip())]
+    all_tags = sorted(
+        {t.strip() for t in run_git(["tag", "-l"]).splitlines() if TAG_RE.match(t.strip())},
+        key=_version_sort_key,
+        reverse=True,
+    )
     from_tag, cl_label = choose_changelog_base(all_tags, tag, channel, re_release)
     target_ref = tag if (re_release and run_git(["rev-parse", "-q", "--verify", f"refs/tags/{tag}"])) else "HEAD"
 
-    cl_script = Path("scripts/generate_changelog.py")
-    if not cl_script.is_file():
-        cl_script = Path("/tmp/generate_changelog.py")
-    cl_args = ["python3", str(cl_script), "--repo", repo, "--to-ref", target_ref]
-    if from_tag:
-        cl_args.extend(["--from-tag", from_tag])
-    if custom_msg:
-        cl_args.extend(["--custom-note", custom_msg])
-    changelog_md = (
-        subprocess.check_output(cl_args, text=True).strip() if cl_script.is_file() else "_No changelog available._"
-    )
+    commit_lines = collect_commits(from_ref=from_tag, to_ref=target_ref)
+    buckets, authors = categorize_commits(commit_lines, repo=repo)
+    changelog_md = render_changelog(
+        buckets,
+        authors,
+        repo=repo,
+        from_tag=from_tag,
+        to_ref=target_ref,
+        total_raw=len(commit_lines),
+        output_format="github",
+        custom_note=custom_msg,
+    ).strip()
 
     rel_cfg = _read_hermes_release_config()
     want_cl_file = os.environ.get("UPDATE_CHANGELOG_FILE", "").lower() == "true" or bool(rel_cfg.get("changelog_file"))
@@ -307,6 +315,10 @@ def main() -> int:
             f"| **Commits** | `{commit_count}` ({cl_label}) |",
         ]
     )
+    if from_tag and repo:
+        parts.append(
+            f"| **Full Changelog** | [`{from_tag}...{tag}`](https://github.com/{repo}/compare/{from_tag}...{tag}) |"
+        )
     body = "\n".join(parts) + "\n"
     Path("/tmp/gh_release_body.md").write_text(body, encoding="utf-8")
 
