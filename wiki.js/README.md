@@ -9,6 +9,8 @@
 
 > The most powerful and extensible open source Wiki software
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/wiki.js/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/wiki.js/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 ## 📖 About

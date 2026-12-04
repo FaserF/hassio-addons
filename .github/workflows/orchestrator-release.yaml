@@ -13,7 +13,7 @@ on:
         required: true
         type: string
       version:
-        description: "Version increment (major, minor, patch)"
+        description: "Version increment (major, minor, patch, hotfix)"
         required: true
         default: "patch"
         type: choice
@@ -21,10 +21,16 @@ on:
           - patch
           - minor
           - major
+          - hotfix
       custom_version:
         description: "Specific target version (e.g. 1.2.3). Overrides 'version' input."
         required: false
         type: string
+      sync_counterpart:
+        description: "Trigger paired ha-integration release sync (when configured in .github/hermes-repo.yml)"
+        required: false
+        default: true
+        type: boolean
       skip_verification:
         description: "Skip lint/build verification"
         required: false
@@ -1296,6 +1302,16 @@ jobs:
           platforms: linux/amd64
           build-args: |
             BUILD_DATE=${{ steps.date.outputs.date }}
+
+      - name: 🔄 Trigger Paired Integration Release Sync
+        if: github.event.inputs.changelog_only != 'true' && github.event.inputs.sync_counterpart != 'false'
+        env:
+          GH_TOKEN: ${{ secrets.PAT || secrets.GITHUB_TOKEN }}
+        run: |
+          PYTHONPATH=scripts python3 scripts/release_sync.py \
+            --release-version "${{ steps.info_build.outputs.version }}" \
+            --app "${{ matrix.App }}" \
+            --sync "${{ github.event.inputs.sync_counterpart != false }}"
 
       - name: 📢 Release Summary
         run: |

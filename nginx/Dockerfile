@@ -5,7 +5,7 @@ FROM ${BUILD_FROM}
 ARG BUILD_DATE="1970-01-01T00:00:00Z"
 
 # renovate: datasource=repology depName=alpine_edge/nginx versioning=loose
-ARG NGINX_VERSION="1.30.8-r1"
+ARG NGINX_VERSION="1.30.8-r3"
 
 # Set shell with pipefail for Alpine (busybox/ash)
 SHELL ["/bin/ash", "-o", "pipefail", "-c"]
@@ -13,7 +13,7 @@ SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 ARG PHP_VERSION="8.5"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="0.4.16"
+ENV APP_VERSION="0.4.17"
 ENV APP_NAME="NGINX"
 ENV APP_SLUG="nginx"
 ENV APP_UNSUPPORTED="false"
@@ -83,7 +83,9 @@ RUN mkdir -p /run/nginx /var/log/nginx /var/lib/nginx \
     mosquitto \
     mariadb-client \
     ffmpeg \
-    musl-locales
+    python3 \
+    musl-locales \
+    && if [ "$(uname -m)" = "x86_64" ]; then apk add --no-cache intel-media-driver libva-utils; fi
 
 # Configure Logging
 # shellcheck disable=SC2015

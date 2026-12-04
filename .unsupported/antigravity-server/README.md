@@ -9,6 +9,8 @@
 
 > Stream the Antigravity AI IDE (Linux Desktop with XFCE4) via NoVNC in your browser. (Unsupported)
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/antigravity-server/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/antigravity-server/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 ## 📖 About

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4 (2026-12-02)
+
+### 🔧 Maintenance
+
+- ⬆️ Update Add-on base images ([a71a0f24](https://github.com/FaserF/hassio-addons/commit/a71a0f24))
+
 ## 0.1.3
 
 - Automatically handle Google password re-authentication challenges during E2EE Shared Key extraction without user interaction

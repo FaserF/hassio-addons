@@ -9,6 +9,8 @@
 
 > Tado Auto-Assist for Geofencing and open Window detection
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/tado_aa/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/tado_aa/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 ## 📖 About

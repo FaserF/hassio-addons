@@ -1,4 +1,4 @@
-ARG HA_VERSION=2026.11.3
+ARG HA_VERSION=2026.12.0
 ARG BUILD_FROM=ghcr.io/home-assistant/home-assistant:${HA_VERSION}
 # hadolint ignore=DL3006
 FROM ghcr.io/hassio-addons/base:21.0.12 AS addon-base
@@ -23,7 +23,7 @@ ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 ENV APP_UNSUPPORTED="false"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.0.14"
+ENV APP_VERSION="1.0.15"
 ENV APP_NAME="Home Assistant Test Instance"
 ENV APP_SLUG="ha_test_instance"
 ENV APP_UNSUPPORTED="false"

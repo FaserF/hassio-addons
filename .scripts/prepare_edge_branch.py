@@ -355,6 +355,7 @@ def main():
 
     # Move all in-development add-ons from .dev/ to root on edge branch
     dev_dir = ".dev"
+    source_paths: dict[str, list[str]] = {}
     if os.path.isdir(dev_dir):
         for entry in os.listdir(dev_dir):
             src = os.path.join(dev_dir, entry)
@@ -363,8 +364,11 @@ def main():
                 if os.path.exists(dst):
                     shutil.rmtree(dst)
                 shutil.move(src, dst)
+                source_paths[entry] = [entry, f".dev/{entry}"]
                 print(f"📦 Moved dev add-on {entry} to root for edge branch")
         shutil.rmtree(dev_dir, ignore_errors=True)
+    with open("/tmp/edge_source_paths.json", "w", encoding="utf-8") as spf:
+        json.dump(source_paths, spf)
 
     # Find all addon directories
     addon_dirs = []

@@ -9,6 +9,17 @@ code_review:
   enabled: true
 releases:
   enabled: true
+  post_dev_bump: false
+  auto_beta: false
+  app_release_sync:
+    whatsapp:
+      enabled: true
+      counterpart_repo: FaserF/ha-whatsapp
+      counterpart_type: ha-integration
+    traderepublic:
+      enabled: true
+      counterpart_repo: FaserF/ha-traderepublic
+      counterpart_type: ha-integration
 permissions:
   # admins: (optional — omit to auto-detect from repo owner + collaborator write/admin permissions)
   # admins:

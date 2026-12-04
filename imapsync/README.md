@@ -9,6 +9,8 @@
 
 > Sync IMAP accounts easily and reliably.
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/imapsync/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/imapsync/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 > [!CAUTION]

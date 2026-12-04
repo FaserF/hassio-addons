@@ -9,6 +9,8 @@
 
 > Nintendo Switch Lan Play -Client
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/switch_lan_play/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/switch_lan_play/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 ## 📖 About

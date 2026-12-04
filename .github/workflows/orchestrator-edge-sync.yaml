@@ -10,11 +10,18 @@ on:
     paths-ignore:
       - ".unsupported/**"
       - ".github/**"
+      - ".scripts/**"
+      - "scripts/**"
       - "docs/**"
       - "tests/**"
       - "*.md"
       - "**/*.md"
       - "LICENSE*"
+      - "pyproject.toml"
+      - ".pre-commit-config.yaml"
+      - ".ruff.toml"
+      - ".yamllint*"
+      - "renovate.json*"
       - "project_manifest.json"
       - "project_connections.json"
   workflow_dispatch:
@@ -96,41 +103,43 @@ jobs:
           echo "Changed files:"
           echo "$CHANGED_FILES"
 
-          # Extract App directories from changed files (handles root apps and .dev/ apps)
-          ROOT_APPS=$(echo "$CHANGED_FILES" | grep -E "^[^./][^/]+/" | cut -d'/' -f1 || true)
-          DEV_APPS=$(echo "$CHANGED_FILES" | grep -E "^\.dev/[^/]+/" | cut -d'/' -f2 || true)
-          CHANGED_AppS=$(printf "%s\n%s\n" "$ROOT_APPS" "$DEV_APPS" | sort -u | grep -v -E "^$|^(\\.|custom_components$)" || echo "")
-
-          echo "Changed Apps: $CHANGED_AppS"
-          # Save to output (newline-separated -> space-separated for easier parsing)
-          {
-            echo "changed_Apps<<EOF"
-            echo "$CHANGED_AppS"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-
-          # Check if only workflow files, docs, or non-functional metadata were changed
-          ONLY_WORKFLOWS=true
-          for file in $CHANGED_FILES; do
-            # Skip if it's workflow, documentation, test or repository metadata
-            if [[ "$file" == .github/* ]] || \
-               [[ "$file" == .unsupported/* ]] || \
-               [[ "$file" == .scripts/* ]] || \
-               [[ "$file" == docs/* ]] || \
-               [[ "$file" == tests/* ]] || \
-               [[ "$file" == *.md ]] || \
-               [[ "$file" == */*.md ]] || \
-               [[ "$file" == */*/*.md ]] || \
-               [[ "$file" == LICENSE* ]] || \
-               [[ "$file" == .* && "$file" != .dev/* ]] || \
-               [[ "$file" == project_*.json ]]; then
-              continue
-            else
-              # Found a functional add-on file modification (root add-on or .dev add-on)
-              ONLY_WORKFLOWS=false
-              break
+          # Filter to functional add-on files only (must belong to an add-on with config.yaml,
+          # and ignore docs/metadata/scripts/tests/workflows)
+          FUNCTIONAL_FILES=""
+          CHANGED_AppS=""
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            case "$file" in
+              .github/*|.unsupported/*|.scripts/*|scripts/*|docs/*|tests/*|*.md|LICENSE*|pyproject.toml|.pre-commit-config.yaml|.ruff.toml|.yamllint*|renovate.json*|project_*.json)
+                continue
+                ;;
+            esac
+            app_name=""
+            if [[ "$file" == .dev/*/* ]]; then
+              candidate=$(echo "$file" | cut -d'/' -f2)
+              if [ -f ".dev/$candidate/config.yaml" ]; then
+                app_name="$candidate"
+              fi
+            elif [[ "$file" == */* ]] && [[ "$file" != .* ]]; then
+              candidate=$(echo "$file" | cut -d'/' -f1)
+              if [ -f "$candidate/config.yaml" ]; then
+                app_name="$candidate"
+              fi
             fi
-          done
+            if [ -n "$app_name" ]; then
+              FUNCTIONAL_FILES="${FUNCTIONAL_FILES}${FUNCTIONAL_FILES:+$'\n'}${file}"
+              CHANGED_AppS="${CHANGED_AppS}${CHANGED_AppS:+$'\n'}${app_name}"
+            fi
+          done <<< "$CHANGED_FILES"
+
+          CHANGED_AppS=$(echo "$CHANGED_AppS" | sort -u | grep -v '^$' || true)
+          echo "Changed Apps: $CHANGED_AppS"
+
+          if [ -n "$FUNCTIONAL_FILES" ] && [ -n "$CHANGED_AppS" ]; then
+            ONLY_WORKFLOWS=false
+          else
+            ONLY_WORKFLOWS=true
+          fi
 
           # Check for force sync flag in commit messages (e.g. [force-edge], [sync-edge], [force-edge:AegisBot,Alivro])
           if echo "${COMMIT_MESSAGES:-}" | grep -qiE "\[(force-edge|sync-edge)"; then
@@ -147,14 +156,11 @@ jobs:
           fi
 
           if [ "$ONLY_WORKFLOWS" = "true" ]; then
-            echo "ℹ️ Only workflow/documentation/metadata files changed, skipping edge sync"
+            echo "ℹ️ Only workflow/script/documentation/metadata files changed, skipping edge sync"
             echo "only_workflows=true" >> "$GITHUB_OUTPUT"
           else
             echo "✅ Relevant add-on files changed, proceeding with edge sync"
             echo "only_workflows=false" >> "$GITHUB_OUTPUT"
-            if [ -z "$CHANGED_AppS" ]; then
-              CHANGED_AppS="ALL"
-            fi
             {
               echo "changed_Apps<<EOF"
               echo "$CHANGED_AppS"
@@ -275,16 +281,14 @@ jobs:
           # Synchronize versions across all edge add-ons (master stable + 1 patch + dev suffix)
           python3 .scripts/sync_edge_versions.py
 
-          # Also generate changelog for changed apps
-          if [ -n "$CHANGED_AppS" ]; then
-            for App in $CHANGED_AppS; do
-              if [ -f "$App/config.yaml" ]; then
-                CURRENT_EDGE_VER=$(grep -E "^version:" "$App/config.yaml" | head -1 | sed 's/version:[[:space:]]*["'"'"']\?\([^"'"'"']*\)["'"'"']\?/\1/')
-                echo "📝 Updating dev changelog for $App (version: $CURRENT_EDGE_VER)..."
-                python3 .scripts/bump_version.py "$App" patch --target-version "$CURRENT_EDGE_VER" --dev --changelog --changelog-only || echo "⚠️ Skipping changelog for $App"
-              fi
-            done
-          fi
+          # Rebuild edge dev changelog entries for ALL edge add-ons (since edge resets from master)
+          for App in $ALL_AppS; do
+            if [ -f "$App/config.yaml" ]; then
+              CURRENT_EDGE_VER=$(grep -E "^version:" "$App/config.yaml" | head -1 | sed 's/version:[[:space:]]*["'"'"']\?\([^"'"'"']*\)["'"'"']\?/\1/')
+              echo "📝 Updating dev changelog for $App (version: $CURRENT_EDGE_VER)..."
+              python3 .scripts/bump_version.py "$App" patch --target-version "$CURRENT_EDGE_VER" --dev --changelog --changelog-only --no-api || echo "⚠️ Skipping changelog for $App"
+            fi
+          done
       - name: 🚀 Push edge branch
         if: |
           github.event_name == 'workflow_dispatch' ||

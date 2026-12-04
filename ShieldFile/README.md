@@ -9,6 +9,8 @@
 
 > Secure, Web-based File Manager (SFTP over HTTPS)
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/ShieldFile/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/ShieldFile/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 ## 📖 About

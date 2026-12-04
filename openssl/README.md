@@ -9,6 +9,8 @@
 
 > Generate self-signed certificates
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/openssl/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/openssl/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 ## 📖 About
