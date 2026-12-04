@@ -649,8 +649,8 @@ install_from_archive() {
 	# Install Backend
 	bashio::log.info "Installing Backend..."
 	if [ -d "$extract_dir/backend" ]; then
-		# cp -r works for both initial (empty dest) and update (overwrite)
-		cp -r "$extract_dir/backend/"* /app/backend/
+		# cp -R works for both initial (empty dest) and update (overwrite)
+		cp -R "$extract_dir/backend/"* /app/backend/
 
 		if [ -f "/app/backend/requirements.txt" ]; then
 			bashio::log.info "Installing Python dependencies from requirements.txt..."
@@ -675,7 +675,7 @@ install_from_archive() {
 				if [ -d "dist" ]; then
 					# Safety clear for updates
 					rm -rf /app/frontend/*
-					cp -r dist/* /app/frontend/
+					cp -R dist/* /app/frontend/
 				else
 					bashio::log.error "'dist' directory not found after build!"
 					return 1
