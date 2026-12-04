@@ -1,0 +1,20 @@
+name: Link Checker
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "**/*.md"
+      - ".github/workflows/link-checker.yaml"
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "**/*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  link-checker:
+    uses: FaserF/repo-template/.github/workflows/reusable-link-checker.yml@v1.2.0

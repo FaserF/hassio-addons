@@ -99,7 +99,9 @@ def evaluate_smart_beta(
                 )
 
     rev_range = f"{latest_tag}..HEAD" if latest_tag else "HEAD"
-    raw_lines = _run_git(["log", rev_range, "--pretty=format:%h||%an||%ae||%s"]).splitlines()
+    raw_lines = _run_git(
+        ["log", rev_range, "--pretty=format:%h||%an||%ae||%s"]
+    ).splitlines()
     if not raw_lines:
         return (
             False,
@@ -145,12 +147,16 @@ def evaluate_smart_beta(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Smart Weekly Beta Evaluator")
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
+    )
     parser.add_argument("--cooldown-days", type=int, default=7)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
 
-    should, new_ver, prev_tag, reason = evaluate_smart_beta(cooldown_days=args.cooldown_days, force=args.force)
+    should, new_ver, prev_tag, reason = evaluate_smart_beta(
+        cooldown_days=args.cooldown_days, force=args.force
+    )
     print(f"Smart Beta Decision: should_release={should} | {reason}")
     if gh_out := os.environ.get("GITHUB_OUTPUT"):
         with open(gh_out, "a", encoding="utf-8") as fh:
