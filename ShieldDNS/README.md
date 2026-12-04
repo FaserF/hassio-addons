@@ -9,6 +9,8 @@
 
 > DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/ShieldDNS/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/ShieldDNS/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 ## 📖 About

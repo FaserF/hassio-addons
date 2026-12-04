@@ -9,6 +9,8 @@
 
 > Open Source Gameserver
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/pterodactyl-wings/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/pterodactyl-wings/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 ## 📖 About

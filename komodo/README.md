@@ -9,6 +9,8 @@
 
 > A tool to build and deploy software on many servers
 
+📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/komodo/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 > [!CAUTION]

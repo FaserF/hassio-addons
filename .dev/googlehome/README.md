@@ -9,22 +9,24 @@
 
 > Google Home Master Token Generator & Ingress Authentication Hub for Home Assistant.
 
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/.dev/googlehome/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.dev/googlehome/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 > [!CAUTION]
-> **In-Development Add-on (Edge Channel Only)**
+> **In-Development App (Edge Channel Only)**
 >
-> This add-on is currently in active development and excluded from the stable repository channel.
-> While the Home Assistant add-on wrapper itself may be functional, the underlying upstream software is either in an early development stage or hosted within a private repository.
+> This Home Assistant App is currently in active development and excluded from the stable repository channel.
+> While the App wrapper itself may be functional, the underlying upstream software is either in an early development stage or hosted within a private repository.
 >
 > ### 📦 How to Install via Edge Channel
 > 1. Click to add the Edge repository:
 >    [![Add Edge Repository](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons%23edge)
-> 2. Or manually add repository in Home Assistant (**Settings** → **Add-ons** → **Add-on Store** → **⋮** → **Repositories**):
+> 2. Or manually add repository in Home Assistant (**Settings** → **Apps** → **App Store** → **⋮** → **Repositories**):
 >    ```text
 >    https://github.com/FaserF/hassio-addons#edge
 >    ```
-> 3. Refresh the Add-on Store (⋮ → **Check for updates**), find this add-on under **FaserF's Home Assistant Apps (Edge)**, and click **Install**.
+> 3. Refresh the App Store (**⋮** → **Check for updates**), find this App under **FaserF's Home Assistant Apps (Edge)**, and click **Install**.
 
 ---
 

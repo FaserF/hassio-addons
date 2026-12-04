@@ -9,6 +9,8 @@
 
 > A web-based news feed (RSS/Atom) reader and aggregator
 
+📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/tt-rss/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 ## 📖 About

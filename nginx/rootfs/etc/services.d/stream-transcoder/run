@@ -1,0 +1,14 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck shell=bash
+
+if bashio::config.true 'stream_gateway.enabled' && bashio::config.true 'stream_gateway.transcode_enabled'; then
+    hw_mode=$(bashio::config 'stream_gateway.transcode_hwaccel' 'auto')
+    tc_port=$(bashio::config 'stream_gateway.transcode_port' '8099')
+    export TRANSCODE_HWACCEL="${hw_mode}"
+    export TRANSCODE_PORT="${tc_port}"
+    export TRANSCODE_UPSTREAM="http://127.0.0.1:8098"
+    bashio::log.info "Starting live stream_transcoder on 127.0.0.1:${tc_port} (hwaccel=${hw_mode})..."
+    exec python3 /usr/local/bin/stream_transcoder.py
+fi
+
+exec sleep infinity

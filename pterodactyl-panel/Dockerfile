@@ -22,10 +22,7 @@ ENV APP_SLUG="pterodactyl_panel"
 ENV APP_UNSUPPORTED="false"
 
 RUN \
-    echo "http://dl-cdn.alpinelinux.org/alpine/v3.23/main" > /etc/apk/repositories \
-    && echo "http://dl-cdn.alpinelinux.org/alpine/v3.23/community" >> /etc/apk/repositories \
-    && apk upgrade --no-cache --available \
-    && apk add --no-cache \
+    apk add --no-cache \
     redis \
     curl \
     gettext \
@@ -68,10 +65,7 @@ WORKDIR /var/www/html
 # hadolint ignore=DL3018
     # Safe Composer installation \
 RUN \
-    echo "http://dl-cdn.alpinelinux.org/alpine/v3.23/main" > /etc/apk/repositories \
-    && echo "http://dl-cdn.alpinelinux.org/alpine/v3.23/community" >> /etc/apk/repositories \
-    && apk upgrade --no-cache --available \
-    && apk add --no-cache \
+    apk add --no-cache \
         curl \
         tar \
     && curl -Lo panel.tar.gz "https://github.com/pterodactyl/panel/releases/download/${PTERODACTYL_VERSION}/panel.tar.gz" \

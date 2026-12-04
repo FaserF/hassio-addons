@@ -210,26 +210,45 @@ def extract_metadata(config_path: Path, relative_path: str, is_unsupported: bool
                 status_class = "beta"
                 sort_tier = 1
 
-        # Check if local icon/logo exists
+        # Check if local icon/logo/docs/changelog exist
         addon_dir = config_path.parent
         has_icon_png = (addon_dir / "icon.png").exists()
         has_logo_png = (addon_dir / "logo.png").exists()
+        has_docs_md = (addon_dir / "DOCS.md").exists()
+        has_changelog_md = (addon_dir / "CHANGELOG.md").exists()
 
         icon_url = f"{REPO_RAW_URL}/{relative_path}/icon.png" if has_icon_png else None
         logo_url = f"{REPO_RAW_URL}/{relative_path}/logo.png" if has_logo_png else None
+        docs_url = f"{REPO_URL}/blob/master/{relative_path}/{'DOCS.md' if has_docs_md else 'README.md'}"
+        changelog_url = f"{REPO_URL}/blob/master/{relative_path}/CHANGELOG.md" if has_changelog_md else None
+
+        ports_info = []
+        raw_ports = config.get("ports") or {}
+        ports_desc = config.get("ports_description") or {}
+        if isinstance(raw_ports, dict):
+            for p_key, host_port in raw_ports.items():
+                desc_txt = ports_desc.get(p_key, "")
+                ports_info.append(f"{host_port or p_key} → {p_key}" + (f" ({desc_txt})" if desc_txt else ""))
+
+        ha_slug = f"605cee21_{slug}"
 
         return {
             "slug": slug,
+            "ha_slug": ha_slug,
             "name": name,
             "description": description,
             "version": version,
+            "stage": str(config.get("stage", "stable")).strip(),
             "edge_version": edge_version,
             "edge_commit": edge_commit,
             "arch": arch,
             "ingress": ingress,
             "has_webui": bool(webui) or ingress,
+            "ports": ports_info,
             "category": get_category(slug),
             "url": url,
+            "docs_url": docs_url,
+            "changelog_url": changelog_url,
             "stable_url": stable_url,
             "edge_url": edge_url,
             "status_text": status_text,
@@ -312,15 +331,15 @@ def main():
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FaserF's Home Assistant Apps & Add-ons</title>
-    <meta name="description" content="Explore {total} premium Home Assistant Add-ons by FaserF: WordPress, Wiki.js, Antigravity, ShieldDNS, Pterodactyl, Webservers & more. Fast search, categories, and one-click install.">
-    <meta name="keywords" content="Home Assistant, Add-ons, Hassio, Docker, Self-Hosted, WordPress, Wiki.js, Antigravity, ShieldDNS, Pterodactyl">
+    <title>FaserF's Home Assistant Apps Marketplace</title>
+    <meta name="description" content="Explore {total} curated Home Assistant Apps by FaserF: NGINX Stream Gateway, ShieldDNS, WordPress, Wiki.js, Pterodactyl & more. Fast search, categories, docs & one-click install.">
+    <meta name="keywords" content="Home Assistant, Home Assistant Apps, Add-ons, Hassio, Docker, Self-Hosted, NGINX, ShieldDNS, WordPress, Wiki.js, Pterodactyl">
     <meta name="author" content="FaserF">
 
     <!-- Open Graph / Social -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="FaserF's Home Assistant Apps">
-    <meta property="og:description" content="Explore {total} curated, high-quality Home Assistant add-ons. Instant search, filters, and 1-click install.">
+    <meta property="og:description" content="Explore {total} curated, high-quality Home Assistant Apps. Instant search, filters, documentation, and 1-click install.">
     <meta property="og:url" content="https://hassio-addons.fabiseitz.de/">
 
     <!-- Favicon -->
@@ -339,7 +358,7 @@ def main():
         <div class="nav-container">
             <a href="index.html" class="nav-brand">
                 <span class="brand-icon">🏠</span>
-                <span class="brand-name">FaserF's Add-ons</span>
+                <span class="brand-name">FaserF's HA Apps</span>
             </a>
             <div class="nav-links">
                 <a href="index.html" class="nav-link active">Apps Hub</a>
@@ -364,7 +383,7 @@ def main():
             </div>
             <h1 class="hero-title">FaserF's Home Assistant Apps</h1>
             <p class="hero-subtitle">
-                A curated collection of {total} community add-ons — from webservers and developer tools to self-hosted cloud and media services.
+                A curated marketplace of {total} Home Assistant Apps — from NGINX Media Stream Gateway and ShieldDNS to self-hosted cloud and developer services.
             </p>
 
             <div class="hero-actions">
@@ -390,35 +409,35 @@ def main():
 
         <!-- Quick Stats Overview -->
         <div class="stats-cards">
-            <div class="stat-card clickable" onclick="setFilter('all')" title="Show All Add-ons">
+            <div class="stat-card clickable" onclick="setFilter('all')" title="Show All Apps">
                 <div class="stat-icon">📦</div>
                 <div class="stat-info">
                     <div class="stat-number" id="statTotal">{total}</div>
-                    <div class="stat-label">Total Add-ons</div>
+                    <div class="stat-label">Total Apps</div>
                 </div>
             </div>
-            <div class="stat-card clickable" onclick="setFilter('stable')" title="Show Stable Add-ons">
+            <div class="stat-card clickable" onclick="setFilter('stable')" title="Show Stable Apps">
                 <div class="stat-icon text-success">✅</div>
                 <div class="stat-info">
                     <div class="stat-number">{stable_count}</div>
                     <div class="stat-label">Stable Releases</div>
                 </div>
             </div>
-            <div class="stat-card clickable" onclick="setFilter('beta')" title="Show Beta Add-ons">
+            <div class="stat-card clickable" onclick="setFilter('beta')" title="Show Beta Apps">
                 <div class="stat-icon text-warning">⚡</div>
                 <div class="stat-info">
                     <div class="stat-number">{beta_count}</div>
                     <div class="stat-label">Beta Builds</div>
                 </div>
             </div>
-            <div class="stat-card clickable" onclick="setFilter('ingress')" title="Show Ingress Enabled Add-ons">
+            <div class="stat-card clickable" onclick="setFilter('ingress')" title="Show Ingress Enabled Apps">
                 <div class="stat-icon text-primary">🌐</div>
                 <div class="stat-info">
                     <div class="stat-number">{ingress_count}</div>
                     <div class="stat-label">Ingress Enabled</div>
                 </div>
             </div>
-            <div class="stat-card clickable" onclick="setFilter('unsupported')" title="Show Deprecated Add-ons">
+            <div class="stat-card clickable" onclick="setFilter('unsupported')" title="Show Deprecated Apps">
                 <div class="stat-icon text-danger">🛡️</div>
                 <div class="stat-info">
                     <div class="stat-number">{unsupported_count}</div>
@@ -474,11 +493,11 @@ def main():
 
         <!-- Filter Feedback / Count -->
         <div class="results-header">
-            <span id="resultsCount">Showing {total} add-ons</span>
+            <span id="resultsCount">Showing {total} Home Assistant Apps</span>
             <button id="resetAllBtn" class="text-btn" onclick="resetFilters()" style="display: none;">Reset all filters</button>
         </div>
 
-        <!-- Addons Dynamic Grid -->
+        <!-- Apps Dynamic Grid -->
         <div class="addons-grid" id="addonsGrid">
             <!-- Rendered dynamically by JavaScript with instant search -->
         </div>
@@ -486,7 +505,7 @@ def main():
         <!-- Empty State -->
         <div class="empty-state" id="emptyState" style="display: none;">
             <div class="empty-icon">🔍</div>
-            <h3>No add-ons match your criteria</h3>
+            <h3>No apps match your criteria</h3>
             <p>Try refining your search terms or clearing your current filter tags.</p>
             <button class="cta-button secondary" onclick="resetFilters()">Reset Search & Filters</button>
         </div>
@@ -499,7 +518,7 @@ def main():
             <div class="footer-col">
                 <div class="brand-name">FaserF's Home Assistant Apps</div>
                 <p class="footer-desc">
-                    High performance, secure, and maintained add-ons for your smart home ecosystem.
+                    High performance, secure, and maintained Home Assistant Apps for your smart home ecosystem.
                 </p>
                 <div class="footer-badges">
                     <a href="https://github.com/FaserF/hassio-addons/stargazers" target="_blank" rel="noopener">
@@ -689,7 +708,7 @@ def main():
                 }});
             }}
 
-            countElem.innerText = `Showing ${{filtered.length}} of ${{ADDONS_DATA.length}} add-ons`;
+            countElem.innerText = `Showing ${{filtered.length}} of ${{ADDONS_DATA.length}} apps`;
 
             if (filtered.length === 0) {{
                 grid.innerHTML = "";
@@ -704,8 +723,14 @@ def main():
                 const archBadges = (addon.arch || []).map(a => `<span class="arch-badge">${{a}}</span>`).join("");
                 const ingressBadge = addon.ingress ? `<span class="feature-badge" title="Ingress Web UI Supported">🌐 Ingress</span>` : "";
 
-                // Icon preview
-                let iconDisplay = `<span class="emoji-icon">${{addon.icon_emoji}}</span>`;
+                // Real App icon with emoji fallback
+                let iconDisplay = addon.icon_url
+                    ? `<img src="${{addon.icon_url}}" alt="${{addon.name}} icon" class="app-icon-img" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="emoji-icon" style="display:none;">${{addon.icon_emoji}}</span>`
+                    : `<span class="emoji-icon">${{addon.icon_emoji}}</span>`;
+
+                const portsLine = (addon.ports && addon.ports.length)
+                    ? `<div class="version-row"><span class="version-label">Ports</span><span class="version-value">${{addon.ports.length}} mapped</span></div>`
+                    : "";
 
                 html += `
                     <div class="addon-card ${{addon.status_class}}" data-slug="${{addon.slug}}">
@@ -740,13 +765,14 @@ def main():
                                     <a href="${{addon.edge_url}}" class="edge-link" target="_blank" rel="noopener">v${{addon.edge_version}} <span class="commit-tag">(${{addon.edge_commit}})</span></a>
                                 </span>
                             </div>
+                            ${{portsLine}}
                         </div>
 
                         <div class="addon-footer">
-                            <a href="${{addon.url}}" class="card-btn secondary" target="_blank" rel="noopener">
-                                📖 Documentation
+                            <a href="${{addon.docs_url || addon.url}}" class="card-btn secondary" target="_blank" rel="noopener">
+                                📖 Docs
                             </a>
-                            <a href="https://my.home-assistant.io/redirect/supervisor_addon/?addon=${{addon.slug}}&repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons" class="card-btn primary install-btn" target="_blank" rel="noopener" title="Open and install directly in your Home Assistant instance">
+                            <a href="https://my.home-assistant.io/redirect/supervisor_addon/?addon=${{addon.ha_slug}}&repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons" class="card-btn primary install-btn" target="_blank" rel="noopener" title="Open and install directly in your Home Assistant instance">
                                 ⚡ Install
                             </a>
                         </div>

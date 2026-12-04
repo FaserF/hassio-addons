@@ -16,12 +16,12 @@ maintained by FaserF.
 ### 📦 Stable Channel (Recommended)
 
 Pre-built Docker images from official releases. Best for general use.
-_Note: In-development add-ons are excluded from the stable channel._
+_Note: In-development Apps are excluded from the stable channel._
 
 1. Click to add the stable repository:
    [![Add Stable Repository](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons)
 
-2. Or manually add in Home Assistant:
+2. Or manually add in Home Assistant (**Settings** → **Apps** → **App Store** → **⋮** → **Repositories**):
 
    ```text
    https://github.com/FaserF/hassio-addons
@@ -29,32 +29,32 @@ _Note: In-development add-ons are excluded from the stable channel._
 
 ### 🚧 Edge Channel (Development & Bleeding-Edge)
 
-Required for **in-development add-ons** (such as AegisBot, Alivro, Antigravity, EntraMirror, Solumati, SwitchCraft, Wiki.js V3) and bleeding-edge builds.
+Required for **in-development Apps** (such as AegisBot, Alivro, Antigravity, EntraMirror, Solumati, SwitchCraft, Wiki.js V3) and bleeding-edge builds.
 
 1. Click to add the Edge repository:
    [![Add Edge Repository](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons%23edge)
 
 2. Or manually add in Home Assistant:
-   - Navigate to **Settings** → **Add-ons** → **Add-on Store** → **⋮** → **Repositories**
+   - Navigate to **Settings** → **Apps** → **App Store** → **⋮** → **Repositories**
    - Enter repository URL:
 
      ```text
      https://github.com/FaserF/hassio-addons#edge
      ```
 
-   - Click **Add** and refresh the Add-on Store (3 dots → **Check for updates**).
-   - Find the add-on under **FaserF's Home Assistant Apps (Edge)** and click **Install**.
+   - Click **Add** and refresh the App Store (**⋮** → **Check for updates**).
+   - Find the App under **FaserF's Home Assistant Apps (Edge)** and click **Install**.
 
 > [!WARNING]
 > **Edge builds are built locally on your device** directly from the Dockerfile source code.
 > This takes longer and uses more resources than pre-built images.
-> In-development add-ons may contain experimental features or undergo rapid changes.
+> In-development Apps may contain experimental features or undergo rapid changes.
 
-| Channel         | Included Add-ons                  | Pre-built Images    | Update Speed | Stability |
-| --------------- | --------------------------------- | ------------------- | ------------ | --------- |
-| **Stable**      | Stable Releases only              | ✅ Yes              | Fast         | 🟢 High   |
-| **Edge**        | **All Add-ons** (Stable + In-Dev) | ❌ No (local build) | Slow         | 🟡 Medium |
-| **Unsupported** | Archived & Deprecated only        | ❌ No (local build) | N/A          | 🔴 None   |
+| Channel         | Included Apps                  | Pre-built Images    | Update Speed | Stability |
+| --------------- | ------------------------------ | ------------------- | ------------ | --------- |
+| **Stable**      | Stable Releases only           | ✅ Yes              | Fast         | 🟢 High   |
+| **Edge**        | **All Apps** (Stable + In-Dev) | ❌ No (local build) | Slow         | 🟡 Medium |
+| **Unsupported** | Archived & Deprecated only     | ❌ No (local build) | N/A          | 🔴 None   |
 
 ## Apps List 📦
 
@@ -75,7 +75,7 @@ The table below shows **all apps** in this repository, including unsupported one
 | **[DBF (DB-Infoscreen)](dbf)**                                  | Railway departure display board                                                                | ✅     | 2026-04 |
 | **[EntraMirror](.dev/EntraMirror)**                             | Entra ID Backup, Restore & Sync                                                                | ⚠️     | 2026-08 |
 | **[ER-Startseite (Dashboard)](er-dashboard)**                   | Modern Dashboard with Neon Aesthetic                                                           | ⚠️     | 2026-01 |
-| **[NGINX](nginx)**                                              | NGINX Webserver with PHP and MariaDB                                                           | ⚠️     | 2026-01 |
+| **[NGINX](nginx)**                                              | High-performance NGINX App (PHP 8.5, MariaDB & Stream Gateway)                                 | ⚠️     | 2026-01 |
 | **[Bash Script Executer](bash_script_executer)**                | Execute bash scripts in HA OS                                                                  | ✅     | 2023-05 |
 | **[BT MQTT Gateway](.unsupported/bt-mqtt-gateway)**             | Bluetooth MQTT Gateway (Unsupported)                                                           | ❌     | 2023-05 |
 | **[Freenom DNS Updater](.unsupported/freenom-dns-updater)**     | Dynamic DNS Updater (Unsupported)                                                              | ❌     | 2023-05 |

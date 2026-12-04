@@ -66,7 +66,7 @@ bashio::app.auto_migrate_data() {
 		if [ -d "$share_backup" ] && [ "$has_data" = "false" ]; then
 			if [ -n "$(ls -A "$share_backup" 2>/dev/null)" ]; then
 				bashio::log.info "📦 Detected existing data from previous channel installation in /share! Auto-migrating..."
-				cp -rn "$share_backup"/* /data/ 2>/dev/null || true
+				cp -Rn "$share_backup"/* /data/ 2>/dev/null || true
 				bashio::log.info "✅ Data successfully restored into /data."
 			fi
 		fi
@@ -80,7 +80,7 @@ bashio::app.auto_migrate_data() {
 			done
 			if [ -d "/data/sessions" ]; then
 				mkdir -p "$share_backup/sessions"
-				cp -ru /data/sessions/* "$share_backup/sessions/" 2>/dev/null || true
+				cp -Ru /data/sessions/* "$share_backup/sessions/" 2>/dev/null || true
 			fi
 		fi
 	fi

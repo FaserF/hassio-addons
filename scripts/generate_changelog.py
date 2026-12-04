@@ -1,229 +1,174 @@
 #!/usr/bin/env python3
-"""Generates a structured, deduplicated, user-friendly changelog from git commit history."""
+"""Generates a structured, user-friendly changelog from git commit history."""
+
+from __future__ import annotations
 
 import argparse
+import io
 import re
-import subprocess
 import sys
+from typing import Any
 
-# Noise filter — commits matching ANY pattern are silently dropped
-NOISE_PATTERNS = [
-    r"^\s*$",
-    r"^(Update|Aktualisier[et]?|Add|Adds|Adde|Delete|Deletes|Remove|Removes|Rename|Renames|Move|Moves|Fix|Edit|Change|Modify)\s+[\w\-\.\/]+\.\w{1,10}\s*$",
-    r"^Merge (pull request|branch|remote-tracking branch)\b",
-    r"^Merge from\b",
-    r"^(chore|build)(\([^)]*\))?:\s*(bump|release|version)\b",
-    r"^(bump|release)(\s+version)?\s+v?\d",
-    r"^v?\d+\.\d+\.\d+\s*$",
-    r"^\[skip[- ]ci\]",
-    r"^chore: regenerate (manifest|connections|changelog)\b",
-    r"^(auto.?generated?|automated?|bot:)\b",
-    r'^Revert "Revert',
-    r"^Initial commit\s*$",
-    r"^WIP\b",
-    r"^wip\b",
-    r"^.{1,3}$",
-    r"\[skip[- ]ci\]\s*$",
-]
+if __package__ == "scripts":
+    from scripts.changelog_lib import (
+        CATEGORY_EMOJI,
+        CATEGORY_ORDER,
+        DEPENDENCY_URLS,
+        INTERNAL_CATEGORIES,
+        INTERNAL_SCOPES,
+        NOISE_PATTERNS,
+        SCOPE_MAP,
+        TYPE_MAP,
+        USER_CATEGORIES,
+        classify_unconventional,
+        collect_commits,
+        extract_resolved_issues,
+        get_norm_key,
+        linkify_references,
+        make_version_link,
+        resolve_github_login,
+    )
+else:
+    from changelog_lib import (  # type: ignore[import-not-found,no-redef]  # noqa: F401
+        CATEGORY_EMOJI,
+        CATEGORY_ORDER,
+        DEPENDENCY_URLS,
+        INTERNAL_CATEGORIES,
+        INTERNAL_SCOPES,
+        NOISE_PATTERNS,
+        SCOPE_MAP,
+        TYPE_MAP,
+        USER_CATEGORIES,
+        classify_unconventional,
+        collect_commits,
+        extract_resolved_issues,
+        get_norm_key,
+        linkify_references,
+        make_version_link,
+        resolve_github_login,
+    )
 
-# Category order & display labels
-CATEGORY_ORDER = [
-    "breaking",
-    "feat",
-    "fix",
-    "security",
-    "perf",
-    "refactor",
-    "ui",
-    "docs",
-    "test",
-    "ci",
-    "chore",
-    "other",
-]
-CATEGORY_EMOJI = {
-    "breaking": "💥 Breaking Changes",
-    "feat": "✨ New Features",
-    "fix": "🐛 Bug Fixes",
-    "security": "🔒 Security",
-    "perf": "⚡ Performance",
-    "refactor": "♻️ Code Improvements",
-    "ui": "🎨 UI / Translations",
-    "docs": "📚 Documentation",
-    "test": "🧪 Tests",
-    "ci": "🔄 CI / CD",
-    "chore": "🔧 Maintenance",
-    "other": "📦 Other Changes",
-}
-
-# Conventional commit type → bucket mapping
-TYPE_MAP = {
-    "feat": "feat",
-    "feature": "feat",
-    "fix": "fix",
-    "bugfix": "fix",
-    "hotfix": "fix",
-    "security": "security",
-    "sec": "security",
-    "perf": "perf",
-    "optim": "perf",
-    "refactor": "refactor",
-    "refact": "refactor",
-    "ui": "ui",
-    "style": "ui",
-    "ux": "ui",
-    "docs": "docs",
-    "doc": "docs",
-    "test": "test",
-    "tests": "test",
-    "ci": "ci",
-    "cd": "ci",
-    "build": "ci",
-    "chore": "chore",
-    "maint": "chore",
-    "deps": "chore",
-    "bump": "chore",
-    "revert": "fix",
-}
-
-# Scope overrides
-SCOPE_MAP = {
-    "ui": "ui",
-    "translation": "ui",
-    "translate": "ui",
-    "docs": "docs",
-    "readme": "docs",
-    "test": "test",
-    "tests": "test",
-    "ci": "ci",
-    "workflow": "ci",
-    "actions": "ci",
-}
+__version__ = "2.1.0"
 
 MAX_PER_SECTION = 15
+MAX_HASHES_PER_ITEM = 3
 NEVER_COLLAPSE = ["breaking", "security"]
 
 
-def get_norm_key(msg: str) -> str:
-    n = msg.lower()
-    # Strip conventional commit prefixes
-    n = re.sub(
-        r"^(feat|fix|docs|style|refactor|perf|test|chore|ci|security|build|ui|ux|revert)(\([^)]*\))?(!)?:\s*",
-        "",
-        n,
-    )
-    n = re.sub(r"[\.\!\?\,\;\:\"\'`]", "", n)
-    # Strip common prepositions
-    n = re.sub(r"\b(the|a|an|for|of|in|to|with|from|on|at|by)\b", "", n)
-    # Normalize whitespaces
-    n = re.sub(r"\s+", " ", n)
-    return n.strip()
+def _is_ignored_author(login: str | None, author_name: str) -> bool:
+    check_str = f"{login or ''} {author_name}".lower()
+    if not check_str.strip():
+        return True
+    return any(k in check_str for k in ("faserf", "action", "bot", "dependabot", "fabian", "seitz"))
 
 
-def get_formatted_item(display: str, hashes: list, repo: str, commit_authors: dict) -> str:
-    if hashes:
-        links = []
-        attributions = []
-        for h in hashes:
-            if repo:
-                links.append(f"[{h}](https://github.com/{repo}/commit/{h})")
-            else:
-                links.append(f"`{h}`")
-            # Author attribution logic
-            author = commit_authors.get(h, "")
-            # If author is external (not owner/faserf and not github-actions/dependabot/actions/bot/etc)
-            if author:
-                author_lower = author.lower()
-                is_ignored = (
-                    "faserf" in author_lower
-                    or "action" in author_lower
-                    or "bot" in author_lower
-                    or "dependabot" in author_lower
-                    or "fabian" in author_lower
-                    or "seitz" in author_lower
-                )
-                if not is_ignored:
-                    attributions.append(f"thanks to @{author} for this contribution!")
+def get_formatted_item(
+    display: str,
+    hashes: list[str],
+    repo: str,
+    commit_authors: dict[str, tuple[str | None, str]],
+    contributors: list[str] | None = None,
+) -> str:
+    """Format a changelog bullet with capped commit links, PR links, and compact credit."""
+    linked_display = linkify_references(display, repo)
+    if not hashes:
+        return linked_display
 
-        hash_str = ", ".join(links)
-        attr_str = f" — {', '.join(attributions)}" if attributions else ""
-        return f"{display} ({hash_str}){attr_str}"
-    return display
+    shown = hashes[:MAX_HASHES_PER_ITEM]
+    links = [f"[{h}](https://github.com/{repo}/commit/{h})" if repo else f"`{h}`" for h in shown]
+    if len(hashes) > MAX_HASHES_PER_ITEM:
+        links.append(f"+{len(hashes) - MAX_HASHES_PER_ITEM} more")
+
+    credits: list[str] = []
+    seen_credits: set[str] = set()
+    for h in hashes:
+        login, author_name = commit_authors.get(h, (None, ""))
+        if _is_ignored_author(login, author_name):
+            continue
+        if login:
+            credit = f"@{login}"
+        elif re.match(r"^[a-zA-Z0-9-]+$", author_name):
+            credit = f"@{author_name}"
+        else:
+            credit = author_name
+        if credit and credit not in seen_credits:
+            seen_credits.add(credit)
+            credits.append(credit)
+            if contributors is not None and credit not in contributors:
+                contributors.append(credit)
+
+    hash_str = ", ".join(links)
+    credit_str = f" ({', '.join(credits)})" if credits else ""
+    return f"{linked_display} ({hash_str}){credit_str}"
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Generate structured git changelog.")
-    parser.add_argument("--from-tag", default="", help="Git ref to diff against")
-    parser.add_argument("--total-commits", default="", help="Total commit count input")
-    parser.add_argument("--repo", default="", help="Repository identifier (owner/name)")
-    args = parser.parse_args()
-
-    from_tag = args.from_tag
-    total_commits = args.total_commits
-    repo = args.repo
-
-    if from_tag:
-        git_args = ["git", "log", f"{from_tag}..HEAD", "--pretty=format:%h %an || %s"]
-    else:
-        git_args = ["git", "log", "--pretty=format:%h %an || %s", "--max-count=2000"]
-
-    try:
-        raw_output = subprocess.check_output(git_args, stderr=subprocess.DEVNULL).decode("utf-8", errors="ignore")
-    except subprocess.CalledProcessError:
-        raw_output = ""
-
-    commit_lines = [line.strip() for line in raw_output.splitlines() if line.strip()]
-    commit_authors = {}
-
-    try:
-        total_raw = int(total_commits) if total_commits else len(commit_lines)
-    except ValueError:
-        total_raw = len(commit_lines)
-
-    buckets = {k: [] for k in CATEGORY_ORDER}
-    seen_items = {}
+def categorize_commits(
+    commit_lines: list[str],
+    repo: str = "",
+    addon_slug: str = "",
+    allow_api: bool = True,
+) -> tuple[dict[str, list[dict[str, Any]]], dict[str, tuple[str | None, str]]]:
+    """Parse, filter, deduplicate, and categorize raw git log lines."""
+    commit_authors: dict[str, tuple[str | None, str]] = {}
+    login_cache: dict[str, str | None] = {}
+    buckets: dict[str, list[dict[str, Any]]] = {k: [] for k in CATEGORY_ORDER}
+    seen_items: dict[str, dict[str, Any]] = {}
 
     for line in commit_lines:
         author = ""
+        author_email = ""
         if " || " in line:
-            parts = line.split(" || ", 1)
-            meta, msg = parts[0], parts[1].strip()
+            meta, msg = (p.strip() for p in line.split(" || ", 1))
             meta_parts = meta.split(" ", 1)
             commit_hash = meta_parts[0]
             if len(meta_parts) > 1:
-                author = meta_parts[1].strip()
+                author_raw = meta_parts[1].strip()
+                m_email = re.match(r"^(.*)\s+<([^>]+)>$", author_raw)
+                if m_email:
+                    author, author_email = (
+                        m_email.group(1).strip(),
+                        m_email.group(2).strip(),
+                    )
+                else:
+                    author = author_raw
         else:
             match = re.match(r"^([0-9a-fA-F]+)\s+(.*)$", line)
-            if match:
-                commit_hash = match.group(1)
-                msg = match.group(2).strip()
-            else:
-                commit_hash = ""
-                msg = line.strip()
+            commit_hash, msg = (match.group(1), match.group(2).strip()) if match else ("", line.strip())
 
-        if commit_hash and author:
-            commit_authors[commit_hash] = author
-
+        if commit_hash and (author or author_email):
+            commit_authors[commit_hash] = resolve_github_login(
+                commit_hash,
+                author,
+                author_email,
+                repo,
+                login_cache,
+                allow_api=allow_api,
+            )
         if not msg:
             continue
 
-        # Skip noise commits
-        if any(re.search(p, msg) for p in NOISE_PATTERNS):
+        msg_clean = re.sub(r"\s*\[skip[\s-][^\]]+\]\s*", " ", msg, flags=re.IGNORECASE).strip()
+        if any(re.search(p, msg, re.IGNORECASE) for p in NOISE_PATTERNS) or any(
+            re.search(p, msg_clean, re.IGNORECASE) for p in NOISE_PATTERNS
+        ):
+            continue
+        if re.search(r"release\(([^)]+)\)", msg_clean, re.IGNORECASE):
             continue
 
         bucket = "other"
-        display = msg
+        display = msg_clean
         is_break = False
 
-        conv_match = re.match(r"^([A-Za-z][A-Za-z0-9_-]*)(\([^)]*\))?(!)?:\s*(.+)$", msg)
+        conv_match = re.match(r"^([A-Za-z][A-Za-z0-9_-]*)(\([^)]*\))?(!)?:\s*(.+)$", msg_clean)
         if conv_match:
             raw_type = conv_match.group(1).lower()
-            raw_scope = conv_match.group(2)
-            raw_scope = re.sub(r"[()]", "", raw_scope).lower().strip() if raw_scope else ""
+            raw_scope = re.sub(r"[()]", "", conv_match.group(2)).lower().strip() if conv_match.group(2) else ""
             is_break = bool(conv_match.group(3))
             desc = conv_match.group(4).strip()
 
-            if raw_scope and raw_scope in SCOPE_MAP:
+            if raw_scope and raw_scope in INTERNAL_SCOPES:
+                bucket = SCOPE_MAP.get(raw_scope, "ci")
+            elif raw_scope and raw_scope in SCOPE_MAP:
                 bucket = SCOPE_MAP[raw_scope]
             elif raw_type in TYPE_MAP:
                 bucket = TYPE_MAP[raw_type]
@@ -231,170 +176,275 @@ def main():
             desc_cap = desc[0].upper() + desc[1:] if desc else desc
             display = f"**{raw_scope}:** {desc_cap}" if raw_scope else desc_cap
         else:
-            display = msg[0].upper() + msg[1:] if msg else msg
-            msg_lower = msg.lower()
-            if any(w in msg_lower for w in ["general fix", "small fix", "bug fix", "fixes", "fixed"]) or re.search(
-                r"\bfix(es|ed)?\b", msg_lower
-            ):
-                bucket = "fix"
-            elif any(
-                w in msg_lower
-                for w in [
-                    "ci",
-                    "linter",
-                    "lint fix",
-                    "pipeline",
-                    "workflow",
-                    "github action",
-                    "generate_changelog",
-                    "changelog",
-                ]
-            ):
-                bucket = "ci"
-            elif any(
-                w in msg_lower
-                for w in [
-                    "update depend",
-                    "bump depend",
-                    "renovate",
-                    "dependency update",
-                    "upgrade dep",
-                ]
-            ):
-                bucket = "chore"
-            elif any(
-                w in msg_lower
-                for w in [
-                    "add feature",
-                    "added feature",
-                    "adds feature",
-                    "new feature",
-                    "add support",
-                    "introduce",
-                ]
-            ) or msg_lower.startswith(("add ", "adds ", "expose ", "exposed ")):
-                bucket = "feat"
-            elif any(w in msg_lower for w in ["security", "vulnerability", "cve", "auth"]):
-                bucket = "security"
-            elif any(w in msg_lower for w in ["perf", "speed", "faster", "optim"]):
-                bucket = "perf"
-            elif (
-                "refactor" in msg_lower
-                or "cleanup" in msg_lower
-                or "clean up" in msg_lower
-                or "improve" in msg_lower
-                or msg_lower.startswith(("filter ", "use ", "remove ", "avoid ", "robust "))
-            ):
-                bucket = "refactor"
-            elif any(w in msg_lower for w in ["doc", "readme", "wiki", "guide"]):
-                bucket = "docs"
-            elif any(w in msg_lower for w in ["test", "spec", "unit test"]):
-                bucket = "test"
-            elif any(
-                w in msg_lower
-                for w in [
-                    "ui",
-                    "ux",
-                    "layout",
-                    "style",
-                    "theme",
-                    "translation",
-                    "strings",
-                    "lang",
-                ]
-            ):
-                bucket = "ui"
+            display = msg_clean[0].upper() + msg_clean[1:] if msg_clean else msg_clean
+            bucket = classify_unconventional(msg_clean)
+
+        ver_match = re.search(r"\bv?(\d+\.\d+\.\d+(?:\.\d+)?)\b", display)
+        if ver_match:
+            v_str = ver_match.group(1)
+            v_link = make_version_link(display, v_str)
+            if v_link != v_str:
+                display = display.replace(v_str, v_link, 1)
 
         norm_key = get_norm_key(display)
+        if not norm_key:
+            continue
 
+        issues = extract_resolved_issues(msg_clean)
         if is_break:
-            break_display = f"**{display}**"
             break_key = f"breaking:{norm_key}"
             if break_key in seen_items:
-                existing_break = seen_items[break_key]
-                if commit_hash and commit_hash not in existing_break["hashes"]:
-                    existing_break["hashes"].append(commit_hash)
+                if commit_hash and commit_hash not in seen_items[break_key]["hashes"]:
+                    seen_items[break_key]["hashes"].append(commit_hash)
             else:
                 break_item = {
-                    "display": break_display,
+                    "display": f"**{display}**",
                     "hashes": [commit_hash] if commit_hash else [],
+                    "issues": issues,
                 }
                 seen_items[break_key] = break_item
                 buckets["breaking"].append(break_item)
 
         if norm_key in seen_items:
-            existing_item = seen_items[norm_key]
-            if commit_hash and commit_hash not in existing_item["hashes"]:
-                existing_item["hashes"].append(commit_hash)
+            if commit_hash and commit_hash not in seen_items[norm_key]["hashes"]:
+                seen_items[norm_key]["hashes"].append(commit_hash)
+            for num in issues:
+                if num not in seen_items[norm_key].setdefault("issues", []):
+                    seen_items[norm_key]["issues"].append(num)
             continue
 
-        item = {"display": display, "hashes": [commit_hash] if commit_hash else []}
+        item = {
+            "display": display,
+            "hashes": [commit_hash] if commit_hash else [],
+            "issues": issues,
+        }
         seen_items[norm_key] = item
         buckets[bucket].append(item)
 
-    out = []
-    has_any = False
-    filtered_count = sum(len(buckets[k]) for k in CATEGORY_ORDER)
+    return buckets, commit_authors
+
+
+def _render_bucket_items(
+    out: list[str],
+    items: list[dict[str, Any]],
+    *,
+    repo: str,
+    commit_authors: dict[str, tuple[str | None, str]],
+    contributors: list[str],
+    collapse: bool,
+    limit: int | None = None,
+) -> None:
+    visible = items[:limit] if limit else items
+    if collapse and len(visible) > MAX_PER_SECTION:
+        for entry in visible[:MAX_PER_SECTION]:
+            out.append(f"- {get_formatted_item(entry['display'], entry['hashes'], repo, commit_authors, contributors)}")
+        remaining = len(visible) - MAX_PER_SECTION
+        out.extend(["", "<details>", f"<summary>Show {remaining} more changes…</summary>", ""])
+        for entry in visible[MAX_PER_SECTION:]:
+            out.append(f"- {get_formatted_item(entry['display'], entry['hashes'], repo, commit_authors, contributors)}")
+        out.extend(["", "</details>"])
+    else:
+        for entry in visible:
+            out.append(f"- {get_formatted_item(entry['display'], entry['hashes'], repo, commit_authors, contributors)}")
+
+
+def render_changelog(
+    buckets: dict[str, list[dict[str, Any]]],
+    commit_authors: dict[str, tuple[str | None, str]],
+    *,
+    repo: str = "",
+    from_tag: str = "",
+    to_ref: str = "HEAD",
+    total_raw: int = 0,
+    output_format: str = "github",
+    heading: str = "",
+    caution: str = "",
+    custom_note: str = "",
+) -> str:
+    """Render categorized buckets into GitHub Release or CHANGELOG.md markdown."""
+    out: list[str] = []
+    if heading:
+        out.extend([heading, ""])
+    if caution:
+        out.extend([caution.strip(), ""])
+
+    contributors: list[str] = []
+    all_issues = sorted(
+        {num for cat_items in buckets.values() for entry in cat_items for num in entry.get("issues", [])}
+    )
 
     if buckets["breaking"]:
-        has_any = True
-        out.append("> [!CAUTION]")
-        out.append("> **This release contains breaking changes. Please review before updating.**")
-        out.append(">")
-        for item in buckets["breaking"]:
-            formatted = get_formatted_item(item["display"], item["hashes"], repo, commit_authors)
+        out.extend(
+            [
+                "> [!CAUTION]",
+                "> **This release contains breaking changes. Please review before updating.**",
+                ">",
+            ]
+        )
+        for entry in buckets["breaking"]:
+            formatted = get_formatted_item(entry["display"], entry["hashes"], repo, commit_authors, contributors)
             out.append(f"> - {formatted}")
         out.append("")
 
-    for key in CATEGORY_ORDER:
-        if key == "breaking":
+    has_user = False
+    for key in USER_CATEGORIES:
+        items = buckets[key]
+        if not items:
             continue
-        bucket = buckets[key]
-        if not bucket:
-            continue
-        has_any = True
-
-        out.append(f"### {CATEGORY_EMOJI[key]}")
+        has_user = True
+        out.extend([f"### {CATEGORY_EMOJI[key]}", ""])
+        _render_bucket_items(
+            out,
+            items,
+            repo=repo,
+            commit_authors=commit_authors,
+            contributors=contributors,
+            collapse=(output_format == "github" and key not in NEVER_COLLAPSE),
+            limit=30 if output_format == "changelog-md" else None,
+        )
         out.append("")
 
-        collapse = (len(bucket) > MAX_PER_SECTION) and (key not in NEVER_COLLAPSE)
-
-        if collapse:
-            for i in range(MAX_PER_SECTION):
-                formatted = get_formatted_item(bucket[i]["display"], bucket[i]["hashes"], repo, commit_authors)
-                out.append(f"- {formatted}")
-            remaining = len(bucket) - MAX_PER_SECTION
+    if output_format == "changelog-md":
+        md_extra = ["refactor", "chore", "other"] + ([] if has_user else ["ci", "test"])
+        for key in md_extra:
+            items = buckets[key]
+            if not items:
+                continue
+            has_user = True
+            out.extend([f"### {CATEGORY_EMOJI[key]}", ""])
+            _render_bucket_items(
+                out,
+                items,
+                repo=repo,
+                commit_authors=commit_authors,
+                contributors=contributors,
+                collapse=False,
+                limit=30,
+            )
             out.append("")
-            out.append("<details>")
-            out.append(f"<summary>Show {remaining} more changes…</summary>")
-            out.append("")
-            for i in range(MAX_PER_SECTION, len(bucket)):
-                formatted = get_formatted_item(bucket[i]["display"], bucket[i]["hashes"], repo, commit_authors)
-                out.append(f"- {formatted}")
-            out.append("")
-            out.append("</details>")
-        else:
-            for item in bucket:
-                formatted = get_formatted_item(item["display"], item["hashes"], repo, commit_authors)
-                out.append(f"- {formatted}")
-        out.append("")
-
-    if not has_any:
-        out.append("> *No categorised changes found in this release.*")
-        out.append("> Most commits were maintenance, dependency updates, or automated changes.")
-        out.append("")
-
-    range_str = f"{from_tag}..HEAD" if from_tag else "all history"
-    out.append("---")
-
-    if total_raw > 0:
-        out.append(f"*{filtered_count} significant changes from {total_raw} total commits since `{from_tag}`.*")
     else:
-        out.append(f"*Changelog generated from `{range_str}`.*")
+        internal_total = sum(len(buckets[k]) for k in INTERNAL_CATEGORIES)
+        if internal_total > 0:
+            has_user = True
+            out.extend(
+                [
+                    "<details>",
+                    f"<summary>🛠️ Developer & Maintenance Changes ({internal_total})</summary>",
+                    "",
+                ]
+            )
+            for key in INTERNAL_CATEGORIES:
+                items = buckets[key]
+                if not items:
+                    continue
+                out.extend([f"#### {CATEGORY_EMOJI[key]}", ""])
+                _render_bucket_items(
+                    out,
+                    items,
+                    repo=repo,
+                    commit_authors=commit_authors,
+                    contributors=contributors,
+                    collapse=False,
+                )
+                out.append("")
+            out.extend(["</details>", ""])
 
-    sys.stdout.reconfigure(encoding="utf-8")
-    print("\n".join(out))
+    if custom_note and custom_note not in (
+        "Manual release via Orchestrator",
+        "Automatic release after dependency update",
+    ):
+        has_user = True
+        out.extend(["### 📌 Release Note", f"- {custom_note}", ""])
+
+    if all_issues and output_format == "github":
+        issue_links = [f"[#{n}](https://github.com/{repo}/issues/{n})" if repo else f"#{n}" for n in all_issues[:20]]
+        out.extend(["### 🔗 Resolved Issues", f"- {', '.join(issue_links)}", ""])
+
+    if contributors and output_format == "github":
+        out.extend(
+            [
+                "### 🙌 Contributors",
+                f"Thank you to {', '.join(contributors)} for contributing to this release!",
+                "",
+            ]
+        )
+
+    if not has_user and not buckets["breaking"]:
+        if output_format == "changelog-md":
+            out.extend([f"- {custom_note or 'Maintenance and dependency updates.'}", ""])
+        else:
+            out.extend(
+                [
+                    "> *No categorised changes found in this release.*",
+                    "> Most commits were maintenance, dependency updates, or automated changes.",
+                    "",
+                ]
+            )
+
+    if output_format == "github":
+        filtered_count = sum(len(buckets[k]) for k in CATEGORY_ORDER)
+        range_str = f"{from_tag}..{to_ref}" if from_tag else "all history"
+        out.append("---")
+        if total_raw > 0:
+            chg_w = "change" if filtered_count == 1 else "changes"
+            cmt_w = "commit" if total_raw == 1 else "commits"
+            since_part = f" since `{from_tag}`" if from_tag else " in initial release"
+            out.append(f"*{filtered_count} significant {chg_w} from {total_raw} {cmt_w}{since_part}.*")
+        else:
+            out.append(f"*Changelog generated from `{range_str}`.*")
+
+    return "\n".join(out).rstrip() + "\n"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Generate structured git changelog.")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument("--from-tag", default="", help="Git ref to diff against")
+    parser.add_argument("--to-ref", default="HEAD", help="Git end ref (default HEAD)")
+    parser.add_argument("--total-commits", default="", help="Total commit count input")
+    parser.add_argument("--repo", default="", help="Repository identifier (owner/name)")
+    parser.add_argument("--paths", nargs="*", default=[], help="Optional pathspecs")
+    parser.add_argument("--addon-slug", default="", help="Optional monorepo app slug")
+    parser.add_argument(
+        "--format",
+        dest="output_format",
+        choices=["github", "changelog-md"],
+        default="github",
+        help="Output markdown format",
+    )
+    parser.add_argument("--heading", default="", help="Optional markdown heading")
+    parser.add_argument("--custom-note", default="", help="Optional release note")
+    parser.add_argument("--no-api", action="store_true", help="Disable GitHub API author lookups")
+    args = parser.parse_args()
+
+    commit_lines = collect_commits(from_ref=args.from_tag, to_ref=args.to_ref, paths=args.paths)
+    try:
+        total_raw = int(args.total_commits) if args.total_commits else len(commit_lines)
+    except ValueError:
+        total_raw = len(commit_lines)
+
+    buckets, commit_authors = categorize_commits(
+        commit_lines,
+        repo=args.repo,
+        addon_slug=args.addon_slug,
+        allow_api=not args.no_api,
+    )
+    rendered = render_changelog(
+        buckets,
+        commit_authors,
+        repo=args.repo,
+        from_tag=args.from_tag,
+        to_ref=args.to_ref,
+        total_raw=total_raw,
+        output_format=args.output_format,
+        heading=args.heading,
+        custom_note=args.custom_note,
+    )
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")
+    print(rendered, end="")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

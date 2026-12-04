@@ -17,6 +17,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+__version__ = "1.1.0"
+
 MAX_READ_CHARS = 16000
 MAX_CMD_CHARS = 8000
 MAX_AUTO_COMMITS_PER_PR = 2

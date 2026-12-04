@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.15 (2026-12-02)
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+
+### 🔧 Maintenance
+
+- ⬆️ Update ghcr.io/home-assistant/home-assistant Docker tag to v[2026.12.0](https://github.com/home-assistant/core/releases/tag/2026.12.0) ([#1440](https://github.com/FaserF/hassio-addons/issues/1440)) ([f00632b9](https://github.com/FaserF/hassio-addons/commit/f00632b9))
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) ([#1405](https://github.com/FaserF/hassio-addons/issues/1405)) ([2756ef60](https://github.com/FaserF/hassio-addons/commit/2756ef60))
+
 ## 1.0.14 (2026-11-24)
 
 ### ✨ Features

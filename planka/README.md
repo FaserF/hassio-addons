@@ -9,6 +9,8 @@
 
 > The elegant open source project tracking tool
 
+📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/planka/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
 ---
 
 ## 📖 About
