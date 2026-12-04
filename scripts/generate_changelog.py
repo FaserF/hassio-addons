@@ -48,7 +48,7 @@ else:
         resolve_github_login,
     )
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 MAX_PER_SECTION = 15
 MAX_HASHES_PER_ITEM = 3
@@ -100,6 +100,59 @@ def get_formatted_item(
     hash_str = ", ".join(links)
     credit_str = f" ({', '.join(credits)})" if credits else ""
     return f"{linked_display} ({hash_str}){credit_str}"
+
+
+def format_latest_commit(
+    commit_lines: list[str],
+    repo: str = "",
+    commit_authors: dict[str, tuple[str | None, str]] | None = None,
+) -> str:
+    """Return formatted highlight for the newest commit that triggered an edge update."""
+    fallback: tuple[str, str] | None = None
+    for line in commit_lines:
+        if " || " in line:
+            meta, msg = (p.strip() for p in line.split(" || ", 1))
+            commit_hash = meta.split(" ", 1)[0]
+        else:
+            m = re.match(r"^([0-9a-fA-F]+)\s+(.*)$", line)
+            commit_hash, msg = (m.group(1), m.group(2).strip()) if m else ("", line.strip())
+        msg_clean = re.sub(r"\s*\[skip[\s-][^\]]+\]\s*", " ", msg, flags=re.IGNORECASE).strip()
+        if not msg_clean:
+            continue
+        if fallback is None:
+            fallback = (commit_hash, msg_clean)
+        if re.search(
+            r"^(?:chore:\s*(?:prepare edge branch|remove unsupported Apps from edge|regenerate)|Merge (?:pull request|branch))",
+            msg_clean,
+            re.IGNORECASE,
+        ):
+            continue
+        chosen = (commit_hash, msg_clean)
+        break
+    else:
+        if fallback is None:
+            return ""
+        chosen = fallback
+
+    sha, raw_msg = chosen
+    conv = re.match(r"^([A-Za-z][A-Za-z0-9_-]*)(\([^)]*\))?(!)?:\s*(.+)$", raw_msg)
+    if conv:
+        scope = re.sub(r"[()]", "", conv.group(2)).strip() if conv.group(2) else ""
+        desc = conv.group(4).strip()
+        desc = desc[0].upper() + desc[1:] if desc else desc
+        subject = f"{scope}: {desc}" if scope else desc
+    else:
+        subject = raw_msg[0].upper() + raw_msg[1:] if raw_msg else raw_msg
+    linked = linkify_references(subject, repo)
+    sha_ref = f"[`{sha}`](https://github.com/{repo}/commit/{sha})" if (repo and sha) else (f"`{sha}`" if sha else "")
+    author_note = ""
+    if commit_authors and sha in commit_authors:
+        login, author_name = commit_authors[sha]
+        if not _is_ignored_author(login, author_name):
+            credit = f"@{login}" if login else author_name
+            if credit:
+                author_note = f" by {credit}"
+    return f"**{linked}** ({sha_ref}{author_note})" if sha_ref else f"**{linked}**{author_note}"
 
 
 def categorize_commits(
@@ -260,6 +313,7 @@ def render_changelog(
     heading: str = "",
     caution: str = "",
     custom_note: str = "",
+    latest_highlight: str = "",
 ) -> str:
     """Render categorized buckets into GitHub Release or CHANGELOG.md markdown."""
     out: list[str] = []
@@ -267,6 +321,8 @@ def render_changelog(
         out.extend([heading, ""])
     if caution:
         out.extend([caution.strip(), ""])
+    if latest_highlight:
+        out.extend([f"> 🚀 **Latest Edge Update Trigger:** {latest_highlight}", ""])
 
     contributors: list[str] = []
     all_issues = sorted(
@@ -414,6 +470,11 @@ def main() -> int:
     )
     parser.add_argument("--heading", default="", help="Optional markdown heading")
     parser.add_argument("--custom-note", default="", help="Optional release note")
+    parser.add_argument(
+        "--highlight-latest",
+        action="store_true",
+        help="Highlight the newest trigger commit at the top (auto-enabled for -dev/edge headings)",
+    )
     parser.add_argument("--no-api", action="store_true", help="Disable GitHub API author lookups")
     args = parser.parse_args()
 
@@ -429,6 +490,12 @@ def main() -> int:
         addon_slug=args.addon_slug,
         allow_api=not args.no_api,
     )
+    is_edge_heading = "-dev" in args.heading.lower() or "edge" in args.heading.lower()
+    latest_highlight = (
+        format_latest_commit(commit_lines, repo=args.repo, commit_authors=commit_authors)
+        if (args.highlight_latest or is_edge_heading)
+        else ""
+    )
     rendered = render_changelog(
         buckets,
         commit_authors,
@@ -439,6 +506,7 @@ def main() -> int:
         output_format=args.output_format,
         heading=args.heading,
         custom_note=args.custom_note,
+        latest_highlight=latest_highlight,
     )
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8")
