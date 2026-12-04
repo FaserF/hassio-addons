@@ -139,7 +139,7 @@ install_integration() {
 				NESTED_DIR=$(find "${TMP_BUILD}/extracted" -name "manifest.json" -exec dirname {} \; | head -n 1)
 				if [ -n "$NESTED_DIR" ]; then
 					mkdir -p "${TMP_BUILD}/custom_components/alivro"
-					cp -rf "${NESTED_DIR}/"* "${TMP_BUILD}/custom_components/alivro/"
+					cp -Rf "${NESTED_DIR}/"* "${TMP_BUILD}/custom_components/alivro/"
 					SUCCESS="true"
 				fi
 			fi
@@ -157,7 +157,7 @@ install_integration() {
 		fi
 
 		mkdir -p "${HA_CONFIG_ROOT}/custom_components"
-		cp -rf "${TMP_BUILD}/custom_components/alivro" "${HA_CONFIG_ROOT}/custom_components/"
+		cp -Rf "${TMP_BUILD}/custom_components/alivro" "${HA_CONFIG_ROOT}/custom_components/"
 
 		if [ -d "$INTEGRATION_DIR" ] && [ -f "$INTEGRATION_DIR/manifest.json" ]; then
 			bashio::log.green "✅ Alivro integration successfully installed/updated at $INTEGRATION_DIR"
