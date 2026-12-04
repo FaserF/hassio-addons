@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.18-dev-20261202-1327-2b4a263 (2026-12-04)
+
+> 🚀 **Latest Edge Update Trigger:** **Auto-fix (ruff,prettier,markdownlint) + update project manifests** ([`97d34187`](https://github.com/FaserF/hassio-addons/commit/97d34187))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+
 ## 0.4.17 (2026-12-02)
 
 ### 📦 Dependencies

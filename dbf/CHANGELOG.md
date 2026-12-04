@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.14-dev-20261202-1327-2b4a263 (2026-12-04)
+
+> 🚀 **Latest Edge Update Trigger:** **Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder** ([`2b4a263b`](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+
+### 🐛 Bug Fixes
+
+- **dbf:** Allow configuring API host and expose WebSocket API port (Fixes [#1402](https://github.com/FaserF/hassio-addons/issues/1402)) ([f715fd34](https://github.com/FaserF/hassio-addons/commit/f715fd34))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+
+### 🔧 Maintenance
+
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) ([#1405](https://github.com/FaserF/hassio-addons/issues/1405)) ([2756ef60](https://github.com/FaserF/hassio-addons/commit/2756ef60))
+
 ## 1.1.13 (2026-11-25)
 
 ### ✨ Features

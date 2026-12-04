@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.10-dev-20261202-1327-2b4a263 (2026-12-04)
+
+> 🚀 **Latest Edge Update Trigger:** **Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder** ([`2b4a263b`](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+
 ## 0.2.9 (2026-11-12)
 
 ### 📦 Dependencies

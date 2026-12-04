@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.4.3-dev-20261202-1327-2b4a263 (2026-12-04)
+
+> 🚀 **Latest Edge Update Trigger:** **Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder** ([`2b4a263b`](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+
+### 🎨 UI / Translations
+
+- Apply ruff, mypy, and redacted-placeholder fixes across addons and scripts ([a9368d72](https://github.com/FaserF/hassio-addons/commit/a9368d72))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+
+### 🔧 Maintenance
+
+- ⬆️ Update ghcr.io/home-assistant/base-python Docker tag to v3.15 ([#1292](https://github.com/FaserF/hassio-addons/issues/1292)) ([cf363e81](https://github.com/FaserF/hassio-addons/commit/cf363e81))
+
 ## 2.4.2 (2026-10-27)
 
 ### ✨ Features

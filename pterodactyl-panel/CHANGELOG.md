@@ -1,3 +1,17 @@
+# Changelog
+
+## 1.3.10-dev-20261204-0445-36cfea5 (2026-12-04)
+
+> 🚀 **Latest Edge Update Trigger:** **ci: Resolve actionlint, shellcheck, EntraMirror cryptography pin, and pterodactyl apk repo mismatch** ([`36cfea5b`](https://github.com/FaserF/hassio-addons/commit/36cfea5b))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+
+### 🔧 Maintenance
+
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) ([#1405](https://github.com/FaserF/hassio-addons/issues/1405)) ([2756ef60](https://github.com/FaserF/hassio-addons/commit/2756ef60))
+
 <!-- markdownlint-disable MD024 -->
 
 # Changelog
