@@ -110,7 +110,7 @@ jobs:
           while IFS= read -r file; do
             [ -z "$file" ] && continue
             case "$file" in
-              .github/*|.unsupported/*|.scripts/*|scripts/*|docs/*|tests/*|*.md|*/*.md|*/*/*.md|LICENSE*|pyproject.toml|.pre-commit-config.yaml|.ruff.toml|.yamllint*|renovate.json*|project_*.json)
+              .github/*|.unsupported/*|.scripts/*|scripts/*|docs/*|tests/*|*.md|LICENSE*|pyproject.toml|.pre-commit-config.yaml|.ruff.toml|.yamllint*|renovate.json*|project_*.json)
                 continue
                 ;;
             esac

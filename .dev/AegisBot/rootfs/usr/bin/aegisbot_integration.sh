@@ -139,7 +139,7 @@ install_integration() {
 				NESTED_DIR=$(find "${TMP_BUILD}/extracted" -name "manifest.json" -exec dirname {} \; | head -n 1)
 				if [ -n "$NESTED_DIR" ]; then
 					mkdir -p "${TMP_BUILD}/custom_components/aegisbot"
-					cp -rf "${NESTED_DIR}/"* "${TMP_BUILD}/custom_components/aegisbot/"
+					cp -Rf "${NESTED_DIR}/"* "${TMP_BUILD}/custom_components/aegisbot/"
 					SUCCESS="true"
 				fi
 			fi
@@ -157,7 +157,7 @@ install_integration() {
 		fi
 
 		mkdir -p "${HA_CONFIG_ROOT}/custom_components"
-		cp -rf "${TMP_BUILD}/custom_components/aegisbot" "${HA_CONFIG_ROOT}/custom_components/"
+		cp -Rf "${TMP_BUILD}/custom_components/aegisbot" "${HA_CONFIG_ROOT}/custom_components/"
 
 		if [ -d "$INTEGRATION_DIR" ] && [ -f "$INTEGRATION_DIR/manifest.json" ]; then
 			bashio::log.green "✅ AegisBot integration successfully installed/updated at $INTEGRATION_DIR"
