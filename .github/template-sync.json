@@ -1,0 +1,18 @@
+{
+  "scripts": {
+    "changelog_lib.py": "1.0.0",
+    "check_encoding.py": "1.0.0",
+    "check_private_data.py": "1.1.0",
+    "generate_changelog.py": "2.2.0",
+    "openhands_resolver.py": "1.2.0",
+    "openhands_resolver_helpers.py": "legacy",
+    "release_details.py": "2.2.0",
+    "release_sync.py": "1.0.0",
+    "smart_beta.py": "1.0.0",
+    "update_templates.py": "1.1.0",
+    "version_manager.py": "2.1.0"
+  },
+  "sync_tool_version": "2.0.0",
+  "template_ref": "v1.3.0",
+  "template_repo": "FaserF/repo-template"
+}

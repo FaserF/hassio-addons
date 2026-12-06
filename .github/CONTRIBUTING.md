@@ -1,4 +1,4 @@
-## Issues and feature requests
+# Issues and feature requests
 
 You've found a bug in the source code, a mistake in the documentation or maybe
 you'd like a new feature? You can help us by submitting an issue to our
