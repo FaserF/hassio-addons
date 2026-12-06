@@ -100,8 +100,8 @@ install_integration() {
 		fi
 
 		mkdir -p "${HA_CONFIG_ROOT}/custom_components"
-		# Use cp -rf for forceful copy
-		cp -rf "/tmp/ha-whatsapp_install/custom_components/whatsapp" "${HA_CONFIG_ROOT}/custom_components/"
+		# Use cp -Rf (POSIX) for forceful recursive copy
+		cp -Rf "/tmp/ha-whatsapp_install/custom_components/whatsapp" "${HA_CONFIG_ROOT}/custom_components/"
 
 		# Double check installation
 		if [ -d "$INTEGRATION_DIR" ]; then
