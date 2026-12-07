@@ -36,6 +36,7 @@
 ### 📦 Other Changes
 
 - Release 2.5.21 (FaserF/ShieldDNS v1.13.14) ([a0f04817](https://github.com/FaserF/hassio-addons/commit/a0f04817))
+
 ## 2.5.20 (2026-11-19)
 
 ### ✨ Features

@@ -1,11 +1,11 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-07T01:21:43.330166",
+  "timestamp": "2026-12-07T02:39:49.550164",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
-      "version": "0.6.2",
+      "version": "0.7.0",
       "description": "Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-aegisbot-{arch}",
@@ -52,7 +52,7 @@
     },
     "ShieldDNS": {
       "name": "ShieldDNS",
-      "version": "2.5.21",
+      "version": "2.5.23",
       "description": "DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-shielddns-{arch}",
