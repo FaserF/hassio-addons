@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 (2026-12-07)
+
+### 📌 Release Note
+- Graduate AegisBot to main repository with pre-baked v0.1.0 product image
+
 ## 0.6.2 (2026-12-07)
 
 ### ✨ New Features
