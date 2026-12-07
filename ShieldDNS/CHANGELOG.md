@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.23 (2026-12-07)
+
+### 🐛 Bug Fixes
+
+- ⬆️ Update dependency FaserF/ShieldDNS to v1.13.16 (move PolicyProxy LAN/Tailnet ports from `5355`/`5356` to `15355`/`15356` to avoid LLMNR `5355` conflict on HA OS; use unique temp file in `geo.go`)
+
 ## 2.5.22 (2026-12-07)
 
 ### 🐛 Bug Fixes
