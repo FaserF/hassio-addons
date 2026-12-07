@@ -1,3 +1,5 @@
+# Contributing
+
 ## Issues and feature requests
 
 You've found a bug in the source code, a mistake in the documentation or maybe

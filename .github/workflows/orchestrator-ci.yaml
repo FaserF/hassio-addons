@@ -378,10 +378,19 @@ jobs:
         continue-on-error: ${{ matrix.App == 'netboot-xyz' }}
 
       # 5. Platinum Compliance (S6, Healthcheck, OCI, Translations, Images)
-      - name: 🐍 Set up Python
+      - name: 🐍 Set up Python (3.15 preferred)
+        id: setup-python-primary
         uses: actions/setup-python@v7
+        continue-on-error: true
         with:
           python-version: "3.15"
+          cache: "pip"
+
+      - name: 🐍 Set up Python (3.14 fallback)
+        if: steps.setup-python-primary.outcome != 'success'
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
           cache: "pip"
 
       - name: 📦 Install Compliance Deps

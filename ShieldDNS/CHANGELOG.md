@@ -25,6 +25,7 @@
 - Release 2.5.23 (FaserF/ShieldDNS v1.13.16) ([b7c06491](https://github.com/FaserF/hassio-addons/commit/b7c06491))
 - Release 2.5.22 (FaserF/ShieldDNS v1.13.15) ([dddc0bbb](https://github.com/FaserF/hassio-addons/commit/dddc0bbb))
 - Release 2.5.21 (FaserF/ShieldDNS v1.13.14) ([a0f04817](https://github.com/FaserF/hassio-addons/commit/a0f04817))
+
 ## 2.5.22 (2026-12-07)
 
 ### ✨ New Features
@@ -49,6 +50,7 @@
 
 - Release 2.5.22 (FaserF/ShieldDNS v1.13.15) ([dddc0bbb](https://github.com/FaserF/hassio-addons/commit/dddc0bbb))
 - Release 2.5.21 (FaserF/ShieldDNS v1.13.14) ([a0f04817](https://github.com/FaserF/hassio-addons/commit/a0f04817))
+
 ## 2.5.21 (2026-12-07)
 
 ### ✨ New Features
