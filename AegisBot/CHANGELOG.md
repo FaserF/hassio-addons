@@ -96,6 +96,7 @@
 ### 📦 Other Changes
 
 - Standardize log_level configuration and handling across all add-ons ([7ddda206](https://github.com/FaserF/hassio-addons/commit/7ddda206))
+
 ## 0.6.1 (2026-08-19)
 
 ### ✨ Features
