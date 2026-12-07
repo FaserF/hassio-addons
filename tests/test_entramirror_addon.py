@@ -5,7 +5,7 @@ from pathlib import Path
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-ENTRAMIRROR_CONFIG = REPO_ROOT / ".dev" / "EntraMirror" / "config.yaml"
+ENTRAMIRROR_CONFIG = REPO_ROOT / "EntraMirror" / "config.yaml"
 
 
 def test_entramirror_optional_host_port_with_ingress() -> None:

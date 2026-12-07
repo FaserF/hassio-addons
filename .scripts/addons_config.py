@@ -4,11 +4,9 @@ Used across CI scripts, documentation generators, and README formatters.
 """
 
 DEV_ADDONS: set[str] = {
-    "aegisbot",
     "solumati",
     "alivro",
     "antigravity",
-    "entramirror",
     "wiki.js3",
     "switchcraft",
     "googlehome",

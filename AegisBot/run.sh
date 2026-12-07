@@ -18,8 +18,8 @@ _show_app_banner() {
 	if [ -z "$VERSION" ]; then
 		VERSION="unknown"
 	fi
-	local NAME="EntraMirror"
-	local GITHUB_PATH="EntraMirror"
+	local NAME="AegisBot"
+	local GITHUB_PATH="AegisBot"
 	local UNSUPPORTED="false"
 	local MAINTAINER="FaserF"
 	local REPO="$MAINTAINER/hassio-addons"
@@ -223,17 +223,20 @@ fi
 # </App_BANNER_INJECTION>
 
 export PATH="/usr/local/bin:/root/.local/bin:$PATH"
-# shellcheck disable=SC1091
 . /usr/lib/bashio/app.sh
 # Enable strict mode
 set -e
+# shellcheck disable=SC1091
+
+# Get App Version
 
 # --- CONFIGURATION ---
-DATA_DIR="/data"
-SNAPSHOTS_DIR="$DATA_DIR/snapshots"
-SECRETS_DIR="$DATA_DIR/secrets"
+DATA_DIR="/data/aegisbot"
+DB_DIR="$DATA_DIR/database"
+PLUGINS_DIR="$DATA_DIR/plugins"
+UPLOADS_DIR="$DATA_DIR/uploads"
 
-bashio::log.info "Starting EntraMirror App initialization..."
+bashio::log.info "Starting AegisBot App initialization..."
 
 # --- FACTORY RESET CHECK (DANGEROUS!) ---
 if bashio::config.true 'reset_database'; then
@@ -249,22 +252,23 @@ if bashio::config.true 'reset_database'; then
 	bashio::log.warning "=================================================="
 	bashio::log.warning "ALL DATA WILL BE PERMANENTLY DELETED!"
 	bashio::log.warning "This includes:"
-	bashio::log.warning "  - All tenant configurations and credentials"
-	bashio::log.warning "  - All backups and snapshot archives"
-	bashio::log.warning "  - All schedules and audit history"
+	bashio::log.warning "  - All user accounts and settings"
+	bashio::log.warning "  - All moderation logs and history"
+	bashio::log.warning "  - All blacklist entries"
+	bashio::log.warning "  - All uploaded files"
 	bashio::log.warning "=================================================="
 
 	# Create timestamped backup before deleting
-	BACKUP_DIR="/data/entramirror_backups"
+	BACKUP_DIR="/data/aegisbot_backups"
 	mkdir -p "$BACKUP_DIR"
 	TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-	BACKUP_FILE="$BACKUP_DIR/entramirror_backup_${TIMESTAMP}.tar.gz"
+	BACKUP_FILE="$BACKUP_DIR/aegisbot_backup_${TIMESTAMP}.tar.gz"
 
-	if [ -f "$DATA_DIR/entramirror.db" ] || [ -d "$SNAPSHOTS_DIR" ]; then
+	if [ -d "$DATA_DIR" ]; then
 		bashio::log.info "Creating backup before data reset..."
 		bashio::log.info "Backup location: $BACKUP_FILE"
 
-		if tar -czf "$BACKUP_FILE" -C "$DATA_DIR" entramirror.db snapshots secrets 2>/dev/null; then
+		if tar -czf "$BACKUP_FILE" -C "$(dirname "$DATA_DIR")" "$(basename "$DATA_DIR")" 2>/dev/null; then
 			bashio::log.info "Backup created successfully: $BACKUP_FILE"
 		else
 			bashio::log.warning "Backup failed, continuing with reset..."
@@ -279,11 +283,15 @@ if bashio::config.true 'reset_database'; then
 
 	bashio::log.info "Proceeding with database reset..."
 
-	# Delete database and secrets
-	rm -f "$DATA_DIR/entramirror.db" "$DATA_DIR/entramirror.sqlite" 2>/dev/null || true
-	rm -rf "${SECRETS_DIR:?}"/* 2>/dev/null || true
-	rm -rf "${SNAPSHOTS_DIR:?}"/* 2>/dev/null || true
-	sync
+	# Delete all data
+	if [ -d "$DATA_DIR" ]; then
+		bashio::log.info "Deleting all data in $DATA_DIR..."
+		find "$DATA_DIR" -mindepth 1 -delete
+		sync # Ensure filesystem changes are written
+	fi
+
+	# Force removal of all SQLite database files across data locations
+	rm -f "$DB_DIR/aegisbot.db" "$DB_DIR/aegisbot.sqlite" "/data/aegisbot.db" "/app/backend/aegisbot.db" 2>/dev/null || true
 
 	bashio::log.info "=================================================="
 	bashio::log.info "   ✅ DATABASE RESET COMPLETE"
@@ -295,6 +303,8 @@ if bashio::config.true 'reset_database'; then
 	bashio::log.warning "Otherwise, the database will be wiped again on next restart."
 	bashio::log.info "=================================================="
 
+	# Reset database options to false to prevent repeat wipes
+	# This uses the shared bashio::app.option helper for a robust update
 	if bashio::app.option 'reset_database' && bashio::app.option 'reset_database_confirm'; then
 		bashio::log.info "Database reset flags successfully cleared."
 	else
@@ -303,8 +313,9 @@ if bashio::config.true 'reset_database'; then
 fi
 
 # --- CREATE DATA DIRECTORIES ---
-mkdir -p "$SNAPSHOTS_DIR"
-mkdir -p "$SECRETS_DIR"
+mkdir -p "$DB_DIR"
+mkdir -p "$PLUGINS_DIR"
+mkdir -p "$UPLOADS_DIR"
 
 # --- READ CONFIGURATION FROM HA UI ---
 bashio::log.info "Reading configuration from Home Assistant..."
@@ -330,22 +341,51 @@ esac
 export LOG_LEVEL
 bashio::log.info "Log level set to: $LOG_LEVEL"
 
-# Database URL
-export ENTRAMIRROR_DATABASE_URL="sqlite+aiosqlite:////data/entramirror.db"
+# Database Configuration
+DB_TYPE=$(bashio::config 'database.type')
+
+if [[ "$DB_TYPE" == "postgresql" ]]; then
+	PG_HOST=$(bashio::config 'database.postgresql_host')
+	PG_PORT=$(bashio::config 'database.postgresql_port')
+	PG_USER=$(bashio::config 'database.postgresql_user')
+	PG_PASS=$(bashio::config 'database.postgresql_password')
+	PG_DB=$(bashio::config 'database.postgresql_database')
+
+	export DATABASE_URL="postgresql+asyncpg://$PG_USER:$PG_PASS@$PG_HOST:$PG_PORT/$PG_DB"
+	bashio::log.info "Using PostgreSQL database at $PG_HOST:$PG_PORT"
+else
+	export DATABASE_URL="sqlite+aiosqlite:///$DB_DIR/aegisbot.db"
+	bashio::log.info "Using SQLite database"
+fi
 
 # Secret Key
 if bashio::config.has_value 'secret_key' && [ -n "$(bashio::config 'secret_key')" ]; then
 	SECRET_KEY=$(bashio::config 'secret_key')
-	export ENTRAMIRROR_SECRET_KEY="$SECRET_KEY"
+	export SECRET_KEY
 	bashio::log.info "Using configured secret key"
 else
+	# Generate or load secret key
 	if [ ! -f "$DATA_DIR/.secret_key" ]; then
 		bashio::log.info "Generating secret key..."
 		python3 -c 'import secrets; print(secrets.token_urlsafe(32))' >"$DATA_DIR/.secret_key"
 	fi
 	SECRET_KEY=$(cat "$DATA_DIR/.secret_key")
-	export ENTRAMIRROR_SECRET_KEY="$SECRET_KEY"
+	export SECRET_KEY
 	bashio::log.info "Using auto-generated secret key"
+fi
+
+# Project Name
+PROJECT_NAME=$(bashio::config 'project_name')
+export PROJECT_NAME
+
+# Telegram Credentials
+if bashio::config.has_value 'telegram_bot_token'; then
+	TELEGRAM_BOT_TOKEN=$(bashio::config 'telegram_bot_token')
+	export TELEGRAM_BOT_TOKEN
+fi
+if bashio::config.has_value 'telegram_bot_username'; then
+	TELEGRAM_BOT_USERNAME=$(bashio::config 'telegram_bot_username')
+	export TELEGRAM_BOT_USERNAME
 fi
 
 # Debug Mode
@@ -356,27 +396,69 @@ else
 	export DEBUG="false"
 fi
 
-# SSO Configuration
-if bashio::config.true 'sso_enabled'; then
-	export ENTRAMIRROR_SSO_ENABLED="true"
-	if bashio::config.has_value 'sso_client_id'; then
-		ENTRAMIRROR_SSO_CLIENT_ID=$(bashio::config 'sso_client_id')
-		export ENTRAMIRROR_SSO_CLIENT_ID
-	fi
-	if bashio::config.has_value 'sso_tenant_id'; then
-		ENTRAMIRROR_SSO_TENANT_ID=$(bashio::config 'sso_tenant_id')
-		export ENTRAMIRROR_SSO_TENANT_ID
-	fi
-	bashio::log.info "SSO Mode: ENABLED (Tenant: ${ENTRAMIRROR_SSO_TENANT_ID:-common})"
+# Demo Mode
+if bashio::config.true 'demo_mode'; then
+	export DEMO_MODE="True"
+	bashio::log.info "Demo mode: ENABLED"
 else
-	export ENTRAMIRROR_SSO_ENABLED="false"
+	export DEMO_MODE="False"
 fi
 
-# First Admin Password (if provided)
+# Demo Mode Type
+if bashio::config.has_value 'demo_mode_type'; then
+	DEMO_MODE_TYPE=$(bashio::config 'demo_mode_type')
+	export DEMO_MODE_TYPE
+	bashio::log.info "Demo mode type: $DEMO_MODE_TYPE"
+else
+	export DEMO_MODE_TYPE="ephemeral"
+fi
+
+# AI & Security Configurations
+if bashio::config.has_value 'openai_api_key'; then
+	OPENAI_API_KEY=$(bashio::config 'openai_api_key')
+	export OPENAI_API_KEY
+fi
+if bashio::config.has_value 'openai_base_url'; then
+	OPENAI_BASE_URL=$(bashio::config 'openai_base_url')
+	export OPENAI_BASE_URL
+fi
+if bashio::config.has_value 'gemini_api_key'; then
+	GEMINI_API_KEY=$(bashio::config 'gemini_api_key')
+	export GEMINI_API_KEY
+fi
+if bashio::config.has_value 'security_scan_api_key'; then
+	SECURITY_SCAN_API_KEY=$(bashio::config 'security_scan_api_key')
+	export SECURITY_SCAN_API_KEY
+fi
+if bashio::config.has_value 'ai_model'; then
+	AI_MODEL=$(bashio::config 'ai_model')
+	export AI_MODEL
+fi
+if bashio::config.has_value 'default_locale'; then
+	DEFAULT_LOCALE=$(bashio::config 'default_locale')
+	export DEFAULT_LOCALE
+fi
+
+if bashio::config.has_value 'ai_provider'; then
+	AI_PROVIDER=$(bashio::config 'ai_provider')
+	export AI_PROVIDER
+fi
+if bashio::config.has_value 'release_type'; then
+	RELEASE_TYPE=$(bashio::config 'release_type')
+	export RELEASE_TYPE
+fi
 if bashio::config.has_value 'first_admin_password'; then
 	FIRST_ADMIN_PASSWORD=$(bashio::config 'first_admin_password')
-	export ENTRAMIRROR_FIRST_ADMIN_PASSWORD="REDACTED_SECRET_91040"
+	export FIRST_ADMIN_PASSWORD
 fi
+if bashio::config.has_value 'environment'; then
+	ENVIRONMENT=$(bashio::config 'environment')
+	export ENVIRONMENT
+fi
+export API_V1_STR="/api/v1"
+
+# GitHub OAuth (Optional) - Removed from Env, driven by DB/UI now
+bashio::log.info "Note: Authentication settings are now configured via Web UI."
 
 # GitHub Repo Configuration
 if bashio::config.has_value 'github_repo' && [ -n "$(bashio::config 'github_repo')" ]; then
@@ -384,14 +466,12 @@ if bashio::config.has_value 'github_repo' && [ -n "$(bashio::config 'github_repo
 	export GITHUB_REPO
 	bashio::log.info "GitHub Repo set to: $GITHUB_REPO"
 else
-	export GITHUB_REPO="FaserF/EntraMirror"
+	export GITHUB_REPO="FaserF/AegisBot"
 	bashio::log.info "Using default GitHub Repo: $GITHUB_REPO"
 fi
 
 # Version Information
-export APP_VERSION="${BUILD_VERSION:-0.1.0-dev}"
-
-# --- HELPER FUNCTIONS FOR DOWNLOAD ---
+export BACKEND_VERSION="${BUILD_VERSION:-dev}"
 
 # Helper to check GitHub status and diagnose failures
 check_github_status() {
@@ -438,6 +518,7 @@ check_github_status() {
 	fi
 }
 
+# Helper to construct Auth Header if token exists
 get_auth_header() {
 	local token="$1"
 	if [[ -z "$token" ]]; then
@@ -451,6 +532,7 @@ get_auth_header() {
 	fi
 }
 
+# Helper to download with fallback logic
 download_file() {
 	local url="$1"
 	local output="$2"
@@ -461,7 +543,7 @@ download_file() {
 	# 1. Try Public Access (No Token)
 	bashio::log.debug "Trying public access..."
 	local pub_code
-	pub_code=$(curl -sSL --connect-timeout 15 --max-time 180 -w "%{http_code}" -A "HomeAssistant-Addon" -H "Accept: application/vnd.github.v3+json" "$url" -o "$output" 2>/dev/null)
+	pub_code=$(curl -sSL --connect-timeout 15 --max-time 180 -w "%{http_code}" -H "Accept: application/vnd.github.v3+json" "$url" -o "$output" 2>/dev/null)
 	if [ "$pub_code" = "200" ] || [ "$pub_code" = "302" ]; then
 		if [ -s "$output" ]; then
 			bashio::log.info "✅ Public download successful."
@@ -469,16 +551,18 @@ download_file() {
 		fi
 	fi
 
-	# 2. If failed, retry with token if available
+	# 2. If failed, check if we have a token and try with it
 	bashio::log.info "Public access failed (HTTP $pub_code). Checking for token..."
 
 	if [ -n "$token" ]; then
 		local auth_header
 		auth_header=$(get_auth_header "$token")
 		bashio::log.info "Token found (length: ${#token}). Retrying with authentication..."
+		bashio::log.debug "Auth header format: ${auth_header:0:20}..."
 
+		# Try API endpoint first
 		local http_code
-		http_code=$(curl -sSL --connect-timeout 15 --max-time 180 -w "%{http_code}" -A "HomeAssistant-Addon" -H "$auth_header" -H "Accept: application/vnd.github.v3+json" "$url" -o "$output" 2>/dev/null)
+		http_code=$(curl -sSL --connect-timeout 15 --max-time 180 -w "%{http_code}" -H "$auth_header" -H "Accept: application/vnd.github.v3+json" "$url" -o "$output" 2>/dev/null)
 		if [ "$http_code" = "200" ] || [ "$http_code" = "302" ]; then
 			if [ -s "$output" ]; then
 				bashio::log.info "✅ Authenticated download successful."
@@ -487,8 +571,8 @@ download_file() {
 		fi
 		check_github_status "$http_code" "API download"
 
-		# Try raw tarball URL endpoint (https://api.github.com/repos/OWNER/REPO/tarball/REF with raw accept header)
-		http_code=$(curl -sSL --connect-timeout 15 --max-time 180 -w "%{http_code}" -A "HomeAssistant-Addon" -H "$auth_header" -H "Accept: application/vnd.github.raw" "$url" -o "$output" 2>/dev/null)
+		# Try raw tarball URL endpoint (Accept: application/vnd.github.raw)
+		http_code=$(curl -sSL --connect-timeout 15 --max-time 180 -w "%{http_code}" -H "$auth_header" -H "Accept: application/vnd.github.raw" "$url" -o "$output" 2>/dev/null)
 		if [ "$http_code" = "200" ] || [ "$http_code" = "302" ]; then
 			if [ -s "$output" ]; then
 				bashio::log.info "✅ Authenticated raw download successful."
@@ -496,13 +580,13 @@ download_file() {
 			fi
 		fi
 
-		# Try alternative: Direct GitHub archive URL
+		# Try alternative: Direct GitHub archive URL (works for public / some setups)
 		local direct_url
 		direct_url=$(echo "$url" | sed 's|api.github.com/repos/|github.com/|' | sed 's|/tarball/|/archive/|')
 		direct_url="${direct_url}.tar.gz"
 		bashio::log.info "Trying direct archive URL: $direct_url"
 
-		http_code=$(curl -sSL --connect-timeout 15 --max-time 180 -w "%{http_code}" -A "HomeAssistant-Addon" -H "$auth_header" "$direct_url" -o "$output" 2>/dev/null)
+		http_code=$(curl -sSL --connect-timeout 15 --max-time 180 -w "%{http_code}" -H "$auth_header" "$direct_url" -o "$output" 2>/dev/null)
 		if [ "$http_code" = "200" ] || [ "$http_code" = "302" ]; then
 			if [ -s "$output" ]; then
 				bashio::log.info "✅ Direct archive download successful."
@@ -522,6 +606,7 @@ download_file() {
 	fi
 }
 
+# Helper: Extract, Install Backend, Build Frontend
 install_from_archive() {
 	local archive_path="$1"
 	local extract_dir="$2"
@@ -530,6 +615,7 @@ install_from_archive() {
 	rm -rf "$extract_dir"
 	mkdir -p "$extract_dir"
 
+	# Extract Git commit from archive tarball root directory name
 	local ARCHIVE_ROOT
 	ARCHIVE_ROOT=$(tar -tzf "$archive_path" | head -1 | cut -d'/' -f1 2>/dev/null || echo "")
 	local DETECTED_SHA=""
@@ -539,15 +625,19 @@ install_from_archive() {
 
 	tar -xzf "$archive_path" -C "$extract_dir" --strip-components=1
 
-	local BASE_VERSION="0.1.0"
+	# Copy VERSION file
+	local BASE_VERSION="0.1.1"
 	if [ -f "$extract_dir/VERSION" ]; then
 		BASE_VERSION=$(tr -d '\r\n' <"$extract_dir/VERSION")
 		cp "$extract_dir/VERSION" /app/VERSION 2>/dev/null || true
+		cp "$extract_dir/VERSION" /app/backend/VERSION 2>/dev/null || true
 	fi
 
+	# Determine calculated version
 	local CALCULATED_VERSION="$BASE_VERSION"
 	if [ -n "$DETECTED_SHA" ]; then
 		echo "$DETECTED_SHA" >/app/.git_commit 2>/dev/null || true
+		echo "$DETECTED_SHA" >/app/backend/.git_commit 2>/dev/null || true
 		export GIT_COMMIT="$DETECTED_SHA"
 		export VITE_GIT_COMMIT="$DETECTED_SHA"
 		if [[ "$BASE_VERSION" != *"-"* ]] && [[ "$BASE_VERSION" != *"b"* ]]; then
@@ -558,11 +648,12 @@ install_from_archive() {
 	fi
 	export APP_VERSION="$CALCULATED_VERSION"
 	export VITE_APP_VERSION="$CALCULATED_VERSION"
-	bashio::log.info "Resolved EntraMirror Core Version: $CALCULATED_VERSION (Commit: ${DETECTED_SHA:-unknown})"
+	bashio::log.info "Resolved AegisBot Core Version: $CALCULATED_VERSION (Commit: ${DETECTED_SHA:-unknown})"
 
 	# Install Backend
 	bashio::log.info "Installing Backend..."
 	if [ -d "$extract_dir/backend" ]; then
+		# cp -R works for both initial (empty dest) and update (overwrite)
 		cp -R "$extract_dir/backend/"* /app/backend/
 
 		if [ -f "/app/backend/requirements.txt" ]; then
@@ -575,25 +666,18 @@ install_from_archive() {
 		return 1
 	fi
 
-	# Build Docs
-	if [ -f "$extract_dir/mkdocs.yml" ]; then
-		bashio::log.info "Building MkDocs documentation..."
-		cd "$extract_dir"
-		mkdir -p /app/docs
-		mkdocs build -f mkdocs.yml -d /app/docs || bashio::log.warning "MkDocs build failed, continuing..."
-	fi
-
 	# Build Frontend
 	bashio::log.info "Building Frontend (this may take several minutes)..."
 	if [ -d "$extract_dir/frontend" ]; then
 		cd "$extract_dir/frontend" || return 1
 
 		bashio::log.info "Running 'npm install'..."
-		if npm install --legacy-peer-deps; then
+		if npm install; then
 			bashio::log.info "Running 'npm run build' with VITE_APP_VERSION=$VITE_APP_VERSION..."
 			if VITE_APP_VERSION="$CALCULATED_VERSION" VITE_GIT_COMMIT="$DETECTED_SHA" npm run build; then
 				bashio::log.info "Frontend build successful. Installing..."
 				if [ -d "dist" ]; then
+					# Safety clear for updates
 					rm -rf /app/frontend/*
 					cp -R dist/* /app/frontend/
 				else
@@ -620,16 +704,19 @@ install_from_archive() {
 }
 
 # --- INITIAL CODE DOWNLOAD ---
+# Check if code has been downloaded yet
 if [ ! -f "/app/backend/app/main.py" ] || [ ! -f "/app/frontend/index.html" ]; then
 	bashio::log.info "==================================================="
 	bashio::log.info "   📦 INITIAL CODE DOWNLOAD REQUIRED"
 	bashio::log.info "==================================================="
 	bashio::log.info "This is the first start or code is missing."
-	bashio::log.info "Attempting to download EntraMirror core..."
+	bashio::log.info "Attempting to download AegisBot core..."
 
+	# Get GitHub Token from config (optional)
 	GITHUB_TOKEN=""
 	if bashio::config.has_value 'github_token'; then
 		TOKEN_VALUE=$(bashio::config 'github_token')
+		# Remove any trailing/leading whitespace
 		TOKEN_VALUE=$(echo "$TOKEN_VALUE" | xargs)
 		if [ -n "$TOKEN_VALUE" ] && [ "$TOKEN_VALUE" != "null" ]; then
 			GITHUB_TOKEN="$TOKEN_VALUE"
@@ -641,24 +728,33 @@ if [ ! -f "/app/backend/app/main.py" ] || [ ! -f "/app/frontend/index.html" ]; t
 		bashio::log.info "ℹ️ No GitHub Token configured."
 	fi
 
+	# Determine version to download
 	DOWNLOAD_VERSION="$VERSION"
-	GITHUB_REPO_CONFIG="${GITHUB_REPO:-FaserF/EntraMirror}"
+
+	# Get GitHub Repo from config or use default
+	GITHUB_REPO_CONFIG="${GITHUB_REPO:-FaserF/AegisBot}"
 
 	if [ "$DOWNLOAD_VERSION" = "latest" ]; then
 		bashio::log.info "Fetching latest release information for $GITHUB_REPO_CONFIG..."
+
+		# We need to fetch the tag name. Logic similar to download: try public, then private.
 		LATEST_RELEASE_TAG=""
 
+		# Use temp file to avoid subshell exit code issues with set -e
+		# 1. Try Public API
 		bashio::log.info "1. Trying public GitHub API..."
-		pub_api_code=$(curl -sSL --connect-timeout 10 --max-time 20 -w "%{http_code}" -A "HomeAssistant-Addon" -o /tmp/latest_release.json "https://api.github.com/repos/${GITHUB_REPO_CONFIG}/releases/latest" 2>/dev/null)
+		pub_api_code=$(curl -s --connect-timeout 10 --max-time 20 -w "%{http_code}" -o /tmp/latest_release.json "https://api.github.com/repos/${GITHUB_REPO_CONFIG}/releases/latest" 2>/dev/null)
 		if [ "$pub_api_code" = "200" ]; then
+			# Extract tag
 			bashio::log.info "✅ Public API request successful."
 			LATEST_RELEASE_TAG=$(grep '"tag_name":' /tmp/latest_release.json | sed -E 's/.*"tag_name": "([^"]+)".*/\1/')
 		else
+			# 2. Try with Token if available
 			bashio::log.info "⚠️ Public API request failed (HTTP $pub_api_code)."
 			if [ -n "$GITHUB_TOKEN" ]; then
 				bashio::log.info "2. Retrying with provided GitHub Token (${#GITHUB_TOKEN} chars)..."
 				AUTH_HEADER=$(get_auth_header "$GITHUB_TOKEN")
-				auth_api_code=$(curl -sSL --connect-timeout 10 --max-time 20 -w "%{http_code}" -A "HomeAssistant-Addon" -H "$AUTH_HEADER" -o /tmp/latest_release.json "https://api.github.com/repos/${GITHUB_REPO_CONFIG}/releases/latest" 2>/dev/null)
+				auth_api_code=$(curl -s --connect-timeout 10 --max-time 20 -w "%{http_code}" -H "$AUTH_HEADER" -o /tmp/latest_release.json "https://api.github.com/repos/${GITHUB_REPO_CONFIG}/releases/latest" 2>/dev/null)
 				if [ "$auth_api_code" = "200" ]; then
 					bashio::log.info "✅ Authenticated API request successful."
 					LATEST_RELEASE_TAG=$(grep '"tag_name":' /tmp/latest_release.json | sed -E 's/.*"tag_name": "([^"]+)".*/\1/')
@@ -674,6 +770,7 @@ if [ ! -f "/app/backend/app/main.py" ] || [ ! -f "/app/frontend/index.html" ]; t
 			fi
 		fi
 
+		# Cleanup temp file
 		rm -f /tmp/latest_release.json
 
 		if [ -n "$LATEST_RELEASE_TAG" ]; then
@@ -686,6 +783,7 @@ if [ ! -f "/app/backend/app/main.py" ] || [ ! -f "/app/frontend/index.html" ]; t
 		fi
 	fi
 
+	# Prepare Download URL
 	if [ "$DOWNLOAD_VERSION" = "main" ]; then
 		DOWNLOAD_URL="https://api.github.com/repos/${GITHUB_REPO_CONFIG}/tarball/main"
 	else
@@ -694,13 +792,16 @@ if [ ! -f "/app/backend/app/main.py" ] || [ ! -f "/app/frontend/index.html" ]; t
 
 	bashio::log.info "Downloading version: $DOWNLOAD_VERSION"
 
+	# Download
 	cd /tmp || exit 1
-	if download_file "$DOWNLOAD_URL" "entramirror.tar.gz" "$GITHUB_TOKEN"; then
-		if install_from_archive "entramirror.tar.gz" "/tmp/entramirror-src"; then
-			rm -f /tmp/entramirror.tar.gz
+	if download_file "$DOWNLOAD_URL" "aegisbot.tar.gz" "$GITHUB_TOKEN"; then
+		if install_from_archive "aegisbot.tar.gz" "/tmp/aegisbot-src"; then
+			rm -f /tmp/aegisbot.tar.gz
+
 			bashio::log.info "==================================================="
 			bashio::log.info "   ✅ CODE DOWNLOAD COMPLETE"
 			bashio::log.info "==================================================="
+			# Mark that we just did initial download - skip developer_mode re-download
 			INITIAL_DOWNLOAD_DONE="true"
 		else
 			bashio::log.error "Installation failed!"
@@ -708,17 +809,20 @@ if [ ! -f "/app/backend/app/main.py" ] || [ ! -f "/app/frontend/index.html" ]; t
 		fi
 	else
 		bashio::log.error "Download failed! Please check your network or token settings."
+		# If a specific version was requested and failed, try falling back to main branch
 		if [ "$VERSION" != "latest" ] && [ "$VERSION" != "main" ]; then
 			bashio::log.warning "⚠️ Requested version '$VERSION' not available."
 			bashio::log.warning "👉 Falling back to 'main' branch..."
 			DOWNLOAD_URL="https://api.github.com/repos/${GITHUB_REPO_CONFIG}/tarball/main"
-			if download_file "$DOWNLOAD_URL" "entramirror.tar.gz" "$GITHUB_TOKEN"; then
+			if download_file "$DOWNLOAD_URL" "aegisbot.tar.gz" "$GITHUB_TOKEN"; then
 				bashio::log.info "✅ Fallback to main branch successful."
-				if install_from_archive "entramirror.tar.gz" "/tmp/entramirror-src"; then
-					rm -f /tmp/entramirror.tar.gz
+				if install_from_archive "aegisbot.tar.gz" "/tmp/aegisbot-src"; then
+					rm -f /tmp/aegisbot.tar.gz
+
 					bashio::log.info "==================================================="
 					bashio::log.info "   ✅ CODE DOWNLOAD COMPLETE (MAIN BRANCH)"
 					bashio::log.info "==================================================="
+					# Mark that we just did initial download - skip developer_mode re-download
 					INITIAL_DOWNLOAD_DONE="true"
 				else
 					bashio::log.error "Installation failed during fallback!"
@@ -732,9 +836,29 @@ if [ ! -f "/app/backend/app/main.py" ] || [ ! -f "/app/frontend/index.html" ]; t
 			exit 1
 		fi
 	fi
+else
+	BASE_VERSION="0.1.0"
+	if [ -f "/app/VERSION" ]; then
+		BASE_VERSION=$(tr -d '\r\n' <"/app/VERSION")
+	elif [ -f "/app/backend/VERSION" ]; then
+		BASE_VERSION=$(tr -d '\r\n' <"/app/backend/VERSION")
+	fi
+	DETECTED_SHA=""
+	if [ -f "/app/.git_commit" ]; then
+		DETECTED_SHA=$(tr -d '\r\n' <"/app/.git_commit")
+	elif [ -f "/app/backend/.git_commit" ]; then
+		DETECTED_SHA=$(tr -d '\r\n' <"/app/backend/.git_commit")
+	fi
+	export APP_VERSION="$BASE_VERSION"
+	export BACKEND_VERSION="$BASE_VERSION"
+	if [ -n "$DETECTED_SHA" ]; then
+		export GIT_COMMIT="$DETECTED_SHA"
+	fi
+	bashio::log.info "Using pre-packaged AegisBot core version: $APP_VERSION (Commit: ${DETECTED_SHA:-unknown})"
 fi
 
 # --- DEV MODE: USE MAIN BRANCH ---
+# Skip if we just did initial download (to avoid downloading twice)
 if bashio::config.true 'developer_mode' && [ "${INITIAL_DOWNLOAD_DONE:-false}" != "true" ]; then
 	bashio::log.warning "=================================================="
 	bashio::log.warning "   ⚠️  DEVELOPER MODE ENABLED  ⚠️"
@@ -742,6 +866,7 @@ if bashio::config.true 'developer_mode' && [ "${INITIAL_DOWNLOAD_DONE:-false}" !
 	bashio::log.warning "Using latest code from 'main' branch."
 	bashio::log.warning "Downloading and rebuilding..."
 
+	# Get GitHub Token (Optional) - use same logic as main download
 	GITHUB_TOKEN=""
 	if bashio::config.has_value 'github_token'; then
 		TOKEN_VALUE=$(bashio::config 'github_token')
@@ -751,13 +876,15 @@ if bashio::config.true 'developer_mode' && [ "${INITIAL_DOWNLOAD_DONE:-false}" !
 		fi
 	fi
 
+	# Download main branch with fallback
 	cd /tmp || exit 1
-	GITHUB_REPO_CONFIG="${GITHUB_REPO:-FaserF/EntraMirror}"
+	GITHUB_REPO_CONFIG="${GITHUB_REPO:-FaserF/AegisBot}"
 	DOWNLOAD_URL="https://api.github.com/repos/${GITHUB_REPO_CONFIG}/tarball/main"
 
 	if download_file "$DOWNLOAD_URL" "main.tar.gz" "$GITHUB_TOKEN"; then
-		if install_from_archive "main.tar.gz" "/tmp/entramirror-main"; then
+		if install_from_archive "main.tar.gz" "/tmp/aegisbot-main"; then
 			rm -f /tmp/main.tar.gz
+
 			bashio::log.info "=================================================="
 			bashio::log.info "   ✅ DEV MODE UPDATE COMPLETE"
 			bashio::log.info "=================================================="
@@ -771,55 +898,91 @@ else
 	bashio::log.info "Production Mode: Using existing/packaged version."
 fi
 
-# --- AUTO MIGRATION & PERSISTENCE ---
+# --- SETUP SYMLINKS FOR PERSISTENCE ---
+bashio::log.info "Setting up persistent storage..."
 # <TEMP_MIGRATION_HELPER:REMOVE_ON_RELEASE>
-bashio::app.auto_migrate_data "entramirror" || true
+bashio::app.auto_migrate_data "aegisbot" || true
 # </TEMP_MIGRATION_HELPER:REMOVE_ON_RELEASE>
+
+# Link uploads directory
+mkdir -p /app/backend/static
+rm -rf /app/backend/static/uploads
+ln -s "$UPLOADS_DIR" /app/backend/static/uploads
+
+# Link plugins directory
+rm -rf /app/plugins
+ln -s "$PLUGINS_DIR" /app/plugins
+
+# --- DATABASE MIGRATIONS ---
+if [ -f "/app/backend/alembic.ini" ]; then
+	bashio::log.info "Running database migrations..."
+	cd /app/backend || exit 1
+	python3 -m alembic upgrade head || bashio::log.warning "Migration failed or not needed, continuing..."
+else
+	bashio::log.info "alembic.ini not found, skipping migrations (Database initialized by app.main)."
+fi
 
 # --- CREATE .ENV FILE FOR BACKEND ---
 bashio::log.info "Creating .env file for backend..."
 {
-	echo "ENTRAMIRROR_SECRET_KEY=${ENTRAMIRROR_SECRET_KEY:-}"
-	echo "ENTRAMIRROR_DATABASE_URL=sqlite+aiosqlite:////data/entramirror.db"
-	echo "ENTRAMIRROR_DATA_DIR=/data"
-	echo "ENTRAMIRROR_PORT=8001"
-	echo "ENTRAMIRROR_LOG_LEVEL=${LOG_LEVEL:-INFO}"
-	echo "ENTRAMIRROR_SSO_ENABLED=${ENTRAMIRROR_SSO_ENABLED:-false}"
-	[ -n "${ENTRAMIRROR_SSO_CLIENT_ID:-}" ] && echo "ENTRAMIRROR_SSO_CLIENT_ID=${ENTRAMIRROR_SSO_CLIENT_ID}"
-	[ -n "${ENTRAMIRROR_SSO_TENANT_ID:-}" ] && echo "ENTRAMIRROR_SSO_TENANT_ID=${ENTRAMIRROR_SSO_TENANT_ID}"
-	[ -n "${ENTRAMIRROR_FIRST_ADMIN_PASSWORD:-}" ] && echo "ENTRAMIRROR_FIRST_ADMIN_PASSWORD=${ENTRAMIRROR_FIRST_ADMIN_PASSWORD}"
-	echo "APP_VERSION=${APP_VERSION:-0.1.0-dev}"
-	echo "ADDON_VERSION=${APP_VERSION:-0.1.0-dev}"
+	echo "SECRET_KEY=${SECRET_KEY:-}"
+	echo "DATABASE_URL=${DATABASE_URL:-}"
+	echo "DEBUG=${DEBUG:-}"
+	echo "DEMO_MODE=${DEMO_MODE:-}"
+	echo "DEMO_MODE_TYPE=${DEMO_MODE_TYPE:-}"
+	[ -n "${TELEGRAM_BOT_TOKEN:-}" ] && echo "TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}"
+	[ -n "${TELEGRAM_BOT_USERNAME:-}" ] && echo "TELEGRAM_BOT_USERNAME=${TELEGRAM_BOT_USERNAME:-}"
+	[ -n "${OPENAI_API_KEY:-}" ] && echo "OPENAI_API_KEY=${OPENAI_API_KEY:-}"
+	[ -n "${OPENAI_BASE_URL:-}" ] && echo "OPENAI_BASE_URL=${OPENAI_BASE_URL:-}"
+	[ -n "${GEMINI_API_KEY:-}" ] && echo "GEMINI_API_KEY=${GEMINI_API_KEY:-}"
+	[ -n "${SECURITY_SCAN_API_KEY:-}" ] && echo "SECURITY_SCAN_API_KEY=${SECURITY_SCAN_API_KEY:-}"
+	[ -n "${AI_MODEL:-}" ] && echo "AI_MODEL=${AI_MODEL:-}"
+	[ -n "${RELEASE_TYPE:-}" ] && echo "RELEASE_TYPE=${RELEASE_TYPE:-}"
+	[ -n "${FIRST_ADMIN_PASSWORD:-}" ] && echo "FIRST_ADMIN_PASSWORD=${FIRST_ADMIN_PASSWORD:-}"
+	echo "ENVIRONMENT=${ENVIRONMENT:-production}"
+	echo "API_V1_STR=${API_V1_STR:-/api/v1}"
+	echo "ADDON_VERSION=${APP_VERSION:-${VERSION:-0.6.1}}"
+	echo "APP_VERSION=${APP_VERSION:-${VERSION:-0.6.1}}"
 	[ -n "${GIT_COMMIT:-}" ] && echo "GIT_COMMIT=${GIT_COMMIT}"
 } >/app/backend/.env
 
+# Run integration manager (install/update integration)
+/usr/bin/aegisbot_integration.sh || true
+
 # --- BACKEND START ---
-bashio::log.info "Starting EntraMirror Backend (Uvicorn)..."
+bashio::log.info "Starting AegisBot Backend (Uvicorn)..."
+bashio::log.info "Environment: DEBUG=$DEBUG, LOG_LEVEL=${LOG_LEVEL:-INFO}"
 cd /app/backend || exit 1
 
+# Set Python path
 export PYTHONPATH=/app/backend
 
-# Ensure uvicorn is installed in Python environment
+# Ensure uvicorn and zeroconf are installed in Python environment
 if ! python3 -c "import uvicorn" 2>/dev/null; then
-	bashio::log.warning "uvicorn module not found in Python environment. Installing requirements..."
+	bashio::log.warning "uvicorn module not found in Python environment. Auto-installing core dependencies..."
+	python3 -m pip install --no-cache-dir "uvicorn[standard]>=0.23.0" "fastapi>=0.100.0" "pydantic-settings>=2.0.0" "sqlalchemy>=2.0.0" "aiosqlite>=0.19.0" "aiogram>=3.0.0" "python-dotenv>=1.0.0" "zeroconf>=0.130.0" || true
 	if [ -f "/app/backend/requirements.txt" ]; then
 		python3 -m pip install --no-cache-dir -r /app/backend/requirements.txt || true
 	fi
+elif ! python3 -c "import zeroconf" 2>/dev/null; then
+	bashio::log.info "Installing zeroconf for Home Assistant auto-discovery..."
+	python3 -m pip install --no-cache-dir "zeroconf>=0.130.0" || true
 fi
 
-# Start Uvicorn in background on port 8095 (internal)
-python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8095 --proxy-headers --forwarded-allow-ips="*" --log-level "$(echo "$LOG_LEVEL" | tr '[:upper:]' '[:lower:]')" &
+# Start Uvicorn in background
+python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8001 --proxy-headers --forwarded-allow-ips="*" --log-level "$(echo "$LOG_LEVEL" | tr '[:upper:]' '[:lower:]')" &
 BACKEND_PID=$!
 
 # --- NGINX START ---
-bashio::log.info "Starting Nginx (Frontend & Docs)..."
+bashio::log.info "Starting Nginx (Frontend)..."
 mkdir -p /run/nginx
+# Ensure Nginx temporary directories exist for Alpine 3.23
 mkdir -p /var/lib/nginx/tmp/client_body /var/lib/nginx/tmp/proxy /var/lib/nginx/tmp/fastcgi /var/lib/nginx/tmp/uwsgi /var/lib/nginx/tmp/scgi
 chown -R nginx:nginx /var/lib/nginx
 nginx -g "daemon off;" &
 NGINX_PID=$!
 
-bashio::log.info "EntraMirror is now running!"
+bashio::log.info "AegisBot is now running!"
 bashio::log.info "Access via Home Assistant Ingress"
 
 # Trap signals to stop processes correctly
@@ -827,9 +990,11 @@ cleanup() {
 	local exit_code=${1:-0}
 	bashio::log.info "Shutting down services..."
 
+	# Stop Nginx gracefully
 	kill -TERM $NGINX_PID 2>/dev/null
 	wait $NGINX_PID 2>/dev/null
 
+	# Stop Backend gracefully
 	kill -TERM $BACKEND_PID 2>/dev/null
 	wait $BACKEND_PID 2>/dev/null
 
@@ -842,6 +1007,7 @@ trap cleanup SIGTERM SIGHUP SIGINT
 # Wait for any process to exit
 wait -n $NGINX_PID $BACKEND_PID
 
+# Exit with error if a process died unexpectedly
 if ! kill -0 "$NGINX_PID" 2>/dev/null; then
 	bashio::log.error "Nginx exited unexpectedly!"
 elif ! kill -0 "$BACKEND_PID" 2>/dev/null; then

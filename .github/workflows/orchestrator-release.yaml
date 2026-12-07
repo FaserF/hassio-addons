@@ -66,14 +66,10 @@ env:
   # Apps to ignore for auto-releases (Blacklist)
   AUTO_RELEASE_IGNORE: |
     sap-abap-cloud-dev
-    aegisbot
-    AegisBot
     solumati
     alivro
     Alivro
     antigravity
-    entramirror
-    EntraMirror
     wiki.js3
     switchcraft
 
@@ -775,6 +771,49 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: 🔍 Detect Private Upstream Repo
+        id: upstream
+        if: matrix.App != 'sap-abap-cloud-dev'
+        shell: bash
+        run: |
+          NEEDS_TOKEN="false"
+          OWNER=""
+          REPO_NAME=""
+          if [ -f "${{ matrix.App }}/Dockerfile" ] && grep -q 'id=github_token' "${{ matrix.App }}/Dockerfile"; then
+            NEEDS_TOKEN="true"
+            UPSTREAM=$(yq -r '.options.github_repo // ""' "${{ matrix.App }}/config.yaml" 2>/dev/null || echo "")
+            if [ -z "$UPSTREAM" ] || [ "$UPSTREAM" = "null" ]; then
+              URL=$(yq -r '.url // ""' "${{ matrix.App }}/config.yaml" 2>/dev/null || echo "")
+              CANDIDATE=$(echo "$URL" | sed -nE 's#^https?://github\.com/([^/]+/[^/#]+).*#\1#p')
+              if [[ "$CANDIDATE" != */hassio-addons ]]; then
+                UPSTREAM="$CANDIDATE"
+              fi
+            fi
+            if [ -z "$UPSTREAM" ] || [ "$UPSTREAM" = "null" ]; then
+              UPSTREAM=$(grep -Eo 'https://(api\.)?github\.com/(repos/)?[^/]+/[^/"]+' "${{ matrix.App }}/Dockerfile" | grep -v 'hassio-addons' | head -n 1 | sed -E 's#^https://(api\.)?github\.com/(repos/)?##' || echo "")
+            fi
+            if [[ "$UPSTREAM" == */* ]]; then
+              OWNER="${UPSTREAM%%/*}"
+              REPO_NAME="${UPSTREAM#*/}"
+            fi
+          fi
+          {
+            echo "needs_token=$NEEDS_TOKEN"
+            echo "owner=$OWNER"
+            echo "repo=$REPO_NAME"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: 🔑 Generate Upstream Repo Token
+        id: upstream_token
+        if: matrix.App != 'sap-abap-cloud-dev' && steps.upstream.outputs.needs_token == 'true' && steps.upstream.outputs.repo != ''
+        uses: actions/create-github-app-token@v3
+        continue-on-error: true
+        with:
+          client-id: ${{ secrets.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          owner: ${{ steps.upstream.outputs.owner }}
+          repositories: ${{ steps.upstream.outputs.repo }}
+
       - name: 🏗️ Test Build
         if: matrix.App != 'sap-abap-cloud-dev'
         uses: docker/build-push-action@v7
@@ -785,6 +824,8 @@ jobs:
           push: false
           build-args: |
             BUILD_ARCH=amd64
+            REQUIRE_PREBUILT=${{ steps.upstream.outputs.needs_token == 'true' && 'true' || 'false' }}
+          secrets: ${{ steps.upstream_token.outputs.token != '' && format('github_token={0}', steps.upstream_token.outputs.token) || '' }}
           cache-from: type=gha,scope=${{ matrix.App }}
           cache-to: type=gha,mode=max,scope=${{ matrix.App }},ignore-error=true
 
@@ -1247,6 +1288,49 @@ jobs:
             org.opencontainers.image.source=https://github.com/FaserF/hassio-addons/tree/master/${{ matrix.App }}
             org.opencontainers.image.documentation=https://github.com/FaserF/hassio-addons/blob/master/${{ matrix.App }}/README.md
 
+      - name: 🔍 Detect Private Upstream Repo
+        id: upstream
+        if: matrix.App != 'sap-abap-cloud-dev'
+        shell: bash
+        run: |
+          NEEDS_TOKEN="false"
+          OWNER=""
+          REPO_NAME=""
+          if [ -f "${{ matrix.App }}/Dockerfile" ] && grep -q 'id=github_token' "${{ matrix.App }}/Dockerfile"; then
+            NEEDS_TOKEN="true"
+            UPSTREAM=$(yq -r '.options.github_repo // ""' "${{ matrix.App }}/config.yaml" 2>/dev/null || echo "")
+            if [ -z "$UPSTREAM" ] || [ "$UPSTREAM" = "null" ]; then
+              URL=$(yq -r '.url // ""' "${{ matrix.App }}/config.yaml" 2>/dev/null || echo "")
+              CANDIDATE=$(echo "$URL" | sed -nE 's#^https?://github\.com/([^/]+/[^/#]+).*#\1#p')
+              if [[ "$CANDIDATE" != */hassio-addons ]]; then
+                UPSTREAM="$CANDIDATE"
+              fi
+            fi
+            if [ -z "$UPSTREAM" ] || [ "$UPSTREAM" = "null" ]; then
+              UPSTREAM=$(grep -Eo 'https://(api\.)?github\.com/(repos/)?[^/]+/[^/"]+' "${{ matrix.App }}/Dockerfile" | grep -v 'hassio-addons' | head -n 1 | sed -E 's#^https://(api\.)?github\.com/(repos/)?##' || echo "")
+            fi
+            if [[ "$UPSTREAM" == */* ]]; then
+              OWNER="${UPSTREAM%%/*}"
+              REPO_NAME="${UPSTREAM#*/}"
+            fi
+          fi
+          {
+            echo "needs_token=$NEEDS_TOKEN"
+            echo "owner=$OWNER"
+            echo "repo=$REPO_NAME"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: 🔑 Generate Upstream Repo Token
+        id: upstream_token
+        if: matrix.App != 'sap-abap-cloud-dev' && steps.upstream.outputs.needs_token == 'true' && steps.upstream.outputs.repo != ''
+        uses: actions/create-github-app-token@v3
+        continue-on-error: true
+        with:
+          client-id: ${{ secrets.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          owner: ${{ steps.upstream.outputs.owner }}
+          repositories: ${{ steps.upstream.outputs.repo }}
+
       - name: 🏗️ Build and Push Addon Images
         if: matrix.App != 'sap-abap-cloud-dev'
         uses: docker/build-push-action@v7
@@ -1262,6 +1346,8 @@ jobs:
           annotations: ${{ steps.meta.outputs.annotations }}
           build-args: |
             BUILD_ARCH=${{ matrix.App }}
+            REQUIRE_PREBUILT=${{ steps.upstream.outputs.needs_token == 'true' && 'true' || 'false' }}
+          secrets: ${{ steps.upstream_token.outputs.token != '' && format('github_token={0}', steps.upstream_token.outputs.token) || '' }}
           cache-from: type=gha,scope=${{ matrix.App }}
           cache-to: type=gha,mode=max,scope=${{ matrix.App }},ignore-error=true
 

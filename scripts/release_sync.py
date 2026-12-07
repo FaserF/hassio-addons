@@ -12,9 +12,19 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from version_manager import is_hotfix_version
+try:
+    from version_manager import is_hotfix_version
+except ImportError:
 
-__version__ = "1.0.0"
+    def is_hotfix_version(version: str | None) -> bool:
+        """Fallback check for 4th-digit hotfix versions when local version_manager is stale."""
+        if not version:
+            return False
+        m = re.match(r"^v?\d+\.\d+\.\d+\.(\d+)", version.strip())
+        return bool(m and int(m.group(1)) > 0)
+
+
+__version__ = "1.1.1"
 
 
 def _parse_ver_tuple(ver: str) -> tuple[int, int, int, int]:
@@ -142,17 +152,12 @@ def dispatch_counterpart_sync(
     counterpart_repo = str(cfg.get("counterpart_repo", "")).strip()
     counterpart_type = str(cfg.get("counterpart_type", "ha-integration")).strip()
     counterpart_app = str(cfg.get("counterpart_app", "")).strip()
+    sync_mode = str(cfg.get("sync_mode", "exact")).strip().lower() or "exact"
+    bump_level = str(cfg.get("bump_level", "patch")).strip().lower() or "patch"
     if not counterpart_repo:
         return False, "counterpart_repo missing in release_sync config"
 
-    remote_ver = fetch_counterpart_version(counterpart_repo, counterpart_type, counterpart_app)
-    if remote_ver and _parse_ver_tuple(remote_ver) >= _parse_ver_tuple(clean_ver):
-        return (
-            False,
-            f"counterpart {counterpart_repo} already at {remote_ver} (>= {clean_ver})",
-        )
-
-    if counterpart_type == "ha-addon":
+    if sync_mode == "bump" and counterpart_type == "ha-addon":
         if not counterpart_app:
             return False, "counterpart_app missing for ha-addon sync"
         cmd = [
@@ -165,29 +170,56 @@ def dispatch_counterpart_sync(
             "-f",
             f"App={counterpart_app}",
             "-f",
-            f"custom_version={clean_ver}",
+            f"version={bump_level}",
             "-f",
             "sync_counterpart=false",
             "-f",
-            f"changelog_message=Synchronized release with {os.environ.get('GITHUB_REPOSITORY', 'counterpart')} v{clean_ver}",
+            f"changelog_message=Rebuild add-on with upstream {os.environ.get('GITHUB_REPOSITORY', 'counterpart')} v{clean_ver}",
         ]
     else:
-        cmd = [
-            "gh",
-            "workflow",
-            "run",
-            "release.yml",
-            "--repo",
-            counterpart_repo,
-            "-f",
-            f"version_override={clean_ver}",
-            "-f",
-            "channel=stable",
-            "-f",
-            "sync_counterpart=false",
-            "-f",
-            f"custom_message=Synchronized release with {os.environ.get('GITHUB_REPOSITORY', 'counterpart')} v{clean_ver}",
-        ]
+        remote_ver = fetch_counterpart_version(counterpart_repo, counterpart_type, counterpart_app)
+        if remote_ver and _parse_ver_tuple(remote_ver) >= _parse_ver_tuple(clean_ver):
+            return (
+                False,
+                f"counterpart {counterpart_repo} already at {remote_ver} (>= {clean_ver})",
+            )
+
+        if counterpart_type == "ha-addon":
+            if not counterpart_app:
+                return False, "counterpart_app missing for ha-addon sync"
+            cmd = [
+                "gh",
+                "workflow",
+                "run",
+                "orchestrator-release.yaml",
+                "--repo",
+                counterpart_repo,
+                "-f",
+                f"App={counterpart_app}",
+                "-f",
+                f"custom_version={clean_ver}",
+                "-f",
+                "sync_counterpart=false",
+                "-f",
+                f"changelog_message=Synchronized release with {os.environ.get('GITHUB_REPOSITORY', 'counterpart')} v{clean_ver}",
+            ]
+        else:
+            cmd = [
+                "gh",
+                "workflow",
+                "run",
+                "release.yml",
+                "--repo",
+                counterpart_repo,
+                "-f",
+                f"version_override={clean_ver}",
+                "-f",
+                "channel=stable",
+                "-f",
+                "sync_counterpart=false",
+                "-f",
+                f"custom_message=Synchronized release with {os.environ.get('GITHUB_REPOSITORY', 'counterpart')} v{clean_ver}",
+            ]
 
     if dry_run:
         return True, f"[dry-run] would execute: {' '.join(cmd)}"
