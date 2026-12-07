@@ -392,7 +392,7 @@ fi
 # First Admin Password (if provided)
 if bashio::config.has_value 'first_admin_password'; then
 	FIRST_ADMIN_PASSWORD=$(bashio::config 'first_admin_password')
-	export ENTRAMIRROR_FIRST_ADMIN_PASSWORD="$FIRST_ADMIN_PASSWORD"
+	export ENTRAMIRROR_FIRST_ADMIN_PASSWORD="REDACTED_SECRET_21186"
 fi
 
 # GitHub Repo Configuration
