@@ -1,19 +1,15 @@
 name: PR Reviewer
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, review_requested]
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
   issues: write
 
 jobs:
   review:
-    uses: FaserF/repo-template/.github/workflows/reusable-pr-reviewer.yml@v1.3.5
+    uses: FaserF/repo-template/.github/workflows/reusable-pr-reviewer.yml@v1
     secrets: inherit

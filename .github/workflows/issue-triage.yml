@@ -11,16 +11,7 @@ permissions:
 
 jobs:
   triage:
-    if: |
-      github.actor != 'faserf-hermes-agent[bot]' &&
-      !endsWith(github.actor, '[bot]') &&
-      !startsWith(github.actor, 'app/') &&
-      github.event.issue.user.type != 'Bot' &&
-      !endsWith(github.event.issue.user.login, '[bot]') &&
-      !startsWith(github.event.issue.user.login, 'app/') &&
-      !contains(github.event.issue.title, 'Dependency Dashboard') &&
-      !contains(github.event.issue.title, 'Renovate') &&
-      !contains(github.event.issue.title, 'Dependabot')
-    uses: FaserF/repo-template/.github/workflows/reusable-issue-triage.yml@v1.3.5
+    uses: FaserF/repo-template/.github/workflows/reusable-issue-triage.yml@v1
     with:
       auto_openhands: true
+    secrets: inherit
