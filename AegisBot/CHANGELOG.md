@@ -1,31 +1,101 @@
 # Changelog
 
-## 0.6.2 (2026-08-19)
+## 0.6.2 (2026-12-07)
 
-### ✨ Features
+### ✨ New Features
 
-- add Google Antigravity Usage monitor addon ([`81495c89`](https://github.com/FaserF/hassio-addons/commit/81495c890a4d15605f44d0ac5c30ff2b85db4dd0))
-- Github availablity check ([`8a5c7967`](https://github.com/FaserF/hassio-addons/commit/8a5c7967fe45a835d4763dcde8afa26c8048c502))
-- add cmake, openblas and linux-headers to Dockerfile and re-enable faster-whisper dependency ([`3ee18e33`](https://github.com/FaserF/hassio-addons/commit/3ee18e333d202168dd66a9b2e04a1ad6d7f55cb8))
+- **addons:** Pre-bake private-repo products via BuildKit secrets and graduate AegisBot & EntraMirror ([fb590780](https://github.com/FaserF/hassio-addons/commit/fb590780))
+- **ai:** Support custom OPENAI_BASE_URL and OmniRoute cascading in WhatsApp Gateway ([9d26e501](https://github.com/FaserF/hassio-addons/commit/9d26e501))
+- **migration:** Add automated cross-channel data migration helpers for in-dev add-ons ([3fd0f62a](https://github.com/FaserF/hassio-addons/commit/3fd0f62a))
+- Move in-development add-ons to .dev/ directory to hide from stable repository in Home Assistant ([2e804917](https://github.com/FaserF/hassio-addons/commit/2e804917))
+- Github availablity check ([8a5c7967](https://github.com/FaserF/hassio-addons/commit/8a5c7967))
+- **aegisbot:** Add cmake, openblas and linux-headers to Dockerfile and re-enable faster-whisper dependency ([3ee18e33](https://github.com/FaserF/hassio-addons/commit/3ee18e33))
+- **stt,roll:** Support AegisBot STT provider, native dice/roll commands and dependencies ([70c5f3cc](https://github.com/FaserF/hassio-addons/commit/70c5f3cc))
+- **commands:** Send server and addon version in /about command for WhatsApp and AegisBot ([c60f954e](https://github.com/FaserF/hassio-addons/commit/c60f954e))
+- Configure specific startup phases and integration discovery for relevant addons ([2f939fbd](https://github.com/FaserF/hassio-addons/commit/2f939fbd))
+- **addons:** Set host_network: true for AegisBot and DBF mDNS discovery and update docs ([e2a051cc](https://github.com/FaserF/hassio-addons/commit/e2a051cc))
+- Add first_admin_password option for initial admin credentials ([bc829e4b](https://github.com/FaserF/hassio-addons/commit/bc829e4b))
 
 ### 🐛 Bug Fixes
 
-- regenerate accurate changelogs for all addons and fix release commit matching in bump_version.py ([`b667eef9`](https://github.com/FaserF/hassio-addons/commit/b667eef9f23c882efd02c11535c2ea4c9bbad5f5))
-- convert pseudo-PNG jpeg images to genuine PNG format and improve autofix ([`9803f56c`](https://github.com/FaserF/hassio-addons/commit/9803f56c2606138cf0e41de1c02368cf2b32566c))
-- replace deprecated bashio::addon.stop with bashio::app.stop and harmonize APP_VERSION variables ([`e74d22d6`](https://github.com/FaserF/hassio-addons/commit/e74d22d66be715d3ea2efad6e4919b70bf4a81ce))
-- small fixes ([`dfa67c70`](https://github.com/FaserF/hassio-addons/commit/dfa67c70e23664d0d3f8486cad46a048e7f3d5ae))
-- remove faster-whisper from requirements.txt to avoid ctranslate2 musllinux build errors ([`cedd8d66`](https://github.com/FaserF/hassio-addons/commit/cedd8d6657fdaff4c9f19fca59ecb90b935155d7))
+- **aegisbot:** Pin pydantic<2.14 (2.13.5) to resolve dependency conflict with aiogram 3.31.0 ([b48b19d6](https://github.com/FaserF/hassio-addons/commit/b48b19d6))
+- Ensure docker build cleanup does not fail on non-existent directories ([1b1e626e](https://github.com/FaserF/hassio-addons/commit/1b1e626e))
+- Fix docker build ([42911899](https://github.com/FaserF/hassio-addons/commit/42911899))
+- Fix requirements dependency ([c6080845](https://github.com/FaserF/hassio-addons/commit/c6080845))
+- Fix HA Ingress access ([f5ba3905](https://github.com/FaserF/hassio-addons/commit/f5ba3905))
+- **brand:** Convert pseudo-PNG jpeg images to genuine PNG format and improve autofix ([9803f56c](https://github.com/FaserF/hassio-addons/commit/9803f56c))
+- Replace deprecated bashio::addon.stop with bashio::app.stop and harmonize APP_VERSION variables ([e74d22d6](https://github.com/FaserF/hassio-addons/commit/e74d22d6))
+- **aegisbot:** Preserve port and host header in nginx proxy ([b5702e84](https://github.com/FaserF/hassio-addons/commit/b5702e84))
+- **aegisbot:** Remove vite base './' patch from frontend build ([612c914f](https://github.com/FaserF/hassio-addons/commit/612c914f))
+- **addons:** Enable host_network and auto-install zeroconf for mDNS discovery ([78497903](https://github.com/FaserF/hassio-addons/commit/78497903))
+- **aegisbot:** Pin websockets==16.0 to resolve google-genai dependency conflict ([db588e93](https://github.com/FaserF/hassio-addons/commit/db588e93))
+- **docker:** Fix line continuation syntax error in Dockerfile before COPY command ([45dee3a0](https://github.com/FaserF/hassio-addons/commit/45dee3a0))
+- **aegisbot:** Pre-install python core dependencies in Dockerfile and add uvicorn auto-install fallback in run.sh ([2a1b857e](https://github.com/FaserF/hassio-addons/commit/2a1b857e))
+- **aegisbot:** Fix Nginx location /api/ proxy_pass URI mapping for uvicorn backend ([5778e9ac](https://github.com/FaserF/hassio-addons/commit/5778e9ac))
+- **aegisbot:** Add explicit ingress_port: 8077 to config.yaml ([0e711b25](https://github.com/FaserF/hassio-addons/commit/0e711b25))
+- **bridge:** Prevent protocolMessage metadata leakage and deduplicate edit events ([f185914d](https://github.com/FaserF/hassio-addons/commit/f185914d))
+- Ensure DB files across all paths are wiped during database reset ([ec8bdf1c](https://github.com/FaserF/hassio-addons/commit/ec8bdf1c))
+- **bash:** Harden parameter expansion in startup banner for set -u strict mode ([cb8ad15b](https://github.com/FaserF/hassio-addons/commit/cb8ad15b))
+- **bash:** Use safe expansion \ for set -u compatibility ([560bc0fc](https://github.com/FaserF/hassio-addons/commit/560bc0fc))
+- **addons:** Add restart loop protection to startup banners and fix gt import error ([da300834](https://github.com/FaserF/hassio-addons/commit/da300834))
 
-### 📦 Dependencies
+### 🔒 Security
 
-- ⬆️ Update dependency openai to v3.3.1 (#1000) ([`897a738c`](https://github.com/FaserF/hassio-addons/commit/897a738cc775b4df763a1bb206d8b12ce69691b7))
-- ⬆️ Update dependency uvicorn to v0.52.4 ([`650cd95f`](https://github.com/FaserF/hassio-addons/commit/650cd95f28daf01ea5cf29c61add4f1fab763764))
-- update icons and convert logos to official landscape banners ([`e6d061bd`](https://github.com/FaserF/hassio-addons/commit/e6d061bd8292ae6ca473fa21a2e55d5e5f4e70ea))
-- ⬆️ Update dependency openai to v3.3.0 (#996) ([`605dc796`](https://github.com/FaserF/hassio-addons/commit/605dc796f307f24a30988842140c27168f5a2bfb))
-- ⬆️ Update dependency openai to v3.2.0 (#995) ([`b4e37f66`](https://github.com/FaserF/hassio-addons/commit/b4e37f66564843a2f2a9c5b5bd13f95d7ba34116))
-- Update requirements.txt ([`c77c7dff`](https://github.com/FaserF/hassio-addons/commit/c77c7dff413d5a5f08970dacaf0d13a241d900e3))
-- ⬆️ Update dependency faster-whisper to v1.2.1 ([`776c4361`](https://github.com/FaserF/hassio-addons/commit/776c436121c1b63ce63b1308242c53632846c303))
+- Redact raw malicious URLs/filenames from Security Shield warning messages ([ade96603](https://github.com/FaserF/hassio-addons/commit/ade96603))
 
+### 🎨 UI / Translations
+
+- Format repository files with prettier ([91331581](https://github.com/FaserF/hassio-addons/commit/91331581))
+- **branding:** Update icons and convert logos to official landscape banners ([e6d061bd](https://github.com/FaserF/hassio-addons/commit/e6d061bd))
+- **ui:** Add dedicated JSON file upload button & drag-and-drop support for group config import ([de52ae91](https://github.com/FaserF/hassio-addons/commit/de52ae91))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+- Regenerate accurate changelogs for all addons and fix release commit matching in bump_version.py ([b667eef9](https://github.com/FaserF/hassio-addons/commit/b667eef9))
+- **addons:** Document host_network and zeroconf auto-discovery in AegisBot and DBF ([5028f478](https://github.com/FaserF/hassio-addons/commit/5028f478))
+
+### ♻️ Code Improvements
+
+- Improved auto versioning ([6426777d](https://github.com/FaserF/hassio-addons/commit/6426777d))
+- **addons:** Set bridge network as default and update docs on host network and auto-prefill ([46f8f013](https://github.com/FaserF/hassio-addons/commit/46f8f013))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency openai to v3.65.0 ([#1453](https://github.com/FaserF/hassio-addons/issues/1453)) ([8f736b47](https://github.com/FaserF/hassio-addons/commit/8f736b47))
+- ⬆️ Update dependency sqlalchemy ([#1451](https://github.com/FaserF/hassio-addons/issues/1451)) ([2a406c39](https://github.com/FaserF/hassio-addons/commit/2a406c39))
+- ⬆️ Update dependency openai to v3.63.0 ([#1449](https://github.com/FaserF/hassio-addons/issues/1449)) ([470cb60c](https://github.com/FaserF/hassio-addons/commit/470cb60c))
+- ⬆️ Update dependency pydantic-settings to v2.16.4 ([#1447](https://github.com/FaserF/hassio-addons/issues/1447)) ([96db700f](https://github.com/FaserF/hassio-addons/commit/96db700f))
+- ⬆️ Update dependency bcrypt to v5.1.0 ([#1430](https://github.com/FaserF/hassio-addons/issues/1430)) ([b498916b](https://github.com/FaserF/hassio-addons/commit/b498916b))
+- ⬆️ Update dependency pyotp to v2.12.4 ([#1442](https://github.com/FaserF/hassio-addons/issues/1442)) ([126b24cb](https://github.com/FaserF/hassio-addons/commit/126b24cb))
+- ⬆️ Update dependency google-genai to v3.7.0 ([#1441](https://github.com/FaserF/hassio-addons/issues/1441)) ([d255554b](https://github.com/FaserF/hassio-addons/commit/d255554b))
+- ⬆️ Update dependency pyotp to v2.12.3 ([61dc425e](https://github.com/FaserF/hassio-addons/commit/61dc425e))
+- ⬆️ Update dependency cryptography to v51 ([7f4423a0](https://github.com/FaserF/hassio-addons/commit/7f4423a0))
+- ⬆️ Update dependency pyOpenSSL to v26.5.1 ([#1434](https://github.com/FaserF/hassio-addons/issues/1434)) ([a2bf5a7c](https://github.com/FaserF/hassio-addons/commit/a2bf5a7c))
+- ⬆️ Update dependency openai to v3.62.2 ([#1431](https://github.com/FaserF/hassio-addons/issues/1431)) ([3b11938f](https://github.com/FaserF/hassio-addons/commit/3b11938f))
+- ⬆️ Update dependency httpx to v0.29.0 ([#1413](https://github.com/FaserF/hassio-addons/issues/1413)) ([154b9a81](https://github.com/FaserF/hassio-addons/commit/154b9a81))
+- ⬆️ Update dependency uvicorn to v0.55.0 ([#1420](https://github.com/FaserF/hassio-addons/issues/1420)) ([e6a8dc2f](https://github.com/FaserF/hassio-addons/commit/e6a8dc2f))
+- ⬆️ Update dependency openai to v3.61.0 ([f2677147](https://github.com/FaserF/hassio-addons/commit/f2677147))
+- ⬆️ Update dependency SpeechRecognition to v3.18.0 ([#1419](https://github.com/FaserF/hassio-addons/issues/1419)) ([8b2ace5b](https://github.com/FaserF/hassio-addons/commit/8b2ace5b))
+- ⬆️ Update dependency pyotp to v2.12.2 ([#1414](https://github.com/FaserF/hassio-addons/issues/1414)) ([c6f85f87](https://github.com/FaserF/hassio-addons/commit/c6f85f87))
+- ⬆️ Update dependency openai to v3.60.0 ([#1412](https://github.com/FaserF/hassio-addons/issues/1412)) ([d104d124](https://github.com/FaserF/hassio-addons/commit/d104d124))
+- ⬆️ Update dependency openai to v3.59.0 ([#1408](https://github.com/FaserF/hassio-addons/issues/1408)) ([cbc6931a](https://github.com/FaserF/hassio-addons/commit/cbc6931a))
+- ⬆️ Update dependency openai to v3.58.0 ([#1400](https://github.com/FaserF/hassio-addons/issues/1400)) ([11608cfa](https://github.com/FaserF/hassio-addons/commit/11608cfa))
+- ⬆️ Update dependency aiogram to v3.34.0 ([#1394](https://github.com/FaserF/hassio-addons/issues/1394)) ([071b3a0a](https://github.com/FaserF/hassio-addons/commit/071b3a0a))
+- ⬆️ Update dependency PyYAML to v6.0.4 ([d853e6f4](https://github.com/FaserF/hassio-addons/commit/d853e6f4))
+- ⬆️ Update dependency openai to v3.57.0 ([#1379](https://github.com/FaserF/hassio-addons/issues/1379)) ([ee6681d1](https://github.com/FaserF/hassio-addons/commit/ee6681d1))
+- ⬆️ Update dependency aiogram to v3.33.0 ([#1376](https://github.com/FaserF/hassio-addons/issues/1376)) ([ab37f012](https://github.com/FaserF/hassio-addons/commit/ab37f012))
+- ⬆️ Update dependency fastapi to v0.165.0 ([4d371c6d](https://github.com/FaserF/hassio-addons/commit/4d371c6d))
+- ⬆️ Update dependency pyotp to v2.12.1 ([#1368](https://github.com/FaserF/hassio-addons/issues/1368)) ([86374844](https://github.com/FaserF/hassio-addons/commit/86374844))
+- ⬆️ Update dependency google-genai to v3.6.1 ([#1374](https://github.com/FaserF/hassio-addons/issues/1374)) ([f84a9438](https://github.com/FaserF/hassio-addons/commit/f84a9438))
+- ⬆️ Update dependency openai to v3.55.1 ([a373e428](https://github.com/FaserF/hassio-addons/commit/a373e428))
+- ⬆️ Update dependency openai to v3.55.0 ([#1363](https://github.com/FaserF/hassio-addons/issues/1363)) ([11bd92ae](https://github.com/FaserF/hassio-addons/commit/11bd92ae))
+- ⬆️ Update dependency fastapi to v0.164.0 ([#1362](https://github.com/FaserF/hassio-addons/issues/1362)) ([fb0db6ac](https://github.com/FaserF/hassio-addons/commit/fb0db6ac))
+- ⬆️ Update dependency openai to v3.54.0 ([08a0803d](https://github.com/FaserF/hassio-addons/commit/08a0803d))
+
+### 📦 Other Changes
+
+- Standardize log_level configuration and handling across all add-ons ([7ddda206](https://github.com/FaserF/hassio-addons/commit/7ddda206))
 ## 0.6.1 (2026-08-19)
 
 ### ✨ Features
