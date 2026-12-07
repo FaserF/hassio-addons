@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 (2026-12-07)
+
+### 📌 Release Note
+- Graduate EntraMirror to main repository with pre-baked v1.0.1 product image
+
 ## 0.1.2 (2026-12-07)
 
 ### ✨ New Features
