@@ -63,7 +63,7 @@ jobs:
         if: steps.setup-python-primary.outcome != 'success'
         uses: actions/setup-python@v7
         with:
-          python-version: "3.14"
+          python-version: "3.15"
           cache: "pip"
       - name: 📦 Install Python Deps
         run: pip install pyyaml pillow
