@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.21 (2026-12-07)
+
+### ⚡ Performance & Features
+
+- ⬆️ Update dependency FaserF/ShieldDNS to v1.13.14 (Zero-GC BlockEngine, persistent HTTP 304 list cache, RFC 2308 negative caching SOA, CoreDNS `view` split-horizon, batched DB retention & catalog row estimates)
+- 🐛 Fix `S6_BEHAVIOUR_IF_STAGE2_FAILS` / `APP_*` metadata `ENV` placement in runtime Stage 3 of `Dockerfile`
+
 ## 2.5.20 (2026-11-19)
 
 ### ✨ Features

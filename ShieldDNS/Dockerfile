@@ -8,13 +8,6 @@ ARG TARGETARCH
 # renovate: datasource=github-releases depName=coredns/coredns
 ARG COREDNS_VERSION="1.15.0"
 
-# App metadata (injected by CI)
-ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
-ENV APP_VERSION="2.5.20"
-ENV APP_NAME="ShieldDNS"
-ENV APP_SLUG="shielddns"
-ENV APP_UNSUPPORTED="false"
-
 RUN apk add --no-cache curl \
     && case "${TARGETARCH}" in \
         "amd64") \
@@ -32,7 +25,7 @@ RUN apk add --no-cache curl \
 FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS admin-build
 ARG TARGETARCH
 # renovate: datasource=github-releases depName=FaserF/ShieldDNS
-ARG SHIELDDNS_VERSION="1.13.13"
+ARG SHIELDDNS_VERSION="1.13.14"
 WORKDIR /app
 RUN apk add --no-cache curl \
     && curl -L "https://github.com/FaserF/ShieldDNS/archive/refs/tags/v${SHIELDDNS_VERSION}.tar.gz" -o source.tar.gz \
@@ -46,6 +39,13 @@ RUN go mod download \
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM}
 ARG BUILD_DATE="1970-01-01T00:00:00Z"
+
+# App metadata (injected by CI)
+ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
+ENV APP_VERSION="2.5.21"
+ENV APP_NAME="ShieldDNS"
+ENV APP_SLUG="shielddns"
+ENV APP_UNSUPPORTED="false"
 
 # Setup directories
 RUN mkdir -p /etc/s6-overlay/s6-rc.d/shielddns /data
