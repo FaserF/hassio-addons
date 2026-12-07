@@ -15,6 +15,7 @@
 ### 🔧 Maintenance
 
 - ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) ([#1405](https://github.com/FaserF/hassio-addons/issues/1405)) ([2756ef60](https://github.com/FaserF/hassio-addons/commit/2756ef60))
+
 ## 1.1.13 (2026-11-25)
 
 ### ✨ Features
