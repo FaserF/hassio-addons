@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.22 (2026-12-07)
+
+### 🐛 Bug Fixes
+
+- ⬆️ Update dependency FaserF/ShieldDNS to v1.13.15 (fix nil-pointer guard in `runBlocklistUpdate` cache-only boot hydration)
+
 ## 2.5.21 (2026-12-07)
 
 ### ✨ New Features

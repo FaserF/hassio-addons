@@ -31,7 +31,7 @@ RUN apk add --no-cache curl \
 FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS admin-build
 ARG TARGETARCH
 # renovate: datasource=github-releases depName=FaserF/ShieldDNS
-ARG SHIELDDNS_VERSION="1.13.14"
+ARG SHIELDDNS_VERSION="1.13.15"
 WORKDIR /app
 RUN apk add --no-cache curl \
     && curl -L "https://github.com/FaserF/ShieldDNS/archive/refs/tags/v${SHIELDDNS_VERSION}.tar.gz" -o source.tar.gz \
@@ -48,7 +48,7 @@ ARG BUILD_DATE="1970-01-01T00:00:00Z"
 
 # App metadata (injected by CI)
 ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
-ENV APP_VERSION="2.5.21"
+ENV APP_VERSION="2.5.22"
 ENV APP_NAME="ShieldDNS"
 ENV APP_SLUG="shielddns"
 ENV APP_UNSUPPORTED="false"
