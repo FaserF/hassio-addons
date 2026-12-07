@@ -3,6 +3,13 @@ ARG BUILD_FROM=ghcr.io/home-assistant/base-python:3.15-alpine3.23
 # --- STAGE 1: FETCH & BUILD PRODUCT (NATIVE BUILDPLATFORM) ---
 FROM --platform=$BUILDPLATFORM node:24-alpine AS product-builder
 SHELL ["/bin/ash", "-o", "pipefail", "-c"]
+
+# App metadata (injected by CI)
+ENV APP_VERSION="0.1.2"
+ENV APP_NAME="EntraMirror"
+ENV APP_SLUG="entramirror"
+ENV APP_UNSUPPORTED="false"
+
 RUN apk add --no-cache curl tar jq bash
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -82,13 +89,6 @@ ENV PIP_ROOT_USER_ACTION=ignore
 ENV PIP_BREAK_SYSTEM_PACKAGES=1
 ENV PYTHONUNBUFFERED=1
 ENV PATH="/usr/local/bin:/root/.local/bin:${PATH}"
-
-# App metadata (injected by CI)
-ENV APP_VERSION="0.1.2"
-ENV APP_NAME="EntraMirror"
-ENV APP_SLUG="entramirror"
-ENV APP_UNSUPPORTED="false"
-
 # hadolint ignore=DL3018
 RUN \
     apk add --no-cache \
