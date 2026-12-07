@@ -8,6 +8,12 @@ ARG TARGETARCH
 # renovate: datasource=github-releases depName=coredns/coredns
 ARG COREDNS_VERSION="1.15.0"
 
+# App metadata (injected by CI)
+ENV APP_VERSION="2.5.21"
+ENV APP_NAME="ShieldDNS"
+ENV APP_SLUG="shielddns"
+ENV APP_UNSUPPORTED="false"
+
 RUN apk add --no-cache curl \
     && case "${TARGETARCH}" in \
         "amd64") \
