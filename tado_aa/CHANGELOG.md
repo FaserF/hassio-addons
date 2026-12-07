@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.0 (2026-12-07)
+
+### ✨ Features
+
+- Add multi-account support via optional `accounts` list in `config.yaml` with isolated per-account refresh tokens under `/data/accounts/<hash>/refresh_token` while preserving `/data/refresh_token` for the primary account.
+- Prefix multi-account worker log output with account identifier (`TADO_LOG_PREFIX`).
+
 ## 2.4.2 (2026-10-27)
 
 ### ✨ Features

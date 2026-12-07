@@ -224,40 +224,88 @@ fi
 
 set -eo pipefail
 
-username=$(bashio::config 'username')
-password=$(bashio::config 'password')
 if ! log_level=$(bashio::config 'log_level') || [ -z "$log_level" ]; then
 	bashio::log.warning "Failed to fetch log_level configuration. Using default: info"
 	log_level="info"
 fi
 bashio::log.level "${log_level}"
 
-# Validate credentials
-if [ -z "$username" ] || [ "$username" = "null" ] || [ -z "$password" ] || [ "$password" = "null" ]; then
+OPTIONS_FILE="/data/options.json"
+if [ ! -f "$OPTIONS_FILE" ]; then
+	bashio::log.error "Configuration file ${OPTIONS_FILE} not found!"
+	bashio::exit.nok
+fi
+
+default_min=$(jq -r '.minTemp // 5' "$OPTIONS_FILE" 2>/dev/null || echo "5")
+default_max=$(jq -r '.maxTemp // 25' "$OPTIONS_FILE" 2>/dev/null || echo "25")
+[ "$default_min" = "null" ] || [ -z "$default_min" ] && default_min="5"
+[ "$default_max" = "null" ] || [ -z "$default_max" ] && default_max="25"
+
+declare -a ACCT_USERS=()
+declare -a ACCT_PASSWORDS=()
+declare -a ACCT_MIN_TEMPS=()
+declare -a ACCT_MAX_TEMPS=()
+declare -a ACCT_TOKEN_FILES=()
+declare -A SEEN_USERS=()
+
+add_account() {
+	local u="$1"
+	local p="$2"
+	local mn="$3"
+	local mx="$4"
+	local tf="$5"
+
+	if [ -z "$u" ] || [ "$u" = "null" ] || [ -z "$p" ] || [ "$p" = "null" ]; then
+		return 0
+	fi
+	local u_lc
+	u_lc=$(printf '%s' "$u" | tr '[:upper:]' '[:lower:]')
+	if [ -n "${SEEN_USERS[$u_lc]:-}" ]; then
+		bashio::log.warning "Duplicate Tado account '${u}' ignored."
+		return 0
+	fi
+	SEEN_USERS[$u_lc]=1
+	[ -z "$mn" ] || [ "$mn" = "null" ] && mn="$default_min"
+	[ -z "$mx" ] || [ "$mx" = "null" ] && mx="$default_max"
+
+	ACCT_USERS+=("$u")
+	ACCT_PASSWORDS+=("$p")
+	ACCT_MIN_TEMPS+=("$mn")
+	ACCT_MAX_TEMPS+=("$mx")
+	ACCT_TOKEN_FILES+=("$tf")
+}
+
+# 1. Primary (legacy) account -> uses /data/refresh_token for seamless backward compatibility
+primary_user=$(jq -r '.username // ""' "$OPTIONS_FILE")
+primary_pass=$(jq -r '.password // ""' "$OPTIONS_FILE")
+add_account "$primary_user" "$primary_pass" "$default_min" "$default_max" "/data/refresh_token"
+
+# 2. Additional accounts list -> isolated per-account token files under /data/accounts/<hash>/
+acct_count=$(jq -r '(.accounts // []) | length' "$OPTIONS_FILE")
+for ((i = 0; i < acct_count; i++)); do
+	a_user=$(jq -r ".accounts[$i].username // \"\"" "$OPTIONS_FILE")
+	a_pass=$(jq -r ".accounts[$i].password // \"\"" "$OPTIONS_FILE")
+	a_min=$(jq -r ".accounts[$i].minTemp // \"\"" "$OPTIONS_FILE")
+	a_max=$(jq -r ".accounts[$i].maxTemp // \"\"" "$OPTIONS_FILE")
+	if [ -n "$a_user" ] && [ "$a_user" != "null" ]; then
+		a_hash=$(printf '%s' "$a_user" | tr '[:upper:]' '[:lower:]' | sha256sum | cut -c1-12)
+		a_dir="/data/accounts/${a_hash}"
+		mkdir -p "$a_dir"
+		chmod 700 "$a_dir"
+		add_account "$a_user" "$a_pass" "$a_min" "$a_max" "${a_dir}/refresh_token"
+	fi
+done
+
+total_accounts=${#ACCT_USERS[@]}
+if [ "$total_accounts" -eq 0 ]; then
 	bashio::log.error "=========================================="
 	bashio::log.error "❌ Missing Tado credentials!"
 	bashio::log.error "=========================================="
-	bashio::log.error "Please configure your Tado username and password in the App configuration."
-	bashio::log.error ""
-	bashio::log.error "Required configuration:"
-	bashio::log.error "  username: Your Tado email address"
-	bashio::log.error "  password: Your Tado password"
+	bashio::log.error "Please configure your Tado username and password (or accounts list) in the App configuration."
 	bashio::log.error ""
 	bashio::log.error "You can find these settings in the 'Configuration' tab of this App."
 	bashio::exit.nok
 fi
-
-# Check if old/invalid token file exists and warn user
-if [ -f /data/refresh_token ]; then
-	bashio::log.warning "Found existing refresh token file."
-	bashio::log.warning "If you're experiencing login issues, try deleting /data/refresh_token"
-	bashio::log.warning "and restarting the App to force a fresh login."
-fi
-
-export TADO_USERNAME="${username}"
-export TADO_PASSWORD="${password}"
-export TADO_MIN_TEMP="${minTemp:-5}"
-export TADO_MAX_TEMP="${maxTemp:-25}"
 
 source /venv/bin/activate
 
@@ -273,16 +321,60 @@ if python3 -c "import logging" 2>/dev/null; then
 	bashio::log.info "Setting Python LOG_LEVEL to ${LOG_LEVEL}"
 fi
 
-bashio::log.info "Starting Tado Auto Assist python script from adrianslabu/tado_aa"
-bashio::log.info "Using username: ${username}"
-bashio::log.info "If login fails, please verify:"
-bashio::log.info "  1. Your Tado email address is correct"
-bashio::log.info "  2. Your Tado password is correct"
-bashio::log.info "  3. Your Tado account is active and not locked"
-bashio::log.info "  4. If the error persists, delete /data/refresh_token and restart"
-
-if [ "$log_level" != "minimal" ]; then
-	exec python3 -u /tado_aa.py
-else
-	exec python3 /tado_aa.py
+py_flag=("-u")
+if [ "$log_level" = "minimal" ]; then
+	py_flag=()
 fi
+
+bashio::log.info "Starting Tado Auto Assist (${total_accounts} account(s) configured)..."
+
+if [ "$total_accounts" -eq 1 ]; then
+	if [ -f "${ACCT_TOKEN_FILES[0]}" ]; then
+		bashio::log.warning "Found existing refresh token file at ${ACCT_TOKEN_FILES[0]}."
+		bashio::log.warning "If you're experiencing login issues, delete that file and restart."
+	fi
+	bashio::log.info "Starting worker for username: ${ACCT_USERS[0]}"
+	export TADO_USERNAME="${ACCT_USERS[0]}"
+	export TADO_PASSWORD="${ACCT_PASSWORDS[0]}"
+	export TADO_MIN_TEMP="${ACCT_MIN_TEMPS[0]}"
+	export TADO_MAX_TEMP="${ACCT_MAX_TEMPS[0]}"
+	export TADO_TOKEN_FILE="${ACCT_TOKEN_FILES[0]}"
+	export TADO_LOG_PREFIX=""
+	exec python3 "${py_flag[@]}" /tado_aa.py
+fi
+
+declare -a WORKER_PIDS=()
+
+cleanup_workers() {
+	bashio::log.info "Stopping Tado Auto Assist workers..."
+	for pid in "${WORKER_PIDS[@]}"; do
+		if kill -0 "$pid" 2>/dev/null; then
+			kill -TERM "$pid" 2>/dev/null || true
+		fi
+	done
+	wait || true
+}
+trap cleanup_workers SIGTERM SIGINT
+
+for ((i = 0; i < total_accounts; i++)); do
+	idx=$((i + 1))
+	if [ -f "${ACCT_TOKEN_FILES[$i]}" ]; then
+		bashio::log.info "[Account ${idx}] Found existing refresh token file (${ACCT_TOKEN_FILES[$i]})."
+	fi
+	bashio::log.info "[Account ${idx}] Starting worker for username: ${ACCT_USERS[$i]} (minTemp=${ACCT_MIN_TEMPS[$i]}, maxTemp=${ACCT_MAX_TEMPS[$i]})"
+	TADO_USERNAME="${ACCT_USERS[$i]}" \
+		TADO_PASSWORD="${ACCT_PASSWORDS[$i]}" \
+		TADO_MIN_TEMP="${ACCT_MIN_TEMPS[$i]}" \
+		TADO_MAX_TEMP="${ACCT_MAX_TEMPS[$i]}" \
+		TADO_TOKEN_FILE="${ACCT_TOKEN_FILES[$i]}" \
+		TADO_LOG_PREFIX=" [${ACCT_USERS[$i]}]" \
+		python3 "${py_flag[@]}" /tado_aa.py &
+	WORKER_PIDS+=("$!")
+done
+
+# Monitor all workers; exit non-zero if any worker dies so Supervisor watchdog can restart
+wait -n "${WORKER_PIDS[@]}"
+exit_code=$?
+bashio::log.error "A Tado Auto Assist worker exited unexpectedly (code ${exit_code})."
+cleanup_workers
+exit "$exit_code"

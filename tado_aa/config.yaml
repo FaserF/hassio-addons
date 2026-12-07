@@ -1,6 +1,6 @@
 ---
 name: Tado Auto Assist
-version: 2.4.2
+version: 2.5.0
 slug: tado_aa
 description: Tado Auto-Assist for Geofencing and open Window detection
 url: https://github.com/FaserF/hassio-addons/tree/master/tado_aa
@@ -15,10 +15,16 @@ options:
   password: ""
   minTemp: 5
   maxTemp: 25
+  accounts: []
   log_level: "info"
 schema:
-  username: str
-  password: password
-  minTemp: int
-  maxTemp: int
+  username: str?
+  password: password?
+  minTemp: int?
+  maxTemp: int?
+  accounts:
+    - username: str
+      password: password
+      minTemp: int?
+      maxTemp: int?
   log_level: list(trace|debug|info|notice|warning|error|fatal)?

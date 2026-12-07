@@ -247,17 +247,18 @@ if [ -n "$CONFIG_WORKERS" ] && [ "$CONFIG_WORKERS" -gt 0 ] 2>/dev/null; then
     NUM_WORKERS="$CONFIG_WORKERS"
 else
     CPU_CORES=$(nproc 2>/dev/null || echo "2")
-    # Use max 2 workers, or 1 worker on single/dual core machines to avoid CPU starvation
-    if [ "$CPU_CORES" -le 2 ]; then
+    # Use 1 async worker on <= 4 core hosts to avoid Perl process thrashing and CPU starvation
+    if [ "$CPU_CORES" -le 4 ]; then
         NUM_WORKERS=1
-    elif [ "$CPU_CORES" -le 4 ]; then
-        NUM_WORKERS=2
     else
-        NUM_WORKERS=4
+        NUM_WORKERS=2
     fi
 fi
 export DBFAKEDISPLAY_WORKERS="$NUM_WORKERS"
-bashio::log.info "Configured Hypnotoad worker processes: ${DBFAKEDISPLAY_WORKERS}"
+export DBFAKEDISPLAY_ACCEPTS="${DBFAKEDISPLAY_ACCEPTS:-10000}"
+export DBFAKEDISPLAY_CLIENTS="${DBFAKEDISPLAY_CLIENTS:-25}"
+export DBFAKEDISPLAY_SPARE="${DBFAKEDISPLAY_SPARE:-1}"
+bashio::log.info "Configured Hypnotoad workers=${DBFAKEDISPLAY_WORKERS}, spare=${DBFAKEDISPLAY_SPARE}, accepts=${DBFAKEDISPLAY_ACCEPTS}, clients=${DBFAKEDISPLAY_CLIENTS}"
 LOOKAHEAD=$(bashio::config 'lookahead' '180')
 export DBFAKEDISPLAY_LOOKAHEAD="${LOOKAHEAD}"
 bashio::log.info "Configured departure lookahead window: ${DBFAKEDISPLAY_LOOKAHEAD} minutes"

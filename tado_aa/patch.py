@@ -49,14 +49,15 @@ def validate_python_syntax(content: str) -> bool:
 
 
 mapping = {
-    'TOKEN_FILE = "refresh_token"': 'TOKEN_FILE = "/data/refresh_token"',
+    'TOKEN_FILE = "refresh_token"': 'TOKEN_FILE = os.getenv("TADO_TOKEN_FILE", "/data/refresh_token")',
     "checkingInterval = 10.0": 'checkingInterval = float(os.getenv("TADO_CHECK_INTERVAL", "10.0"))',
     "errorRetringInterval = 30.0": 'errorRetringInterval = float(os.getenv("TADO_RETRY_INTERVAL", "30.0"))',
     "minTemp = 5": 'minTemp = int(os.getenv("TADO_MIN_TEMP", "5"))',
     "maxTemp = 25": 'maxTemp = int(os.getenv("TADO_MAX_TEMP", "25"))',
     "enableTempLimit = True": 'enableTempLimit = os.getenv("TADO_ENABLE_TEMP_LIMIT", "True").lower() == "true"',
     "saveLog = False": 'saveLog = os.getenv("TADO_SAVE_LOG", "False").lower() == "true"',
-    '        if status == "PENDING":\n            url = t.device_verification_url()\n            print(f"Please visit this URL to authenticate:\\n")\n            print(f\'{url}\')': '        if status == "PENDING":\n            verification_result = t.device_verification_url()\n            if isinstance(verification_result, tuple):\n                url, user_code = verification_result\n            else:\n                url = verification_result\n                user_code = None\n            print(f"Please visit this URL to authenticate:\\n")\n            if user_code:\n                print(f"{url}?user_code={user_code}")\n            else:\n                print(f"{url}")',
+    '        if status == "PENDING":\n            url = t.device_verification_url()\n            print(f"Please visit this URL to authenticate:\\n")\n            print(f\'{url}\')': '        if status == "PENDING":\n            verification_result = t.device_verification_url()\n            if isinstance(verification_result, tuple):\n                url, user_code = verification_result\n            else:\n                url = verification_result\n                user_code = None\n            _pfx = os.getenv("TADO_LOG_PREFIX", "")\n            print(f"{_pfx}Please visit this URL to authenticate:\\n")\n            if user_code:\n                print(f"{_pfx}{url}?user_code={user_code}")\n            else:\n                print(f"{_pfx}{url}")',
+    'sys.stdout.write(datetime.now().strftime(\'%d-%m-%Y %H:%M:%S\') + " # " + message + "\\n")': 'sys.stdout.write(datetime.now().strftime(\'%d-%m-%Y %H:%M:%S\') + os.getenv("TADO_LOG_PREFIX", "") + " # " + message + "\\n")',
 }
 
 if __name__ == "__main__":

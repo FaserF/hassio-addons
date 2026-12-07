@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.14 (2026-12-07)
+
+### 🐛 Bug Fixes
+
+- Cap auto-detected Hypnotoad workers to 1 on <= 4 core hosts, set `DBFAKEDISPLAY_ACCEPTS=10000`, `DBFAKEDISPLAY_SPARE=1`, and `DBFAKEDISPLAY_CLIENTS=25` to stop 15-second worker respawn storms.
+- Point Docker `HEALTHCHECK` to lightweight `/_impressum` route (`45s` interval, `20s` timeout, `4` retries) to prevent false-positive Supervisor watchdog restarts (exit 137).
+
 ## 1.1.13 (2026-11-25)
 
 ### ✨ Features

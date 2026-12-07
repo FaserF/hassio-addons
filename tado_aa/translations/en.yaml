@@ -1,16 +1,31 @@
 configuration:
   username:
-    name: "Username"
-    description: "Tado username (email)."
+    name: "Primary Username"
+    description: "Primary Tado account email address (optional if configured under Additional Accounts)."
   password:
-    name: "Password"
-    description: "Tado password."
+    name: "Primary Password"
+    description: "Primary Tado account password (optional if configured under Additional Accounts)."
   minTemp:
-    name: "Minimum Temperature"
-    description: "Minimum temperature."
+    name: "Default Minimum Temperature"
+    description: "Default minimum temperature limit in Celsius."
   maxTemp:
-    name: "Maximum Temperature"
-    description: "Maximum temperature."
+    name: "Default Maximum Temperature"
+    description: "Default maximum temperature limit in Celsius."
+  accounts:
+    name: "Additional Accounts"
+    description: "Optional list of Tado accounts to run in parallel, each with an isolated refresh token."
+    username:
+      name: "Username"
+      description: "Tado account email address."
+    password:
+      name: "Password"
+      description: "Tado account password."
+    minTemp:
+      name: "Minimum Temperature"
+      description: "Optional minimum temperature override for this account."
+    maxTemp:
+      name: "Maximum Temperature"
+      description: "Optional maximum temperature override for this account."
   log_level:
     name: "Log Level"
     description: "Logging level."
