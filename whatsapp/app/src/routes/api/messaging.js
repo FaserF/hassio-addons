@@ -944,8 +944,17 @@ export function registerMessagingRoutes(app) {
           payload = { text: message };
         }
 
-        const statusOptions = { statusJidList: [...new Set([ ...(session.chatCache ? Array.from(session.chatCache.keys()) : []), session.sock?.user?.jid ].filter(Boolean))] };
-const sentMsg = await session.sock.sendMessage(statusJid, payload, statusOptions);
+        const statusOptions = {
+          statusJidList: [
+            ...new Set(
+              [
+                ...(session.chatCache ? Array.from(session.chatCache.keys()) : []),
+                session.sock?.user?.jid,
+              ].filter(Boolean)
+            ),
+          ],
+        };
+        const sentMsg = await session.sock.sendMessage(statusJid, payload, statusOptions);
         trackSent(session, 'status@broadcast', `[Status Update] ${message || caption || ''}`);
         res.json({ status: 'sent', id: sentMsg?.key?.id });
       } catch (err) {
