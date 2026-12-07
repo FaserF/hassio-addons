@@ -21,6 +21,12 @@ ENV APP_SLUG="tado_aa"
 ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 ENV APP_UNSUPPORTED="false"
 
+# App metadata (injected by CI)
+ENV APP_VERSION="2.5.0"
+ENV APP_NAME="Tado Auto Assist"
+ENV APP_SLUG="tado_aa"
+ENV APP_UNSUPPORTED="false"
+
 RUN \
     echo "http://dl-cdn.alpinelinux.org/alpine/v3.23/main" > /etc/apk/repositories \
     && echo "http://dl-cdn.alpinelinux.org/alpine/v3.23/community" >> /etc/apk/repositories \
