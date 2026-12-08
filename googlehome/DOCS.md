@@ -1,6 +1,6 @@
 # Google Auth Hub Documentation
 
-The **Google Auth Hub** *(formerly Google Home Token Hub)* app handles authentication and token generation for both **[ha-googlehome](https://github.com/FaserF/ha-googlehome)** and **[BSkando/GoogleFindMy-HA](https://github.com/BSkando/GoogleFindMy-HA)** (v1.9+).
+The **Google Auth Hub** _(formerly Google Home Token Hub)_ app handles authentication and token generation for both **[ha-googlehome](https://github.com/FaserF/ha-googlehome)** and **[BSkando/GoogleFindMy-HA](https://github.com/BSkando/GoogleFindMy-HA)** (v1.9+).
 
 ## Quick Start
 

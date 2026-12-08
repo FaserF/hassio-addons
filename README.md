@@ -78,7 +78,7 @@ The table below shows **all apps** in this repository, including unsupported one
 | **[Bash Script Executer](bash_script_executer)**                | Execute bash scripts in HA OS                                                                  | ✅     | 2023-05 |
 | **[BT MQTT Gateway](.unsupported/bt-mqtt-gateway)**             | Bluetooth MQTT Gateway (Unsupported)                                                           | ❌     | 2023-05 |
 | **[Freenom DNS Updater](.unsupported/freenom-dns-updater)**     | Dynamic DNS Updater (Unsupported)                                                              | ❌     | 2023-05 |
-| **[Google Auth Hub](googlehome)**                              | Unified Google Auth, Master Token & Find My E2EE Hub                                           | ✅     | 2026-08 |
+| **[Google Auth Hub](googlehome)**                               | Unified Google Auth, Master Token & Find My E2EE Hub                                           | ✅     | 2026-08 |
 | **[Home Assistant Test Instance](homeassistant-test-instance)** | Nested Home Assistant for Testing                                                              | ⚠️     | 2026-01 |
 | **[Imapsync](imapsync)**                                        | Sync IMAP accounts easily and reliably.                                                        | ⚠️     | 2026-02 |
 | **[Komodo](komodo)**                                            | Build and deploy software on many servers                                                      | ⚠️     | 2026-01 |

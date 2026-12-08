@@ -4,7 +4,7 @@
 
 ### ✨ New Features
 
-- Graduate **Google Auth Hub** *(formerly Google Home Token Hub)* from Edge to Stable channel (`ghcr.io/faserf/hassio-addons-googlehome-{arch}`).
+- Graduate **Google Auth Hub** _(formerly Google Home Token Hub)_ from Edge to Stable channel (`ghcr.io/faserf/hassio-addons-googlehome-{arch}`).
 - Add lightweight **CDP Interactive Live Browser** inside Ingress (click, text, keyboard, and scroll controls over Chromium) for screen-lock, CAPTCHA, and 2FA fallback without Xvfb/noVNC.
 - Upgrade **Google Find My (`BSkando/GoogleFindMy-HA` v1.9+)** tab to a validated 3-step wizard with live readiness checklist, 1-click atomic deploy (`SecretsJSONWatcher`), 1-click Copy/Download `secrets.json`, and numbered paste instructions.
 - Add `/api/v1/token/verify`, `/api/v1/findmy/download`, and `/api/v1/browser/*` endpoints with full `require_auth` protection.

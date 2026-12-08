@@ -31,7 +31,8 @@ async function refreshFindMyReadiness() {
     if (data.ready_for_import) {
       if (compatEl) {
         compatEl.className = 'badge badge-success';
-        compatEl.textContent = currentDict.findmy_compat_ready || '✅ 100% Compatible with GoogleFindMy-HA v1.9+';
+        compatEl.textContent =
+          currentDict.findmy_compat_ready || '✅ 100% Compatible with GoogleFindMy-HA v1.9+';
       }
       if (copyBtn) copyBtn.disabled = false;
       if (dlBtn) dlBtn.disabled = false;
@@ -40,7 +41,8 @@ async function refreshFindMyReadiness() {
       if (compatEl) {
         compatEl.className = 'badge badge-danger';
         compatEl.textContent =
-          (currentDict.findmy_compat_missing || 'Missing required fields: ') + (data.missing || []).join(', ');
+          (currentDict.findmy_compat_missing || 'Missing required fields: ') +
+          (data.missing || []).join(', ');
       }
       if (copyBtn) copyBtn.disabled = true;
       if (dlBtn) dlBtn.disabled = true;
@@ -64,7 +66,10 @@ async function refreshFindMyReadiness() {
 
 async function generateFindMyAdmToken() {
   const btn = document.getElementById('btnGenAdm');
-  if (btn) { btn.disabled = true; btn.innerHTML = '⏳ ...'; }
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '⏳ ...';
+  }
   try {
     const res = await fetch(rootPath + '/api/v1/findmy/generate-adm-token', { method: 'POST' });
     const data = await res.json();
@@ -77,7 +82,10 @@ async function generateFindMyAdmToken() {
   } catch (err) {
     showErrorModal('Error', 'Connection error: ' + err);
   } finally {
-    if (btn) { btn.disabled = false; btn.innerHTML = currentDict.btn_gen_adm || '⚡ Generate ADM Token'; }
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = currentDict.btn_gen_adm || '⚡ Generate ADM Token';
+    }
   }
 }
 
@@ -88,7 +96,10 @@ async function autoExtractSharedKey() {
   const stepDetail = document.getElementById('extractStepDetail');
   const interBanner = document.getElementById('extractInteractiveBanner');
 
-  if (btn) { btn.disabled = true; btn.innerHTML = '⏳ ' + (currentDict.extracting_e2ee || 'Extracting...'); }
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '⏳ ' + (currentDict.extracting_e2ee || 'Extracting...');
+  }
   if (progressBox) progressBox.style.display = 'block';
   if (interBanner) interBanner.classList.add('hidden');
 
@@ -106,7 +117,8 @@ async function autoExtractSharedKey() {
   }, 1000);
 
   try {
-    const pwdField = document.getElementById('passwordInput') || document.getElementById('passwordInputFm');
+    const pwdField =
+      document.getElementById('passwordInput') || document.getElementById('passwordInputFm');
     const body = pwdField && pwdField.value ? JSON.stringify({ password: pwdField.value }) : '{}';
     const res = await fetch(rootPath + '/api/v1/findmy/extract-shared-key', {
       method: 'POST',
@@ -123,13 +135,19 @@ async function autoExtractSharedKey() {
       if (stepDetail) stepDetail.textContent = data.message || 'Interactive verification required.';
       openLiveBrowser('findmy_unlock');
     } else {
-      showErrorModal(currentDict.modal_findmy_e2ee_title || 'E2EE Key Extraction', data.message || data.detail || 'Extraction failed.');
+      showErrorModal(
+        currentDict.modal_findmy_e2ee_title || 'E2EE Key Extraction',
+        data.message || data.detail || 'Extraction failed.'
+      );
     }
   } catch (err) {
     clearInterval(poll);
     showErrorModal('Error', 'Connection error: ' + err);
   } finally {
-    if (btn) { btn.disabled = false; btn.innerHTML = '🤖 ' + (currentDict.btn_auto_extract_e2ee || 'Auto-Extract E2EE Key'); }
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '🤖 ' + (currentDict.btn_auto_extract_e2ee || 'Auto-Extract E2EE Key');
+    }
   }
 }
 
@@ -146,10 +164,15 @@ async function copyFindMySecrets() {
     if (btn) {
       const old = btn.innerHTML;
       btn.innerHTML = '✓ ' + (currentDict.btn_copied || 'Copied!');
-      setTimeout(() => { btn.innerHTML = old; }, 2000);
+      setTimeout(() => {
+        btn.innerHTML = old;
+      }, 2000);
     }
   } else {
-    showErrorModal('Copy secrets.json', `<textarea rows="8" readonly>${latestFindMyBundleJson}</textarea>`);
+    showErrorModal(
+      'Copy secrets.json',
+      `<textarea rows="8" readonly>${latestFindMyBundleJson}</textarea>`
+    );
   }
 }
 
@@ -159,26 +182,41 @@ function downloadFindMySecrets() {
 
 async function deployFindMySecrets() {
   const btn = document.getElementById('btn-deploy-findmy');
-  if (btn) { btn.disabled = true; btn.innerHTML = '⏳ ...'; }
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '⏳ ...';
+  }
   try {
     const res = await fetch(rootPath + '/api/v1/findmy/deploy', { method: 'POST' });
     const data = await res.json();
     if (res.ok && data.success) {
-      showToast('🚀 ' + (currentDict.toast_findmy_deployed || 'Deployed! Check Settings → Devices & Services.'));
+      showToast(
+        '🚀 ' +
+          (currentDict.toast_findmy_deployed || 'Deployed! Check Settings → Devices & Services.')
+      );
     } else {
-      showErrorModal('Deployment Failed', data.detail || data.message || 'Could not deploy secrets.json.');
+      showErrorModal(
+        'Deployment Failed',
+        data.detail || data.message || 'Could not deploy secrets.json.'
+      );
     }
   } catch (err) {
     showErrorModal('Error', 'Deployment failed: ' + err);
   } finally {
-    if (btn) { btn.disabled = false; btn.innerHTML = currentDict.btn_deploy_ha || '🚀 Deploy to Home Assistant'; }
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = currentDict.btn_deploy_ha || '🚀 Deploy to Home Assistant';
+    }
   }
 }
 
 async function saveManualSharedKey() {
   const input = document.getElementById('manualSharedKeyInput');
   if (!input || !input.value.trim()) {
-    showErrorModal('Invalid Input', 'Please paste a 64-character hex shared_key or full secrets.json.');
+    showErrorModal(
+      'Invalid Input',
+      'Please paste a 64-character hex shared_key or full secrets.json.'
+    );
     return;
   }
   try {
@@ -250,7 +288,10 @@ async function checkIntegrationsStatus(showToastOnDone = false) {
 }
 
 async function installIntegration(slug, name, btnEl) {
-  if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = '⏳ ...'; }
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.innerHTML = '⏳ ...';
+  }
   try {
     const res = await fetch(rootPath + '/api/v1/integrations/install', {
       method: 'POST',
