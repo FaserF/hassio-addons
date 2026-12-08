@@ -57,6 +57,9 @@ imprint_name: ''
 log_level: info
 lookahead: 180
 privacy_policy_url: ''
+worker_accepts: 250
+worker_clients: 25
+worker_spare: 1
 workers: 0
 ```
 
