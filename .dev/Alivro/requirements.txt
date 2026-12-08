@@ -13,7 +13,7 @@ bcrypt==5.1.0
 authlib==1.9.11
 cryptography==51.0.0
 google-genai==3.7.0
-psycopg[binary,pool]==3.3.9
+psycopg[binary,pool]==3.3.10
 asyncpg==0.32.0
 aiosqlite==0.22.1
 APScheduler==3.11.3
