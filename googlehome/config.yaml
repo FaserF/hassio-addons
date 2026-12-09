@@ -1,5 +1,5 @@
 name: "Google Auth Hub"
-version: "1.0.0"
+version: "1.0.1"
 slug: "googlehome"
 image: ghcr.io/faserf/hassio-addons-googlehome-{arch}
 description: "Unified Google Authentication & Token Hub for Home Assistant (Google Home & Find My Device)."
