@@ -958,12 +958,9 @@ export function registerMessagingRoutes(app) {
         const cachedContacts = session.contactCache ? Array.from(session.contactCache.keys()) : [];
         const statusJidList = [
           ...new Set(
-            [...rawRecipients, ...cachedChats, ...cachedContacts, ownId, ownLid]
-              .filter(
-                (j) =>
-                  typeof j === 'string' &&
-                  (j.endsWith('@s.whatsapp.net') || j.endsWith('@lid'))
-              )
+            [...rawRecipients, ...cachedChats, ...cachedContacts, ownId, ownLid].filter(
+              (j) => typeof j === 'string' && (j.endsWith('@s.whatsapp.net') || j.endsWith('@lid'))
+            )
           ),
         ];
         const statusOptions = { statusJidList };
