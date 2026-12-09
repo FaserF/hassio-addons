@@ -15,6 +15,12 @@ ENV APP_SLUG="apache2-minimal"
 ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 ENV APP_UNSUPPORTED="false"
 
+# App metadata (injected by CI)
+ENV APP_VERSION="3.4.14"
+ENV APP_NAME="Apache2 Minimal"
+ENV APP_SLUG="apache2-minimal"
+ENV APP_UNSUPPORTED="false"
+
 RUN mkdir /run/apache2 \
     && echo "http://dl-cdn.alpinelinux.org/alpine/v3.23/main" > /etc/apk/repositories \
     && echo "http://dl-cdn.alpinelinux.org/alpine/v3.23/community" >> /etc/apk/repositories \
