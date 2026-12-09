@@ -51,11 +51,10 @@ RUN --mount=type=secret,id=github_token,required=false \
         cp -r /tmp/src/backend/. /out/backend/ && \
         cp -r /tmp/frontend_build/dist/* /out/frontend/ && \
         rm -rf /tmp/src /tmp/frontend_build; \
+    elif [ "${REQUIRE_PREBUILT}" = "true" ]; then \
+        echo "ERROR: Solumati download failed with REQUIRE_PREBUILT=true"; \
+        exit 1; \
     else \
-        if [ "${REQUIRE_PREBUILT}" = "true" ]; then \
-            echo "ERROR: Solumati download failed with REQUIRE_PREBUILT=true"; \
-            exit 1; \
-        fi; \
         echo "Repository is private and no valid token secret was provided. Skipping build." && \
         touch /out/meta/solumati_skipped && \
         echo "Repository is private. Solumati skipped." > /out/frontend/index.html; \
