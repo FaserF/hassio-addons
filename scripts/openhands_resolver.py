@@ -89,12 +89,7 @@ def fetch_unresolved_threads(repo: str, pr_num: int, token: str) -> list[str]:
             },
         )
         nodes = (
-            (
-                (((data or {}).get("data") or {}).get("repository") or {}).get(
-                    "pullRequest"
-                )
-                or {}
-            ).get("reviewThreads")
+            ((((data or {}).get("data") or {}).get("repository") or {}).get("pullRequest") or {}).get("reviewThreads")
             or {}
         ).get("nodes") or []
         out = []
@@ -133,23 +128,15 @@ def build_context_prompt(
 
     if is_pr:
         run_cmd(["git", "fetch", "origin", base_ref])
-        merge_res = run_cmd(
-            ["git", "merge", f"origin/{base_ref}", "--no-commit", "--no-ff"]
-        )
+        merge_res = run_cmd(["git", "merge", f"origin/{base_ref}", "--no-commit", "--no-ff"])
         if merge_res[0] != 0:
-            _, status_out, _ = run_cmd(
-                ["git", "diff", "--name-only", "--diff-filter=U"]
-            )
+            _, status_out, _ = run_cmd(["git", "diff", "--name-only", "--diff-filter=U"])
             conflict_files = [f for f in status_out.splitlines() if f.strip()]
-            sections.append(
-                f"MERGE CONFLICTS DETECTED against {base_ref}: {conflict_files}"
-            )
+            sections.append(f"MERGE CONFLICTS DETECTED against {base_ref}: {conflict_files}")
         else:
             run_cmd(["git", "merge", "--abort"])
 
-        _, diff_stat, _ = run_cmd(
-            ["git", "diff", f"origin/{base_ref}...HEAD", "--stat"]
-        )
+        _, diff_stat, _ = run_cmd(["git", "diff", f"origin/{base_ref}...HEAD", "--stat"])
         sections.append(f"PR Diff Stat:\n{diff_stat[:2000]}")
 
         if repo and number > 0:
@@ -168,20 +155,14 @@ def build_context_prompt(
                     )
                 ]
                 if fb_lines:
-                    sections.append(
-                        "Recent Bot/Maintainer Comments:\n" + "\n".join(fb_lines[:10])
-                    )
+                    sections.append("Recent Bot/Maintainer Comments:\n" + "\n".join(fb_lines[:10]))
             except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
                 sections.append(f"(Could not load PR comments cleanly: {exc})")
 
         if failed_run_id:
-            code, out, _ = run_cmd(
-                ["gh", "run", "view", failed_run_id, "--log-failed"], timeout=60
-            )
+            code, out, _ = run_cmd(["gh", "run", "view", failed_run_id, "--log-failed"], timeout=60)
             if code == 0 and out:
-                sections.append(
-                    f"Failing Workflow Run #{failed_run_id} Log Tail:\n{out[-5000:]}"
-                )
+                sections.append(f"Failing Workflow Run #{failed_run_id} Log Tail:\n{out[-5000:]}")
     elif repo and number > 0:
         try:
             comments = gh_api(f"repos/{repo}/issues/{number}/comments", token) or []
@@ -214,11 +195,7 @@ def call_omniroute(
 ) -> dict[str, Any]:
     """Call OmniRoute chat completions with Cloudflare 522/5xx/429 retry & model fallback."""
     url = f"{base_url.rstrip('/')}/chat/completions"
-    candidates = list(
-        dict.fromkeys(
-            [model, "auto/coding:fast", "auto/smart", "auto/fast", "auto/pro-coding"]
-        )
-    )
+    candidates = list(dict.fromkeys([model, "auto/coding:fast", "auto/smart", "auto/fast", "auto/pro-coding"]))
     last_exc: Exception | None = None
     for candidate_model in candidates:
         for attempt in range(3):
@@ -362,9 +339,7 @@ def run_agent_loop(
                     run_cmd(["git", "clean", "-fd"])
                     return "blocked", f"Verification gate failed: {report}"
                 _, diff_out, _ = run_cmd(["git", "diff", "HEAD"])
-                critic_ok, critic_msg = run_critic_review(
-                    base_url, api_key, prompt_context[:1500], diff_out, report
-                )
+                critic_ok, critic_msg = run_critic_review(base_url, api_key, prompt_context[:1500], diff_out, report)
                 if not critic_ok:
                     if step < max_iterations:
                         messages.append(
@@ -389,9 +364,7 @@ def run_agent_loop(
                 subprocess.SubprocessError,
             ) as exc:
                 result = f"Tool error: {exc}"
-            messages.append(
-                {"role": "tool", "tool_call_id": tc.get("id", ""), "content": result}
-            )
+            messages.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": result})
 
     # Final wrap-up call restricted to the finish tool so we return a real summary
     finish_tools = [t for t in TOOLS if (t.get("function") or {}).get("name") == "finish"]
@@ -407,7 +380,7 @@ def run_agent_loop(
         )
         try:
             resp = call_omniroute(base_url, api_key, model, messages, tools=finish_tools)
-            msg = ((resp.get("choices") or [{}])[0].get("message") or {})
+            msg = (resp.get("choices") or [{}])[0].get("message") or {}
             for tc in msg.get("tool_calls") or []:
                 fn = tc.get("function") or {}
                 if fn.get("name") == "finish":
@@ -487,9 +460,7 @@ def main() -> int:
             return 1
         head_ref = branch_name
 
-    prompt_ctx, _ = build_context_prompt(
-        repo, token, is_pr, number, title, body, base_ref, failed_run_id
-    )
+    prompt_ctx, _ = build_context_prompt(repo, token, is_pr, number, title, body, base_ref, failed_run_id)
     try:
         status, summary = run_agent_loop(base_url, api_key, model, prompt_ctx, max_iter)
     except urllib.error.URLError as exc:
