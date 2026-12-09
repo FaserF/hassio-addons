@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.15 (2026-12-09)
+
+### ✨ New Features
+
+- **dbf:** Expose worker_accepts, worker_clients, and worker_spare in addon options ([eb4d4930](https://github.com/FaserF/hassio-addons/commit/eb4d4930))
+
+### 🐛 Bug Fixes
+
+- **dbf:** Lower Hypnotoad accepts to 250 and clean stale /tmp/mojo.tmp files ([#1465](https://github.com/FaserF/hassio-addons/issues/1465)) ([6a8c49d4](https://github.com/FaserF/hassio-addons/commit/6a8c49d4))
+
+### 🔧 Maintenance
+
+- ⬆️ Update Add-on base images ([#1427](https://github.com/FaserF/hassio-addons/issues/1427)) ([9b446675](https://github.com/FaserF/hassio-addons/commit/9b446675))
+
 ## 1.1.14 (2026-12-07)
 
 ### 🐛 Bug Fixes
