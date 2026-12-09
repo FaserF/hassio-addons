@@ -9,6 +9,7 @@ import {
   asyncHandler,
   getLastMessagesForChat,
   getSendOptions,
+  resolveTargetJid,
 } from './helpers.js';
 import { generateMessageID, validateSafeHttpUrl } from '../../utils/security.js';
 import {
@@ -32,7 +33,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected to WhatsApp' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const options = getSendOptions(session, jid, req.body);
         // Mentions: an optional `mentions` array (numbers or JIDs) plus any `@<number>` written in the text.
         // Without this, an "@4917..." in the message is just plain text and nobody gets notified.
@@ -76,7 +77,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const options = getSendOptions(session, jid, req.body);
 
         let urlToUse = url;
@@ -189,7 +190,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const options = getSendOptions(session, jid, req.body);
         const sentMsg = await session.sock.sendMessage(
           jid,
@@ -250,7 +251,7 @@ export function registerMessagingRoutes(app) {
         const startDate = parseDate(rawStart) || new Date();
         const endDate = parseDate(endTime);
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const options = getSendOptions(session, jid, req.body);
         const sentMsg = await session.sock.sendMessage(
           jid,
@@ -390,7 +391,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const options = getSendOptions(session, jid, req.body);
         const sentMsg = await session.sock.sendMessage(
           jid,
@@ -421,7 +422,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const options = getSendOptions(session, jid, req.body);
         const sentMsg = await session.sock.sendMessage(
           jid,
@@ -454,7 +455,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const options = getSendOptions(session, jid, req.body);
         const sentMsg = await session.sock.sendMessage(
           jid,
@@ -488,7 +489,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const options = getSendOptions(session, jid, req.body);
         const sentMsg = await session.sock.sendMessage(
           jid,
@@ -578,7 +579,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const options = getSendOptions(session, jid, req.body);
         const sentMsg = await session.sock.sendMessage(
           jid,
@@ -944,16 +945,28 @@ export function registerMessagingRoutes(app) {
           payload = { text: message };
         }
 
-        const statusOptions = {
-          statusJidList: [
-            ...new Set(
-              [
-                ...(session.chatCache ? Array.from(session.chatCache.keys()) : []),
-                session.sock?.user?.jid,
-              ].filter(Boolean)
-            ),
-          ],
-        };
+        const rawRecipients = Array.isArray(req.body?.recipients)
+          ? req.body.recipients.map((r) => getJid(String(r).trim())).filter(Boolean)
+          : [];
+        const ownId = session.sock?.user?.id
+          ? `${String(session.sock.user.id).split(':')[0].split('@')[0]}@s.whatsapp.net`
+          : null;
+        const ownLid = session.sock?.user?.lid
+          ? `${String(session.sock.user.lid).split(':')[0].split('@')[0]}@lid`
+          : null;
+        const cachedChats = session.chatCache ? Array.from(session.chatCache.keys()) : [];
+        const cachedContacts = session.contactCache ? Array.from(session.contactCache.keys()) : [];
+        const statusJidList = [
+          ...new Set(
+            [...rawRecipients, ...cachedChats, ...cachedContacts, ownId, ownLid]
+              .filter(
+                (j) =>
+                  typeof j === 'string' &&
+                  (j.endsWith('@s.whatsapp.net') || j.endsWith('@lid'))
+              )
+          ),
+        ];
+        const statusOptions = { statusJidList };
         const sentMsg = await session.sock.sendMessage(statusJid, payload, statusOptions);
         trackSent(session, 'status@broadcast', `[Status Update] ${message || caption || ''}`);
         res.json({ status: 'sent', id: sentMsg?.key?.id });

@@ -1,5 +1,44 @@
 import { delay } from '@whiskeysockets/baileys';
 import { getQuotedMessage } from '../../whatsapp/events/index.js';
+import { getJid } from '../../utils/jid.js';
+
+/**
+ * Resolves a target number or JID to the best WhatsApp JID for sending.
+ * For @s.whatsapp.net (PN) JIDs, prefers a known @lid from Baileys lidMapping
+ * or onWhatsApp() to avoid smax-invalid (479) addressing rejections in Baileys v7.2+.
+ */
+export async function resolveTargetJid(session, number) {
+  const jid = getJid(number);
+  if (!jid || !jid.endsWith('@s.whatsapp.net')) {
+    return jid;
+  }
+
+  try {
+    const lidMapping = session?.sock?.signalRepository?.lidMapping;
+    if (lidMapping && typeof lidMapping.getLIDForPN === 'function') {
+      const lid = await lidMapping.getLIDForPN(jid);
+      if (lid && typeof lid === 'string' && lid.endsWith('@lid')) {
+        return lid;
+      }
+    }
+  } catch {
+    // Fall through to onWhatsApp lookup
+  }
+
+  try {
+    if (typeof session?.sock?.onWhatsApp === 'function') {
+      const results = await session.sock.onWhatsApp(jid);
+      const match = Array.isArray(results) ? results[0] : null;
+      if (match?.lid && typeof match.lid === 'string' && match.lid.endsWith('@lid')) {
+        return match.lid;
+      }
+    }
+  } catch {
+    // Fall back to standard PN JID
+  }
+
+  return jid;
+}
 
 export function getSendOptions(session, jid, reqBody = {}, extra = {}) {
   const options = { ...extra };

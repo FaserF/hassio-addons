@@ -108,7 +108,7 @@ export async function fetchAddonSelfOptions() {
   const options = {
     hostname: 'supervisor',
     port: 80,
-    path: '/addons/self/options',
+    path: '/addons/self/info',
     method: 'GET',
     headers: {
       Authorization: `Bearer ${SUPERVISOR_TOKEN}`,
