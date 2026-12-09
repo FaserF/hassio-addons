@@ -4,7 +4,16 @@ configuration:
     description: "Steuert die Detailgenauigkeit der Anwendungsprotokolle."
   workers:
     name: "Worker"
-    description: "Anzahl der Worker-Prozesse für den web server (Standard: 2)."
+    description: "Anzahl der Worker-Prozesse für den Webserver (0 = automatisch anhand der CPU-Kerne)."
+  worker_accepts:
+    name: "Max. Anfragen pro Worker (Accepts)"
+    description: "Maximale Anzahl an Anfragen pro Worker vor einem Neustart zur Vermeidung von Speicherlecks (50-100000, Standard: 250)."
+  worker_clients:
+    name: "Max. gleichzeitige Verbindungen pro Worker"
+    description: "Maximale gleichzeitige Verbindungen pro Worker-Prozess (1-200, Standard: 25)."
+  worker_spare:
+    name: "Reserve-Worker (Spare)"
+    description: "Anzahl der Reserve-Worker für unterbrechungsfreie Neustarts (0-10, Standard: 1)."
   lookahead:
     name: "Vorschau-Zeitraum (Minuten)"
     description: "Vorschau-Zeitfenster für Abfahrten in Minuten (60-1440, Standard: 180)."

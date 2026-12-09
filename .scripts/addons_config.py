@@ -6,10 +6,8 @@ Used across CI scripts, documentation generators, and README formatters.
 DEV_ADDONS: set[str] = {
     "solumati",
     "alivro",
-    "antigravity",
     "wiki.js3",
     "switchcraft",
-    "googlehome",
     "epicgamesfree",
 }
 
@@ -38,13 +36,16 @@ DEV_NOTICE = """
 > This Home Assistant App is currently in active development and excluded from the stable repository channel.
 > While the App wrapper itself may be functional, the underlying upstream software is either in an early development stage or hosted within a private repository.
 >
-> ### 📦 How to Install via Edge Channel
+> ## 📦 How to Install via Edge Channel
+>
 > 1. Click to add the Edge repository:
 >    [![Add Edge Repository](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons%23edge)
 > 2. Or manually add repository in Home Assistant (**Settings** → **Apps** → **App Store** → **⋮** → **Repositories**):
+>
 >    ```text
 >    https://github.com/FaserF/hassio-addons#edge
 >    ```
+>
 > 3. Refresh the App Store (**⋮** → **Check for updates**), find this App under **FaserF's Home Assistant Apps (Edge)**, and click **Install**.
 """
 
