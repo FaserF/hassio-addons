@@ -1,0 +1,8 @@
+pytest
+pyyaml
+fastapi
+httpx
+aiohttp
+websockets
+jinja2
+pydantic
