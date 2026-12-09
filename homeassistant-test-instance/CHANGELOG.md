@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.17 (2026-12-09)
+
+### 🔧 Maintenance
+
+- ⬆️ Update Add-on base images ([#1427](https://github.com/FaserF/hassio-addons/issues/1427)) ([9b446675](https://github.com/FaserF/hassio-addons/commit/9b446675))
+
 ## 1.0.16 (2026-12-07)
 
 ### 🔧 Maintenance
