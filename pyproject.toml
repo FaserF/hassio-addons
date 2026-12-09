@@ -29,6 +29,7 @@ ignore = ["E501"] # Ignore line length for now as many scripts are slightly over
 
 [tool.mypy]
 python_version = "3.14"
+explicit_package_bases = true
 show_error_codes = true
 ignore_missing_imports = true
 check_untyped_defs = true

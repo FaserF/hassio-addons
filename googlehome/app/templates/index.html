@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Google Auth Hub</title>
+    <link rel="stylesheet" href="{{ root_path }}/static/app.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div style="flex: 1; min-width: 0; margin-right: 0.75rem">
+          <h1 class="title">
+            <span class="google-dots">
+              <span class="g-dot g-blue"></span>
+              <span class="g-dot g-red"></span>
+              <span class="g-dot g-yellow"></span>
+              <span class="g-dot g-green"></span>
+            </span>
+            <span data-i18n="title">Google Auth Hub</span>
+          </h1>
+          <div class="version-pills">
+            <a class="version-tag" href="https://github.com/FaserF/hassio-addons/tree/master/googlehome" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="lbl_addon_version">Add-on</span>:
+              <strong style="color: #cbd5e1">{% if addon_version %}v{{ addon_version.lstrip('v') }}{% else %}—{% endif %}</strong>
+            </a>
+            <a class="version-tag" href="https://github.com/FaserF/ha-googlehome" target="_blank" rel="noopener noreferrer">
+              <span>🏠 <span data-i18n="lbl_integration_version">ha-googlehome</span></span>:
+              <strong style="color: #cbd5e1">{% if integration_version %}v{{ integration_version.lstrip('v') }}{% else %}—{% endif %}</strong>
+            </a>
+            <a class="version-tag" href="https://github.com/BSkando/GoogleFindMy-HA" target="_blank" rel="noopener noreferrer">
+              <span>📍 GoogleFindMy-HA ↗</span>
+            </a>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0">
+          <div class="lang-switcher">
+            <button class="lang-btn" id="lang-en" onclick="setLang('en')">EN</button>
+            <button class="lang-btn" id="lang-de" onclick="setLang('de')">DE</button>
+          </div>
+          {% if is_logged_in and not last_error %}
+          <span class="badge badge-success" data-i18n="connected">● Connected</span>
+          {% else %}
+          <span class="badge badge-danger" data-i18n="action_required">● Action Required</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-btn-gh" onclick="switchMainTab('gh')">
+          🏠 <span data-i18n="tab_gh">Google Home</span> {% if is_logged_in %}<span style="color: #4ade80">●</span>{% endif %}
+        </button>
+        <button class="tab-btn" id="tab-btn-findmy" onclick="switchMainTab('findmy')">
+          📍 <span data-i18n="tab_findmy">Google Find My (Trackers)</span> {% if has_findmy_ready %}<span style="color: #4ade80">●</span>{% endif %}
+        </button>
+      </div>
+
+      <!-- Integrations Overview -->
+      <div class="guide-card" id="integration-manager-card">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem">
+          <span style="font-weight: 700; font-size: 0.95rem" data-i18n="integrations_hub_title">🧩 Compatible Home Assistant Integrations</span>
+          <button class="btn-action" style="flex: none" onclick="checkIntegrationsStatus(true)" data-i18n="btn_refresh_status">🔄 Refresh</button>
+        </div>
+        <div id="ha-restart-alert" class="hidden" style="background: rgba(234, 179, 8, 0.15); border: 1px solid rgba(234, 179, 8, 0.4); border-radius: 8px; padding: 0.75rem; margin-bottom: 0.85rem">
+          <strong style="color: #fef08a" data-i18n="alert_restart_title">Home Assistant Restart Required</strong>
+          <div style="font-size: 0.78rem; color: #fde047" data-i18n="alert_restart_desc">Please restart Home Assistant to load newly installed components.</div>
+        </div>
+        <div id="integrations-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem">
+          <div style="color: var(--muted); font-size: 0.82rem" data-i18n="loading_integrations">⏳ Loading...</div>
+        </div>
+      </div>
+
+      <!-- Google Home View -->
+      <div id="gh-view-wrapper">
+        {% if is_logged_in and not last_error %}
+        <div class="status-card" id="status-card">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <div style="font-weight: 600; color: #4ade80" data-i18n="integration_ready">✓ Integration Ready</div>
+            <span style="font-size: 0.8rem; color: var(--muted)" data-i18n="live_active">Ready for Home Assistant</span>
+          </div>
+          <div class="status-grid">
+            <div class="status-item">
+              <div class="status-label"><span data-i18n="lbl_account">Google Account</span></div>
+              <div class="status-value">{{ email }}</div>
+            </div>
+            <div class="status-item">
+              <div class="status-label"><span data-i18n="lbl_ha_interaction">Home Assistant Sync</span></div>
+              <div class="status-value" style="color: #60a5fa">
+                <span id="ha-sync-time">{{ last_sync }}</span> (<span id="ha-req-count">{{ requests_count }}</span>)
+              </div>
+            </div>
+          </div>
+          <div class="token-box">
+            <div style="font-size: 0.8rem; font-weight: 600; color: #94a3b8" data-i18n="active_master_token">Active Master Token</div>
+            <div class="token-display">{{ master_token[:15] }}...{{ master_token[-10:] if master_token|length > 25 else '' }}</div>
+            <div class="action-row">
+              <button class="btn-action" onclick="copyToken()" id="btnCopy" data-i18n="btn_copy">📋 Copy Token</button>
+              <button class="btn-action btn-primary" onclick="verifyCurrentToken()" id="btnVerifyToken" data-i18n="btn_verify_token">🔍 Test Token</button>
+              <a class="btn-action" href="/config/integrations/integration/google_home" target="_top" data-i18n="btn_open_ha_integration">🏠 Open HA Integration</a>
+              <button class="btn-action btn-danger" onclick="resetToken()" data-i18n="btn_reset">🔄 Reset</button>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="auth-card">
+          <form id="authForm" onsubmit="submitAuth(event)">
+            <div class="form-group">
+              <label data-i18n="email_label">Google Account Email</label>
+              <input type="email" id="emailInput" value="{{ email }}" required placeholder="name@gmail.com" data-i18n-placeholder="email_placeholder" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="password_label">Google Password or App Password</label>
+              <input type="password" id="passwordInput" placeholder="••••••••••••••••" data-i18n-placeholder="password_placeholder" />
+            </div>
+            <div class="form-group hidden" id="tokenGroup" style="display: none">
+              <label data-i18n="token_label">Manual Web OAuth Token (oauth2_4/...) or Master Token (aas_et/...)</label>
+              <input type="text" id="tokenInput" placeholder="oauth2_4/... or aas_et/..." data-i18n-placeholder="token_placeholder" />
+            </div>
+            <div style="margin-bottom: 0.75rem; text-align: right">
+              <a href="javascript:void(0)" onclick="toggleAdvanced()" id="toggleAdvBtn" style="font-size: 0.78rem; color: #94a3b8" data-i18n="opt_show_adv">⚙️ Advanced: Manual Token Entry (Optional)</a>
+            </div>
+            <button type="submit" class="btn-submit" id="submitBtn" data-i18n="btn_submit">🚀 Connect Google Account</button>
+          </form>
+          <div class="action-row" style="margin-top: 0.75rem">
+            <button class="btn-action" id="btnOpenLiveLogin" onclick="openLiveBrowser('google_login')" data-i18n="btn_open_live_login">🖥️ Open Interactive Live Browser (CAPTCHA / Fallback)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Find My View -->
+      <div id="findmy-view-wrapper" style="display: none">
+        <div class="guide-card">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap">
+            <div style="font-weight: 700; font-size: 1rem; color: #60a5fa" data-i18n="findmy_card_title">📍 Google Find My Device Hub</div>
+            <span id="findmy-compat-banner" class="badge {% if has_findmy_ready %}badge-success{% else %}badge-danger{% endif %}">
+              {% if has_findmy_ready %}✅ 100% Compatible with GoogleFindMy-HA v1.9+{% else %}E2EE Key Required{% endif %}
+            </span>
+          </div>
+          <p style="font-size: 0.84rem; color: var(--muted); margin: 0.5rem 0 0 0" data-i18n="findmy_desc">
+            Generates and validates secrets.json for BSkando/GoogleFindMy-HA v1.9+ (untouched upstream integration).
+          </p>
+
+          <!-- Live Readiness Checklist -->
+          <div class="checklist-grid" id="findmy-readiness-checklist">
+            <div class="check-item {% if findmy_checks.email_valid %}ok{% else %}missing{% endif %}" id="chk-fm-email">
+              <span class="chk-icon">{% if findmy_checks.email_valid %}✓{% else %}✗{% endif %}</span>
+              <span data-i18n="chk_fm_email">Google Account Email</span>
+            </div>
+            <div class="check-item {% if findmy_checks.aas_token_valid %}ok{% else %}missing{% endif %}" id="chk-fm-aas">
+              <span class="chk-icon">{% if findmy_checks.aas_token_valid %}✓{% else %}✗{% endif %}</span>
+              <span data-i18n="chk_fm_aas">Master Token (aas_et/...)</span>
+            </div>
+            <div class="check-item {% if findmy_checks.adm_token_present %}ok{% else %}warn{% endif %}" id="chk-fm-adm">
+              <span class="chk-icon">{% if findmy_checks.adm_token_present %}✓{% else %}○{% endif %}</span>
+              <span data-i18n="chk_fm_adm">ADM Token (Recommended)</span>
+            </div>
+            <div class="check-item {% if findmy_checks.shared_key_valid %}ok{% else %}missing{% endif %}" id="chk-fm-shared">
+              <span class="chk-icon">{% if findmy_checks.shared_key_valid %}✓{% else %}✗{% endif %}</span>
+              <span data-i18n="chk_fm_shared">E2EE Shared Key (64-hex required)</span>
+            </div>
+          </div>
+
+          <div class="status-grid">
+            <div class="status-item">
+              <div class="status-label"><span data-i18n="lbl_findmy_adm">Find My ADM Token</span></div>
+              <div class="status-value" id="findmy-adm-val" style="font-family: monospace; font-size: 0.78rem">
+                {% if findmy_adm_token %}{{ findmy_adm_token[:16] }}... ✓{% else %}—{% endif %}
+              </div>
+            </div>
+            <div class="status-item">
+              <div class="status-label"><span data-i18n="lbl_findmy_shared">E2EE Shared Key</span></div>
+              <div class="status-value" id="findmy-shared-val" style="font-family: monospace; font-size: 0.78rem; color: {% if findmy_shared_key %}#4ade80{% else %}#f87171{% endif %}">
+                {% if findmy_shared_key %}{{ findmy_shared_key[:16] }}... ✓{% else %}Missing{% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 1 -->
+          <div class="guide-step">
+            <div class="guide-step-title" data-i18n="findmy_step1_title">Step 1: Google Account & ADM Token</div>
+            <div class="guide-step-desc" data-i18n="findmy_step1_desc">Uses your connected Google session and mints the ADM token.</div>
+            {% if is_logged_in %}
+            <div class="action-row">
+              <button class="btn-action btn-primary" onclick="generateFindMyAdmToken()" id="btnGenAdm" data-i18n="btn_gen_adm">⚡ Generate / Refresh ADM Token</button>
+              <span style="font-size: 0.8rem; color: #4ade80; align-self: center">✓ {{ email }}</span>
+            </div>
+            {% else %}
+            <form id="authFormFindMy" onsubmit="submitAuthFindMy(event)" style="margin-top: 0.6rem">
+              <div class="form-group"><input type="email" id="emailInputFm" value="{{ email }}" required placeholder="name@gmail.com" /></div>
+              <div class="form-group"><input type="password" id="passwordInputFm" placeholder="Google Password / App Password" /></div>
+              <div class="form-group hidden" id="tokenGroupFm" style="display: none"><input type="text" id="tokenInputFm" placeholder="oauth2_4/... or aas_et/..." /></div>
+              <div style="text-align: right; margin-bottom: 0.5rem">
+                <a href="javascript:void(0)" onclick="toggleAdvancedFm()" id="toggleAdvBtnFm" style="font-size: 0.75rem; color: #94a3b8" data-i18n="opt_show_adv">⚙️ Advanced: Manual Token Entry</a>
+              </div>
+              <button type="submit" class="btn-submit" id="submitBtnFm" data-i18n="btn_submit_findmy">🚀 Connect Google Account</button>
+            </form>
+            {% endif %}
+          </div>
+
+          <!-- Step 2 -->
+          <div class="guide-step" style="border-left-color: var(--google-yellow)">
+            <div class="guide-step-title" data-i18n="findmy_step2_title">Step 2: Capture E2EE Shared Key (64-hex)</div>
+            <div class="guide-step-desc" data-i18n="findmy_step2_desc">Required by GoogleFindMy-HA v1.9+ to decrypt tracker locations.</div>
+            <div class="action-row">
+              <button class="btn-action btn-primary" onclick="autoExtractSharedKey()" id="btnAutoExtract" data-i18n="btn_auto_extract_e2ee">🤖 Auto-Extract E2EE Key</button>
+              <button class="btn-action" onclick="openLiveBrowser('findmy_unlock')" id="btnOpenLiveUnlock" data-i18n="btn_open_live_unlock">🖥️ Open Interactive Live Browser</button>
+            </div>
+            <div id="extractProgressContainer" style="display: none; margin-top: 0.65rem; padding: 0.65rem; background: rgba(0, 0, 0, 0.25); border-radius: 8px">
+              <div style="font-size: 0.8rem; font-weight: 600; color: #93c5fd" id="extractStepText">init</div>
+              <div style="font-size: 0.75rem; color: var(--muted)" id="extractStepDetail">Working...</div>
+            </div>
+            <div id="extractInteractiveBanner" class="hidden" style="margin-top: 0.65rem; padding: 0.75rem; background: rgba(234, 179, 8, 0.14); border: 1px solid rgba(234, 179, 8, 0.4); border-radius: 8px">
+              <div style="font-size: 0.82rem; color: #fde047; margin-bottom: 0.45rem" data-i18n="interactive_unlock_hint">Google requested interactive verification. Finish it directly in the Live Browser:</div>
+              <button class="btn-action btn-primary" onclick="openLiveBrowser('findmy_unlock')" data-i18n="btn_open_live_unlock">🖥️ Open Interactive Live Browser</button>
+            </div>
+            <details style="margin-top: 0.65rem">
+              <summary style="cursor: pointer; font-size: 0.8rem; color: var(--muted)" data-i18n="manual_key_title">⚙️ Manual Import: Paste shared_key or secrets.json</summary>
+              <div class="action-row" style="margin-top: 0.5rem">
+                <input type="text" id="manualSharedKeyInput" value="{{ findmy_shared_key }}" placeholder="64-char hex or full secrets.json" data-i18n-placeholder="shared_key_placeholder" style="flex: 1" />
+                <button class="btn-action btn-primary" onclick="saveManualSharedKey()" style="flex: none" data-i18n="btn_save_key">Save Key</button>
+              </div>
+            </details>
+          </div>
+
+          <!-- Step 3: Export Wizard -->
+          <div class="guide-step" id="findmy-export-wizard" style="border-left-color: var(--google-green)">
+            <div class="guide-step-title" data-i18n="findmy_step3_title">Step 3: Export to GoogleFindMy-HA (v1.9+)</div>
+            <div class="guide-step-desc" data-i18n="findmy_step3_desc">Choose 1-Click Auto-Deploy (triggers HA SecretsJSONWatcher) or Copy & Paste the validated JSON below.</div>
+            <div class="action-row">
+              <button class="btn-action btn-success" onclick="deployFindMySecrets()" id="btn-deploy-findmy" data-i18n="btn_deploy_ha">🚀 1-Click Deploy to HA (Auth/secrets.json)</button>
+              <button class="btn-action btn-primary" onclick="copyFindMySecrets()" id="btn-copy-findmy-json" data-i18n="btn_copy_secrets">📋 Copy Complete secrets.json</button>
+              <button class="btn-action" onclick="downloadFindMySecrets()" id="btn-download-findmy-json" data-i18n="btn_download_secrets">⬇️ Download secrets.json</button>
+            </div>
+            <pre class="secrets-preview" id="findmy-secrets-json">{{ findmy_bundle_json }}</pre>
+            <div class="paste-guide-box" id="findmy-paste-steps">
+              <strong data-i18n="paste_guide_title">Step-by-Step Setup in Home Assistant (BSkando/GoogleFindMy-HA):</strong>
+              <ol>
+                <li data-i18n="paste_step_1">Install <b>Google Find My Device</b> via HACS/Marketplace (or above) and restart Home Assistant.</li>
+                <li data-i18n="paste_step_2"><b>Fastest (1-Click Deploy):</b> Click <b>1-Click Deploy</b> above, then open <i>Settings → Devices & Services</i> — Home Assistant discovers your account automatically!</li>
+                <li data-i18n="paste_step_3"><b>Manual Copy & Paste:</b> Go to <i>Settings → Devices & Services → + Add Integration → Google Find My Device</i>.</li>
+                <li data-i18n="paste_step_4">Select <b>GoogleFindMyTools secrets.json</b>, click <b>Copy Complete secrets.json</b> above, paste it, and click <b>Submit</b>.</li>
+                <li data-i18n="paste_step_5">Restart Home Assistant once your trackers are added.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live CDP Browser Modal -->
+    <div class="modal-overlay" id="live-browser-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">🖥️ <span data-i18n="live_browser_title">Interactive Live Browser</span></h3>
+          <button class="btn-action" style="flex: none; min-width: auto" onclick="closeLiveBrowser()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div style="font-size: 0.74rem; color: var(--muted); margin-bottom: 0.4rem; word-break: break-all" id="live-browser-url">about:blank</div>
+          <div class="live-browser-viewport">
+            <img id="live-browser-canvas" class="live-browser-img" alt="Chromium Live View" onclick="handleLiveBrowserClick(event)" />
+          </div>
+          <form onsubmit="sendLiveBrowserText(event)" class="action-row" style="margin-top: 0.6rem">
+            <input type="text" id="liveBrowserTextInput" placeholder="Type text into focused field..." style="flex: 1; padding: 0.45rem 0.65rem" />
+            <button type="submit" class="btn-action btn-primary" style="flex: none">Send</button>
+          </form>
+          <div class="action-row">
+            <button type="button" class="btn-action" style="min-width: auto" onclick="sendLiveBrowserKey('Enter')">⏎ Enter</button>
+            <button type="button" class="btn-action" style="min-width: auto" onclick="sendLiveBrowserKey('Backspace')">⌫ Backspace</button>
+            <button type="button" class="btn-action" style="min-width: auto" onclick="sendLiveBrowserScroll(-250)">⬆ Scroll</button>
+            <button type="button" class="btn-action" style="min-width: auto" onclick="sendLiveBrowserScroll(250)">⬇ Scroll</button>
+            <button type="button" class="btn-action" style="min-width: auto" onclick="refreshLiveScreenshot()">🔄</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- General Modal -->
+    <div class="modal-overlay" id="customModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title" id="modalTitle"><span id="modalTitleText">Notification</span></h3>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer" id="modalFooter"></div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+      window.__GH_AUTH_HUB__ = {
+        rootPath: {{ root_path | tojson }},
+        masterToken: {{ master_token | tojson }},
+        bundleJson: {{ findmy_bundle_json | tojson }}
+      };
+    </script>
+    <script src="{{ root_path }}/static/app.js"></script>
+    <script src="{{ root_path }}/static/live_browser.js"></script>
+    <script src="{{ root_path }}/static/findmy_wizard.js"></script>
+  </body>
+</html>

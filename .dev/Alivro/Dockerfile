@@ -1,7 +1,75 @@
 ARG BUILD_FROM=ghcr.io/home-assistant/base-python:3.15-alpine3.23
+
+# --- STAGE 1: FETCH & BUILD PRODUCT (NATIVE BUILDPLATFORM) ---
+FROM --platform=$BUILDPLATFORM node:24-alpine AS product-builder
+SHELL ["/bin/ash", "-o", "pipefail", "-c"]
+RUN apk add --no-cache curl tar jq bash
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+ARG ALIVRO_VERSION="latest"
+ARG REQUIRE_PREBUILT="false"
+
+WORKDIR /tmp/build
+RUN --mount=type=secret,id=github_token,required=false \
+    mkdir -p /out/backend /out/frontend /out/meta && \
+    TOKEN="" && \
+    if [ -f /run/secrets/github_token ]; then \
+        TOKEN="$(tr -d '\r\n' < /run/secrets/github_token)"; \
+    fi && \
+    set -- && \
+    if [ -n "$TOKEN" ]; then \
+        set -- -H "Authorization: Bearer ${TOKEN}"; \
+    fi && \
+    REF="" && \
+    if [ -z "${ALIVRO_VERSION}" ] || [ "${ALIVRO_VERSION}" = "latest" ] || [ "${ALIVRO_VERSION}" = "MATCH" ]; then \
+        TAG_NAME=$(curl -s -H "Accept: application/vnd.github.v3+json" "$@" https://api.github.com/repos/FaserF/Alivro/releases/latest | jq -r '.tag_name // empty' 2>/dev/null || true); \
+        if [ -n "$TAG_NAME" ]; then \
+            echo "Resolved latest Alivro release to: ${TAG_NAME}"; \
+            REF="${TAG_NAME}"; \
+        else \
+            echo "No published release found for FaserF/Alivro, trying main branch fallback..."; \
+            REF="main"; \
+        fi; \
+    else \
+        REF="${ALIVRO_VERSION}"; \
+    fi && \
+    DOWNLOAD_URL="https://api.github.com/repos/FaserF/Alivro/tarball/${REF}" && \
+    echo "Attempting download from: ${DOWNLOAD_URL}" && \
+    if curl -fsSL -H "Accept: application/vnd.github.v3+json" "$@" "$DOWNLOAD_URL" -o source.tar.gz && [ -s source.tar.gz ]; then \
+        ARCHIVE_ROOT=$(tar -tzf source.tar.gz | head -1 | cut -d'/' -f1 2>/dev/null || echo "") && \
+        DETECTED_SHA=$(echo "$ARCHIVE_ROOT" | awk -F'-' '{print $NF}' | cut -c1-7) && \
+        tar -xzf source.tar.gz --strip-components=1 && \
+        BASE_VER="0.1.0" && \
+        if [ -f VERSION ]; then BASE_VER=$(tr -d '\r\n' < VERSION); fi && \
+        case "${REF}" in \
+            v*) APP_VER="${REF#v}" ;; \
+            *) if [ -n "${DETECTED_SHA}" ]; then APP_VER="${BASE_VER}-dev0+${DETECTED_SHA}"; else APP_VER="${BASE_VER}"; fi ;; \
+        esac && \
+        printf '%s\n' "${APP_VER}" > /out/meta/VERSION && \
+        if [ -n "${DETECTED_SHA}" ]; then printf '%s\n' "${DETECTED_SHA}" > /out/meta/.git_commit; fi && \
+        cp -r backend/* /out/backend/ && \
+        cp /out/meta/VERSION /out/backend/VERSION && \
+        if [ -f /out/meta/.git_commit ]; then cp /out/meta/.git_commit /out/backend/.git_commit; fi && \
+        npm --prefix /tmp/build/frontend install --no-audit --no-fund --legacy-peer-deps && \
+        (node -e "require.resolve('react-is', {paths: ['/tmp/build/frontend/node_modules']})" 2>/dev/null || npm --prefix /tmp/build/frontend install --no-save --no-audit --no-fund --legacy-peer-deps react-is) && \
+        VITE_APP_VERSION="${APP_VER}" VITE_GIT_COMMIT="${DETECTED_SHA}" npm --prefix /tmp/build/frontend run build && \
+        cp -r /tmp/build/frontend/dist/* /out/frontend/ && \
+        rm -rf /tmp/build && \
+        echo "Build complete. Image is self-contained (${APP_VER})."; \
+    else \
+        echo "Download skipped or failed (likely private repository without BuildKit secret or invalid ref)."; \
+        rm -rf /out/backend/* /out/frontend/* /out/meta/* /tmp/build/source.tar.gz 2>/dev/null || true; \
+    fi && \
+    if [ "${REQUIRE_PREBUILT}" = "true" ]; then \
+        test -f /out/backend/app/main.py || { echo "ERROR: Prebuilt backend missing (/out/backend/app/main.py)"; exit 1; }; \
+        test -f /out/frontend/index.html || { echo "ERROR: Prebuilt frontend missing (/out/frontend/index.html)"; exit 1; }; \
+    fi
+
+# --- STAGE 2: HOME ASSISTANT RUNTIME ---
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM}
 ARG BUILD_DATE="1970-01-01T00:00:00Z"
+ARG REQUIRE_PREBUILT="false"
 
 # Set shell
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -13,16 +81,13 @@ ENV PIP_BREAK_SYSTEM_PACKAGES=1
 ENV PYTHONUNBUFFERED=1
 ENV PATH="/usr/local/bin:/root/.local/bin:${PATH}"
 
-# Install System Requirements including Node.js
-
-# hadolint ignore=DL3018
-
 # App metadata (injected by CI)
 ENV APP_VERSION="0.6.2"
 ENV APP_NAME="Alivro"
 ENV APP_SLUG="alivro"
 ENV APP_UNSUPPORTED="false"
 
+# hadolint ignore=DL3018
 RUN \
     apk add --no-cache \
     libssl3 \
@@ -53,7 +118,6 @@ RUN \
     linux-headers \
     pkgconf \
     jq && \
-    # Verify Node.js version
     node --version && \
     npm --version
 
@@ -61,70 +125,21 @@ RUN \
 COPY requirements.txt /tmp/requirements.txt
 RUN pip3 install --no-cache-dir -r /tmp/requirements.txt
 
-# Try to download and build during Docker build if repo is public.
-# If this fails (e.g. private repo), we continue and let run.sh handle it.
-# CR-Skip-TarballIntegrity: Dynamic tarball from GitHub API, checksum not applicable
-
-ARG ALIVRO_VERSION="latest"
-ENV ALIVRO_VERSION=${ALIVRO_VERSION}
-
-WORKDIR /tmp/build
-# hadolint ignore=DL3018
-RUN \
-    echo "Attempting to fetch Alivro version: ${ALIVRO_VERSION}" && \
-    # 1. Resolve Version URL
-    DOWNLOAD_URL="" && \
-    if [ "${ALIVRO_VERSION}" = "latest" ]; then \
-        # Try to find latest tag via API (with Accept header for better rate limits)
-        TAG_NAME=$(curl -s -H "Accept: application/vnd.github.v3+json" https://api.github.com/repos/FaserF/Alivro/releases/latest | { grep '"tag_name":' || true; } | sed -E 's/.*"tag_name": "([^"]+)".*/\1/'); \
-        if [ -n "$TAG_NAME" ]; then \
-            echo "Resolved latest version to: ${TAG_NAME}"; \
-            DOWNLOAD_URL="https://api.github.com/repos/FaserF/Alivro/tarball/${TAG_NAME}"; \
-        else \
-            echo "Could not resolve latest version tag. Skipping build stage."; \
-        fi; \
-    else \
-        DOWNLOAD_URL="https://api.github.com/repos/FaserF/Alivro/tarball/${ALIVRO_VERSION}"; \
-    fi && \
-    # 2. Try Download & Build (If URL found)
-    if [ -n "$DOWNLOAD_URL" ]; then \
-        echo "Attempting download from: ${DOWNLOAD_URL}"; \
-        if curl -L -f -o source.tar.gz "$DOWNLOAD_URL"; then \
-            echo "✅ Download successful (Public Repo). Building image..."; \
-            \
-            # Extract \
-            tar -xzf source.tar.gz --strip-components=1 && \
-            \
-            # Setup Backend \
-            mkdir -p /app/backend && \
-            cp -r backend/* /app/backend/ && \
-            if [ -f "/app/backend/requirements.txt" ]; then \
-                pip3 install --no-cache-dir -r /app/backend/requirements.txt; \
-            fi && \
-            \
-            # Setup Frontend \
-            mkdir -p /app/frontend && \
-            npm --prefix frontend install && \
-            npm --prefix frontend run build && \
-            cp -r frontend/dist/* /app/frontend/ && \
-            \
-            # Cleanup \
-            rm -rf /tmp/build && \
-            echo "✅ Build complete. Image is self-contained."; \
-        else \
-            echo "⚠️ Download failed (likely Private Repository or Invalid Version)."; \
-            echo "Skipping build stage. 'run.sh' will handle download with Token."; \
-            # Ensure directories are clean/empty so run.sh detects missing code \
-            mkdir -p /app/backend /app/frontend && \
-            rm -rf /app/backend/* /app/frontend/* /tmp/build/source.tar.gz 2>/dev/null || true; \
-        fi; \
-    fi
-
-# Create app directories (if not created by build step)
+# Copy pre-built product from Stage 1 (empty when built locally without secret)
 WORKDIR /app
+RUN mkdir -p /app/backend /app/frontend
+COPY --from=product-builder /out/backend/ /app/backend/
+COPY --from=product-builder /out/frontend/ /app/frontend/
+COPY --from=product-builder /out/meta/ /app/
+
 RUN \
-    mkdir -p /app/backend && \
-    mkdir -p /app/frontend
+    if [ -f "/app/backend/requirements.txt" ]; then \
+        pip3 install --no-cache-dir -r /app/backend/requirements.txt; \
+    fi && \
+    if [ "${REQUIRE_PREBUILT}" = "true" ]; then \
+        test -f /app/backend/app/main.py || { echo "ERROR: /app/backend/app/main.py missing in runtime image"; exit 1; }; \
+        test -f /app/frontend/index.html || { echo "ERROR: /app/frontend/index.html missing in runtime image"; exit 1; }; \
+    fi
 
 # Setup Nginx
 COPY nginx.conf /etc/nginx/http.d/default.conf

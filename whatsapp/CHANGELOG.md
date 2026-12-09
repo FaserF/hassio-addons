@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.2.1 (2026-12-04)
+
+### 🐛 Bug Fixes
+
+- **whatsapp:** Update Baileys to v7.0.2, guard getMessage fromMe, and prevent watchdog reconnect race ([2d86cdc4](https://github.com/FaserF/hassio-addons/commit/2d86cdc4))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency link-preview-js to v6.0.1 ([#1436](https://github.com/FaserF/hassio-addons/issues/1436)) ([2faae663](https://github.com/FaserF/hassio-addons/commit/2faae663))
+
 ## 2.2.0 (2026-12-01)
 
 ### ✨ Features

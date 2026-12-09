@@ -23,7 +23,7 @@ ENV \
 ARG DBF_VERSION="4.37.28"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.1.13"
+ENV APP_VERSION="1.1.14"
 ENV APP_NAME="DBF (DB-Infoscreen)"
 ENV APP_SLUG="dbf"
 ENV APP_UNSUPPORTED="false"
@@ -114,6 +114,6 @@ LABEL \
 
 WORKDIR /app
 
-# Healthcheck with increased start-period and timeout to prevent spurious restarts under load
-HEALTHCHECK --interval=30s --timeout=15s --start-period=120s --retries=3 \
-    CMD ["/bin/sh", "-c", "curl --fail http://localhost:8092/ || exit 1"]
+# Healthcheck against lightweight local imprint route to prevent false-positive restarts under IRIS load
+HEALTHCHECK --interval=45s --timeout=20s --start-period=120s --retries=4 \
+    CMD ["/bin/sh", "-c", "curl --fail --max-time 15 http://127.0.0.1:8092/_impressum || exit 1"]

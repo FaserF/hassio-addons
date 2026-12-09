@@ -29,10 +29,10 @@ assert.strictEqual(classifyReleaseChannel(''), 'unknown');
 assert.strictEqual(classifyReleaseChannel(null), 'unknown');
 console.log('✅ PASSED: classifyReleaseChannel classifies stable, rc, prerelease, and unknown');
 
-// 2. Installed Baileys version must resolve to stable 7.0.0
-assert.strictEqual(BAILEYS_VERSION, '7.0.0');
+// 2. Installed Baileys version must resolve to stable 7.0.2
+assert.strictEqual(BAILEYS_VERSION, '7.0.2');
 assert.strictEqual(BAILEYS_CHANNEL, 'stable');
-console.log('✅ PASSED: Installed Baileys is stable 7.0.0');
+console.log('✅ PASSED: Installed Baileys is stable 7.0.2');
 
 // 3. SemVer & pre-release comparison
 assert.strictEqual(compareVersions('7.0.0-rc14', '7.0.0'), -1);
@@ -70,4 +70,4 @@ for (const [relPath, marker] of requiredMarkers) {
   const content = fs.readFileSync(fullPath, 'utf8');
   assert.ok(content.includes(marker), `Missing Baileys patch marker in ${relPath}: ${marker}`);
 }
-console.log('✅ PASSED: All 6 Baileys v7.0.0 patches verified present');
+console.log('✅ PASSED: All 6 Baileys v7.0.2 patches verified present');
