@@ -23,6 +23,7 @@ ENV APP_UNSUPPORTED="false"
 
 RUN \
     apk upgrade --no-cache --available \
+    && apk add --no-cache --upgrade libcrypto3 libssl3 \
     && apk add --no-cache \
     redis \
     curl \
@@ -67,6 +68,7 @@ WORKDIR /var/www/html
     # Safe Composer installation \
 RUN \
     apk upgrade --no-cache --available \
+    && apk add --no-cache --upgrade libcrypto3 libssl3 \
     && apk add --no-cache \
         curl \
         tar \

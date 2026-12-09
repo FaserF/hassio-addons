@@ -3,13 +3,13 @@ ARG TARGETARCH
 # hadolint ignore=DL3006
 
 # --- STAGE 1: CORE DNS BINARY ---
-FROM --platform=$BUILDPLATFORM alpine:3.24 AS binary
+FROM --platform=$BUILDPLATFORM alpine:3.25 AS binary
 ARG TARGETARCH
 # renovate: datasource=github-releases depName=coredns/coredns
 ARG COREDNS_VERSION="1.15.0"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="2.5.22"
+ENV APP_VERSION="2.5.24"
 ENV APP_NAME="ShieldDNS"
 ENV APP_SLUG="shielddns"
 ENV APP_UNSUPPORTED="false"
@@ -63,8 +63,8 @@ COPY --from=admin-build /app/admin/shielddns-admin /usr/bin/shielddns-admin
 # Install dependencies
 # hadolint ignore=DL3018
 RUN \
-    echo "http://dl-cdn.alpinelinux.org/alpine/v3.24/main" > /etc/apk/repositories \
-    && echo "http://dl-cdn.alpinelinux.org/alpine/v3.24/community" >> /etc/apk/repositories \
+    echo "http://dl-cdn.alpinelinux.org/alpine/v3.25/main" > /etc/apk/repositories \
+    && echo "http://dl-cdn.alpinelinux.org/alpine/v3.25/community" >> /etc/apk/repositories \
     && apk add --no-cache musl musl-dev \
     && apk upgrade --no-cache --available \
     && apk add --no-cache \

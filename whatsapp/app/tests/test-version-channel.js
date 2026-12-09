@@ -29,10 +29,13 @@ assert.strictEqual(classifyReleaseChannel(''), 'unknown');
 assert.strictEqual(classifyReleaseChannel(null), 'unknown');
 console.log('✅ PASSED: classifyReleaseChannel classifies stable, rc, prerelease, and unknown');
 
-// 2. Installed Baileys version must resolve to stable 7.0.2
-assert.strictEqual(BAILEYS_VERSION, '7.0.2');
+const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../package.json'), 'utf8'));
+const expectedBaileysVersion = pkg.dependencies['@whiskeysockets/baileys'].replace(/^[^0-9]*/, '');
+
+// 2. Installed Baileys version must resolve to stable version declared in package.json
+assert.strictEqual(BAILEYS_VERSION, expectedBaileysVersion);
 assert.strictEqual(BAILEYS_CHANNEL, 'stable');
-console.log('✅ PASSED: Installed Baileys is stable 7.0.2');
+console.log(`✅ PASSED: Installed Baileys is stable ${expectedBaileysVersion}`);
 
 // 3. SemVer & pre-release comparison
 assert.strictEqual(compareVersions('7.0.0-rc14', '7.0.0'), -1);
@@ -52,7 +55,7 @@ const requiredMarkers = [
   ['lib/Defaults/index.js', 'NEWSLETTER_MEDIA_PATH_MAP'],
   ['lib/Utils/messages.js', 'fileEncSha256: fileSha256,'],
   ['lib/Utils/messages.js', 'newsletter: true'],
-  ['lib/Utils/messages-media.js', 'newsletter && NEWSLETTER_MEDIA_PATH_MAP'],
+  ['lib/Utils/messages-media.js', 'newsletter ? NEWSLETTER_MEDIA_PATHS'],
   [
     'lib/Utils/messages-media.js',
     'thumbnailDirectPath: result.thumbnail_info.thumbnail_direct_path',
@@ -70,4 +73,4 @@ for (const [relPath, marker] of requiredMarkers) {
   const content = fs.readFileSync(fullPath, 'utf8');
   assert.ok(content.includes(marker), `Missing Baileys patch marker in ${relPath}: ${marker}`);
 }
-console.log('✅ PASSED: All 6 Baileys v7.0.2 patches verified present');
+console.log('✅ PASSED: All 6 Baileys v7.1.1 patches verified present');
