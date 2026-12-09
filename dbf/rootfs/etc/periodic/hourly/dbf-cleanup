@@ -1,4 +1,19 @@
 #!/bin/sh
-find /data/irisrt_cache /data/iris_cache -type f -mmin +360 -delete 2>/dev/null || true
-find /data/irisrt_cache /data/iris_cache -mindepth 1 -type d -empty -delete 2>/dev/null || true
+# Safely purge expired entries via Cache::File locking instead of deleting files
+# directly, which corrupts Berkeley DB index/heap files.
+perl -MCache::File -e '
+    for my $dir (@ARGV) {
+        next unless -d $dir;
+        eval {
+            my $c = Cache::File->new(
+                cache_root => $dir,
+                lock_level => Cache::File::LOCK_LOCAL(),
+            );
+            $c->purge();
+        };
+        if ($@) {
+            warn "dbf-cleanup: Cache::File purge failed for $dir: $@\n";
+        }
+    }
+' /data/irisrt_cache /data/iris_cache
 find /tmp -maxdepth 1 -name 'mojo.tmp.*' -mmin +60 -delete 2>/dev/null || true

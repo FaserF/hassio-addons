@@ -102,6 +102,10 @@ EOF
 $content =~ s/\n\s*# --- Ingress Patch Start.*?# --- Ingress Patch End ---\n//gs;
 
 if ($content !~ /Ingress Patch Start/) {
+    # Bound Cache::File sizes so iris_cache / irisrt_cache cannot grow unbounded
+    $content =~ s/(cache_iris_main => sub \{.*?lock_level\s*=>\s*Cache::File::LOCK_LOCAL\(\),)/$1\n\t\t\t\tsize_limit      => 256 * 1024 * 1024,/s;
+    $content =~ s/(cache_iris_rt => sub \{.*?lock_level\s*=>\s*Cache::File::LOCK_LOCAL\(\),)/$1\n\t\t\t\tsize_limit      => 128 * 1024 * 1024,/s;
+
     # Match the sub startup declaration specifically
     if ($content =~ s/(sub startup \{\r?\n\s*my \(\$self\) = \@_;)/$1$hook_code/s) {
         open my $wh, '>', $file or die "Can't open $file for writing: $!\n";
