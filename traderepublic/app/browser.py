@@ -271,7 +271,9 @@ class TradeRepublicBrowserService:
         for _ in range(3):
             await self.cdp.send_cmd(
                 "Runtime.evaluate",
-                {"expression": "window.dispatchEvent(new Event('focus')); window.dispatchEvent(new Event('mousemove'));"},
+                {
+                    "expression": "window.dispatchEvent(new Event('focus')); window.dispatchEvent(new Event('mousemove'));"
+                },
             )
             await asyncio.sleep(3)
             new_token = await self.auth_helper.extract_token_from_cookies()

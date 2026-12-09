@@ -1,11 +1,11 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-09T10:07:49.272009",
+  "timestamp": "2026-12-09T21:08:33.427133",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
-      "version": "0.7.1",
+      "version": "0.7.2",
       "description": "Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-aegisbot-{arch}",
@@ -29,7 +29,7 @@
     },
     "EntraMirror": {
       "name": "EntraMirror",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning for Home Assistant.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-entramirror-{arch}",
@@ -52,7 +52,7 @@
     },
     "ShieldDNS": {
       "name": "ShieldDNS",
-      "version": "2.5.24",
+      "version": "2.5.25",
       "description": "DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-shielddns-{arch}",
@@ -75,7 +75,7 @@
     },
     "ShieldFile": {
       "name": "ShieldFile",
-      "version": "2.4.10",
+      "version": "2.4.11",
       "description": "Secure, Web-based File Manager (SFTP over HTTPS)",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-shieldfile-{arch}",
@@ -94,7 +94,7 @@
     },
     "apache2": {
       "name": "Apache2",
-      "version": "3.4.14",
+      "version": "3.4.15",
       "description": "Open Source Webserver with PHP and MariaDB.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-apache2-{arch}",
@@ -118,7 +118,7 @@
     },
     "apache2-minimal": {
       "name": "Apache2 Minimal",
-      "version": "3.4.13",
+      "version": "3.4.14",
       "description": "Open Source Webserver without PHP and minimal extra modules.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-apache2-minimal-{arch}",
@@ -145,7 +145,7 @@
     },
     "apache2-minimal-mariadb": {
       "name": "Apache2 Minimal with MariaDB Client",
-      "version": "3.4.14",
+      "version": "3.4.15",
       "description": "Open Source Webserver with MariaDB Client and some PHP Modules.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-apache2-minimal-mariadb-{arch}",
@@ -172,7 +172,7 @@
     },
     "bash_script_executer": {
       "name": "Bash Script Executer",
-      "version": "2.5.8",
+      "version": "2.5.9",
       "description": ">-",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-bashscriptexecuter-{arch}",
@@ -195,7 +195,7 @@
     },
     "bentopdf": {
       "name": "BentoPDF",
-      "version": "1.3.9",
+      "version": "1.3.10",
       "description": "Self-hosted, privacy-first PDF toolkit",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-bentopdf-{arch}",
@@ -217,7 +217,7 @@
     },
     "dbf": {
       "name": "DBF (DB-Infoscreen)",
-      "version": "1.1.14",
+      "version": "1.1.15",
       "description": "Railway departure display (formerly db-fakescreen) as a Home Assistant App.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-dbf-{arch}",
@@ -259,7 +259,7 @@
     },
     "er-dashboard": {
       "name": "ER-Startseite (Dashboard)",
-      "version": "1.4.16",
+      "version": "1.4.17",
       "description": "A modern, highly customizable dashboard with a neon aesthetic.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-er-dashboard-{arch}",
@@ -282,7 +282,7 @@
     },
     "googlehome": {
       "name": "Google Auth Hub",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Unified Google Authentication & Token Hub for Home Assistant (Google Home & Find My Device).",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-googlehome-{arch}",
@@ -305,7 +305,7 @@
     },
     "imapsync": {
       "name": "Imapsync",
-      "version": "0.4.8",
+      "version": "0.4.9",
       "description": "Sync IMAP accounts easily and reliably.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-imapsync-{arch}",
@@ -324,7 +324,7 @@
     },
     "komodo": {
       "name": "Komodo",
-      "version": "0.2.9",
+      "version": "0.2.10",
       "description": "A tool to build and deploy software on many servers",
       "arch": ["amd64"],
       "image": "ghcr.io/faserf/hassio-addons-komodo-{arch}",
@@ -342,7 +342,7 @@
     },
     "netboot-xyz": {
       "name": "Netboot.xyz",
-      "version": "2.4.9",
+      "version": "2.4.10",
       "description": "PXE-Server to deploy a OS inside your local network",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-netboot-xyz-{arch}",
@@ -360,7 +360,7 @@
     },
     "nginx": {
       "name": "NGINX",
-      "version": "0.4.18",
+      "version": "0.4.19",
       "description": "High-performance NGINX App with PHP 8.5, MariaDB client, and optional Media Stream Gateway & Live Transcoder.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-nginx-{arch}",
@@ -384,7 +384,7 @@
     },
     "openssl": {
       "name": "OpenSSL",
-      "version": "2.4.8",
+      "version": "2.4.9",
       "description": "Generate self-signed certificates",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-openssl-{arch}",
@@ -404,7 +404,7 @@
     },
     "paseo": {
       "name": "Paseo",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "description": "Autonomous AI Code Studio & Web IDE powered by OmniRoute and OpenCode.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-paseo-{arch}",
@@ -427,7 +427,7 @@
     },
     "planka": {
       "name": "Planka",
-      "version": "1.4.9",
+      "version": "1.4.10",
       "description": "The elegant open source project tracking tool",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-planka-{arch}",
@@ -445,7 +445,7 @@
     },
     "pterodactyl-panel": {
       "name": "pterodactyl Panel Gameserver",
-      "version": "1.3.9",
+      "version": "1.3.10",
       "description": "Open-Source Gameserver Management Panel",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-pterodactyl_panel-{arch}",
@@ -471,7 +471,7 @@
     },
     "pterodactyl-wings": {
       "name": "pterodactyl Wings Gameserver",
-      "version": "2.4.14",
+      "version": "2.4.15",
       "description": "Open Source Gameserver",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-pterodactyl_wings-{arch}",
@@ -494,7 +494,7 @@
     },
     "switch_lan_play": {
       "name": "Switch LAN Play Client",
-      "version": "2.4.8",
+      "version": "2.4.9",
       "description": "Nintendo Switch Lan Play -Client",
       "arch": ["amd64"],
       "image": "ghcr.io/faserf/hassio-addons-switch-lan-play-{arch}",
@@ -517,7 +517,7 @@
     },
     "switch_lan_play_server": {
       "name": "Switch LAN Play Server",
-      "version": "2.4.8",
+      "version": "2.4.9",
       "description": "Nintendo Switch Lan Play -Server",
       "arch": ["amd64"],
       "image": "ghcr.io/faserf/hassio-addons-switch-lan-play-server-{arch}",
@@ -560,7 +560,7 @@
     },
     "traderepublic": {
       "name": "Trade Republic Headless Browser",
-      "version": "1.2.5",
+      "version": "1.2.6",
       "description": "Trade Republic Headless Browser & Session Provider (WAF Solver & Keep-Alive).",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-traderepublic-{arch}",
@@ -583,7 +583,7 @@
     },
     "tt-rss": {
       "name": "Tiny Tiny RSS",
-      "version": "1.3.9",
+      "version": "1.3.10",
       "description": "A web-based news feed (RSS/Atom) reader and aggregator",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-tt-rss-{arch}",
@@ -607,7 +607,7 @@
     },
     "whatsapp": {
       "name": "WhatsApp Gateway",
-      "version": "2.2.2",
+      "version": "2.2.3",
       "description": "Home Assistant WhatsApp App (Baileys/Node.js).",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-whatsapp-{arch}",
@@ -635,7 +635,7 @@
     },
     "wiki.js": {
       "name": "Wiki.JS",
-      "version": "3.5.14",
+      "version": "3.5.15",
       "description": "The most powerful and extensible open source Wiki software",
       "arch": ["amd64"],
       "image": "ghcr.io/faserf/hassio-addons-wiki-{arch}",
@@ -658,7 +658,7 @@
     },
     "wordpress": {
       "name": "Wordpress",
-      "version": "0.4.9",
+      "version": "0.4.10",
       "description": "The most popular publication platform on the Web.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-wordpress-{arch}",
