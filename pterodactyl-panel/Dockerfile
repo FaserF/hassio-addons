@@ -16,7 +16,7 @@ ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 ENV APP_UNSUPPORTED="false"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.3.9"
+ENV APP_VERSION="1.3.10"
 ENV APP_NAME="pterodactyl Panel Gameserver"
 ENV APP_SLUG="pterodactyl_panel"
 ENV APP_UNSUPPORTED="false"
