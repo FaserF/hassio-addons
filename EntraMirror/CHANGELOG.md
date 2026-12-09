@@ -1,10 +1,33 @@
 # Changelog
 
-## 0.1.2 (2026-11-25)
+## 0.2.0 (2026-12-07)
+
+### 📌 Release Note
+
+- Graduate EntraMirror to main repository with pre-baked v1.0.1 product image
+
+## 0.1.2 (2026-12-07)
+
+### ✨ New Features
+
+- **addons:** Pre-bake private-repo products via BuildKit secrets and graduate AegisBot & EntraMirror ([fb590780](https://github.com/FaserF/hassio-addons/commit/fb590780))
 
 ### 🐛 Bug Fixes
 
-- Make host port `8094/tcp` optional (`null` by default) to avoid address-already-in-use errors while keeping Ingress enabled on port `8094` (Fixes #1406)
+- **entramirror:** Restore FIRST_ADMIN_PASSWORD env export accidentally redacted ([564c2632](https://github.com/FaserF/hassio-addons/commit/564c2632))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency sqlalchemy ([#1451](https://github.com/FaserF/hassio-addons/issues/1451)) ([2a406c39](https://github.com/FaserF/hassio-addons/commit/2a406c39))
+- ⬆️ Update dependency pydantic-settings to v2.16.4 ([#1447](https://github.com/FaserF/hassio-addons/issues/1447)) ([96db700f](https://github.com/FaserF/hassio-addons/commit/96db700f))
+- ⬆️ Update dependency bcrypt to v5.1.0 ([#1430](https://github.com/FaserF/hassio-addons/issues/1430)) ([b498916b](https://github.com/FaserF/hassio-addons/commit/b498916b))
+- ⬆️ Update dependency cryptography to v51 ([7f4423a0](https://github.com/FaserF/hassio-addons/commit/7f4423a0))
+- ⬆️ Update dependency httpx to v0.29.0 ([#1413](https://github.com/FaserF/hassio-addons/issues/1413)) ([154b9a81](https://github.com/FaserF/hassio-addons/commit/154b9a81))
+- ⬆️ Update dependency uvicorn to v0.55.0 ([#1420](https://github.com/FaserF/hassio-addons/issues/1420)) ([e6a8dc2f](https://github.com/FaserF/hassio-addons/commit/e6a8dc2f))
 
 ## 0.1.1 (2026-08-22)
 

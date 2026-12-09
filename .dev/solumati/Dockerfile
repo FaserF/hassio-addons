@@ -7,7 +7,7 @@ RUN apk add --no-cache curl tar bash patch
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # Download the specific release tarball
-ARG SOLUMATI_VERSION="v2026.3.0a3"
+ARG SOLUMATI_VERSION="v2026.6.0a2"
 ARG REQUIRE_PREBUILT="false"
 
 COPY patches/auth_bypass.patch /tmp/auth_bypass.patch
