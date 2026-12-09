@@ -1,4 +1,4 @@
-fastapi==0.165.0
+fastapi==0.166.0
 uvicorn[standard]==0.56.0
 sqlalchemy==2.0.59
 sqlmodel==0.0.50
