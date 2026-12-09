@@ -44,4 +44,3 @@ bashio::app.option() {
 		return 1
 	fi
 }
-

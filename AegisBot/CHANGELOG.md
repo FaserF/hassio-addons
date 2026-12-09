@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.1 (2026-12-09)
+
+### 🐛 Bug Fixes
+
+- **aegisbot:** Resolve hadolint DL3003, SC2336, and SC3054 warnings in Dockerfile ([80872764](https://github.com/FaserF/hassio-addons/commit/80872764))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency openai to v3.66.0 ([#1463](https://github.com/FaserF/hassio-addons/issues/1463)) ([5fab289e](https://github.com/FaserF/hassio-addons/commit/5fab289e))
+
+## 0.7.0 (2026-12-07)
+
+### 📌 Release Note
+
+- Graduate AegisBot to main repository with pre-baked v0.1.0 product image
+
 ## 0.6.2 (2026-12-07)
 
 ### ✨ New Features
@@ -96,6 +112,7 @@
 ### 📦 Other Changes
 
 - Standardize log_level configuration and handling across all add-ons ([7ddda206](https://github.com/FaserF/hassio-addons/commit/7ddda206))
+
 ## 0.6.1 (2026-08-19)
 
 ### ✨ Features

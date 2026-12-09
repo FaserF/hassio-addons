@@ -5,7 +5,7 @@ FROM --platform=$BUILDPLATFORM node:24-alpine AS product-builder
 SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 
 # App metadata (injected by CI)
-ENV APP_VERSION="0.1.2"
+ENV APP_VERSION="0.2.0"
 ENV APP_NAME="EntraMirror"
 ENV APP_SLUG="entramirror"
 ENV APP_UNSUPPORTED="false"

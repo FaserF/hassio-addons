@@ -4,7 +4,16 @@ configuration:
     description: "Controls the verbosity of the application logs."
   workers:
     name: "Workers"
-    description: "Number of worker processes for the hypnotoad web server (default: 2)."
+    description: "Number of worker processes for the hypnotoad web server (0 = auto based on CPU cores)."
+  worker_accepts:
+    name: "Worker Max Requests (Accepts)"
+    description: "Maximum requests a worker handles before graceful restart to prevent memory growth (50-100000, default: 250)."
+  worker_clients:
+    name: "Worker Max Clients"
+    description: "Maximum concurrent connections per worker process (1-200, default: 25)."
+  worker_spare:
+    name: "Spare Workers"
+    description: "Number of spare worker processes kept ready during graceful restarts (0-10, default: 1)."
   lookahead:
     name: "Lookahead Window (Minutes)"
     description: "Departure board lookahead window in minutes (60-1440, default: 180)."
