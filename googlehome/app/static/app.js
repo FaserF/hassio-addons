@@ -14,7 +14,9 @@ let liveBrowserHeight = 760;
 function getSelectedLang() {
   const stored = localStorage.getItem('gh_token_hub_lang');
   if (stored) return stored;
-  const userLang = (navigator.language || navigator.userLanguage || 'en').substring(0, 2).toLowerCase();
+  const userLang = (navigator.language || navigator.userLanguage || 'en')
+    .substring(0, 2)
+    .toLowerCase();
   return userLang === 'de' ? 'de' : 'en';
 }
 
@@ -120,7 +122,10 @@ function closeModal() {
 }
 
 function showErrorModal(title, message) {
-  openModal(title || currentDict.modal_error_title || 'Notice', `<p style="margin-top:0;color:#fca5a5;">${message}</p>`);
+  openModal(
+    title || currentDict.modal_error_title || 'Notice',
+    `<p style="margin-top:0;color:#fca5a5;">${message}</p>`
+  );
 }
 
 async function copyTextWithFallback(text) {
@@ -158,7 +163,9 @@ async function copyToken() {
     const btn = document.getElementById('btnCopy');
     if (btn) {
       btn.innerHTML = currentDict.btn_copied || '✓ Copied!';
-      setTimeout(() => { btn.innerHTML = currentDict.btn_copy || '📋 Copy Token'; }, 2000);
+      setTimeout(() => {
+        btn.innerHTML = currentDict.btn_copy || '📋 Copy Token';
+      }, 2000);
     }
   } else {
     showErrorModal('Copy Token', `<textarea rows="3" readonly>${fullToken}</textarea>`);
@@ -177,7 +184,10 @@ async function verifyCurrentToken() {
     if (res.ok && data.valid) {
       showToast('✅ ' + (currentDict.toast_token_valid || data.message || 'Token is valid!'));
     } else {
-      showErrorModal(currentDict.modal_error_title || 'Token Check', data.message || data.detail || 'Token invalid.');
+      showErrorModal(
+        currentDict.modal_error_title || 'Token Check',
+        data.message || data.detail || 'Token invalid.'
+      );
     }
   } catch (err) {
     showErrorModal('Error', (currentDict.conn_error || 'Connection error: ') + err);
@@ -213,13 +223,24 @@ async function startAuthRequest(email, password, token, btnEl, defaultBtnHtml, t
   }
   if (token) {
     let cleanToken = token;
-    if (cleanToken.startsWith('oauth_token=')) cleanToken = cleanToken.split('oauth_token=')[1].split(';')[0].trim();
-    if (!cleanToken.startsWith('aas_et/') && !cleanToken.startsWith('oauth2_4/') && !cleanToken.startsWith('1//')) {
-      showErrorModal(currentDict.modal_error_title, currentDict.val_token_invalid || 'Invalid token format');
+    if (cleanToken.startsWith('oauth_token='))
+      cleanToken = cleanToken.split('oauth_token=')[1].split(';')[0].trim();
+    if (
+      !cleanToken.startsWith('aas_et/') &&
+      !cleanToken.startsWith('oauth2_4/') &&
+      !cleanToken.startsWith('1//')
+    ) {
+      showErrorModal(
+        currentDict.modal_error_title,
+        currentDict.val_token_invalid || 'Invalid token format'
+      );
       return;
     }
   } else if (!password) {
-    showErrorModal(currentDict.modal_error_title, currentDict.val_password_missing || 'Password missing');
+    showErrorModal(
+      currentDict.modal_error_title,
+      currentDict.val_password_missing || 'Password missing'
+    );
     return;
   }
 
@@ -257,7 +278,14 @@ async function submitAuth(e) {
   const password = (document.getElementById('passwordInput').value || '').trim();
   const token = showAdvanced ? (document.getElementById('tokenInput').value || '').trim() : '';
   const btn = document.getElementById('submitBtn');
-  await startAuthRequest(email, password, token, btn, currentDict.btn_submit || '🚀 Connect Google Account', 'gh');
+  await startAuthRequest(
+    email,
+    password,
+    token,
+    btn,
+    currentDict.btn_submit || '🚀 Connect Google Account',
+    'gh'
+  );
 }
 
 async function submitAuthFindMy(e) {
@@ -266,7 +294,14 @@ async function submitAuthFindMy(e) {
   const password = (document.getElementById('passwordInputFm').value || '').trim();
   const token = showAdvancedFm ? (document.getElementById('tokenInputFm').value || '').trim() : '';
   const btn = document.getElementById('submitBtnFm');
-  await startAuthRequest(email, password, token, btn, currentDict.btn_submit_findmy || '🚀 Connect Google Account', 'findmy');
+  await startAuthRequest(
+    email,
+    password,
+    token,
+    btn,
+    currentDict.btn_submit_findmy || '🚀 Connect Google Account',
+    'findmy'
+  );
 }
 
 function start2FAPolling() {
