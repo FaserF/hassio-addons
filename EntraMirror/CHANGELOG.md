@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1 (2026-12-09)
+
+### 🐛 Bug Fixes
+
+- **build:** Pin EntraMirror cryptography<51 for msal, use npm ci in solumati, and upgrade libcrypto3/libssl3 in pterodactyl-panel ([dded081a](https://github.com/FaserF/hassio-addons/commit/dded081a))
+- **entramirror:** Replace bash array with positional params in Dockerfile for hadolint SC3054 ([b1fd0114](https://github.com/FaserF/hassio-addons/commit/b1fd0114))
+- **ci,docs:** Resolve ShellCheck SC2336, markdownlint, broken links, hermes-bot permissions, and Python 3.15/3.14 fallback ([86effcfd](https://github.com/FaserF/hassio-addons/commit/86effcfd))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency fastapi to v0.166.0 ([#1445](https://github.com/FaserF/hassio-addons/issues/1445)) ([835d910b](https://github.com/FaserF/hassio-addons/commit/835d910b))
+- ⬆️ Update Node.js to v26 ([#1458](https://github.com/FaserF/hassio-addons/issues/1458)) ([bdb66201](https://github.com/FaserF/hassio-addons/commit/bdb66201))
+- ⬆️ Update dependency uvicorn to v0.56.0 ([#1467](https://github.com/FaserF/hassio-addons/issues/1467)) ([a10bab0b](https://github.com/FaserF/hassio-addons/commit/a10bab0b))
+- ⬆️ Update dependency cryptography to v51.0.1 - abandoned ([#1450](https://github.com/FaserF/hassio-addons/issues/1450)) ([3cf45473](https://github.com/FaserF/hassio-addons/commit/3cf45473))
+
 ## 0.2.0 (2026-12-07)
 
 ### 📌 Release Note
