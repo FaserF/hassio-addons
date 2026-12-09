@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.2.6 (2026-12-09)
+
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
+
+### 🐛 Bug Fixes
+
+- **traderepublic:** Retry QR code extraction on slow login page renders ([8804beea](https://github.com/FaserF/hassio-addons/commit/8804beea))
+- **traderepublic:** Stop 401 rotation loop, fix post-login race, crypto tickers and Chromium resource usage ([1faa6d06](https://github.com/FaserF/hassio-addons/commit/1faa6d06))
+
+### 🎨 UI / Translations
+
+- Apply ruff, mypy, and redacted-placeholder fixes across addons and scripts ([a9368d72](https://github.com/FaserF/hassio-addons/commit/a9368d72))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+- **traderepublic:** Clarify QR camera scan vs phone login in i18n ([97640ff3](https://github.com/FaserF/hassio-addons/commit/97640ff3))
+
+### 🔧 Maintenance
+
+- ⬆️ Update Add-on base images ([#1427](https://github.com/FaserF/hassio-addons/issues/1427)) ([9b446675](https://github.com/FaserF/hassio-addons/commit/9b446675))
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) ([#1405](https://github.com/FaserF/hassio-addons/issues/1405)) ([2756ef60](https://github.com/FaserF/hassio-addons/commit/2756ef60))
+- **traderepublic:** Clarify smartphone app vs addon in i18n texts ([b163ee7a](https://github.com/FaserF/hassio-addons/commit/b163ee7a))
+
 ## 1.2.5 (2026-11-21)
 
 > [!CAUTION]
