@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.5.24 (2026-12-09)
+
+### 🐛 Bug Fixes
+
+- **ci,docs:** Resolve ShellCheck SC2336, markdownlint, broken links, hermes-bot permissions, and Python 3.15/3.14 fallback ([86effcfd](https://github.com/FaserF/hassio-addons/commit/86effcfd))
+
+### 🔧 Maintenance
+
+- ⬆️ Update alpine Docker tag to v3.25 ([#1448](https://github.com/FaserF/hassio-addons/issues/1448)) ([0730a773](https://github.com/FaserF/hassio-addons/commit/0730a773))
+
 ## 2.5.23 (2026-12-07)
 
 ### ✨ New Features
