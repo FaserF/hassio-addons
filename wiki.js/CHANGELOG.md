@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.5.15 (2026-12-09)
+
+### 🐛 Bug Fixes
+
+- **wiki.js:** Pin Wiki.js v2.x entrypoint compatibility (Fixes [#1385](https://github.com/FaserF/hassio-addons/issues/1385)) ([409794f5](https://github.com/FaserF/hassio-addons/commit/409794f5))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+
+### 🔧 Maintenance
+
+- ⬆️ Update Add-on base images ([#1427](https://github.com/FaserF/hassio-addons/issues/1427)) ([9b446675](https://github.com/FaserF/hassio-addons/commit/9b446675))
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) ([#1405](https://github.com/FaserF/hassio-addons/issues/1405)) ([2756ef60](https://github.com/FaserF/hassio-addons/commit/2756ef60))
+
 ## 3.5.14 (2026-11-25)
 
 ### 🐛 Bug Fixes
