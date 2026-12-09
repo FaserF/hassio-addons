@@ -7,7 +7,7 @@
 [![Docker Image](https://img.shields.io/badge/docker-1.0.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-googlehome)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
-> Unified Google Authentication & Token Hub for Home Assistant (Google Home & Google Find My Device).
+> Unified Google Authentication & Token Hub for Home Assistant (Google Home & Find My Device).
 
 📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/googlehome/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/googlehome/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
@@ -15,7 +15,7 @@
 
 ## 📖 About
 
-**Google Auth Hub** *(formerly Google Home Token Hub)* is a zero-touch authentication gateway and token management app for Home Assistant. It extracts permanent Google Master Tokens (`aas_et/...`), mints ADM OAuth tokens, and captures End-to-End Encryption (E2EE) `shared_key` values — either completely headless or via the built-in **Interactive Live Browser** directly inside Home Assistant Ingress.
+**Google Auth Hub** _(formerly Google Home Token Hub)_ is a zero-touch authentication gateway and token management app for Home Assistant. It extracts permanent Google Master Tokens (`aas_et/...`), mints ADM OAuth tokens, and captures End-to-End Encryption (E2EE) `shared_key` values — either completely headless or via the built-in **Interactive Live Browser** directly inside Home Assistant Ingress.
 
 It powers both **[ha-googlehome](https://github.com/FaserF/ha-googlehome)** (with full Config Flow, 2FA, Reauth, Reconfigure, and hybrid auto-wake parity) and **[BSkando/GoogleFindMy-HA](https://github.com/BSkando/GoogleFindMy-HA)** v1.9+ without external scripts or desktop tools.
 
@@ -51,7 +51,7 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 ```yaml
 auto_install_integration: true
 auto_stop_timeout: 60
-github_token: ""
+github_token: ''
 log_level: info
 ```
 
