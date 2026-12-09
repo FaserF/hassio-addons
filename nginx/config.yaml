@@ -1,6 +1,6 @@
 ---
 name: NGINX
-version: 0.4.18
+version: 0.4.19
 slug: nginx
 description: High-performance NGINX App with PHP 8.5, MariaDB client, and optional Media Stream Gateway & Live Transcoder.
 url: https://github.com/FaserF/hassio-addons/tree/master/nginx
