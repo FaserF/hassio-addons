@@ -29,9 +29,7 @@ assert.strictEqual(classifyReleaseChannel(''), 'unknown');
 assert.strictEqual(classifyReleaseChannel(null), 'unknown');
 console.log('✅ PASSED: classifyReleaseChannel classifies stable, rc, prerelease, and unknown');
 
-const pkg = JSON.parse(
-  fs.readFileSync(path.resolve(__dirname, '../package.json'), 'utf8')
-);
+const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../package.json'), 'utf8'));
 const expectedBaileysVersion = pkg.dependencies['@whiskeysockets/baileys'].replace(/^[^0-9]*/, '');
 
 // 2. Installed Baileys version must resolve to stable version declared in package.json
