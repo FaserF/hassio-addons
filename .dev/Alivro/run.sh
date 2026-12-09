@@ -649,8 +649,8 @@ install_from_archive() {
 	# Install Backend
 	bashio::log.info "Installing Backend..."
 	if [ -d "$extract_dir/backend" ]; then
-		# cp -r works for both initial (empty dest) and update (overwrite)
-		cp -r "$extract_dir/backend/"* /app/backend/
+		# cp -R works for both initial (empty dest) and update (overwrite)
+		cp -R "$extract_dir/backend/"* /app/backend/
 
 		if [ -f "/app/backend/requirements.txt" ]; then
 			bashio::log.info "Installing Python dependencies from requirements.txt..."
@@ -675,7 +675,7 @@ install_from_archive() {
 				if [ -d "dist" ]; then
 					# Safety clear for updates
 					rm -rf /app/frontend/*
-					cp -r dist/* /app/frontend/
+					cp -R dist/* /app/frontend/
 				else
 					bashio::log.error "'dist' directory not found after build!"
 					return 1
@@ -832,6 +832,25 @@ if [ ! -f "/app/backend/app/main.py" ] || [ ! -f "/app/frontend/index.html" ]; t
 			exit 1
 		fi
 	fi
+else
+	BASE_VERSION="0.1.0"
+	if [ -f "/app/VERSION" ]; then
+		BASE_VERSION=$(tr -d '\r\n' <"/app/VERSION")
+	elif [ -f "/app/backend/VERSION" ]; then
+		BASE_VERSION=$(tr -d '\r\n' <"/app/backend/VERSION")
+	fi
+	DETECTED_SHA=""
+	if [ -f "/app/.git_commit" ]; then
+		DETECTED_SHA=$(tr -d '\r\n' <"/app/.git_commit")
+	elif [ -f "/app/backend/.git_commit" ]; then
+		DETECTED_SHA=$(tr -d '\r\n' <"/app/backend/.git_commit")
+	fi
+	export APP_VERSION="$BASE_VERSION"
+	export BACKEND_VERSION="$BASE_VERSION"
+	if [ -n "$DETECTED_SHA" ]; then
+		export GIT_COMMIT="$DETECTED_SHA"
+	fi
+	bashio::log.info "Using pre-packaged Alivro core version: $APP_VERSION (Commit: ${DETECTED_SHA:-unknown})"
 fi
 
 # --- DEV MODE: USE MAIN BRANCH ---

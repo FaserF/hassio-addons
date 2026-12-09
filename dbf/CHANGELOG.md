@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.14 (2026-12-07)
+
+### 🐛 Bug Fixes
+
+- **dbf:** Allow configuring API host and expose WebSocket API port (Fixes [#1402](https://github.com/FaserF/hassio-addons/issues/1402)) ([f715fd34](https://github.com/FaserF/hassio-addons/commit/f715fd34))
+- **dbf:** Unpin libcrypto3/libssl3 in /etc/apk/world to allow upgrade during build ([24ab37bc](https://github.com/FaserF/hassio-addons/commit/24ab37bc))
+- **dbf:** Crond arguments in debug mode and avoid duplicate banner (fixes [#1377](https://github.com/FaserF/hassio-addons/issues/1377), fixes FaserF/ha-db_infoscreen#248) ([63b1b7c2](https://github.com/FaserF/hassio-addons/commit/63b1b7c2))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+
+### 🔧 Maintenance
+
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) ([#1405](https://github.com/FaserF/hassio-addons/issues/1405)) ([2756ef60](https://github.com/FaserF/hassio-addons/commit/2756ef60))
+
 ## 1.1.13 (2026-11-25)
 
 ### ✨ Features

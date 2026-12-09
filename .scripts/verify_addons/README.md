@@ -4,7 +4,7 @@ A modular verification suite for Home Assistant Apps that performs comprehensive
 
 ## Directory Structure
 
-```
+```text
 verify_Apps/
 ├── README.md               # This file
 ├── lib/

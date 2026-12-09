@@ -19,7 +19,7 @@
 > This Home Assistant App is currently in active development and excluded from the stable repository channel.
 > While the App wrapper itself may be functional, the underlying upstream software is either in an early development stage or hosted within a private repository.
 >
-> ### 📦 How to Install via Edge Channel
+> ## 📦 How to Install via Edge Channel
 >
 > 1. Click to add the Edge repository:
 >    [![Add Edge Repository](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons%23edge)

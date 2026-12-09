@@ -286,6 +286,7 @@ def generate_changelog_entry(
         ]
 
     has_items = any(bool(buckets[k]) for k in gc.CATEGORY_ORDER)
+    latest_highlight = gc.format_latest_commit(commit_lines, repo=repo_slug, commit_authors=authors) if is_dev else ""
     if not has_items and is_dev:
         head_sha = subprocess.run(
             ["git", "log", "-1", "--format=%h", "--", *candidate_paths],
@@ -298,6 +299,8 @@ def generate_changelog_entry(
         parts = [heading, ""]
         if caution:
             parts.extend([caution, ""])
+        if latest_highlight:
+            parts.extend([f"> 🚀 **Latest Edge Update Trigger:** {latest_highlight}", ""])
         parts.append(f"- Edge development build tracking `master` toward `{base_ver}` ({sha_link})")
         return "\n".join(parts) + "\n\n"
 
@@ -312,6 +315,7 @@ def generate_changelog_entry(
             heading=heading,
             caution=caution,
             custom_note=changelog_message or "",
+            latest_highlight=latest_highlight,
         ).rstrip()
         + "\n\n"
     )

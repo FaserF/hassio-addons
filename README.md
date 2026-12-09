@@ -29,7 +29,7 @@ _Note: In-development Apps are excluded from the stable channel._
 
 ### 🚧 Edge Channel (Development & Bleeding-Edge)
 
-Required for **in-development Apps** (such as AegisBot, Alivro, Antigravity, EntraMirror, Solumati, SwitchCraft, Wiki.js V3) and bleeding-edge builds.
+Required for **in-development Apps** (such as Alivro, Solumati, SwitchCraft, Wiki.js V3) and bleeding-edge builds.
 
 1. Click to add the Edge repository:
    [![Add Edge Repository](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons%23edge)
@@ -64,21 +64,21 @@ The table below shows **all apps** in this repository, including unsupported one
 
 | Name                                                            | Description                                                                                    | Status | Added   |
 | :-------------------------------------------------------------- | :--------------------------------------------------------------------------------------------- | :----- | :------ |
-| **[AegisBot](.dev/AegisBot)**                                   | Telegram Bot Management Server                                                                 | ⚠️     | 2026-01 |
+| **[AegisBot](AegisBot)**                                        | Telegram Bot Management Server                                                                 | ⚠️     | 2026-01 |
 | **[Alivro](.dev/Alivro)**                                       | AI-Powered Mental Health & Well-being Companion                                                | ⚠️     | 2026-08 |
-| **[Antigravity](.dev/antigravity)**                             | Google Antigravity Quota Monitor & API Proxy                                                   | ⚠️     | 2026-08 |
 | **[Antigravity Server](.unsupported/antigravity-server)**       | Antigravity AI IDE via NoVNC (superseded by Antigravity Remote antigravity.google.com & Paseo) | ❌     | 2026-01 |
 | **[Apache2](apache2)**                                          | Webserver with PHP and MariaDB                                                                 | ✅     | 2023-03 |
 | **[Apache2 Minimal](apache2-minimal)**                          | Webserver (Minimal, no PHP)                                                                    | ✅     | 2023-03 |
 | **[Apache2 Minimal + MariaDB](apache2-minimal-mariadb)**        | Webserver with MariaDB and PHP                                                                 | ✅     | 2023-03 |
 | **[BentoPDF](bentopdf)**                                        | Self-hosted PDF toolkit (Privacy-First)                                                        | ⚠️     | 2026-01 |
 | **[DBF (DB-Infoscreen)](dbf)**                                  | Railway departure display board                                                                | ✅     | 2026-04 |
-| **[EntraMirror](.dev/EntraMirror)**                             | Entra ID Backup, Restore & Sync                                                                | ⚠️     | 2026-08 |
+| **[EntraMirror](EntraMirror)**                                  | Entra ID Backup, Restore & Sync                                                                | ⚠️     | 2026-08 |
 | **[ER-Startseite (Dashboard)](er-dashboard)**                   | Modern Dashboard with Neon Aesthetic                                                           | ⚠️     | 2026-01 |
 | **[NGINX](nginx)**                                              | High-performance NGINX App (PHP 8.5, MariaDB & Stream Gateway)                                 | ⚠️     | 2026-01 |
 | **[Bash Script Executer](bash_script_executer)**                | Execute bash scripts in HA OS                                                                  | ✅     | 2023-05 |
 | **[BT MQTT Gateway](.unsupported/bt-mqtt-gateway)**             | Bluetooth MQTT Gateway (Unsupported)                                                           | ❌     | 2023-05 |
 | **[Freenom DNS Updater](.unsupported/freenom-dns-updater)**     | Dynamic DNS Updater (Unsupported)                                                              | ❌     | 2023-05 |
+| **[Google Auth Hub](googlehome)**                               | Unified Google Auth, Master Token & Find My E2EE Hub                                           | ✅     | 2026-08 |
 | **[Home Assistant Test Instance](homeassistant-test-instance)** | Nested Home Assistant for Testing                                                              | ⚠️     | 2026-01 |
 | **[Imapsync](imapsync)**                                        | Sync IMAP accounts easily and reliably.                                                        | ⚠️     | 2026-02 |
 | **[Komodo](komodo)**                                            | Build and deploy software on many servers                                                      | ⚠️     | 2026-01 |
@@ -88,7 +88,7 @@ The table below shows **all apps** in this repository, including unsupported one
 | **[Pterodactyl Panel](pterodactyl-panel)**                      | GameServer Panel (Beta)                                                                        | ⚠️     | 2023-05 |
 | **[Pterodactyl Wings](pterodactyl-wings)**                      | GameServer Wings Daemon                                                                        | ✅     | 2023-05 |
 | **[Planka](planka)**                                            | Project Tracking Tool                                                                          | ⚠️     | 2026-01 |
-| **[Paseo](.dev/paseo)**                                         | Autonomous AI Code Studio & Web IDE                                                            | ⚠️     | 2026-10 |
+| **[Paseo](paseo)**                                              | Autonomous AI Code Studio & Web IDE                                                            | ⚠️     | 2026-10 |
 | **[SAP ABAP Cloud Dev](.unsupported/sap-abap-cloud-dev)**       | SAP ABAP Platform Trial (deprecated by vendor)                                                 | ❌     | 2026-01 |
 | **[ShieldDNS](ShieldDNS)**                                      | DNS-over-HTTPS & TLS Server                                                                    | ✅     | 2026-01 |
 | **[ShieldFile](ShieldFile)**                                    | Secure File Sharing                                                                            | ✅     | 2026-01 |

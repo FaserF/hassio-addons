@@ -373,6 +373,11 @@ class TradeRepublicBrowserService:
                 await self.cdp.send_cmd("Runtime.evaluate", {"expression": banner_script})
 
                 qr_data = await self.auth_helper.extract_qr_code()
+                for _ in range(6):
+                    if qr_data:
+                        break
+                    await asyncio.sleep(1.5)
+                    qr_data = await self.auth_helper.extract_qr_code()
                 if qr_data and not self._qr_polling_active:
                     self._qr_polling_active = True
                     self._qr_poll_task = asyncio.create_task(self._poll_for_qr_approval())

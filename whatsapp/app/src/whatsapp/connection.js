@@ -192,7 +192,12 @@ export async function connectToWhatsApp(sessionId = 'default', sessions, getSess
       },
       getMessage: async (key) => {
         if (session.messageStore.has(key.id)) {
-          return session.messageStore.get(key.id).message;
+          const stored = session.messageStore.get(key.id);
+          // Baileys >=7.0.2: only return own messages for retry receipts (GHSA-mchp-4q3r-rw7m)
+          if (key.fromMe === true && stored?.key && stored.key.fromMe === false) {
+            return undefined;
+          }
+          return stored.message;
         }
         return undefined;
       },
@@ -770,7 +775,7 @@ export function startSocketWatchdog(sessions, getSession) {
   const WATCHDOG_INTERVAL = 60000;
   watchdogIntervalId = setInterval(async () => {
     for (const [sessionId, session] of sessions.entries()) {
-      if (!session.isConnected || !session.sock) continue;
+      if (!session.isConnected || session.isConnecting || !session.sock) continue;
       const ws = session.sock.ws;
       // If WebSocket is not open or in closing/closed state
       if (ws && (ws.isOpen === false || (typeof ws.readyState === 'number' && ws.readyState > 1))) {
