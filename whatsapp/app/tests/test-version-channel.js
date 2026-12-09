@@ -29,10 +29,15 @@ assert.strictEqual(classifyReleaseChannel(''), 'unknown');
 assert.strictEqual(classifyReleaseChannel(null), 'unknown');
 console.log('✅ PASSED: classifyReleaseChannel classifies stable, rc, prerelease, and unknown');
 
-// 2. Installed Baileys version must resolve to stable 7.1.1
-assert.strictEqual(BAILEYS_VERSION, '7.1.1');
+const pkg = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, '../package.json'), 'utf8')
+);
+const expectedBaileysVersion = pkg.dependencies['@whiskeysockets/baileys'].replace(/^[^0-9]*/, '');
+
+// 2. Installed Baileys version must resolve to stable version declared in package.json
+assert.strictEqual(BAILEYS_VERSION, expectedBaileysVersion);
 assert.strictEqual(BAILEYS_CHANNEL, 'stable');
-console.log('✅ PASSED: Installed Baileys is stable 7.1.1');
+console.log(`✅ PASSED: Installed Baileys is stable ${expectedBaileysVersion}`);
 
 // 3. SemVer & pre-release comparison
 assert.strictEqual(compareVersions('7.0.0-rc14', '7.0.0'), -1);

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.2.2 (2026-12-09)
+
+### 🐛 Bug Fixes
+
+- Resolve [#1455](https://github.com/FaserF/hassio-addons/issues/1455) - WhatsApp: send_status posts to status@broadcast with 0 recipients – Status never visible ([#1456](https://github.com/FaserF/hassio-addons/issues/1456)) ([3a8f6448](https://github.com/FaserF/hassio-addons/commit/3a8f6448))
+- **ci,renovate:** Unblock Baileys PRs by raising prConcurrentLimit and fixing ShellCheck SC2336 ([8b4047a6](https://github.com/FaserF/hassio-addons/commit/8b4047a6))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency @whiskeysockets/baileys to v7.1.1 ([#1452](https://github.com/FaserF/hassio-addons/issues/1452)) ([a38ae420](https://github.com/FaserF/hassio-addons/commit/a38ae420))
+- ⬆️ Update dependency uvicorn to v0.56.0 ([#1467](https://github.com/FaserF/hassio-addons/issues/1467)) ([a10bab0b](https://github.com/FaserF/hassio-addons/commit/a10bab0b))
+- ⬆️ Update dependency playwright to v1.65.3 ([#1429](https://github.com/FaserF/hassio-addons/issues/1429)) ([aed2e9df](https://github.com/FaserF/hassio-addons/commit/aed2e9df))
+- ⬆️ Update dependency brace-expansion to v5.1.4 ([#1461](https://github.com/FaserF/hassio-addons/issues/1461)) ([7db39c47](https://github.com/FaserF/hassio-addons/commit/7db39c47))
+
 ## 2.2.1 (2026-12-04)
 
 ### 🐛 Bug Fixes
