@@ -24,6 +24,9 @@ ports_description:
 options:
   log_level: info
   workers: 0
+  worker_accepts: 250
+  worker_clients: 25
+  worker_spare: 1
   lookahead: 180
   imprint_name: ""
   imprint_address: ""
@@ -32,6 +35,9 @@ options:
 schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
   workers: int?
+  worker_accepts: int(50,100000)?
+  worker_clients: int(1,200)?
+  worker_spare: int(0,10)?
   lookahead: int(60,1440)?
   imprint_name: str?
   imprint_address: str?

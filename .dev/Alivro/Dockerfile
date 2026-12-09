@@ -16,13 +16,13 @@ RUN --mount=type=secret,id=github_token,required=false \
     if [ -f /run/secrets/github_token ]; then \
         TOKEN="$(tr -d '\r\n' < /run/secrets/github_token)"; \
     fi && \
-    AUTH_ARGS=() && \
+    set -- && \
     if [ -n "$TOKEN" ]; then \
-        AUTH_ARGS=("-H" "Authorization: Bearer ${TOKEN}"); \
+        set -- -H "Authorization: Bearer ${TOKEN}"; \
     fi && \
     REF="" && \
     if [ -z "${ALIVRO_VERSION}" ] || [ "${ALIVRO_VERSION}" = "latest" ] || [ "${ALIVRO_VERSION}" = "MATCH" ]; then \
-        TAG_NAME=$(curl -s -H "Accept: application/vnd.github.v3+json" "${AUTH_ARGS[@]}" https://api.github.com/repos/FaserF/Alivro/releases/latest | jq -r '.tag_name // empty' 2>/dev/null || true); \
+        TAG_NAME=$(curl -s -H "Accept: application/vnd.github.v3+json" "$@" https://api.github.com/repos/FaserF/Alivro/releases/latest | jq -r '.tag_name // empty' 2>/dev/null || true); \
         if [ -n "$TAG_NAME" ]; then \
             echo "Resolved latest Alivro release to: ${TAG_NAME}"; \
             REF="${TAG_NAME}"; \
@@ -35,7 +35,7 @@ RUN --mount=type=secret,id=github_token,required=false \
     fi && \
     DOWNLOAD_URL="https://api.github.com/repos/FaserF/Alivro/tarball/${REF}" && \
     echo "Attempting download from: ${DOWNLOAD_URL}" && \
-    if curl -fsSL -H "Accept: application/vnd.github.v3+json" "${AUTH_ARGS[@]}" "$DOWNLOAD_URL" -o source.tar.gz && [ -s source.tar.gz ]; then \
+    if curl -fsSL -H "Accept: application/vnd.github.v3+json" "$@" "$DOWNLOAD_URL" -o source.tar.gz && [ -s source.tar.gz ]; then \
         ARCHIVE_ROOT=$(tar -tzf source.tar.gz | head -1 | cut -d'/' -f1 2>/dev/null || echo "") && \
         DETECTED_SHA=$(echo "$ARCHIVE_ROOT" | awk -F'-' '{print $NF}' | cut -c1-7) && \
         tar -xzf source.tar.gz --strip-components=1 && \
@@ -50,11 +50,11 @@ RUN --mount=type=secret,id=github_token,required=false \
         cp -r backend/* /out/backend/ && \
         cp /out/meta/VERSION /out/backend/VERSION && \
         if [ -f /out/meta/.git_commit ]; then cp /out/meta/.git_commit /out/backend/.git_commit; fi && \
-        cd frontend && \
-        npm install --no-audit --no-fund --legacy-peer-deps && \
-        VITE_APP_VERSION="${APP_VER}" VITE_GIT_COMMIT="${DETECTED_SHA}" npm run build && \
-        cp -r dist/* /out/frontend/ && \
-        cd / && rm -rf /tmp/build && \
+        npm --prefix /tmp/build/frontend install --no-audit --no-fund --legacy-peer-deps && \
+        (node -e "require.resolve('react-is', {paths: ['/tmp/build/frontend/node_modules']})" 2>/dev/null || npm --prefix /tmp/build/frontend install --no-save --no-audit --no-fund --legacy-peer-deps react-is) && \
+        VITE_APP_VERSION="${APP_VER}" VITE_GIT_COMMIT="${DETECTED_SHA}" npm --prefix /tmp/build/frontend run build && \
+        cp -r /tmp/build/frontend/dist/* /out/frontend/ && \
+        rm -rf /tmp/build && \
         echo "Build complete. Image is self-contained (${APP_VER})."; \
     else \
         echo "Download skipped or failed (likely private repository without BuildKit secret or invalid ref)."; \
