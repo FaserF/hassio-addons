@@ -1,17 +1,78 @@
 ARG BUILD_FROM=ghcr.io/home-assistant/base-python:3.15-alpine3.23
+
+# --- STAGE 1: FETCH & BUILD PRODUCT (NATIVE BUILDPLATFORM) ---
+FROM --platform=$BUILDPLATFORM node:24-alpine AS product-builder
+SHELL ["/bin/ash", "-o", "pipefail", "-c"]
+RUN apk add --no-cache curl tar bash patch
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+# Download the specific release tarball
+ARG SOLUMATI_VERSION="v2026.6.0a2"
+ARG REQUIRE_PREBUILT="false"
+
+COPY patches/auth_bypass.patch /tmp/auth_bypass.patch
+
+WORKDIR /tmp
+RUN --mount=type=secret,id=github_token,required=false \
+    mkdir -p /tmp/src /out/backend /out/frontend /out/meta && \
+    TOKEN="" && \
+    if [ -f /run/secrets/github_token ]; then \
+        TOKEN="$(tr -d '\r\n' < /run/secrets/github_token)"; \
+    fi && \
+    DOWNLOAD_URL="https://github.com/FaserF/Solumati/archive/refs/tags/${SOLUMATI_VERSION}.tar.gz" && \
+    SUCCESS=0 && \
+    if curl -fsSL "$DOWNLOAD_URL" -o solumati.tar.gz && [ -s solumati.tar.gz ]; then \
+        SUCCESS=1; \
+    elif [ -n "$TOKEN" ]; then \
+        echo "Public download failed, attempting authenticated download with BuildKit secret..." && \
+        if curl -fsSL -H "Authorization: Bearer $TOKEN" "$DOWNLOAD_URL" -o solumati.tar.gz && [ -s solumati.tar.gz ]; then \
+            SUCCESS=1; \
+        fi; \
+    fi && \
+    if [ "$SUCCESS" -eq 1 ]; then \
+        tar xzf solumati.tar.gz -C /tmp/src --strip-components=1 && \
+        rm -f solumati.tar.gz && \
+        cd /tmp/src && \
+        patch -p0 < /tmp/auth_bypass.patch && \
+        mkdir -p /tmp/frontend_build && \
+        cd /tmp/frontend_build && \
+        cp /tmp/src/frontend/package.json . && \
+        (cp /tmp/src/frontend/package-lock.json* . || true) && \
+        npm install --legacy-peer-deps && \
+        cp -r /tmp/src/frontend/. . && \
+        if [ -f "vite.config.ts" ]; then \
+            sed -i "s|defineConfig({|defineConfig({ base: './',|g" vite.config.ts; \
+        else \
+            sed -i "s|defineConfig({|defineConfig({ base: './',|g" vite.config.js; \
+        fi && \
+        sed -i "s|export const API_URL = .*|export const API_URL = './api';|g" src/config.js && \
+        sed -i "s|const API_URL = .*|const API_URL = './api';|g" src/config.js && \
+        npm run build && \
+        cp -r /tmp/src/backend/. /out/backend/ && \
+        cp -r /tmp/frontend_build/dist/* /out/frontend/ && \
+        rm -rf /tmp/src /tmp/frontend_build; \
+    else \
+        if [ "${REQUIRE_PREBUILT}" = "true" ]; then \
+            echo "ERROR: Solumati download failed with REQUIRE_PREBUILT=true"; \
+            exit 1; \
+        fi; \
+        echo "Repository is private and no valid token secret was provided. Skipping build." && \
+        touch /out/meta/solumati_skipped && \
+        echo "Repository is private. Solumati skipped." > /out/frontend/index.html; \
+    fi
+
+# --- STAGE 2: HOME ASSISTANT RUNTIME ---
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM}
 
 # CR-Skip-PythonBaseCheck: Base image is declared in ARG
 ARG BUILD_DATE="1970-01-01T00:00:00Z"
+ARG REQUIRE_PREBUILT="false"
 
 # Setup Environment
 ENV LANG=C.UTF-8
 ENV PIP_ROOT_USER_ACTION=ignore
 ENV PIP_BREAK_SYSTEM_PACKAGES=1
-
-# Install System Requirements
-# hadolint ignore=DL3018
 
 # App metadata (injected by CI)
 ENV APP_VERSION="2.4.0"
@@ -19,6 +80,8 @@ ENV APP_NAME="Solumati"
 ENV APP_SLUG="solumati"
 ENV APP_UNSUPPORTED="false"
 
+# Install System Requirements
+# hadolint ignore=DL3018
 RUN \
     echo "http://dl-cdn.alpinelinux.org/alpine/v3.23/main" > /etc/apk/repositories \
     && echo "http://dl-cdn.alpinelinux.org/alpine/v3.23/community" >> /etc/apk/repositories \
@@ -39,94 +102,31 @@ RUN \
 # Set shell for pipefail support
 SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 
-# --- SOURCE CODE FETCH STAGE ---
-# Download the specific release tarball
 ARG SOLUMATI_VERSION="v2026.3.0a3"
 ENV SOLUMATI_VERSION=${SOLUMATI_VERSION}
 # renovate: datasource=github-releases depName=FaserF/Solumati
 ARG SOLUMATI_SHA256="1B9DE6C05599863A29B0D18F802CDDEC37E217AD1805D577C1FEE27299FC44C3"
-# hadolint ignore=DL3064
-ARG GITHUB_TOKEN=""
-WORKDIR /tmp
-RUN mkdir src && \
-    DOWNLOAD_URL="https://github.com/FaserF/Solumati/archive/refs/tags/${SOLUMATI_VERSION}.tar.gz" && \
-    SUCCESS=0 && \
-    if curl -f -s -L "$DOWNLOAD_URL" -o solumati.tar.gz; then \
-        SUCCESS=1; \
-    elif [ -n "$GITHUB_TOKEN" ]; then \
-        echo "Public download failed, attempting authenticated download with GITHUB_TOKEN..." && \
-        if curl -f -s -L -H "Authorization: token $GITHUB_TOKEN" "$DOWNLOAD_URL" -o solumati.tar.gz; then \
-            SUCCESS=1; \
-        fi; \
-    fi && \
-    if [ "$SUCCESS" -eq 1 ]; then \
-        tar xzf solumati.tar.gz -C src --strip-components=1 && \
-        rm solumati.tar.gz; \
-    else \
-        echo "Repository is private and no valid token is provided. Skipping download." && \
-        touch /tmp/skip_build && \
-        touch /solumati_skipped; \
-    fi
 
-# Copy patch
-COPY patches/auth_bypass.patch /tmp/auth_bypass.patch
-
-# Apply patch
-WORKDIR /tmp/src
-RUN if [ -f /tmp/skip_build ]; then \
-        echo "Skipping patch application"; \
-    else \
-        patch -p0 < /tmp/auth_bypass.patch; \
-    fi
-WORKDIR /tmp
-
-# --- FRONTEND BUILD STAGE ---
-WORKDIR /tmp/frontend_build
-# Copy package files from the cloned source
-RUN if [ -f /tmp/skip_build ]; then \
-        echo "Skipping frontend build"; \
-        mkdir -p dist; \
-    else \
-        cp /tmp/src/frontend/package.json . && \
-        (cp /tmp/src/frontend/package-lock.json* . || true) && \
-        npm install --legacy-peer-deps && \
-        cp -r /tmp/src/frontend/. . && \
-        if [ -f "vite.config.ts" ]; then \
-            sed -i "s|defineConfig({|defineConfig({ base: './',|g" vite.config.ts; \
-        else \
-            sed -i "s|defineConfig({|defineConfig({ base: './',|g" vite.config.js; \
-        fi && \
-        sed -i "s|export const API_URL = .*|export const API_URL = './api';|g" src/config.js && \
-        sed -i "s|const API_URL = .*|const API_URL = './api';|g" src/config.js && \
-        npm run build; \
-    fi
-
-# --- BACKEND SETUP ---
 WORKDIR /app/backend
-# Copy backend requirements from cloned source
-RUN if [ -f /tmp/skip_build ]; then \
-        echo "Skipping backend setup"; \
-        touch requirements.txt; \
-    else \
-        cp /tmp/src/backend/requirements.txt . && \
-        pip install --no-cache-dir -r requirements.txt; \
-    fi
+RUN mkdir -p /app/backend /app/frontend
+COPY --from=product-builder /out/backend/ /app/backend/
+COPY --from=product-builder /out/frontend/ /app/frontend/
+COPY --from=product-builder /out/meta/ /tmp/solumati-meta/
 
-# Copy backend code from cloned source
-RUN if [ -f /tmp/skip_build ]; then \
-        echo "Skipping backend code copy"; \
+RUN \
+    if [ -f /tmp/solumati-meta/solumati_skipped ]; then \
+        touch /solumati_skipped; \
+    fi && \
+    rm -rf /tmp/solumati-meta && \
+    if [ -f /app/backend/requirements.txt ]; then \
+        pip install --no-cache-dir -r /app/backend/requirements.txt; \
     else \
-        cp -r /tmp/src/backend/. .; \
-    fi
-
-# Move built frontend to a location Nginx can serve
-RUN if [ -f /tmp/skip_build ]; then \
-        echo "Skipping frontend copy"; \
-        mkdir -p /app/frontend; \
-        echo "Repository is private. Solumati skipped." > /app/frontend/index.html; \
-    else \
-        mkdir -p /app/frontend && \
-        cp -r /tmp/frontend_build/dist/* /app/frontend/; \
+        touch /app/backend/requirements.txt; \
+    fi && \
+    if [ "${REQUIRE_PREBUILT}" = "true" ]; then \
+        test ! -f /solumati_skipped || { echo "ERROR: Solumati build was skipped"; exit 1; }; \
+        test -f /app/backend/app/main.py || { echo "ERROR: /app/backend/app/main.py missing"; exit 1; }; \
+        test -f /app/frontend/index.html || { echo "ERROR: /app/frontend/index.html missing"; exit 1; }; \
     fi
 
 # Setup Nginx

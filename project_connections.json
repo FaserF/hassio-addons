@@ -1,11 +1,58 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-02T13:27:44.233882",
+  "timestamp": "2026-12-08T14:18:03.074072",
   "connections": {
+    "AegisBot": {
+      "name": "AegisBot",
+      "version": "0.7.0",
+      "description": "Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.",
+      "arch": ["aarch64", "amd64"],
+      "image": "ghcr.io/faserf/hassio-addons-aegisbot-{arch}",
+      "files": {
+        "core": [
+          "AegisBot/config.yaml",
+          "AegisBot/Dockerfile",
+          "AegisBot/run.sh",
+          "AegisBot/build.yaml",
+          "AegisBot/CHANGELOG.md",
+          "AegisBot/README.md",
+          "AegisBot/DOCS.md"
+        ],
+        "rootfs": [
+          "AegisBot/rootfs/usr/bin/aegisbot_integration.sh",
+          "AegisBot/rootfs/usr/lib/bashio/app.sh",
+          "AegisBot/rootfs/usr/lib/bashio/banner.sh"
+        ],
+        "translations": ["AegisBot/translations/de.yaml", "AegisBot/translations/en.yaml"]
+      }
+    },
+    "EntraMirror": {
+      "name": "EntraMirror",
+      "version": "0.2.0",
+      "description": "Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning for Home Assistant.",
+      "arch": ["aarch64", "amd64"],
+      "image": "ghcr.io/faserf/hassio-addons-entramirror-{arch}",
+      "files": {
+        "core": [
+          "EntraMirror/config.yaml",
+          "EntraMirror/Dockerfile",
+          "EntraMirror/run.sh",
+          "EntraMirror/build.yaml",
+          "EntraMirror/CHANGELOG.md",
+          "EntraMirror/README.md",
+          "EntraMirror/DOCS.md"
+        ],
+        "rootfs": [
+          "EntraMirror/rootfs/usr/lib/bashio/app.sh",
+          "EntraMirror/rootfs/usr/lib/bashio/banner.sh"
+        ],
+        "translations": ["EntraMirror/translations/de.yaml", "EntraMirror/translations/en.yaml"]
+      }
+    },
     "ShieldDNS": {
       "name": "ShieldDNS",
-      "version": "2.5.20",
+      "version": "2.5.23",
       "description": "DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-shielddns-{arch}",
@@ -170,7 +217,7 @@
     },
     "dbf": {
       "name": "DBF (DB-Infoscreen)",
-      "version": "1.1.13",
+      "version": "1.1.14",
       "description": "Railway departure display (formerly db-fakescreen) as a Home Assistant App.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-dbf-{arch}",
@@ -231,6 +278,28 @@
           "er-dashboard/rootfs/usr/lib/bashio/banner.sh"
         ],
         "translations": ["er-dashboard/translations/de.yaml", "er-dashboard/translations/en.yaml"]
+      }
+    },
+    "googlehome": {
+      "name": "Google Auth Hub",
+      "version": "1.0.0",
+      "description": "Unified Google Authentication & Token Hub for Home Assistant (Google Home & Find My Device).",
+      "arch": ["aarch64", "amd64"],
+      "image": "ghcr.io/faserf/hassio-addons-googlehome-{arch}",
+      "files": {
+        "core": [
+          "googlehome/config.yaml",
+          "googlehome/Dockerfile",
+          "googlehome/build.yaml",
+          "googlehome/CHANGELOG.md",
+          "googlehome/README.md",
+          "googlehome/DOCS.md"
+        ],
+        "rootfs": [
+          "googlehome/rootfs/etc/s6-overlay/s6-rc.d/googlehome/scripts/00-env.sh",
+          "googlehome/rootfs/etc/s6-overlay/s6-rc.d/googlehome/scripts/10-integration.sh"
+        ],
+        "translations": ["googlehome/translations/de.yaml", "googlehome/translations/en.yaml"]
       }
     },
     "imapsync": {
@@ -470,7 +539,7 @@
     },
     "tado_aa": {
       "name": "Tado Auto Assist",
-      "version": "2.4.2",
+      "version": "2.5.0",
       "description": "Tado Auto-Assist for Geofencing and open Window detection",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-tado_aa-{arch}",
@@ -537,7 +606,7 @@
     },
     "whatsapp": {
       "name": "WhatsApp Gateway",
-      "version": "2.2.0",
+      "version": "2.2.1",
       "description": "Home Assistant WhatsApp App (Baileys/Node.js).",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-whatsapp-{arch}",
@@ -614,30 +683,6 @@
         "translations": ["wordpress/translations/de.yaml", "wordpress/translations/en.yaml"]
       }
     },
-    "AegisBot": {
-      "name": "AegisBot",
-      "version": "0.6.2",
-      "description": "Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.",
-      "arch": ["aarch64", "amd64"],
-      "image": "ghcr.io/faserf/hassio-addons-aegisbot-{arch}",
-      "files": {
-        "core": [
-          ".dev/AegisBot/config.yaml",
-          ".dev/AegisBot/Dockerfile",
-          ".dev/AegisBot/run.sh",
-          ".dev/AegisBot/build.yaml",
-          ".dev/AegisBot/CHANGELOG.md",
-          ".dev/AegisBot/README.md",
-          ".dev/AegisBot/DOCS.md"
-        ],
-        "rootfs": [
-          ".dev/AegisBot/rootfs/usr/bin/aegisbot_integration.sh",
-          ".dev/AegisBot/rootfs/usr/lib/bashio/app.sh",
-          ".dev/AegisBot/rootfs/usr/lib/bashio/banner.sh"
-        ],
-        "translations": [".dev/AegisBot/translations/de.yaml", ".dev/AegisBot/translations/en.yaml"]
-      }
-    },
     "Alivro": {
       "name": "Alivro",
       "version": "0.1.0",
@@ -660,90 +705,6 @@
           ".dev/Alivro/rootfs/usr/lib/bashio/banner.sh"
         ],
         "translations": [".dev/Alivro/translations/de.yaml", ".dev/Alivro/translations/en.yaml"]
-      }
-    },
-    "EntraMirror": {
-      "name": "EntraMirror",
-      "version": "0.1.2",
-      "description": "Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning for Home Assistant.",
-      "arch": ["aarch64", "amd64"],
-      "image": "ghcr.io/faserf/hassio-addons-entramirror-{arch}",
-      "files": {
-        "core": [
-          ".dev/EntraMirror/config.yaml",
-          ".dev/EntraMirror/Dockerfile",
-          ".dev/EntraMirror/run.sh",
-          ".dev/EntraMirror/build.yaml",
-          ".dev/EntraMirror/CHANGELOG.md",
-          ".dev/EntraMirror/README.md",
-          ".dev/EntraMirror/DOCS.md"
-        ],
-        "rootfs": [
-          ".dev/EntraMirror/rootfs/usr/lib/bashio/app.sh",
-          ".dev/EntraMirror/rootfs/usr/lib/bashio/banner.sh"
-        ],
-        "translations": [
-          ".dev/EntraMirror/translations/de.yaml",
-          ".dev/EntraMirror/translations/en.yaml"
-        ]
-      }
-    },
-    "antigravity": {
-      "name": "Antigravity",
-      "version": "0.1.1",
-      "description": "Google Antigravity Quota Monitor, Multi-Account Dashboard, and Dynamic Polling Gateway for Home Assistant.",
-      "arch": ["aarch64", "amd64"],
-      "image": "ghcr.io/faserf/hassio-addons-antigravity-{arch}",
-      "files": {
-        "core": [
-          ".dev/antigravity/config.yaml",
-          ".dev/antigravity/Dockerfile",
-          ".dev/antigravity/build.yaml",
-          ".dev/antigravity/CHANGELOG.md",
-          ".dev/antigravity/README.md",
-          ".dev/antigravity/DOCS.md"
-        ],
-        "rootfs": [
-          ".dev/antigravity/rootfs/usr/lib/bashio/banner.sh",
-          ".dev/antigravity/rootfs/usr/share/antigravity/app/__init__.py",
-          ".dev/antigravity/rootfs/usr/share/antigravity/app/fetcher.py",
-          ".dev/antigravity/rootfs/usr/share/antigravity/app/main.py",
-          ".dev/antigravity/rootfs/usr/share/antigravity/app/models.py",
-          ".dev/antigravity/rootfs/usr/share/antigravity/app/router.py",
-          ".dev/antigravity/rootfs/usr/share/antigravity/app/scheduler.py",
-          ".dev/antigravity/rootfs/usr/share/antigravity/ui/app.js",
-          ".dev/antigravity/rootfs/usr/share/antigravity/ui/index.html",
-          ".dev/antigravity/rootfs/usr/share/antigravity/ui/style.css"
-        ],
-        "translations": [
-          ".dev/antigravity/translations/de.yaml",
-          ".dev/antigravity/translations/en.yaml"
-        ]
-      }
-    },
-    "googlehome": {
-      "name": "Google Home Token Hub",
-      "version": "0.1.4",
-      "description": "Google Home Master Token Generator & Ingress Authentication Hub for Home Assistant.",
-      "arch": ["aarch64", "amd64"],
-      "image": "",
-      "files": {
-        "core": [
-          ".dev/googlehome/config.yaml",
-          ".dev/googlehome/Dockerfile",
-          ".dev/googlehome/build.yaml",
-          ".dev/googlehome/CHANGELOG.md",
-          ".dev/googlehome/README.md",
-          ".dev/googlehome/DOCS.md"
-        ],
-        "rootfs": [
-          ".dev/googlehome/rootfs/etc/s6-overlay/s6-rc.d/googlehome/scripts/00-env.sh",
-          ".dev/googlehome/rootfs/etc/s6-overlay/s6-rc.d/googlehome/scripts/10-integration.sh"
-        ],
-        "translations": [
-          ".dev/googlehome/translations/de.yaml",
-          ".dev/googlehome/translations/en.yaml"
-        ]
       }
     },
     "solumati": {

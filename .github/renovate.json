@@ -2,7 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "rebaseWhen": "conflicted",
-  "prConcurrentLimit": 5,
+  "prConcurrentLimit": 10,
   "dependencyDashboard": {
     "enabled": true
   },
@@ -314,7 +314,7 @@
   "packageRules": [
     {
       "description": "Keep pydantic compatible with aiogram in AegisBot",
-      "matchFileNames": [".dev/AegisBot/**"],
+      "matchFileNames": ["AegisBot/**"],
       "matchPackageNames": ["pydantic", "pydantic[email]"],
       "allowedVersions": "<2.14"
     },
@@ -473,7 +473,7 @@
       "description": "Restrict websockets to <17.0.0 for AegisBot due to google-genai dependency compatibility",
       "matchDepNames": ["websockets"],
       "matchFileNames": [
-        ".dev/AegisBot/requirements.txt",
+        "AegisBot/requirements.txt",
         "aegisbot/requirements.txt",
         "AegisBot/backend/requirements.txt"
       ],
@@ -485,7 +485,7 @@
       "matchFileNames": [
         ".dev/Alivro/requirements.txt",
         "alivro/requirements.txt",
-        ".dev/EntraMirror/requirements.txt",
+        "EntraMirror/requirements.txt",
         "entramirror/requirements.txt"
       ],
       "allowedVersions": "<2.1.0"

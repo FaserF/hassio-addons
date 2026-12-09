@@ -15,10 +15,16 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # hadolint ignore=DL3018
 
 # App metadata (injected by CI)
-ENV APP_VERSION="2.4.2"
+ENV APP_VERSION="2.5.0"
 ENV APP_NAME="Tado Auto Assist"
 ENV APP_SLUG="tado_aa"
 ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
+ENV APP_UNSUPPORTED="false"
+
+# App metadata (injected by CI)
+ENV APP_VERSION="2.5.0"
+ENV APP_NAME="Tado Auto Assist"
+ENV APP_SLUG="tado_aa"
 ENV APP_UNSUPPORTED="false"
 
 RUN \
@@ -26,7 +32,7 @@ RUN \
     && echo "http://dl-cdn.alpinelinux.org/alpine/v3.23/community" >> /etc/apk/repositories \
     && apk add --no-cache musl musl-dev \
     && apk upgrade --no-cache --available \
-    && apk add --no-cache libssl3 libcrypto3 curl
+    && apk add --no-cache libssl3 libcrypto3 curl jq
 
 # Download and patch tado_aa.py to use environment variables
 # Latest commit from adrianslabu/tado_aa (archived repo)

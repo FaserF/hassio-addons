@@ -1,5 +1,37 @@
 # Changelog
 
+## 2.5.0 (2026-12-07)
+
+### ✨ New Features
+
+- **tado_aa:** Add multi-account support; fix(dbf): stabilize hypnotoad workers and healthcheck ([9620ed26](https://github.com/FaserF/hassio-addons/commit/9620ed26))
+- Configure specific startup phases and integration discovery for relevant addons ([2f939fbd](https://github.com/FaserF/hassio-addons/commit/2f939fbd))
+
+### 🐛 Bug Fixes
+
+- Replace deprecated bashio::addon.stop with bashio::app.stop and harmonize APP_VERSION variables ([e74d22d6](https://github.com/FaserF/hassio-addons/commit/e74d22d6))
+- **bash:** Harden parameter expansion in startup banner for set -u strict mode ([cb8ad15b](https://github.com/FaserF/hassio-addons/commit/cb8ad15b))
+- **bash:** Use safe expansion \ for set -u compatibility ([560bc0fc](https://github.com/FaserF/hassio-addons/commit/560bc0fc))
+- **addons:** Add restart loop protection to startup banners and fix gt import error ([da300834](https://github.com/FaserF/hassio-addons/commit/da300834))
+
+### 🎨 UI / Translations
+
+- Apply ruff, mypy, and redacted-placeholder fixes across addons and scripts ([a9368d72](https://github.com/FaserF/hassio-addons/commit/a9368d72))
+- **branding:** Update icons and convert logos to official landscape banners ([e6d061bd](https://github.com/FaserF/hassio-addons/commit/e6d061bd))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+- Regenerate accurate changelogs for all addons and fix release commit matching in bump_version.py ([b667eef9](https://github.com/FaserF/hassio-addons/commit/b667eef9))
+
+### 🔧 Maintenance
+
+- ⬆️ Update ghcr.io/home-assistant/base-python Docker tag to v3.15 ([#1292](https://github.com/FaserF/hassio-addons/issues/1292)) ([cf363e81](https://github.com/FaserF/hassio-addons/commit/cf363e81))
+
+### 📦 Other Changes
+
+- Standardize log_level configuration and handling across all add-ons ([7ddda206](https://github.com/FaserF/hassio-addons/commit/7ddda206))
+
 ## 2.4.2 (2026-10-27)
 
 ### ✨ Features

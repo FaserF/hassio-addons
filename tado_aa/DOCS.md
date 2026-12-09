@@ -18,7 +18,16 @@ maxTemp: 25
 minTemp: 5
 password: ''
 username: ''
+accounts:
+  - username: 'second@example.com'
+    password: 'secret'
+    minTemp: 5
+    maxTemp: 25
 ```
+
+- `username` / `password`: Primary Tado account (token persisted at `/data/refresh_token`).
+- `accounts`: Optional list of additional Tado accounts to monitor in parallel, each with an isolated refresh token under `/data/accounts/<hash>/refresh_token`.
+- `minTemp` / `maxTemp`: Global defaults (can be overridden per entry in `accounts`).
 
 ## 📂 Folder Usage
 
