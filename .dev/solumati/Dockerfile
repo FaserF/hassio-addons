@@ -1,7 +1,7 @@
 ARG BUILD_FROM=ghcr.io/home-assistant/base-python:3.15-alpine3.23
 
 # --- STAGE 1: FETCH & BUILD PRODUCT (NATIVE BUILDPLATFORM) ---
-FROM --platform=$BUILDPLATFORM node:24-alpine AS product-builder
+FROM --platform=$BUILDPLATFORM node:26-alpine AS product-builder
 SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 RUN apk add --no-cache curl tar bash patch
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
