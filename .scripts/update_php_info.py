@@ -84,7 +84,9 @@ def update_doc_file(doc_path, php_version, modules):
 **PHP Version**: {php_version}
 
 **Available PHP Modules**:
+
 {module_list}
+
 <!-- PHP_INFO_END -->"""
 
     # Check if markers exist
