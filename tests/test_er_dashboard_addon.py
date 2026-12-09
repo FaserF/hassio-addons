@@ -11,8 +11,8 @@ SHARED_BANNER = REPO_ROOT / ".scripts" / "bashio" / "banner.sh"
 
 def _load_inject_module():
     spec = importlib.util.spec_from_file_location("inject_version_warning", INJECT_SCRIPT)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None
     spec.loader.exec_module(module)
     return module
 
