@@ -38,7 +38,7 @@ RUN --mount=type=secret,id=github_token,required=false \
         cd /tmp/frontend_build && \
         cp /tmp/src/frontend/package.json . && \
         (cp /tmp/src/frontend/package-lock.json* . || true) && \
-        npm install --legacy-peer-deps && \
+        if [ -f package-lock.json ]; then npm ci --legacy-peer-deps || npm install --legacy-peer-deps; else npm install --legacy-peer-deps; fi && \
         cp -r /tmp/src/frontend/. . && \
         if [ -f "vite.config.ts" ]; then \
             sed -i "s|defineConfig({|defineConfig({ base: './',|g" vite.config.ts; \

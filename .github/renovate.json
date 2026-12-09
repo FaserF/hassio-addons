@@ -1,19 +1,27 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": [
+    "config:recommended"
+  ],
   "rebaseWhen": "conflicted",
   "prConcurrentLimit": 10,
   "dependencyDashboard": {
     "enabled": true
   },
-  "labels": ["dependencies", "no-stale"],
-  "commitMessagePrefix": "⬆️",
-
-  "ignorePaths": [".unsupported/sap-abap-cloud-dev/**"],
+  "labels": [
+    "dependencies",
+    "no-stale"
+  ],
+  "commitMessagePrefix": "\u2b06\ufe0f",
+  "ignorePaths": [
+    ".unsupported/sap-abap-cloud-dev/**"
+  ],
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)_config\\.yml$"],
+      "managerFilePatterns": [
+        "/(^|/)_config\\.yml$"
+      ],
       "matchStrings": [
         "mermaid:\\s*\\n\\s*latest_version:\\s*[\"']?(?<currentValue>.+?)[\"']?\\s*"
       ],
@@ -23,7 +31,9 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)_config\\.yml$"],
+      "managerFilePatterns": [
+        "/(^|/)_config\\.yml$"
+      ],
       "matchStrings": [
         "remote_theme:\\s*(?<depName>pmarsceill/just-the-docs)@(?<currentValue>.*)"
       ],
@@ -32,7 +42,10 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)Dockerfile$/", "/(^|/)build.yaml$/"],
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile$/",
+        "/(^|/)build.yaml$/"
+      ],
       "matchStringsStrategy": "any",
       "matchStrings": [
         "ARG BUILD_FROM=(?<depName>.*?):(?<currentValue>.*?)\\s+",
@@ -42,7 +55,9 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile$/"
+      ],
       "matchStrings": [
         "ARG NODE_VERSION=[\"']?v?(?<currentValue>.+?)[\"']?\\s+",
         "ENV NODE_VERSION v?(?<currentValue>.+?)\\s+"
@@ -52,14 +67,20 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
-      "matchStrings": ["ENV YARN_VERSION (?<currentValue>.+?)\\s+"],
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile$/"
+      ],
+      "matchStrings": [
+        "ENV YARN_VERSION (?<currentValue>.+?)\\s+"
+      ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "yarnpkg/yarn"
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/matterbridge/Dockerfile$/"],
+      "managerFilePatterns": [
+        "/matterbridge/Dockerfile$/"
+      ],
       "matchStrings": [
         "ARG MATTERBRIDGE_VERSION=[\"']?(?<currentValue>.+?)[\"']?\\s+"
       ],
@@ -68,14 +89,20 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/pterodactyl-wings/Dockerfile$/"],
-      "matchStrings": ["ARG WINGS_VERSION=(?<currentValue>v[\\d.]+)\\s+"],
+      "managerFilePatterns": [
+        "/pterodactyl-wings/Dockerfile$/"
+      ],
+      "matchStrings": [
+        "ARG WINGS_VERSION=(?<currentValue>v[\\d.]+)\\s+"
+      ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "pterodactyl/wings"
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile$/"
+      ],
       "matchStrings": [
         "ARG NETBOOTXYZ_VERSION=[\"']?(?<currentValue>.+?)[\"']?\\s+"
       ],
@@ -84,7 +111,9 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile$/"
+      ],
       "matchStrings": [
         "ARG SOLUMATI_VERSION=[\"']?(?<currentValue>.+?)[\"']?\\s+"
       ],
@@ -93,7 +122,9 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile$/"
+      ],
       "matchStrings": [
         "ARG WIKIJS_VERSION=[\"']?v?(?<currentValue>.+?)[\"']?\\s+"
       ],
@@ -102,7 +133,9 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile$/"
+      ],
       "matchStrings": [
         "ARG AEGISBOT_VERSION=[\"']?(?<currentValue>.+?)[\"']?\\s*"
       ],
@@ -111,7 +144,9 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile$/"
+      ],
       "matchStrings": [
         "ARG ENTRAMIRROR_VERSION=[\"']?(?<currentValue>.+?)[\"']?\\s*"
       ],
@@ -120,7 +155,9 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile$/"
+      ],
       "matchStrings": [
         "ARG SWITCH_LAN_PLAY_VERSION=[\"']?(?<currentValue>.+?)[\"']?\\s+"
       ],
@@ -130,7 +167,9 @@
     {
       "customType": "regex",
       "description": "Track imapsync version in Dockerfile",
-      "managerFilePatterns": ["/imapsync/Dockerfile$/"],
+      "managerFilePatterns": [
+        "/imapsync/Dockerfile$/"
+      ],
       "matchStrings": [
         "ARG IMAPSYNC_VERSION=[\"']?(?<currentValue>.+?)[\"']?\\s+"
       ],
@@ -141,7 +180,9 @@
     {
       "customType": "regex",
       "description": "Track xqrepack git commit for script pinning",
-      "managerFilePatterns": ["/.unsupported/xqrepack/Dockerfile$/"],
+      "managerFilePatterns": [
+        "/.unsupported/xqrepack/Dockerfile$/"
+      ],
       "matchStrings": [
         "ARG XQREPACK_COMMIT=[\"']?(?<currentDigest>[a-f0-9]+)[\"']?"
       ],
@@ -152,8 +193,12 @@
     {
       "customType": "regex",
       "description": "Track bt-mqtt-gateway version (commit hash)",
-      "managerFilePatterns": ["/.unsupported/bt-mqtt-gateway/Dockerfile$/"],
-      "matchStrings": ["ARG BT_MQTT_VERSION=(?<currentDigest>[a-f0-9]+)"],
+      "managerFilePatterns": [
+        "/.unsupported/bt-mqtt-gateway/Dockerfile$/"
+      ],
+      "matchStrings": [
+        "ARG BT_MQTT_VERSION=(?<currentDigest>[a-f0-9]+)"
+      ],
       "datasourceTemplate": "git-refs",
       "depNameTemplate": "https://github.com/zewelor/bt-mqtt-gateway",
       "currentValueTemplate": "master"
@@ -161,8 +206,12 @@
     {
       "customType": "regex",
       "description": "Track Pterodactyl Panel release branch",
-      "managerFilePatterns": ["/pterodactyl-panel/Dockerfile$/"],
-      "matchStrings": ["--branch release/v(?<currentValue>[\\d.]+)"],
+      "managerFilePatterns": [
+        "/pterodactyl-panel/Dockerfile$/"
+      ],
+      "matchStrings": [
+        "--branch release/v(?<currentValue>[\\d.]+)"
+      ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "pterodactyl/panel",
       "extractVersionTemplate": "^v(?<version>.*)$"
@@ -170,8 +219,12 @@
     {
       "customType": "regex",
       "description": "Track tuya-convert git commit",
-      "managerFilePatterns": ["/.unsupported/tuya-convert/Dockerfile$/"],
-      "matchStrings": ["git checkout (?<currentDigest>[a-f0-9]+)"],
+      "managerFilePatterns": [
+        "/.unsupported/tuya-convert/Dockerfile$/"
+      ],
+      "matchStrings": [
+        "git checkout (?<currentDigest>[a-f0-9]+)"
+      ],
       "datasourceTemplate": "git-refs",
       "depNameTemplate": "https://github.com/ct-Open-Source/tuya-convert",
       "currentValueTemplate": "master"
@@ -193,7 +246,9 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)ShieldDNS/Dockerfile$/"],
+      "managerFilePatterns": [
+        "/(^|/)ShieldDNS/Dockerfile$/"
+      ],
       "matchStrings": [
         "ARG SHIELDDNS_VERSION=[\"']?(?<currentValue>[^\"'\\s]+)[\"']?\\s*"
       ],
@@ -204,7 +259,9 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)ShieldDNS/Dockerfile$/"],
+      "managerFilePatterns": [
+        "/(^|/)ShieldDNS/Dockerfile$/"
+      ],
       "matchStrings": [
         "ARG COREDNS_VERSION=[\"']?(?<currentValue>[^\"'\\s]+)[\"']?\\s*"
       ],
@@ -215,7 +272,9 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/(.unsupported/)?antigravity-server/Dockerfile$/"],
+      "managerFilePatterns": [
+        "/(.unsupported/)?antigravity-server/Dockerfile$/"
+      ],
       "matchStrings": [
         "ARG ANTIGRAVITY_VERSION=[\"']?(?<currentValue>.+?)[\"']?\\s+"
       ],
@@ -224,15 +283,21 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)build.yaml$/"],
-      "matchStrings": ["KOMODO_VERSION: (?<currentValue>.+?)\\s+"],
+      "managerFilePatterns": [
+        "/(^|/)build.yaml$/"
+      ],
+      "matchStrings": [
+        "KOMODO_VERSION: (?<currentValue>.+?)\\s+"
+      ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "moghtech/komodo"
     },
     {
       "customType": "regex",
       "description": "Track Wordpress version in Dockerfile",
-      "managerFilePatterns": ["/wordpress/Dockerfile$/"],
+      "managerFilePatterns": [
+        "/wordpress/Dockerfile$/"
+      ],
       "matchStrings": [
         "ARG WORDPRESS_VERSION=[\"']?(?<currentValue>.+?)[\"']?\\s+"
       ],
@@ -242,7 +307,9 @@
     {
       "customType": "regex",
       "description": "Track n8n version in Dockerfile (ARG N8N_VERSION=X.X.X)",
-      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile$/"
+      ],
       "matchStrings": [
         "ARG N8N_VERSION=[\"']?(?<currentValue>\\d+\\.\\d+\\.\\d+)[\"']?"
       ],
@@ -252,15 +319,21 @@
     {
       "customType": "regex",
       "description": "Track DBF version in Dockerfile",
-      "managerFilePatterns": ["/dbf/Dockerfile$/"],
-      "matchStrings": ["ARG DBF_VERSION=[\"']?(?<currentValue>.+?)[\"']?\\s*"],
+      "managerFilePatterns": [
+        "/dbf/Dockerfile$/"
+      ],
+      "matchStrings": [
+        "ARG DBF_VERSION=[\"']?(?<currentValue>.+?)[\"']?\\s*"
+      ],
       "datasourceTemplate": "github-tags",
       "depNameTemplate": "derf/db-fakedisplay"
     },
     {
       "customType": "regex",
       "description": "Track PHP version in Dockerfiles",
-      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile$/"
+      ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)(?: versioning=(?<versioning>[^\\s]+))?\\nARG PHP_VERSION=\"(?<currentValue>.*)\""
       ],
@@ -270,7 +343,10 @@
     {
       "customType": "regex",
       "description": "Track Paperless-ngx version in Dockerfile and build.yaml",
-      "managerFilePatterns": ["/(^|/)Dockerfile$/", "/(^|/)build.yaml$/"],
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile$/",
+        "/(^|/)build.yaml$/"
+      ],
       "matchStrings": [
         "ARG PAPERLESS_VERSION=[\"']?(?<currentValue>.+?)[\"']?\\s+",
         "PAPERLESS_VERSION: [\"']?(?<currentValue>.+?)[\"']?\\s+"
@@ -281,7 +357,9 @@
     {
       "customType": "regex",
       "description": "Track Home Assistant builder image in workflows",
-      "managerFilePatterns": ["^\\.github/workflows/.*\\.yaml$"],
+      "managerFilePatterns": [
+        "^\\.github/workflows/.*\\.yaml$"
+      ],
       "matchStrings": [
         "ghcr\\.io/home-assistant/amd64-builder:(?<currentValue>.*)"
       ],
@@ -291,7 +369,9 @@
     {
       "customType": "regex",
       "description": "Track NGINX Alpine package version",
-      "managerFilePatterns": ["/nginx/Dockerfile$/"],
+      "managerFilePatterns": [
+        "/nginx/Dockerfile$/"
+      ],
       "matchStrings": [
         "# renovate: datasource=repology depName=alpine_edge/nginx versioning=loose\\nARG NGINX_VERSION=[\"']?(?<currentValue>[^\"']*)[\"']?"
       ],
@@ -302,7 +382,9 @@
     {
       "customType": "regex",
       "description": "Track Apache2 Alpine package version",
-      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile$/"
+      ],
       "matchStrings": [
         "# renovate: datasource=repology depName=alpine_3_21/apache2 versioning=loose\\nARG APACHE2_VERSION=[\"']?(?<currentValue>[^\"']*)[\"']?"
       ],
@@ -314,24 +396,35 @@
   "packageRules": [
     {
       "description": "Keep pydantic compatible with aiogram in AegisBot",
-      "matchFileNames": ["AegisBot/**"],
-      "matchPackageNames": ["pydantic", "pydantic[email]"],
+      "matchFileNames": [
+        "AegisBot/**"
+      ],
+      "matchPackageNames": [
+        "pydantic",
+        "pydantic[email]"
+      ],
       "allowedVersions": "<2.14"
     },
     {
       "description": "PHP Version Update - restrict to <8.6 until Alpine ships php86",
-      "matchDepNames": ["php/php-src"],
+      "matchDepNames": [
+        "php/php-src"
+      ],
       "extractVersion": "^php-(?<version>\\d+\\.\\d+)",
       "allowedVersions": "<8.6"
     },
     {
-      "matchManagers": ["github-actions"],
+      "matchManagers": [
+        "github-actions"
+      ],
       "automerge": true,
       "ignoreTests": true
     },
     {
       "groupName": "Add-on base images",
-      "matchDatasources": ["docker"],
+      "matchDatasources": [
+        "docker"
+      ],
       "matchDepNames": [
         "ghcr.io/hassio-addons/base",
         "ghcr.io/hassio-addons/debian-base",
@@ -341,9 +434,16 @@
     },
     {
       "groupName": "Development Tools",
-      "matchDepNames": ["nodejs/node", "yarnpkg/yarn", "eslint"],
+      "matchDepNames": [
+        "nodejs/node",
+        "yarnpkg/yarn",
+        "eslint"
+      ],
       "automerge": true,
-      "matchPackageNames": ["/^@eslint//", "/^eslint/"]
+      "matchPackageNames": [
+        "/^@eslint//",
+        "/^eslint/"
+      ]
     },
     {
       "groupName": "ER-Startseite",
@@ -377,52 +477,79 @@
     },
     {
       "description": "Solumati - automerge enabled",
-      "matchDepNames": ["FaserF/Solumati"],
+      "matchDepNames": [
+        "FaserF/Solumati"
+      ],
       "automerge": true
     },
     {
       "description": "Netboot.xyz - automerge enabled",
-      "matchDepNames": ["netbootxyz/webapp"],
+      "matchDepNames": [
+        "netbootxyz/webapp"
+      ],
       "automerge": true
     },
     {
       "description": "Pterodactyl Wings - automerge enabled",
-      "matchDepNames": ["pterodactyl/wings"],
+      "matchDepNames": [
+        "pterodactyl/wings"
+      ],
       "automerge": true
     },
     {
       "description": "Matterbridge - automerge enabled",
-      "matchDepNames": ["42wim/matterbridge"],
+      "matchDepNames": [
+        "42wim/matterbridge"
+      ],
       "automerge": true
     },
     {
       "description": "Restrict Wiki.js stable addon to v2.x (<3.0.0) because v3 removes /wiki/server entrypoint",
-      "matchDepNames": ["requarks/wiki", "ghcr.io/requarks/wiki"],
-      "matchFileNames": ["wiki.js/Dockerfile"],
+      "matchDepNames": [
+        "requarks/wiki",
+        "ghcr.io/requarks/wiki"
+      ],
+      "matchFileNames": [
+        "wiki.js/Dockerfile"
+      ],
       "allowedVersions": "<3.0.0"
     },
     {
       "description": "Allow pre-releases for Wiki.js V3",
-      "matchDepNames": ["requarks/wiki", "ghcr.io/requarks/wiki"],
-      "matchFileNames": ["wiki.js3/Dockerfile", ".dev/wiki.js3/Dockerfile"],
+      "matchDepNames": [
+        "requarks/wiki",
+        "ghcr.io/requarks/wiki"
+      ],
+      "matchFileNames": [
+        "wiki.js3/Dockerfile",
+        ".dev/wiki.js3/Dockerfile"
+      ],
       "ignoreUnstable": false
     },
     {
       "description": "NGINX - auto-update Alpine package version",
-      "matchDepNames": ["alpine_edge/nginx"],
-      "matchFileNames": ["nginx/Dockerfile"],
+      "matchDepNames": [
+        "alpine_edge/nginx"
+      ],
+      "matchFileNames": [
+        "nginx/Dockerfile"
+      ],
       "automerge": true,
       "ignoreTests": false
     },
     {
       "description": "Apache2 - auto-update Alpine package version",
-      "matchDepNames": ["alpine_3_21/apache2"],
+      "matchDepNames": [
+        "alpine_3_21/apache2"
+      ],
       "automerge": true,
       "ignoreTests": false
     },
     {
       "description": "Home Assistant - auto-update Home Assistant version",
-      "matchDepNames": ["ghcr.io/home-assistant/home-assistant"],
+      "matchDepNames": [
+        "ghcr.io/home-assistant/home-assistant"
+      ],
       "matchFileNames": [
         "homeassistant-test-instance/Dockerfile",
         "homeassistant-test-instance/build.yaml"
@@ -431,47 +558,69 @@
       "ignoreTests": false
     },
     {
-      "matchManagers": ["pip_requirements"],
-      "addLabels": ["python"],
+      "matchManagers": [
+        "pip_requirements"
+      ],
+      "addLabels": [
+        "python"
+      ],
       "rangeStrategy": "pin",
       "automerge": true
     },
     {
       "description": "Ignore pre-releases for Antigravity-Server",
-      "matchDepNames": ["Eidolf/Docker-AntiGravity"],
+      "matchDepNames": [
+        "Eidolf/Docker-AntiGravity"
+      ],
       "ignoreUnstable": true
     },
     {
       "description": "Allow pre-releases for SwitchCraft",
-      "matchDepNames": ["FaserF/SwitchCraft"],
+      "matchDepNames": [
+        "FaserF/SwitchCraft"
+      ],
       "ignoreUnstable": false
     },
     {
       "description": "Baileys base policy: semver versioning, allow Stable and RC only (block alpha/beta/dev/next pre-releases)",
-      "matchDepNames": ["@whiskeysockets/baileys"],
+      "matchDepNames": [
+        "@whiskeysockets/baileys"
+      ],
       "versioning": "semver",
       "ignoreUnstable": false,
       "allowedVersions": "/^\\d+\\.\\d+\\.\\d+(-rc\\.?\\d+)?$/"
     },
     {
       "description": "Baileys Stable (x.y.z): auto-merge and allow WhatsApp auto-release",
-      "matchDepNames": ["@whiskeysockets/baileys"],
+      "matchDepNames": [
+        "@whiskeysockets/baileys"
+      ],
       "matchNewValue": "/^\\d+\\.\\d+\\.\\d+$/",
-      "addLabels": ["baileys-stable"],
+      "addLabels": [
+        "baileys-stable"
+      ],
       "automerge": true
     },
     {
       "description": "Baileys Release Candidates (-rc*): manual review PR only (no automerge, no auto-release)",
-      "matchDepNames": ["@whiskeysockets/baileys"],
+      "matchDepNames": [
+        "@whiskeysockets/baileys"
+      ],
       "matchNewValue": "/-rc\\.?\\d+$/",
-      "addLabels": ["baileys-rc", "no-release", "needs-review"],
+      "addLabels": [
+        "baileys-rc",
+        "no-release",
+        "needs-review"
+      ],
       "branchTopic": "baileys-rc-{{newVersion}}",
-      "prHeader": "⚠️ **Baileys Release Candidate (RC)** — manual testing required. Auto-merge and WhatsApp auto-release are disabled.",
+      "prHeader": "\u26a0\ufe0f **Baileys Release Candidate (RC)** \u2014 manual testing required. Auto-merge and WhatsApp auto-release are disabled.",
       "automerge": false
     },
     {
       "description": "Restrict websockets to <17.0.0 for AegisBot due to google-genai dependency compatibility",
-      "matchDepNames": ["websockets"],
+      "matchDepNames": [
+        "websockets"
+      ],
       "matchFileNames": [
         "AegisBot/requirements.txt",
         "aegisbot/requirements.txt",
@@ -480,8 +629,11 @@
       "allowedVersions": "<17.0.0"
     },
     {
-      "description": "Restrict SQLAlchemy to <2.1.0 in Alivro and EntraMirror — sqlmodel (latest 0.0.47) requires SQLAlchemy<2.1.0. Remove this rule once sqlmodel releases a version supporting SQLAlchemy 2.1.x.",
-      "matchDepNames": ["SQLAlchemy", "sqlalchemy"],
+      "description": "Restrict SQLAlchemy to <2.1.0 in Alivro and EntraMirror \u2014 sqlmodel (latest 0.0.47) requires SQLAlchemy<2.1.0. Remove this rule once sqlmodel releases a version supporting SQLAlchemy 2.1.x.",
+      "matchDepNames": [
+        "SQLAlchemy",
+        "sqlalchemy"
+      ],
       "matchFileNames": [
         ".dev/Alivro/requirements.txt",
         "alivro/requirements.txt",
@@ -489,6 +641,32 @@
         "entramirror/requirements.txt"
       ],
       "allowedVersions": "<2.1.0"
+    },
+    {
+      "description": "Never pin digests for FaserF/repo-template; keep on floating v1",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "/^FaserF\\/repo-template/"
+      ],
+      "pinDigests": false
+    },
+    {
+      "description": "Only allow major updates for FaserF/repo-template (stay on v1)",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "/^FaserF\\/repo-template/"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "enabled": false
     }
   ]
 }

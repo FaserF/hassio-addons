@@ -10,11 +10,18 @@ import os
 import re
 import subprocess
 
-from version_manager import (
-    _read_hermes_config,
-    calculate_version,
-    get_current_version,
-)
+try:
+    from version_manager import (
+        _read_hermes_config,
+        calculate_version,
+        get_current_version,
+    )
+except ModuleNotFoundError:
+    from scripts.version_manager import (
+        _read_hermes_config,
+        calculate_version,
+        get_current_version,
+    )
 
 __version__ = "1.0.0"
 
