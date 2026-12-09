@@ -27,6 +27,6 @@ Pillow==13.0.0
 openai==3.66.0
 jinja2==3.1.6
 SpeechRecognition==3.18.0
-zeroconf==0.154.0
+zeroconf==0.154.1
 cryptography==51.0.1
 pyOpenSSL==26.5.1
