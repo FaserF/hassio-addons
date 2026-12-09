@@ -260,36 +260,40 @@ class TradeRepublicBrowserService:
         _LOGGER.info("Login finalized via %s (ws_authenticated=%s)", source, self._ws_keeper.is_authenticated)
 
     async def _navigate_and_extract_token(self) -> str | None:
-        """Navigate Chromium to TR web app with current cookies and extract any rotated token."""
+        """Navigate Chromium to TR web app and extract any rotated token."""
         if not self.cdp or not self.session_token:
             return None
-        await self.auth_helper.inject_session_cookies(self.session_token)
+        existing_token = await self.auth_helper.extract_token_from_cookies()
+        if not existing_token:
+            await self.auth_helper.inject_session_cookies(self.session_token)
         await self.cdp.send_cmd("Page.navigate", {"url": "https://app.traderepublic.com"})
-        await asyncio.sleep(5)
-        await self.cdp.send_cmd(
-            "Runtime.evaluate",
-            {"expression": "window.dispatchEvent(new Event('focus')); window.dispatchEvent(new Event('mousemove'));"},
-        )
-        await asyncio.sleep(2)
-        new_token = await self.auth_helper.extract_token_from_cookies()
-        if new_token and new_token != self.session_token and await verify_tr_token(new_token):
-            return new_token
+        await asyncio.sleep(4)
+        for _ in range(3):
+            await self.cdp.send_cmd(
+                "Runtime.evaluate",
+                {"expression": "window.dispatchEvent(new Event('focus')); window.dispatchEvent(new Event('mousemove'));"},
+            )
+            await asyncio.sleep(3)
+            new_token = await self.auth_helper.extract_token_from_cookies()
+            if new_token and new_token != self.session_token and await verify_tr_token(new_token):
+                return new_token
         return None
 
     async def _on_ws_token_refresh(self) -> str | None:
         """Attempt immediate browser navigation and token extraction when WS gets 401."""
-        if not self.cdp or self._lock.locked() or self.is_login_in_progress or not self.session_token:
+        if not self.cdp or self.is_login_in_progress or not self.session_token:
             return None
-        async with self._lock:
-            try:
-                _LOGGER.info("Browser Service: rotating token via Chromium on WS 401...")
-                new_token = await self._navigate_and_extract_token()
-                if new_token:
-                    _LOGGER.info("Browser Service: successfully extracted and verified rotated token")
-                    await self.save_session(new_token, notify_keeper=False)
-                    return new_token
-            except Exception as e:
-                _LOGGER.debug("Browser Service: token rotation error: %s", e)
+        try:
+            async with asyncio.timeout(25):
+                async with self._lock:
+                    _LOGGER.info("Browser Service: rotating token via Chromium on WS 401...")
+                    new_token = await self._navigate_and_extract_token()
+                    if new_token:
+                        _LOGGER.info("Browser Service: successfully extracted and verified rotated token")
+                        await self.save_session(new_token, notify_keeper=False)
+                        return new_token
+        except Exception as e:
+            _LOGGER.debug("Browser Service: token rotation error: %s", e)
         return None
 
     async def start_login(self, phone: str, pin: str) -> dict[str, Any]:
@@ -548,7 +552,7 @@ class TradeRepublicBrowserService:
 
                 token_age = time.time() - (self.last_token_update_time or self.last_login_time or 0)
                 needs_refresh = ((not self._ws_keeper.is_authenticated) and self.last_login_time is not None) or (
-                    token_age > 1800
+                    token_age > 600
                 )
 
                 if needs_refresh and not self._lock.locked():
