@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-07T04:21:45.854717",
+  "timestamp": "2026-12-08T14:18:03.074072",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -278,6 +278,28 @@
           "er-dashboard/rootfs/usr/lib/bashio/banner.sh"
         ],
         "translations": ["er-dashboard/translations/de.yaml", "er-dashboard/translations/en.yaml"]
+      }
+    },
+    "googlehome": {
+      "name": "Google Auth Hub",
+      "version": "1.0.0",
+      "description": "Unified Google Authentication & Token Hub for Home Assistant (Google Home & Find My Device).",
+      "arch": ["aarch64", "amd64"],
+      "image": "ghcr.io/faserf/hassio-addons-googlehome-{arch}",
+      "files": {
+        "core": [
+          "googlehome/config.yaml",
+          "googlehome/Dockerfile",
+          "googlehome/build.yaml",
+          "googlehome/CHANGELOG.md",
+          "googlehome/README.md",
+          "googlehome/DOCS.md"
+        ],
+        "rootfs": [
+          "googlehome/rootfs/etc/s6-overlay/s6-rc.d/googlehome/scripts/00-env.sh",
+          "googlehome/rootfs/etc/s6-overlay/s6-rc.d/googlehome/scripts/10-integration.sh"
+        ],
+        "translations": ["googlehome/translations/de.yaml", "googlehome/translations/en.yaml"]
       }
     },
     "imapsync": {
@@ -683,64 +705,6 @@
           ".dev/Alivro/rootfs/usr/lib/bashio/banner.sh"
         ],
         "translations": [".dev/Alivro/translations/de.yaml", ".dev/Alivro/translations/en.yaml"]
-      }
-    },
-    "antigravity": {
-      "name": "Antigravity",
-      "version": "0.1.1",
-      "description": "Google Antigravity Quota Monitor, Multi-Account Dashboard, and Dynamic Polling Gateway for Home Assistant.",
-      "arch": ["aarch64", "amd64"],
-      "image": "ghcr.io/faserf/hassio-addons-antigravity-{arch}",
-      "files": {
-        "core": [
-          ".dev/antigravity/config.yaml",
-          ".dev/antigravity/Dockerfile",
-          ".dev/antigravity/build.yaml",
-          ".dev/antigravity/CHANGELOG.md",
-          ".dev/antigravity/README.md",
-          ".dev/antigravity/DOCS.md"
-        ],
-        "rootfs": [
-          ".dev/antigravity/rootfs/usr/lib/bashio/banner.sh",
-          ".dev/antigravity/rootfs/usr/share/antigravity/app/__init__.py",
-          ".dev/antigravity/rootfs/usr/share/antigravity/app/fetcher.py",
-          ".dev/antigravity/rootfs/usr/share/antigravity/app/main.py",
-          ".dev/antigravity/rootfs/usr/share/antigravity/app/models.py",
-          ".dev/antigravity/rootfs/usr/share/antigravity/app/router.py",
-          ".dev/antigravity/rootfs/usr/share/antigravity/app/scheduler.py",
-          ".dev/antigravity/rootfs/usr/share/antigravity/ui/app.js",
-          ".dev/antigravity/rootfs/usr/share/antigravity/ui/index.html",
-          ".dev/antigravity/rootfs/usr/share/antigravity/ui/style.css"
-        ],
-        "translations": [
-          ".dev/antigravity/translations/de.yaml",
-          ".dev/antigravity/translations/en.yaml"
-        ]
-      }
-    },
-    "googlehome": {
-      "name": "Google Home Token Hub",
-      "version": "0.1.4",
-      "description": "Google Home Master Token Generator & Ingress Authentication Hub for Home Assistant.",
-      "arch": ["aarch64", "amd64"],
-      "image": "",
-      "files": {
-        "core": [
-          ".dev/googlehome/config.yaml",
-          ".dev/googlehome/Dockerfile",
-          ".dev/googlehome/build.yaml",
-          ".dev/googlehome/CHANGELOG.md",
-          ".dev/googlehome/README.md",
-          ".dev/googlehome/DOCS.md"
-        ],
-        "rootfs": [
-          ".dev/googlehome/rootfs/etc/s6-overlay/s6-rc.d/googlehome/scripts/00-env.sh",
-          ".dev/googlehome/rootfs/etc/s6-overlay/s6-rc.d/googlehome/scripts/10-integration.sh"
-        ],
-        "translations": [
-          ".dev/googlehome/translations/de.yaml",
-          ".dev/googlehome/translations/en.yaml"
-        ]
       }
     },
     "solumati": {

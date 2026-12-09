@@ -29,7 +29,7 @@ _Note: In-development Apps are excluded from the stable channel._
 
 ### 🚧 Edge Channel (Development & Bleeding-Edge)
 
-Required for **in-development Apps** (such as Alivro, Antigravity, Google Home Token Hub, Solumati, SwitchCraft, Wiki.js V3) and bleeding-edge builds.
+Required for **in-development Apps** (such as Alivro, Solumati, SwitchCraft, Wiki.js V3) and bleeding-edge builds.
 
 1. Click to add the Edge repository:
    [![Add Edge Repository](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons%23edge)
@@ -66,7 +66,6 @@ The table below shows **all apps** in this repository, including unsupported one
 | :-------------------------------------------------------------- | :--------------------------------------------------------------------------------------------- | :----- | :------ |
 | **[AegisBot](AegisBot)**                                        | Telegram Bot Management Server                                                                 | ⚠️     | 2026-01 |
 | **[Alivro](.dev/Alivro)**                                       | AI-Powered Mental Health & Well-being Companion                                                | ⚠️     | 2026-08 |
-| **[Antigravity](.dev/antigravity)**                             | Google Antigravity Quota Monitor & API Proxy                                                   | ⚠️     | 2026-08 |
 | **[Antigravity Server](.unsupported/antigravity-server)**       | Antigravity AI IDE via NoVNC (superseded by Antigravity Remote antigravity.google.com & Paseo) | ❌     | 2026-01 |
 | **[Apache2](apache2)**                                          | Webserver with PHP and MariaDB                                                                 | ✅     | 2023-03 |
 | **[Apache2 Minimal](apache2-minimal)**                          | Webserver (Minimal, no PHP)                                                                    | ✅     | 2023-03 |
@@ -79,6 +78,7 @@ The table below shows **all apps** in this repository, including unsupported one
 | **[Bash Script Executer](bash_script_executer)**                | Execute bash scripts in HA OS                                                                  | ✅     | 2023-05 |
 | **[BT MQTT Gateway](.unsupported/bt-mqtt-gateway)**             | Bluetooth MQTT Gateway (Unsupported)                                                           | ❌     | 2023-05 |
 | **[Freenom DNS Updater](.unsupported/freenom-dns-updater)**     | Dynamic DNS Updater (Unsupported)                                                              | ❌     | 2023-05 |
+| **[Google Auth Hub](googlehome)**                               | Unified Google Auth, Master Token & Find My E2EE Hub                                           | ✅     | 2026-08 |
 | **[Home Assistant Test Instance](homeassistant-test-instance)** | Nested Home Assistant for Testing                                                              | ⚠️     | 2026-01 |
 | **[Imapsync](imapsync)**                                        | Sync IMAP accounts easily and reliably.                                                        | ⚠️     | 2026-02 |
 | **[Komodo](komodo)**                                            | Build and deploy software on many servers                                                      | ⚠️     | 2026-01 |
