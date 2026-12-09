@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.2 (2026-12-09)
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency fastapi to v0.166.0 ([#1445](https://github.com/FaserF/hassio-addons/issues/1445)) ([835d910b](https://github.com/FaserF/hassio-addons/commit/835d910b))
+- ⬆️ Update Node.js to v26 ([#1458](https://github.com/FaserF/hassio-addons/issues/1458)) ([bdb66201](https://github.com/FaserF/hassio-addons/commit/bdb66201))
+- ⬆️ Update dependency uvicorn to v0.56.0 ([#1467](https://github.com/FaserF/hassio-addons/issues/1467)) ([a10bab0b](https://github.com/FaserF/hassio-addons/commit/a10bab0b))
+- ⬆️ Update dependency cryptography to v51.0.1 - abandoned ([#1450](https://github.com/FaserF/hassio-addons/issues/1450)) ([3cf45473](https://github.com/FaserF/hassio-addons/commit/3cf45473))
+
 ## 0.7.1 (2026-12-09)
 
 ### 🐛 Bug Fixes
