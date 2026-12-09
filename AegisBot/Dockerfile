@@ -5,7 +5,7 @@ FROM --platform=$BUILDPLATFORM node:24-alpine AS product-builder
 SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 
 # App metadata (injected by CI)
-ENV APP_VERSION="0.7.0"
+ENV APP_VERSION="0.7.1"
 ENV APP_NAME="AegisBot"
 ENV APP_SLUG="aegisbot"
 ENV APP_UNSUPPORTED="false"
