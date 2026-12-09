@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.18 (2026-12-09)
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency alpine_edge/nginx to v1.30.8-r4 ([#1454](https://github.com/FaserF/hassio-addons/issues/1454)) ([7378b0d3](https://github.com/FaserF/hassio-addons/commit/7378b0d3))
+
 ## 0.4.17 (2026-12-02)
 
 ### 📦 Dependencies
