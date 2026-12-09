@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.3 (2026-12-09)
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency @whiskeysockets/baileys to v7.2.0 ([#1470](https://github.com/FaserF/hassio-addons/issues/1470)) ([54f92e2e](https://github.com/FaserF/hassio-addons/commit/54f92e2e))
+
+### 🔄 CI / CD
+
+- **ci:** Fix MD032 blanks around PHP module lists, add pytest-asyncio, and read Baileys version dynamically in test ([efa783c7](https://github.com/FaserF/hassio-addons/commit/efa783c7))
+
 ## 2.2.2 (2026-12-09)
 
 ### 🐛 Bug Fixes
