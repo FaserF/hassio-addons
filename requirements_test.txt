@@ -1,0 +1,4 @@
+pytest
+pyyaml
+fastapi
+httpx
