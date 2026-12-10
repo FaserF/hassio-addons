@@ -49,7 +49,7 @@ assert.strictEqual(isNewerSemver('7.0.0-rc14', '7.0.0'), true);
 assert.strictEqual(isNewerSemver('7.0.0', '7.0.0-rc14'), false);
 console.log('✅ PASSED: SemVer pre-release & RC ordering works properly');
 
-// 4. Verify all 6 Baileys postinstall patches are applied in node_modules
+// 4. Verify all 5 Baileys postinstall patches are applied in node_modules (handleStatus is upstreamed in 7.2.0)
 const requiredMarkers = [
   ['lib/Socket/socket.js', 'if (name && creds.me?.name !== name) {'],
   ['lib/Defaults/index.js', 'NEWSLETTER_MEDIA_PATH_MAP'],
@@ -73,4 +73,4 @@ for (const [relPath, marker] of requiredMarkers) {
   const content = fs.readFileSync(fullPath, 'utf8');
   assert.ok(content.includes(marker), `Missing Baileys patch marker in ${relPath}: ${marker}`);
 }
-console.log('✅ PASSED: All 6 Baileys v7.1.1 patches verified present');
+console.log('✅ PASSED: All 5 Baileys patches + upstreamed handleStatus verified present');
