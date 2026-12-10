@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-10T18:55:46.656569",
+  "timestamp": "2026-12-10T18:26:36.540006",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -404,7 +404,7 @@
     },
     "paseo": {
       "name": "Paseo",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "description": "Autonomous AI Code Studio & Web IDE powered by OmniRoute and OpenCode.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-paseo-{arch}",
