@@ -554,7 +554,7 @@ class TradeRepublicBrowserService:
 
                 token_age = time.time() - (self.last_token_update_time or self.last_login_time or 0)
                 needs_refresh = ((not self._ws_keeper.is_authenticated) and self.last_login_time is not None) or (
-                    token_age > 600
+                    token_age > 210
                 )
 
                 if needs_refresh and not self._lock.locked():
@@ -565,7 +565,9 @@ class TradeRepublicBrowserService:
                                 _LOGGER.info(
                                     "Keepalive: renewed session token from Chromium (length: %s)", len(new_token)
                                 )
-                                await self.save_session(new_token, notify_keeper=True)
+                                await self.save_session(
+                                    new_token, notify_keeper=not self._ws_keeper.is_authenticated
+                                )
                             else:
                                 self.last_token_update_time = time.time()
                         except Exception as renew_err:  # noqa: BLE001
