@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.20 (2026-12-10)
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency alpine_edge/nginx to v1.30.9-r0 ([#1482](https://github.com/FaserF/hassio-addons/issues/1482)) ([70147411](https://github.com/FaserF/hassio-addons/commit/70147411))
+
 ## 0.4.19 (2026-12-09)
 
 ### 🔧 Maintenance
