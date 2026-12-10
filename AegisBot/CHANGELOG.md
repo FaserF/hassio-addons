@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.3 (2026-12-10)
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency google-genai to v3.9.0 ([#1477](https://github.com/FaserF/hassio-addons/issues/1477)) ([33f95d7c](https://github.com/FaserF/hassio-addons/commit/33f95d7c))
+
 ## 0.7.2 (2026-12-09)
 
 ### 🔧 Maintenance
