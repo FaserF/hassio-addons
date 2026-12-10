@@ -1,11 +1,11 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-09T21:08:33.427133",
+  "timestamp": "2026-12-10T17:26:36.767832",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
-      "version": "0.7.2",
+      "version": "0.7.3",
       "description": "Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-aegisbot-{arch}",
