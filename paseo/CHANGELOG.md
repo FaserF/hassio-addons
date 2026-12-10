@@ -1,10 +1,17 @@
-## 0.3.5
+## 0.3.5 (2026-12-10)
 
-- Sync canonical OmniRoute configuration and model aliases (`reasoning-latest`, `auto/coding`, `auto/fast`, `claude-sonnet-latest`) to Kilo Code (`/root/.config/kilo/kilo.json` & `opencode.json`).
-- Pre-populate Paseo `agentProfiles` with `auto_accept: true` and OmniRoute cascade models.
+### 🐛 Bug Fixes
 
-# Changelog
+- **paseo:** Sync OmniRoute config to Kilo Code CLI and add Paseo agentProfiles (v0.3.5) ([607a6f6a](https://github.com/FaserF/hassio-addons/commit/607a6f6a))
+- **paseo:** Add make and g++ for arm64 gitnexus native build ([#1416](https://github.com/FaserF/hassio-addons/issues/1416)) ([269a2db4](https://github.com/FaserF/hassio-addons/commit/269a2db4))
 
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+
+### 🔧 Maintenance
+
+- ⬆️ Update Add-on base images ([#1427](https://github.com/FaserF/hassio-addons/issues/1427)) ([9b446675](https://github.com/FaserF/hassio-addons/commit/9b446675))
 ## 0.3.4 (2026-12-09)
 
 ### 🐛 Bug Fixes
