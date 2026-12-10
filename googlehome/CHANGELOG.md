@@ -4,9 +4,11 @@
 
 ### 🐛 Bug Fixes
 
-- Replace Starlette `BaseHTTPMiddleware` with pure ASGI `IngressPrefixMiddleware` to prevent `anyio.EndOfStream` and `RuntimeError: No response returned.` when Ingress/Live Browser clients disconnect mid-request ([#1475](https://github.com/FaserF/hassio-addons/issues/1475), [#1476](https://github.com/FaserF/hassio-addons/issues/1476)).
-- Guard Live Browser screenshot polling against overlapping in-flight requests and abort cleanly when closing the modal.
+- **googlehome:** Replace BaseHTTPMiddleware with pure ASGI IngressPrefixMiddleware ([81bdaf2f](https://github.com/FaserF/hassio-addons/commit/81bdaf2f))
 
+### 🔧 Maintenance
+
+- ⬆️ Update Add-on base images ([#1427](https://github.com/FaserF/hassio-addons/issues/1427)) ([9b446675](https://github.com/FaserF/hassio-addons/commit/9b446675))
 ## 1.0.1 (2026-12-09)
 
 ### 🔧 Maintenance
