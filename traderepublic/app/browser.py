@@ -565,9 +565,7 @@ class TradeRepublicBrowserService:
                                 _LOGGER.info(
                                     "Keepalive: renewed session token from Chromium (length: %s)", len(new_token)
                                 )
-                                await self.save_session(
-                                    new_token, notify_keeper=not self._ws_keeper.is_authenticated
-                                )
+                                await self.save_session(new_token, notify_keeper=not self._ws_keeper.is_authenticated)
                             else:
                                 self.last_token_update_time = time.time()
                         except Exception as renew_err:  # noqa: BLE001
