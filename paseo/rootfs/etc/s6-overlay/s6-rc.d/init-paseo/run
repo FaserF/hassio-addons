@@ -83,6 +83,7 @@ EOF
 # Ensure workspace and configuration directories exist
 mkdir -p "${WORKSPACE}"
 mkdir -p /root/.config/opencode
+mkdir -p /root/.config/kilo
 mkdir -p /data/.paseo/projects
 mkdir -p /root/.paseo
 mkdir -p /run/nginx
@@ -169,7 +170,40 @@ cat > /root/.paseo/config.json <<EOF
     },
     "relay": {
       "enabled": true
-    }
+    },
+    "agentProfiles": [
+      {
+        "id": "kilo-autonomous-coder",
+        "name": "Kilo Autonomous Coder",
+        "icon": "kilo",
+        "color": "blue",
+        "provider": "kilo",
+        "model": "${MODEL}",
+        "modeId": "build",
+        "featureValues": { "auto_accept": true }
+      },
+      {
+        "id": "opencode-autonomous-coder",
+        "name": "OpenCode Autonomous Coder",
+        "icon": "opencode",
+        "color": "emerald",
+        "provider": "opencode",
+        "model": "${MODEL}",
+        "modeId": "build",
+        "featureValues": { "auto_accept": true }
+      },
+      {
+        "id": "kilo-fast-researcher",
+        "name": "Kilo Fast Researcher",
+        "icon": "kilo",
+        "color": "green",
+        "provider": "kilo",
+        "model": "${SMALL_MODEL}",
+        "modeId": "build",
+        "featureValues": { "auto_accept": true }
+      }
+    ]
+  },
   },
   "features": {
     "webUi": {
@@ -229,6 +263,22 @@ cat > /root/.config/opencode/opencode.json <<EOF
         "gemini-flash-lite-latest": {
           "name": "OmniRoute Gemini Flash Lite Latest",
           "id": "gemini-flash-lite-latest"
+        },
+        "reasoning-latest": {
+          "name": "OmniRoute Best Reasoning",
+          "id": "reasoning-latest"
+        },
+        "auto/coding": {
+          "name": "OmniRoute Auto Coding",
+          "id": "auto/coding"
+        },
+        "auto/fast": {
+          "name": "OmniRoute Auto Fast",
+          "id": "auto/fast"
+        },
+        "claude-sonnet-latest": {
+          "name": "OmniRoute Claude Sonnet Latest",
+          "id": "claude-sonnet-latest"
         },
         "claude-latest": {
           "name": "OmniRoute Claude Latest",
@@ -378,8 +428,24 @@ cat > /root/.config/opencode/opencode.json <<EOF
           "name": "OmniRoute Gemini Flash Lite Latest",
           "id": "gemini-flash-lite-latest"
         },
-        "claude-latest": {
+        "reasoning-latest": {
+          "name": "OmniRoute Best Reasoning",
+          "id": "reasoning-latest"
+        },
+        "auto/coding": {
+          "name": "OmniRoute Auto Coding",
+          "id": "auto/coding"
+        },
+        "auto/fast": {
+          "name": "OmniRoute Auto Fast",
+          "id": "auto/fast"
+        },
+        "claude-sonnet-latest": {
           "name": "OmniRoute Claude Sonnet Latest",
+          "id": "claude-sonnet-latest"
+        },
+        "claude-latest": {
+          "name": "OmniRoute Claude Latest",
           "id": "claude-sonnet-latest"
         }
       }
@@ -394,6 +460,11 @@ cat > /root/.config/opencode/opencode.json <<EOF
 }
 EOF
 fi
+
+
+# Sync canonical configuration to Kilo Code CLI (/root/.config/kilo/kilo.json & opencode.json)
+cp -f /root/.config/opencode/opencode.json /root/.config/kilo/kilo.json
+cp -f /root/.config/opencode/opencode.json /root/.config/kilo/opencode.json
 
 # Generate Nginx ingress reverse proxy configuration
 mkdir -p /etc/nginx/conf.d

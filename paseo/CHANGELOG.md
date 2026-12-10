@@ -1,3 +1,8 @@
+## 0.3.5
+
+- Sync canonical OmniRoute configuration and model aliases (`reasoning-latest`, `auto/coding`, `auto/fast`, `claude-sonnet-latest`) to Kilo Code (`/root/.config/kilo/kilo.json` & `opencode.json`).
+- Pre-populate Paseo `agentProfiles` with `auto_accept: true` and OmniRoute cascade models.
+
 # Changelog
 
 ## 0.3.4 (2026-12-09)
