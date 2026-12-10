@@ -84,7 +84,8 @@ export function registerMessagingRoutes(app) {
         if (typeof urlToUse === 'string') {
           const safeUrl = validateSafeHttpUrl(urlToUse);
           if (!safeUrl) return res.status(400).json({ detail: 'Invalid or forbidden URL' });
-          urlToUse = safeUrl.cleanUrl;
+          // Preserve the query string (e.g. cache-busting params like ?t=...)
+          urlToUse = safeUrl.cleanUrl + new URL(urlToUse.trim()).search;
         }
 
         let imagePayload = { url: urlToUse };
