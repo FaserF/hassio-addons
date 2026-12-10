@@ -1,5 +1,8 @@
 /* Google Auth Hub — Interactive CDP Live Browser module */
 
+let liveBrowserFetchInFlight = false;
+let liveBrowserAbortController = null;
+
 async function openLiveBrowser(target = 'google_login') {
   liveBrowserTarget = target;
   const modal = document.getElementById('live-browser-modal');
@@ -26,14 +29,23 @@ function closeLiveBrowser() {
     clearInterval(liveBrowserTimer);
     liveBrowserTimer = null;
   }
+  if (liveBrowserAbortController) {
+    liveBrowserAbortController.abort();
+    liveBrowserAbortController = null;
+  }
+  liveBrowserFetchInFlight = false;
 }
 
 async function refreshLiveScreenshot() {
   const img = document.getElementById('live-browser-canvas');
   const urlEl = document.getElementById('live-browser-url');
-  if (!img) return;
+  if (!img || liveBrowserFetchInFlight) return;
+  liveBrowserFetchInFlight = true;
+  liveBrowserAbortController = new AbortController();
   try {
-    const res = await fetch(rootPath + '/api/v1/browser/screenshot');
+    const res = await fetch(rootPath + '/api/v1/browser/screenshot', {
+      signal: liveBrowserAbortController.signal,
+    });
     if (!res.ok) return;
     const data = await res.json();
     if (data.width) liveBrowserWidth = data.width;
@@ -55,6 +67,8 @@ async function refreshLiveScreenshot() {
     }
   } catch (err) {
     console.debug('Transient frame poll error:', err);
+  } finally {
+    liveBrowserFetchInFlight = false;
   }
 }
 

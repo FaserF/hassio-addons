@@ -11,6 +11,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from .core.browser_auth import browser_service
 from .core.callbacks import on_shared_key_acquired, on_token_acquired
@@ -50,23 +51,31 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="Google Auth Hub", lifespan=lifespan)
 
 
-@app.middleware("http")
-async def ingress_middleware(request: Request, call_next):
-    """Handle Home Assistant Ingress dynamic subpath prefix and normalize slashes."""
-    update_activity_timestamp()
+class IngressPrefixMiddleware:
+    """Pure ASGI middleware to normalize Ingress subpath prefixes without BaseHTTPMiddleware stream bugs."""
 
-    path = request.scope.get("path", "/")
-    path = re.sub(r"/+", "/", path)
+    def __init__(self, asgi_app: ASGIApp) -> None:
+        self.app = asgi_app
 
-    ingress_path = request.headers.get("x-ingress-path") or request.headers.get("X-Ingress-Path")
-    if ingress_path:
-        clean_prefix = re.sub(r"/+", "/", ingress_path).rstrip("/")
-        if clean_prefix and path.startswith(clean_prefix):
-            path = path[len(clean_prefix) :] or "/"
-            path = re.sub(r"/+", "/", path)
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http":
+            update_activity_timestamp()
+            path = re.sub(r"/+", "/", scope.get("path", "/") or "/")
+            ingress_path = ""
+            for raw_key, raw_val in scope.get("headers") or ():
+                if raw_key.lower() == b"x-ingress-path":
+                    ingress_path = raw_val.decode("latin-1")
+                    break
+            if ingress_path:
+                clean_prefix = re.sub(r"/+", "/", ingress_path).rstrip("/")
+                if clean_prefix and path.startswith(clean_prefix):
+                    path = path[len(clean_prefix) :] or "/"
+                    path = re.sub(r"/+", "/", path)
+            scope["path"] = path or "/"
+        await self.app(scope, receive, send)
 
-    request.scope["path"] = path or "/"
-    return await call_next(request)
+
+app.add_middleware(IngressPrefixMiddleware)
 
 
 _BASE_DIR = os.path.dirname(__file__)

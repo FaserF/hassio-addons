@@ -208,3 +208,16 @@ def test_graduation_and_antigravity_removal():
 
     assert "antigravity" not in addons_config.DEV_ADDONS
     assert "googlehome" not in addons_config.DEV_ADDONS
+
+
+def test_ingress_prefix_middleware_is_pure_asgi():
+    """Verify IngressPrefixMiddleware normalizes paths without BaseHTTPMiddleware."""
+    from starlette.middleware.base import BaseHTTPMiddleware
+
+    assert all(m.cls is not BaseHTTPMiddleware for m in app.user_middleware)
+    client = TestClient(app)
+    res = client.get(
+        "/api/ingress/abc/api/v1/status",
+        headers={"X-Ingress-Path": "/api/ingress/abc"},
+    )
+    assert res.status_code == 200
