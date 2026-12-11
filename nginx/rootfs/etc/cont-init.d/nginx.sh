@@ -525,6 +525,63 @@ if bashio::config.true 'stream_gateway.enabled'; then
 	bashio::log.info "Stream Gateway listening on port ${sg_port}"
 fi
 
+# Wealth & Portfolio Hub UI (optional)
+if bashio::config.true 'wealth_ui.enabled'; then
+	wu_base_path=$(bashio::config 'wealth_ui.base_path' '/wealth')
+	wu_port=$(bashio::config 'wealth_ui.port' '0')
+	wu_db_host=$(bashio::config 'wealth_ui.db_host' 'core-mariadb')
+	wu_db_port=$(bashio::config 'wealth_ui.db_port' '3306')
+	wu_db_name=$(bashio::config 'wealth_ui.db_name' 'fints_wealth')
+	wu_db_user=$(bashio::config 'wealth_ui.db_user' 'fints')
+	wu_db_pass=$(bashio::config 'wealth_ui.db_password' '')
+	wu_ref=$(bashio::config 'wealth_ui.github_ref' 'main')
+
+	bashio::log.info "Installing Wealth & Portfolio Hub UI (base_path=${wu_base_path})..."
+	wu_script="/tmp/install_wealth_ui.sh"
+	if curl -fsSL "https://raw.githubusercontent.com/FaserF/ha-fints/${wu_ref}/scripts/install_ui.sh" -o "$wu_script"; then
+		chmod +x "$wu_script"
+		bash "$wu_script" --install \
+			--target-dir /var/www/wealth-ui \
+			--base-path "$wu_base_path" \
+			--port "$wu_port" \
+			--snippet-path /etc/nginx/snippets/wealth_ui.conf \
+			--server-conf-dir /etc/nginx/sites-enabled \
+			--php-fpm 127.0.0.1:9000 \
+			--db-host "$wu_db_host" \
+			--db-port "$wu_db_port" \
+			--db-name "$wu_db_name" \
+			--db-user "$wu_db_user" \
+			--db-pass "$wu_db_pass" \
+			--ha-url "http://supervisor/core" \
+			--ha-token "${SUPERVISOR_TOKEN:-}" \
+			--github-ref "$wu_ref"
+		rm -f "$wu_script"
+
+		# Ensure PHP-FPM inherits SUPERVISOR_TOKEN for HA API calls
+		if [ -f /etc/php85/php-fpm.d/www.conf ]; then
+			sed -i 's/^;*clear_env\s*=.*/clear_env = no/' /etc/php85/php-fpm.d/www.conf
+		fi
+
+		# If default.conf has a server-level HTTPS redirect, scope it to location / so Ingress /wealth/ works on port 80
+		if [ -f /etc/nginx/sites-enabled/default.conf ] && grep -q "return 301 https://" /etc/nginx/sites-enabled/default.conf; then
+			if ! grep -q "location /" /etc/nginx/sites-enabled/default.conf; then
+				sed -i 's|^[[:space:]]*return 301 https://.*|    location / { return 301 https://\$host\$request_uri; }|' /etc/nginx/sites-enabled/default.conf
+			fi
+		fi
+
+		# Inject snippet into active server configs without disturbing existing sites/proxies
+		for conf in /etc/nginx/sites-enabled/default.conf /etc/nginx/sites-enabled/default-ssl.conf; do
+			if [ -f "$conf" ] && ! grep -q "wealth_ui.conf" "$conf"; then
+				sed -i '$i\    include /etc/nginx/snippets/wealth_ui.conf;' "$conf"
+			fi
+		done
+	else
+		bashio::log.warning "Failed to download install_ui.sh from GitHub (${wu_ref}); skipping Wealth UI."
+	fi
+else
+	rm -rf /var/www/wealth-ui /etc/nginx/snippets/wealth_ui.conf /etc/nginx/sites-enabled/wealth_ui_server.conf
+fi
+
 echo "Here is your web file architecture."
 ls -l "$webrootdocker"
 

@@ -52,6 +52,16 @@ options:
     transcode_enabled: false
     transcode_hwaccel: "auto"
     transcode_port: 8099
+  wealth_ui:
+    enabled: false
+    base_path: "/wealth"
+    port: 0
+    db_host: "core-mariadb"
+    db_port: 3306
+    db_name: "fints_wealth"
+    db_user: "fints"
+    db_password: ""
+    github_ref: "main"
 schema:
   document_root: str
   php_ini: str
@@ -87,6 +97,18 @@ schema:
     transcode_enabled: bool?
     transcode_hwaccel: list(auto|vaapi|cpu)?
     transcode_port: port?
+  wealth_ui:
+    enabled: bool?
+    base_path: str?
+    port: port?
+    db_host: str?
+    db_port: int?
+    db_name: str?
+    db_user: str?
+    db_password: password?
+    github_ref: str?
+services:
+  - mysql:want
 ports:
   80/tcp: 80
   443/tcp: 8324

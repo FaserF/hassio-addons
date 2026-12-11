@@ -156,3 +156,7 @@ stream_gateway:
 - 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/nginx/CHANGELOG.md)
 - 🏠 [Webserver App Integration](https://github.com/FaserF/ha-webserver)
 - 🐛 [Report an Issue](https://github.com/FaserF/hassio-addons/issues)
+
+### Wealth & Portfolio Hub UI (`wealth_ui`)
+
+Enable `wealth_ui.enabled: true` to automatically install the **Wealth & Portfolio Hub** Web UI from `FaserF/ha-fints` (`scripts/install_ui.sh`) into `/var/www/wealth-ui` and expose it at `base_path` (default `/wealth`) via HA Ingress and/or an optional dedicated `port`. When `wealth_ui.enabled` is `false`, all UI files and Nginx snippets are cleanly removed.
