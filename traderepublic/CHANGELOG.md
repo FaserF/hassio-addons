@@ -27,6 +27,7 @@
 - ⬆️ Update Add-on base images ([#1427](https://github.com/FaserF/hassio-addons/issues/1427)) ([9b446675](https://github.com/FaserF/hassio-addons/commit/9b446675))
 - ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) ([#1405](https://github.com/FaserF/hassio-addons/issues/1405)) ([2756ef60](https://github.com/FaserF/hassio-addons/commit/2756ef60))
 - **traderepublic:** Clarify smartphone app vs addon in i18n texts ([b163ee7a](https://github.com/FaserF/hassio-addons/commit/b163ee7a))
+
 ## 1.2.6 (2026-12-09)
 
 > [!CAUTION]
