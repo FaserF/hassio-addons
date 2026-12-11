@@ -1,4 +1,4 @@
-ARG HA_VERSION=2026.12.1
+ARG HA_VERSION=2026.12.2
 ARG BUILD_FROM=ghcr.io/home-assistant/home-assistant:${HA_VERSION}
 # hadolint ignore=DL3006
 FROM ghcr.io/hassio-addons/base:21.1.1 AS addon-base
