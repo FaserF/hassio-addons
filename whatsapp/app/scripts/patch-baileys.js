@@ -80,15 +80,18 @@ if (fs.existsSync(messagesFile)) {
     );
     changed = true;
   }
-  if (
-    !content.includes('fileEncSha256: fileSha256,') ||
-    !content.includes('const thumbnailDirectPath')
-  ) {
+  if (!content.includes('fileEncSha256: fileSha256,') || !content.includes('const thumbnailDirectPath =')) {
     // Unencrypted newsletter media requires url: null and fileEncSha256: fileSha256
-    const beforeUpload = content;
-    content = content.replace(
-      /const \{ mediaUrl, directPath \} = await options\.upload\(filePath, \{\s*fileEncSha256B64: fileSha256B64,\s*mediaType: mediaType,\s*timeoutMs: options\.mediaUploadTimeoutMs,?\s*(newsletter: true)?\s*\}\);/,
-      `const uploadResult = await options.upload(filePath, {
+    if (content.includes('const { mediaUrl, directPath, handle } = upload;')) {
+      content = content.replace(
+        'const { mediaUrl, directPath, handle } = upload;',
+        'const { mediaUrl, directPath, handle, thumbnailDirectPath, thumbnailSha256 } = upload || {};'
+      );
+      changed = true;
+    } else if (/const \{ mediaUrl, directPath \} = await options\.upload\(/.test(content)) {
+      content = content.replace(
+        /const \{ mediaUrl, directPath \} = await options\.upload\(filePath, \{\s*fileEncSha256B64: fileSha256B64,\s*mediaType: mediaType,\s*timeoutMs: options\.mediaUploadTimeoutMs,?\s*(newsletter: true)?\s*\}\);/,
+        `const uploadResult = await options.upload(filePath, {
             fileEncSha256B64: fileSha256B64,
             mediaType: mediaType,
             timeoutMs: options.mediaUploadTimeoutMs,
@@ -98,13 +101,12 @@ if (fs.existsSync(messagesFile)) {
         const directPath = uploadResult.directPath;
         const thumbnailDirectPath = uploadResult.thumbnailDirectPath;
         const thumbnailSha256 = uploadResult.thumbnailSha256;`
-    );
-    if (
-      content.includes('const thumbnailDirectPath') &&
-      !content.includes('fileEncSha256: fileSha256,')
-    ) {
-      content = content.replace(
-        `[\`\${mediaType}Message\`]: MessageTypeProto[mediaType].fromObject({
+      );
+      changed = true;
+    }
+    if (!content.includes('fileEncSha256: fileSha256,')) {
+    content = content.replace(
+      `[\`\${mediaType}Message\`]: MessageTypeProto[mediaType].fromObject({
                 url: mediaUrl,
                 directPath,
                 fileSha256,
@@ -123,11 +125,19 @@ if (fs.existsSync(messagesFile)) {
                 ...uploadData,
                 media: undefined
             })`
-      );
-      changed = true;
-    } else if (content !== beforeUpload) {
+    );
       changed = true;
     }
+  }
+  if (
+    content.includes('getUSyncDevices([senderIdentity, jid], true, false)') &&
+    !content.includes('/* dedup-usync-devices-patched */')
+  ) {
+    content = content.replace(
+      'const sessionDevices = await getUSyncDevices([senderIdentity, jid], true, false);\n                        devices.push(...sessionDevices);',
+      '/* dedup-usync-devices-patched */\n                        const usyncJids = [...new Set([senderIdentity, jid])];\n                        const sessionDevices = await getUSyncDevices(usyncJids, true, false);\n                        const seenDeviceJids = new Set(devices.map(d => d.jid));\n                        for (const d of sessionDevices) {\n                            if (!seenDeviceJids.has(d.jid)) {\n                                seenDeviceJids.add(d.jid);\n                                devices.push(d);\n                            }\n                        }'
+    );
+    changed = true;
   }
   if (changed) {
     fs.writeFileSync(messagesFile, content, 'utf8');
@@ -171,6 +181,16 @@ if (fs.existsSync(mediaFile)) {
       console.warn('⚠️ Could not find thumbnail_info anchor in Utils/messages-media.js');
     }
   }
+  if (
+    content.includes('getUSyncDevices([senderIdentity, jid], true, false)') &&
+    !content.includes('/* dedup-usync-devices-patched */')
+  ) {
+    content = content.replace(
+      'const sessionDevices = await getUSyncDevices([senderIdentity, jid], true, false);\n                        devices.push(...sessionDevices);',
+      '/* dedup-usync-devices-patched */\n                        const usyncJids = [...new Set([senderIdentity, jid])];\n                        const sessionDevices = await getUSyncDevices(usyncJids, true, false);\n                        const seenDeviceJids = new Set(devices.map(d => d.jid));\n                        for (const d of sessionDevices) {\n                            if (!seenDeviceJids.has(d.jid)) {\n                                seenDeviceJids.add(d.jid);\n                                devices.push(d);\n                            }\n                        }'
+    );
+    changed = true;
+  }
   if (changed) {
     fs.writeFileSync(mediaFile, content, 'utf8');
     console.log('✅ Patched Utils/messages-media.js (newsletter media endpoints & thumbnails)');
@@ -201,6 +221,16 @@ if (fs.existsSync(sendFile)) {
     content = content.replace(
       /(type: getMessageType\(message\),\r?\n\s*\.\.\.\(additionalAttributes \|\| \{\}\))(\r?\n\s*\},)/,
       '$1,\n                        ...(extraAttrs || {})$2'
+    );
+    changed = true;
+  }
+  if (
+    content.includes('getUSyncDevices([senderIdentity, jid], true, false)') &&
+    !content.includes('/* dedup-usync-devices-patched */')
+  ) {
+    content = content.replace(
+      'const sessionDevices = await getUSyncDevices([senderIdentity, jid], true, false);\n                        devices.push(...sessionDevices);',
+      '/* dedup-usync-devices-patched */\n                        const usyncJids = [...new Set([senderIdentity, jid])];\n                        const sessionDevices = await getUSyncDevices(usyncJids, true, false);\n                        const seenDeviceJids = new Set(devices.map(d => d.jid));\n                        for (const d of sessionDevices) {\n                            if (!seenDeviceJids.has(d.jid)) {\n                                seenDeviceJids.add(d.jid);\n                                devices.push(d);\n                            }\n                        }'
     );
     changed = true;
   }
