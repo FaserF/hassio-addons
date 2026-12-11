@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.11 (2026-12-11)
+
+### 🔧 Maintenance
+
+- ⬆️ Update ghcr.io/moghtech/komodo-core Docker tag to v2.4.0 ([#1490](https://github.com/FaserF/hassio-addons/issues/1490)) ([867669d2](https://github.com/FaserF/hassio-addons/commit/867669d2))
+- ⬆️ Update dependency moghtech/komodo to v2.4.0 ([#1489](https://github.com/FaserF/hassio-addons/issues/1489)) ([c805d4cf](https://github.com/FaserF/hassio-addons/commit/c805d4cf))
+
 ## 0.2.10 (2026-12-09)
 
 ### 🐛 Bug Fixes
