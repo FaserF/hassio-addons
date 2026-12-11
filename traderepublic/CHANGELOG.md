@@ -7,9 +7,26 @@
 
 ### 🐛 Bug Fixes
 
-- **traderepublic:** Fix session token rotation cookie poisoning (`auth.py`), WebSocket keeper generation race condition (`ws_keeper.py`), and post-relogin state override (`browser.py`)
+- **traderepublic:** Fix token rotation cookie poisoning and WS keeper race (v1.2.7) ([05d8c000](https://github.com/FaserF/hassio-addons/commit/05d8c000))
+- **traderepublic:** Rotate session token every 210s before 300s JWT expiry ([ed2425e3](https://github.com/FaserF/hassio-addons/commit/ed2425e3))
 - **traderepublic:** Proactive 10m token rotation and preserve Chromium cookies on 401 ([0bdedc2d](https://github.com/FaserF/hassio-addons/commit/0bdedc2d))
+- **traderepublic:** Retry QR code extraction on slow login page renders ([8804beea](https://github.com/FaserF/hassio-addons/commit/8804beea))
+- **traderepublic:** Stop 401 rotation loop, fix post-login race, crypto tickers and Chromium resource usage ([1faa6d06](https://github.com/FaserF/hassio-addons/commit/1faa6d06))
 
+### 🎨 UI / Translations
+
+- Apply ruff, mypy, and redacted-placeholder fixes across addons and scripts ([a9368d72](https://github.com/FaserF/hassio-addons/commit/a9368d72))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+- **traderepublic:** Clarify QR camera scan vs phone login in i18n ([97640ff3](https://github.com/FaserF/hassio-addons/commit/97640ff3))
+
+### 🔧 Maintenance
+
+- ⬆️ Update Add-on base images ([#1427](https://github.com/FaserF/hassio-addons/issues/1427)) ([9b446675](https://github.com/FaserF/hassio-addons/commit/9b446675))
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) ([#1405](https://github.com/FaserF/hassio-addons/issues/1405)) ([2756ef60](https://github.com/FaserF/hassio-addons/commit/2756ef60))
+- **traderepublic:** Clarify smartphone app vs addon in i18n texts ([b163ee7a](https://github.com/FaserF/hassio-addons/commit/b163ee7a))
 ## 1.2.6 (2026-12-09)
 
 > [!CAUTION]
