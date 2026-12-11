@@ -80,7 +80,10 @@ if (fs.existsSync(messagesFile)) {
     );
     changed = true;
   }
-  if (!content.includes('fileEncSha256: fileSha256,') || !content.includes('const thumbnailDirectPath =')) {
+  if (
+    !content.includes('fileEncSha256: fileSha256,') ||
+    !content.includes('const thumbnailDirectPath =')
+  ) {
     // Unencrypted newsletter media requires url: null and fileEncSha256: fileSha256
     if (content.includes('const { mediaUrl, directPath, handle } = upload;')) {
       content = content.replace(
@@ -105,8 +108,8 @@ if (fs.existsSync(messagesFile)) {
       changed = true;
     }
     if (!content.includes('fileEncSha256: fileSha256,')) {
-    content = content.replace(
-      `[\`\${mediaType}Message\`]: MessageTypeProto[mediaType].fromObject({
+      content = content.replace(
+        `[\`\${mediaType}Message\`]: MessageTypeProto[mediaType].fromObject({
                 url: mediaUrl,
                 directPath,
                 fileSha256,
@@ -125,7 +128,7 @@ if (fs.existsSync(messagesFile)) {
                 ...uploadData,
                 media: undefined
             })`
-    );
+      );
       changed = true;
     }
   }
