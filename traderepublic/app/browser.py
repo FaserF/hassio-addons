@@ -151,9 +151,6 @@ class TradeRepublicBrowserService:
         self.is_logged_in = False
         self.status_message = "Session token expired. Please re-authenticate."
         self.last_error = reason or self.last_logout_reason or _AUTH_EXPIRED_MSG
-        if not self.is_login_in_progress and not self._lock.locked():
-            with contextlib.suppress(Exception):
-                await self.cdp.send_cmd("Page.navigate", {"url": "about:blank"})
 
     async def _startup_validation(self) -> None:
         """Confirm keeper authenticated after startup or mark expired cleanly."""
@@ -216,10 +213,11 @@ class TradeRepublicBrowserService:
         self.session_token = clean_tok
         if phone:
             self.phone_number = phone
-        self.is_logged_in = True
+        self._is_logged_in_override = None
         self.last_token_update_time = time.time()
         if is_new_login or not self.last_login_time:
             self.last_login_time = time.time()
+            self._last_invalidated_token = None
         self.last_logout_time = None
         self.last_logout_reason = None
         self.last_session_duration = None
@@ -276,7 +274,7 @@ class TradeRepublicBrowserService:
                 },
             )
             await asyncio.sleep(3)
-            new_token = await self.auth_helper.extract_token_from_cookies()
+            new_token = await self.auth_helper.extract_token_from_cookies(exclude_token=self.session_token)
             if new_token and new_token != self.session_token and await verify_tr_token(new_token):
                 return new_token
         return None
@@ -361,6 +359,10 @@ class TradeRepublicBrowserService:
                     return {"success": False, "qr_code": None, "is_logged_in": True}
                 if self.is_login_in_progress and not force_refresh:
                     return {"success": False, "qr_code": None, "is_logged_in": False, "login_in_progress": True}
+                if not self.is_logged_in:
+                    self.last_error = None
+                    if self._is_logged_in_override is False:
+                        self._is_logged_in_override = None
 
                 url_res = await self.cdp.send_cmd(
                     "Runtime.evaluate", {"expression": "window.location.href", "returnByValue": True}

@@ -37,34 +37,27 @@ class AuthHelper:
         expires_timestamp = int(time.time()) + (365 * 24 * 60 * 60)
 
         try:
-            # 1. Set CDP Network Cookies
-            for domain in [".traderepublic.com", "app.traderepublic.com", "api.traderepublic.com"]:
-                for name in ["tr_session", "sessionToken", "tr_session_id", "auth_token"]:
-                    await self.cdp.send_cmd(
-                        "Network.setCookie",
-                        {
-                            "name": name,
-                            "value": clean_tok,
-                            "domain": domain,
-                            "path": "/",
-                            "secure": True,
-                            "httpOnly": False,
-                            "sameSite": "None",
-                            "expires": expires_timestamp,
-                        },
-                    )
+            # 1. Set CDP Network Cookies (only tr_session to avoid stale duplicate cookies during rotation)
+            for domain in [".traderepublic.com", "app.traderepublic.com"]:
+                await self.cdp.send_cmd(
+                    "Network.setCookie",
+                    {
+                        "name": "tr_session",
+                        "value": clean_tok,
+                        "domain": domain,
+                        "path": "/",
+                        "secure": True,
+                        "httpOnly": False,
+                        "sameSite": "None",
+                        "expires": expires_timestamp,
+                    },
+                )
 
-            # 2. Set localStorage in browser context
+            # 2. Set document.cookie in browser context
             set_storage_script = f"""
             (() => {{
                 try {{
-                    localStorage.setItem('sessionToken', JSON.stringify('{clean_tok}'));
-                    localStorage.setItem('tr_session', '{clean_tok}');
-                    localStorage.setItem('auth_token', '{clean_tok}');
-                    sessionStorage.setItem('sessionToken', '{clean_tok}');
-                    sessionStorage.setItem('tr_session', '{clean_tok}');
                     document.cookie = 'tr_session={clean_tok}; path=/; domain=.traderepublic.com; secure; SameSite=None; max-age=31536000';
-                    document.cookie = 'sessionToken={clean_tok}; path=/; domain=.traderepublic.com; secure; SameSite=None; max-age=31536000';
                 }} catch(e) {{}}
             }})()
             """
@@ -73,8 +66,10 @@ class AuthHelper:
         except Exception as e:
             _LOGGER.debug("Failed to inject cookies into Chromium: %s", e)
 
-    async def extract_token_from_cookies(self) -> str | None:
+    async def extract_token_from_cookies(self, exclude_token: str | None = None) -> str | None:
         """Extract valid JWT session token from Chromium via CDP cookies and storage."""
+        excluded = exclude_token.strip().strip('"').strip("'") if exclude_token else None
+
         # 1. Check CDP Network Cookies
         for cdp_method, params in [
             (
@@ -93,13 +88,20 @@ class AuthHelper:
             try:
                 res = await self.cdp.send_cmd(cdp_method, params)
                 if res and "cookies" in res:
-                    # Pass 1: explicit JWT tokens
-                    for cookie in res["cookies"]:
+                    cookies = res["cookies"]
+                    # Pass 1: explicit tr_session cookie (highest priority)
+                    for cookie in cookies:
+                        cname = cookie.get("name", "").lower()
                         val = str(cookie.get("value", "")).strip().strip('"').strip("'")
-                        if val.startswith("eyJ") and len(val) > 40:
+                        if cname == "tr_session" and len(val) > 15 and val != excluded:
                             return val
-                    # Pass 2: known TR session names
-                    for cookie in res["cookies"]:
+                    # Pass 2: explicit JWT tokens
+                    for cookie in cookies:
+                        val = str(cookie.get("value", "")).strip().strip('"').strip("'")
+                        if val.startswith("eyJ") and len(val) > 40 and val != excluded:
+                            return val
+                    # Pass 3: known TR session names
+                    for cookie in cookies:
                         cname = cookie.get("name", "").lower()
                         val = str(cookie.get("value", "")).strip().strip('"').strip("'")
                         if (
@@ -108,6 +110,7 @@ class AuthHelper:
                                 for k in ("tr_session", "sessiontoken", "session_token", "auth_token", "tr_refresh")
                             )
                             and len(val) > 15
+                            and val != excluded
                         ):
                             return val
             except Exception:  # noqa: BLE001
@@ -149,8 +152,10 @@ class AuthHelper:
         storage_res = await self.cdp.send_cmd("Runtime.evaluate", {"expression": storage_script, "returnByValue": True})
         if storage_res and isinstance(storage_res, dict):
             val = storage_res.get("result", {}).get("value")
-            if val and isinstance(val, str) and (val.startswith("eyJ") or len(val) > 20):
-                return val.strip().strip('"').strip("'")
+            if val and isinstance(val, str):
+                clean_val = val.strip().strip('"').strip("'")
+                if (clean_val.startswith("eyJ") or len(clean_val) > 20) and clean_val != excluded:
+                    return clean_val
 
         # 3. Check document.cookie via Runtime evaluation
         eval_script = """
@@ -172,8 +177,10 @@ class AuthHelper:
         eval_res = await self.cdp.send_cmd("Runtime.evaluate", {"expression": eval_script, "returnByValue": True})
         if eval_res and isinstance(eval_res, dict):
             val = eval_res.get("result", {}).get("value")
-            if val and isinstance(val, str) and (val.startswith("eyJ") or len(val) > 20):
-                return val.strip().strip('"').strip("'")
+            if val and isinstance(val, str):
+                clean_val = val.strip().strip('"').strip("'")
+                if (clean_val.startswith("eyJ") or len(clean_val) > 20) and clean_val != excluded:
+                    return clean_val
 
         return None
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.7 (2026-12-11)
+
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
+
+### 🐛 Bug Fixes
+
+- **traderepublic:** Fix session token rotation cookie poisoning (`auth.py`), WebSocket keeper generation race condition (`ws_keeper.py`), and post-relogin state override (`browser.py`)
+- **traderepublic:** Proactive 10m token rotation and preserve Chromium cookies on 401 ([0bdedc2d](https://github.com/FaserF/hassio-addons/commit/0bdedc2d))
+
 ## 1.2.6 (2026-12-09)
 
 > [!CAUTION]

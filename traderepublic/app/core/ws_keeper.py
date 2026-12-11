@@ -109,6 +109,7 @@ class TRWebSocketKeeper:
         self._subscribed_isins: set[str] = set()
         self._sub_map: dict[int, str] = {}
         self._sub_counter: int = 10
+        self._generation: int = 0
         self.webhook: TRWebhookDispatcher = TRWebhookDispatcher()
 
     @property
@@ -125,20 +126,24 @@ class TRWebSocketKeeper:
 
     def stop(self, shutdown: bool = False) -> None:
         """Stop the keeper and close the connection."""
+        self._generation += 1
         self._running = False
         self.is_authenticated = False
         self._connected_event.clear()
         if self._task and not self._task.done():
             self._task.cancel()
         if self._ws:
+            old_ws = self._ws
+            self._ws = None
             with contextlib.suppress(RuntimeError):
-                asyncio.get_running_loop().create_task(self._close_ws())
+                asyncio.get_running_loop().create_task(self._close_ws_instance(old_ws))
         if shutdown:
             with contextlib.suppress(RuntimeError):
                 asyncio.get_running_loop().create_task(self.webhook.close())
 
     def update_token(self, token: str) -> None:
         """Provide a new token and reconnect cleanly."""
+        self._generation += 1
         self.last_error = None
         self.is_authenticated = False
         self._connected_event.clear()
@@ -146,8 +151,10 @@ class TRWebSocketKeeper:
         if self._task and not self._task.done():
             self._task.cancel()
         if self._ws:
+            old_ws = self._ws
+            self._ws = None
             with contextlib.suppress(RuntimeError):
-                asyncio.get_running_loop().create_task(self._close_ws())
+                asyncio.get_running_loop().create_task(self._close_ws_instance(old_ws))
         self._task = asyncio.create_task(self._run_loop(), name="tr-ws-keeper")
 
     async def wait_until_connected(self, timeout: float = 8.0) -> bool:
@@ -202,10 +209,14 @@ class TRWebSocketKeeper:
         self._sub_counter += 1
         return sub_id
 
-    async def _close_ws(self) -> None:
+    @staticmethod
+    async def _close_ws_instance(ws: Any) -> None:
         with contextlib.suppress(Exception):
-            if self._ws:
-                await self._ws.close()
+            if ws:
+                await ws.close()
+
+    async def _close_ws(self) -> None:
+        await self._close_ws_instance(self._ws)
 
     async def _abort_on_auth_loss(self, reason: str) -> None:
         """Mark session expired, stop reconnect loop, and notify owner once."""
@@ -625,15 +636,16 @@ class TRWebSocketKeeper:
 
     async def _run_loop(self) -> None:
         """Main reconnect loop — keeps connection alive until stopped or auth lost."""
-        while self._running:
+        my_gen = self._generation
+        while self._running and self._generation == my_gen:
             if not self._token_factory():
                 _LOGGER.debug("WS Keeper: waiting for token...")
                 await asyncio.sleep(10)
                 continue
 
             if not await self._connect():
-                if not self._running:
-                    _LOGGER.debug("WS Keeper: stopped (auth rejected). Awaiting re-login.")
+                if not self._running or self._generation != my_gen:
+                    _LOGGER.debug("WS Keeper: stopped (auth rejected or superseded). Awaiting re-login.")
                     return
                 delay = min(self._reconnect_delay, _RECONNECT_DELAY_MAX)
                 _LOGGER.debug("WS Keeper: reconnecting in %.0f s", delay)
@@ -646,12 +658,13 @@ class TRWebSocketKeeper:
                 await self._receive_loop()
             finally:
                 refresh_task.cancel()
-                await self._close_ws()
-                self._ws = None
-                self.is_authenticated = False
-                self._connected_event.clear()
+                if self._generation == my_gen:
+                    await self._close_ws()
+                    self._ws = None
+                    self.is_authenticated = False
+                    self._connected_event.clear()
 
-            if self._running:
+            if self._running and self._generation == my_gen:
                 if self.last_error and "401" in self.last_error:
                     _LOGGER.warning("WS Keeper: auth lost during session — stopping. Awaiting re-login.")
                     self._running = False
