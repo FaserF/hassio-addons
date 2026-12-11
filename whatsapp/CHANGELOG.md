@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.2.4 (2026-12-11)
+
+### 🐛 Bug Fixes
+
+- **whatsapp:** Resolve LID addressing for DMs/media (479), send_status recipients, and reset_session Supervisor API ([de0692fb](https://github.com/FaserF/hassio-addons/commit/de0692fb))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency @whiskeysockets/baileys to v7.2.1 ([#1487](https://github.com/FaserF/hassio-addons/issues/1487)) ([d22e8d8a](https://github.com/FaserF/hassio-addons/commit/d22e8d8a))
+- ⬆️ Update dependency playwright to v1.66.0 ([#1486](https://github.com/FaserF/hassio-addons/issues/1486)) ([636a2721](https://github.com/FaserF/hassio-addons/commit/636a2721))
+- ⬆️ Update dependency express-rate-limit to v8.7.6 ([#1480](https://github.com/FaserF/hassio-addons/issues/1480)) ([7c27ed23](https://github.com/FaserF/hassio-addons/commit/7c27ed23))
+- **whatsapp:** Remove upstreamed Baileys handleStatus patch for v7.2.0 ([e2841c00](https://github.com/FaserF/hassio-addons/commit/e2841c00))
+- ⬆️ Update dependency lru-cache to v11.6.0 ([#1478](https://github.com/FaserF/hassio-addons/issues/1478)) ([668fa19a](https://github.com/FaserF/hassio-addons/commit/668fa19a))
+
 ## 2.2.3 (2026-12-09)
 
 ### 🔧 Maintenance
