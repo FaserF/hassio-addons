@@ -1,3 +1,5 @@
+# Changelog
+
 ## 0.3.5 (2026-12-10)
 
 ### 🐛 Bug Fixes

@@ -84,14 +84,18 @@ export function registerMessagingRoutes(app) {
         if (typeof urlToUse === 'string') {
           const safeUrl = validateSafeHttpUrl(urlToUse);
           if (!safeUrl) return res.status(400).json({ detail: 'Invalid or forbidden URL' });
-          urlToUse = safeUrl.cleanUrl;
+          // Preserve the query string (e.g. cache-busting params like ?t=...)
+          urlToUse = safeUrl.cleanUrl + new URL(urlToUse.trim()).search;
         }
 
         let imagePayload = { url: urlToUse };
         if (jid.endsWith('@newsletter') && typeof urlToUse === 'string') {
           const resp = await fetch(urlToUse);
-          if (!resp.ok)
-            throw new Error(`Failed to fetch image from ${urlToUse}: ${resp.statusText}`);
+          if (!resp.ok) {
+            const safeErrUrl = new URL(urlToUse);
+            safeErrUrl.search = '';
+            throw new Error(`Failed to fetch image from ${safeErrUrl.toString()}: ${resp.statusText}`);
+          }
           const buf = Buffer.from(await resp.arrayBuffer());
           imagePayload = buf;
         }
@@ -148,7 +152,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const sendOptions = getSendOptions(session, jid, req.body);
         const sentMsg = await session.sock.sendMessage(
           jid,
