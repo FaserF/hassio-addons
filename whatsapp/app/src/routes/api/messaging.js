@@ -94,7 +94,9 @@ export function registerMessagingRoutes(app) {
           if (!resp.ok) {
             const safeErrUrl = new URL(urlToUse);
             safeErrUrl.search = '';
-            throw new Error(`Failed to fetch image from ${safeErrUrl.toString()}: ${resp.statusText}`);
+            throw new Error(
+              `Failed to fetch image from ${safeErrUrl.toString()}: ${resp.statusText}`
+            );
           }
           const buf = Buffer.from(await resp.arrayBuffer());
           imagePayload = buf;
