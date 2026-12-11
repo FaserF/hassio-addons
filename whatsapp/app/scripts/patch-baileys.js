@@ -80,8 +80,9 @@ if (fs.existsSync(messagesFile)) {
     );
     changed = true;
   }
-  if (!content.includes('fileEncSha256: fileSha256,')) {
+  if (!content.includes('fileEncSha256: fileSha256,') || !content.includes('const thumbnailDirectPath')) {
     // Unencrypted newsletter media requires url: null and fileEncSha256: fileSha256
+    const beforeUpload = content;
     content = content.replace(
       /const \{ mediaUrl, directPath \} = await options\.upload\(filePath, \{\s*fileEncSha256B64: fileSha256B64,\s*mediaType: mediaType,\s*timeoutMs: options\.mediaUploadTimeoutMs,?\s*(newsletter: true)?\s*\}\);/,
       `const uploadResult = await options.upload(filePath, {
@@ -95,8 +96,9 @@ if (fs.existsSync(messagesFile)) {
         const thumbnailDirectPath = uploadResult.thumbnailDirectPath;
         const thumbnailSha256 = uploadResult.thumbnailSha256;`
     );
-    content = content.replace(
-      `[\`\${mediaType}Message\`]: MessageTypeProto[mediaType].fromObject({
+    if (content.includes('const thumbnailDirectPath') && !content.includes('fileEncSha256: fileSha256,')) {
+      content = content.replace(
+        `[\`\${mediaType}Message\`]: MessageTypeProto[mediaType].fromObject({
                 url: mediaUrl,
                 directPath,
                 fileSha256,
@@ -104,7 +106,7 @@ if (fs.existsSync(messagesFile)) {
                 ...uploadData,
                 media: undefined
             })`,
-      `[\`\${mediaType}Message\`]: MessageTypeProto[mediaType].fromObject({
+        `[\`\${mediaType}Message\`]: MessageTypeProto[mediaType].fromObject({
                 url: null,
                 directPath,
                 fileSha256,
@@ -115,8 +117,11 @@ if (fs.existsSync(messagesFile)) {
                 ...uploadData,
                 media: undefined
             })`
-    );
-    changed = true;
+      );
+      changed = true;
+    } else if (content !== beforeUpload) {
+      changed = true;
+    }
   }
   if (changed) {
     fs.writeFileSync(messagesFile, content, 'utf8');

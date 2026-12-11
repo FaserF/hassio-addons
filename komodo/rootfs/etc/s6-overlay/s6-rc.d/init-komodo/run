@@ -23,8 +23,23 @@ _show_app_banner() {
     local REPO="$MAINTAINER/hassio-addons"
 
     # Restart Loop Protection (Max 3 consecutive failed starts)
+    # Scope check once per container boot via /run/.boot_loop_lock + owner script
     if [ -z "${_BOOT_LOOP_CHECKED:-}" ] && [ -d "/data" ]; then
         export _BOOT_LOOP_CHECKED=1
+        local _BOOT_OWNER_FILE="/run/.boot_loop_owner"
+        local _SELF_ID="${0:-banner}"
+        local _SHOULD_CHECK_LOOP=0
+        if [ -d "/run" ]; then
+            if mkdir /run/.boot_loop_lock 2>/dev/null; then
+                printf '%s\n' "$_SELF_ID" > "$_BOOT_OWNER_FILE" 2>/dev/null || true
+                _SHOULD_CHECK_LOOP=1
+            elif [ -f "$_BOOT_OWNER_FILE" ] && [ "$(cat "$_BOOT_OWNER_FILE" 2>/dev/null)" = "$_SELF_ID" ]; then
+                _SHOULD_CHECK_LOOP=1
+            fi
+        else
+            _SHOULD_CHECK_LOOP=1
+        fi
+        if [ "$_SHOULD_CHECK_LOOP" -eq 1 ]; then
         local STATE_FILE="/data/.boot_loop_protection"
         local LAST_VER=""
         local FAIL_COUNT=0
@@ -76,6 +91,7 @@ _show_app_banner() {
 " "$VERSION" > "/data/.boot_loop_protection" 2>/dev/null
             fi
         ) &
+        fi
     fi
 
     # Extract base version and commit from dev versions (1.2.3-dev+abc123)

@@ -18,8 +18,8 @@ map:
   - homeassistant_config:rw
   - share:rw
   - ssl:rw
-  - addons:rw
-  - all_addon_configs:rw
+  - local_apps:rw
+  - all_app_configs:rw
 ports:
   6767/tcp: 6767
 ports_description:
