@@ -271,13 +271,13 @@ else
         NUM_WORKERS=2
     fi
 fi
-CONFIG_ACCEPTS=$(bashio::config 'worker_accepts' '250')
-CONFIG_CLIENTS=$(bashio::config 'worker_clients' '25')
-CONFIG_SPARE=$(bashio::config 'worker_spare' '1')
+CONFIG_ACCEPTS=$(bashio::config 'worker_accepts' '50')
+CONFIG_CLIENTS=$(bashio::config 'worker_clients' '10')
+CONFIG_SPARE=$(bashio::config 'worker_spare' '0')
 export DBFAKEDISPLAY_WORKERS="$NUM_WORKERS"
-export DBFAKEDISPLAY_ACCEPTS="${CONFIG_ACCEPTS:-250}"
-export DBFAKEDISPLAY_CLIENTS="${CONFIG_CLIENTS:-25}"
-export DBFAKEDISPLAY_SPARE="${CONFIG_SPARE:-1}"
+export DBFAKEDISPLAY_ACCEPTS="${CONFIG_ACCEPTS:-50}"
+export DBFAKEDISPLAY_CLIENTS="${CONFIG_CLIENTS:-10}"
+export DBFAKEDISPLAY_SPARE="${CONFIG_SPARE:-0}"
 bashio::log.info "Configured Hypnotoad workers=${DBFAKEDISPLAY_WORKERS}, spare=${DBFAKEDISPLAY_SPARE}, accepts=${DBFAKEDISPLAY_ACCEPTS}, clients=${DBFAKEDISPLAY_CLIENTS}"
 LOOKAHEAD=$(bashio::config 'lookahead' '180')
 export DBFAKEDISPLAY_LOOKAHEAD="${LOOKAHEAD}"

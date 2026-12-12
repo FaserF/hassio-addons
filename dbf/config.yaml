@@ -24,9 +24,9 @@ ports_description:
 options:
   log_level: info
   workers: 0
-  worker_accepts: 250
-  worker_clients: 25
-  worker_spare: 1
+  worker_accepts: 50
+  worker_clients: 10
+  worker_spare: 0
   lookahead: 180
   imprint_name: ""
   imprint_address: ""

@@ -604,6 +604,7 @@ fi
 # It will listen on:
 # - :$ADMIN_PORT (TLS) for DoH and Admin UI
 # - :8099 (Plain HTTP) for HA Ingress
+export GOGC="${GOGC:-50}"
 /usr/bin/shielddns-admin &
 ADMIN_PID=$!
 

@@ -211,6 +211,7 @@ cat > /root/.paseo/config.json <<EOF
   }
 }
 EOF
+jq empty /root/.paseo/config.json
 
 # Check if Add-on Developer Recommendations (Multi-Agent suite) is requested
 DEVELOPER_RECOMMENDATIONS=false
