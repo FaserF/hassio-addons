@@ -68,6 +68,7 @@ RUN python3 -m venv "${HA_DEV_VENV}" \
 RUN echo 'Dpkg::Options { "--force-confdef"; "--force-confold"; };' > /etc/apt/apt.conf.d/99noninteractive
 
 # Install Google Antigravity CLI (agy) and optional Herdr agent multiplexer
+ARG ANTIGRAVITY_VERSION="1.5.30"
 RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr/local/bin \
     && chmod +x /usr/local/bin/agy \
     && (curl -fsSL https://herdr.dev/install.sh | sh || true)

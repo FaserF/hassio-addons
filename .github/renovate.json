@@ -617,6 +617,30 @@
       "automerge": false
     },
     {
+      "description": "Antigravity Headless major/minor updates: automerge + auto-release",
+      "matchFileNames": [
+        "antigravity-headless/Dockerfile"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "Antigravity Headless patch updates: automerge without auto-release (manual release only)",
+      "matchFileNames": [
+        "antigravity-headless/Dockerfile"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "addLabels": [
+        "no-release"
+      ],
+      "automerge": true
+    },
+    {
       "description": "Restrict websockets to <17.0.0 for AegisBot due to google-genai dependency compatibility",
       "matchDepNames": [
         "websockets"
