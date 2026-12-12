@@ -108,7 +108,6 @@ supervisorTests:
     tuya-convert: "Requires WiFi hardware for AP mode"
     switch_lan_play: "Requires external switch-lan-play server"
     netboot-xyz: "Complex initialization requires real environment"
-    antigravity-server: "Execution takes too long for standard tests"
 
   # Timeout settings (in seconds)
   supervisorStartupTimeout: 600

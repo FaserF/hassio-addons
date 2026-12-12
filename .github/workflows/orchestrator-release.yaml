@@ -635,8 +635,8 @@ jobs:
               elif [[ "$App" == "sap-abap-cloud-dev" ]]; then
                  # SAP goes second-to-last (after antigravity, before unsupported)
                 SAP_App="$App"
-              elif [[ "$App" == "antigravity-server" ]]; then
-                # antigravity-server goes third-to-last
+              elif [[ "$App" == "antigravity-headless" ]]; then
+                # antigravity-headless goes third-to-last
                 ANTIGRAVITY_App="$App"
               elif [[ "$App" == pterodactyl-panel* ]]; then
                  # pterodactyl panel goes fourth-to-last

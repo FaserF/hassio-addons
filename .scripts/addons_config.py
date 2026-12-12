@@ -12,7 +12,6 @@ DEV_ADDONS: set[str] = {
 }
 
 UNSUPPORTED_ADDONS: set[str] = {
-    "antigravity-server",
     "bt-mqtt-gateway",
     "freenom-dns-updater",
     "matterbridge",

@@ -1,0 +1,19 @@
+configuration:
+  auto_start_remote_control:
+    name: Remote Control automatisch starten
+    description: Startet agy --remote-control beim Boot automatisch in der persistenten tmux-Session.
+  config_sync_repo:
+    name: Config-Sync-Repository
+    description: Repository-URL fuer die einheitliche Fleet-Konfiguration (FaserF/Jarvis).
+  additional_packages:
+    name: Zusaetzliche APT-Pakete
+    description: Debian-Pakete, die dauerhaft installiert und bei Container-Rebuilds wiederhergestellt werden.
+  max_memory_mb:
+    name: Max. Speicher (MB)
+    description: Optionales Speicherlimit (0 = automatisch).
+  cpu_priority:
+    name: CPU-Prioritaet
+    description: Scheduling-Prioritaet fuer Home-Assistant-Stabilitaet.
+  log_level:
+    name: Log-Level
+    description: Log-Detailgrad des Add-ons.

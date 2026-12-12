@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec tmux attach -d -t agy

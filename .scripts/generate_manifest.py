@@ -34,7 +34,6 @@ IGNORE_DIRS = {
     ".github",
     "_images",
     "tmp",
-    "antigravity-server",
     "homeassistant-test-instance",
 }
 

@@ -26,7 +26,7 @@ from addons_config import DEV_ADDONS  # noqa: E402
 
 # Enhanced emoji/category detection
 ICON_MAP = {
-    "antigravity-server": "🖥️",
+    "antigravity-headless": "🚀",
     "aegisbot": "🤖",
     "entramirror": "☁️",
     "shielddns": "🛡️",
@@ -77,7 +77,7 @@ CATEGORY_MAP = {
     "traderepublic": "Tools & Utilities",
     "googlehome": "Tools & Utilities",
     "homeassistant-test-instance": "Developer Tools",
-    "antigravity-server": "AI & Automation",
+    "antigravity-headless": "AI & Automation",
     "aegisbot": "AI & Automation",
     "entramirror": "Cloud & Backup",
     # Web & Database

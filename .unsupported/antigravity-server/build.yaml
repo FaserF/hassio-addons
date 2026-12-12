@@ -1,4 +1,0 @@
----
-build_from:
-  amd64: "ghcr.io/hassio-addons/debian-base:9.6.0"
-  aarch64: "ghcr.io/hassio-addons/debian-base:9.6.0"

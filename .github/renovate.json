@@ -273,13 +273,13 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/(.unsupported/)?antigravity-server/Dockerfile$/"
+        "/antigravity-headless/Dockerfile$/"
       ],
       "matchStrings": [
         "ARG ANTIGRAVITY_VERSION=[\"']?(?<currentValue>.+?)[\"']?\\s+"
       ],
       "datasourceTemplate": "github-releases",
-      "depNameTemplate": "Eidolf/Docker-AntiGravity"
+      "depNameTemplate": "yottabit42/antigravity_headless"
     },
     {
       "customType": "regex",

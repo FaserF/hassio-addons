@@ -20,7 +20,7 @@ ADDON_NAME_MAPPING = {
     "AegisBot": "AegisBot",
     "ShieldDNS": "ShieldDNS",
     "ShieldFile": "ShieldFile",
-    "antigravity-server": "antigravity-server",
+    "antigravity-headless": "antigravity-headless",
     "apache2": "apache2",
     "apache2-minimal": "apache2-minimal",
     "apache2-minimal-mariadb": "apache2-minimal-mariadb",

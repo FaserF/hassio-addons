@@ -173,9 +173,9 @@ def fix_logo(addon_dir: str) -> bool:
         title = get_addon_title(addon_dir)
         subtitle = None
         base_name = os.path.basename(os.path.abspath(addon_dir))
-        if base_name == "antigravity-server":
+        if base_name == "antigravity-headless":
             title = "Antigravity"
-            subtitle = "Server"
+            subtitle = "Headless"
         return generate_landscape_logo(addon_dir, title, subtitle)
 
     return False
