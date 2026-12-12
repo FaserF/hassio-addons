@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.6-dev-20261211-1838-2fc83f3 (2026-12-12)
+
+> 🚀 **Latest Edge Update Trigger:** **paseo,komodo,whatsapp: Fix invalid JSON, boot-loop lock, and Baileys patch guard** ([`2fc83f35`](https://github.com/FaserF/hassio-addons/commit/2fc83f35))
+
+- Edge development build tracking `master` toward `0.3.6` ([`2fc83f35`](https://github.com/FaserF/hassio-addons/commit/2fc83f35))
+
 ## 0.3.5 (2026-12-10)
 
 ### 🐛 Bug Fixes

@@ -1,7 +1,6 @@
-name: "Google Auth Hub"
-version: "1.0.2"
+name: "Google Auth Hub (Edge)"
+version: "1.0.3-dev-20261210-1803-ecdbebd"
 slug: "googlehome"
-image: ghcr.io/faserf/hassio-addons-googlehome-{arch}
 description: "Unified Google Authentication & Token Hub for Home Assistant (Google Home & Find My Device)."
 url: "https://github.com/FaserF/ha-googlehome"
 arch:
@@ -34,3 +33,4 @@ hassio_api: true
 ingress: true
 ingress_port: 8195
 ingress_entry: /
+stage: experimental

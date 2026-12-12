@@ -1,5 +1,48 @@
 # Changelog
 
+## 2.4.1-dev-20261209-1022-bdb6620 (2026-12-12)
+
+> 🚀 **Latest Edge Update Trigger:** **⬆️ Update Node.js to v26 ([#1458](https://github.com/FaserF/hassio-addons/issues/1458))** ([`bdb66201`](https://github.com/FaserF/hassio-addons/commit/bdb66201))
+
+### ✨ New Features
+
+- **addons:** Pre-bake private-repo products via BuildKit secrets and graduate AegisBot & EntraMirror ([fb590780](https://github.com/FaserF/hassio-addons/commit/fb590780))
+- Move in-development add-ons to .dev/ directory to hide from stable repository in Home Assistant ([2e804917](https://github.com/FaserF/hassio-addons/commit/2e804917))
+- **antigravity:** Add Google Antigravity Usage monitor addon ([81495c89](https://github.com/FaserF/hassio-addons/commit/81495c89))
+
+### 🐛 Bug Fixes
+
+- **build:** Pin EntraMirror cryptography<51 for msal, use npm ci in solumati, and upgrade libcrypto3/libssl3 in pterodactyl-panel ([dded081a](https://github.com/FaserF/hassio-addons/commit/dded081a))
+- **ci,docs:** Resolve ShellCheck SC2336, markdownlint, broken links, hermes-bot permissions, and Python 3.15/3.14 fallback ([86effcfd](https://github.com/FaserF/hassio-addons/commit/86effcfd))
+- Replace deprecated bashio::addon.stop with bashio::app.stop and harmonize APP_VERSION variables ([e74d22d6](https://github.com/FaserF/hassio-addons/commit/e74d22d6))
+- **bash:** Harden parameter expansion in startup banner for set -u strict mode ([cb8ad15b](https://github.com/FaserF/hassio-addons/commit/cb8ad15b))
+- **bash:** Use safe expansion \ for set -u compatibility ([560bc0fc](https://github.com/FaserF/hassio-addons/commit/560bc0fc))
+- **addons:** Add restart loop protection to startup banners and fix gt import error ([da300834](https://github.com/FaserF/hassio-addons/commit/da300834))
+
+### 🎨 UI / Translations
+
+- Format repository files with prettier ([91331581](https://github.com/FaserF/hassio-addons/commit/91331581))
+- **branding:** Update icons and convert logos to official landscape banners ([e6d061bd](https://github.com/FaserF/hassio-addons/commit/e6d061bd))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+- Regenerate accurate changelogs for all addons and fix release commit matching in bump_version.py ([b667eef9](https://github.com/FaserF/hassio-addons/commit/b667eef9))
+
+### ♻️ Code Improvements
+
+- Improved debug logging ([5d4e8eac](https://github.com/FaserF/hassio-addons/commit/5d4e8eac))
+
+### 🔧 Maintenance
+
+- ⬆️ Update Node.js to v26 ([#1458](https://github.com/FaserF/hassio-addons/issues/1458)) ([bdb66201](https://github.com/FaserF/hassio-addons/commit/bdb66201))
+- ⬆️ Update ghcr.io/home-assistant/base-python Docker tag to v3.15 ([#1292](https://github.com/FaserF/hassio-addons/issues/1292)) ([cf363e81](https://github.com/FaserF/hassio-addons/commit/cf363e81))
+- Deactivate dev sync workflow, delete local dev branch, and point in-dev notices exclusively to Edge channel ([eb3f45de](https://github.com/FaserF/hassio-addons/commit/eb3f45de))
+
+### 📦 Other Changes
+
+- Standardize log_level configuration and handling across all add-ons ([7ddda206](https://github.com/FaserF/hassio-addons/commit/7ddda206))
+
 ## 2.4.0 (2026-08-19)
 
 ### ✨ Features

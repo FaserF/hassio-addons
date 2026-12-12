@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.10-dev-20261209-1050-07f290e (2026-12-12)
+
+> 🚀 **Latest Edge Update Trigger:** **Auto-fix (shfmt,ruff,prettier,markdownlint) + update project manifests** ([`b3fc7d6b`](https://github.com/FaserF/hassio-addons/commit/b3fc7d6b))
+
+- Edge development build tracking `master` toward `0.4.10` ([`b3fc7d6b`](https://github.com/FaserF/hassio-addons/commit/b3fc7d6b))
+
 ## 0.4.9 (2026-12-09)
 
 ### 🎨 UI / Translations

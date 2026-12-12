@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.16-dev-20261209-2111-9e73773 (2026-12-12)
+
+> 🚀 **Latest Edge Update Trigger:** **dbf: Prevent Cache::File corruption and bound cache size** ([`9e737730`](https://github.com/FaserF/hassio-addons/commit/9e737730))
+
+### 🐛 Bug Fixes
+
+- **dbf:** Prevent Cache::File corruption and bound cache size ([9e737730](https://github.com/FaserF/hassio-addons/commit/9e737730))
+
 ## 1.1.15 (2026-12-09)
 
 ### ✨ New Features

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.8-dev-20261211-1416-d718e38 (2026-12-12)
+
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
+
+> 🚀 **Latest Edge Update Trigger:** **Auto-fix (prettier,markdownlint)** ([`c8e13f90`](https://github.com/FaserF/hassio-addons/commit/c8e13f90))
+
+- Edge development build tracking `master` toward `1.2.8` ([`c8e13f90`](https://github.com/FaserF/hassio-addons/commit/c8e13f90))
+
 ## 1.2.7 (2026-12-11)
 
 > [!CAUTION]

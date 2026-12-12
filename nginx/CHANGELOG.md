@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.21-dev-20261211-1952-bf38980 (2026-12-12)
+
+> 🚀 **Latest Edge Update Trigger:** **Auto-fix (prettier,markdownlint)** ([`6787533d`](https://github.com/FaserF/hassio-addons/commit/6787533d))
+
+### ✨ New Features
+
+- **nginx:** Add optional collapsible wealth_ui integration ([bf389800](https://github.com/FaserF/hassio-addons/commit/bf389800))
+
 ## 0.4.20 (2026-12-10)
 
 ### 🔧 Maintenance

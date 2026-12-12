@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.4-dev-20261202-1327-2b4a263 (2026-12-12)
+
+> 🚀 **Latest Edge Update Trigger:** **ci,docs: Resolve ShellCheck SC2336, markdownlint, broken links, hermes-bot permissions, and Python 3.15/3.14 fallback** ([`86effcfd`](https://github.com/FaserF/hassio-addons/commit/86effcfd))
+
+### 🐛 Bug Fixes
+
+- **ci,docs:** Resolve ShellCheck SC2336, markdownlint, broken links, hermes-bot permissions, and Python 3.15/3.14 fallback ([86effcfd](https://github.com/FaserF/hassio-addons/commit/86effcfd))
+
+### 🎨 UI / Translations
+
+- Apply ruff, mypy, and redacted-placeholder fixes across addons and scripts ([a9368d72](https://github.com/FaserF/hassio-addons/commit/a9368d72))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+
 ## 0.1.3 (2026-11-21)
 
 ### ✨ Features

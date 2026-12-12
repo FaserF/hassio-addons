@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.3.2-dev-20261209-1026-9b44667 (2026-12-12)
+
+> 🚀 **Latest Edge Update Trigger:** **⬆️ Update Add-on base images ([#1427](https://github.com/FaserF/hassio-addons/issues/1427))** ([`9b446675`](https://github.com/FaserF/hassio-addons/commit/9b446675))
+
+### ✨ New Features
+
+- **migration:** Add automated cross-channel data migration helpers for in-dev add-ons ([3fd0f62a](https://github.com/FaserF/hassio-addons/commit/3fd0f62a))
+- Move in-development add-ons to .dev/ directory to hide from stable repository in Home Assistant ([2e804917](https://github.com/FaserF/hassio-addons/commit/2e804917))
+
+### 🐛 Bug Fixes
+
+- **ci,docs:** Resolve ShellCheck SC2336, markdownlint, broken links, hermes-bot permissions, and Python 3.15/3.14 fallback ([86effcfd](https://github.com/FaserF/hassio-addons/commit/86effcfd))
+- **switchcraft:** Pin fastapi<0.150.0 and patch flet_web openapi_prefix ([8cb58b1f](https://github.com/FaserF/hassio-addons/commit/8cb58b1f))
+- Revert "fix(switchcraft,paseo): pin fastapi for flet and allow paseo server listening verification" ([4b5dfd5e](https://github.com/FaserF/hassio-addons/commit/4b5dfd5e))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+- Regenerate accurate changelogs for all addons and fix release commit matching in bump_version.py ([b667eef9](https://github.com/FaserF/hassio-addons/commit/b667eef9))
+
+### 🔧 Maintenance
+
+- ⬆️ Update Add-on base images ([#1427](https://github.com/FaserF/hassio-addons/issues/1427)) ([9b446675](https://github.com/FaserF/hassio-addons/commit/9b446675))
+- ⬆️ Update ghcr.io/hassio-addons/debian-base Docker tag to v[9.5.2](https://github.com/hassio-addons/addon-debian-base/releases/tag/9.5.2) ([8c105198](https://github.com/FaserF/hassio-addons/commit/8c105198))
+- ⬆️ Update Add-on base images ([a71a0f24](https://github.com/FaserF/hassio-addons/commit/a71a0f24), [835dff8e](https://github.com/FaserF/hassio-addons/commit/835dff8e))
+- Deactivate dev sync workflow, delete local dev branch, and point in-dev notices exclusively to Edge channel ([eb3f45de](https://github.com/FaserF/hassio-addons/commit/eb3f45de))
+
+### 📦 Other Changes
+
+- Standardize log_level configuration and handling across all add-ons ([7ddda206](https://github.com/FaserF/hassio-addons/commit/7ddda206))
+
 ## 0.3.1 (2026-08-19)
 
 ### ✨ Features

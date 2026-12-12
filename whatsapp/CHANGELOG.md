@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.2.5-dev-20261212-0831-4e0b155 (2026-12-12)
+
+> 🚀 **Latest Edge Update Trigger:** **⬆️ Update dependency fastapi to v0.168.0 ([#1483](https://github.com/FaserF/hassio-addons/issues/1483))** ([`4e0b1551`](https://github.com/FaserF/hassio-addons/commit/4e0b1551))
+
+### 🐛 Bug Fixes
+
+- **whatsapp:** Deduplicate 1:1 USync devices and fix newsletter thumbnailDirectPath ([#1479](https://github.com/FaserF/hassio-addons/issues/1479)) ([70e35507](https://github.com/FaserF/hassio-addons/commit/70e35507))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency fastapi to v0.168.0 ([#1483](https://github.com/FaserF/hassio-addons/issues/1483)) ([4e0b1551](https://github.com/FaserF/hassio-addons/commit/4e0b1551))
+
 ## 2.2.4 (2026-12-11)
 
 ### 🐛 Bug Fixes
