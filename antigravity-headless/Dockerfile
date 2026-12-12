@@ -42,7 +42,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3-yaml \
     yamllint \
     shellcheck \
-    docker.io \
     && rm -rf /var/lib/apt/lists/*
 
 # Pre-install HA integration & add-on dev/test tools in isolated /opt/ha-dev-venv
