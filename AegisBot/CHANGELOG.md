@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.7 (2026-12-12)
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency pyotp to v2.12.5 ([#1481](https://github.com/FaserF/hassio-addons/issues/1481)) ([ce06a678](https://github.com/FaserF/hassio-addons/commit/ce06a678))
+
 ## 0.7.6 (2026-12-12)
 
 ### 🔧 Maintenance
