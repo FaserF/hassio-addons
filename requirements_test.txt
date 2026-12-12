@@ -1,9 +1,0 @@
-pytest
-pytest-asyncio
-pyyaml
-fastapi
-httpx
-aiohttp
-websockets
-jinja2
-pydantic
