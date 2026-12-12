@@ -8,24 +8,24 @@ mkdir -p "${GEMINI_DIR}/config/plugins/apt-package-persistence/rules" "${WORKSPA
 
 # Symlink persistent /data/root/.gemini -> /root/.gemini so agy auth & chats survive restarts
 if [ ! -L /root/.gemini ]; then
-    rm -rf /root/.gemini
-    ln -s "${GEMINI_DIR}" /root/.gemini
+	rm -rf /root/.gemini
+	ln -s "${GEMINI_DIR}" /root/.gemini
 fi
 
 # Read HA add-on options safely if present
 AUTO_RC="true"
 if [ -f "${OPTIONS_FILE}" ]; then
-    AUTO_RC="$(jq -r '.auto_start_remote_control // true' "${OPTIONS_FILE}")"
-    # Persist any configured additional_packages into apt-package-persistence manifest
-    PKGS_FILE="${GEMINI_DIR}/config/plugins/apt-package-persistence/packages.txt"
-    touch "${PKGS_FILE}"
-    jq -r '.additional_packages[]? // empty' "${OPTIONS_FILE}" | while IFS= read -r pkg; do
-        [ -n "${pkg}" ] && ! grep -Fxq "${pkg}" "${PKGS_FILE}" && echo "${pkg}" >> "${PKGS_FILE}"
-    done
+	AUTO_RC="$(jq -r '.auto_start_remote_control // true' "${OPTIONS_FILE}")"
+	# Persist any configured additional_packages into apt-package-persistence manifest
+	PKGS_FILE="${GEMINI_DIR}/config/plugins/apt-package-persistence/packages.txt"
+	touch "${PKGS_FILE}"
+	jq -r '.additional_packages[]? // empty' "${OPTIONS_FILE}" | while IFS= read -r pkg; do
+		[ -n "${pkg}" ] && ! grep -Fxq "${pkg}" "${PKGS_FILE}" && echo "${pkg}" >>"${PKGS_FILE}"
+	done
 fi
 
 # Apply unified bot git identity
-cat <<'EOF' > /root/.gitconfig
+cat <<'EOF' >/root/.gitconfig
 [user]
 	name = faserf-hermes-agent[bot]
 	email = 342667397+faserf-hermes-agent[bot]@users.noreply.github.com
@@ -35,7 +35,7 @@ EOF
 
 # Sync read-only fleet config if mounted at /opt/antigravity-config
 if [ -x /opt/antigravity-config/sync-config.sh ]; then
-    /opt/antigravity-config/sync-config.sh || echo "[entrypoint] Warning: config sync failed"
+	/opt/antigravity-config/sync-config.sh || echo "[entrypoint] Warning: config sync failed"
 fi
 
 # Start cron daemon for persistent package maintenance
@@ -44,9 +44,9 @@ cron || true
 
 # Start agy in persistent tmux session 'agy'
 if [ "${AUTO_RC}" = "true" ]; then
-    tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
+	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
 else
-    tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "bash"
+	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "bash"
 fi
 
 echo "===================================================================="

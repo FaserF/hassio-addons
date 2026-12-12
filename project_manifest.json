@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-11T18:38:56.657572",
+  "timestamp": "2026-12-12T17:16:14.537402",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -14,7 +14,7 @@
       "slug": "AegisBot",
       "rel_path": "AegisBot",
       "name": "AegisBot",
-      "version": "0.7.3",
+      "version": "0.7.6",
       "description": "Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-aegisbot-{arch}",
@@ -30,7 +30,7 @@
       "slug": "EntraMirror",
       "rel_path": "EntraMirror",
       "name": "EntraMirror",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "description": "Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning for Home Assistant.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-entramirror-{arch}",
@@ -66,6 +66,22 @@
       "description": "Secure, Web-based File Manager (SFTP over HTTPS)",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-shieldfile-{arch}",
+      "has_dockerfile": true,
+      "has_run_sh": false,
+      "has_rootfs": true,
+      "has_translations": true,
+      "has_www": false,
+      "has_admin": false,
+      "has_changelog": true
+    },
+    {
+      "slug": "antigravity-headless",
+      "rel_path": "antigravity-headless",
+      "name": "Antigravity Headless",
+      "version": "0.1.0",
+      "description": "Headless Google Antigravity CLI (agy) with Remote Control, persistent tmux, apt persistence, and ttyd Web Terminal Ingress.",
+      "arch": ["aarch64", "amd64"],
+      "image": "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}",
       "has_dockerfile": true,
       "has_run_sh": false,
       "has_rootfs": true,
@@ -555,7 +571,7 @@
       "has_changelog": true
     }
   ],
-  "addon_count": 34,
+  "addon_count": 35,
   "ai_instructions": {
     "navigation": [
       "Each addon lives in its own top-level directory named by its slug.",
@@ -889,6 +905,16 @@
     "pterodactyl-wings/examples": ["addon_config.yaml", "wings_config.yml"],
     "docs": ["index.html", "requests.html", "support.html"],
     "docs/css": ["style.css"],
+    "antigravity-headless": [
+      "CHANGELOG.md",
+      "DOCS.md",
+      "Dockerfile",
+      "README.md",
+      "build.yaml",
+      "config.yaml"
+    ],
+    "antigravity-headless/rootfs/usr/local/bin": ["entrypoint.sh"],
+    "antigravity-headless/translations": ["de.yaml", "en.yaml"],
     "scripts": [
       "__init__.py",
       "changelog_lib.py",
