@@ -7,7 +7,7 @@ aiosqlite==0.22.1
 pydantic==2.14.4
 pydantic-settings==2.16.4
 python-multipart==0.0.34
-msal==1.39.0
+msal==1.40.0
 PyJWT==2.15.1
 httpx==0.29.0
 bcrypt==5.1.0
