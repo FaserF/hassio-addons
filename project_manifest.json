@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-12T22:07:47.659586",
+  "timestamp": "2026-12-12T22:50:25.338301",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -913,7 +913,11 @@
       "build.yaml",
       "config.yaml"
     ],
-    "antigravity-headless/rootfs/usr/local/bin": ["entrypoint.sh"],
+    "antigravity-headless/rootfs/usr/local/bin": [
+      "entrypoint.sh",
+      "install-integration.sh",
+      "register-discovery.sh"
+    ],
     "antigravity-headless/translations": ["de.yaml", "en.yaml"],
     "scripts": [
       "__init__.py",

@@ -37,6 +37,7 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 
 ```yaml
 additional_packages: []
+auto_install_integration: true
 auto_start_remote_control: true
 config_sync_repo: https://github.com/FaserF/Jarvis.git
 cpu_priority: low
