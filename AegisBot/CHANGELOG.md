@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.5 (2026-12-12)
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency openai to v3.68.0 ([#1495](https://github.com/FaserF/hassio-addons/issues/1495)) ([230e78fa](https://github.com/FaserF/hassio-addons/commit/230e78fa))
+
 ## 0.7.4 (2026-12-12)
 
 ### 🔧 Maintenance
