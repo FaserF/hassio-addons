@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3 (2026-12-12)
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency msal to v1.40.0 ([#1474](https://github.com/FaserF/hassio-addons/issues/1474)) ([e17be50a](https://github.com/FaserF/hassio-addons/commit/e17be50a))
+
 ## 0.2.2 (2026-12-12)
 
 ### 🔧 Maintenance
