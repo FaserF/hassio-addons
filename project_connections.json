@@ -1,11 +1,11 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-12T17:16:17.113439",
+  "timestamp": "2026-12-12T22:07:49.372897",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
-      "version": "0.7.6",
+      "version": "0.7.7",
       "description": "Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-aegisbot-{arch}",
@@ -29,7 +29,7 @@
     },
     "EntraMirror": {
       "name": "EntraMirror",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "description": "Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning for Home Assistant.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-entramirror-{arch}",
@@ -94,8 +94,8 @@
     },
     "antigravity-headless": {
       "name": "Antigravity Headless",
-      "version": "0.1.0",
-      "description": "Headless Google Antigravity CLI (agy) with Remote Control, persistent tmux, apt persistence, and ttyd Web Terminal Ingress.",
+      "version": "0.2.0",
+      "description": "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}",
       "files": {

@@ -7,8 +7,8 @@ WORKSPACE_DIR="/data/workspaces"
 mkdir -p "${GEMINI_DIR}/config/plugins/apt-package-persistence/rules" "${WORKSPACE_DIR}"
 
 if [ ! -L /root/.gemini ]; then
-    rm -rf /root/.gemini
-    ln -s "${GEMINI_DIR}" /root/.gemini
+	rm -rf /root/.gemini
+	ln -s "${GEMINI_DIR}" /root/.gemini
 fi
 
 AUTO_RC="true"
@@ -17,18 +17,18 @@ HA_DEV_PORT="8124"
 HA_DEV_DIR="/data/ha-dev-test"
 
 if [ -f "${OPTIONS_FILE}" ]; then
-    AUTO_RC="$(jq -r '.auto_start_remote_control // true' "${OPTIONS_FILE}")"
-    ENABLE_HA_DEV="$(jq -r '.enable_ha_dev_instance // false' "${OPTIONS_FILE}")"
-    HA_DEV_PORT="$(jq -r '.ha_dev_port // 8124' "${OPTIONS_FILE}")"
-    HA_DEV_DIR="$(jq -r '.ha_dev_config_dir // "/data/ha-dev-test"' "${OPTIONS_FILE}")"
-    PKGS_FILE="${GEMINI_DIR}/config/plugins/apt-package-persistence/packages.txt"
-    touch "${PKGS_FILE}"
-    jq -r '.additional_packages[]? // empty' "${OPTIONS_FILE}" | while IFS= read -r pkg; do
-        [ -n "${pkg}" ] && ! grep -Fxq "${pkg}" "${PKGS_FILE}" && echo "${pkg}" >> "${PKGS_FILE}"
-    done
+	AUTO_RC="$(jq -r '.auto_start_remote_control // true' "${OPTIONS_FILE}")"
+	ENABLE_HA_DEV="$(jq -r '.enable_ha_dev_instance // false' "${OPTIONS_FILE}")"
+	HA_DEV_PORT="$(jq -r '.ha_dev_port // 8124' "${OPTIONS_FILE}")"
+	HA_DEV_DIR="$(jq -r '.ha_dev_config_dir // "/data/ha-dev-test"' "${OPTIONS_FILE}")"
+	PKGS_FILE="${GEMINI_DIR}/config/plugins/apt-package-persistence/packages.txt"
+	touch "${PKGS_FILE}"
+	jq -r '.additional_packages[]? // empty' "${OPTIONS_FILE}" | while IFS= read -r pkg; do
+		[ -n "${pkg}" ] && ! grep -Fxq "${pkg}" "${PKGS_FILE}" && echo "${pkg}" >>"${PKGS_FILE}"
+	done
 fi
 
-cat <<'EOF' > /root/.gitconfig
+cat <<'EOF' >/root/.gitconfig
 [user]
 	name = faserf-hermes-agent[bot]
 	email = 342667397+faserf-hermes-agent[bot]@users.noreply.github.com
@@ -37,20 +37,20 @@ cat <<'EOF' > /root/.gitconfig
 EOF
 
 if [ -x /opt/antigravity-config/sync-config.sh ]; then
-    /opt/antigravity-config/sync-config.sh || echo "[entrypoint] Warning: config sync failed"
+	/opt/antigravity-config/sync-config.sh || echo "[entrypoint] Warning: config sync failed"
 fi
 
 rm -f /var/run/crond.pid /run/crond.pid
 cron || true
 
 if [ "${ENABLE_HA_DEV}" = "true" ]; then
-    /usr/local/bin/ha-dev dev-start "${HA_DEV_DIR}" "${HA_DEV_PORT}" || echo "[entrypoint] Warning: HA dev test instance failed to start"
+	/usr/local/bin/ha-dev dev-start "${HA_DEV_DIR}" "${HA_DEV_PORT}" || echo "[entrypoint] Warning: HA dev test instance failed to start"
 fi
 
 if [ "${AUTO_RC}" = "true" ]; then
-    tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
+	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
 else
-    tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "bash"
+	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "bash"
 fi
 
 echo "===================================================================="

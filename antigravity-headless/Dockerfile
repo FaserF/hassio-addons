@@ -105,3 +105,12 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=45s --retries=3 \
     CMD ["sh", "-c", "tmux has-session -t agy && curl -fsS http://127.0.0.1:7681/ >/dev/null || exit 1"]
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+
+# Labels
+LABEL org.opencontainers.image.description="Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress."
+LABEL org.opencontainers.image.vendor="FaserF's Home Assistant Apps"
+LABEL org.opencontainers.image.authors="FaserF <https://github.com/FaserF>"
+LABEL org.opencontainers.image.licenses="MIT"
+LABEL org.opencontainers.image.url="https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless"
+LABEL org.opencontainers.image.documentation="https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless/blob/master/antigravity-headless/README.md"
+LABEL org.opencontainers.image.created="${BUILD_DATE}"
