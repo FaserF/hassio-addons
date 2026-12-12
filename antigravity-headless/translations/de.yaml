@@ -2,6 +2,9 @@ configuration:
   auto_start_remote_control:
     name: Remote Control automatisch starten
     description: Startet agy --remote-control beim Boot automatisch in der persistenten tmux-Session.
+  auto_install_integration:
+    name: Custom Integration automatisch installieren
+    description: Installiert und aktualisiert die ha-agy-headless Custom Integration automatisch in /homeassistant/custom_components.
   config_sync_repo:
     name: Config-Sync-Repository
     description: Repository-URL fuer die einheitliche Fleet-Konfiguration (FaserF/Jarvis).

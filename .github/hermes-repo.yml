@@ -20,6 +20,10 @@ releases:
       enabled: true
       counterpart_repo: FaserF/ha-traderepublic
       counterpart_type: ha-integration
+    antigravity-headless:
+      enabled: true
+      counterpart_repo: FaserF/ha-agy-headless
+      counterpart_type: ha-integration
 permissions:
   # admins: (optional — omit to auto-detect from repo owner + collaborator write/admin permissions)
   # admins:

@@ -12,12 +12,14 @@ if [ ! -L /root/.gemini ]; then
 fi
 
 AUTO_RC="true"
+AUTO_INSTALL_INT="true"
 ENABLE_HA_DEV="false"
 HA_DEV_PORT="8124"
 HA_DEV_DIR="/data/ha-dev-test"
 
 if [ -f "${OPTIONS_FILE}" ]; then
 	AUTO_RC="$(jq -r '.auto_start_remote_control // true' "${OPTIONS_FILE}")"
+	AUTO_INSTALL_INT="$(jq -r '.auto_install_integration // true' "${OPTIONS_FILE}")"
 	ENABLE_HA_DEV="$(jq -r '.enable_ha_dev_instance // false' "${OPTIONS_FILE}")"
 	HA_DEV_PORT="$(jq -r '.ha_dev_port // 8124' "${OPTIONS_FILE}")"
 	HA_DEV_DIR="$(jq -r '.ha_dev_config_dir // "/data/ha-dev-test"' "${OPTIONS_FILE}")"
@@ -42,6 +44,14 @@ fi
 
 rm -f /var/run/crond.pid /run/crond.pid
 cron || true
+
+if [ "${AUTO_INSTALL_INT}" = "true" ] && [ -x /usr/local/bin/install-integration.sh ]; then
+	/usr/local/bin/install-integration.sh || echo "[entrypoint] Warning: integration auto-install failed"
+fi
+
+if [ -x /usr/local/bin/register-discovery.sh ]; then
+	/usr/local/bin/register-discovery.sh || true
+fi
 
 if [ "${ENABLE_HA_DEV}" = "true" ]; then
 	/usr/local/bin/ha-dev dev-start "${HA_DEV_DIR}" "${HA_DEV_PORT}" || echo "[entrypoint] Warning: HA dev test instance failed to start"

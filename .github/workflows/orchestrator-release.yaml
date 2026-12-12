@@ -1407,10 +1407,20 @@ jobs:
           build-args: |
             BUILD_DATE=${{ steps.date.outputs.date }}
 
+      - name: 🔑 Generate Counterpart Sync Token
+        id: sync-token
+        if: github.event.inputs.changelog_only != 'true' && github.event.inputs.sync_counterpart != 'false'
+        uses: actions/create-github-app-token@v3
+        continue-on-error: true
+        with:
+          client-id: ${{ secrets.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          owner: FaserF
+
       - name: 🔄 Trigger Paired Integration Release Sync
         if: github.event.inputs.changelog_only != 'true' && github.event.inputs.sync_counterpart != 'false'
         env:
-          GH_TOKEN: ${{ secrets.PAT || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.sync-token.outputs.token || secrets.PAT || secrets.GITHUB_TOKEN }}
         run: |
           PYTHONPATH=scripts python3 scripts/release_sync.py \
             --release-version "${{ steps.info_build.outputs.version }}" \
