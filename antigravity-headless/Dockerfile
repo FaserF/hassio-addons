@@ -1,4 +1,4 @@
-ARG BUILD_FROM=debian:testing
+ARG BUILD_FROM=ghcr.io/home-assistant/base-debian:trixie
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM}
 
@@ -11,20 +11,14 @@ ENV DEBIAN_FRONTEND=noninteractive \
     IN_DOCKER=1 \
     AGY_RUNTIME=antigravity-headless \
     AGY_NODE=ha \
-    APP_VERSION="0.1.0" \
+    HA_DEV_VENV=/opt/ha-dev-venv \
+    APP_VERSION="0.2.0" \
     APP_NAME="Antigravity Headless" \
     APP_SLUG="antigravity-headless" \
     APP_UNSUPPORTED="false"
 
-# Base tools, cron, tmux, ttyd (for HA Ingress), ssh client, python3-minimal, docker CLI
+# Base tools, tmux, ttyd (HA Ingress), HA dev/lint tools (shellcheck, yamllint, python3-venv), docker CLI
 # hadolint ignore=DL3008
-
-# App metadata (injected by CI)
-ENV APP_VERSION="0.1.0"
-ENV APP_NAME="Antigravity Headless"
-ENV APP_SLUG="antigravity-headless"
-ENV APP_UNSUPPORTED="false"
-
 RUN apt-get update && apt-get install -y --no-install-recommends \
     apt-utils \
     ca-certificates \
@@ -42,9 +36,30 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     tmux \
     ttyd \
     openssh-client \
-    python3-minimal \
+    python3 \
+    python3-pip \
+    python3-venv \
+    python3-yaml \
+    yamllint \
+    shellcheck \
     docker.io \
     && rm -rf /var/lib/apt/lists/*
+
+# Pre-install HA integration & add-on dev/test tools in isolated /opt/ha-dev-venv
+RUN python3 -m venv "${HA_DEV_VENV}" \
+    && "${HA_DEV_VENV}/bin/pip" install --no-cache-dir --upgrade pip \
+    && "${HA_DEV_VENV}/bin/pip" install --no-cache-dir \
+        ruff \
+        mypy \
+        pytest \
+        pytest-asyncio \
+        pytest-homeassistant-custom-component \
+        pyyaml \
+        aiohttp \
+        voluptuous \
+    && ln -sf "${HA_DEV_VENV}/bin/ruff" /usr/local/bin/ruff \
+    && ln -sf "${HA_DEV_VENV}/bin/mypy" /usr/local/bin/mypy \
+    && ln -sf "${HA_DEV_VENV}/bin/pytest" /usr/local/bin/pytest
 
 # Non-interactive APT defaults
 RUN echo 'Dpkg::Options { "--force-confdef"; "--force-confold"; };' > /etc/apt/apt.conf.d/99noninteractive
@@ -56,8 +71,11 @@ RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr
 # Container guardrail marker
 RUN cat <<'EOF' > /etc/container-guardrails
 RUNTIME=antigravity-headless
+BASE_IMAGE=ghcr.io/home-assistant/base-debian:trixie
 IN_DOCKER=1
 AGY_NODE=ha
+HA_DEV_VENV=/opt/ha-dev-venv
+HA_DEV_HELPER=/usr/local/bin/ha-dev
 POLICY=ALL_INSTALLS_AND_SYSTEM_CRITICAL_CHANGES_MUST_STAY_INSIDE_DOCKER
 EOF
 
@@ -87,12 +105,3 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=45s --retries=3 \
     CMD ["sh", "-c", "tmux has-session -t agy && curl -fsS http://127.0.0.1:7681/ >/dev/null || exit 1"]
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-
-# Labels
-LABEL org.opencontainers.image.description="Headless Google Antigravity CLI (agy) with Remote Control, persistent tmux, apt persistence, and ttyd Web Terminal Ingress."
-LABEL org.opencontainers.image.vendor="FaserF's Home Assistant Apps"
-LABEL org.opencontainers.image.authors="FaserF <https://github.com/FaserF>"
-LABEL org.opencontainers.image.licenses="MIT"
-LABEL org.opencontainers.image.url="https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless"
-LABEL org.opencontainers.image.documentation="https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless/blob/master/antigravity-headless/README.md"
-LABEL org.opencontainers.image.created="${BUILD_DATE}"

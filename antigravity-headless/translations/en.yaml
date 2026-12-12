@@ -5,6 +5,18 @@ configuration:
   config_sync_repo:
     name: Config Sync Repository
     description: Repository URL for unified fleet configuration (FaserF/Jarvis).
+  enable_supervisor_helpers:
+    name: Enable Supervisor Helpers
+    description: Enable ha-dev Supervisor API helpers for logs and config checks.
+  enable_ha_dev_instance:
+    name: Enable Integrated HA Dev Test Instance
+    description: Automatically initialize and start an isolated Home Assistant Dev Test instance.
+  ha_dev_port:
+    name: HA Dev Test Instance Port
+    description: TCP port for the integrated Home Assistant Dev Test instance.
+  ha_dev_config_dir:
+    name: HA Dev Test Config Directory
+    description: Persistent directory for the integrated Home Assistant Dev Test instance.
   additional_packages:
     name: Additional APT Packages
     description: Debian packages to install and persist across container rebuilds.

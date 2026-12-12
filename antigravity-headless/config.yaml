@@ -1,8 +1,8 @@
 ---
 name: "Antigravity Headless"
-version: "0.1.0"
+version: "0.2.0"
 slug: "antigravity-headless"
-description: "Headless Google Antigravity CLI (agy) with Remote Control, persistent tmux, apt persistence, and ttyd Web Terminal Ingress."
+description: "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress."
 url: "https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless"
 arch:
   - aarch64
@@ -21,9 +21,17 @@ map:
   - ssl:rw
   - local_apps:rw
   - all_app_configs:rw
+ports:
+  8124/tcp: 8124
+ports_description:
+  8124/tcp: "Optional Integrated Home Assistant Dev Test Instance"
 options:
   auto_start_remote_control: true
   config_sync_repo: "https://github.com/FaserF/Jarvis.git"
+  enable_supervisor_helpers: true
+  enable_ha_dev_instance: false
+  ha_dev_port: 8124
+  ha_dev_config_dir: "/data/ha-dev-test"
   additional_packages: []
   max_memory_mb: 0
   cpu_priority: "low"
@@ -31,6 +39,10 @@ options:
 schema:
   auto_start_remote_control: "bool"
   config_sync_repo: "str?"
+  enable_supervisor_helpers: "bool"
+  enable_ha_dev_instance: "bool"
+  ha_dev_port: "port?"
+  ha_dev_config_dir: "str?"
   additional_packages: "list(str)?"
   max_memory_mb: "int?"
   cpu_priority: "list(normal|low|idle)?"

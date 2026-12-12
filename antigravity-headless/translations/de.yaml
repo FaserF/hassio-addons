@@ -5,6 +5,18 @@ configuration:
   config_sync_repo:
     name: Config-Sync-Repository
     description: Repository-URL fuer die einheitliche Fleet-Konfiguration (FaserF/Jarvis).
+  enable_supervisor_helpers:
+    name: Supervisor-Hilfstools aktivieren
+    description: Aktiviert ha-dev Supervisor-API-Helfer fuer Logs und Konfigurationspruefungen.
+  enable_ha_dev_instance:
+    name: Integrierte HA-Dev-Testinstanz aktivieren
+    description: Initialisiert und startet automatisch eine isolierte Home-Assistant-Dev-Testinstanz.
+  ha_dev_port:
+    name: HA-Dev-Testinstanz-Port
+    description: TCP-Port fuer die integrierte Home-Assistant-Dev-Testinstanz.
+  ha_dev_config_dir:
+    name: HA-Dev-Testinstanz-Verzeichnis
+    description: Persistentes Konfigurationsverzeichnis fuer die integrierte HA-Dev-Testinstanz.
   additional_packages:
     name: Zusaetzliche APT-Pakete
     description: Debian-Pakete, die dauerhaft installiert und bei Container-Rebuilds wiederhergestellt werden.
