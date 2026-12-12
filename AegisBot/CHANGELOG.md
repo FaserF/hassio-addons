@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.6 (2026-12-12)
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency fastapi to v0.168.0 ([#1483](https://github.com/FaserF/hassio-addons/issues/1483)) ([4e0b1551](https://github.com/FaserF/hassio-addons/commit/4e0b1551))
+
 ## 0.7.5 (2026-12-12)
 
 ### 🔧 Maintenance
