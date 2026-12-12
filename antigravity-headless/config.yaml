@@ -47,7 +47,8 @@ schema:
   enable_ha_dev_instance: "bool"
   ha_dev_port: "port?"
   ha_dev_config_dir: "str?"
-  additional_packages: "list(str)?"
+  additional_packages:
+    - "str?"
   max_memory_mb: "int?"
   cpu_priority: "list(normal|low|idle)?"
   log_level: "list(trace|debug|info|notice|warning|error|fatal)?"

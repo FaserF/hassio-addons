@@ -278,8 +278,9 @@
       "matchStrings": [
         "ARG ANTIGRAVITY_VERSION=[\"']?(?<currentValue>.+?)[\"']?\\s+"
       ],
-      "datasourceTemplate": "github-releases",
-      "depNameTemplate": "yottabit42/antigravity_headless"
+      "datasourceTemplate": "custom.antigravity-cli",
+      "depNameTemplate": "antigravity-cli",
+      "versioningTemplate": "semver"
     },
     {
       "customType": "regex",
@@ -393,6 +394,15 @@
       "versioningTemplate": "loose"
     }
   ],
+  "customDatasources": {
+    "antigravity-cli": {
+      "defaultRegistryUrlTemplate": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json",
+      "format": "json",
+      "transformTemplates": [
+        "{\"releases\": [{\"version\": version}]}"
+      ]
+    }
+  },
   "packageRules": [
     {
       "description": "Keep pydantic compatible with aiogram in AegisBot",

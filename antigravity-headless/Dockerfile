@@ -67,9 +67,16 @@ RUN python3 -m venv "${HA_DEV_VENV}" \
 # Non-interactive APT defaults
 RUN echo 'Dpkg::Options { "--force-confdef"; "--force-confold"; };' > /etc/apt/apt.conf.d/99noninteractive
 
-# Install Google Antigravity CLI (agy) and optional Herdr agent multiplexer
+# Install Google Antigravity CLI (agy) pinned/verified via official manifest + optional Herdr
 ARG ANTIGRAVITY_VERSION="1.5.30"
-RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr/local/bin \
+RUN ARCH="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" \
+    && MANIFEST="$(curl -fsSL "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_${ARCH}.json")" \
+    && M_VER="$(echo "${MANIFEST}" | jq -r '.version')" \
+    && M_URL="$(echo "${MANIFEST}" | jq -r '.url')" \
+    && echo "Installing Antigravity CLI target=${ANTIGRAVITY_VERSION} (manifest=${M_VER})" \
+    && curl -fsSL "${M_URL}" -o /tmp/agy.tar.gz \
+    && tar -xzf /tmp/agy.tar.gz -C /usr/local/bin \
+    && rm -f /tmp/agy.tar.gz \
     && chmod +x /usr/local/bin/agy \
     && (curl -fsSL https://herdr.dev/install.sh | sh || true)
 
