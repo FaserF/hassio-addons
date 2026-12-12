@@ -48,7 +48,7 @@ schema:
   ha_dev_port: "port?"
   ha_dev_config_dir: "str?"
   additional_packages:
-    - "str?"
+    - str
   max_memory_mb: "int?"
   cpu_priority: "list(normal|low|idle)?"
   log_level: "list(trace|debug|info|notice|warning|error|fatal)?"

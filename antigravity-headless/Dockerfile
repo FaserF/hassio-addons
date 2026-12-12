@@ -75,8 +75,11 @@ RUN ARCH="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" \
     && M_URL="$(echo "${MANIFEST}" | jq -r '.url')" \
     && echo "Installing Antigravity CLI target=${ANTIGRAVITY_VERSION} (manifest=${M_VER})" \
     && curl -fsSL "${M_URL}" -o /tmp/agy.tar.gz \
-    && tar -xzf /tmp/agy.tar.gz -C /usr/local/bin \
-    && rm -f /tmp/agy.tar.gz \
+    && mkdir -p /tmp/agy_ext \
+    && tar -xzf /tmp/agy.tar.gz -C /tmp/agy_ext \
+    && AGY_BIN="$(find /tmp/agy_ext -type f \( -name 'agy' -o -name 'cli*' -o -name 'antigravity*' \) | head -n 1)" \
+    && mv "${AGY_BIN}" /usr/local/bin/agy \
+    && rm -rf /tmp/agy.tar.gz /tmp/agy_ext \
     && chmod +x /usr/local/bin/agy \
     && (curl -fsSL https://herdr.dev/install.sh | sh || true)
 
