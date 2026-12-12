@@ -34,7 +34,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gzip \
     locales \
     tmux \
-    ttyd \
     openssh-client \
     python3 \
     python3-pip \
@@ -42,7 +41,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3-yaml \
     yamllint \
     shellcheck \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && ARCH="$(uname -m)" \
+    && curl -fsSL "https://github.com/tsl0922/ttyd/releases/latest/download/ttyd.${ARCH}" -o /usr/local/bin/ttyd \
+    && chmod +x /usr/local/bin/ttyd
 
 # Pre-install HA integration & add-on dev/test tools in isolated /opt/ha-dev-venv
 RUN python3 -m venv "${HA_DEV_VENV}" \
@@ -112,5 +114,5 @@ LABEL org.opencontainers.image.vendor="FaserF's Home Assistant Apps"
 LABEL org.opencontainers.image.authors="FaserF <https://github.com/FaserF>"
 LABEL org.opencontainers.image.licenses="MIT"
 LABEL org.opencontainers.image.url="https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless"
-LABEL org.opencontainers.image.documentation="https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless/blob/master/antigravity-headless/README.md"
+LABEL org.opencontainers.image.documentation="https://github.com/FaserF/hassio-addons/blob/master/antigravity-headless/README.md"
 LABEL org.opencontainers.image.created="${BUILD_DATE}"
