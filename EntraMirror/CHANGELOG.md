@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.2 (2026-12-12)
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency fastapi to v0.168.0 ([#1483](https://github.com/FaserF/hassio-addons/issues/1483)) ([4e0b1551](https://github.com/FaserF/hassio-addons/commit/4e0b1551))
+
+### 🔄 CI / CD
+
+- **ci:** Repair failing workflow run [#48799461664](https://github.com/FaserF/hassio-addons/issues/48799461664) ([#1488](https://github.com/FaserF/hassio-addons/issues/1488)) ([b8227fbf](https://github.com/FaserF/hassio-addons/commit/b8227fbf))
+
 ## 0.2.1 (2026-12-09)
 
 ### 🐛 Bug Fixes
