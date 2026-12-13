@@ -320,6 +320,47 @@ class Handler(BaseHTTPRequestHandler):
                     continue
             self._send_json(404, {"error": "target_account_file_not_found"})
             return
+        if path == "/accounts/login":
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(length).decode("utf-8", errors="replace")) if length > 0 else {}
+            except (ValueError, json.JSONDecodeError):
+                self._send_json(400, {"error": "invalid_json"})
+                return
+            oauth_raw = body.get("oauth_json") if isinstance(body, dict) else None
+            if isinstance(oauth_raw, str):
+                try:
+                    oauth_raw = json.loads(oauth_raw)
+                except json.JSONDecodeError:
+                    oauth_raw = None
+            if not isinstance(oauth_raw, dict) or not oauth_raw.get("id_token_email"):
+                self._send_json(400, {"error": "missing_valid_oauth_json"})
+                return
+            email = str(oauth_raw["id_token_email"]).strip()
+            ACCOUNTS_DIR.mkdir(parents=True, exist_ok=True)
+            (ACCOUNTS_DIR / f"{email}.json").write_text(json.dumps(oauth_raw), encoding="utf-8")
+            OAUTH_FILE.parent.mkdir(parents=True, exist_ok=True)
+            OAUTH_FILE.write_text(json.dumps(oauth_raw), encoding="utf-8")
+            os.chmod(OAUTH_FILE, 0o600)
+            CACHE_FILE.unlink(missing_ok=True)
+            self._send_json(200, {"ok": True, "active_account": email})
+            return
+        if path == "/accounts/logout":
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(length).decode("utf-8", errors="replace")) if length > 0 else {}
+            except (ValueError, json.JSONDecodeError):
+                body = {}
+            target = str((body or {}).get("account") or "").strip()
+            if target:
+                fp = ACCOUNTS_DIR / f"{target}.json"
+                fp.unlink(missing_ok=True)
+            cur = _read_oauth_payload().get("id_token_email")
+            if not target or cur == target:
+                OAUTH_FILE.unlink(missing_ok=True)
+            CACHE_FILE.unlink(missing_ok=True)
+            self._send_json(200, {"ok": True, "logged_out": target or cur})
+            return
         self._send_json(404, {"error": "not_found"})
 
 
