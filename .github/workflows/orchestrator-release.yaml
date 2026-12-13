@@ -1407,6 +1407,44 @@ jobs:
           build-args: |
             BUILD_DATE=${{ steps.date.outputs.date }}
 
+      - name: 📅 Get BUILD_DATE for Standalone Antigravity Headless
+        if: matrix.App == 'antigravity-headless'
+        id: date-agy
+        run: echo "date=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_OUTPUT"
+
+      - name: 🏷️ Extract Docker Metadata & OCI Labels for Standalone Antigravity Headless
+        if: matrix.App == 'antigravity-headless'
+        id: meta-standalone-agy
+        uses: docker/metadata-action@v6
+        with:
+          images: |
+            ghcr.io/${{ env.OWNER }}/antigravity-headless
+          labels: |
+            org.opencontainers.image.title=Antigravity Headless Standalone
+            org.opencontainers.image.description=Standalone Docker container for Antigravity Headless CLI & Remote Control.
+            org.opencontainers.image.vendor=FaserF's Home Assistant Apps
+            org.opencontainers.image.authors=FaserF <https://github.com/FaserF>
+            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.url=https://github.com/FaserF/ha-agy-headless
+            org.opencontainers.image.source=https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless
+            org.opencontainers.image.documentation=https://github.com/FaserF/hassio-addons/blob/master/antigravity-headless/README.md
+
+      - name: 🏗️ Build and Push Standalone Antigravity Headless Image (Docker Only)
+        if: matrix.App == 'antigravity-headless'
+        uses: docker/build-push-action@v7
+        with:
+          context: ./antigravity-headless
+          file: ./antigravity-headless/Dockerfile-standalone
+          push: true
+          tags: |
+            ghcr.io/${{ env.OWNER }}/antigravity-headless:latest
+            ghcr.io/${{ env.OWNER }}/antigravity-headless:${{ env.VERSION }}
+          labels: ${{ steps.meta-standalone-agy.outputs.labels }}
+          annotations: ${{ steps.meta-standalone-agy.outputs.annotations }}
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            BUILD_DATE=${{ steps.date-agy.outputs.date }}
+
       - name: 🔑 Generate Counterpart Sync Token
         id: sync-token
         if: github.event.inputs.changelog_only != 'true' && github.event.inputs.sync_counterpart != 'false'

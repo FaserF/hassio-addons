@@ -1,0 +1,52 @@
+# Only for Docker (cannot be used as HA addon)
+FROM debian:trixie-slim
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    IN_DOCKER=1 \
+    AGY_RUNTIME=antigravity-headless \
+    TERM=xterm-256color
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    git \
+    jq \
+    tmux \
+    cron \
+    openssh-client \
+    python3 \
+    sudo \
+    procps \
+    iputils-ping \
+    && rm -rf /var/lib/apt/lists/*
+
+# Pin version for Renovate custom.antigravity-cli tracking
+# renovate: datasource=custom.antigravity-cli depName=antigravity-cli
+ARG ANTIGRAVITY_VERSION="1.5.30"
+RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr/local/bin \
+    && chmod +x /usr/local/bin/agy \
+    && (curl -fsSL https://herdr.dev/install.sh | sh || true)
+
+COPY rootfs/usr/local/bin/agy-status-server.py /usr/local/bin/agy-status-server.py
+COPY rootfs/usr/local/bin/entrypoint-standalone.sh /usr/local/bin/entrypoint-standalone.sh
+COPY rootfs/usr/local/bin/host-exec /usr/local/bin/host-exec
+
+RUN chmod +x /usr/local/bin/agy-status-server.py /usr/local/bin/entrypoint-standalone.sh /usr/local/bin/host-exec
+
+EXPOSE 8091
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD ["curl", "--fail", "-s", "http://127.0.0.1:8091/health"]
+
+ENTRYPOINT ["/usr/local/bin/entrypoint-standalone.sh"]
+
+ARG BUILD_DATE
+LABEL org.opencontainers.image.title="Antigravity Headless Standalone" \
+      org.opencontainers.image.description="Standalone Docker container for Antigravity Headless CLI & Remote Control." \
+      org.opencontainers.image.vendor="FaserF's Home Assistant Apps" \
+      org.opencontainers.image.authors="FaserF <https://github.com/FaserF>" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.url="https://github.com/FaserF/ha-agy-headless" \
+      org.opencontainers.image.source="https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless" \
+      org.opencontainers.image.documentation="https://github.com/FaserF/hassio-addons/blob/master/antigravity-headless/README.md" \
+      org.opencontainers.image.created="${BUILD_DATE}"

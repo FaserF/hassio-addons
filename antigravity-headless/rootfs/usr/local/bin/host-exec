@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Guardrail wrapper for executing commands on the Docker host via SSH.
+set -euo pipefail
+
+if [ "$#" -eq 0 ]; then
+	echo "Usage: host-exec <command...>" >&2
+	exit 2
+fi
+
+CMD="$*"
+LOG_FILE="/var/log/host-exec.log"
+HOST_TARGET="${HOST_SSH_TARGET:-}"
+HOST_KEY="${HOST_SSH_KEY:-/run/secrets/host_ssh_key}"
+
+MUTATE_RE='(^|[[:space:];&|])(apt|apt-get|dpkg|pip|pip3|npm[[:space:]]+-g|yarn[[:space:]]+global|systemctl|rm[[:space:]]+-rf|mkfs|fdisk|reboot|shutdown|poweroff)([[:space:]]|$)'
+if [[ "$CMD" =~ $MUTATE_RE ]]; then
+	echo "[host-exec][WARNING] Host-mutating command detected: $CMD" >&2
+	echo "[host-exec][WARNING] Policy: install packages & system-critical tools INSIDE Docker, not on the host." >&2
+fi
+
+mkdir -p "$(dirname "$LOG_FILE")"
+printf '[%s] [node=%s] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "${AGY_NODE:-unknown}" "$CMD" >>"$LOG_FILE"
+
+if [ -z "$HOST_TARGET" ]; then
+	echo "[host-exec][ERROR] HOST_SSH_TARGET is not configured." >&2
+	exit 1
+fi
+
+exec ssh -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=accept-new -i "$HOST_KEY" "$HOST_TARGET" "$CMD"

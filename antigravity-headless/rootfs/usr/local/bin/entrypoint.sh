@@ -63,6 +63,8 @@ else
 	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "bash"
 fi
 
+python3 /usr/local/bin/agy-status-server.py >/var/log/agy-status-server.log 2>&1 &
+
 echo "===================================================================="
 echo "Antigravity Headless HA Add-on (Trixie base) started"
 echo "HA Dev Tools: ruff, mypy, pytest, yamllint, shellcheck, ha-dev"
