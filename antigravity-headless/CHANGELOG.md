@@ -5,6 +5,7 @@
 ### ✨ New Features
 
 - **antigravity-headless:** Add standalone Docker image and local status API ([5ad7c866](https://github.com/FaserF/hassio-addons/commit/5ad7c866))
+
 ## 0.2.0
 
 - Switched base image to `ghcr.io/home-assistant/base-debian:trixie` for parity with all Home Assistant add-ons.
