@@ -19,6 +19,13 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 # Base tools, tmux, ttyd (HA Ingress), HA dev/lint tools (shellcheck, yamllint, python3-venv), docker CLI
 # hadolint ignore=DL3008
+
+# App metadata (injected by CI)
+ENV APP_VERSION="0.3.0"
+ENV APP_NAME="Antigravity Headless"
+ENV APP_SLUG="antigravity-headless"
+ENV APP_UNSUPPORTED="false"
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
     apt-utils \
     ca-certificates \
