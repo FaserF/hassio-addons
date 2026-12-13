@@ -5,6 +5,7 @@ OPTIONS_FILE="/data/options.json"
 GEMINI_DIR="/data/root/.gemini"
 WORKSPACE_DIR="/data/workspaces"
 mkdir -p "${GEMINI_DIR}/config/plugins/apt-package-persistence/rules" "${WORKSPACE_DIR}"
+ln -sfn "${WORKSPACE_DIR}" /root/GitHub
 
 if [ ! -L /root/.gemini ]; then
 	rm -rf /root/.gemini

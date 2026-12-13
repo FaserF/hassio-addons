@@ -2,6 +2,7 @@
 set -euo pipefail
 
 mkdir -p /root/.gemini/config/plugins/apt-package-persistence/rules /root/workspaces
+ln -sfn /root/workspaces /root/GitHub
 
 if [ -x /opt/antigravity-config/sync-config.sh ]; then
 	/opt/antigravity-config/sync-config.sh || echo "[entrypoint] Warning: config sync failed"
