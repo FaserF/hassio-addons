@@ -31,6 +31,7 @@ options:
   database_url: ""
   developer_mode: false
   github_token: ""
+  vault_key: ""
 schema:
   certfile: str
   keyfile: str
@@ -41,6 +42,7 @@ schema:
   database_url: password?
   developer_mode: bool?
   github_token: password?
+  vault_key: password?
 # ports:
 #   # With host_network: true, we do not map ports via Docker.
 #   # The App binds directly to the ports defined in 'options'.

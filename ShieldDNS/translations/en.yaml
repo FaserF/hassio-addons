@@ -26,3 +26,6 @@ configuration:
   github_token:
     name: GitHub Token
     description: "Optional Personal Access Token for GitHub API access (useful for private repositories or rate limits)."
+  vault_key:
+    name: Credential Vault Key
+    description: "Optional master key for AES-256-GCM encryption of opt-in OpenWrt/Fritz!Box credentials (auto-generated in /data/.vault.key if empty)."

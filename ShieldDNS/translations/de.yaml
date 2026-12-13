@@ -26,3 +26,6 @@ configuration:
   github_token:
     name: GitHub Token
     description: "Optionales persönliches Zugriffs-Token für die GitHub-API (nützlich bei privaten Repositories oder Rate-Limits)."
+  vault_key:
+    name: Tresor-Schlüssel (Credential Vault)
+    description: "Optionaler Master-Schlüssel für die AES-256-GCM-Verschlüsselung gespeicherter OpenWrt/Fritz!Box-Zugangsdaten (wird sonst automatisch in /data/.vault.key erzeugt)."

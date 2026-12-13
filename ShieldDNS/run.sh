@@ -277,6 +277,10 @@ if [ -f "/data/options.json" ] && [ -n "$(command -v bashio::config)" ]; then
 		CUSTOM_DATABASE_URL=$(bashio::config 'database_url')
 	fi
 	export DATA_DIR="/data"
+	export SHIELDDNS_DATA_DIR="/data"
+	if bashio::config.has_value 'vault_key'; then
+		export SHIELDDNS_VAULT_KEY="$(bashio::config 'vault_key')"
+	fi
 
 	# Database Backend Configuration (Advanced: mariadb / external)
 	if [ "$DATABASE_TYPE" = "mariadb" ]; then
