@@ -44,7 +44,7 @@ def _agent_activity() -> tuple[bool, int, bool]:
         rc_active = False
         for line in res.stdout.splitlines():
             s = line.strip()
-            if not s or "agy-status-server" in s or "agy-attach" in s or "tmux" in s:
+            if not s or "<defunct>" in s or "agy-status-server" in s or "agy-attach" in s or "tmux" in s:
                 continue
             parts = s.split(None, 1)
             comm = parts[0]
