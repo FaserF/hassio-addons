@@ -21,7 +21,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Pin version for Renovate custom.antigravity-cli tracking
-# renovate: datasource=custom.antigravity-cli depName=antigravity-cli
+# renovate: datasource=github-releases depName=google-antigravity/antigravity-cli
 ARG ANTIGRAVITY_VERSION="1.5.30"
 RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr/local/bin \
     && chmod +x /usr/local/bin/agy \
