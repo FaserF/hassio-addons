@@ -34,6 +34,24 @@ def _cli_version() -> str | None:
     return None
 
 
+def _mac_address() -> str | None:
+    """Return primary non-loopback MAC address from /sys/class/net."""
+    net_dir = Path("/sys/class/net")
+    if not net_dir.is_dir():
+        return None
+    for iface in sorted(net_dir.iterdir()):
+        if iface.name == "lo" or iface.name.startswith(("veth", "br-", "docker")):
+            continue
+        addr_file = iface / "address"
+        try:
+            mac = addr_file.read_text(encoding="utf-8").strip().lower()
+            if mac and mac != "00:00:00:00:00:00":
+                return mac
+        except OSError:
+            continue
+    return None
+
+
 def _agent_activity() -> tuple[bool, int, bool]:
     """Return (agents_running, agent_count, remote_control_active)."""
     try:
@@ -234,6 +252,7 @@ class Handler(BaseHTTPRequestHandler):
             "remote_control_active": rc_active,
             "reachable": True,
             "version": _cli_version(),
+            "mac_address": _mac_address(),
             "runtime": RUNTIME_MODE,
             "state": "running" if running else "idle",
         }
