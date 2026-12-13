@@ -269,11 +269,20 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/switch":
             accounts = _list_accounts()
-            if len(accounts) < 2:
+            requested = ""
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+                if length > 0:
+                    body = json.loads(self.rfile.read(length).decode("utf-8", errors="replace"))
+                    if isinstance(body, dict):
+                        requested = str(body.get("account") or "").strip()
+            except (ValueError, json.JSONDecodeError):
+                requested = ""
+            if len(accounts) < 2 and not requested:
                 self._send_json(400, {"error": "only_one_account", "accounts": accounts})
                 return
             current = _read_oauth_payload().get("id_token_email")
-            nxt = accounts[(accounts.index(current) + 1) % len(accounts)] if current in accounts else accounts[0]
+            nxt = requested if requested in accounts else (accounts[(accounts.index(current) + 1) % len(accounts)] if current in accounts else accounts[0])
             for fp in sorted(ACCOUNTS_DIR.glob("*.json")):
                 try:
                     data = json.loads(fp.read_text(encoding="utf-8"))
