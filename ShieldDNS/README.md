@@ -108,6 +108,7 @@ dot_port: 853
 github_token: ''
 keyfile: privkey.pem
 log_level: info
+vault_key: ''
 ```
 
 ---
