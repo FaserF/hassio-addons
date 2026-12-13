@@ -96,7 +96,9 @@ def _parse_iso(ts_str: str) -> float:
         return 0.0
 
 
-def _extract_pool(models: dict[str, Any], keys: tuple[str, ...], fallback: str) -> tuple[float | None, float | None, float | None]:
+def _extract_pool(
+    models: dict[str, Any], keys: tuple[str, ...], fallback: str
+) -> tuple[float | None, float | None, float | None]:
     matched = [
         models[k]["quotaInfo"]
         for k in keys
@@ -110,7 +112,9 @@ def _extract_pool(models: dict[str, Any], keys: tuple[str, ...], fallback: str) 
         ]
     if not matched:
         return None, None, None
-    worst = min(matched, key=lambda q: (float(q.get("remainingFraction") or 0.0), -_parse_iso(str(q.get("resetTime") or ""))))
+    worst = min(
+        matched, key=lambda q: (float(q.get("remainingFraction") or 0.0), -_parse_iso(str(q.get("resetTime") or "")))
+    )
     rem = worst.get("remainingFraction")
     rem_f = float(rem) if rem is not None else None
     reset_ts = _parse_iso(str(worst.get("resetTime") or "")) or None
@@ -168,20 +172,24 @@ def _probe_quota_cached() -> dict[str, Any]:
             models = data.get("models") if isinstance(data, dict) else None
             if isinstance(models, dict):
                 g_rem, g_rst, g_wk = _extract_pool(
-                    models, ("gemini-4-hydrogen-sonar", "gemini-3.8-flash-tiered", "gemini-2.5-pro", "gemini-3-flash"), "gemini"
+                    models,
+                    ("gemini-4-hydrogen-sonar", "gemini-3.8-flash-tiered", "gemini-2.5-pro", "gemini-3-flash"),
+                    "gemini",
                 )
                 c_rem, c_rst, c_wk = _extract_pool(
                     models, ("claude-sonnet-4-6", "claude-opus-4-6-thinking", "gpt-oss-120b-medium"), "claude"
                 )
-                result.update({
-                    "gemini_rem": g_rem,
-                    "claude_rem": c_rem,
-                    "gemini_reset": g_rst,
-                    "claude_reset": c_rst,
-                    "gemini_weekly_reset": g_wk,
-                    "claude_weekly_reset": c_wk,
-                    "quota_exhausted": bool(g_rem is not None and g_rem <= 0.05),
-                })
+                result.update(
+                    {
+                        "gemini_rem": g_rem,
+                        "claude_rem": c_rem,
+                        "gemini_reset": g_rst,
+                        "claude_reset": c_rst,
+                        "gemini_weekly_reset": g_wk,
+                        "claude_weekly_reset": c_wk,
+                        "quota_exhausted": bool(g_rem is not None and g_rem <= 0.05),
+                    }
+                )
                 break
         except urllib.error.HTTPError as exc:
             negative = True
@@ -197,7 +205,9 @@ def _probe_quota_cached() -> dict[str, Any]:
             continue
 
     try:
-        CACHE_FILE.write_text(json.dumps({"email": email, "ts": now, "negative": negative, "data": result}), encoding="utf-8")
+        CACHE_FILE.write_text(
+            json.dumps({"email": email, "ts": now, "negative": negative, "data": result}), encoding="utf-8"
+        )
     except OSError:
         pass
     return result
@@ -245,7 +255,11 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path in ("/update", "/update-cli"):
             res = subprocess.run(
-                ["bash", "-c", "curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr/local/bin && chmod +x /usr/local/bin/agy"],
+                [
+                    "bash",
+                    "-c",
+                    "curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr/local/bin && chmod +x /usr/local/bin/agy",
+                ],
                 capture_output=True,
                 text=True,
                 timeout=120,
