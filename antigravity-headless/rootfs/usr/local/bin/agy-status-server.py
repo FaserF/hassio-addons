@@ -282,7 +282,11 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json(400, {"error": "only_one_account", "accounts": accounts})
                 return
             current = _read_oauth_payload().get("id_token_email")
-            nxt = requested if requested in accounts else (accounts[(accounts.index(current) + 1) % len(accounts)] if current in accounts else accounts[0])
+            nxt = (
+                requested
+                if requested in accounts
+                else (accounts[(accounts.index(current) + 1) % len(accounts)] if current in accounts else accounts[0])
+            )
             for fp in sorted(ACCOUNTS_DIR.glob("*.json")):
                 try:
                     data = json.loads(fp.read_text(encoding="utf-8"))
