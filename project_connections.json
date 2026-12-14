@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-14T14:27:13.807259",
+  "timestamp": "2026-12-14T15:12:22.622447",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -145,6 +145,7 @@
           "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-notifications/SKILL.md",
           "antigravity-headless/rootfs/usr/lib/bashio/banner.sh",
           "antigravity-headless/rootfs/usr/local/bin/agy-status-server.py",
+          "antigravity-headless/rootfs/usr/local/bin/agy_quota_probe.py",
           "antigravity-headless/rootfs/usr/local/bin/agy_watchdog.py",
           "antigravity-headless/rootfs/usr/local/bin/entrypoint-standalone.sh",
           "antigravity-headless/rootfs/usr/local/bin/entrypoint.sh",
@@ -303,7 +304,7 @@
     },
     "epicgamesfree": {
       "name": "Epic Games Freebies Claimer (Deprecated)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "[DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-gamesfree Home Assistant integration.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-epicgamesfree-{arch}",
@@ -349,7 +350,7 @@
     },
     "googlehome": {
       "name": "Google Auth Hub (Deprecated)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "description": "[DEPRECATED] No longer maintained. Replaced by native token & FindMy management inside FaserF/ha-googlehome.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-googlehome-{arch}",
@@ -451,7 +452,7 @@
     },
     "openssl": {
       "name": "OpenSSL (Deprecated)",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "description": "[DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-openssl-{arch}",
@@ -607,7 +608,7 @@
     },
     "tado_aa": {
       "name": "Tado Auto Assist (Deprecated)",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "description": "[DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-tado_aa Home Assistant integration.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-tado_aa-{arch}",
@@ -627,7 +628,7 @@
     },
     "traderepublic": {
       "name": "Trade Republic Headless Browser (Deprecated)",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "description": "[DEPRECATED] No longer maintained. Replaced by native Trade Republic support inside FaserF/ha-finance-hub.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-traderepublic-{arch}",
