@@ -4,7 +4,7 @@
 > **This add-on is deprecated and no longer receives updates.**
 > Please migrate to the native integration **[FaserF/ha-googlehome](https://github.com/FaserF/ha-googlehome)**.
 > Updating `ha-googlehome` automatically imports your `session.json` tokens & FindMy keys and stops this add-on.
- Documentation
+> Documentation
 
 The **Google Auth Hub** _(formerly Google Home Token Hub)_ app handles authentication and token generation for both **[ha-googlehome](https://github.com/FaserF/ha-googlehome)** and **[BSkando/GoogleFindMy-HA](https://github.com/BSkando/GoogleFindMy-HA)** (v1.9+).
 

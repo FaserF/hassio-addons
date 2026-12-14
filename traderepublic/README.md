@@ -1,19 +1,13 @@
-# Trade Republic Headless Browser (DEPRECATED)
-
-> [!CAUTION]
-> **DEPRECATED — NO FURTHER UPDATES**
->
-> This add-on has been replaced by native Trade Republic integration inside **[FaserF/ha-finance-hub](https://github.com/FaserF/ha-finance-hub)**.
-
+# Trade Republic Headless Browser (Deprecated)
 
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/traderepublic/logo.png" width="100" alt="Logo" />
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_traderepublic)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-1.2.7-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-traderepublic)
+[![Docker Image](https://img.shields.io/badge/docker-1.3.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-traderepublic)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
-> Trade Republic Headless Browser & Session Provider (WAF Solver & Keep-Alive).
+> [DEPRECATED] No longer maintained. Replaced by native Trade Republic support inside FaserF/ha-finance-hub.
 
 📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/traderepublic/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/traderepublic/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
@@ -22,12 +16,6 @@
 ## 📖 About
 
 ﻿# Trade Republic Headless Browser (DEPRECATED)
-
-> [!CAUTION]
-> **DEPRECATED — NO FURTHER UPDATES**
->
-> This add-on has been replaced by native Trade Republic integration inside **[FaserF/ha-finance-hub](https://github.com/FaserF/ha-finance-hub)**.
- (Home Assistant Add-on)
 
 This Home Assistant Add-on provides an automated headless browser service powered by Chromium & Playwright. It solves AWS WAF Bot Control challenges and maintains persistent, auto-refreshed sessions for Trade Republic.
 

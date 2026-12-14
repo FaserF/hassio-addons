@@ -4,7 +4,6 @@ slug: "traderepublic"
 image: ghcr.io/faserf/hassio-addons-traderepublic-{arch}
 description: "[DEPRECATED] No longer maintained. Replaced by native Trade Republic support inside FaserF/ha-finance-hub."
 url: "https://github.com/FaserF/ha-finance-hub"
-stage: deprecated
 arch:
   - aarch64
   - amd64
