@@ -47,12 +47,12 @@ RUN git clone --depth 1 https://github.com/blx10/AGY-Context-Plugin.git /tmp/agy
     && rm -rf /tmp/agy-context-plugin /usr/local/share/antigravity/plugins/context-tui/.git
 
 COPY rootfs/usr/local/bin/agy-attach /usr/local/bin/agy-attach
-
+COPY rootfs/usr/local/bin/agy_watchdog.py /usr/local/bin/agy_watchdog.py
 COPY rootfs/usr/local/bin/agy-status-server.py /usr/local/bin/agy-status-server.py
 COPY rootfs/usr/local/bin/entrypoint-standalone.sh /usr/local/bin/entrypoint-standalone.sh
 COPY rootfs/usr/local/bin/host-exec /usr/local/bin/host-exec
 
-RUN chmod +x /usr/local/bin/agy-attach /usr/local/bin/agy-status-server.py /usr/local/bin/entrypoint-standalone.sh /usr/local/bin/host-exec
+RUN chmod +x /usr/local/bin/agy-attach /usr/local/bin/agy_watchdog.py /usr/local/bin/agy-status-server.py /usr/local/bin/entrypoint-standalone.sh /usr/local/bin/host-exec
 
 EXPOSE 8091 7681
 

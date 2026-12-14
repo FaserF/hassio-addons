@@ -2,6 +2,9 @@ configuration:
   auto_start_remote_control:
     name: Auto-start Remote Control
     description: Automatically start agy --remote-control in the persistent tmux session on boot.
+  auto_resume_tasks:
+    name: Auto-resume Interrupted Tasks
+    description: Automatically resume interrupted or unfinished Antigravity tasks on account switch and via the 24/7 local watchdog.
   auto_install_integration:
     name: Auto-install Custom Integration
     description: Automatically install and update the ha-agy-headless custom integration in /homeassistant/custom_components.

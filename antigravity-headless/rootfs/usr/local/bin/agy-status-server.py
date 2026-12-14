@@ -15,6 +15,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from agy_watchdog import (
+    get_resume_state,
+    inspect_unfinished_tasks,
+    is_auto_resume_enabled,
+    resume_conversation,
+    set_auto_resume_enabled,
+    start_watchdog,
+)
+
 PORT = int(os.environ.get("AGY_STATUS_PORT", "8091"))
 TERMINAL_PORT = int(os.environ.get("AGY_TERMINAL_PORT", "7681"))
 OAUTH_FILE = Path(os.environ.get("AGY_OAUTH_FILE", "/root/.gemini/antigravity-cli/antigravity-oauth-token"))
@@ -369,7 +378,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
-        self.wfile.write(raw)
+        try:
+            self.wfile.write(raw)
+        except (BrokenPipeError, ConnectionResetError):
+            LOG.debug("Client disconnected before response completed")
 
     def _read_json_body(self) -> dict[str, Any] | None:
         try:
@@ -390,6 +402,8 @@ class Handler(BaseHTTPRequestHandler):
         local_exhausted, exhaust_src = _detect_local_quota_exhaustion()
         oauth = _read_oauth_payload()
         authenticated = bool(str(oauth.get("id_token_email") or "").strip())
+        tasks_info = inspect_unfinished_tasks(CLI_DATA_DIR)
+        resume_info = get_resume_state()
         health: dict[str, Any] = {
             "running": running,
             "agents_running": agents_running,
@@ -402,6 +416,8 @@ class Handler(BaseHTTPRequestHandler):
             "terminal_port": TERMINAL_PORT,
             "state": "running" if running else "idle",
             "quota_exhausted": local_exhausted,
+            **tasks_info,
+            **resume_info,
         }
         if local_exhausted:
             health["tos_status"] = "rate_limited"
@@ -440,6 +456,21 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/switch":
             self._handle_switch()
+            return
+        if path == "/resume":
+            body = self._read_json_body() or {}
+            conv_id = str(body.get("conversation_id") or "").strip() or None
+            prompt = str(body.get("prompt") or "").strip() or None
+            res = resume_conversation(conv_id=conv_id, prompt=prompt, trigger="manual")
+            self._send_json(200 if res.get("ok") else 500, res)
+            return
+        if path == "/config/auto-resume":
+            body = self._read_json_body()
+            if body is None or "enabled" not in body:
+                self._send_json(400, {"error": "invalid_payload", "detail": 'Expected {"enabled": bool}'})
+                return
+            enabled = set_auto_resume_enabled(bool(body["enabled"]))
+            self._send_json(200, {"ok": True, "auto_resume_enabled": enabled})
             return
         if path == "/accounts/login":
             self._handle_login()
@@ -484,9 +515,18 @@ class Handler(BaseHTTPRequestHandler):
                     OAUTH_FILE.write_text(json.dumps(data), encoding="utf-8")
                     os.chmod(OAUTH_FILE, 0o600)
                     CACHE_FILE.unlink(missing_ok=True)
-                    _respawn_agy_tmux()
-                    LOG.info("Switched active account -> %s", nxt)
-                    self._send_json(200, {"ok": True, "active_account": nxt})
+                    auto_resume = body.get("auto_resume")
+                    should_resume = is_auto_resume_enabled() if auto_resume is None else bool(auto_resume)
+                    resumed_id = None
+                    if should_resume:
+                        pending = inspect_unfinished_tasks(CLI_DATA_DIR).get("unfinished_task_id")
+                        if pending:
+                            resume_conversation(pending, trigger="account_switch")
+                            resumed_id = pending
+                    if not resumed_id:
+                        _respawn_agy_tmux()
+                    LOG.info("Switched active account -> %s (resumed=%s)", nxt, resumed_id)
+                    self._send_json(200, {"ok": True, "active_account": nxt, "resumed_task_id": resumed_id})
                     return
             except (OSError, json.JSONDecodeError) as exc:
                 LOG.debug("Failed reading account %s: %s", fp.name, exc)
@@ -538,5 +578,11 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    start_watchdog(
+        CLI_DATA_DIR,
+        agent_activity_fn=_agent_activity,
+        is_authenticated_fn=lambda: bool(str(_read_oauth_payload().get("id_token_email") or "").strip()),
+        is_rate_limited_fn=_detect_local_quota_exhaustion,
+    )
     LOG.info("Listening on 0.0.0.0:%s (runtime=%s, log_level=%s)", PORT, RUNTIME_MODE, _RAW_LVL)
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

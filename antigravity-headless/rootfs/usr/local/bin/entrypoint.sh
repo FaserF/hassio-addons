@@ -13,6 +13,7 @@ if [ ! -L /root/.gemini ]; then
 fi
 
 AUTO_RC="true"
+AUTO_RESUME="true"
 AUTO_INSTALL_INT="true"
 ENABLE_HA_DEV="false"
 HA_DEV_PORT="8124"
@@ -23,6 +24,7 @@ LOG_LEVEL="info"
 
 if [ -f "${OPTIONS_FILE}" ]; then
 	AUTO_RC="$(jq -r '.auto_start_remote_control // true' "${OPTIONS_FILE}")"
+	AUTO_RESUME="$(jq -r '.auto_resume_tasks // true' "${OPTIONS_FILE}")"
 	AUTO_INSTALL_INT="$(jq -r '.auto_install_integration // true' "${OPTIONS_FILE}")"
 	ENABLE_HA_DEV="$(jq -r '.enable_ha_dev_instance // false' "${OPTIONS_FILE}")"
 	HA_DEV_PORT="$(jq -r '.ha_dev_port // 8124' "${OPTIONS_FILE}")"
@@ -63,6 +65,7 @@ esac
 
 export AGY_LOG_LEVEL="${LOG_LEVEL}"
 export AUTO_START_REMOTE_CONTROL="${AUTO_RC}"
+export AGY_AUTO_RESUME="${AUTO_RESUME}"
 
 cat <<'EOF' >/root/.gitconfig
 [user]

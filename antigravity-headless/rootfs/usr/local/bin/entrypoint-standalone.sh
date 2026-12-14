@@ -8,6 +8,7 @@ info | notice) TTYD_LOG_LEVEL="3" ;;
 *) TTYD_LOG_LEVEL="1" ;;
 esac
 export AGY_LOG_LEVEL="${LOG_LEVEL}"
+export AGY_AUTO_RESUME="${AGY_AUTO_RESUME:-true}"
 
 mkdir -p /root/.gemini/config/plugins/apt-package-persistence/rules /root/workspaces
 if [ ! -e /root/GitHub ]; then

@@ -29,6 +29,7 @@ ports_description:
   8124/tcp: "Optional Integrated Home Assistant Dev Test Instance"
 options:
   auto_start_remote_control: true
+  auto_resume_tasks: true
   auto_install_integration: true
   config_sync_repo: ""
   config_sync_subpath: ""
@@ -42,6 +43,7 @@ options:
   log_level: "info"
 schema:
   auto_start_remote_control: "bool"
+  auto_resume_tasks: "bool"
   auto_install_integration: "bool"
   config_sync_repo: "str?"
   config_sync_subpath: "str?"
