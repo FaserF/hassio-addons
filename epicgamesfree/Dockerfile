@@ -15,7 +15,7 @@ ENV APP_UNSUPPORTED="true"
 ENV APP_VERSION="0.2.0"
 ENV APP_NAME="Epic Games Freebies Claimer (Deprecated)"
 ENV APP_SLUG="epicgamesfree"
-ENV APP_UNSUPPORTED="false"
+ENV APP_UNSUPPORTED="true"
 
 RUN \
   apk upgrade --no-cache --available \

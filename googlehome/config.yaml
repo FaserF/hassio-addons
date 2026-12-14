@@ -34,3 +34,4 @@ hassio_api: true
 ingress: true
 ingress_port: 8195
 ingress_entry: /
+stage: deprecated

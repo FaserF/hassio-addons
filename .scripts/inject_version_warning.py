@@ -35,6 +35,8 @@ def get_addon_info(addon_path: str) -> dict:
         "name": os.path.basename(addon_path.rstrip("/\\")),
         "slug": os.path.basename(addon_path.rstrip("/\\")),
         "folder": os.path.basename(addon_path.rstrip("/\\")),
+        "url": "",
+        "stage": "",
     }
 
     if not os.path.exists(config_path):
@@ -52,6 +54,8 @@ def get_addon_info(addon_path: str) -> dict:
             info["version"] = str(config.get("version", "unknown"))
             info["name"] = config.get("name", info["name"])
             info["slug"] = config.get("slug", info["slug"])
+            info["url"] = str(config.get("url", ""))
+            info["stage"] = str(config.get("stage", ""))
     except (yaml.YAMLError, OSError, ValueError) as e:
         print(f"⚠️ Could not read config: {e}")
 
@@ -180,8 +184,38 @@ _show_app_banner() {{
 
     # Status indicator
     if [ "$UNSUPPORTED" = "true" ]; then
-        bashio::log.error "🚨 STATUS: UNSUPPORTED"
-        bashio::log.error "   This App is no longer maintained!"
+        bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        bashio::log.error "🚨 DEPRECATED / UNSUPPORTED ADD-ON"
+        bashio::log.error "   This App is no longer maintained and will NOT start!"
+        local _SUC_URL="{addon_info.get('url', '')}"
+        if [ -n "$_SUC_URL" ]; then
+            bashio::log.error "   Successor: $_SUC_URL"
+        fi
+        bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        if [[ "$_SUC_URL" == https://github.com/* ]] && [[ "$_SUC_URL" != *"hassio-addons"* ]] && [ -d "/config" ]; then
+            local _REPO_SLUG="${{_SUC_URL#https://github.com/}}"
+            _REPO_SLUG="${{_REPO_SLUG%.git}}"
+            if command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
+                bashio::log.info "📦 Auto-installing successor integration from $_REPO_SLUG..."
+                mkdir -p /tmp/ha_suc /config/custom_components
+                if curl -fsSL -o /tmp/ha_suc.tar.gz "https://github.com/$_REPO_SLUG/archive/refs/heads/main.tar.gz" 2>/dev/null; then
+                    if tar -xzf /tmp/ha_suc.tar.gz -C /tmp/ha_suc 2>/dev/null; then
+                        cp -rf /tmp/ha_suc/*/custom_components/* /config/custom_components/ 2>/dev/null || true
+                        bashio::log.info "✅ Installed successor integration into /config/custom_components/"
+                    fi
+                    rm -rf /tmp/ha_suc /tmp/ha_suc.tar.gz
+                fi
+            fi
+            mkdir -p "/config/.migrated_addons/{addon_info.get('slug', '')}"
+            cp -f /data/options.json "/config/.migrated_addons/{addon_info.get('slug', '')}/" 2>/dev/null || true
+            cp -f /data/session.json "/config/.migrated_addons/{addon_info.get('slug', '')}/" 2>/dev/null || true
+        fi
+        if [ -n "${{SUPERVISOR_TOKEN:-}}" ] && command -v curl >/dev/null 2>&1; then
+            curl -sf -X POST -H "Authorization: Bearer ${{SUPERVISOR_TOKEN}}" "http://supervisor/addons/self/stop" >/dev/null 2>&1 || true
+        elif type bashio::app.stop >/dev/null 2>&1; then
+            bashio::app.stop 2>/dev/null || true
+        fi
+        exit 0
     elif [[ "$VERSION" == *"-dev"* ]]; then
         bashio::log.warning "🚧 STATUS: DEVELOPMENT"
         bashio::log.warning "   This is a development build!"

@@ -8,6 +8,9 @@ arch:
   - aarch64
   - amd64
 startup: services
+map:
+  - homeassistant_config:rw
+hassio_api: true
 ingress: true
 ingress_port: 3000
 panel_icon: mdi:gamepad-variant
@@ -19,4 +22,4 @@ options:
   auto_claim: true
   cron_schedule: "10 17 * * 4"
   log_level: info
-stage: experimental
+stage: deprecated

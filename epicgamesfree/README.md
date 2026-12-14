@@ -1,13 +1,20 @@
-# Epic Games Freebies Claimer (Deprecated)
+# Epic Games Freebies Claimer (DEPRECATED)
+
+> [!CAUTION]
+> **DEPRECATED — NO FURTHER UPDATES**
+>
+> This add-on has been replaced by the native Home Assistant integration **[FaserF/ha-gamesfree](https://github.com/FaserF/ha-gamesfree)**.
+> `ha-gamesfree` supports **Epic Games Store**, **Amazon Prime Gaming**, **GOG**, **Steam**, and **Unreal Engine / Fab** natively with an embedded Home Assistant 2026.12 sidebar panel, sensors, buttons, calendar, and automatic migration from this add-on.
+
 
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/epicgamesfree/logo.png" width="100" alt="Logo" />
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_epicgamesfree)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-0.2.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-epicgamesfree)
+[![Docker Image](https://img.shields.io/badge/docker-0.1.3-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-epicgamesfree)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
-> [DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-gamesfree Home Assistant integration.
+> Automatically login, persist session in /data, and claim promotional free games from Epic Games Store
 
 📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/epicgamesfree/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/epicgamesfree/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
