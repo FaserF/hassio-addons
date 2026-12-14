@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.1 (2026-12-14)
+
+> [!CAUTION]
+> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.
+> **AUTOMATIC MIGRATION:** Updating to this release will **AUTOMATICALLY** install the native replacement integration, migrate your existing configuration/data, register it in **Home Assistant Marketplace**, and stop this add-on.
+> Replacement repository: [https://github.com/FaserF/ha-googlehome](https://github.com/FaserF/ha-googlehome)
+
+- Manual release via Orchestrator
+
 ## 2.0.0 (2026-12-14)
 
 > [!CAUTION]

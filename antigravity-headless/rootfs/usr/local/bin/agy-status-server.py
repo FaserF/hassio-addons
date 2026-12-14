@@ -10,11 +10,18 @@ import re
 import shutil
 import subprocess
 import time
-from datetime import datetime
+from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from agy_quota_probe import (
+    extract_context_metrics,
+    extract_quota_buckets,
+    parse_cli_version,
+    parse_iso_ts,
+    probe_oauth_cloudcode,
+)
 from agy_watchdog import (
     get_resume_state,
     inspect_unfinished_tasks,
@@ -65,7 +72,7 @@ def _cli_version() -> str | None:
     try:
         res = subprocess.run(["agy", "--version"], capture_output=True, text=True, timeout=5, check=False)
         if res.returncode == 0 and res.stdout.strip():
-            return res.stdout.strip().splitlines()[0].split()[0]
+            return parse_cli_version(res.stdout)
     except (OSError, subprocess.SubprocessError) as exc:
         LOG.debug("Failed to read agy --version: %s", exc)
     return None
@@ -143,12 +150,7 @@ def _list_accounts() -> list[str]:
 
 
 def _parse_iso(ts_str: str) -> float:
-    if not ts_str:
-        return 0.0
-    try:
-        return datetime.fromisoformat(ts_str.replace("Z", "+00:00")).timestamp()
-    except ValueError:
-        return 0.0
+    return parse_iso_ts(ts_str) or 0.0
 
 
 def _respawn_agy_tmux() -> None:
@@ -245,72 +247,27 @@ def _run_agy_usage_json(home_dir: Path | None = None) -> dict[str, Any] | None:
 
 def _extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
     """Normalize quota buckets from context-tui snapshot or agy usage --json."""
-    out: dict[str, Any] = {}
-    q = payload.get("liveQuota") or payload.get("quota") or payload
-    if not isinstance(q, dict):
-        return out
-
-    def _pick(group_keys: tuple[str, ...]) -> tuple[float | None, float | None, float | None]:
-        for gk in group_keys:
-            grp = q.get(gk)
-            if not isinstance(grp, dict):
-                continue
-            five_h = grp.get("fiveHour") or grp.get("5h") or grp
-            weekly = grp.get("weekly") or grp.get("7d") or {}
-            rem = five_h.get("remainingPct") if isinstance(five_h, dict) else None
-            if rem is None and isinstance(five_h, dict):
-                rem = five_h.get("remainingFraction")
-            rem_f = (float(rem) / 100.0 if float(rem) > 1.0 else float(rem)) if rem is not None else None
-            rst = _parse_iso(str((five_h or {}).get("resetTime") or "")) or None
-            wk_rst = _parse_iso(str((weekly or {}).get("resetTime") or "")) or None
-            return rem_f, rst, wk_rst
-        return None, None, None
-
-    g_rem, g_rst, g_wk = _pick(("gemini", "Gemini"))
-    c_rem, c_rst, c_wk = _pick(("claude", "3p", "thirdParty", "claudeGpt"))
-    if g_rem is not None:
-        out.update({"gemini_rem": g_rem, "gemini_reset": g_rst, "gemini_weekly_reset": g_wk})
-    if c_rem is not None:
-        out.update({"claude_rem": c_rem, "claude_reset": c_rst, "claude_weekly_reset": c_wk})
-    if g_rem is not None and g_rem <= 0.05:
-        out["quota_exhausted"] = True
-    return out
+    return extract_quota_buckets(payload)
 
 
 def _extract_context_metrics(snap: dict[str, Any] | None) -> dict[str, Any]:
     """Extract local context, cache, efficiency, burn-rate & cost metrics from AGY-Context-Plugin."""
-    if not isinstance(snap, dict):
-        return {"context_plugin_available": False}
+    return extract_context_metrics(snap)
 
-    ctx = snap.get("context") or snap.get("totals") or {}
-    kpis = snap.get("kpis") or {}
-    cost = snap.get("cost") or snap.get("billing") or {}
-    eta = snap.get("burnRateEta") or snap.get("burnEta") or kpis.get("burnRateEta")
 
-    used = ctx.get("totalTokens") or snap.get("totalTokens") or kpis.get("tokensUsed")
-    limit = ctx.get("limit") or snap.get("contextLimit") or kpis.get("contextLimit")
-    pct = ctx.get("usagePct") or kpis.get("contextPct")
-    if pct is None and isinstance(used, (int, float)) and isinstance(limit, (int, float)) and limit > 0:
-        pct = round((float(used) / float(limit)) * 100.0, 1)
-
-    return {
-        "context_plugin_available": True,
-        "context_usage_pct": round(float(pct), 1) if isinstance(pct, (int, float)) else None,
-        "context_tokens_used": int(used) if isinstance(used, (int, float)) else None,
-        "context_limit": int(limit) if isinstance(limit, (int, float)) else None,
-        "prompt_cache_hit_pct": kpis.get("sessionCacheHitPct") or kpis.get("cacheHitPct"),
-        "efficiency_score": kpis.get("efficiencyScore") or snap.get("efficiencyScore"),
-        "burn_rate_eta": eta,
-        "cost_today_usd": (cost.get("today") or {}).get("usd")
-        if isinstance(cost.get("today"), dict)
-        else cost.get("todayUsd"),
-        "cost_30d_usd": (cost.get("30d") or {}).get("usd")
-        if isinstance(cost.get("30d"), dict)
-        else cost.get("thirtyDayUsd"),
-        "cost_session_quota_pct": kpis.get("sessionQuotaPct"),
-        "active_conversations": snap.get("conversationCount"),
-        "accounts_usage": snap.get("accounts") if isinstance(snap.get("accounts"), dict) else None,
-    }
+def _sync_active_account_file(payload: dict[str, Any]) -> None:
+    """Persist active OAuth payload into ACCOUNTS_DIR/<email>.json if missing."""
+    email = str(payload.get("id_token_email") or "").strip()
+    if not email:
+        return
+    try:
+        ACCOUNTS_DIR.mkdir(parents=True, exist_ok=True)
+        fp = ACCOUNTS_DIR / f"{email}.json"
+        if not fp.exists():
+            fp.write_text(json.dumps(payload), encoding="utf-8")
+            os.chmod(fp, 0o600)
+    except OSError as exc:
+        LOG.debug("Account backup sync skipped for %s: %s", email, exc)
 
 
 def _probe_account_isolated(account_file: Path, email: str, force: bool = False) -> dict[str, Any]:
@@ -339,20 +296,28 @@ def _probe_account_isolated(account_file: Path, email: str, force: bool = False)
         "last_checked": int(now),
     }
     try:
+        raw_oauth = json.loads(account_file.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(prefix="agy_probe_") as tmp_home:
             cli_dir = Path(tmp_home) / ".gemini" / "antigravity-cli"
             cli_dir.mkdir(parents=True, exist_ok=True)
             oauth_dst = cli_dir / "antigravity-oauth-token"
-            oauth_dst.write_text(account_file.read_text(encoding="utf-8"), encoding="utf-8")
+            oauth_dst.write_text(json.dumps(raw_oauth), encoding="utf-8")
             os.chmod(oauth_dst, 0o600)
             usage = _run_agy_usage_json(home_dir=Path(tmp_home))
             buckets = _extract_quota_buckets(usage or {}) if usage else {}
+            if not buckets or "subscription" not in buckets or buckets.get("gemini_rem") is None:
+                cc_data = probe_oauth_cloudcode(raw_oauth if isinstance(raw_oauth, dict) else {}, cli_ver=_cli_version())
+                for k, v in cc_data.items():
+                    if k not in buckets or buckets[k] is None:
+                        buckets[k] = v
             result.update(buckets)
             if isinstance(result.get("gemini_rem"), (int, float)) and result["gemini_rem"] <= 0.05:
                 result["quota_exhausted"] = True
                 result["eligible"] = False
+            if not bool(result.get("tos_healthy", True)):
+                result["eligible"] = False
             acct_cache.write_text(
-                json.dumps({"email": email, "ts": now, "negative": not bool(buckets), "data": result}),
+                json.dumps({"email": email, "ts": now, "negative": result.get("gemini_rem") is None, "data": result}),
                 encoding="utf-8",
             )
     except Exception as exc:
@@ -411,15 +376,19 @@ def _probe_all_accounts_quota(force: bool = False) -> dict[str, Any]:
 def _probe_quota_cached(force: bool = False) -> dict[str, Any]:
     payload = _read_oauth_payload()
     email = str(payload.get("id_token_email") or "").strip() or None
+    now_iso = datetime.now(tz=UTC).isoformat()
     if not email:
         return {
             "active_account": None,
+            "subscription": None,
             "tos_status": "unauthenticated",
             "tos_healthy": True,
             "quota_exhausted": False,
+            "last_probe": now_iso,
             **_extract_context_metrics(_run_context_tui(include_quota=False)),
         }
 
+    _sync_active_account_file(payload)
     now = time.time()
     cached_data: dict[str, Any] | None = None
     if not force:
@@ -433,7 +402,7 @@ def _probe_quota_cached(force: bool = False) -> dict[str, Any]:
         except (OSError, json.JSONDecodeError) as exc:
             LOG.debug("Quota cache read failed: %s", exc)
 
-    if cached_data is not None:
+    if cached_data is not None and cached_data.get("gemini_rem") is not None:
         local_ctx = _extract_context_metrics(_run_context_tui(include_quota=False))
         result = {**cached_data, **local_ctx}
     else:
@@ -443,28 +412,39 @@ def _probe_quota_cached(force: bool = False) -> dict[str, Any]:
             "tos_status": "ok",
             "tos_healthy": True,
             "quota_exhausted": False,
+            "last_probe": now_iso,
             **_extract_context_metrics(snap),
         }
         buckets = _extract_quota_buckets(snap or {})
-        if not buckets:
+        if buckets.get("gemini_rem") is None:
             usage = _run_agy_usage_json()
             if usage:
-                buckets = _extract_quota_buckets(usage)
+                for k, v in _extract_quota_buckets(usage).items():
+                    if k not in buckets or buckets[k] is None:
+                        buckets[k] = v
+        if buckets.get("gemini_rem") is None or "subscription" not in buckets:
+            cc_data = probe_oauth_cloudcode(payload, cli_ver=_cli_version())
+            for k, v in cc_data.items():
+                if k not in buckets or buckets[k] is None:
+                    buckets[k] = v
         result.update(buckets)
-        negative = not bool(buckets)
-        try:
-            CACHE_FILE.write_text(
-                json.dumps({"email": email, "ts": now, "negative": negative, "data": result}),
-                encoding="utf-8",
-            )
-        except OSError as exc:
-            LOG.debug("Quota cache write failed: %s", exc)
+        negative = result.get("gemini_rem") is None
+        if not negative or cached_data is None:
+            try:
+                CACHE_FILE.write_text(
+                    json.dumps({"email": email, "ts": now, "negative": negative, "data": result}),
+                    encoding="utf-8",
+                )
+            except OSError as exc:
+                LOG.debug("Quota cache write failed: %s", exc)
 
     local_exhausted, exhaust_src = _detect_local_quota_exhaustion()
     if local_exhausted:
         result["quota_exhausted"] = True
         result["tos_status"] = "rate_limited"
         result["quota_exhausted_source"] = exhaust_src
+    if not result.get("last_probe"):
+        result["last_probe"] = now_iso
     return result
 
 
