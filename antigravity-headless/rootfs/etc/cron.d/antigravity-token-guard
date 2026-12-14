@@ -1,0 +1,1 @@
+*/15 * * * * root [ -f /root/.gemini/bin/idle_compact.py ] && /usr/bin/python3 /root/.gemini/bin/idle_compact.py >/dev/null 2>&1

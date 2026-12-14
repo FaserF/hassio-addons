@@ -1,0 +1,2 @@
+#!/usr/bin/env sh
+exec python3 /root/.gemini/bin/atg.py "$@"
