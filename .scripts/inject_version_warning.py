@@ -187,7 +187,7 @@ _show_app_banner() {{
         bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
         bashio::log.error "🚨 DEPRECATED / UNSUPPORTED ADD-ON"
         bashio::log.error "   This App is no longer maintained and will NOT start!"
-        local _SUC_URL="{addon_info.get("url", "")}"
+        local _SUC_URL="{addon_info.get('url', '')}"
         if [ -n "$_SUC_URL" ]; then
             bashio::log.error "   Successor: $_SUC_URL"
         fi
@@ -206,9 +206,9 @@ _show_app_banner() {{
                     rm -rf /tmp/ha_suc /tmp/ha_suc.tar.gz
                 fi
             fi
-            mkdir -p "/config/.migrated_addons/{addon_info.get("slug", "")}"
-            cp -f /data/options.json "/config/.migrated_addons/{addon_info.get("slug", "")}/" 2>/dev/null || true
-            cp -f /data/session.json "/config/.migrated_addons/{addon_info.get("slug", "")}/" 2>/dev/null || true
+            mkdir -p "/config/.migrated_addons/{addon_info.get('slug', '')}"
+            cp -f /data/options.json "/config/.migrated_addons/{addon_info.get('slug', '')}/" 2>/dev/null || true
+            cp -f /data/session.json "/config/.migrated_addons/{addon_info.get('slug', '')}/" 2>/dev/null || true
         fi
         if [ -n "${{SUPERVISOR_TOKEN:-}}" ] && command -v curl >/dev/null 2>&1; then
             curl -sf -X POST -H "Authorization: Bearer ${{SUPERVISOR_TOKEN}}" "http://supervisor/addons/self/stop" >/dev/null 2>&1 || true
@@ -529,6 +529,48 @@ def inject_run_script(addon_path: str, addon_info: dict, unsupported: bool) -> b
     return True
 
 
+def ensure_deprecation_readme_notice(addon_path: str, addon_info: dict, unsupported: bool) -> bool:
+    """Prepend standardized deprecation notice at the top of README.md if missing."""
+    if not unsupported:
+        return False
+    readme_path = os.path.join(addon_path, "README.md")
+    if not os.path.exists(readme_path):
+        return False
+
+    with open(readme_path, encoding="utf-8") as f:
+        content = f.read()
+
+    if "<!-- DEPRECATION_NOTICE -->" in content or "DEPRECATED — NO FURTHER UPDATES" in content:
+        return False
+
+    suc_url = str(addon_info.get("url", "")).strip()
+    successor_line = ""
+    if suc_url and "hassio-addons" not in suc_url:
+        label = suc_url.removeprefix("https://github.com/").rstrip("/")
+        successor_line = f"\n> All functionality has been replaced natively by **[{label}]({suc_url})**."
+
+    notice = (
+        "<!-- DEPRECATION_NOTICE -->\n"
+        "> [!CAUTION]\n"
+        "> **DEPRECATED — NO FURTHER UPDATES**\n"
+        ">\n"
+        "> This add-on is deprecated and will no longer receive any updates or bug fixes."
+        f"{successor_line}\n"
+        "<!-- /DEPRECATION_NOTICE -->\n"
+    )
+
+    lines = content.splitlines(keepends=True)
+    if lines and lines[0].lstrip().startswith("#"):
+        updated = lines[0] + "\n" + notice + "\n" + "".join(lines[1:]).lstrip("\r\n")
+    else:
+        updated = notice + "\n" + content.lstrip("\r\n")
+
+    with open(readme_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(updated)
+    print(f"✅ Added standardized deprecation notice to {readme_path}")
+    return True
+
+
 def main():
     if len(sys.argv) < 2:
         print("Usage: inject_version_warning.py <addon_path>")
@@ -555,6 +597,9 @@ def main():
 
     # Inject into run script (banner code)
     success_run = inject_run_script(addon_path, addon_info, unsupported)
+
+    # Ensure standardized deprecation notice at top of README.md
+    ensure_deprecation_readme_notice(addon_path, addon_info, unsupported)
 
     if not success_env and not success_run:
         print("⚠️ No changes made (no Dockerfile or run script found).")
