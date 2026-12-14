@@ -452,11 +452,64 @@
   // WebSocket Connection (Ingress-Relative ./ws)
   // ========================================================================
 
+  function getSelectedServerId() {
+    return localStorage.getItem('agy_selected_server') || 'local';
+  }
+
   function getWebSocketURL() {
-    const url = new URL('./ws', window.location.href);
+    const sid = getSelectedServerId();
+    const rel = sid && sid !== 'local' ? `./proxy/${encodeURIComponent(sid)}/ws` : './ws';
+    const url = new URL(rel, window.location.href);
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
     return url.toString();
   }
+
+  async function initServerSelector() {
+    try {
+      const resp = await fetch('./api/servers', { cache: 'no-store' });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const servers = Array.isArray(data.servers) ? data.servers : [];
+      if (servers.length <= 1) return;
+
+      const current = getSelectedServerId();
+      if (!servers.some((s) => s.id === current)) {
+        const overlay = document.createElement('div');
+        overlay.style.cssText =
+          'position:fixed;inset:0;z-index:9999;background:rgba(10,14,20,0.88);display:flex;align-items:center;justify-content:center;padding:16px;';
+        const card = document.createElement('div');
+        card.style.cssText =
+          'background:#161b22;border:1px solid #30363d;border-radius:12px;max-width:420px;width:100%;padding:20px;color:#e6edf3;font-family:inherit;';
+        const title = document.createElement('h3');
+        title.textContent = 'Select Antigravity Server';
+        title.style.margin = '0 0 12px 0';
+        card.appendChild(title);
+
+        servers.forEach((srv) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = `${srv.name}${srv.is_local ? ' (Local)' : ' (Remote)'}${srv.is_online ? '' : ' · Offline'}`;
+          btn.style.cssText =
+            'display:block;width:100%;text-align:left;padding:10px 12px;margin:6px 0;border-radius:8px;border:1px solid #30363d;background:#0d1117;color:#e6edf3;cursor:pointer;';
+          btn.addEventListener('click', () => {
+            localStorage.setItem('agy_selected_server', srv.id);
+            overlay.remove();
+            if (state.ws) {
+              try {
+                state.ws.close();
+              } catch (_) {}
+              state.ws = null;
+            }
+            connectWS();
+          });
+          card.appendChild(btn);
+        });
+        overlay.appendChild(card);
+        document.body.appendChild(overlay);
+      }
+    } catch (_) {}
+  }
+  initServerSelector();
 
   function connectWS() {
     if (
@@ -920,7 +973,9 @@
 
   function getSessionControls() {
     const modelOpt = state.configOptions.find((c) => c.id === 'model');
-    const thinkOpt = state.configOptions.find((c) => c.id === 'thought_level');
+    const thinkOpt = state.configOptions.find((c) =>
+      ['thought_level', 'thinking_level', 'thinkingLevel', 'reasoning_effort'].includes(c.id)
+    );
     const modeOpt = state.configOptions.find((c) => c.id === 'mode');
     const rawModeOptions =
       modeOpt && modeOpt.options
@@ -935,7 +990,7 @@
       modeOptions.push({ value: 'turbo', name: uiLabel('⚡', 'Turbo') });
     }
     const rawCurrentMode =
-      state.modes.currentModeId || (modeOpt && modeOpt.currentValue) || 'default';
+      state.modes.currentModeId || (modeOpt && modeOpt.currentValue) || 'auto';
     const isTurboActive = state.turboMode && rawCurrentMode !== 'plan';
     const effectiveMode = isTurboActive ? 'turbo' : rawCurrentMode;
     const activeModel =

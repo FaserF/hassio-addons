@@ -206,6 +206,14 @@ export AGY_CONTEXT_TUI_PATH="${GEMINI_DIR}/config/plugins/context-tui/bin/contex
 if [ -x /usr/local/bin/setup-ha-harness.sh ]; then
 	/usr/local/bin/setup-ha-harness.sh || log_warn "setup-ha-harness.sh failed"
 fi
+cat >> /etc/profile.d/antigravity-ha.sh <<EOF
+export HOME="/root"
+export AGY_GEMINI_DIR="${GEMINI_DIR}"
+export AGY_OAUTH_FILE="${GEMINI_DIR}/antigravity-cli/antigravity-oauth-token"
+export AGY_ACCOUNTS_DIR="${GEMINI_DIR}/antigravity-cli/accounts"
+export AGY_CLI_DATA_DIR="${GEMINI_DIR}/antigravity-cli"
+export AGY_CONTEXT_TUI_PATH="${GEMINI_DIR}/config/plugins/context-tui/bin/context-tui.mjs"
+EOF
 # shellcheck disable=SC1091
 [ -f /etc/profile.d/antigravity-ha.sh ] && source /etc/profile.d/antigravity-ha.sh
 

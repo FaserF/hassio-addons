@@ -1273,7 +1273,10 @@ class ACPClient:
 
     async def list_sessions(self) -> list[dict[str, Any]]:
         await self.ensure_connected()
-        res = await self._request("session/list", {"cwd": self.cwd}, timeout=20.0)
+        try:
+            res = await self._request("session/list", {}, timeout=20.0)
+        except Exception:
+            res = await self._request("session/list", {"cwd": self.cwd}, timeout=20.0)
         return self._enrich_sessions(res.get("sessions") or [])
 
     async def pin_session(self, session_id: str, pinned: bool) -> list[dict[str, Any]]:

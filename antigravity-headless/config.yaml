@@ -33,7 +33,7 @@ options:
   auto_resume_tasks: true
   auto_install_integration: true
   working_directory: "/homeassistant"
-  execution_mode: "default"
+  execution_mode: "auto"
   allow_turbo_mode: false
   enable_safety_hooks: true
   auto_backup_before_edit: true

@@ -78,7 +78,7 @@ async def _security_and_cache_middleware(
         and os.environ.get("AGY_ALLOW_NON_INGRESS", "").strip().lower() != "true"
     ):
         remote = (request.remote or "").strip()
-        if remote and remote not in _INGRESS_ALLOWED_PEERS:
+        if request.path != "/api/health" and remote and remote not in _INGRESS_ALLOWED_PEERS:
             logger.warning("Blocked non-Ingress request from %s to %s", remote, request.path)
             raise web.HTTPForbidden(text="Forbidden: Home Assistant Ingress only")
 
@@ -95,7 +95,7 @@ def create_app(
     settings: SettingsManager | None = None,
 ) -> web.Application:
     work_dir = os.environ.get("AGY_WORK_DIR", "/homeassistant")
-    default_mode = os.environ.get("AGY_DEFAULT_MODE", "default")
+    default_mode = os.environ.get("AGY_DEFAULT_MODE", "auto")
     allow_turbo = os.environ.get("AGY_ALLOW_TURBO", "false").strip().lower() == "true"
     client = acp or ACPClient(cwd=work_dir, default_mode=default_mode, allow_turbo=allow_turbo)
     login_mgr = LoginManager()
@@ -125,6 +125,7 @@ def create_app(
                     pass
 
     async def on_startup(app_inst: web.Application) -> None:
+        sync_current_oauth_to_accounts()
         app_inst["http_client"] = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=None, sock_connect=10))
 
         # Try initial ACP connection in background so UI loads instantly even if agy is updating
@@ -392,8 +393,124 @@ def create_app(
                 ),
             )
 
+    server_registry: dict[str, dict[str, Any]] = {}
+
+    async def _refresh_servers() -> list[dict[str, Any]]:
+        sup_token = os.environ.get("SUPERVISOR_TOKEN", "").strip()
+        servers_out: list[dict[str, Any]] = [
+            {"id": "local", "name": "Local Add-on", "is_local": True, "is_online": True}
+        ]
+        if not sup_token:
+            return servers_out
+        http_client: aiohttp.ClientSession = app["http_client"]
+        url = "http://supervisor/core/api/services/agy_headless/list_servers?return_response"
+        try:
+            async with http_client.post(
+                url,
+                headers={"Authorization": f"Bearer {sup_token}"},
+                json={},
+                timeout=aiohttp.ClientTimeout(total=8),
+            ) as resp:
+                if resp.status == 200:
+                    payload = await resp.json()
+                    raw_servers = (
+                        (payload.get("service_response") or {}).get("servers")
+                        or payload.get("servers")
+                        or []
+                    )
+                    for srv in raw_servers:
+                        sid = str(srv.get("id") or "").strip()
+                        base_url = str(srv.get("base_url") or "").strip().rstrip("/")
+                        if not sid or not base_url:
+                            continue
+                        server_registry[sid] = {
+                            "id": sid,
+                            "name": str(srv.get("name") or sid),
+                            "base_url": base_url,
+                            "api_token": str(srv.get("api_token") or ""),
+                            "is_online": bool(srv.get("is_online", True)),
+                        }
+                        servers_out.append({
+                            "id": sid,
+                            "name": server_registry[sid]["name"],
+                            "is_local": False,
+                            "is_online": server_registry[sid]["is_online"],
+                        })
+        except Exception as exc:
+            logger.debug("HA agy_headless server discovery skipped: %s", exc)
+        return servers_out
+
+    async def handle_servers(_request: web.Request) -> web.Response:
+        servers = await _refresh_servers()
+        return web.json_response({"ok": True, "servers": servers})
+
+    async def handle_remote_proxy(request: web.Request) -> web.StreamResponse:
+        sid = request.match_info.get("server_id", "").strip()
+        tail = request.match_info.get("tail", "").lstrip("/")
+        if sid not in server_registry:
+            await _refresh_servers()
+        srv = server_registry.get(sid)
+        if not srv:
+            raise web.HTTPNotFound(text="Unknown server")
+        target_url = f"{srv['base_url']}/{tail}" if tail else f"{srv['base_url']}/"
+        if request.query_string:
+            target_url = f"{target_url}?{request.query_string}"
+        headers = {
+            k: v for k, v in request.headers.items()
+            if k.lower() not in {"host", "connection", "upgrade", "sec-websocket-key", "sec-websocket-version", "sec-websocket-extensions"}
+        }
+        if srv.get("api_token"):
+            headers["Authorization"] = f"Bearer {srv['api_token']}"
+        http_client: aiohttp.ClientSession = app["http_client"]
+
+        if request.headers.get("Upgrade", "").lower() == "websocket":
+            ws_client = web.WebSocketResponse()
+            await ws_client.prepare(request)
+            ws_url = target_url.replace("http://", "ws://", 1).replace("https://", "wss://", 1)
+            try:
+                async with http_client.ws_connect(ws_url, headers=headers) as ws_up:
+                    async def _c2u() -> None:
+                        async for msg in ws_client:
+                            if msg.type == aiohttp.WSMsgType.TEXT:
+                                await ws_up.send_str(msg.data)
+                            elif msg.type == aiohttp.WSMsgType.BINARY:
+                                await ws_up.send_bytes(msg.data)
+                            elif msg.type == aiohttp.WSMsgType.CLOSE:
+                                await ws_up.close()
+
+                    async def _u2c() -> None:
+                        async for msg in ws_up:
+                            if msg.type == aiohttp.WSMsgType.TEXT:
+                                await ws_client.send_str(msg.data)
+                            elif msg.type == aiohttp.WSMsgType.BINARY:
+                                await ws_client.send_bytes(msg.data)
+                            elif msg.type == aiohttp.WSMsgType.CLOSE:
+                                await ws_client.close()
+
+                    await asyncio.gather(_c2u(), _u2c(), return_exceptions=True)
+            except Exception as exc:
+                logger.warning("Remote WS proxy error (%s): %s", sid, exc)
+            return ws_client
+
+        body = await request.read() if request.can_read_body else None
+        async with http_client.request(
+            request.method,
+            target_url,
+            headers=headers,
+            data=body,
+            timeout=aiohttp.ClientTimeout(total=60),
+        ) as resp:
+            resp_headers = {
+                k: v for k, v in resp.headers.items()
+                if k.lower() not in {"transfer-encoding", "content-encoding", "content-length"}
+            }
+            return web.Response(status=resp.status, body=await resp.read(), headers=resp_headers)
+
     app.router.add_get("/", handle_index)
     app.router.add_get("/api/health", handle_health)
+    app.router.add_get("/api/servers", handle_servers)
+    app.router.add_route("*", "/proxy/{server_id}", handle_remote_proxy)
+    app.router.add_route("*", "/proxy/{server_id}/{tail:.*}", handle_remote_proxy)
     app.router.add_get("/api/accounts/quotas", handle_accounts_quotas)
     app.router.add_post("/api/accounts/switch", handle_accounts_switch)
     app.router.add_post("/api/accounts/logout", handle_accounts_logout)
