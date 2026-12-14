@@ -15,13 +15,28 @@ jobs:
   label:
     runs-on: ${{ (github.event.repository.private == true || vars.FORCE_SELF_HOSTED_RUNNER == 'true' || vars.USE_SELF_HOSTED_RUNNERS == 'true' || vars.USE_GITHUB_RUNNERS == 'false') && fromJSON('["self-hosted", "linux"]') || 'ubuntu-latest' }}
     steps:
+      - name: Check Bot App Secrets
+        id: app-token-check
+        env:
+          BOT_APP_ID: ${{ secrets.BOT_APP_ID }}
+          BOT_PRIVATE_KEY: ${{ secrets.BOT_PRIVATE_KEY }}
+        run: |
+          if [ -n "$BOT_APP_ID" ] && [ -n "$BOT_PRIVATE_KEY" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GitHub App bot token unavailable (missing BOT_APP_ID or BOT_PRIVATE_KEY in this workflow context); falling back to GITHUB_TOKEN. Configure repo secrets or sync from Infisical (Jarvis-Fleet)."
+          fi
+
       - name: Generate Bot Token
         id: app-token
+        if: ${{ steps.app-token-check.outputs.ready == 'true' }}
         uses: actions/create-github-app-token@v3
         continue-on-error: true
         with:
           client-id: ${{ secrets.BOT_APP_ID }}
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+
 
       - uses: actions/labeler@v7
         if: github.event_name == 'pull_request_target'
