@@ -1,3 +1,10 @@
+# ⚠️ DEPRECATED — Migrated to Native `ha-traderepublic` Integration
+
+> [!CAUTION]
+> **This add-on is deprecated and receives no further updates.**
+> All features (native REST 2FA, WebSocket keep-alive, embedded UI panel, and dashboard cards) now run **natively inside [`FaserF/ha-traderepublic`](https://github.com/FaserF/ha-traderepublic)**.
+> Existing sessions are automatically migrated and this add-on is stopped automatically on integration update.
+
 # Trade Republic Headless Browser Add-on Documentation
 
 ## How It Works

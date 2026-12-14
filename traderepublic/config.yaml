@@ -1,8 +1,9 @@
 name: "Trade Republic Headless Browser"
-version: "1.2.7"
+version: "1.3.0"
+stage: deprecated
 slug: "traderepublic"
 image: ghcr.io/faserf/hassio-addons-traderepublic-{arch}
-description: "Trade Republic Headless Browser & Session Provider (WAF Solver & Keep-Alive)."
+description: "[DEPRECATED] No longer updated — everything now runs natively in the ha-traderepublic integration."
 url: "https://github.com/FaserF/ha-traderepublic"
 arch:
   - aarch64
