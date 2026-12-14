@@ -211,8 +211,10 @@ _show_app_banner() {{
                 fi
             fi
             mkdir -p "/config/.migrated_addons/{addon_info.get('slug', '')}"
+            printf "%s\n" "$_REPO_SLUG" > "/config/.migrated_addons/{addon_info.get('slug', '')}/.marketplace_register"
             cp -f /data/options.json "/config/.migrated_addons/{addon_info.get('slug', '')}/" 2>/dev/null || true
             cp -f /data/session.json "/config/.migrated_addons/{addon_info.get('slug', '')}/" 2>/dev/null || true
+            bashio::log.info "📦 Queued $_REPO_SLUG for Home Assistant Marketplace registration."
         fi
         if [ -n "${{SUPERVISOR_TOKEN:-}}" ] && command -v curl >/dev/null 2>&1; then
             curl -sf -X POST -H "Authorization: Bearer ${{SUPERVISOR_TOKEN}}" "http://supervisor/addons/self/stop" >/dev/null 2>&1 || true

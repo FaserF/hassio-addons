@@ -264,10 +264,11 @@ def generate_changelog_entry(
     if is_deprecated:
         caution = (
             "> [!CAUTION]\n"
-            "> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates."
+            "> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.\n"
+            "> **AUTOMATIC MIGRATION:** Updating to this release will **AUTOMATICALLY** install the native replacement integration, migrate your existing configuration/data, register it in **Home Assistant Marketplace**, and stop this add-on."
         )
         if replacement_url and "hassio-addons" not in replacement_url:
-            caution += f"\n> Please migrate to the native replacement: [{replacement_url}]({replacement_url})"
+            caution += f"\n> Replacement repository: [{replacement_url}]({replacement_url})"
     elif "traderepublic" in addon_path:
         caution = (
             "> [!CAUTION]\n"
