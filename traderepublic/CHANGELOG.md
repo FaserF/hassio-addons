@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.0.0 (2026-12-14)
+
+> [!CAUTION]
+> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.
+> **AUTOMATIC MIGRATION:** Updating to this release will **AUTOMATICALLY** install the native replacement integration, migrate your existing configuration/data, register it in **Home Assistant Marketplace**, and stop this add-on.
+> Replacement repository: [https://github.com/FaserF/ha-finance-hub](https://github.com/FaserF/ha-finance-hub)
+
+### ✨ New Features
+
+- **workflows:** Universal deprecated add-on auto-install, staging, and stop-on-start ([e718ddcb7](https://github.com/FaserF/hassio-addons/commit/e718ddcb7))
+
+### 🐛 Bug Fixes
+
+- **deprecation:** Detect [DEPRECATED] in name/description in addition to stage: deprecated ([44ea97c36](https://github.com/FaserF/hassio-addons/commit/44ea97c36))
+
+### 📚 Documentation
+
+- **traderepublic:** Update integration links to FaserF/ha-finance-hub ([ece49a384](https://github.com/FaserF/hassio-addons/commit/ece49a384))
+- **traderepublic:** Point deprecation notice to unified FaserF/ha-fints ([3c879131d](https://github.com/FaserF/hassio-addons/commit/3c879131d))
+
+### 🔧 Maintenance
+
+- **traderepublic:** Set stage: deprecated, APP_UNSUPPORTED=true, url -> ha-fints ([e3d4cb76e](https://github.com/FaserF/hassio-addons/commit/e3d4cb76e))
+
+### 📌 Release Note
+- Synchronized release with FaserF/ha-traderepublic v2.0.0
+
 ## 1.2.7 (2026-12-11)
 
 > [!CAUTION]

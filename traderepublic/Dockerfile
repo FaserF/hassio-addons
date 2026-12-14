@@ -16,7 +16,7 @@ ENV APP_UNSUPPORTED="false"
 # hadolint ignore=DL3018
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.3.0"
+ENV APP_VERSION="2.0.0"
 ENV APP_NAME="Trade Republic Headless Browser (Deprecated)"
 ENV APP_SLUG="traderepublic"
 ENV APP_UNSUPPORTED="true"
