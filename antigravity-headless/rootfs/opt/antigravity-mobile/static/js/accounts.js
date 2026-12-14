@@ -140,7 +140,9 @@
 
     if (!accountList.length) {
       const empty = el('div', 'acct-empty');
-      empty.appendChild(el('p', '', d.error ? `Status error: ${d.error}` : 'No Google accounts configured yet.'));
+      empty.appendChild(
+        el('p', '', d.error ? `Status error: ${d.error}` : 'No Google accounts configured yet.')
+      );
       const hint = el('p', 'modal-muted');
       hint.append('Click ', el('strong', '', '+ Add Account'), ' to sign in with Google OAuth.');
       empty.appendChild(hint);

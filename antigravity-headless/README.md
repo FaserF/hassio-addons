@@ -42,7 +42,7 @@ enable_ha_mcp: true
 enable_safety_hooks: true
 enable_supervisor_helpers: true
 enable_terminal_tab: true
-execution_mode: default
+execution_mode: auto
 gemini_api_key: ''
 ha_dev_config_dir: /data/ha-dev-test
 ha_dev_port: 8124

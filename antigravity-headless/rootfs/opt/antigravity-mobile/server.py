@@ -413,11 +413,7 @@ def create_app(
             ) as resp:
                 if resp.status == 200:
                     payload = await resp.json()
-                    raw_servers = (
-                        (payload.get("service_response") or {}).get("servers")
-                        or payload.get("servers")
-                        or []
-                    )
+                    raw_servers = (payload.get("service_response") or {}).get("servers") or payload.get("servers") or []
                     for srv in raw_servers:
                         sid = str(srv.get("id") or "").strip()
                         base_url = str(srv.get("base_url") or "").strip().rstrip("/")
@@ -430,12 +426,14 @@ def create_app(
                             "api_token": str(srv.get("api_token") or ""),
                             "is_online": bool(srv.get("is_online", True)),
                         }
-                        servers_out.append({
-                            "id": sid,
-                            "name": server_registry[sid]["name"],
-                            "is_local": False,
-                            "is_online": server_registry[sid]["is_online"],
-                        })
+                        servers_out.append(
+                            {
+                                "id": sid,
+                                "name": server_registry[sid]["name"],
+                                "is_local": False,
+                                "is_online": server_registry[sid]["is_online"],
+                            }
+                        )
         except Exception as exc:
             logger.debug("HA agy_headless server discovery skipped: %s", exc)
         return servers_out
@@ -456,8 +454,17 @@ def create_app(
         if request.query_string:
             target_url = f"{target_url}?{request.query_string}"
         headers = {
-            k: v for k, v in request.headers.items()
-            if k.lower() not in {"host", "connection", "upgrade", "sec-websocket-key", "sec-websocket-version", "sec-websocket-extensions"}
+            k: v
+            for k, v in request.headers.items()
+            if k.lower()
+            not in {
+                "host",
+                "connection",
+                "upgrade",
+                "sec-websocket-key",
+                "sec-websocket-version",
+                "sec-websocket-extensions",
+            }
         }
         if srv.get("api_token"):
             headers["Authorization"] = f"Bearer {srv['api_token']}"
@@ -469,6 +476,7 @@ def create_app(
             ws_url = target_url.replace("http://", "ws://", 1).replace("https://", "wss://", 1)
             try:
                 async with http_client.ws_connect(ws_url, headers=headers) as ws_up:
+
                     async def _c2u() -> None:
                         async for msg in ws_client:
                             if msg.type == aiohttp.WSMsgType.TEXT:
@@ -501,7 +509,8 @@ def create_app(
             timeout=aiohttp.ClientTimeout(total=60),
         ) as resp:
             resp_headers = {
-                k: v for k, v in resp.headers.items()
+                k: v
+                for k, v in resp.headers.items()
                 if k.lower() not in {"transfer-encoding", "content-encoding", "content-length"}
             }
             return web.Response(status=resp.status, body=await resp.read(), headers=resp_headers)

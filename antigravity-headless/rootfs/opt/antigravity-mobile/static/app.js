@@ -989,8 +989,7 @@
     if (state.allowTurbo && !modeOptions.some((m) => m.value === 'turbo')) {
       modeOptions.push({ value: 'turbo', name: uiLabel('⚡', 'Turbo') });
     }
-    const rawCurrentMode =
-      state.modes.currentModeId || (modeOpt && modeOpt.currentValue) || 'auto';
+    const rawCurrentMode = state.modes.currentModeId || (modeOpt && modeOpt.currentValue) || 'auto';
     const isTurboActive = state.turboMode && rawCurrentMode !== 'plan';
     const effectiveMode = isTurboActive ? 'turbo' : rawCurrentMode;
     const activeModel =
