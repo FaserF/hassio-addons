@@ -122,7 +122,10 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
         for grp in groups:
             if not isinstance(grp, dict):
                 continue
-            buckets = grp.get("buckets") if isinstance(grp.get("buckets"), list) else []
+            raw_buckets = grp.get("buckets")
+            buckets: list[dict[str, Any]] = (
+                [b for b in raw_buckets if isinstance(b, dict)] if isinstance(raw_buckets, list) else []
+            )
             kind = _classify_group_name(str(grp.get("name") or ""), buckets)
             if not kind:
                 continue
