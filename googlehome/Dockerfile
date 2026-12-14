@@ -14,7 +14,7 @@ ENV APP_UNSUPPORTED="false"
 # hadolint ignore=DL3018
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.1.0"
+ENV APP_VERSION="2.0.0"
 ENV APP_NAME="Google Auth Hub (Deprecated)"
 ENV APP_SLUG="googlehome"
 ENV APP_UNSUPPORTED="true"

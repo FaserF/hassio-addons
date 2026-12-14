@@ -1,23 +1,28 @@
 # Changelog
 
-## 0.2.0 (2026-12-14)
+## 1.0.0 (2026-12-14)
+
+> [!CAUTION]
+> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.
+> **AUTOMATIC MIGRATION:** Updating to this release will **AUTOMATICALLY** install the native replacement integration, migrate your existing configuration/data, register it in **Home Assistant Marketplace**, and stop this add-on.
+> Replacement repository: [https://github.com/FaserF/ha-gamesfree](https://github.com/FaserF/ha-gamesfree)
+
+### ✨ New Features
+
+- **deprecation:** Support --replacement-url in toggle_support and rename HACS to Home Assistant Marketplace ([67406e2ab](https://github.com/FaserF/hassio-addons/commit/67406e2ab))
+- **workflows:** Universal deprecated add-on auto-install, staging, and stop-on-start ([e718ddcb7](https://github.com/FaserF/hassio-addons/commit/e718ddcb7))
+- **workflows:** Universal deprecation changelog/banner support and deprecate googlehome addon ([48a356481](https://github.com/FaserF/hassio-addons/commit/48a356481))
 
 ### 🐛 Bug Fixes
 
-- **ci,docs:** Resolve ShellCheck SC2336, markdownlint, broken links, hermes-bot permissions, and Python 3.15/3.14 fallback ([86effcfd2](https://github.com/FaserF/hassio-addons/commit/86effcfd2))
-- **security:** Enforce patched nginx for CVE-2026-123007 across 10 addons ([2aa47a456](https://github.com/FaserF/hassio-addons/commit/2aa47a456))
+- **deprecation:** Detect [DEPRECATED] in name/description in addition to stage: deprecated ([44ea97c36](https://github.com/FaserF/hassio-addons/commit/44ea97c36))
 
-### 🎨 UI / Translations
+## 0.2.0 (2026-12-14)
 
-- Apply ruff, mypy, and redacted-placeholder fixes across addons and scripts ([a9368d726](https://github.com/FaserF/hassio-addons/commit/a9368d726))
+### ⚠️ Deprecation
 
-### 📚 Documentation
-
-- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b4](https://github.com/FaserF/hassio-addons/commit/2b4a263b4))
-
-### 🔧 Maintenance
-
-- **epicgamesfree:** Deprecate addon in favor of FaserF/ha-gamesfree integration ([054585357](https://github.com/FaserF/hassio-addons/commit/054585357))
+- **DEPRECATED**: This add-on no longer receives updates and is replaced by the native Home Assistant integration [`FaserF/ha-gamesfree`](https://github.com/FaserF/ha-gamesfree) (supporting Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab with an embedded HA 2026.12 panel and automatic add-on migration).
+- Added prominent deprecation warning banner in the Web UI, startup logs, and documentation.
 
 ## 0.1.3 (2026-11-21)
 

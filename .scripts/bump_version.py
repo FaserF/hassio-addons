@@ -97,7 +97,12 @@ def _read_addon_deprecation_meta(addon_path: str) -> tuple[bool, str]:
     if cfg.is_file():
         for line in cfg.read_text(encoding="utf-8", errors="ignore").splitlines():
             stripped = line.strip()
-            if stripped.startswith("stage:") and "deprecated" in stripped.lower():
+            low = stripped.lower()
+            if (
+                (low.startswith("stage:") and "deprecated" in low)
+                or (low.startswith("description:") and "[deprecated]" in low)
+                or (low.startswith("name:") and "(deprecated)" in low)
+            ):
                 is_deprecated = True
             elif stripped.startswith("url:"):
                 replacement_url = stripped.split(":", 1)[1].strip().strip("\"'")
@@ -259,10 +264,11 @@ def generate_changelog_entry(
     if is_deprecated:
         caution = (
             "> [!CAUTION]\n"
-            "> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates."
+            "> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.\n"
+            "> **AUTOMATIC MIGRATION:** Updating to this release will **AUTOMATICALLY** install the native replacement integration, migrate your existing configuration/data, register it in **Home Assistant Marketplace**, and stop this add-on."
         )
         if replacement_url and "hassio-addons" not in replacement_url:
-            caution += f"\n> Please migrate to the native replacement: [{replacement_url}]({replacement_url})"
+            caution += f"\n> Replacement repository: [{replacement_url}]({replacement_url})"
     elif "traderepublic" in addon_path:
         caution = (
             "> [!CAUTION]\n"

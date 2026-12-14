@@ -1,9 +1,9 @@
-name: "Trade Republic Headless Browser"
-version: "1.3.0"
+name: "Trade Republic Headless Browser (Deprecated)"
+version: "3.0.0"
 slug: "traderepublic"
 image: ghcr.io/faserf/hassio-addons-traderepublic-{arch}
-description: "[DEPRECATED] No longer updated — everything now runs natively in the ha-traderepublic integration."
-url: "https://github.com/FaserF/ha-traderepublic"
+description: "[DEPRECATED] No longer maintained. Replaced by native Trade Republic support inside FaserF/ha-finance-hub."
+url: "https://github.com/FaserF/ha-finance-hub"
 arch:
   - aarch64
   - amd64

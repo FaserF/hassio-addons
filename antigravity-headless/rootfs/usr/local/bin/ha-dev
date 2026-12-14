@@ -3,6 +3,7 @@
 set -euo pipefail
 
 SUPERVISOR_URL="${SUPERVISOR_URL:-http://supervisor}"
+SUPERVISOR_SOCK="${SUPERVISOR_SOCKET:-/run/supervisor/api/supervisor.sock}"
 TOKEN="${SUPERVISOR_TOKEN:-}"
 
 usage() {
@@ -18,8 +19,16 @@ Usage: ha-dev <command> [args]
 EOF
 }
 
+_sup_curl() {
+	if [ -S "${SUPERVISOR_SOCK}" ]; then
+		curl -fsSL --unix-socket "${SUPERVISOR_SOCK}" "$@"
+	else
+		curl -fsSL -H "Authorization: Bearer ${TOKEN}" "$@"
+	fi
+}
+
 _sup_get() {
-	curl -fsSL -H "Authorization: Bearer ${TOKEN}" "${SUPERVISOR_URL}$1"
+	_sup_curl "${SUPERVISOR_URL}$1"
 }
 
 case "${1:-}" in
@@ -37,7 +46,7 @@ addons)
 	_sup_get "/addons" | jq '.data.addons[] | {slug, name, state, version}'
 	;;
 check-config)
-	curl -fsSL -X POST -H "Authorization: Bearer ${TOKEN}" "${SUPERVISOR_URL}/core/check" | jq .
+	_sup_curl -X POST "${SUPERVISOR_URL}/core/check" | jq .
 	;;
 dev-init)
 	DIR="${2:-/data/ha-dev-test}"

@@ -7,6 +7,8 @@ Based on [`yottabit42/antigravity_headless`](https://github.com/yottabit42/antig
 - Runs `agy --remote-control` inside a persistent `tmux` session named `agy`.
 - Home Assistant Ingress (and Standalone Docker `:7681`) serves `ttyd` attached to `tmux` (`agy-attach`) with an automatic sign-in wizard when no Google account is authenticated.
 - **100% Local Telemetry via [`blx10/AGY-Context-Plugin`](https://github.com/blx10/AGY-Context-Plugin)**: Uses Bun (or Node.js 24 LTS fallback) + local SQLite/transcripts + official `agy usage --json` without direct Google API scraping.
+- **5-Layer Token & Prompt-Cache Protection via [`zackruce/antigravity-token-guard`](https://github.com/zackruce/antigravity-token-guard)**: Automatically installs fail-open `PreInvocation`/`PreToolUse` hooks, `outline.py` & `run_bounded.py`, global `atg` CLI (`atg report`, `atg doctor`, `atg test`), and a 15-minute `idle_compact.py` cron job while preserving `AGY-Context-Plugin` statusLine and full-resolution Vision inputs.
+- **Pre-installed Search & Dev CLI Tools**: Includes `ripgrep` (`rg`), `fd-find` (`fd`), GitHub CLI (`gh`), `uv`/`uvx`, `herdr`, and `python-is-python3`.
 - **Instant Local Quota Exhaustion Detection**: Watches local transcripts and `tmux` output for `429` / `RESOURCE_EXHAUSTED` without spamming `agy` CLI or APIs.
 - Persistent storage under `/data/root/.gemini` and `/data/workspaces` (`/root/GitHub`).
 - Respects `log_level` (`trace`, `debug`, `info`, `notice`, `warning`, `error`, `fatal`) across entrypoint, `ttyd`, and the status server.
@@ -57,6 +59,7 @@ Leave `config_sync_repo` empty (`""`) to disable external config syncing.
 
 ## 🙏 Credits
 
+- **[`zackruce/antigravity-token-guard`](https://github.com/zackruce/antigravity-token-guard)** for the 5-layer zero-quality-loss token-saving & prompt-cache pipeline.
 - **[`blx10/AGY-Context-Plugin`](https://github.com/blx10/AGY-Context-Plugin)** (based on [`ahmetdotsh/agy-context`](https://github.com/ahmetdotsh/agy-context)) for 100% local SQLite & transcript telemetry.
 - **[`yottabit42/antigravity_headless`](https://github.com/yottabit42/antigravity_headless)** for the foundational headless container design.
 - **[`tsl0922/ttyd`](https://github.com/tsl0922/ttyd)** for the Web Terminal.

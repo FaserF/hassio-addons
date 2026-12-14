@@ -146,7 +146,7 @@ async def serve_ui(request):
         <p><strong>This add-on is deprecated and will no longer receive any updates or bug fixes.</strong></p>
         <p>All functionality (plus Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab) now runs natively and much lighter inside the Home Assistant integration:
         <a href="https://github.com/FaserF/ha-gamesfree" target="_blank" rel="noopener">FaserF/ha-gamesfree</a>.</p>
-        <p>Install <strong>ha-gamesfree</strong> in Home Assistant (via HACS / Custom Repositories) to automatically import your session &amp; schedule and stop this add-on.</p>
+        <p>Install <strong>ha-gamesfree</strong> in Home Assistant (via Home Assistant Marketplace / Custom Repositories) to automatically import your session &amp; schedule and stop this add-on.</p>
     </div>
     <h1>🎮 Epic Games Freebies Claimer (Deprecated)</h1>
     <div class="card">

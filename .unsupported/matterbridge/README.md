@@ -1,5 +1,12 @@
 # Matterbridge
 
+<!-- DEPRECATION_NOTICE -->
+> [!CAUTION]
+> **DEPRECATED — NO FURTHER UPDATES**
+>
+> This add-on is deprecated and will no longer receive any updates or bug fixes.
+<!-- /DEPRECATION_NOTICE -->
+
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/.unsupported/matterbridge/logo.png" width="100" alt="Logo" />
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_matterbridge)
@@ -14,6 +21,26 @@
 ---
 
 ## 📖 About
+
+<!-- DEPRECATION_NOTICE -->
+
+
+
+
+> A simple chat bridge (Unsupported - Matterbridge not developed since Jan 2023) (Unsupported)
+
+
+
+
+<!-- DEPRECATION_NOTICE -->
+
+
+
+
+> A simple chat bridge (Unsupported - Matterbridge not developed since Jan 2023) (Unsupported)
+
+
+
 
 This app wraps the Matterbridge chat bridge, which allows bridging messages between different messaging platforms. However, since the upstream project is no longer maintained, this app may not work correctly with newer versions of messaging services. We strongly recommend migrating to the [WhatsApp Gateway](../../whatsapp) add-on.
 

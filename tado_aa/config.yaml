@@ -1,15 +1,18 @@
 ---
-name: Tado Auto Assist
-version: 2.5.0
+name: "Tado Auto Assist (Deprecated)"
+version: "3.0.0"
 slug: tado_aa
-description: Tado Auto-Assist for Geofencing and open Window detection
-url: https://github.com/FaserF/hassio-addons/tree/master/tado_aa
+description: "[DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-tado_aa Home Assistant integration."
+url: https://github.com/FaserF/ha-tado_aa
 arch:
   - aarch64
   - amd64
 image: ghcr.io/faserf/hassio-addons-tado_aa-{arch}
 init: false
 startup: services
+map:
+  - homeassistant_config:rw
+hassio_api: true
 options:
   username: ""
   password: ""

@@ -16,9 +16,9 @@ _show_app_banner() {
 	if [ -z "$VERSION" ]; then
 		VERSION="unknown"
 	fi
-	local NAME="OpenSSL"
-	local GITHUB_PATH="openssl"
-	local UNSUPPORTED="false"
+	local NAME="OpenSSL (Deprecated)"
+	local GITHUB_PATH=".unsupported/openssl"
+	local UNSUPPORTED="true"
 	local MAINTAINER="FaserF"
 	local REPO="$MAINTAINER/hassio-addons"
 
@@ -104,8 +104,41 @@ _show_app_banner() {
 
 	# Status indicator
 	if [ "$UNSUPPORTED" = "true" ]; then
-		bashio::log.error "🚨 STATUS: UNSUPPORTED"
-		bashio::log.error "   This App is no longer maintained!"
+		bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+		bashio::log.error "🚨 DEPRECATED / UNSUPPORTED ADD-ON"
+		bashio::log.error "   This App is no longer maintained and will NOT start!"
+		local _SUC_URL="https://github.com/FaserF/ha-cloudflare"
+		if [ -n "$_SUC_URL" ]; then
+			bashio::log.error "   Successor: $_SUC_URL"
+		fi
+		bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+		if [[ "$_SUC_URL" == https://github.com/* ]] && [[ "$_SUC_URL" != *"hassio-addons"* ]] && [ -d "/config" ]; then
+			local _REPO_SLUG="${_SUC_URL#https://github.com/}"
+			_REPO_SLUG="${_REPO_SLUG%.git}"
+			if command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
+				bashio::log.info "📦 Auto-installing successor integration from $_REPO_SLUG..."
+				mkdir -p /tmp/ha_suc /config/custom_components
+				if curl -fsSL -o /tmp/ha_suc.tar.gz "https://github.com/$_REPO_SLUG/archive/refs/heads/main.tar.gz" 2>/dev/null; then
+					if tar -xzf /tmp/ha_suc.tar.gz -C /tmp/ha_suc 2>/dev/null; then
+						cp -rf /tmp/ha_suc/*/custom_components/* /config/custom_components/ 2>/dev/null || true
+						bashio::log.info "✅ Installed successor integration into /config/custom_components/"
+					fi
+					rm -rf /tmp/ha_suc /tmp/ha_suc.tar.gz
+				fi
+			fi
+			mkdir -p "/config/.migrated_addons/openssl"
+			printf "%s
+" "$_REPO_SLUG" >"/config/.migrated_addons/openssl/.marketplace_register"
+			cp -f /data/options.json "/config/.migrated_addons/openssl/" 2>/dev/null || true
+			cp -f /data/session.json "/config/.migrated_addons/openssl/" 2>/dev/null || true
+			bashio::log.info "📦 Queued $_REPO_SLUG for Home Assistant Marketplace registration."
+		fi
+		if [ -n "${SUPERVISOR_TOKEN:-}" ] && command -v curl >/dev/null 2>&1; then
+			curl -sf -X POST -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" "http://supervisor/addons/self/stop" >/dev/null 2>&1 || true
+		elif type bashio::app.stop >/dev/null 2>&1; then
+			bashio::app.stop 2>/dev/null || true
+		fi
+		exit 0
 	elif [[ "$VERSION" == *"-dev"* ]]; then
 		bashio::log.warning "🚧 STATUS: DEVELOPMENT"
 		bashio::log.warning "   This is a development build!"

@@ -1,5 +1,39 @@
 # Changelog
 
+## 3.0.0 (2026-12-14)
+
+> [!CAUTION]
+> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.
+> **AUTOMATIC MIGRATION:** Updating to this release will **AUTOMATICALLY** install the native replacement integration, migrate your existing configuration/data, register it in **Home Assistant Marketplace**, and stop this add-on.
+> Replacement repository: [https://github.com/FaserF/ha-tado_aa](https://github.com/FaserF/ha-tado_aa)
+
+### 🐛 Bug Fixes
+
+- **deprecation:** Detect [DEPRECATED] in name/description in addition to stage: deprecated ([44ea97c36](https://github.com/FaserF/hassio-addons/commit/44ea97c36))
+
+## 2.6.0 (2026-12-14)
+
+> [!CAUTION]
+> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.
+> Please migrate to the native replacement: [https://github.com/FaserF/ha-tado_aa](https://github.com/FaserF/ha-tado_aa)
+
+### ✨ New Features
+
+- **tado_aa:** Add multi-account support; fix(dbf): stabilize hypnotoad workers and healthcheck ([9620ed264](https://github.com/FaserF/hassio-addons/commit/9620ed264))
+
+### 🎨 UI / Translations
+
+- Apply ruff, mypy, and redacted-placeholder fixes across addons and scripts ([a9368d726](https://github.com/FaserF/hassio-addons/commit/a9368d726))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b4](https://github.com/FaserF/hassio-addons/commit/2b4a263b4))
+
+### 🔧 Maintenance
+
+- Deprecate tado_aa, openssl, and standardize traderepublic deprecation -> ha-fints ([5ca41c369](https://github.com/FaserF/hassio-addons/commit/5ca41c369))
+- ⬆️ Update ghcr.io/home-assistant/base-python Docker tag to v3.15 ([#1292](https://github.com/FaserF/hassio-addons/issues/1292)) ([cf363e815](https://github.com/FaserF/hassio-addons/commit/cf363e815))
+
 ## 2.5.0 (2026-12-07)
 
 ### ✨ New Features
