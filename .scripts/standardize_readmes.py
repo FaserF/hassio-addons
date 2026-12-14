@@ -412,6 +412,21 @@ def process_addon(addon_path):
 
     # Header
     new_content = f"# {name}\n\n"
+    if str(config.get("stage", "")).strip().lower() == "deprecated" or ".unsupported" in rel_path:
+        suc_url = str(config.get("url", "")).strip()
+        suc_line = ""
+        if suc_url and "hassio-addons" not in suc_url:
+            lbl = suc_url.removeprefix("https://github.com/").rstrip("/")
+            suc_line = f"\n> All functionality has been replaced natively by **[{lbl}]({suc_url})**."
+        new_content += (
+            "<!-- DEPRECATION_NOTICE -->\n"
+            "> [!CAUTION]\n"
+            "> **DEPRECATED — NO FURTHER UPDATES**\n"
+            ">\n"
+            "> This add-on is deprecated and will no longer receive any updates or bug fixes."
+            f"{suc_line}\n"
+            "<!-- /DEPRECATION_NOTICE -->\n\n"
+        )
     new_content += f'<img src="{raw_logo_url}" width="100" alt="Logo" />\n\n'
     new_content += generate_badges(slug, name, addon_path) + "\n\n"
     new_content += f"> {description}\n\n"
