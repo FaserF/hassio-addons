@@ -1,27 +1,25 @@
-# OpenSSL
-
-<!-- DEPRECATION_NOTICE -->
-> [!CAUTION]
-> **DEPRECATED — NO FURTHER UPDATES**
->
-> This add-on is deprecated and will no longer receive any updates or bug fixes.
-> All functionality has been replaced natively by **[FaserF/ha-cloudflare](https://github.com/FaserF/ha-cloudflare)**.
-<!-- /DEPRECATION_NOTICE -->
+# OpenSSL (Deprecated)
 
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/openssl/logo.png" width="100" alt="Logo" />
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_openssl)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-2.4.9-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-openssl)
+[![Docker Image](https://img.shields.io/badge/docker-2.5.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-openssl)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
-> Generate self-signed certificates
+> [DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.
 
 📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/openssl/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/openssl/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 
 ## 📖 About
+
+<!-- DEPRECATION_NOTICE -->
+
+<!-- /DEPRECATION_NOTICE -->
+
+> Generate self-signed certificates
 
 Generate self-signed certificates
 
