@@ -1,6 +1,6 @@
 ---
 name: "Antigravity Headless"
-version: "1.0.0"
+version: "1.1.0"
 slug: "antigravity-headless"
 description: "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress."
 url: "https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless"
@@ -30,7 +30,8 @@ ports_description:
 options:
   auto_start_remote_control: true
   auto_install_integration: true
-  config_sync_repo: "https://github.com/FaserF/Jarvis.git"
+  config_sync_repo: ""
+  config_sync_subpath: ""
   enable_supervisor_helpers: true
   enable_ha_dev_instance: false
   ha_dev_port: 8124
@@ -43,6 +44,7 @@ schema:
   auto_start_remote_control: "bool"
   auto_install_integration: "bool"
   config_sync_repo: "str?"
+  config_sync_subpath: "str?"
   enable_supervisor_helpers: "bool"
   enable_ha_dev_instance: "bool"
   ha_dev_port: "port?"

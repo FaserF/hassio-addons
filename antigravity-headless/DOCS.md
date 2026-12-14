@@ -5,15 +5,48 @@ Based on [`yottabit42/antigravity_headless`](https://github.com/yottabit42/antig
 ## Features
 
 - Runs `agy --remote-control` inside a persistent `tmux` session named `agy`.
-- Home Assistant Ingress serves `ttyd` attached to `tmux` (`agy-attach`) for one-time OAuth login and live terminal access.
-- Persistent storage under `/data/root/.gemini` and `/data/workspaces`.
-- Migrated `additional_packages` option automatically persisted via `apt-package-persistence`.
-- Container guardrails (`IN_DOCKER=1`, `/etc/container-guardrails`, `AGY_NODE=ha`) enforcing Docker-only package installations.
-- Unified bot commit identity (`faserf-hermes-agent[bot]`).
+- Home Assistant Ingress (and Standalone Docker `:7681`) serves `ttyd` attached to `tmux` (`agy-attach`) with an automatic sign-in wizard when no Google account is authenticated.
+- **100% Local Telemetry via [`blx10/AGY-Context-Plugin`](https://github.com/blx10/AGY-Context-Plugin)**: Uses Bun (or Node.js 24 LTS fallback) + local SQLite/transcripts + official `agy usage --json` without direct Google API scraping.
+- **Instant Local Quota Exhaustion Detection**: Watches local transcripts and `tmux` output for `429` / `RESOURCE_EXHAUSTED` without spamming `agy` CLI or APIs.
+- Persistent storage under `/data/root/.gemini` and `/data/workspaces` (`/root/GitHub`).
+- Respects `log_level` (`trace`, `debug`, `info`, `notice`, `warning`, `error`, `fatal`) across entrypoint, `ttyd`, and the status server.
 
-## First-Time Login
+---
 
-1. Start the add-on.
-2. Open the **Antigravity** panel in the Home Assistant sidebar (Ingress).
-3. Complete the Google OAuth prompt inside the terminal.
-4. Detach safely with `Ctrl+b` then `d`.
+## Google Account Sign-In & Management
+
+### Preferred Method (Home Assistant Integration)
+1. Install and start the **Antigravity Headless** App (or Standalone Docker container).
+2. Open **Settings → Devices & Services → Antigravity Home Assistant App → Configure → Manage Google Accounts** (or **Visit** to open the web terminal).
+3. You can either:
+   - Open the **Web Terminal** (Ingress panel or `http://<host>:7681`) — if no Google account is signed in yet, the terminal automatically displays the login banner and lets you press **Enter** to walk through `agy`'s interactive Google OAuth setup.
+   - Or paste an existing `antigravity-oauth-token` JSON directly in the HA Integration UI, switch between multiple accounts, or log out with 1 click.
+
+### Manual CLI Login (Standalone Docker)
+```bash
+docker exec -it antigravity-remote agy-attach
+# Or run directly inside the container:
+docker exec -it antigravity-remote agy
+```
+
+---
+
+## `config_sync_repo` Structure
+
+Set `config_sync_repo` (and optional `config_sync_subpath`) to automatically sync shared rules, skills, plugins, and settings from a Git repository on startup.
+
+Expected repository layout (either at repo root, inside `fleet/antigravity-config/`, or at your custom `config_sync_subpath`):
+
+```text
+your-config-repo/
+├── AGENTS.md           # Synced to /root/.gemini/config/rules/FLEET_AGENTS.md
+├── GEMINI.md           # Synced to /root/.gemini/GEMINI.md
+├── settings.json       # Synced to /root/.gemini/config/fleet-settings.json
+├── gitconfig           # Synced to /root/.gitconfig
+├── sync-config.sh      # Optional custom sync script (overrides default copy if executable)
+├── rules/              # Copied to /root/.gemini/config/rules/
+├── skills/             # Copied to /root/.gemini/config/skills/
+└── plugins/            # Copied to /root/.gemini/config/plugins/
+```
+
+Leave `config_sync_repo` empty (`""`) to disable external config syncing.

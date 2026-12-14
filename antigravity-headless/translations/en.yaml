@@ -7,7 +7,10 @@ configuration:
     description: Automatically install and update the ha-agy-headless custom integration in /homeassistant/custom_components.
   config_sync_repo:
     name: Config Sync Repository
-    description: Repository URL for unified fleet configuration (FaserF/Jarvis).
+    description: Optional Git repository URL to sync custom Antigravity rules, skills, plugins, and settings on startup.
+  config_sync_subpath:
+    name: Config Sync Subpath
+    description: Optional subdirectory inside the config sync repository (e.g. fleet/antigravity-config).
   enable_supervisor_helpers:
     name: Enable Supervisor Helpers
     description: Enable ha-dev Supervisor API helpers for logs and config checks.

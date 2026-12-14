@@ -11,6 +11,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     git \
     jq \
+    tar \
+    gzip \
+    unzip \
     tmux \
     cron \
     openssh-client \
@@ -18,7 +21,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     sudo \
     procps \
     iputils-ping \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && ARCH="$(uname -m)" \
+    && curl -fsSL "https://github.com/tsl0922/ttyd/releases/latest/download/ttyd.${ARCH}" -o /usr/local/bin/ttyd \
+    && chmod +x /usr/local/bin/ttyd
 
 # Pin version for Renovate custom.antigravity-cli tracking
 # renovate: datasource=github-releases depName=google-antigravity/antigravity-cli
@@ -27,13 +33,27 @@ RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr
     && chmod +x /usr/local/bin/agy \
     && (curl -fsSL https://herdr.dev/install.sh | sh || true)
 
+# Install Bun (fast ~50ms runtime for AGY-Context-Plugin) with Node.js 24 LTS fallback on incompatible ARM64 CPUs
+RUN (curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr/local bash && /usr/local/bin/bun --version) || \
+    (curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
+     && apt-get install -y --no-install-recommends nodejs \
+     && rm -rf /var/lib/apt/lists/*)
+
+# Pre-install blx10/AGY-Context-Plugin (100% local SQLite & transcript telemetry + agy usage --json)
+RUN git clone --depth 1 https://github.com/blx10/AGY-Context-Plugin.git /tmp/agy-context-plugin \
+    && mkdir -p /usr/local/share/antigravity/plugins \
+    && cp -a /tmp/agy-context-plugin/tui/context-tui /usr/local/share/antigravity/plugins/context-tui \
+    && rm -rf /tmp/agy-context-plugin /usr/local/share/antigravity/plugins/context-tui/.git
+
+COPY rootfs/usr/local/bin/agy-attach /usr/local/bin/agy-attach
+
 COPY rootfs/usr/local/bin/agy-status-server.py /usr/local/bin/agy-status-server.py
 COPY rootfs/usr/local/bin/entrypoint-standalone.sh /usr/local/bin/entrypoint-standalone.sh
 COPY rootfs/usr/local/bin/host-exec /usr/local/bin/host-exec
 
-RUN chmod +x /usr/local/bin/agy-status-server.py /usr/local/bin/entrypoint-standalone.sh /usr/local/bin/host-exec
+RUN chmod +x /usr/local/bin/agy-attach /usr/local/bin/agy-status-server.py /usr/local/bin/entrypoint-standalone.sh /usr/local/bin/host-exec
 
-EXPOSE 8091
+EXPOSE 8091 7681
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD ["curl", "--fail", "-s", "http://127.0.0.1:8091/health"]
