@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (2026-12-14)
+
+### ⚠️ Deprecation
+
+- **DEPRECATED**: This add-on no longer receives updates and is replaced by the native Home Assistant integration [`FaserF/ha-gamesfree`](https://github.com/FaserF/ha-gamesfree) (supporting Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab with an embedded HA 2026.12 panel and automatic add-on migration).
+- Added prominent deprecation warning banner in the Web UI, startup logs, and documentation.
+
 ## 0.1.3 (2026-11-21)
 
 ### ✨ Features

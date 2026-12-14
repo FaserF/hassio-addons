@@ -1,4 +1,11 @@
-# Epic Games Freebies Claimer
+# Epic Games Freebies Claimer (DEPRECATED)
+
+> [!CAUTION]
+> **DEPRECATED — NO FURTHER UPDATES**
+>
+> This add-on has been replaced by the native Home Assistant integration **[FaserF/ha-gamesfree](https://github.com/FaserF/ha-gamesfree)**.
+> `ha-gamesfree` supports **Epic Games Store**, **Amazon Prime Gaming**, **GOG**, **Steam**, and **Unreal Engine / Fab** natively with an embedded Home Assistant 2026.12 sidebar panel, sensors, buttons, calendar, and automatic migration from this add-on.
+
 
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/epicgamesfree/logo.png" width="100" alt="Logo" />
 

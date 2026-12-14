@@ -17,7 +17,7 @@ _show_app_banner() {
 	fi
 	local NAME="Epic Games Freebies Claimer"
 	local GITHUB_PATH="epicgamesfree"
-	local UNSUPPORTED="false"
+	local UNSUPPORTED="true"
 	local MAINTAINER="FaserF"
 	local REPO="$MAINTAINER/hassio-addons"
 

@@ -125,10 +125,30 @@ async def serve_ui(request):
         button:hover { background: #0060c0; }
         pre { background: #1e1e1e; padding: 15px; border-radius: 4px; overflow-x: auto; }
         .card { background: #1e1e1e; padding: 15px; border-radius: 4px; margin-bottom: 15px; }
+        .deprecation-banner {
+            background: #b71c1c;
+            color: #ffffff;
+            border: 3px solid #ff5252;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 24px;
+            font-size: 16px;
+            line-height: 1.5;
+            box-shadow: 0 4px 16px rgba(183, 28, 28, 0.5);
+        }
+        .deprecation-banner h2 { margin-top: 0; font-size: 22px; }
+        .deprecation-banner a { color: #ffeb3b; font-weight: bold; }
     </style>
 </head>
 <body>
-    <h1>🎮 Epic Games Freebies Claimer</h1>
+    <div class="deprecation-banner">
+        <h2>⚠️ END OF LIFE / DEPRECATED ADD-ON — NO FURTHER UPDATES</h2>
+        <p><strong>This add-on is deprecated and will no longer receive any updates or bug fixes.</strong></p>
+        <p>All functionality (plus Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab) now runs natively and much lighter inside the Home Assistant integration:
+        <a href="https://github.com/FaserF/ha-gamesfree" target="_blank" rel="noopener">FaserF/ha-gamesfree</a>.</p>
+        <p>Install <strong>ha-gamesfree</strong> in Home Assistant (via HACS / Custom Repositories) to automatically import your session &amp; schedule and stop this add-on.</p>
+    </div>
+    <h1>🎮 Epic Games Freebies Claimer (Deprecated)</h1>
     <div class="card">
         <h3>Current Status</h3>
         <pre id="status">Loading status...</pre>
