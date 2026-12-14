@@ -196,24 +196,30 @@ _show_app_banner() {{
             bashio::log.error "   Successor: $_SUC_URL"
         fi
         bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        if [[ "$_SUC_URL" == https://github.com/* ]] && [[ "$_SUC_URL" != *"hassio-addons"* ]] && [ -d "/config" ]; then
+        local _CFG_DIR=""
+        if [ -d "/homeassistant" ]; then
+            _CFG_DIR="/homeassistant"
+        elif [ -d "/config" ]; then
+            _CFG_DIR="/config"
+        fi
+        if [[ "$_SUC_URL" == https://github.com/* ]] && [[ "$_SUC_URL" != *"hassio-addons"* ]] && [ -n "$_CFG_DIR" ]; then
             local _REPO_SLUG="${{_SUC_URL#https://github.com/}}"
             _REPO_SLUG="${{_REPO_SLUG%.git}}"
             if command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
                 bashio::log.info "📦 Auto-installing successor integration from $_REPO_SLUG..."
-                mkdir -p /tmp/ha_suc /config/custom_components
+                mkdir -p /tmp/ha_suc "$_CFG_DIR/custom_components"
                 if curl -fsSL -o /tmp/ha_suc.tar.gz "https://github.com/$_REPO_SLUG/archive/refs/heads/main.tar.gz" 2>/dev/null; then
                     if tar -xzf /tmp/ha_suc.tar.gz -C /tmp/ha_suc 2>/dev/null; then
-                        cp -rf /tmp/ha_suc/*/custom_components/* /config/custom_components/ 2>/dev/null || true
-                        bashio::log.info "✅ Installed successor integration into /config/custom_components/"
+                        cp -rf /tmp/ha_suc/*/custom_components/* "$_CFG_DIR/custom_components/" 2>/dev/null || true
+                        bashio::log.info "✅ Installed successor integration into $_CFG_DIR/custom_components/"
                     fi
                     rm -rf /tmp/ha_suc /tmp/ha_suc.tar.gz
                 fi
             fi
-            mkdir -p "/config/.migrated_addons/{addon_info.get("slug", "")}"
-            printf "%s\n" "$_REPO_SLUG" > "/config/.migrated_addons/{addon_info.get("slug", "")}/.marketplace_register"
-            cp -f /data/options.json "/config/.migrated_addons/{addon_info.get("slug", "")}/" 2>/dev/null || true
-            cp -f /data/session.json "/config/.migrated_addons/{addon_info.get("slug", "")}/" 2>/dev/null || true
+            mkdir -p "$_CFG_DIR/.migrated_addons/{addon_info.get("slug", "")}"
+            printf "%s\n" "$_REPO_SLUG" > "$_CFG_DIR/.migrated_addons/{addon_info.get("slug", "")}/.marketplace_register"
+            cp -f /data/options.json "$_CFG_DIR/.migrated_addons/{addon_info.get("slug", "")}/" 2>/dev/null || true
+            cp -f /data/session.json "$_CFG_DIR/.migrated_addons/{addon_info.get("slug", "")}/" 2>/dev/null || true
             bashio::log.info "📦 Queued $_REPO_SLUG for Home Assistant Marketplace registration."
         fi
         if [ -n "${{SUPERVISOR_TOKEN:-}}" ] && command -v curl >/dev/null 2>&1; then
