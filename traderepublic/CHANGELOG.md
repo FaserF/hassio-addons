@@ -1,3 +1,5 @@
+# Changelog
+
 ## 1.3.0
 
 - **DEPRECATED:** Marked add-on as `stage: deprecated` with a prominent Ingress UI warning banner. All functionality has moved natively into `FaserF/ha-traderepublic` with automatic session migration and add-on shutdown.
