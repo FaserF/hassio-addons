@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.2.6 (2026-12-14)
+
+### 🐛 Bug Fixes
+
+- **whatsapp:** Stop injecting extraAttrs into 1:1/group stanzas (fixes 479), prune upstreamed 7.2.2 patches, and fix Web UI LID JID mismatch ([5bbc7b1e8](https://github.com/FaserF/hassio-addons/commit/5bbc7b1e8))
+- **deprecation:** Only inject auto-migration/stop block into deprecated add-ons (clean whatsapp run script) ([1025356a8](https://github.com/FaserF/hassio-addons/commit/1025356a8))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency fastapi to v0.168.1 ([#1514](https://github.com/FaserF/hassio-addons/issues/1514)) ([628fc0b44](https://github.com/FaserF/hassio-addons/commit/628fc0b44))
+
+### 📌 Release Note
+- Synchronized release with FaserF/ha-whatsapp v2.2.6
+
 ## 2.2.5 (2026-12-14)
 
 ### 🐛 Bug Fixes
