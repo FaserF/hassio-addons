@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.0 (2026-12-14)
+
+### ✨ New Features
+
+- **antigravity-headless:** Integrate AGY-Context-Plugin, fix log_level, add ttyd login banner & config_sync_repo ([21da37c6](https://github.com/FaserF/hassio-addons/commit/21da37c6))
+- **antigravity-headless:** Add /accounts/login and /accounts/logout endpoints ([b768cea5](https://github.com/FaserF/hassio-addons/commit/b768cea5))
+- **antigravity-headless:** Expose primary mac_address in /health and /status ([4afec214](https://github.com/FaserF/hassio-addons/commit/4afec214))
+- **antigravity-headless:** Support target account selection on POST /switch ([ec0aba77](https://github.com/FaserF/hassio-addons/commit/ec0aba77))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Symlink /root/GitHub to /root/workspaces ([2bc278ef](https://github.com/FaserF/hassio-addons/commit/2bc278ef))
+- **antigravity-headless:** Ignore defunct zombie processes in agy activity check ([4fc587a2](https://github.com/FaserF/hassio-addons/commit/4fc587a2))
+
+### 🔧 Maintenance
+
+- **antigravity-headless:** Track antigravity-cli via github-releases in Renovate ([67672df7](https://github.com/FaserF/hassio-addons/commit/67672df7))
+
 ## 1.0.0 (2026-12-13)
 
 ### ✨ New Features
