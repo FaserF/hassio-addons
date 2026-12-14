@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-14T12:13:17.797628",
+  "timestamp": "2026-12-14T14:27:13.807259",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -303,7 +303,7 @@
     },
     "epicgamesfree": {
       "name": "Epic Games Freebies Claimer (Deprecated)",
-      "version": "0.2.0",
+      "version": "1.0.0",
       "description": "[DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-gamesfree Home Assistant integration.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-epicgamesfree-{arch}",
@@ -349,7 +349,7 @@
     },
     "googlehome": {
       "name": "Google Auth Hub (Deprecated)",
-      "version": "1.1.0",
+      "version": "2.0.0",
       "description": "[DEPRECATED] No longer maintained. Replaced by native token & FindMy management inside FaserF/ha-googlehome.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-googlehome-{arch}",
@@ -451,7 +451,7 @@
     },
     "openssl": {
       "name": "OpenSSL (Deprecated)",
-      "version": "2.5.0",
+      "version": "3.0.0",
       "description": "[DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-openssl-{arch}",
@@ -607,7 +607,7 @@
     },
     "tado_aa": {
       "name": "Tado Auto Assist (Deprecated)",
-      "version": "2.6.0",
+      "version": "3.0.0",
       "description": "[DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-tado_aa Home Assistant integration.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-tado_aa-{arch}",
@@ -627,7 +627,7 @@
     },
     "traderepublic": {
       "name": "Trade Republic Headless Browser (Deprecated)",
-      "version": "1.3.0",
+      "version": "3.0.0",
       "description": "[DEPRECATED] No longer maintained. Replaced by native Trade Republic support inside FaserF/ha-finance-hub.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-traderepublic-{arch}",

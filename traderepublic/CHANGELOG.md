@@ -34,6 +34,7 @@
 - **traderepublic:** Set stage: deprecated, APP_UNSUPPORTED=true, url -> ha-fints ([e3d4cb76e](https://github.com/FaserF/hassio-addons/commit/e3d4cb76e))
 
 ### 📌 Release Note
+
 - Synchronized release with FaserF/ha-traderepublic v2.0.0
 
 ## 1.2.7 (2026-12-11)

@@ -22,6 +22,16 @@
 
 ## 📖 About
 
+<!-- DEPRECATION_NOTICE -->
+
+
+
+
+> Unsupported - Freenom Registrar Domain Management (Freenom service discontinued) (Unsupported)
+
+
+
+
 Unsupported - Freenom Registrar Domain Management (Freenom service discontinued) (Unsupported)
 
 ---
