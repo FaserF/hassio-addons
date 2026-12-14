@@ -25,7 +25,7 @@ This Home Assistant Add-on provides an automated headless browser service powere
 - 📲 **In-Integration Setup:** Complete authentication (Credentials + In-App Approval / SMS) directly from the Home Assistant Integration setup flow without touching the App UI.
 - 📱 **Modern Ingress Dashboard:** Clean Web UI with live connection health, Home Assistant query counters, diagnostic error alerts, and 1-click In-App verification.
 - 🔄 **Keep-Alive & Auto-Renewal:** Keeps the browser session alive and automatically refreshes tokens in the background.
-- 🔌 **Home Assistant Auto-Discovery & Zero-Touch Connect:** Seamlessly connects with the [Trade Republic Home Assistant Integration](https://github.com/FaserF/ha-fints) without re-entering credentials if already active.
+- 🔌 **Home Assistant Auto-Discovery & Zero-Touch Connect:** Seamlessly connects with the [Trade Republic Home Assistant Integration](https://github.com/FaserF/ha-finance-hub) without re-entering credentials if already active.
 - 🌍 **Full International Support:** Formats and validates all international country codes (+49, +33, +34, +43, +41, etc.) and German national 01... numbers.
 - 📦 **Auto-Install & Update:** Automatically installs and keeps the `ha-traderepublic` integration up to date in `/config/custom_components`.
 
