@@ -22,7 +22,7 @@ ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 ENV APP_UNSUPPORTED="false"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="3.0.0"
+ENV APP_VERSION="3.0.1"
 ENV APP_NAME="Tado Auto Assist (Deprecated)"
 ENV APP_SLUG="tado_aa"
 ENV APP_UNSUPPORTED="true"
