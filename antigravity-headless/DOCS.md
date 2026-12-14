@@ -16,6 +16,7 @@ Based on [`yottabit42/antigravity_headless`](https://github.com/yottabit42/antig
 ## Google Account Sign-In & Management
 
 ### Preferred Method (Home Assistant Integration)
+
 1. Install and start the **Antigravity Headless** App (or Standalone Docker container).
 2. Open **Settings → Devices & Services → Antigravity Home Assistant App → Configure → Manage Google Accounts** (or **Visit** to open the web terminal).
 3. You can either:
@@ -23,6 +24,7 @@ Based on [`yottabit42/antigravity_headless`](https://github.com/yottabit42/antig
    - Or paste an existing `antigravity-oauth-token` JSON directly in the HA Integration UI, switch between multiple accounts, or log out with 1 click.
 
 ### Manual CLI Login (Standalone Docker)
+
 ```bash
 docker exec -it antigravity-remote agy-attach
 # Or run directly inside the container:
