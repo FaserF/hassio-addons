@@ -22,59 +22,9 @@
 
 ## 📖 About
 
-<!-- DEPRECATION_NOTICE -->
+## ⚙️ Configuration
 
-
-
-
-> Unsupported - Freenom Registrar Domain Management (Freenom service discontinued) (Unsupported)
-
-
-
-
-<!-- DEPRECATION_NOTICE -->
-
-
-
-
-> Unsupported - Freenom Registrar Domain Management (Freenom service discontinued) (Unsupported)
-
-
-
-
-<!-- DEPRECATION_NOTICE -->
-
-
-
-
-> Unsupported - Freenom Registrar Domain Management (Freenom service discontinued) (Unsupported)
-
-
-
-
-<!-- DEPRECATION_NOTICE -->
-
-
-
-
-> Unsupported - Freenom Registrar Domain Management (Freenom service discontinued) (Unsupported)
-
-
-
-
-<!-- DEPRECATION_NOTICE -->
-
-> Unsupported - Freenom Registrar Domain Management (Freenom service discontinued) (Unsupported)
-
-<!-- DEPRECATION_NOTICE -->
-
-> Unsupported - Freenom Registrar Domain Management (Freenom service discontinued) (Unsupported)
-
-<!-- DEPRECATION_NOTICE -->
-
-> Unsupported - Freenom Registrar Domain Management (Freenom service discontinued) (Unsupported)
-
-Unsupported - Freenom Registrar Domain Management (Freenom service discontinued) (Unsupported)
+Configure the app via the **Configuration** tab in the Home Assistant App page.
 
 ---
 

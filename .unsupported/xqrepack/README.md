@@ -22,59 +22,9 @@
 
 ## 📖 About
 
-<!-- DEPRECATION_NOTICE -->
+## ⚙️ Configuration
 
-
-
-
-> Unsupported - Xiaomi router firmware modification scripts (no longer maintained) (Unsupported)
-
-
-
-
-<!-- DEPRECATION_NOTICE -->
-
-
-
-
-> Unsupported - Xiaomi router firmware modification scripts (no longer maintained) (Unsupported)
-
-
-
-
-<!-- DEPRECATION_NOTICE -->
-
-
-
-
-> Unsupported - Xiaomi router firmware modification scripts (no longer maintained) (Unsupported)
-
-
-
-
-<!-- DEPRECATION_NOTICE -->
-
-
-
-
-> Unsupported - Xiaomi router firmware modification scripts (no longer maintained) (Unsupported)
-
-
-
-
-<!-- DEPRECATION_NOTICE -->
-
-> Unsupported - Xiaomi router firmware modification scripts (no longer maintained) (Unsupported)
-
-<!-- DEPRECATION_NOTICE -->
-
-> Unsupported - Xiaomi router firmware modification scripts (no longer maintained) (Unsupported)
-
-<!-- DEPRECATION_NOTICE -->
-
-> Unsupported - Xiaomi router firmware modification scripts (no longer maintained) (Unsupported)
-
-Unsupported - Xiaomi router firmware modification scripts (no longer maintained) (Unsupported)
+Configure the app via the **Configuration** tab in the Home Assistant App page.
 
 ---
 

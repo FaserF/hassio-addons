@@ -23,54 +23,6 @@
 
 ## 📖 About
 
-<!-- DEPRECATION_NOTICE -->
-
-<!-- /DEPRECATION_NOTICE -->
-
-> [DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.
-
-<!-- DEPRECATION_NOTICE -->
-
-<!-- /DEPRECATION_NOTICE -->
-
-> [DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.
-
-<!-- DEPRECATION_NOTICE -->
-
-<!-- /DEPRECATION_NOTICE -->
-
-> [DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.
-
-<!-- DEPRECATION_NOTICE -->
-
-<!-- /DEPRECATION_NOTICE -->
-
-> [DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.
-
-<!-- DEPRECATION_NOTICE -->
-
-<!-- /DEPRECATION_NOTICE -->
-
-> [DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.
-
-<!-- DEPRECATION_NOTICE -->
-
-<!-- /DEPRECATION_NOTICE -->
-
-> [DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.
-
-<!-- DEPRECATION_NOTICE -->
-
-<!-- /DEPRECATION_NOTICE -->
-
-> [DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.
-
-<!-- DEPRECATION_NOTICE -->
-
-<!-- /DEPRECATION_NOTICE -->
-
-> Generate self-signed certificates
-
 Generate self-signed certificates
 
 ---

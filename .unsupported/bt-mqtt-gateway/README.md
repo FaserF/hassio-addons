@@ -22,59 +22,9 @@
 
 ## 📖 About
 
-<!-- DEPRECATION_NOTICE -->
+## ⚙️ Configuration
 
-
-
-
-> Unsupported - Bluetooth MQTT Gateway Server (no longer maintained) (Unsupported)
-
-
-
-
-<!-- DEPRECATION_NOTICE -->
-
-
-
-
-> Unsupported - Bluetooth MQTT Gateway Server (no longer maintained) (Unsupported)
-
-
-
-
-<!-- DEPRECATION_NOTICE -->
-
-
-
-
-> Unsupported - Bluetooth MQTT Gateway Server (no longer maintained) (Unsupported)
-
-
-
-
-<!-- DEPRECATION_NOTICE -->
-
-
-
-
-> Unsupported - Bluetooth MQTT Gateway Server (no longer maintained) (Unsupported)
-
-
-
-
-<!-- DEPRECATION_NOTICE -->
-
-> Unsupported - Bluetooth MQTT Gateway Server (no longer maintained) (Unsupported)
-
-<!-- DEPRECATION_NOTICE -->
-
-> Unsupported - Bluetooth MQTT Gateway Server (no longer maintained) (Unsupported)
-
-<!-- DEPRECATION_NOTICE -->
-
-> Unsupported - Bluetooth MQTT Gateway Server (no longer maintained) (Unsupported)
-
-Unsupported - Bluetooth MQTT Gateway Server (no longer maintained) (Unsupported)
+Configure the app via the **Configuration** tab in the Home Assistant App page.
 
 ---
 

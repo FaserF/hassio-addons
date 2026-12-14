@@ -138,6 +138,26 @@ def clean_existing_content(content):
     content = re.sub(r"<<<<<<<[^\n]*\n[\s\S]*?>>>>>>>[^\n]*\n?", "", content)
     content = re.sub(r"^(?:<{7}|={7}|>{7})[^\n]*$", "", content, flags=re.MULTILINE)
 
+    # Pre-strip existing DEPRECATION_NOTICE blocks and stray marker tags
+    content = re.sub(
+        r"<!--\s*DEPRECATION_NOTICE\s*-->[\s\S]*?<!--\s*/DEPRECATION_NOTICE\s*-->\s*",
+        "",
+        content,
+        flags=re.IGNORECASE,
+    )
+    content = re.sub(
+        r"^\s*<!--\s*/?DEPRECATION_NOTICE\s*-->\s*$",
+        "",
+        content,
+        flags=re.MULTILINE | re.IGNORECASE,
+    )
+    content = re.sub(
+        r"^\s*>?\s*Unsupported\s*-\s*.*\(Unsupported\)\s*$",
+        "",
+        content,
+        flags=re.MULTILINE | re.IGNORECASE,
+    )
+
     # Pre-strip all alert/notice blocks (> [!CAUTION], > [!WARNING], etc.)
     content = re.sub(
         r">\s*\[!(?:CAUTION|WARNING|NOTE|TIP|IMPORTANT)\][\s\S]*?(?=\n\n\S|\n##|\Z)", "", content, flags=re.IGNORECASE
