@@ -32,6 +32,16 @@
 
 
 
+<!-- DEPRECATION_NOTICE -->
+
+
+
+
+> Unsupported - Xiaomi router firmware modification scripts (no longer maintained) (Unsupported)
+
+
+
+
 Unsupported - Xiaomi router firmware modification scripts (no longer maintained) (Unsupported)
 
 ---
