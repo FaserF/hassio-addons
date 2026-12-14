@@ -194,7 +194,7 @@ def test_i18n_parity_and_ui_dom():
 def test_graduation_and_antigravity_removal():
     """Verify googlehome graduated to stable and .dev/antigravity is removed."""
     cfg = yaml.safe_load((GOOGLEHOME_DIR / "config.yaml").read_text(encoding="utf-8"))
-    assert cfg["name"] == "Google Auth Hub"
+    assert cfg["name"] == "Google Auth Hub (Deprecated)"
     assert cfg["slug"] == "googlehome"
     assert cfg["image"] == "ghcr.io/faserf/hassio-addons-googlehome-{arch}"
     assert cfg["discovery"] == ["google_home"]
