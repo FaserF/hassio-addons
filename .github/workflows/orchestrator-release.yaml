@@ -120,6 +120,7 @@ jobs:
           INPUT_App: ${{ github.event.inputs.App }}
           INPUT_VERSION: ${{ github.event.inputs.version }}
           INPUT_CUSTOM_VERSION: ${{ github.event.inputs.custom_version }}
+          INPUT_CHANGELOG_ONLY: ${{ github.event.inputs.changelog_only }}
           DISPATCH_App: ${{ github.event.client_payload.App }}
           DISPATCH_VERSION: ${{ github.event.client_payload.version }}
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -625,6 +626,31 @@ jobs:
                done
              fi
 
+          fi
+
+          # Skip apps with 0 non-release commits since their last release (unless custom_version, manual bump, or changelog_only)
+          if [ -n "$AppS" ] && [ -z "$TARGET_VERSION" ] && [ "${IS_MANUAL_BUMP:-false}" != "true" ] && [ "${INPUT_CHANGELOG_ONLY:-false}" != "true" ]; then
+            FILTERED_AppS=""
+            IFS=','
+            for App in $AppS; do
+              App=$(echo "$App" | xargs)
+              [ -z "$App" ] && continue
+              LAST_REL=$(git log -n 1 --format=%H --grep="release(${App}):" -- "${App}/" || true)
+              if [ -n "$LAST_REL" ]; then
+                NON_REL_COMMITS=$(git log "${LAST_REL}..HEAD" --format="%s" -- "${App}/" | grep -Ev '^(🚀 release\(|📝 release\()' | wc -l | tr -d ' ')
+                if [ "$NON_REL_COMMITS" -eq 0 ]; then
+                  echo "⏭️ Skipping ${App}: 0 changes since last release (${LAST_REL:0:7})"
+                  continue
+                fi
+              fi
+              [ -z "$FILTERED_AppS" ] && FILTERED_AppS="$App" || FILTERED_AppS="$FILTERED_AppS,$App"
+            done
+            unset IFS
+            AppS="$FILTERED_AppS"
+            if [ -z "$AppS" ]; then
+              SHOULD_RELEASE="false"
+              echo "ℹ️ All candidate apps had 0 changes since their last release; skipping release."
+            fi
           fi
 
           # Sort Apps by priority (only if multiple Apps are affected)
