@@ -30,6 +30,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # renovate: datasource=github-releases depName=google-antigravity/antigravity-cli
 ARG ANTIGRAVITY_VERSION="1.5.30"
 RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr/local/bin \
+    && ([ -f /usr/local/bin/agy ] || mv /root/.local/bin/agy /usr/local/bin/agy) \
     && chmod +x /usr/local/bin/agy \
     && (curl -fsSL https://herdr.dev/install.sh | sh || true)
 
