@@ -1,11 +1,19 @@
 # Changelog
 
-## 1.3.0
+## 1.3.0 (2026-12-14)
 
-- **DEPRECATED:** Marked add-on as `stage: deprecated` with a prominent Ingress UI warning banner. All functionality has moved natively into `FaserF/ha-traderepublic` with automatic session migration and add-on shutdown.
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
 
-# Changelog
+### 🐛 Bug Fixes
 
+- **traderepublic:** Fix token rotation cookie poisoning and WS keeper race (v1.2.7) ([05d8c000d](https://github.com/FaserF/hassio-addons/commit/05d8c000d))
+- **traderepublic:** Rotate session token every 210s before 300s JWT expiry ([ed2425e3f](https://github.com/FaserF/hassio-addons/commit/ed2425e3f))
+- **traderepublic:** Proactive 10m token rotation and preserve Chromium cookies on 401 ([0bdedc2d3](https://github.com/FaserF/hassio-addons/commit/0bdedc2d3))
+
+### 🔧 Maintenance
+
+- **traderepublic:** Deprecate add-on in favor of native ha-traderepublic ([#1505](https://github.com/FaserF/hassio-addons/issues/1505)) ([9dc3e9b76](https://github.com/FaserF/hassio-addons/commit/9dc3e9b76))
 ## 1.2.7 (2026-12-11)
 
 > [!CAUTION]
