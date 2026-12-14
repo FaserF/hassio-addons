@@ -224,7 +224,7 @@ def call_omniroute(
     url = f"{base_url.rstrip('/')}/chat/completions"
     candidates = list(
         dict.fromkeys(
-            [model, "auto/coding:fast", "auto/smart", "auto/fast", "auto/pro-coding"]
+            [model, "auto/coding", "auto/smart", "auto/fast", "auto/system1-router"]
         )
     )
     last_exc: Exception | None = None
@@ -248,7 +248,7 @@ def call_omniroute(
                 method="POST",
             )
             try:
-                with urllib.request.urlopen(req, timeout=75) as resp:
+                with urllib.request.urlopen(req, timeout=120) as resp:
                     return json.loads(resp.read().decode("utf-8"))
             except urllib.error.HTTPError as exc:
                 last_exc = exc
@@ -642,16 +642,17 @@ def main() -> int:
     )
     try:
         status, summary = run_agent_loop(base_url, api_key, model, prompt_ctx, max_iter)
-    except urllib.error.URLError as exc:
+    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError, RuntimeError) as exc:
         msg = _build_blocked_details(
-            "OmniRoute API request failed",
-            cause=f"{exc} (endpoint: `{base_url}`, model: `{model}`).",
+            "OmniRoute API request failed or timed out",
+            cause=f"{type(exc).__name__}: {exc} (endpoint: `{base_url}`, model: `{model}`).",
             remediation=[
                 "Verify OmniRoute is reachable from the runner and `OMNIROUTE_BASE_URL` / `OMNIROUTE_OPENHANDS_API_KEY` are valid.",
-                "Re-trigger the resolver once OmniRoute is healthy.",
+                "If a model timed out upstream, re-trigger the resolver (`openhands:ready` or `workflow_dispatch`) to retry with OmniRoute cascade failover.",
             ],
             repo=repo,
         )
+        print(f"Resolver blocked:\n{msg}")
         write_outcome("blocked", msg)
         return 1
 
