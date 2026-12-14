@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2 (2026-12-14)
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Show all sessions, thinking level, quotas, terminal auth, multi-server proxy, auto mode ([b18d3da8f](https://github.com/FaserF/hassio-addons/commit/b18d3da8f))
+
 ## 1.1.1 (2026-12-14)
 
 ### ✨ New Features
