@@ -59,9 +59,20 @@ def get_addon_info(addon_path: str) -> dict:
 
 
 def is_unsupported(addon_path: str) -> bool:
-    """Check if addon is in .unsupported directory."""
+    """Check if addon is in .unsupported directory or marked stage: deprecated."""
     normalized = addon_path.replace("\\", "/")
-    return ".unsupported/" in normalized or normalized.startswith(".unsupported")
+    if ".unsupported/" in normalized or normalized.startswith(".unsupported"):
+        return True
+    config_path = os.path.join(addon_path, "config.yaml")
+    if os.path.exists(config_path):
+        try:
+            with open(config_path, encoding="utf-8") as f:
+                cfg = yaml.safe_load(f) or {}
+                if str(cfg.get("stage", "")).strip().lower() == "deprecated":
+                    return True
+        except (yaml.YAMLError, OSError):
+            pass
+    return False
 
 
 def generate_startup_banner_code(addon_info: dict, unsupported: bool) -> str:

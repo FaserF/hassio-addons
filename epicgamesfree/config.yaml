@@ -2,6 +2,7 @@ name: "Epic Games Freebies Claimer (Deprecated)"
 slug: "epicgamesfree"
 image: ghcr.io/faserf/hassio-addons-epicgamesfree-{arch}
 description: "[DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-gamesfree Home Assistant integration."
+url: "https://github.com/FaserF/ha-gamesfree"
 version: "0.2.0"
 arch:
   - aarch64

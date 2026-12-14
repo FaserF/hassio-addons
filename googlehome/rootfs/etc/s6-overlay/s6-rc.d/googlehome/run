@@ -19,7 +19,7 @@ _show_app_banner() {
     fi
     local NAME="Google Auth Hub"
     local GITHUB_PATH="googlehome"
-    local UNSUPPORTED="false"
+    local UNSUPPORTED="true"
     local MAINTAINER="FaserF"
     local REPO="$MAINTAINER/hassio-addons"
 

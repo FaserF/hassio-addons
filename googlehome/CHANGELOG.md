@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 (2026-12-14)
+
+> [!CAUTION]
+> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.
+> Please migrate to the native replacement: [https://github.com/FaserF/ha-googlehome](https://github.com/FaserF/ha-googlehome)
+
+### ⚠️ Deprecation
+
+- **DEPRECATED**: Replaced by native Master Token verification, `GoogleFindMy-HA` `secrets.json` export, and embedded Auth Hub panel inside `FaserF/ha-googlehome`.
+- Added prominent red deprecation banner in the Web UI, startup logs, and documentation.
+
+
 ## 1.0.2 (2026-12-10)
 
 ### 🐛 Bug Fixes

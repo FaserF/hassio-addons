@@ -1,4 +1,10 @@
-# Google Auth Hub
+# Google Auth Hub (DEPRECATED)
+
+> [!CAUTION]
+> **DEPRECATED — NO FURTHER UPDATES**
+>
+> This add-on has been replaced by native token & FindMy management inside **[FaserF/ha-googlehome](https://github.com/FaserF/ha-googlehome)**.
+
 
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/googlehome/logo.png" width="100" alt="Logo" />
 
