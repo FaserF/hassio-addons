@@ -14,10 +14,10 @@ ENV APP_UNSUPPORTED="false"
 # hadolint ignore=DL3018
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.0.2"
-ENV APP_NAME="Google Auth Hub"
+ENV APP_VERSION="2.0.0"
+ENV APP_NAME="Google Auth Hub (Deprecated)"
 ENV APP_SLUG="googlehome"
-ENV APP_UNSUPPORTED="false"
+ENV APP_UNSUPPORTED="true"
 
 RUN apk add --no-cache python3 py3-pip chromium ttf-freefont ca-certificates curl jq git unzip "dos2unix~=7.5"
 

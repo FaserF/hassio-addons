@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.0.0 (2026-12-14)
+
+> [!CAUTION]
+> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.
+> **AUTOMATIC MIGRATION:** Updating to this release will **AUTOMATICALLY** install the native replacement integration, migrate your existing configuration/data, register it in **Home Assistant Marketplace**, and stop this add-on.
+> Replacement repository: [https://github.com/FaserF/ha-googlehome](https://github.com/FaserF/ha-googlehome)
+
+### ✨ New Features
+
+- **workflows:** Universal deprecated add-on auto-install, staging, and stop-on-start ([e718ddcb7](https://github.com/FaserF/hassio-addons/commit/e718ddcb7))
+
+### 🐛 Bug Fixes
+
+- **deprecation:** Detect [DEPRECATED] in name/description in addition to stage: deprecated ([44ea97c36](https://github.com/FaserF/hassio-addons/commit/44ea97c36))
+
+## 1.1.0 (2026-12-14)
+
+> [!CAUTION]
+> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.
+> Please migrate to the native replacement: [https://github.com/FaserF/ha-googlehome](https://github.com/FaserF/ha-googlehome)
+
+### ⚠️ Deprecation
+
+- **DEPRECATED**: Replaced by native Master Token verification, `GoogleFindMy-HA` `secrets.json` export, and embedded Auth Hub panel inside `FaserF/ha-googlehome`.
+- Added prominent red deprecation banner in the Web UI, startup logs, and documentation.
+
 ## 1.0.2 (2026-12-10)
 
 ### 🐛 Bug Fixes

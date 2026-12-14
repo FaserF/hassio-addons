@@ -89,6 +89,26 @@ def _read_addon_slug(addon_path: str) -> str:
     return name
 
 
+def _read_addon_deprecation_meta(addon_path: str) -> tuple[bool, str]:
+    """Return (is_deprecated, replacement_url) from config.yaml or path."""
+    is_deprecated = ".unsupported" in addon_path.replace("\\", "/")
+    replacement_url = ""
+    cfg = Path(addon_path) / "config.yaml"
+    if cfg.is_file():
+        for line in cfg.read_text(encoding="utf-8", errors="ignore").splitlines():
+            stripped = line.strip()
+            low = stripped.lower()
+            if (
+                (low.startswith("stage:") and "deprecated" in low)
+                or (low.startswith("description:") and "[deprecated]" in low)
+                or (low.startswith("name:") and "(deprecated)" in low)
+            ):
+                is_deprecated = True
+            elif stripped.startswith("url:"):
+                replacement_url = stripped.split(":", 1)[1].strip().strip("\"'")
+    return is_deprecated, replacement_url
+
+
 def find_baseline_ref(
     addon_path: str,
     *,
@@ -240,7 +260,16 @@ def generate_changelog_entry(
     candidate_paths = _candidate_addon_paths(addon_path)
     heading = f"## {version} ({entry_date})"
     caution = ""
-    if "traderepublic" in addon_path:
+    is_deprecated, replacement_url = _read_addon_deprecation_meta(addon_path)
+    if is_deprecated:
+        caution = (
+            "> [!CAUTION]\n"
+            "> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.\n"
+            "> **AUTOMATIC MIGRATION:** Updating to this release will **AUTOMATICALLY** install the native replacement integration, migrate your existing configuration/data, register it in **Home Assistant Marketplace**, and stop this add-on."
+        )
+        if replacement_url and "hassio-addons" not in replacement_url:
+            caution += f"\n> Replacement repository: [{replacement_url}]({replacement_url})"
+    elif "traderepublic" in addon_path:
         caution = (
             "> [!CAUTION]\n"
             "> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, "

@@ -1,0 +1,161 @@
+/* Multi-Account Quota & Usage Overview */
+.accounts-modal-card {
+  max-width: 540px;
+}
+
+.acct-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+}
+
+.acct-summary-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: var(--text-muted, #9aa4b2);
+}
+
+.acct-add-btn {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+
+.acct-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.acct-card {
+  background: var(--surface-2, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.09));
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.acct-card-active {
+  border-color: var(--accent, #6ea8fe);
+  box-shadow: 0 0 0 1px var(--accent, #6ea8fe);
+}
+
+.acct-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.acct-email {
+  font-weight: 600;
+  font-size: 0.92rem;
+  word-break: break-all;
+}
+
+.acct-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted, #9aa4b2);
+}
+
+.acct-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.acct-badge-active {
+  background: rgba(110, 168, 254, 0.18);
+  color: #8bb9fe;
+}
+
+.acct-badge-ok {
+  background: rgba(46, 160, 67, 0.18);
+  color: #56d364;
+}
+
+.acct-badge-warn {
+  background: rgba(210, 153, 34, 0.2);
+  color: #e3b341;
+}
+
+.acct-badge-crit {
+  background: rgba(248, 81, 73, 0.2);
+  color: #ff7b72;
+}
+
+.acct-quotas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quota-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-muted, #9aa4b2);
+  margin-bottom: 3px;
+}
+
+.quota-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.quota-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.quota-bar-ok {
+  background: #3fb950;
+}
+
+.quota-bar-warn {
+  background: #d29922;
+}
+
+.quota-bar-crit {
+  background: #f85149;
+}
+
+.acct-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  gap: 8px;
+}
+
+.acct-active-note {
+  font-size: 0.78rem;
+  color: var(--text-muted, #9aa4b2);
+}
+
+.acct-switch-btn {
+  padding: 5px 12px;
+  font-size: 0.8rem;
+}
+
+.acct-logout-btn {
+  font-size: 0.78rem;
+  color: #ff7b72;
+}
+
+.pill-crit {
+  border-color: #f85149 !important;
+  color: #ff7b72 !important;
+}

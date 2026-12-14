@@ -35,6 +35,8 @@ def get_addon_info(addon_path: str) -> dict:
         "name": os.path.basename(addon_path.rstrip("/\\")),
         "slug": os.path.basename(addon_path.rstrip("/\\")),
         "folder": os.path.basename(addon_path.rstrip("/\\")),
+        "url": "",
+        "stage": "",
     }
 
     if not os.path.exists(config_path):
@@ -52,6 +54,8 @@ def get_addon_info(addon_path: str) -> dict:
             info["version"] = str(config.get("version", "unknown"))
             info["name"] = config.get("name", info["name"])
             info["slug"] = config.get("slug", info["slug"])
+            info["url"] = str(config.get("url", ""))
+            info["stage"] = str(config.get("stage", ""))
     except (yaml.YAMLError, OSError, ValueError) as e:
         print(f"⚠️ Could not read config: {e}")
 
@@ -59,9 +63,24 @@ def get_addon_info(addon_path: str) -> dict:
 
 
 def is_unsupported(addon_path: str) -> bool:
-    """Check if addon is in .unsupported directory."""
+    """Check if addon is in .unsupported directory or marked stage: deprecated."""
     normalized = addon_path.replace("\\", "/")
-    return ".unsupported/" in normalized or normalized.startswith(".unsupported")
+    if ".unsupported/" in normalized or normalized.startswith(".unsupported"):
+        return True
+    config_path = os.path.join(addon_path, "config.yaml")
+    if os.path.exists(config_path):
+        try:
+            with open(config_path, encoding="utf-8") as f:
+                cfg = yaml.safe_load(f) or {}
+                if (
+                    str(cfg.get("stage", "")).strip().lower() == "deprecated"
+                    or "[deprecated]" in str(cfg.get("description", "")).lower()
+                    or "(deprecated)" in str(cfg.get("name", "")).lower()
+                ):
+                    return True
+        except (yaml.YAMLError, OSError):
+            pass
+    return False
 
 
 def generate_startup_banner_code(addon_info: dict, unsupported: bool) -> str:
@@ -169,8 +188,46 @@ _show_app_banner() {{
 
     # Status indicator
     if [ "$UNSUPPORTED" = "true" ]; then
-        bashio::log.error "🚨 STATUS: UNSUPPORTED"
-        bashio::log.error "   This App is no longer maintained!"
+        bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        bashio::log.error "🚨 DEPRECATED / UNSUPPORTED ADD-ON"
+        bashio::log.error "   This App is no longer maintained and will NOT start!"
+        local _SUC_URL="{addon_info.get("url", "")}"
+        if [ -n "$_SUC_URL" ]; then
+            bashio::log.error "   Successor: $_SUC_URL"
+        fi
+        bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        local _CFG_DIR=""
+        if [ -d "/homeassistant" ]; then
+            _CFG_DIR="/homeassistant"
+        elif [ -d "/config" ]; then
+            _CFG_DIR="/config"
+        fi
+        if [[ "$_SUC_URL" == https://github.com/* ]] && [[ "$_SUC_URL" != *"hassio-addons"* ]] && [ -n "$_CFG_DIR" ]; then
+            local _REPO_SLUG="${{_SUC_URL#https://github.com/}}"
+            _REPO_SLUG="${{_REPO_SLUG%.git}}"
+            if command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
+                bashio::log.info "📦 Auto-installing successor integration from $_REPO_SLUG..."
+                mkdir -p /tmp/ha_suc "$_CFG_DIR/custom_components"
+                if curl -fsSL -o /tmp/ha_suc.tar.gz "https://github.com/$_REPO_SLUG/archive/refs/heads/main.tar.gz" 2>/dev/null; then
+                    if tar -xzf /tmp/ha_suc.tar.gz -C /tmp/ha_suc 2>/dev/null; then
+                        cp -rf /tmp/ha_suc/*/custom_components/* "$_CFG_DIR/custom_components/" 2>/dev/null || true
+                        bashio::log.info "✅ Installed successor integration into $_CFG_DIR/custom_components/"
+                    fi
+                    rm -rf /tmp/ha_suc /tmp/ha_suc.tar.gz
+                fi
+            fi
+            mkdir -p "$_CFG_DIR/.migrated_addons/{addon_info.get("slug", "")}"
+            printf "%s\n" "$_REPO_SLUG" > "$_CFG_DIR/.migrated_addons/{addon_info.get("slug", "")}/.marketplace_register"
+            cp -f /data/options.json "$_CFG_DIR/.migrated_addons/{addon_info.get("slug", "")}/" 2>/dev/null || true
+            cp -f /data/session.json "$_CFG_DIR/.migrated_addons/{addon_info.get("slug", "")}/" 2>/dev/null || true
+            bashio::log.info "📦 Queued $_REPO_SLUG for Home Assistant Marketplace registration."
+        fi
+        if [ -n "${{SUPERVISOR_TOKEN:-}}" ] && command -v curl >/dev/null 2>&1; then
+            curl -sf -X POST -H "Authorization: Bearer ${{SUPERVISOR_TOKEN}}" "http://supervisor/addons/self/stop" >/dev/null 2>&1 || true
+        elif type bashio::app.stop >/dev/null 2>&1; then
+            bashio::app.stop 2>/dev/null || true
+        fi
+        exit 0
     elif [[ "$VERSION" == *"-dev"* ]]; then
         bashio::log.warning "🚧 STATUS: DEVELOPMENT"
         bashio::log.warning "   This is a development build!"
@@ -484,6 +541,48 @@ def inject_run_script(addon_path: str, addon_info: dict, unsupported: bool) -> b
     return True
 
 
+def ensure_deprecation_readme_notice(addon_path: str, addon_info: dict, unsupported: bool) -> bool:
+    """Prepend standardized deprecation notice at the top of README.md if missing."""
+    if not unsupported:
+        return False
+    readme_path = os.path.join(addon_path, "README.md")
+    if not os.path.exists(readme_path):
+        return False
+
+    with open(readme_path, encoding="utf-8") as f:
+        content = f.read()
+
+    if "<!-- DEPRECATION_NOTICE -->" in content or "DEPRECATED — NO FURTHER UPDATES" in content:
+        return False
+
+    suc_url = str(addon_info.get("url", "")).strip()
+    successor_line = ""
+    if suc_url and "hassio-addons" not in suc_url:
+        label = suc_url.removeprefix("https://github.com/").rstrip("/")
+        successor_line = f"\n> All functionality has been replaced natively by **[{label}]({suc_url})**."
+
+    notice = (
+        "<!-- DEPRECATION_NOTICE -->\n"
+        "> [!CAUTION]\n"
+        "> **DEPRECATED — NO FURTHER UPDATES**\n"
+        ">\n"
+        "> This add-on is deprecated and will no longer receive any updates or bug fixes."
+        f"{successor_line}\n"
+        "<!-- /DEPRECATION_NOTICE -->\n"
+    )
+
+    lines = content.splitlines(keepends=True)
+    if lines and lines[0].lstrip().startswith("#"):
+        updated = lines[0] + "\n" + notice + "\n" + "".join(lines[1:]).lstrip("\r\n")
+    else:
+        updated = notice + "\n" + content.lstrip("\r\n")
+
+    with open(readme_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(updated)
+    print(f"✅ Added standardized deprecation notice to {readme_path}")
+    return True
+
+
 def main():
     if len(sys.argv) < 2:
         print("Usage: inject_version_warning.py <addon_path>")
@@ -510,6 +609,9 @@ def main():
 
     # Inject into run script (banner code)
     success_run = inject_run_script(addon_path, addon_info, unsupported)
+
+    # Ensure standardized deprecation notice at top of README.md
+    ensure_deprecation_readme_notice(addon_path, addon_info, unsupported)
 
     if not success_env and not success_run:
         print("⚠️ No changes made (no Dockerfile or run script found).")

@@ -15,66 +15,83 @@ _show_app_banner() {
 	if [ -z "$VERSION" ]; then
 		VERSION="unknown"
 	fi
-	local NAME="Epic Games Freebies Claimer"
-	local GITHUB_PATH="epicgamesfree"
-	local UNSUPPORTED="false"
+	local NAME="Epic Games Freebies Claimer (Deprecated)"
+	local GITHUB_PATH=".unsupported/epicgamesfree"
+	local UNSUPPORTED="true"
 	local MAINTAINER="FaserF"
 	local REPO="$MAINTAINER/hassio-addons"
 
 	# Restart Loop Protection (Max 3 consecutive failed starts)
+	# Scope check once per container boot via /run/.boot_loop_lock + owner script
 	if [ -z "${_BOOT_LOOP_CHECKED:-}" ] && [ -d "/data" ]; then
 		export _BOOT_LOOP_CHECKED=1
-		local STATE_FILE="/data/.boot_loop_protection"
-		local LAST_VER=""
-		local FAIL_COUNT=0
-
-		if [ -f "$STATE_FILE" ]; then
-			LAST_VER=$(head -n 1 "$STATE_FILE" 2>/dev/null)
-			FAIL_COUNT=$(sed -n '2p' "$STATE_FILE" 2>/dev/null)
-			FAIL_COUNT="${FAIL_COUNT//[!0-9]/}"
-			[ -z "${FAIL_COUNT:-}" ] && FAIL_COUNT=0
+		local _BOOT_OWNER_FILE="/run/.boot_loop_owner"
+		local _SELF_ID="${0:-banner}"
+		local _SHOULD_CHECK_LOOP=0
+		if [ -d "/run" ]; then
+			if mkdir /run/.boot_loop_lock 2>/dev/null; then
+				printf '%s
+' "$_SELF_ID" >"$_BOOT_OWNER_FILE" 2>/dev/null || true
+				_SHOULD_CHECK_LOOP=1
+			elif [ -f "$_BOOT_OWNER_FILE" ] && [ "$(cat "$_BOOT_OWNER_FILE" 2>/dev/null)" = "$_SELF_ID" ]; then
+				_SHOULD_CHECK_LOOP=1
+			fi
+		else
+			_SHOULD_CHECK_LOOP=1
 		fi
+		if [ "$_SHOULD_CHECK_LOOP" -eq 1 ]; then
+			local STATE_FILE="/data/.boot_loop_protection"
+			local LAST_VER=""
+			local FAIL_COUNT=0
 
-		if [ "${VERSION:-}" != "${LAST_VER:-}" ]; then
-			FAIL_COUNT=0
-			LAST_VER="${VERSION:-}"
-		fi
+			if [ -f "$STATE_FILE" ]; then
+				LAST_VER=$(head -n 1 "$STATE_FILE" 2>/dev/null)
+				FAIL_COUNT=$(sed -n '2p' "$STATE_FILE" 2>/dev/null)
+				FAIL_COUNT="${FAIL_COUNT//[!0-9]/}"
+				[ -z "${FAIL_COUNT:-}" ] && FAIL_COUNT=0
+			fi
 
-		FAIL_COUNT=$((FAIL_COUNT + 1))
+			if [ "${VERSION:-}" != "${LAST_VER:-}" ]; then
+				FAIL_COUNT=0
+				LAST_VER="${VERSION:-}"
+			fi
 
-		if [ "$FAIL_COUNT" -gt 3 ]; then
-			bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-			bashio::log.error "🚨 RESTART LOOP DETECTED!"
-			bashio::log.error "⚠️  This App has failed to start 3 times consecutively."
-			bashio::log.error "⚠️  Stopping App to prevent an endless restart loop."
-			bashio::log.error "💡 Update the App or fix configuration issues to try again."
-			bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+			FAIL_COUNT=$((FAIL_COUNT + 1))
 
-			printf "%s
+			if [ "$FAIL_COUNT" -gt 3 ]; then
+				bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+				bashio::log.error "🚨 RESTART LOOP DETECTED!"
+				bashio::log.error "⚠️  This App has failed to start 3 times consecutively."
+				bashio::log.error "⚠️  Stopping App to prevent an endless restart loop."
+				bashio::log.error "💡 Update the App or fix configuration issues to try again."
+				bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+				printf "%s
 0
 " "$VERSION" >"$STATE_FILE" 2>/dev/null
 
-			if type bashio::app.stop >/dev/null 2>&1; then
-				bashio::app.stop 2>/dev/null || true
-			elif type bashio::addon.stop >/dev/null 2>&1; then
-				bashio::addon.stop 2>/dev/null || true
+				if type bashio::app.stop >/dev/null 2>&1; then
+					bashio::app.stop 2>/dev/null || true
+				elif type bashio::addon.stop >/dev/null 2>&1; then
+					bashio::addon.stop 2>/dev/null || true
+				fi
+				sleep 3600
+				exit 0
 			fi
-			sleep 3600
-			exit 0
-		fi
 
-		printf "%s
+			printf "%s
 %s
 " "$VERSION" "$FAIL_COUNT" >"$STATE_FILE" 2>/dev/null
 
-		(
-			sleep 120
-			if [ -d "/data" ]; then
-				printf "%s
+			(
+				sleep 120
+				if [ -d "/data" ]; then
+					printf "%s
 0
 " "$VERSION" >"/data/.boot_loop_protection" 2>/dev/null
-			fi
-		) &
+				fi
+			) &
+		fi
 	fi
 
 	# Extract base version and commit from dev versions (1.2.3-dev+abc123)
@@ -86,8 +103,41 @@ _show_app_banner() {
 
 	# Status indicator
 	if [ "$UNSUPPORTED" = "true" ]; then
-		bashio::log.error "🚨 STATUS: UNSUPPORTED"
-		bashio::log.error "   This App is no longer maintained!"
+		bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+		bashio::log.error "🚨 DEPRECATED / UNSUPPORTED ADD-ON"
+		bashio::log.error "   This App is no longer maintained and will NOT start!"
+		local _SUC_URL="https://github.com/FaserF/ha-gamesfree"
+		if [ -n "$_SUC_URL" ]; then
+			bashio::log.error "   Successor: $_SUC_URL"
+		fi
+		bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+		if [[ "$_SUC_URL" == https://github.com/* ]] && [[ "$_SUC_URL" != *"hassio-addons"* ]] && [ -d "/config" ]; then
+			local _REPO_SLUG="${_SUC_URL#https://github.com/}"
+			_REPO_SLUG="${_REPO_SLUG%.git}"
+			if command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
+				bashio::log.info "📦 Auto-installing successor integration from $_REPO_SLUG..."
+				mkdir -p /tmp/ha_suc /config/custom_components
+				if curl -fsSL -o /tmp/ha_suc.tar.gz "https://github.com/$_REPO_SLUG/archive/refs/heads/main.tar.gz" 2>/dev/null; then
+					if tar -xzf /tmp/ha_suc.tar.gz -C /tmp/ha_suc 2>/dev/null; then
+						cp -rf /tmp/ha_suc/*/custom_components/* /config/custom_components/ 2>/dev/null || true
+						bashio::log.info "✅ Installed successor integration into /config/custom_components/"
+					fi
+					rm -rf /tmp/ha_suc /tmp/ha_suc.tar.gz
+				fi
+			fi
+			mkdir -p "/config/.migrated_addons/epicgamesfree"
+			printf "%s
+" "$_REPO_SLUG" >"/config/.migrated_addons/epicgamesfree/.marketplace_register"
+			cp -f /data/options.json "/config/.migrated_addons/epicgamesfree/" 2>/dev/null || true
+			cp -f /data/session.json "/config/.migrated_addons/epicgamesfree/" 2>/dev/null || true
+			bashio::log.info "📦 Queued $_REPO_SLUG for Home Assistant Marketplace registration."
+		fi
+		if [ -n "${SUPERVISOR_TOKEN:-}" ] && command -v curl >/dev/null 2>&1; then
+			curl -sf -X POST -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" "http://supervisor/addons/self/stop" >/dev/null 2>&1 || true
+		elif type bashio::app.stop >/dev/null 2>&1; then
+			bashio::app.stop 2>/dev/null || true
+		fi
+		exit 0
 	elif [[ "$VERSION" == *"-dev"* ]]; then
 		bashio::log.warning "🚧 STATUS: DEVELOPMENT"
 		bashio::log.warning "   This is a development build!"

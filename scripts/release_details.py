@@ -240,6 +240,12 @@ def main() -> int:
     """Compute target version/tag, changelog body, and emit GITHUB_OUTPUT variables."""
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     explicit_tag = os.environ.get("INPUT_TAG_NAME", "").strip()
+    if (
+        not explicit_tag
+        and os.environ.get("GITHUB_EVENT_NAME") == "push"
+        and os.environ.get("GITHUB_REF", "").startswith("refs/tags/")
+    ):
+        explicit_tag = os.environ.get("GITHUB_REF_NAME", "").strip()
     channel = (os.environ.get("CHANNEL") or "stable").strip().lower()
     bump_level = (os.environ.get("BUMP_LEVEL") or "patch").strip().lower()
     version_override = os.environ.get("VERSION_OVERRIDE", "").strip()

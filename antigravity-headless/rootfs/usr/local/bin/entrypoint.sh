@@ -3,8 +3,9 @@ set -euo pipefail
 
 OPTIONS_FILE="/data/options.json"
 GEMINI_DIR="/data/root/.gemini"
+GH_DIR="/data/root/.config/gh"
 WORKSPACE_DIR="/data/workspaces"
-mkdir -p "${GEMINI_DIR}/config/plugins/apt-package-persistence/rules" "${WORKSPACE_DIR}"
+mkdir -p "${GEMINI_DIR}/config/plugins/apt-package-persistence/rules" "${GH_DIR}" "${WORKSPACE_DIR}" /root/.config
 ln -sfn "${WORKSPACE_DIR}" /root/GitHub
 
 if [ ! -L /root/.gemini ]; then
@@ -12,21 +13,48 @@ if [ ! -L /root/.gemini ]; then
 	ln -s "${GEMINI_DIR}" /root/.gemini
 fi
 
-AUTO_RC="true"
+if [ ! -L /root/.config/gh ]; then
+	rm -rf /root/.config/gh
+	ln -s "${GH_DIR}" /root/.config/gh
+fi
+
+AUTO_RC="false"
+AUTO_RESUME="true"
 AUTO_INSTALL_INT="true"
 ENABLE_HA_DEV="false"
 HA_DEV_PORT="8124"
 HA_DEV_DIR="/data/ha-dev-test"
+WORK_DIR_OPT="/homeassistant"
+EXEC_MODE_OPT="default"
+ALLOW_TURBO_OPT="false"
+ENABLE_HOOKS_OPT="true"
+AUTO_BACKUP_OPT="true"
+ENABLE_HA_MCP_OPT="true"
+HA_MCP_URL_OPT=""
+HA_MCP_TOKEN_OPT=""
+ENABLE_TERMINAL_OPT="true"
+GEMINI_API_KEY_OPT=""
 CONFIG_SYNC_REPO=""
 CONFIG_SYNC_SUBPATH=""
 LOG_LEVEL="info"
 
 if [ -f "${OPTIONS_FILE}" ]; then
-	AUTO_RC="$(jq -r '.auto_start_remote_control // true' "${OPTIONS_FILE}")"
+	AUTO_RC="$(jq -r '.auto_start_remote_control // false' "${OPTIONS_FILE}")"
+	AUTO_RESUME="$(jq -r '.auto_resume_tasks // true' "${OPTIONS_FILE}")"
 	AUTO_INSTALL_INT="$(jq -r '.auto_install_integration // true' "${OPTIONS_FILE}")"
 	ENABLE_HA_DEV="$(jq -r '.enable_ha_dev_instance // false' "${OPTIONS_FILE}")"
 	HA_DEV_PORT="$(jq -r '.ha_dev_port // 8124' "${OPTIONS_FILE}")"
 	HA_DEV_DIR="$(jq -r '.ha_dev_config_dir // "/data/ha-dev-test"' "${OPTIONS_FILE}")"
+	WORK_DIR_OPT="$(jq -r '.working_directory // "/homeassistant"' "${OPTIONS_FILE}")"
+	EXEC_MODE_OPT="$(jq -r '.execution_mode // "default"' "${OPTIONS_FILE}")"
+	ALLOW_TURBO_OPT="$(jq -r '.allow_turbo_mode // false' "${OPTIONS_FILE}")"
+	ENABLE_HOOKS_OPT="$(jq -r '.enable_safety_hooks // true' "${OPTIONS_FILE}")"
+	AUTO_BACKUP_OPT="$(jq -r '.auto_backup_before_edit // true' "${OPTIONS_FILE}")"
+	ENABLE_HA_MCP_OPT="$(jq -r '.enable_ha_mcp // true' "${OPTIONS_FILE}")"
+	HA_MCP_URL_OPT="$(jq -r '.ha_mcp_url // ""' "${OPTIONS_FILE}")"
+	HA_MCP_TOKEN_OPT="$(jq -r '.ha_mcp_token // ""' "${OPTIONS_FILE}")"
+	ENABLE_TERMINAL_OPT="$(jq -r '.enable_terminal_tab // true' "${OPTIONS_FILE}")"
+	GEMINI_API_KEY_OPT="$(jq -r '.gemini_api_key // ""' "${OPTIONS_FILE}")"
 	CONFIG_SYNC_REPO="$(jq -r '.config_sync_repo // ""' "${OPTIONS_FILE}")"
 	CONFIG_SYNC_SUBPATH="$(jq -r '.config_sync_subpath // ""' "${OPTIONS_FILE}")"
 	LOG_LEVEL="$(jq -r '.log_level // "info"' "${OPTIONS_FILE}" | tr '[:upper:]' '[:lower:]')"
@@ -63,6 +91,7 @@ esac
 
 export AGY_LOG_LEVEL="${LOG_LEVEL}"
 export AUTO_START_REMOTE_CONTROL="${AUTO_RC}"
+export AGY_AUTO_RESUME="${AUTO_RESUME}"
 
 cat <<'EOF' >/root/.gitconfig
 [user]
@@ -92,6 +121,13 @@ if [ -d "${CTX_DST}" ] && [ ! -f "${CLI_SETTINGS}" ]; then
 	fi
 fi
 
+# Install/update zackruce/antigravity-token-guard (hooks, bin/*.py, GEMINI.md; preserve AGY-Context-Plugin statusLine)
+ATG_SRC="/usr/local/share/antigravity/antigravity-token-guard"
+if [ -f "${ATG_SRC}/install.py" ]; then
+	python3 "${ATG_SRC}/install.py" --target "${GEMINI_DIR}" --no-statusline --skip-tests >/dev/null 2>&1 || log_warn "antigravity-token-guard install failed"
+	log_debug "Installed antigravity-token-guard -> ${GEMINI_DIR}"
+fi
+
 # Sync optional external config_sync_repo
 if [ -n "${CONFIG_SYNC_REPO}" ]; then
 	SYNC_DIR="/data/config-sync-repo"
@@ -116,14 +152,24 @@ if [ -n "${CONFIG_SYNC_REPO}" ]; then
 			[ -f "${SRC_DIR}/GEMINI.md" ] && cp -f "${SRC_DIR}/GEMINI.md" "${GEMINI_DIR}/GEMINI.md"
 			[ -f "${SRC_DIR}/settings.json" ] && cp -f "${SRC_DIR}/settings.json" "${GEMINI_DIR}/config/fleet-settings.json"
 			[ -f "${SRC_DIR}/gitconfig" ] && cp -f "${SRC_DIR}/gitconfig" /root/.gitconfig
-			[ -d "${SRC_DIR}/rules" ] && cp -rf "${SRC_DIR}/rules/." "${GEMINI_DIR}/config/rules/"
-			[ -d "${SRC_DIR}/skills" ] && cp -rf "${SRC_DIR}/skills/." "${GEMINI_DIR}/config/skills/"
-			[ -d "${SRC_DIR}/plugins" ] && cp -rf "${SRC_DIR}/plugins/." "${GEMINI_DIR}/config/plugins/"
+			[ -d "${SRC_DIR}/rules" ] && cp -Rf "${SRC_DIR}/rules/." "${GEMINI_DIR}/config/rules/"
+			[ -d "${SRC_DIR}/skills" ] && cp -Rf "${SRC_DIR}/skills/." "${GEMINI_DIR}/config/skills/"
+			[ -d "${SRC_DIR}/plugins" ] && cp -Rf "${SRC_DIR}/plugins/." "${GEMINI_DIR}/config/plugins/"
 		fi
 		log_info "Synced config from ${CONFIG_SYNC_REPO}"
 	fi
 elif [ -x /opt/antigravity-config/sync-config.sh ]; then
 	/opt/antigravity-config/sync-config.sh || log_warn "local /opt/antigravity-config/sync-config.sh failed"
+fi
+
+# Preserve token-guard rules as a global rule if config_sync_repo customized GEMINI.md
+if [ -f "${ATG_SRC}/GEMINI.md" ] && [ -f "${GEMINI_DIR}/GEMINI.md" ]; then
+	if ! cmp -s "${ATG_SRC}/GEMINI.md" "${GEMINI_DIR}/GEMINI.md"; then
+		mkdir -p "${GEMINI_DIR}/config/rules"
+		cp -f "${ATG_SRC}/GEMINI.md" "${GEMINI_DIR}/config/rules/token-guard.md"
+	else
+		rm -f "${GEMINI_DIR}/config/rules/token-guard.md"
+	fi
 fi
 
 rm -f /var/run/crond.pid /run/crond.pid
@@ -141,15 +187,36 @@ if [ "${ENABLE_HA_DEV}" = "true" ]; then
 	/usr/local/bin/ha-dev dev-start "${HA_DEV_DIR}" "${HA_DEV_PORT}" || log_warn "HA dev test instance failed to start"
 fi
 
+export AGY_WORK_DIR="${WORK_DIR_OPT}"
+export AGY_DEFAULT_MODE="${EXEC_MODE_OPT}"
+export AGY_ALLOW_TURBO="${ALLOW_TURBO_OPT}"
+export AGY_ENABLE_SAFETY_HOOKS="${ENABLE_HOOKS_OPT}"
+export HA_AUTO_BACKUP="${AUTO_BACKUP_OPT}"
+export AGY_ENABLE_HA_MCP="${ENABLE_HA_MCP_OPT}"
+export HA_MCP_URL="${HA_MCP_URL_OPT}"
+export HA_MCP_TOKEN="${HA_MCP_TOKEN_OPT}"
+export AGY_ENABLE_TERMINAL="${ENABLE_TERMINAL_OPT}"
+[ -n "${GEMINI_API_KEY_OPT}" ] && [ "${GEMINI_API_KEY_OPT}" != "null" ] && export GEMINI_API_KEY="${GEMINI_API_KEY_OPT}"
+export AGY_GEMINI_DIR="${GEMINI_DIR}"
+
+if [ -x /usr/local/bin/setup-ha-harness.sh ]; then
+	/usr/local/bin/setup-ha-harness.sh || log_warn "setup-ha-harness.sh failed"
+fi
+# shellcheck disable=SC1091
+[ -f /etc/profile.d/antigravity-ha.sh ] && source /etc/profile.d/antigravity-ha.sh
+
 if [ "${AUTO_RC}" = "true" ]; then
 	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
-else
-	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "bash"
 fi
 
 python3 -u /usr/local/bin/agy-status-server.py &
 
-log_info "Antigravity Headless HA App started (log_level=${LOG_LEVEL}, ttyd_debug=${TTYD_LOG_LEVEL})"
+if [ "${ENABLE_TERMINAL_OPT}" = "true" ]; then
+	ttyd -W -i 127.0.0.1 -p 7682 -d "${TTYD_LOG_LEVEL}" -t titleFixed="Antigravity Terminal" /usr/local/bin/terminal-entrypoint &
+fi
+
+log_info "Antigravity Headless HA App started (log_level=${LOG_LEVEL}, mode=${EXEC_MODE_OPT}, terminal=${ENABLE_TERMINAL_OPT})"
 log_debug "HA Dev Tools: ruff, mypy, pytest, yamllint, shellcheck, ha-dev"
 
-exec ttyd -W -p 7681 -d "${TTYD_LOG_LEVEL}" -t titleFixed="Antigravity Headless" /usr/local/bin/agy-attach
+export PORT=7681
+exec python3 -u /opt/antigravity-mobile/server.py

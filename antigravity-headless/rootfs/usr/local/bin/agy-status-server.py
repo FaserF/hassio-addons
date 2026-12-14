@@ -15,6 +15,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from agy_watchdog import (
+    get_resume_state,
+    inspect_unfinished_tasks,
+    is_auto_resume_enabled,
+    resume_conversation,
+    set_auto_resume_enabled,
+    start_watchdog,
+)
+
 PORT = int(os.environ.get("AGY_STATUS_PORT", "8091"))
 TERMINAL_PORT = int(os.environ.get("AGY_TERMINAL_PORT", "7681"))
 OAUTH_FILE = Path(os.environ.get("AGY_OAUTH_FILE", "/root/.gemini/antigravity-cli/antigravity-oauth-token"))
@@ -217,12 +226,15 @@ def _run_context_tui(include_quota: bool) -> dict[str, Any] | None:
         return None
 
 
-def _run_agy_usage_json() -> dict[str, Any] | None:
+def _run_agy_usage_json(home_dir: Path | None = None) -> dict[str, Any] | None:
     """Fallback to official `agy usage --json` CLI when context-tui has no liveQuota."""
     if not shutil.which("agy"):
         return None
+    env = {**os.environ, "HOME": str(home_dir)} if home_dir is not None else None
     try:
-        res = subprocess.run(["agy", "usage", "--json"], capture_output=True, text=True, timeout=15, check=False)
+        res = subprocess.run(
+            ["agy", "usage", "--json"], capture_output=True, text=True, timeout=15, env=env, check=False
+        )
         if res.returncode == 0 and res.stdout.strip():
             parsed = json.loads(res.stdout)
             return parsed if isinstance(parsed, dict) else None
@@ -301,7 +313,102 @@ def _extract_context_metrics(snap: dict[str, Any] | None) -> dict[str, Any]:
     }
 
 
-def _probe_quota_cached() -> dict[str, Any]:
+def _probe_account_isolated(account_file: Path, email: str, force: bool = False) -> dict[str, Any]:
+    """Probe quota for a non-active account using an isolated temp HOME directory."""
+    import hashlib
+    import tempfile
+
+    key = hashlib.sha256(email.encode("utf-8")).hexdigest()[:12]
+    acct_cache = Path(f"/tmp/.agy_quota_cache_{key}.json")
+    now = time.time()
+    if not force and acct_cache.exists():
+        try:
+            cached = json.loads(acct_cache.read_text(encoding="utf-8"))
+            ttl = NEGATIVE_TTL if cached.get("negative") else PROBE_TTL
+            if now - float(cached.get("ts") or 0) < ttl and isinstance(cached.get("data"), dict):
+                return cached["data"]
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    result: dict[str, Any] = {
+        "email": email,
+        "tos_status": "ok",
+        "tos_healthy": True,
+        "quota_exhausted": False,
+        "eligible": True,
+        "last_checked": int(now),
+    }
+    try:
+        with tempfile.TemporaryDirectory(prefix="agy_probe_") as tmp_home:
+            cli_dir = Path(tmp_home) / ".gemini" / "antigravity-cli"
+            cli_dir.mkdir(parents=True, exist_ok=True)
+            oauth_dst = cli_dir / "antigravity-oauth-token"
+            oauth_dst.write_text(account_file.read_text(encoding="utf-8"), encoding="utf-8")
+            os.chmod(oauth_dst, 0o600)
+            usage = _run_agy_usage_json(home_dir=Path(tmp_home))
+            buckets = _extract_quota_buckets(usage or {}) if usage else {}
+            result.update(buckets)
+            if isinstance(result.get("gemini_rem"), (int, float)) and result["gemini_rem"] <= 0.05:
+                result["quota_exhausted"] = True
+                result["eligible"] = False
+            acct_cache.write_text(
+                json.dumps({"email": email, "ts": now, "negative": not bool(buckets), "data": result}),
+                encoding="utf-8",
+            )
+    except Exception as exc:
+        LOG.debug("Isolated probe failed for %s: %s", email, exc)
+    return result
+
+
+def _probe_all_accounts_quota(force: bool = False) -> dict[str, Any]:
+    """Return active quota plus per-account quota map for all configured accounts."""
+    active_quota = _probe_quota_cached(force=force)
+    active_email = active_quota.get("active_account")
+    accounts = _list_accounts()
+    account_quotas: dict[str, dict[str, Any]] = {}
+
+    if active_email:
+        g_rem = active_quota.get("gemini_rem")
+        exhausted = bool(active_quota.get("quota_exhausted", False))
+        tos_ok = bool(active_quota.get("tos_healthy", True))
+        account_quotas[active_email] = {
+            "email": active_email,
+            "gemini_rem": g_rem,
+            "claude_rem": active_quota.get("claude_rem"),
+            "gemini_reset": active_quota.get("gemini_reset"),
+            "claude_reset": active_quota.get("claude_reset"),
+            "gemini_weekly_reset": active_quota.get("gemini_weekly_reset"),
+            "claude_weekly_reset": active_quota.get("claude_weekly_reset"),
+            "tos_healthy": tos_ok,
+            "tos_status": active_quota.get("tos_status", "ok"),
+            "quota_exhausted": exhausted,
+            "eligible": tos_ok and not exhausted,
+            "subscription": active_quota.get("subscription"),
+            "last_checked": int(time.time()),
+        }
+
+    if ACCOUNTS_DIR.is_dir():
+        for fp in sorted(ACCOUNTS_DIR.glob("*.json")):
+            try:
+                data = json.loads(fp.read_text(encoding="utf-8"))
+                em = str(data.get("id_token_email") or fp.stem).strip()
+            except (OSError, json.JSONDecodeError):
+                continue
+            if not em or em == active_email:
+                continue
+            account_quotas[em] = _probe_account_isolated(fp, em, force=force)
+
+    healthy_accounts = sum(1 for info in account_quotas.values() if info.get("eligible", True))
+    return {
+        **active_quota,
+        "accounts": accounts,
+        "accounts_count": len(accounts),
+        "account_quotas": account_quotas,
+        "healthy_accounts": healthy_accounts,
+    }
+
+
+def _probe_quota_cached(force: bool = False) -> dict[str, Any]:
     payload = _read_oauth_payload()
     email = str(payload.get("id_token_email") or "").strip() or None
     if not email:
@@ -315,15 +422,16 @@ def _probe_quota_cached() -> dict[str, Any]:
 
     now = time.time()
     cached_data: dict[str, Any] | None = None
-    try:
-        if CACHE_FILE.exists():
-            cached = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
-            if isinstance(cached, dict) and cached.get("email") == email:
-                ttl = NEGATIVE_TTL if cached.get("negative") else PROBE_TTL
-                if now - float(cached.get("ts") or 0) < ttl and isinstance(cached.get("data"), dict):
-                    cached_data = cached["data"]
-    except (OSError, json.JSONDecodeError) as exc:
-        LOG.debug("Quota cache read failed: %s", exc)
+    if not force:
+        try:
+            if CACHE_FILE.exists():
+                cached = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+                if isinstance(cached, dict) and cached.get("email") == email:
+                    ttl = NEGATIVE_TTL if cached.get("negative") else PROBE_TTL
+                    if now - float(cached.get("ts") or 0) < ttl and isinstance(cached.get("data"), dict):
+                        cached_data = cached["data"]
+        except (OSError, json.JSONDecodeError) as exc:
+            LOG.debug("Quota cache read failed: %s", exc)
 
     if cached_data is not None:
         local_ctx = _extract_context_metrics(_run_context_tui(include_quota=False))
@@ -369,7 +477,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
-        self.wfile.write(raw)
+        try:
+            self.wfile.write(raw)
+        except (BrokenPipeError, ConnectionResetError):
+            LOG.debug("Client disconnected before response completed")
 
     def _read_json_body(self) -> dict[str, Any] | None:
         try:
@@ -385,11 +496,14 @@ class Handler(BaseHTTPRequestHandler):
         LOG.debug("%s - %s", self.address_string(), format % args)
 
     def do_GET(self) -> None:
-        path = self.path.split("?", 1)[0]
+        path, _, query_str = self.path.partition("?")
+        force = "force=1" in query_str or "force=true" in query_str.lower()
         running, agents_running, rc_active = _agent_activity()
         local_exhausted, exhaust_src = _detect_local_quota_exhaustion()
         oauth = _read_oauth_payload()
         authenticated = bool(str(oauth.get("id_token_email") or "").strip())
+        tasks_info = inspect_unfinished_tasks(CLI_DATA_DIR)
+        resume_info = get_resume_state()
         health: dict[str, Any] = {
             "running": running,
             "agents_running": agents_running,
@@ -402,6 +516,8 @@ class Handler(BaseHTTPRequestHandler):
             "terminal_port": TERMINAL_PORT,
             "state": "running" if running else "idle",
             "quota_exhausted": local_exhausted,
+            **tasks_info,
+            **resume_info,
         }
         if local_exhausted:
             health["tos_status"] = "rate_limited"
@@ -410,9 +526,10 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(200, health)
             return
         if path == "/status":
-            accounts = _list_accounts()
-            quota = _probe_quota_cached()
-            self._send_json(200, {**health, **quota, "accounts": accounts, "accounts_count": len(accounts)})
+            self._send_json(200, {**health, **_probe_all_accounts_quota(force=force)})
+            return
+        if path == "/accounts/quotas":
+            self._send_json(200, {**health, **_probe_all_accounts_quota(force=force)})
             return
         self._send_json(404, {"error": "not_found"})
 
@@ -440,6 +557,21 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/switch":
             self._handle_switch()
+            return
+        if path == "/resume":
+            body = self._read_json_body() or {}
+            conv_id = str(body.get("conversation_id") or "").strip() or None
+            prompt = str(body.get("prompt") or "").strip() or None
+            resume_res = resume_conversation(conv_id=conv_id, prompt=prompt, trigger="manual")
+            self._send_json(200 if resume_res.get("ok") else 500, resume_res)
+            return
+        if path == "/config/auto-resume":
+            raw_body = self._read_json_body()
+            if raw_body is None or "enabled" not in raw_body:
+                self._send_json(400, {"error": "invalid_payload", "detail": 'Expected {"enabled": bool}'})
+                return
+            enabled = set_auto_resume_enabled(bool(raw_body["enabled"]))
+            self._send_json(200, {"ok": True, "auto_resume_enabled": enabled})
             return
         if path == "/accounts/login":
             self._handle_login()
@@ -484,9 +616,18 @@ class Handler(BaseHTTPRequestHandler):
                     OAUTH_FILE.write_text(json.dumps(data), encoding="utf-8")
                     os.chmod(OAUTH_FILE, 0o600)
                     CACHE_FILE.unlink(missing_ok=True)
-                    _respawn_agy_tmux()
-                    LOG.info("Switched active account -> %s", nxt)
-                    self._send_json(200, {"ok": True, "active_account": nxt})
+                    auto_resume = body.get("auto_resume")
+                    should_resume = is_auto_resume_enabled() if auto_resume is None else bool(auto_resume)
+                    resumed_id = None
+                    if should_resume:
+                        pending = inspect_unfinished_tasks(CLI_DATA_DIR).get("unfinished_task_id")
+                        if pending:
+                            resume_conversation(pending, trigger="account_switch")
+                            resumed_id = pending
+                    if not resumed_id:
+                        _respawn_agy_tmux()
+                    LOG.info("Switched active account -> %s (resumed=%s)", nxt, resumed_id)
+                    self._send_json(200, {"ok": True, "active_account": nxt, "resumed_task_id": resumed_id})
                     return
             except (OSError, json.JSONDecodeError) as exc:
                 LOG.debug("Failed reading account %s: %s", fp.name, exc)
@@ -538,5 +679,11 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    start_watchdog(
+        CLI_DATA_DIR,
+        agent_activity_fn=_agent_activity,
+        is_authenticated_fn=lambda: bool(str(_read_oauth_payload().get("id_token_email") or "").strip()),
+        is_rate_limited_fn=_detect_local_quota_exhaustion,
+    )
     LOG.info("Listening on 0.0.0.0:%s (runtime=%s, log_level=%s)", PORT, RUNTIME_MODE, _RAW_LVL)
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

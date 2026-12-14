@@ -1,8 +1,8 @@
-name: "Google Auth Hub"
-version: "1.0.2"
+name: "Google Auth Hub (Deprecated)"
+version: "2.0.0"
 slug: "googlehome"
 image: ghcr.io/faserf/hassio-addons-googlehome-{arch}
-description: "Unified Google Authentication & Token Hub for Home Assistant (Google Home & Find My Device)."
+description: "[DEPRECATED] No longer maintained. Replaced by native token & FindMy management inside FaserF/ha-googlehome."
 url: "https://github.com/FaserF/ha-googlehome"
 arch:
   - aarch64

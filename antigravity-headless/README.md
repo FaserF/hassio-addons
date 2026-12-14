@@ -29,17 +29,28 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 
 ```yaml
 additional_packages: []
+allow_turbo_mode: false
+auto_backup_before_edit: true
 auto_install_integration: true
-auto_start_remote_control: true
+auto_resume_tasks: true
+auto_start_remote_control: false
 config_sync_repo: ''
 config_sync_subpath: ''
 cpu_priority: low
 enable_ha_dev_instance: false
+enable_ha_mcp: true
+enable_safety_hooks: true
 enable_supervisor_helpers: true
+enable_terminal_tab: true
+execution_mode: default
+gemini_api_key: ''
 ha_dev_config_dir: /data/ha-dev-test
 ha_dev_port: 8124
+ha_mcp_token: ''
+ha_mcp_url: ''
 log_level: info
 max_memory_mb: 0
+working_directory: /homeassistant
 ```
 
 ---

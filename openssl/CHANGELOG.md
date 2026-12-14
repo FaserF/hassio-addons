@@ -1,5 +1,36 @@
 # Changelog
 
+## 3.0.0 (2026-12-14)
+
+> [!CAUTION]
+> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.
+> **AUTOMATIC MIGRATION:** Updating to this release will **AUTOMATICALLY** install the native replacement integration, migrate your existing configuration/data, register it in **Home Assistant Marketplace**, and stop this add-on.
+> Replacement repository: [https://github.com/FaserF/ha-cloudflare](https://github.com/FaserF/ha-cloudflare)
+
+### ✨ New Features
+
+- **workflows:** Auto-prepend standardized deprecation notice to addon README.md ([4dca0c16b](https://github.com/FaserF/hassio-addons/commit/4dca0c16b))
+
+### 🐛 Bug Fixes
+
+- **deprecation:** Detect [DEPRECATED] in name/description in addition to stage: deprecated ([44ea97c36](https://github.com/FaserF/hassio-addons/commit/44ea97c36))
+
+## 2.5.0 (2026-12-14)
+
+> [!CAUTION]
+> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.
+> Please migrate to the native replacement: [https://github.com/FaserF/ha-cloudflare](https://github.com/FaserF/ha-cloudflare)
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b4](https://github.com/FaserF/hassio-addons/commit/2b4a263b4))
+
+### 🔧 Maintenance
+
+- Deprecate tado_aa, openssl, and standardize traderepublic deprecation -> ha-fints ([5ca41c369](https://github.com/FaserF/hassio-addons/commit/5ca41c369))
+- ⬆️ Update Add-on base images ([#1427](https://github.com/FaserF/hassio-addons/issues/1427)) ([9b4466750](https://github.com/FaserF/hassio-addons/commit/9b4466750))
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) ([#1405](https://github.com/FaserF/hassio-addons/issues/1405)) ([2756ef60b](https://github.com/FaserF/hassio-addons/commit/2756ef60b))
+
 ## 2.4.9 (2026-12-09)
 
 ### 📚 Documentation

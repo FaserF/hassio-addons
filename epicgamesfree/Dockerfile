@@ -5,17 +5,17 @@ FROM ${BUILD_FROM}
 # Install requirements for Python script
 
 # App metadata (injected by CI)
-ENV APP_VERSION="0.1.2"
+ENV APP_VERSION="0.2.0"
 ENV APP_NAME="Epic Games Freebies Claimer"
 ENV APP_SLUG="epicgamesfree"
 ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
-ENV APP_UNSUPPORTED="false"
+ENV APP_UNSUPPORTED="true"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="0.1.3"
-ENV APP_NAME="Epic Games Freebies Claimer"
+ENV APP_VERSION="1.0.0"
+ENV APP_NAME="Epic Games Freebies Claimer (Deprecated)"
 ENV APP_SLUG="epicgamesfree"
-ENV APP_UNSUPPORTED="false"
+ENV APP_UNSUPPORTED="true"
 
 RUN \
   apk upgrade --no-cache --available \

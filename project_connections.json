@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-14T00:01:23.944724",
+  "timestamp": "2026-12-14T14:27:13.807259",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -108,11 +108,50 @@
           "antigravity-headless/DOCS.md"
         ],
         "rootfs": [
+          "antigravity-headless/rootfs/opt/antigravity-mobile/accounts_quota.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/acp_client.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/artifacts.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/login_manager.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/server.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/settings_manager.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/app.js",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/css/accounts.css",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/css/settings.css",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/css/themes.css",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/fonts/OFL.txt",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/index.html",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/js/accounts.js",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/js/artifacts.js",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/js/markdown.js",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/js/settings.js",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/js/themes.js",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/js/voice.js",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/style.css",
+          "antigravity-headless/rootfs/opt/ha-agy-harness/GEMINI.md",
+          "antigravity-headless/rootfs/opt/ha-agy-harness/hooks.json",
+          "antigravity-headless/rootfs/opt/ha-agy-harness/hooks/post_edit_check.sh",
+          "antigravity-headless/rootfs/opt/ha-agy-harness/hooks/pre_edit_backup.sh",
+          "antigravity-headless/rootfs/opt/ha-agy-harness/hooks/session_start.sh",
+          "antigravity-headless/rootfs/opt/ha-agy-harness/hooks/user_prompt_router.sh",
+          "antigravity-headless/rootfs/opt/ha-agy-harness/rules/ha-yaml-standards.md",
+          "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-automations/SKILL.md",
+          "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-automations/references/automation_patterns.md",
+          "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-dashboards/SKILL.md",
+          "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-dashboards/references/lovelace_sections.md",
+          "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-device-control/SKILL.md",
+          "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-diagnostics/SKILL.md",
+          "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-diagnostics/scripts/ha_health_report.sh",
+          "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-helpers/SKILL.md",
+          "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-notifications/SKILL.md",
+          "antigravity-headless/rootfs/usr/lib/bashio/banner.sh",
           "antigravity-headless/rootfs/usr/local/bin/agy-status-server.py",
+          "antigravity-headless/rootfs/usr/local/bin/agy_watchdog.py",
           "antigravity-headless/rootfs/usr/local/bin/entrypoint-standalone.sh",
           "antigravity-headless/rootfs/usr/local/bin/entrypoint.sh",
           "antigravity-headless/rootfs/usr/local/bin/install-integration.sh",
-          "antigravity-headless/rootfs/usr/local/bin/register-discovery.sh"
+          "antigravity-headless/rootfs/usr/local/bin/register-discovery.sh",
+          "antigravity-headless/rootfs/usr/local/bin/setup-ha-harness.sh",
+          "antigravity-headless/rootfs/usr/share/ttyd/link-fix.js"
         ],
         "translations": [
           "antigravity-headless/translations/de.yaml",
@@ -263,9 +302,9 @@
       }
     },
     "epicgamesfree": {
-      "name": "Epic Games Freebies Claimer",
-      "version": "0.1.3",
-      "description": "Automatically login, persist session in /data, and claim promotional free games from Epic Games Store",
+      "name": "Epic Games Freebies Claimer (Deprecated)",
+      "version": "1.0.0",
+      "description": "[DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-gamesfree Home Assistant integration.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-epicgamesfree-{arch}",
       "files": {
@@ -309,9 +348,9 @@
       }
     },
     "googlehome": {
-      "name": "Google Auth Hub",
-      "version": "1.0.2",
-      "description": "Unified Google Authentication & Token Hub for Home Assistant (Google Home & Find My Device).",
+      "name": "Google Auth Hub (Deprecated)",
+      "version": "2.0.0",
+      "description": "[DEPRECATED] No longer maintained. Replaced by native token & FindMy management inside FaserF/ha-googlehome.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-googlehome-{arch}",
       "files": {
@@ -411,9 +450,9 @@
       }
     },
     "openssl": {
-      "name": "OpenSSL",
-      "version": "2.4.9",
-      "description": "Generate self-signed certificates",
+      "name": "OpenSSL (Deprecated)",
+      "version": "3.0.0",
+      "description": "[DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-openssl-{arch}",
       "files": {
@@ -567,9 +606,9 @@
       }
     },
     "tado_aa": {
-      "name": "Tado Auto Assist",
-      "version": "2.5.0",
-      "description": "Tado Auto-Assist for Geofencing and open Window detection",
+      "name": "Tado Auto Assist (Deprecated)",
+      "version": "3.0.0",
+      "description": "[DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-tado_aa Home Assistant integration.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-tado_aa-{arch}",
       "files": {
@@ -587,9 +626,9 @@
       }
     },
     "traderepublic": {
-      "name": "Trade Republic Headless Browser",
-      "version": "1.2.7",
-      "description": "Trade Republic Headless Browser & Session Provider (WAF Solver & Keep-Alive).",
+      "name": "Trade Republic Headless Browser (Deprecated)",
+      "version": "3.0.0",
+      "description": "[DEPRECATED] No longer maintained. Replaced by native Trade Republic support inside FaserF/ha-finance-hub.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-traderepublic-{arch}",
       "files": {

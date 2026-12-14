@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -e
+
+OUT_HTML="${TTYD_OUT_HTML:-/usr/share/ttyd/index.html}"
+HELPER_JS="${TTYD_HELPER_JS:-/usr/share/ttyd/link-fix.js}"
+TMP_PORT="${TTYD_TMP_PORT:-17689}"
+
+if [ ! -f "${HELPER_JS}" ]; then
+	exit 0
+fi
+
+mkdir -p "$(dirname "${OUT_HTML}")"
+ttyd --port "${TMP_PORT}" --interface 127.0.0.1 /bin/true >/dev/null 2>&1 &
+TTYD_PID=$!
+trap 'kill -9 "${TTYD_PID}" 2>/dev/null || true' EXIT
+
+python3 - "${TMP_PORT}" "${HELPER_JS}" "${OUT_HTML}" <<'PYEOF'
+import gzip, pathlib, sys, time, urllib.request
+
+port, helper_path, out_path = sys.argv[1], pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3])
+raw = None
+for _ in range(50):
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=2) as resp:
+            raw = resp.read()
+            if raw:
+                break
+    except Exception:
+        time.sleep(0.2)
+
+if not raw:
+    sys.exit(1)
+
+if raw[:2] == b"\x1f\x8b":
+    raw = gzip.decompress(raw)
+
+html = raw.decode("utf-8", errors="replace")
+js = helper_path.read_text(encoding="utf-8")
+injection = f"<script>\n{js}\n</script>\n</body>"
+patched = html.replace("</body>", injection, 1) if "</body>" in html else html + f"\n<script>\n{js}\n</script>\n"
+out_path.write_text(patched, encoding="utf-8")
+PYEOF

@@ -1,13 +1,21 @@
-# Trade Republic Headless Browser
+# Trade Republic Headless Browser (Deprecated)
+
+<!-- DEPRECATION_NOTICE -->
+> [!CAUTION]
+> **DEPRECATED — NO FURTHER UPDATES**
+>
+> This add-on is deprecated and will no longer receive any updates or bug fixes.
+> All functionality has been replaced natively by **[FaserF/ha-finance-hub](https://github.com/FaserF/ha-finance-hub)**.
+<!-- /DEPRECATION_NOTICE -->
 
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/traderepublic/logo.png" width="100" alt="Logo" />
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_traderepublic)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-1.2.7-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-traderepublic)
+[![Docker Image](https://img.shields.io/badge/docker-3.0.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-traderepublic)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
-> Trade Republic Headless Browser & Session Provider (WAF Solver & Keep-Alive).
+> [DEPRECATED] No longer maintained. Replaced by native Trade Republic support inside FaserF/ha-finance-hub.
 
 📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/traderepublic/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/traderepublic/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
@@ -15,7 +23,25 @@
 
 ## 📖 About
 
-﻿# Trade Republic Headless Browser (Home Assistant Add-on)
+<!-- DEPRECATION_NOTICE -->
+
+<!-- /DEPRECATION_NOTICE -->
+
+> [DEPRECATED] No longer maintained. Replaced by native Trade Republic support inside FaserF/ha-finance-hub.
+
+<!-- DEPRECATION_NOTICE -->
+
+<!-- /DEPRECATION_NOTICE -->
+
+> [DEPRECATED] No longer maintained. Replaced by native Trade Republic support inside FaserF/ha-finance-hub.
+
+<!-- DEPRECATION_NOTICE -->
+
+<!-- /DEPRECATION_NOTICE -->
+
+> [DEPRECATED] No longer maintained. Replaced by native Trade Republic support inside FaserF/ha-finance-hub.
+
+﻿# Trade Republic Headless Browser (DEPRECATED)
 
 This Home Assistant Add-on provides an automated headless browser service powered by Chromium & Playwright. It solves AWS WAF Bot Control challenges and maintains persistent, auto-refreshed sessions for Trade Republic.
 
