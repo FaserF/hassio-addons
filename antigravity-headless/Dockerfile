@@ -37,20 +37,35 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gzip \
     unzip \
     locales \
+    less \
+    nano \
     tmux \
+    tzdata \
+    sqlite3 \
     openssh-client \
     python3 \
+    python3-aiohttp \
     python3-dev \
     python3-pip \
+    python3-requests \
     python3-venv \
     python3-yaml \
+    python-is-python3 \
+    ripgrep \
+    fd-find \
+    gh \
     gcc \
     yamllint \
     shellcheck \
     && rm -rf /var/lib/apt/lists/* \
     && ARCH="$(uname -m)" \
     && curl -fsSL "https://github.com/tsl0922/ttyd/releases/latest/download/ttyd.${ARCH}" -o /usr/local/bin/ttyd \
-    && chmod +x /usr/local/bin/ttyd
+    && chmod +x /usr/local/bin/ttyd \
+    && YQ_ARCH="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" \
+    && curl -fsSL "https://github.com/mikefarah/yq/releases/download/v4.45.4/yq_linux_${YQ_ARCH}" -o /usr/local/bin/yq \
+    && chmod +x /usr/local/bin/yq \
+    && curl -fsSL "https://github.com/home-assistant/cli/releases/download/4.32.0/ha_${YQ_ARCH}" -o /usr/local/bin/ha || true \
+    && chmod +x /usr/local/bin/ha || true
 
 # Pre-install HA integration & add-on dev/test tools in isolated /opt/ha-dev-venv
 RUN python3 -m venv "${HA_DEV_VENV}" \
@@ -85,7 +100,9 @@ RUN ARCH="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" \
     && mv "${AGY_BIN}" /usr/local/bin/agy \
     && rm -rf /tmp/agy.tar.gz /tmp/agy_ext \
     && chmod +x /usr/local/bin/agy \
-    && (curl -fsSL https://herdr.dev/install.sh | sh || true)
+    && ln -sf /usr/bin/fdfind /usr/local/bin/fd \
+    && (curl -fsSL https://herdr.dev/install.sh | sh || true) \
+    && (curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh || true)
 
 # Install Bun (fast ~50ms runtime for AGY-Context-Plugin) with Node.js 24 LTS fallback on incompatible ARM64 CPUs
 RUN (curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr/local bash && /usr/local/bin/bun --version) || \
@@ -99,6 +116,10 @@ RUN git clone --depth 1 https://github.com/blx10/AGY-Context-Plugin.git /tmp/agy
     && cp -a /tmp/agy-context-plugin/tui/context-tui /usr/local/share/antigravity/plugins/context-tui \
     && rm -rf /tmp/agy-context-plugin /usr/local/share/antigravity/plugins/context-tui/.git
 
+# Pre-install zackruce/antigravity-token-guard (5-layer token-saving & prompt-cache pipeline)
+RUN git clone --depth 1 https://github.com/zackruce/antigravity-token-guard.git /usr/local/share/antigravity/antigravity-token-guard \
+    && rm -rf /usr/local/share/antigravity/antigravity-token-guard/.git
+
 # Container guardrail marker
 RUN cat <<'EOF' > /etc/container-guardrails
 RUNTIME=antigravity-headless
@@ -111,7 +132,9 @@ POLICY=ALL_INSTALLS_AND_SYSTEM_CRITICAL_CHANGES_MUST_STAY_INSIDE_DOCKER
 EOF
 
 COPY rootfs /
-RUN chmod a+x /usr/local/bin/* || true
+RUN chmod a+x /usr/local/bin/* /opt/ha-agy-harness/hooks/*.sh /opt/ha-agy-harness/skills/ha-diagnostics/scripts/*.sh || true
+RUN chmod 0644 /etc/cron.d/antigravity-token-guard || true
+RUN /usr/local/bin/prepare-ttyd-ui || true
 
 ARG BUILD_ARCH
 ARG BUILD_DATE
@@ -133,7 +156,7 @@ LABEL \
     org.opencontainers.image.version="${BUILD_VERSION}"
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=45s --retries=3 \
-    CMD ["sh", "-c", "tmux has-session -t agy && curl -fsS http://127.0.0.1:7681/ >/dev/null || exit 1"]
+    CMD ["sh", "-c", "curl -fsS http://127.0.0.1:7681/api/health >/dev/null && curl -fsS http://127.0.0.1:8091/health >/dev/null || exit 1"]
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 

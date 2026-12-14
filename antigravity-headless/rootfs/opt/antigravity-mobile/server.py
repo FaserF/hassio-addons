@@ -1,0 +1,633 @@
+"""Mobile-first Home Assistant Ingress web server & ACP WebSocket bridge."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import logging
+import os
+import re
+from pathlib import Path
+from typing import Any
+
+import aiohttp
+from accounts_quota import (
+    fetch_accounts_quota,
+    logout_account,
+    switch_account,
+    sync_current_oauth_to_accounts,
+)
+from acp_client import ACPClient
+from aiohttp import WSMsgType, web
+from login_manager import LoginManager
+from settings_manager import SettingsError, SettingsManager
+
+logging.basicConfig(
+    level=os.environ.get("LOG_LEVEL", "INFO").upper(),
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+)
+logger = logging.getLogger("antigravity.server")
+
+APP_DIR = Path(__file__).resolve().parent
+STATIC_DIR = APP_DIR / "static"
+
+
+_STATIC_ASSET_ATTR_RE = re.compile(r'((?:href|src)="\./static/[^"?]+\.(?:css|js))(")')
+
+
+def _compute_asset_version() -> str:
+    h = hashlib.sha256()
+    paths = sorted(
+        p for p in STATIC_DIR.rglob("*")
+        if p.is_file() and p.suffix in (".js", ".css")
+    )
+    for p in paths:
+        h.update(str(p.relative_to(STATIC_DIR)).encode("utf-8"))
+        h.update(p.read_bytes())
+    return h.hexdigest()[:10]
+
+
+_HA_INGRESS_IP = ".".join(("172", "30", "32", "2"))
+_INGRESS_ALLOWED_PEERS = frozenset({
+    _HA_INGRESS_IP,
+    f"::ffff:{_HA_INGRESS_IP}",
+    "127.0.0.1",
+    "::1",
+    "::ffff:127.0.0.1",
+})
+
+_INDEX_CSP = (
+    "default-src 'self'; "
+    "script-src 'self'; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: blob:; "
+    "connect-src 'self' ws: wss:; "
+    "frame-src 'self'; "
+    "object-src 'none'; "
+    "base-uri 'self'"
+)
+
+
+@web.middleware
+async def _security_and_cache_middleware(
+    request: web.Request,
+    handler: Any,
+) -> web.StreamResponse:
+    if (
+        os.environ.get("SUPERVISOR_TOKEN", "").strip()
+        and os.environ.get("AGY_ALLOW_NON_INGRESS", "").strip().lower() != "true"
+    ):
+        remote = (request.remote or "").strip()
+        if remote and remote not in _INGRESS_ALLOWED_PEERS:
+            logger.warning("Blocked non-Ingress request from %s to %s", remote, request.path)
+            raise web.HTTPForbidden(text="Forbidden: Home Assistant Ingress only")
+
+    resp = await handler(request)
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    if request.path.startswith("/static/"):
+        resp.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return resp
+
+
+def create_app(
+    acp: ACPClient | None = None,
+    ttyd_url: str | None = None,
+    settings: SettingsManager | None = None,
+) -> web.Application:
+    work_dir = os.environ.get("AGY_WORK_DIR", "/homeassistant")
+    default_mode = os.environ.get("AGY_DEFAULT_MODE", "default")
+    allow_turbo = os.environ.get("AGY_ALLOW_TURBO", "false").strip().lower() == "true"
+    client = acp or ACPClient(cwd=work_dir, default_mode=default_mode, allow_turbo=allow_turbo)
+    login_mgr = LoginManager()
+    settings_mgr = settings or SettingsManager(agy_command=[client._agy_binary()], env=client.env)
+    if ttyd_url is None:
+        ttyd_url = os.environ.get("TTYD_UPSTREAM", "http://127.0.0.1:7682")
+    terminal_upstream = ttyd_url.rstrip("/")
+
+    app = web.Application(
+        client_max_size=20 * 1024 * 1024,
+        middlewares=[_security_and_cache_middleware],
+    )
+    asset_version = _compute_asset_version()
+    app["acp"] = client
+    app["login_mgr"] = login_mgr
+    app["settings_mgr"] = settings_mgr
+    app["ttyd_url"] = terminal_upstream
+    app["websockets"] = set()
+    app["http_client"] = None
+
+    async def broadcast_all(payload: dict[str, Any]) -> None:
+        for ws_conn in list(app["websockets"]):
+            if not ws_conn.closed:
+                try:
+                    await ws_conn.send_json(payload)
+                except Exception:
+                    pass
+
+    async def on_startup(app_inst: web.Application) -> None:
+        app_inst["http_client"] = aiohttp.ClientSession(
+            timeout=aiohttp.ClientTimeout(total=None, sock_connect=10)
+        )
+        # Try initial ACP connection in background so UI loads instantly even if agy is updating
+        async def _boot_acp() -> None:
+            try:
+                await client.start()
+                if not client.active_session_id:
+                    await client.new_session()
+            except Exception as exc:
+                logger.warning("Initial ACP boot deferred: %s", exc)
+
+        app_inst["boot_task"] = asyncio.create_task(_boot_acp(), name="acp-boot")
+
+    async def on_cleanup(app_inst: web.Application) -> None:
+        boot_task = app_inst.get("boot_task")
+        if boot_task and not boot_task.done():
+            boot_task.cancel()
+        for ws in list(app_inst["websockets"]):
+            await ws.close(code=1001, message=b"Server shutting down")
+        await login_mgr.cancel()
+        await client.stop()
+        http_client: aiohttp.ClientSession | None = app_inst.get("http_client")
+        if http_client and not http_client.closed:
+            await http_client.close()
+
+    app.on_startup.append(on_startup)
+    app.on_cleanup.append(on_cleanup)
+
+    # ------------------------------------------------------------------
+    # Static UI & Health API
+    # ------------------------------------------------------------------
+
+    async def handle_index(_request: web.Request) -> web.StreamResponse:
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        html = _STATIC_ASSET_ATTR_RE.sub(rf"\1?v={asset_version}\2", html)
+        return web.Response(
+            text=html,
+            content_type="text/html",
+            headers={
+                "Cache-Control": "no-cache, no-store, must-revalidate",
+                "Content-Security-Policy": _INDEX_CSP,
+            },
+        )
+
+    async def handle_artifact_file(request: web.Request) -> web.StreamResponse:
+        sid = (request.query.get("session") or client.active_session_id or "").strip()
+        name = (request.query.get("name") or "").strip()
+        if not sid or not name:
+            raise web.HTTPBadRequest(text="Missing session or name")
+        try:
+            file_path, mime = client.resolve_artifact_image(sid, name)
+        except ValueError as exc:
+            raise web.HTTPBadRequest(text="Invalid artifact request") from exc
+        except FileNotFoundError as exc:
+            raise web.HTTPNotFound(text="Artifact not found") from exc
+        safe_path = os.path.normpath(str(file_path))
+        return web.FileResponse(
+            path=safe_path,
+            headers={
+                "Content-Type": mime,
+                "Cache-Control": "no-store",
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
+
+    async def handle_health(_request: web.Request) -> web.Response:
+        return web.json_response(
+            {
+                "ok": True,
+                "connected": client.connected,
+                "agentInfo": client.agent_info,
+                "workingDir": client.cwd,
+                "sessionId": client.active_session_id,
+                "terminalEnabled": bool(terminal_upstream),
+            }
+        )
+
+    async def handle_accounts_quotas(request: web.Request) -> web.Response:
+        force = request.query.get("force", "").strip().lower() in ("1", "true", "yes")
+        http_client: aiohttp.ClientSession = app["http_client"]
+        data = await fetch_accounts_quota(http_client, force=force)
+        return web.json_response(data)
+
+    async def handle_accounts_switch(request: web.Request) -> web.Response:
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        account = str((body or {}).get("account") or "").strip()
+        http_client: aiohttp.ClientSession = app["http_client"]
+        res = await switch_account(http_client, account, acp_client=client)
+        if res.get("ok"):
+            snap = client.snapshot()
+            snap["login"] = login_mgr.snapshot()
+            await broadcast_all({"type": "state_sync", "state": snap})
+        return web.json_response(res, status=200 if res.get("ok") else 400)
+
+    async def handle_accounts_logout(request: web.Request) -> web.Response:
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        account = str((body or {}).get("account") or "").strip()
+        http_client: aiohttp.ClientSession = app["http_client"]
+        res = await logout_account(http_client, account, acp_client=client)
+        if res.get("ok"):
+            snap = client.snapshot()
+            snap["login"] = login_mgr.snapshot()
+            await broadcast_all({"type": "state_sync", "state": snap})
+        return web.json_response(res, status=200 if res.get("ok") else 400)
+
+    # ------------------------------------------------------------------
+    # Chat WebSocket Endpoint (./ws)
+    # ------------------------------------------------------------------
+
+    async def handle_ws(request: web.Request) -> web.WebSocketResponse:
+        ws = web.WebSocketResponse(heartbeat=25.0, max_msg_size=20 * 1024 * 1024)
+        await ws.prepare(request)
+        app["websockets"].add(ws)
+
+        async def send_json(payload: dict[str, Any]) -> None:
+            if not ws.closed:
+                try:
+                    await ws.send_json(payload)
+                except (ConnectionResetError, ConnectionError, RuntimeError):
+                    pass
+
+        unsubscribe = client.subscribe(send_json)
+
+        try:
+            # Ensure ACP is connected and has an active session on first connect
+            if not client.connected:
+                try:
+                    await client.start()
+                except Exception as exc:
+                    await send_json({"type": "error", "error": str(exc)})
+            if client.connected and not client.active_session_id:
+                try:
+                    await client.new_session()
+                except Exception as exc:
+                    await send_json({"type": "error", "error": str(exc)})
+
+            snap = client.snapshot()
+            snap["login"] = login_mgr.snapshot()
+            await send_json({"type": "state_sync", "state": snap})
+
+            async for msg in ws:
+                if msg.type == WSMsgType.TEXT:
+                    try:
+                        data = json.loads(msg.data)
+                    except json.JSONDecodeError:
+                        await send_json({"type": "error", "error": "Invalid JSON message"})
+                        continue
+                    if not isinstance(data, dict):
+                        await send_json({"type": "error", "error": "WebSocket payload must be a JSON object"})
+                        continue
+                    await _dispatch_ws_command(
+                        client, login_mgr, broadcast_all, send_json, data, settings_mgr, app["http_client"]
+                    )
+                elif msg.type == WSMsgType.ERROR:
+                    logger.warning("WebSocket closed with error: %s", ws.exception())
+        finally:
+            unsubscribe()
+            app["websockets"].discard(ws)
+
+        return ws
+
+    # ------------------------------------------------------------------
+    # Reverse Proxy for Optional Terminal Tab (./terminal -> 127.0.0.1:7682)
+    # ------------------------------------------------------------------
+
+    async def handle_terminal_proxy(request: web.Request) -> web.StreamResponse:
+        if not terminal_upstream:
+            return web.Response(
+                status=404,
+                content_type="text/html",
+                text=(
+                    "<html><body style='font-family:system-ui;background:#0f1419;color:#e6edf3;padding:24px'>"
+                    "<h3>Terminal tab is disabled</h3>"
+                    "<p>Enable <code>enable_terminal_tab</code> in the add-on configuration to use it.</p></body></html>"
+                ),
+            )
+        http_client: aiohttp.ClientSession = app["http_client"]
+        tail = request.match_info.get("tail", "")
+        target_path = f"/{tail}" if tail else "/"
+        if request.query_string:
+            target_path = f"{target_path}?{request.query_string}"
+        target_url = f"{terminal_upstream}{target_path}"
+
+        # WebSocket upgrade (ttyd uses subprotocol "tty")
+        if request.headers.get("Upgrade", "").lower() == "websocket":
+            requested_protos = [
+                p.strip()
+                for p in request.headers.get("Sec-WebSocket-Protocol", "").split(",")
+                if p.strip()
+            ]
+            protocols = tuple(requested_protos) if requested_protos else ("tty",)
+            client_ws = web.WebSocketResponse(protocols=protocols, heartbeat=25.0)
+            await client_ws.prepare(request)
+
+            ws_url = target_url.replace("http://", "ws://", 1).replace("https://", "wss://", 1)
+            try:
+                async with http_client.ws_connect(ws_url, protocols=protocols) as upstream_ws:
+                    async def _client_to_upstream() -> None:
+                        async for m in client_ws:
+                            if m.type == WSMsgType.BINARY:
+                                await upstream_ws.send_bytes(m.data)
+                            elif m.type == WSMsgType.TEXT:
+                                await upstream_ws.send_str(m.data)
+                            elif m.type == WSMsgType.CLOSE:
+                                await upstream_ws.close()
+                                break
+
+                    async def _upstream_to_client() -> None:
+                        async for m in upstream_ws:
+                            if m.type == WSMsgType.BINARY:
+                                await client_ws.send_bytes(m.data)
+                            elif m.type == WSMsgType.TEXT:
+                                await client_ws.send_str(m.data)
+                            elif m.type == WSMsgType.CLOSE:
+                                await client_ws.close()
+                                break
+
+                    t1 = asyncio.create_task(_client_to_upstream())
+                    t2 = asyncio.create_task(_upstream_to_client())
+                    _, pending = await asyncio.wait({t1, t2}, return_when=asyncio.FIRST_COMPLETED)
+                    for task in pending:
+                        task.cancel()
+            except Exception as exc:
+                logger.warning("Terminal WebSocket proxy failed: %s", exc)
+                if not client_ws.closed:
+                    await client_ws.close(code=1011, message=b"Terminal unavailable")
+            return client_ws
+
+        # Standard HTTP request to ttyd
+        try:
+            body = await request.read()
+            fwd_headers = {
+                k: v
+                for k, v in request.headers.items()
+                if k.lower() not in ("host", "connection", "accept-encoding", "content-length")
+            }
+            async with http_client.request(
+                request.method,
+                target_url,
+                headers=fwd_headers,
+                data=body or None,
+                allow_redirects=False,
+            ) as resp:
+                raw = await resp.read()
+                resp_headers = {
+                    k: v
+                    for k, v in resp.headers.items()
+                    if k.lower() not in ("content-encoding", "transfer-encoding", "content-length", "connection")
+                }
+                return web.Response(status=resp.status, body=raw, headers=resp_headers)
+        except Exception as exc:
+            logger.warning("Terminal HTTP proxy error: %s", exc)
+            return web.Response(
+                status=503,
+                content_type="text/html",
+                text=(
+                    "<html><body style='font-family:system-ui;background:#0f1419;color:#e6edf3;padding:24px'>"
+                    "<h3>Terminal is starting up…</h3>"
+                    "<p>Wait a moment and tap Reload Terminal.</p></body></html>"
+                ),
+            )
+
+    app.router.add_get("/", handle_index)
+    app.router.add_get("/api/health", handle_health)
+    app.router.add_get("/api/accounts/quotas", handle_accounts_quotas)
+    app.router.add_post("/api/accounts/switch", handle_accounts_switch)
+    app.router.add_post("/api/accounts/logout", handle_accounts_logout)
+    app.router.add_get("/api/artifact-file", handle_artifact_file)
+    app.router.add_get("/ws", handle_ws)
+    app.router.add_static("/static", STATIC_DIR, show_index=False)
+    app.router.add_route("*", "/terminal", handle_terminal_proxy)
+    app.router.add_route("*", "/terminal/{tail:.*}", handle_terminal_proxy)
+
+    return app
+
+
+async def _dispatch_ws_command(
+    client: ACPClient,
+    login_mgr: LoginManager,
+    broadcast_all: Any,
+    send_json: Any,
+    data: dict[str, Any],
+    settings_mgr: SettingsManager | None = None,
+    http_client: aiohttp.ClientSession | None = None,
+) -> None:
+    cmd = data.get("type")
+    try:
+        if cmd in ("settings_get", "settings_update", "settings_action"):
+            if settings_mgr is None:
+                await send_json({"type": "error", "error": "Settings are not available"})
+                return
+            await _handle_settings_command(settings_mgr, send_json, cmd, data)
+            return
+        if cmd == "sync":
+            snap = client.snapshot()
+            snap["login"] = login_mgr.snapshot()
+            await send_json({"type": "state_sync", "state": snap})
+        elif cmd == "start_login":
+            asyncio.create_task(login_mgr.start(broadcast_all), name="ws-start-login")
+        elif cmd == "submit_login_code":
+            async def _on_login_success() -> None:
+                sync_current_oauth_to_accounts()
+                client.auth_required = False
+                await client.restart()
+                await client.new_session()
+                if http_client is not None:
+                    quotas = await fetch_accounts_quota(http_client, force=True)
+                    await broadcast_all({"type": "accounts_quota", "data": quotas})
+
+            asyncio.create_task(
+                login_mgr.submit_code(
+                    str(data.get("code") or ""),
+                    broadcast_all,
+                    on_success=_on_login_success,
+                ),
+                name="ws-submit-login-code",
+            )
+        elif cmd == "cancel_login":
+            await login_mgr.cancel(broadcast_all)
+        elif cmd == "list_sessions":
+            sessions = await client.list_sessions()
+            await send_json({"type": "sessions_list", "sessions": sessions})
+        elif cmd == "new_session":
+            await client.new_session(mode_id=data.get("modeId"))
+        elif cmd == "load_session":
+            sid = data.get("sessionId")
+            if not sid:
+                await send_json({"type": "error", "error": "Missing sessionId"})
+                return
+            await client.load_session(sid, title=data.get("title"))
+        elif cmd == "delete_session":
+            sid = str(data.get("sessionId") or "").strip()
+            if not sid:
+                await send_json({"type": "error", "error": "Missing sessionId"})
+                return
+            sessions = await client.delete_session(sid)
+            await send_json({"type": "session_deleted", "sessionId": sid, "sessions": sessions})
+        elif cmd == "pin_session":
+            sid = str(data.get("sessionId") or "").strip()
+            if not sid:
+                await send_json({"type": "error", "error": "Missing sessionId"})
+                return
+            pinned = bool(data.get("pinned", True))
+            sessions = await client.pin_session(sid, pinned=pinned)
+            await send_json({"type": "session_pinned", "sessionId": sid, "pinned": pinned, "sessions": sessions})
+        elif cmd == "rename_session":
+            sid = str(data.get("sessionId") or "").strip()
+            if not sid:
+                await send_json({"type": "error", "error": "Missing sessionId"})
+                return
+            new_title = str(data.get("title") or "")
+            sessions = await client.rename_session(sid, title=new_title)
+            await send_json({"type": "session_renamed", "sessionId": sid, "title": new_title.strip(), "sessions": sessions})
+        elif cmd == "load_older_history":
+            before_offset = int(data.get("beforeOffset") or 0)
+            page = client.get_older_history(before_offset)
+            await send_json({"type": "older_history", **page})
+        elif cmd == "run_local_command":
+            sub = str(data.get("command") or "").strip().lower()
+            if not sub:
+                await send_json({"type": "error", "error": "Missing command"})
+                return
+            result = await client.run_cli_info(sub)
+            await send_json({"type": "local_command_result", **result})
+        elif cmd == "list_artifacts":
+            sid = str(data.get("sessionId") or "").strip() or None
+            result = client.list_artifacts(session_id=sid)
+            await send_json({"type": "artifacts_list", **result})
+        elif cmd == "get_artifact":
+            name = str(data.get("name") or "").strip()
+            if not name:
+                await send_json({"type": "error", "error": "Missing artifact name"})
+                return
+            sid = str(data.get("sessionId") or "").strip() or None
+            result = client.read_artifact(name=name, session_id=sid)
+            await send_json({"type": "artifact_content", "artifact": result})
+        elif cmd == "prompt":
+            res = await client.send_prompt(
+                text=str(data.get("text") or ""),
+                images=data.get("images") or [],
+            )
+            if res.get("queued"):
+                await send_json({"type": "prompt_queued", "id": res.get("id")})
+        elif cmd == "remove_queued_prompt":
+            await client.remove_queued_prompt(item_id=data.get("id"))
+        elif cmd == "cancel":
+            await client.cancel_turn()
+        elif cmd == "permission_response":
+            ok = await client.respond_permission(
+                request_id=str(data.get("requestId") or ""),
+                option_id=data.get("optionId"),
+                cancelled=bool(data.get("cancelled", False)),
+            )
+            if not ok:
+                await send_json({"type": "error", "error": "Permission request already resolved or expired"})
+        elif cmd == "set_mode":
+            await client.set_mode(str(data.get("modeId") or "default"))
+        elif cmd == "set_config":
+            await client.set_config_option(
+                config_id=str(data.get("configId") or ""),
+                value=str(data.get("value") or ""),
+            )
+        elif cmd == "restart_acp":
+            await client.restart()
+            await client.new_session()
+        elif cmd == "get_accounts_quota":
+            if http_client is None:
+                await send_json({"type": "error", "error": "HTTP client unavailable"})
+                return
+            force = bool(data.get("force", False))
+            quotas = await fetch_accounts_quota(http_client, force=force)
+            await send_json({"type": "accounts_quota", "data": quotas})
+        elif cmd == "switch_account":
+            if http_client is None:
+                await send_json({"type": "error", "error": "HTTP client unavailable"})
+                return
+            account = str(data.get("account") or "").strip()
+            res = await switch_account(http_client, account, acp_client=client)
+            if not res.get("ok"):
+                await send_json({"type": "error", "error": res.get("error", "Account switch failed")})
+                return
+            snap = client.snapshot()
+            snap["login"] = login_mgr.snapshot()
+            await broadcast_all({"type": "state_sync", "state": snap})
+            quotas = await fetch_accounts_quota(http_client, force=False)
+            await broadcast_all({"type": "accounts_quota", "data": quotas})
+        elif cmd == "logout_account":
+            if http_client is None:
+                await send_json({"type": "error", "error": "HTTP client unavailable"})
+                return
+            account = str(data.get("account") or "").strip()
+            res = await logout_account(http_client, account, acp_client=client)
+            if not res.get("ok"):
+                await send_json({"type": "error", "error": res.get("error", "Logout failed")})
+                return
+            snap = client.snapshot()
+            snap["login"] = login_mgr.snapshot()
+            await broadcast_all({"type": "state_sync", "state": snap})
+            quotas = await fetch_accounts_quota(http_client, force=False)
+            await broadcast_all({"type": "accounts_quota", "data": quotas})
+        else:
+            await send_json({"type": "error", "error": f"Unknown command: {cmd}"})
+    except Exception as exc:
+        logger.warning("WS command %s error: %s", cmd, exc)
+        await send_json({"type": "error", "error": str(exc)})
+
+
+async def _handle_settings_command(
+    mgr: SettingsManager,
+    send_json: Any,
+    cmd: str,
+    data: dict[str, Any],
+) -> None:
+    """Settings screen commands. Results always end with a fresh `settings_state`."""
+    message = ""
+    ok = True
+    try:
+        if cmd == "settings_update":
+            scope = data.get("scope")
+            patch = data.get("patch") or {}
+            if scope == "agy":
+                mgr.update_agy_settings(patch)
+                if list(patch.keys()) == ["model"]:
+                    message = "Saved default model. New chats will use it automatically."
+                else:
+                    message = "Saved to settings.json. Restart agy to apply."
+            elif scope == "addon":
+                await mgr.update_addon_options(patch)
+                message = "Saved. Restart the add-on to apply."
+            else:
+                raise SettingsError(f"Unknown settings scope: {scope}")
+        elif cmd == "settings_action":
+            message = await mgr.run_action(str(data.get("action") or ""), data.get("args") or {})
+    except SettingsError as exc:
+        ok = False
+        message = str(exc)
+    if cmd != "settings_get":
+        await send_json(
+            {
+                "type": "settings_result",
+                "ok": ok,
+                "message": message,
+                "requestId": data.get("requestId"),
+                "action": data.get("action") or data.get("scope"),
+            }
+        )
+    await send_json({"type": "settings_state", "settings": await mgr.snapshot()})
+
+
+def main() -> None:
+    port = int(os.environ.get("PORT", "7681"))
+    host = os.environ.get("HOST", "0.0.0.0")
+    logger.info("Starting Antigravity Mobile web server on %s:%s", host, port)
+    web.run_app(create_app(), host=host, port=port, access_log=None)
+
+
+if __name__ == "__main__":
+    main()

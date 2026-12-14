@@ -1,0 +1,262 @@
+/* ==========================================================================
+   Antigravity Mobile — Theme Tokens, Bundled Fonts & UI Theme Registry CSS
+   ========================================================================== */
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-sans-latin-var.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-latin-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-latin-500.woff2") format("woff2");
+}
+
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --bg: #111318;
+  --surface: #1a1d24;
+  --surface-2: #222631;
+  --surface-elevated: #282d3a;
+  --border: rgba(255, 255, 255, 0.09);
+  --text: #eef1f6;
+  --text-muted: #98a2b3;
+  --accent: #38bdf8;
+  --accent-strong: #0ea5e9;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-border: rgba(56, 189, 248, 0.35);
+  --active-session-bg: var(--accent-soft);
+  --user-bubble: #1d4ed8;
+  --user-border: transparent;
+  --user-text: #ffffff;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --code-bg: #0c0e13;
+  --code-text: #e2e8f0;
+  --diff-add-bg: rgba(34, 197, 94, 0.14);
+  --diff-add-text: #86efac;
+  --diff-del-bg: rgba(239, 68, 68, 0.14);
+  --diff-del-text: #fca5a5;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --scrim-modal: rgba(0, 0, 0, 0.65);
+  --scrim-blur: blur(2px);
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  --radius: 16px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --card-radius: 12px;
+  --chip-radius: 14px;
+  --user-radius: 18px 18px 4px 18px;
+  --assistant-bg: var(--surface);
+  --assistant-border: 1px solid var(--border);
+  --assistant-radius: 16px;
+  --assistant-pad: 13px 15px;
+  --pill-bg: var(--surface-2);
+  --pill-border: 1px solid var(--border);
+  --pill-radius: 999px;
+  --pill-font: inherit;
+  --perm-border: 1.5px solid var(--warning);
+  --perm-shadow: 0 6px 22px rgba(245, 158, 11, 0.16);
+  --perm-allow-bg: var(--success);
+  --perm-allow-text: #052e16;
+  --perm-always-bg: var(--accent-soft);
+  --perm-always-text: var(--accent);
+  --perm-always-border: rgba(56, 189, 248, 0.4);
+  --perm-reject-bg: rgba(239, 68, 68, 0.14);
+  --composer-bg: var(--surface-2);
+  --composer-border: var(--border);
+  --composer-focus-border: var(--accent);
+  --composer-radius: 22px;
+  --send-bg: var(--accent-strong);
+  --send-text: #ffffff;
+  --send-radius: 999px;
+  --stop-bg: var(--danger);
+  --stop-text: #ffffff;
+  --text-faint: #7c8799;
+  --icon-faint: #6b7688;
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --accent-fill: var(--accent-strong);
+  --on-accent: #ffffff;
+  --inverse-bg: var(--accent-strong);
+  --inverse-text: #ffffff;
+  --switch-off: rgba(255, 255, 255, 0.18);
+  --switch-knob: #ffffff;
+  --danger-border: rgba(239, 68, 68, 0.35);
+  --content-max-width: 100%;
+  --safe-top-offset: 0px;
+  --safe-bottom-offset: 0px;
+  --safe-top: max(0px, calc(env(safe-area-inset-top, 0px) - var(--safe-top-offset)));
+  --safe-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--safe-bottom-offset)));
+}
+
+[data-theme="light"] {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-2: #eef2f7;
+  --surface-elevated: #e5eaf2;
+  --border: rgba(15, 23, 42, 0.1);
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --text-faint: #64748b;
+  --icon-faint: #94a3b8;
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --accent: #0284c7;
+  --accent-strong: #0369a1;
+  --accent-fill: #0284c7;
+  --accent-soft: rgba(2, 132, 199, 0.12);
+  --on-accent: #ffffff;
+  --inverse-bg: #0284c7;
+  --inverse-text: #ffffff;
+  --switch-off: rgba(15, 23, 42, 0.18);
+  --switch-knob: #ffffff;
+  --danger-border: rgba(220, 38, 38, 0.35);
+  --user-bubble: #0284c7;
+  --user-text: #ffffff;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --code-bg: #111827;
+  --diff-add-bg: rgba(22, 163, 74, 0.14);
+  --diff-add-text: #15803d;
+  --diff-del-bg: rgba(220, 38, 38, 0.14);
+  --diff-del-text: #b91c1c;
+  --shadow: 0 8px 28px rgba(15, 23, 42, 0.12);
+}
+
+/* Optional Minimal theme: pure token overrides so all components inherit automatically. */
+[data-ui-theme="minimal"] {
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --bg: #111110;
+  --surface: #1a1a18;
+  --surface-2: #222220;
+  --surface-elevated: #262623;
+  --border: #2a2a27;
+  --border-strong: #3a3a36;
+  --text: #eceae4;
+  --text-muted: #9c9a92;
+  --text-faint: #8a887f;
+  --icon-faint: #7a786f;
+  --accent: #e9a23b;
+  --accent-strong: #f4bc66;
+  --accent-fill: #e9a23b;
+  --accent-soft: rgba(233, 162, 59, 0.12);
+  --accent-border: var(--border-strong);
+  --active-session-bg: var(--surface-2);
+  --on-accent: #1a1200;
+  --inverse-bg: #eceae4;
+  --inverse-text: #111110;
+  --switch-off: #3a3a36;
+  --switch-knob: #f4f2ec;
+  --user-bubble: #24231f;
+  --user-border: #33322d;
+  --user-text: #eceae4;
+  --success: #6fbf73;
+  --warning: #e9a23b;
+  --danger: #e8806f;
+  --danger-border: #4a2e2a;
+  --code-bg: #171716;
+  --code-text: #d6d4cd;
+  --diff-add-bg: rgba(111, 191, 115, 0.12);
+  --diff-add-text: #9fd8a2;
+  --diff-del-bg: rgba(232, 128, 111, 0.12);
+  --diff-del-text: #f0a597;
+  --scrim: rgba(10, 10, 9, 0.6);
+  --scrim-modal: rgba(10, 10, 9, 0.6);
+  --scrim-blur: none;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --radius: 8px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --card-radius: 6px;
+  --chip-radius: 6px;
+  --user-radius: 8px;
+  --assistant-bg: transparent;
+  --assistant-border: none;
+  --assistant-radius: 0;
+  --assistant-pad: 2px;
+  --pill-bg: transparent;
+  --pill-border: none;
+  --pill-radius: 6px;
+  --pill-font: var(--font-mono);
+  --perm-border: 1px solid var(--accent-fill);
+  --perm-shadow: none;
+  --perm-allow-bg: var(--accent-fill);
+  --perm-allow-text: var(--on-accent);
+  --perm-always-bg: transparent;
+  --perm-always-text: var(--text);
+  --perm-always-border: var(--border-strong);
+  --perm-reject-bg: transparent;
+  --composer-bg: var(--surface);
+  --composer-border: var(--border-strong);
+  --composer-focus-border: var(--text-faint);
+  --composer-radius: 8px;
+  --send-bg: var(--accent-fill);
+  --send-text: var(--on-accent);
+  --send-radius: 6px;
+  --stop-bg: var(--inverse-bg);
+  --stop-text: var(--inverse-text);
+}
+
+[data-ui-theme="minimal"][data-theme="light"] {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --surface-2: #f0eee9;
+  --surface-elevated: #ecebe5;
+  --border: #e3e1da;
+  --border-strong: #cfcdc5;
+  --text: #1c1b19;
+  --text-muted: #5f5d57;
+  --text-faint: #6e6c65;
+  --icon-faint: #8f8d86;
+  --accent: #9a5b00;
+  --accent-strong: #7a4700;
+  --accent-fill: #c77f12;
+  --accent-soft: rgba(199, 127, 18, 0.12);
+  --on-accent: #1a1200;
+  --inverse-bg: #1c1b19;
+  --inverse-text: #f6f5f1;
+  --switch-off: #d3d1c9;
+  --switch-knob: #ffffff;
+  --user-bubble: #ecebe5;
+  --user-border: #dedcd5;
+  --user-text: #1c1b19;
+  --success: #2e8b3a;
+  --warning: #9a5b00;
+  --danger: #b3261e;
+  --danger-border: #e9c4bf;
+  --code-bg: #faf9f6;
+  --code-text: #2b2a27;
+  --diff-add-bg: rgba(46, 139, 58, 0.1);
+  --diff-add-text: #22672b;
+  --diff-del-bg: rgba(179, 38, 30, 0.08);
+  --diff-del-text: #8f1e17;
+  --scrim: rgba(28, 27, 25, 0.32);
+  --scrim-modal: rgba(28, 27, 25, 0.32);
+  --shadow: 0 12px 32px rgba(28, 27, 25, 0.12);
+}
+
+[data-ui-emoji="false"] .brand-icon,
+[data-ui-emoji="false"] .empty-logo,
+[data-ui-emoji="false"] .chip-icon {
+  display: none;
+}
+
