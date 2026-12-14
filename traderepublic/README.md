@@ -1,20 +1,13 @@
-# ⚠️ DEPRECATED — Migrated to Native `ha-traderepublic` Integration
-
-> [!CAUTION]
-> **This add-on is deprecated and receives no further updates.**
-> All features (native REST 2FA, WebSocket keep-alive, embedded UI panel, and dashboard cards) now run **natively inside [`FaserF/ha-traderepublic`](https://github.com/FaserF/ha-traderepublic)**.
-> Existing sessions are automatically migrated and this add-on is stopped automatically on integration update.
-
 # Trade Republic Headless Browser
 
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/traderepublic/logo.png" width="100" alt="Logo" />
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_traderepublic)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-1.2.7-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-traderepublic)
+[![Docker Image](https://img.shields.io/badge/docker-1.3.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-traderepublic)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
-> Trade Republic Headless Browser & Session Provider (WAF Solver & Keep-Alive).
+> [DEPRECATED] No longer updated — everything now runs natively in the ha-traderepublic integration.
 
 📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/traderepublic/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/traderepublic/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 

@@ -59,10 +59,7 @@ def _is_ignored_author(login: str | None, author_name: str) -> bool:
     check_str = f"{login or ''} {author_name}".lower()
     if not check_str.strip():
         return True
-    return any(
-        k in check_str
-        for k in ("faserf", "action", "bot", "dependabot", "fabian", "seitz")
-    )
+    return any(k in check_str for k in ("faserf", "action", "bot", "dependabot", "fabian", "seitz"))
 
 
 def get_formatted_item(
@@ -78,10 +75,7 @@ def get_formatted_item(
         return linked_display
 
     shown = hashes[:MAX_HASHES_PER_ITEM]
-    links = [
-        f"[{h}](https://github.com/{repo}/commit/{h})" if repo else f"`{h}`"
-        for h in shown
-    ]
+    links = [f"[{h}](https://github.com/{repo}/commit/{h})" if repo else f"`{h}`" for h in shown]
     if len(hashes) > MAX_HASHES_PER_ITEM:
         links.append(f"+{len(hashes) - MAX_HASHES_PER_ITEM} more")
 
@@ -121,12 +115,8 @@ def format_latest_commit(
             commit_hash = meta.split(" ", 1)[0]
         else:
             m = re.match(r"^([0-9a-fA-F]+)\s+(.*)$", line)
-            commit_hash, msg = (
-                (m.group(1), m.group(2).strip()) if m else ("", line.strip())
-            )
-        msg_clean = re.sub(
-            r"\s*\[skip[\s-][^\]]+\]\s*", " ", msg, flags=re.IGNORECASE
-        ).strip()
+            commit_hash, msg = (m.group(1), m.group(2).strip()) if m else ("", line.strip())
+        msg_clean = re.sub(r"\s*\[skip[\s-][^\]]+\]\s*", " ", msg, flags=re.IGNORECASE).strip()
         if not msg_clean:
             continue
         if fallback is None:
@@ -154,11 +144,7 @@ def format_latest_commit(
     else:
         subject = raw_msg[0].upper() + raw_msg[1:] if raw_msg else raw_msg
     linked = linkify_references(subject, repo)
-    sha_ref = (
-        f"[`{sha}`](https://github.com/{repo}/commit/{sha})"
-        if (repo and sha)
-        else (f"`{sha}`" if sha else "")
-    )
+    sha_ref = f"[`{sha}`](https://github.com/{repo}/commit/{sha})" if (repo and sha) else (f"`{sha}`" if sha else "")
     author_note = ""
     if commit_authors and sha in commit_authors:
         login, author_name = commit_authors[sha]
@@ -166,11 +152,7 @@ def format_latest_commit(
             credit = f"@{login}" if login else author_name
             if credit:
                 author_note = f" by {credit}"
-    return (
-        f"**{linked}** ({sha_ref}{author_note})"
-        if sha_ref
-        else f"**{linked}**{author_note}"
-    )
+    return f"**{linked}** ({sha_ref}{author_note})" if sha_ref else f"**{linked}**{author_note}"
 
 
 def categorize_commits(
@@ -204,11 +186,7 @@ def categorize_commits(
                     author = author_raw
         else:
             match = re.match(r"^([0-9a-fA-F]+)\s+(.*)$", line)
-            commit_hash, msg = (
-                (match.group(1), match.group(2).strip())
-                if match
-                else ("", line.strip())
-            )
+            commit_hash, msg = (match.group(1), match.group(2).strip()) if match else ("", line.strip())
 
         if commit_hash and (author or author_email):
             commit_authors[commit_hash] = resolve_github_login(
@@ -222,9 +200,7 @@ def categorize_commits(
         if not msg:
             continue
 
-        msg_clean = re.sub(
-            r"\s*\[skip[\s-][^\]]+\]\s*", " ", msg, flags=re.IGNORECASE
-        ).strip()
+        msg_clean = re.sub(r"\s*\[skip[\s-][^\]]+\]\s*", " ", msg, flags=re.IGNORECASE).strip()
         if any(re.search(p, msg, re.IGNORECASE) for p in NOISE_PATTERNS) or any(
             re.search(p, msg_clean, re.IGNORECASE) for p in NOISE_PATTERNS
         ):
@@ -236,16 +212,10 @@ def categorize_commits(
         display = msg_clean
         is_break = False
 
-        conv_match = re.match(
-            r"^([A-Za-z][A-Za-z0-9_-]*)(\([^)]*\))?(!)?:\s*(.+)$", msg_clean
-        )
+        conv_match = re.match(r"^([A-Za-z][A-Za-z0-9_-]*)(\([^)]*\))?(!)?:\s*(.+)$", msg_clean)
         if conv_match:
             raw_type = conv_match.group(1).lower()
-            raw_scope = (
-                re.sub(r"[()]", "", conv_match.group(2)).lower().strip()
-                if conv_match.group(2)
-                else ""
-            )
+            raw_scope = re.sub(r"[()]", "", conv_match.group(2)).lower().strip() if conv_match.group(2) else ""
             is_break = bool(conv_match.group(3))
             desc = conv_match.group(4).strip()
 
@@ -320,23 +290,15 @@ def _render_bucket_items(
     visible = items[:limit] if limit else items
     if collapse and len(visible) > MAX_PER_SECTION:
         for entry in visible[:MAX_PER_SECTION]:
-            out.append(
-                f"- {get_formatted_item(entry['display'], entry['hashes'], repo, commit_authors, contributors)}"
-            )
+            out.append(f"- {get_formatted_item(entry['display'], entry['hashes'], repo, commit_authors, contributors)}")
         remaining = len(visible) - MAX_PER_SECTION
-        out.extend(
-            ["", "<details>", f"<summary>Show {remaining} more changes…</summary>", ""]
-        )
+        out.extend(["", "<details>", f"<summary>Show {remaining} more changes…</summary>", ""])
         for entry in visible[MAX_PER_SECTION:]:
-            out.append(
-                f"- {get_formatted_item(entry['display'], entry['hashes'], repo, commit_authors, contributors)}"
-            )
+            out.append(f"- {get_formatted_item(entry['display'], entry['hashes'], repo, commit_authors, contributors)}")
         out.extend(["", "</details>"])
     else:
         for entry in visible:
-            out.append(
-                f"- {get_formatted_item(entry['display'], entry['hashes'], repo, commit_authors, contributors)}"
-            )
+            out.append(f"- {get_formatted_item(entry['display'], entry['hashes'], repo, commit_authors, contributors)}")
 
 
 def render_changelog(
@@ -364,12 +326,7 @@ def render_changelog(
 
     contributors: list[str] = []
     all_issues = sorted(
-        {
-            num
-            for cat_items in buckets.values()
-            for entry in cat_items
-            for num in entry.get("issues", [])
-        }
+        {num for cat_items in buckets.values() for entry in cat_items for num in entry.get("issues", [])}
     )
 
     if buckets["breaking"]:
@@ -381,9 +338,7 @@ def render_changelog(
             ]
         )
         for entry in buckets["breaking"]:
-            formatted = get_formatted_item(
-                entry["display"], entry["hashes"], repo, commit_authors, contributors
-            )
+            formatted = get_formatted_item(entry["display"], entry["hashes"], repo, commit_authors, contributors)
             out.append(f"> - {formatted}")
         out.append("")
 
@@ -458,10 +413,7 @@ def render_changelog(
         out.extend(["### 📌 Release Note", f"- {custom_note}", ""])
 
     if all_issues and output_format == "github":
-        issue_links = [
-            f"[#{n}](https://github.com/{repo}/issues/{n})" if repo else f"#{n}"
-            for n in all_issues[:20]
-        ]
+        issue_links = [f"[#{n}](https://github.com/{repo}/issues/{n})" if repo else f"#{n}" for n in all_issues[:20]]
         out.extend(["### 🔗 Resolved Issues", f"- {', '.join(issue_links)}", ""])
 
     if contributors and output_format == "github":
@@ -475,9 +427,7 @@ def render_changelog(
 
     if not has_user and not buckets["breaking"]:
         if output_format == "changelog-md":
-            out.extend(
-                [f"- {custom_note or 'Maintenance and dependency updates.'}", ""]
-            )
+            out.extend([f"- {custom_note or 'Maintenance and dependency updates.'}", ""])
         else:
             out.extend(
                 [
@@ -495,9 +445,7 @@ def render_changelog(
             chg_w = "change" if filtered_count == 1 else "changes"
             cmt_w = "commit" if total_raw == 1 else "commits"
             since_part = f" since `{from_tag}`" if from_tag else " in initial release"
-            out.append(
-                f"*{filtered_count} significant {chg_w} from {total_raw} {cmt_w}{since_part}.*"
-            )
+            out.append(f"*{filtered_count} significant {chg_w} from {total_raw} {cmt_w}{since_part}.*")
         else:
             out.append(f"*Changelog generated from `{range_str}`.*")
 
@@ -506,9 +454,7 @@ def render_changelog(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate structured git changelog.")
-    parser.add_argument(
-        "--version", action="version", version=f"%(prog)s {__version__}"
-    )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--from-tag", default="", help="Git ref to diff against")
     parser.add_argument("--to-ref", default="HEAD", help="Git end ref (default HEAD)")
     parser.add_argument("--total-commits", default="", help="Total commit count input")
@@ -529,14 +475,10 @@ def main() -> int:
         action="store_true",
         help="Highlight the newest trigger commit at the top (auto-enabled for -dev/edge headings)",
     )
-    parser.add_argument(
-        "--no-api", action="store_true", help="Disable GitHub API author lookups"
-    )
+    parser.add_argument("--no-api", action="store_true", help="Disable GitHub API author lookups")
     args = parser.parse_args()
 
-    commit_lines = collect_commits(
-        from_ref=args.from_tag, to_ref=args.to_ref, paths=args.paths
-    )
+    commit_lines = collect_commits(from_ref=args.from_tag, to_ref=args.to_ref, paths=args.paths)
     try:
         total_raw = int(args.total_commits) if args.total_commits else len(commit_lines)
     except ValueError:
@@ -550,9 +492,7 @@ def main() -> int:
     )
     is_edge_heading = "-dev" in args.heading.lower() or "edge" in args.heading.lower()
     latest_highlight = (
-        format_latest_commit(
-            commit_lines, repo=args.repo, commit_authors=commit_authors
-        )
+        format_latest_commit(commit_lines, repo=args.repo, commit_authors=commit_authors)
         if (args.highlight_latest or is_edge_heading)
         else ""
     )

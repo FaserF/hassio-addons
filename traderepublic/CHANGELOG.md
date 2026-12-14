@@ -14,6 +14,7 @@
 ### 🔧 Maintenance
 
 - **traderepublic:** Deprecate add-on in favor of native ha-traderepublic ([#1505](https://github.com/FaserF/hassio-addons/issues/1505)) ([9dc3e9b76](https://github.com/FaserF/hassio-addons/commit/9dc3e9b76))
+
 ## 1.2.7 (2026-12-11)
 
 > [!CAUTION]
