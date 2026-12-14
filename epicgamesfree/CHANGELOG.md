@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.0 (2026-12-14)
+
+> [!CAUTION]
+> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.
+> **AUTOMATIC MIGRATION:** Updating to this release will **AUTOMATICALLY** install the native replacement integration, migrate your existing configuration/data, register it in **Home Assistant Marketplace**, and stop this add-on.
+> Replacement repository: [https://github.com/FaserF/ha-gamesfree](https://github.com/FaserF/ha-gamesfree)
+
+### ✨ New Features
+
+- **deprecation:** Support --replacement-url in toggle_support and rename HACS to Home Assistant Marketplace ([67406e2ab](https://github.com/FaserF/hassio-addons/commit/67406e2ab))
+- **workflows:** Universal deprecated add-on auto-install, staging, and stop-on-start ([e718ddcb7](https://github.com/FaserF/hassio-addons/commit/e718ddcb7))
+- **workflows:** Universal deprecation changelog/banner support and deprecate googlehome addon ([48a356481](https://github.com/FaserF/hassio-addons/commit/48a356481))
+
+### 🐛 Bug Fixes
+
+- **deprecation:** Detect [DEPRECATED] in name/description in addition to stage: deprecated ([44ea97c36](https://github.com/FaserF/hassio-addons/commit/44ea97c36))
+
 ## 0.2.0 (2026-12-14)
 
 ### ⚠️ Deprecation
