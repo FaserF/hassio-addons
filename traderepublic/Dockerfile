@@ -10,7 +10,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ENV APP_VERSION="0.1.0"
 ENV APP_NAME="Trade Republic Headless Browser"
 ENV APP_SLUG="traderepublic"
-ENV APP_UNSUPPORTED="false"
+ENV APP_UNSUPPORTED="true"
 
 # 1. Install Alpine packages (Python3, Chromium, ca-certificates, minimal dependencies)
 # hadolint ignore=DL3018
@@ -19,7 +19,7 @@ ENV APP_UNSUPPORTED="false"
 ENV APP_VERSION="1.3.0"
 ENV APP_NAME="Trade Republic Headless Browser"
 ENV APP_SLUG="traderepublic"
-ENV APP_UNSUPPORTED="false"
+ENV APP_UNSUPPORTED="true"
 
 RUN \
     ALPINE_VERSION=$(cat /etc/alpine-release 2>/dev/null | cut -d. -f1,2 || echo "3.24") && \
