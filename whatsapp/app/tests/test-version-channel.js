@@ -54,7 +54,10 @@ const requiredMarkers = [
   ['lib/Socket/socket.js', 'if (name && creds.me?.name !== name) {'],
   ['lib/Utils/messages.js', 'registerNewsletterMediaHandle'],
   ['lib/Utils/messages-media.js', 'NEWSLETTER_MEDIA_PATHS'],
-  ['lib/Utils/messages-media.js', 'thumbnailDirectPath: result.thumbnail_info.thumbnail_direct_path'],
+  [
+    'lib/Utils/messages-media.js',
+    'thumbnailDirectPath: result.thumbnail_info.thumbnail_direct_path',
+  ],
   ['lib/Socket/messages-send.js', '/* dedup-usync-devices-patched */'],
   ['lib/Socket/messages-recv.js', 'handleStatus'],
   ['lib/Socket/messages-recv.js', "ws.on('CB:status'"],
@@ -69,7 +72,9 @@ for (const [relPath, marker] of requiredMarkers) {
 
 const sendContent = fs.readFileSync(path.join(BAILEYS_DIR, 'lib/Socket/messages-send.js'), 'utf8');
 assert.ok(
-  !sendContent.includes('type: getMessageType(message),\n                    ...(additionalAttributes || {}),\n                        ...(extraAttrs || {})'),
+  !sendContent.includes(
+    'type: getMessageType(message),\n                    ...(additionalAttributes || {}),\n                        ...(extraAttrs || {})'
+  ),
   'Regular 1:1/group stanza must not include extraAttrs (causes smax-invalid 479)'
 );
 console.log('✅ PASSED: Baileys 7.2.2 upstream fixes + USync dedup patch verified');

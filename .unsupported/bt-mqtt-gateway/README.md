@@ -44,6 +44,16 @@
 
 <!-- DEPRECATION_NOTICE -->
 
+
+
+
+> Unsupported - Bluetooth MQTT Gateway Server (no longer maintained) (Unsupported)
+
+
+
+
+<!-- DEPRECATION_NOTICE -->
+
 > Unsupported - Bluetooth MQTT Gateway Server (no longer maintained) (Unsupported)
 
 <!-- DEPRECATION_NOTICE -->
