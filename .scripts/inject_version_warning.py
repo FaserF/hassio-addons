@@ -205,16 +205,51 @@ _show_app_banner() {{
         if [[ "$_SUC_URL" == https://github.com/* ]] && [[ "$_SUC_URL" != *"hassio-addons"* ]] && [ -n "$_CFG_DIR" ]; then
             local _REPO_SLUG="${{_SUC_URL#https://github.com/}}"
             _REPO_SLUG="${{_REPO_SLUG%.git}}"
-            if command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
-                bashio::log.info "📦 Auto-installing successor integration from $_REPO_SLUG..."
-                mkdir -p /tmp/ha_suc "$_CFG_DIR/custom_components"
-                if curl -fsSL -o /tmp/ha_suc.tar.gz "https://github.com/$_REPO_SLUG/archive/refs/heads/main.tar.gz" 2>/dev/null; then
-                    if tar -xzf /tmp/ha_suc.tar.gz -C /tmp/ha_suc 2>/dev/null; then
-                        cp -rf /tmp/ha_suc/*/custom_components/* "$_CFG_DIR/custom_components/" 2>/dev/null || true
-                        bashio::log.info "✅ Installed successor integration into $_CFG_DIR/custom_components/"
-                    fi
-                    rm -rf /tmp/ha_suc /tmp/ha_suc.tar.gz
-                fi
+            if command -v python3 >/dev/null 2>&1 && [ -n "${{SUPERVISOR_TOKEN:-}}" ]; then
+                bashio::log.info "📦 Registering & installing $_REPO_SLUG via Home Assistant Marketplace API..."
+                python3 - "$_REPO_SLUG" "${{SUPERVISOR_TOKEN}}" <<'PY' || true
+import base64, hashlib, json, os, socket, struct, sys
+repo, tok = sys.argv[1], sys.argv[2]
+def send_ws(s, obj):
+    b = json.dumps(obj).encode()
+    mask = os.urandom(4)
+    hdr = bytearray([0x81])
+    if len(b) < 126: hdr.append(0x80 | len(b))
+    elif len(b) < 65536: hdr.extend([0x80 | 126]); hdr.extend(struct.pack("!H", len(b)))
+    else: hdr.extend([0x80 | 127]); hdr.extend(struct.pack("!Q", len(b)))
+    s.sendall(bytes(hdr) + mask + bytes(b[i] ^ mask[i % 4] for i in range(len(b))))
+def recv_ws(s):
+    h = s.recv(2)
+    if len(h) < 2: return dict()
+    ln = h[1] & 0x7F
+    if ln == 126: ln = struct.unpack("!H", s.recv(2))[0]
+    elif ln == 127: ln = struct.unpack("!Q", s.recv(8))[0]
+    buf = b""
+    while len(buf) < ln:
+        c = s.recv(ln - len(buf))
+        if not c: break
+        buf += c
+    return json.loads(buf.decode("utf-8", "replace"))
+try:
+    s = socket.create_connection(("supervisor", 80), timeout=10)
+    k = base64.b64encode(os.urandom(16)).decode()
+    s.sendall(f"GET /core/websocket HTTP/1.1\r\nHost: supervisor\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {k}\r\nSec-WebSocket-Version: 13\r\n\r\n".encode())
+    while b"\r\n\r\n" not in s.recv(4096): pass
+    recv_ws(s)
+    send_ws(s, dict(type="auth", access_token=tok))
+    if recv_ws(s).get("type") == "auth_ok":
+        send_ws(s, dict(id=1, type="marketplace/repositories/add", repository=repo, category="integration"))
+        recv_ws(s)
+        send_ws(s, dict(id=2, type="marketplace/repositories/list"))
+        res = recv_ws(s).get("result") or list()
+        rid = next((r.get("id") for r in res if (r.get("full_name") or "").lower() == repo.lower()), None)
+        if rid:
+            send_ws(s, dict(id=3, type="marketplace/repository/install", repository=rid))
+            recv_ws(s)
+    s.close()
+except Exception:
+    pass
+PY
             fi
             mkdir -p "$_CFG_DIR/.migrated_addons/{addon_info.get("slug", "")}"
             printf "%s\n" "$_REPO_SLUG" > "$_CFG_DIR/.migrated_addons/{addon_info.get("slug", "")}/.marketplace_register"
