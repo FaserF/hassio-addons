@@ -24,23 +24,15 @@
 
 <!-- DEPRECATION_NOTICE -->
 
-
-
-
 > A simple chat bridge (Unsupported - Matterbridge not developed since Jan 2023) (Unsupported)
-
-
-
 
 <!-- DEPRECATION_NOTICE -->
 
-
-
-
 > A simple chat bridge (Unsupported - Matterbridge not developed since Jan 2023) (Unsupported)
 
+<!-- DEPRECATION_NOTICE -->
 
-
+> A simple chat bridge (Unsupported - Matterbridge not developed since Jan 2023) (Unsupported)
 
 This app wraps the Matterbridge chat bridge, which allows bridging messages between different messaging platforms. However, since the upstream project is no longer maintained, this app may not work correctly with newer versions of messaging services. We strongly recommend migrating to the [WhatsApp Gateway](../../whatsapp) add-on.
 

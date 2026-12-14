@@ -67,6 +67,7 @@ COPY rootfs/opt/antigravity-mobile /opt/antigravity-mobile
 COPY rootfs/opt/ha-agy-harness /opt/ha-agy-harness
 COPY rootfs/usr/share/ttyd/link-fix.js /usr/share/ttyd/link-fix.js
 COPY rootfs/usr/local/bin/agy-attach /usr/local/bin/agy-attach
+COPY rootfs/usr/local/bin/agy_quota_probe.py /usr/local/bin/agy_quota_probe.py
 COPY rootfs/usr/local/bin/agy_watchdog.py /usr/local/bin/agy_watchdog.py
 COPY rootfs/usr/local/bin/agy-status-server.py /usr/local/bin/agy-status-server.py
 COPY rootfs/usr/local/bin/atg /usr/local/bin/atg
