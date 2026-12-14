@@ -233,7 +233,7 @@ def recv_ws(s):
 try:
     s = socket.create_connection(("supervisor", 80), timeout=10)
     k = base64.b64encode(os.urandom(16)).decode()
-    s.sendall(f"GET /core/websocket HTTP/1.1\r\nHost: supervisor\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {k}\r\nSec-WebSocket-Version: 13\r\n\r\n".encode())
+    s.sendall(f"GET /core/websocket HTTP/1.1\r\nHost: supervisor\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {{k}}\r\nSec-WebSocket-Version: 13\r\n\r\n".encode())
     while b"\r\n\r\n" not in s.recv(4096): pass
     recv_ws(s)
     send_ws(s, dict(type="auth", access_token=tok))
