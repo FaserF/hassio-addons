@@ -18,7 +18,7 @@ _show_app_banner() {
 	fi
 	local NAME="OpenSSL"
 	local GITHUB_PATH="openssl"
-	local UNSUPPORTED="false"
+	local UNSUPPORTED="true"
 	local MAINTAINER="FaserF"
 	local REPO="$MAINTAINER/hassio-addons"
 

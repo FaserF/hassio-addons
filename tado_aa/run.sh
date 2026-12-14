@@ -20,7 +20,7 @@ _show_app_banner() {
 	fi
 	local NAME="Tado Auto Assist"
 	local GITHUB_PATH="tado_aa"
-	local UNSUPPORTED="false"
+	local UNSUPPORTED="true"
 	local MAINTAINER="FaserF"
 	local REPO="$MAINTAINER/hassio-addons"
 

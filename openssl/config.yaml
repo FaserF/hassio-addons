@@ -1,9 +1,10 @@
 ---
-name: OpenSSL
-version: 2.4.9
+name: "OpenSSL (Deprecated)"
+version: "2.5.0"
 slug: openssl
-description: Generate self-signed certificates
-url: https://github.com/FaserF/hassio-addons/tree/master/openssl
+description: "[DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare."
+url: https://github.com/FaserF/ha-cloudflare
+stage: deprecated
 arch:
   - aarch64
   - amd64
