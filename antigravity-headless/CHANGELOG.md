@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.1.1 (2026-12-14)
+
+### ✨ New Features
+
+- **antigravity-headless:** Extract agy_quota_probe helper and wire into status server ([590ee13d4](https://github.com/FaserF/hassio-addons/commit/590ee13d4))
+- **antigravity-headless:** Support supervisor unix socket in ha-dev and discovery, add deprecation notice to readme script ([7e44d9915](https://github.com/FaserF/hassio-addons/commit/7e44d9915))
+- **antigravity-headless:** Integrate antigravity-token-guard, gh auth persistence, and CLI tools ([08086b8de](https://github.com/FaserF/hassio-addons/commit/08086b8de))
+- **antigravity-headless:** Mobile ACP Web UI, integrated terminal, custom HA MCP & multi-account quota ([#1507](https://github.com/FaserF/hassio-addons/issues/1507)) ([970979515](https://github.com/FaserF/hassio-addons/commit/970979515))
+- **antigravity-headless:** Add 24/7 local watchdog, unfinished task detection, and auto-resume ([ca3685a57](https://github.com/FaserF/hassio-addons/commit/ca3685a57))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Narrow buckets list type for mypy in agy_quota_probe ([339715fd3](https://github.com/FaserF/hassio-addons/commit/339715fd3))
+- **antigravity-headless:** Parse AGY-Context-Plugin/agy-usage groups, Cloud Code PA fallback, and semver version ([70ba9d821](https://github.com/FaserF/hassio-addons/commit/70ba9d821))
+
+### 📚 Documentation
+
+- **antigravity-headless:** Add Credits section ([ec25316dc](https://github.com/FaserF/hassio-addons/commit/ec25316dc))
+
 ## 1.1.0 (2026-12-14)
 
 ### ✨ New Features
