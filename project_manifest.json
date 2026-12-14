@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-14T09:56:05.138576",
+  "timestamp": "2026-12-14T11:25:12.160729",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -221,9 +221,9 @@
     {
       "slug": "googlehome",
       "rel_path": "googlehome",
-      "name": "Google Auth Hub",
-      "version": "1.0.2",
-      "description": "Unified Google Authentication & Token Hub for Home Assistant (Google Home & Find My Device).",
+      "name": "Google Auth Hub (Deprecated)",
+      "version": "1.1.0",
+      "description": "[DEPRECATED] No longer maintained. Replaced by native token & FindMy management inside FaserF/ha-googlehome.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-googlehome-{arch}",
       "has_dockerfile": true,
