@@ -57,5 +57,11 @@ working_directory: /homeassistant
 
 ## 👨‍💻 Credits & License
 
+- **[`zackruce/antigravity-token-guard`](https://github.com/zackruce/antigravity-token-guard)** — 5-layer zero-quality-loss token-saving & prompt-cache pipeline (`atg` CLI, hooks, `idle_compact.py`).
+- **[`blx10/AGY-Context-Plugin`](https://github.com/blx10/AGY-Context-Plugin)** — 100% local SQLite & transcript telemetry (context window, cache efficiency, burn-rate ETA, cost).
+- **[`ahmetdotsh/agy-context`](https://github.com/ahmetdotsh/agy-context)** — Original Antigravity context inspection plugin.
+- **[`yottabit42/antigravity_headless`](https://github.com/yottabit42/antigravity_headless)** — Foundational headless Antigravity container concept.
+- **[`tsl0922/ttyd`](https://github.com/tsl0922/ttyd)** — Web Terminal for Home Assistant Ingress & Standalone Docker.
+
 This project is open-source and available under the MIT License.
 Maintained by **FaserF**.
