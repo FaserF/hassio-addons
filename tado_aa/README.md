@@ -51,6 +51,12 @@
 
 <!-- /DEPRECATION_NOTICE -->
 
+> [DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-tado_aa Home Assistant integration.
+
+<!-- DEPRECATION_NOTICE -->
+
+<!-- /DEPRECATION_NOTICE -->
+
 > Tado Auto-Assist for Geofencing and open Window detection
 
 Tado Auto-Assist for Geofencing and open Window detection
