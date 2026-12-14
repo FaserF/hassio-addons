@@ -8,6 +8,36 @@ configuration:
   auto_install_integration:
     name: Custom Integration automatisch installieren
     description: Installiert und aktualisiert die ha-agy-headless Custom Integration automatisch in /homeassistant/custom_components.
+  working_directory:
+    name: Arbeitsverzeichnis
+    description: Standardverzeichnis fuer Antigravity-Chats und das integrierte Terminal.
+  execution_mode:
+    name: Standard-Ausfuehrungsmodus
+    description: Anfaengliche Tool-Freigaberichtlinie fuer neue Sitzungen (default, accept-edits, auto, turbo oder plan).
+  allow_turbo_mode:
+    name: Turbo-Modus erlauben
+    description: Erlaubt den unueberwachten Turbo-Modus ohne interaktive Tool-Bestaetigung.
+  enable_safety_hooks:
+    name: HA-Sicherheits-Hooks aktivieren
+    description: Aktiviert automatische YAML-Backups vor Aenderungen, Validierung und Secrets-Schutz.
+  auto_backup_before_edit:
+    name: Auto-Backup vor Bearbeitung
+    description: Sichert Home-Assistant-YAML-Dateien vor jeder Aenderung automatisch in /data/backups.
+  enable_ha_mcp:
+    name: Integriertes HA-MCP aktivieren
+    description: Verbindet automatisch den integrierten Home-Assistant-MCP-Server (/api/mcp).
+  ha_mcp_url:
+    name: Benutzerdefinierte HA-MCP-URL
+    description: Optionale URL fuer eine Custom HA-MCP-Integration oder MCPHub (z. B. http://mcphub:3000/mcp/home-assistant).
+  ha_mcp_token:
+    name: Benutzerdefiniertes HA-MCP-Token
+    description: Optionales Bearer-Token fuer den benutzerdefinierten HA-MCP-Endpunkt.
+  enable_terminal_tab:
+    name: Integrierten Terminal-Tab aktivieren
+    description: Stellt ttyd als integrierten Terminal-Tab in der Web-UI bereit.
+  gemini_api_key:
+    name: Gemini-API-Schluessel
+    description: Optionaler Gemini-API-Key (leer lassen fuer Google-OAuth-Anmeldung).
   config_sync_repo:
     name: Config-Sync-Repository
     description: Optionale Git-Repository-URL zum Synchronisieren eigener Antigravity-Regeln, Skills, Plugins und Einstellungen beim Start.

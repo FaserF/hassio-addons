@@ -23,14 +23,25 @@ map:
   - ssl:rw
   - local_apps:rw
   - all_app_configs:rw
+  - backup:rw
 ports:
   8124/tcp: 8124
 ports_description:
   8124/tcp: "Optional Integrated Home Assistant Dev Test Instance"
 options:
-  auto_start_remote_control: true
+  auto_start_remote_control: false
   auto_resume_tasks: true
   auto_install_integration: true
+  working_directory: "/homeassistant"
+  execution_mode: "default"
+  allow_turbo_mode: false
+  enable_safety_hooks: true
+  auto_backup_before_edit: true
+  enable_ha_mcp: true
+  ha_mcp_url: ""
+  ha_mcp_token: ""
+  enable_terminal_tab: true
+  gemini_api_key: ""
   config_sync_repo: ""
   config_sync_subpath: ""
   enable_supervisor_helpers: true
@@ -45,6 +56,16 @@ schema:
   auto_start_remote_control: "bool"
   auto_resume_tasks: "bool"
   auto_install_integration: "bool"
+  working_directory: "str"
+  execution_mode: "list(default|accept-edits|auto|turbo|plan)"
+  allow_turbo_mode: "bool"
+  enable_safety_hooks: "bool"
+  auto_backup_before_edit: "bool"
+  enable_ha_mcp: "bool"
+  ha_mcp_url: "str?"
+  ha_mcp_token: "password?"
+  enable_terminal_tab: "bool"
+  gemini_api_key: "password?"
   config_sync_repo: "str?"
   config_sync_subpath: "str?"
   enable_supervisor_helpers: "bool"
