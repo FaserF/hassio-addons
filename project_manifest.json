@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-14T11:25:12.160729",
+  "timestamp": "2026-12-14T11:38:38.138907",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -301,9 +301,9 @@
     {
       "slug": "openssl",
       "rel_path": "openssl",
-      "name": "OpenSSL",
-      "version": "2.4.9",
-      "description": "Generate self-signed certificates",
+      "name": "OpenSSL (Deprecated)",
+      "version": "2.5.0",
+      "description": "[DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-openssl-{arch}",
       "has_dockerfile": true,
@@ -413,9 +413,9 @@
     {
       "slug": "tado_aa",
       "rel_path": "tado_aa",
-      "name": "Tado Auto Assist",
-      "version": "2.5.0",
-      "description": "Tado Auto-Assist for Geofencing and open Window detection",
+      "name": "Tado Auto Assist (Deprecated)",
+      "version": "2.6.0",
+      "description": "[DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-tado_aa Home Assistant integration.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-tado_aa-{arch}",
       "has_dockerfile": true,
@@ -924,6 +924,7 @@
       "setup-ha-harness.sh"
     ],
     "antigravity-headless/rootfs/usr/share/ttyd": ["link-fix.js"],
+    "antigravity-headless/rootfs/usr/lib/bashio": ["banner.sh"],
     "antigravity-headless/rootfs/opt/ha-agy-harness": ["GEMINI.md", "hooks.json"],
     "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-device-control": ["SKILL.md"],
     "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-notifications": ["SKILL.md"],
