@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-14T00:01:23.944724",
+  "timestamp": "2026-12-14T00:20:04.194482",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -109,6 +109,7 @@
         ],
         "rootfs": [
           "antigravity-headless/rootfs/usr/local/bin/agy-status-server.py",
+          "antigravity-headless/rootfs/usr/local/bin/agy_watchdog.py",
           "antigravity-headless/rootfs/usr/local/bin/entrypoint-standalone.sh",
           "antigravity-headless/rootfs/usr/local/bin/entrypoint.sh",
           "antigravity-headless/rootfs/usr/local/bin/install-integration.sh",
