@@ -73,6 +73,7 @@ export AGY_GEMINI_DIR="/root/.gemini"
 if [ -x /usr/local/bin/setup-ha-harness.sh ]; then
 	/usr/local/bin/setup-ha-harness.sh || echo "[entrypoint] Warning: setup-ha-harness.sh failed"
 fi
+# shellcheck disable=SC1091
 [ -f /etc/profile.d/antigravity-ha.sh ] && source /etc/profile.d/antigravity-ha.sh
 
 python3 -u /usr/local/bin/agy-status-server.py &

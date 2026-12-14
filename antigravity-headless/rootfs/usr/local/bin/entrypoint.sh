@@ -152,9 +152,9 @@ if [ -n "${CONFIG_SYNC_REPO}" ]; then
 			[ -f "${SRC_DIR}/GEMINI.md" ] && cp -f "${SRC_DIR}/GEMINI.md" "${GEMINI_DIR}/GEMINI.md"
 			[ -f "${SRC_DIR}/settings.json" ] && cp -f "${SRC_DIR}/settings.json" "${GEMINI_DIR}/config/fleet-settings.json"
 			[ -f "${SRC_DIR}/gitconfig" ] && cp -f "${SRC_DIR}/gitconfig" /root/.gitconfig
-			[ -d "${SRC_DIR}/rules" ] && cp -rf "${SRC_DIR}/rules/." "${GEMINI_DIR}/config/rules/"
-			[ -d "${SRC_DIR}/skills" ] && cp -rf "${SRC_DIR}/skills/." "${GEMINI_DIR}/config/skills/"
-			[ -d "${SRC_DIR}/plugins" ] && cp -rf "${SRC_DIR}/plugins/." "${GEMINI_DIR}/config/plugins/"
+			[ -d "${SRC_DIR}/rules" ] && cp -Rf "${SRC_DIR}/rules/." "${GEMINI_DIR}/config/rules/"
+			[ -d "${SRC_DIR}/skills" ] && cp -Rf "${SRC_DIR}/skills/." "${GEMINI_DIR}/config/skills/"
+			[ -d "${SRC_DIR}/plugins" ] && cp -Rf "${SRC_DIR}/plugins/." "${GEMINI_DIR}/config/plugins/"
 		fi
 		log_info "Synced config from ${CONFIG_SYNC_REPO}"
 	fi
@@ -202,6 +202,7 @@ export AGY_GEMINI_DIR="${GEMINI_DIR}"
 if [ -x /usr/local/bin/setup-ha-harness.sh ]; then
 	/usr/local/bin/setup-ha-harness.sh || log_warn "setup-ha-harness.sh failed"
 fi
+# shellcheck disable=SC1091
 [ -f /etc/profile.d/antigravity-ha.sh ] && source /etc/profile.d/antigravity-ha.sh
 
 if [ "${AUTO_RC}" = "true" ]; then

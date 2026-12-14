@@ -49,9 +49,9 @@ PY
 # Install HA smart-home harness without clobbering token-guard or config_sync_repo GEMINI.md
 if [ -d "${HARNESS_DIR}" ]; then
     [ -f "${HARNESS_DIR}/GEMINI.md" ] && cp -f "${HARNESS_DIR}/GEMINI.md" "${GEMINI_DIR}/config/rules/ha-harness.md"
-    [ -d "${HARNESS_DIR}/rules" ] && cp -rf "${HARNESS_DIR}/rules/." "${GEMINI_DIR}/config/rules/"
-    [ -d "${HARNESS_DIR}/skills" ] && cp -rf "${HARNESS_DIR}/skills/." "${GEMINI_DIR}/config/skills/"
-    [ -d "${HARNESS_DIR}/hooks" ] && cp -rf "${HARNESS_DIR}/hooks/." "${GEMINI_DIR}/config/hooks/" && chmod +x "${GEMINI_DIR}/config/hooks/"*.sh || true
+    [ -d "${HARNESS_DIR}/rules" ] && cp -Rf "${HARNESS_DIR}/rules/." "${GEMINI_DIR}/config/rules/"
+    [ -d "${HARNESS_DIR}/skills" ] && cp -Rf "${HARNESS_DIR}/skills/." "${GEMINI_DIR}/config/skills/"
+    [ -d "${HARNESS_DIR}/hooks" ] && cp -Rf "${HARNESS_DIR}/hooks/." "${GEMINI_DIR}/config/hooks/" && chmod +x "${GEMINI_DIR}/config/hooks/"*.sh || true
     if [ "${ENABLE_HOOKS_VAL}" = "true" ] && [ -f "${HARNESS_DIR}/hooks.json" ]; then
         cp -f "${HARNESS_DIR}/hooks.json" "${GEMINI_DIR}/config/hooks.json"
     elif [ "${ENABLE_HOOKS_VAL}" != "true" ]; then
@@ -160,6 +160,7 @@ fi
 (
     umask 077
     {
+        # shellcheck disable=SC2016
         echo 'export PATH="/root/.local/bin:/usr/local/bin:${PATH}"'
         printf 'export SUPERVISOR_TOKEN=%q\n' "${SUPERVISOR_TOKEN:-}"
         printf 'export HASSIO_TOKEN=%q\n' "${SUPERVISOR_TOKEN:-}"

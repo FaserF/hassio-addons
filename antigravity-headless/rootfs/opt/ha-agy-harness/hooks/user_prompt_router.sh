@@ -46,6 +46,7 @@ short_circuit() {
 }
 
 # Function to inject helpful pre-computed context and proceed to LLM in 1-turn
+# shellcheck disable=SC2329
 inject_and_continue() {
     local injected_info="$1"
     jq -n --arg info "${injected_info}" '{
@@ -102,6 +103,7 @@ if [[ "${CLEAN_PROMPT}" =~ ^/(status)([[:space:]]+([a-zA-Z0-9_\.]+))?$ ]] || [[ 
     FILTER="${BASH_REMATCH[2]:-}"
     FILTER=$(echo "${FILTER}" | xargs)
     if command -v ha-api >/dev/null 2>&1; then
+        # shellcheck disable=SC2086
         RES=$(ha-api states --compact ${FILTER} 2>&1 | head -n 25 || echo "No entities found")
     else
         RES="Status query executed for ${FILTER}"

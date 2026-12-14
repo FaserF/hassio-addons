@@ -785,9 +785,9 @@ class ACPClient:
                 fut.set_exception(ConnectionError("ACP process closed"))
         self._pending_requests.clear()
 
-        for task in (self._reader_task, self._stderr_task):
-            if task and not task.done():
-                task.cancel()
+        for bg_task in (self._reader_task, self._stderr_task):
+            if bg_task and not bg_task.done():
+                bg_task.cancel()
         self._reader_task = None
         self._stderr_task = None
 

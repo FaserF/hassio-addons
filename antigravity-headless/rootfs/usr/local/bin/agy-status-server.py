@@ -560,15 +560,15 @@ class Handler(BaseHTTPRequestHandler):
             body = self._read_json_body() or {}
             conv_id = str(body.get("conversation_id") or "").strip() or None
             prompt = str(body.get("prompt") or "").strip() or None
-            res = resume_conversation(conv_id=conv_id, prompt=prompt, trigger="manual")
-            self._send_json(200 if res.get("ok") else 500, res)
+            resume_res = resume_conversation(conv_id=conv_id, prompt=prompt, trigger="manual")
+            self._send_json(200 if resume_res.get("ok") else 500, resume_res)
             return
         if path == "/config/auto-resume":
-            body = self._read_json_body()
-            if body is None or "enabled" not in body:
+            raw_body = self._read_json_body()
+            if raw_body is None or "enabled" not in raw_body:
                 self._send_json(400, {"error": "invalid_payload", "detail": 'Expected {"enabled": bool}'})
                 return
-            enabled = set_auto_resume_enabled(bool(body["enabled"]))
+            enabled = set_auto_resume_enabled(bool(raw_body["enabled"]))
             self._send_json(200, {"ok": True, "auto_resume_enabled": enabled})
             return
         if path == "/accounts/login":

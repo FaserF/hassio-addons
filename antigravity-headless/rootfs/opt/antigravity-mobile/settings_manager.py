@@ -249,7 +249,8 @@ class SettingsManager:
             elif key in ("additionalDirectories", "trustedWorkspaces"):
                 data[key] = _validate_path_list(value, key)
             elif key == "permissionsAllow":
-                perms = data.get("permissions") if isinstance(data.get("permissions"), dict) else {}
+                raw_perms = data.get("permissions")
+                perms: dict[str, Any] = dict(raw_perms) if isinstance(raw_perms, dict) else {}
                 perms["allow"] = _validate_rules(value)
                 data["permissions"] = perms
             elif key == "colorScheme":
