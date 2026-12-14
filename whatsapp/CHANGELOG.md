@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.2.5 (2026-12-14)
+
+### 🐛 Bug Fixes
+
+- **whatsapp:** Deduplicate 1:1 USync devices and fix newsletter thumbnailDirectPath ([#1479](https://github.com/FaserF/hassio-addons/issues/1479)) ([70e35507b](https://github.com/FaserF/hassio-addons/commit/70e35507b))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency @whiskeysockets/baileys to v7.2.2 ([#1508](https://github.com/FaserF/hassio-addons/issues/1508)) ([87da56718](https://github.com/FaserF/hassio-addons/commit/87da56718))
+- ⬆️ Update dependency uvicorn to v0.57.0 ([#1511](https://github.com/FaserF/hassio-addons/issues/1511)) ([441345562](https://github.com/FaserF/hassio-addons/commit/441345562))
+- ⬆️ Update dependency fastapi to v0.168.0 ([#1483](https://github.com/FaserF/hassio-addons/issues/1483)) ([4e0b1551d](https://github.com/FaserF/hassio-addons/commit/4e0b1551d))
+
 ## 2.2.4 (2026-12-11)
 
 ### 🐛 Bug Fixes
