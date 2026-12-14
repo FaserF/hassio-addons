@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-14T09:33:50.747245",
+  "timestamp": "2026-12-14T09:56:05.138576",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -825,6 +825,7 @@
     "tado_aa/translations": ["de.yaml", "en.yaml"],
     "tests": [
       "test_agents.py",
+      "test_antigravity_headless_ui.py",
       "test_apache2_addon.py",
       "test_cleanup_migration_helpers.py",
       "test_dbf_addon.py",
@@ -919,7 +920,59 @@
       "entrypoint-standalone.sh",
       "entrypoint.sh",
       "install-integration.sh",
-      "register-discovery.sh"
+      "register-discovery.sh",
+      "setup-ha-harness.sh"
+    ],
+    "antigravity-headless/rootfs/usr/share/ttyd": ["link-fix.js"],
+    "antigravity-headless/rootfs/opt/ha-agy-harness": ["GEMINI.md", "hooks.json"],
+    "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-device-control": ["SKILL.md"],
+    "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-notifications": ["SKILL.md"],
+    "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-automations": ["SKILL.md"],
+    "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-automations/references": [
+      "automation_patterns.md"
+    ],
+    "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-dashboards": ["SKILL.md"],
+    "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-dashboards/references": [
+      "lovelace_sections.md"
+    ],
+    "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-helpers": ["SKILL.md"],
+    "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-diagnostics": ["SKILL.md"],
+    "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-diagnostics/scripts": [
+      "ha_health_report.sh"
+    ],
+    "antigravity-headless/rootfs/opt/ha-agy-harness/hooks": [
+      "post_edit_check.sh",
+      "pre_edit_backup.sh",
+      "session_start.sh",
+      "user_prompt_router.sh"
+    ],
+    "antigravity-headless/rootfs/opt/ha-agy-harness/rules": ["ha-yaml-standards.md"],
+    "antigravity-headless/rootfs/opt/antigravity-mobile": [
+      "accounts_quota.py",
+      "acp_client.py",
+      "artifacts.py",
+      "login_manager.py",
+      "server.py",
+      "settings_manager.py"
+    ],
+    "antigravity-headless/rootfs/opt/antigravity-mobile/static": [
+      "app.js",
+      "index.html",
+      "style.css"
+    ],
+    "antigravity-headless/rootfs/opt/antigravity-mobile/static/js": [
+      "accounts.js",
+      "artifacts.js",
+      "markdown.js",
+      "settings.js",
+      "themes.js",
+      "voice.js"
+    ],
+    "antigravity-headless/rootfs/opt/antigravity-mobile/static/fonts": ["OFL.txt"],
+    "antigravity-headless/rootfs/opt/antigravity-mobile/static/css": [
+      "accounts.css",
+      "settings.css",
+      "themes.css"
     ],
     "antigravity-headless/translations": ["de.yaml", "en.yaml"],
     "scripts": [

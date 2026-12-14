@@ -20,9 +20,25 @@ ARTIFACT_IMAGE_TYPES: dict[str, str] = {
 }
 
 ARTIFACT_TEXT_EXTS: set[str] = {
-    ".md", ".markdown", ".txt", ".json", ".yaml", ".yml", ".log", ".csv",
-    ".py", ".js", ".ts", ".sh", ".css", ".html", ".xml", ".toml", ".ini",
-    ".diff", ".patch",
+    ".md",
+    ".markdown",
+    ".txt",
+    ".json",
+    ".yaml",
+    ".yml",
+    ".log",
+    ".csv",
+    ".py",
+    ".js",
+    ".ts",
+    ".sh",
+    ".css",
+    ".html",
+    ".xml",
+    ".toml",
+    ".ini",
+    ".diff",
+    ".patch",
 }
 
 MAX_ARTIFACT_TEXT_BYTES = 256 * 1024

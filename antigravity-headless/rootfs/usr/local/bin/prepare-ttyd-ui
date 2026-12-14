@@ -6,7 +6,7 @@ HELPER_JS="${TTYD_HELPER_JS:-/usr/share/ttyd/link-fix.js}"
 TMP_PORT="${TTYD_TMP_PORT:-17689}"
 
 if [ ! -f "${HELPER_JS}" ]; then
-    exit 0
+	exit 0
 fi
 
 mkdir -p "$(dirname "${OUT_HTML}")"

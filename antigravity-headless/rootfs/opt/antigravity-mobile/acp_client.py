@@ -142,9 +142,9 @@ class ACPClient:
             if command is not None
             else self._default_base_command()
         )
-        self._turbo_active = (
-            self.allow_turbo and self.default_mode == "turbo"
-        ) or (command is not None and "--dangerously-skip-permissions" in command)
+        self._turbo_active = (self.allow_turbo and self.default_mode == "turbo") or (
+            command is not None and "--dangerously-skip-permissions" in command
+        )
         self.command = self._build_command()
         self.env = env
         self.clean_command = clean_command
@@ -481,11 +481,7 @@ class ACPClient:
             if self.meta_path.is_file():
                 loaded = json.loads(self.meta_path.read_text(encoding="utf-8"))
                 if isinstance(loaded, dict):
-                    return {
-                        str(k): dict(v)
-                        for k, v in loaded.items()
-                        if isinstance(v, dict)
-                    }
+                    return {str(k): dict(v) for k, v in loaded.items() if isinstance(v, dict)}
         except Exception as exc:
             logger.warning("Failed reading session metadata %s: %s", self.meta_path, exc)
         return {}
@@ -715,7 +711,9 @@ class ACPClient:
                     limit=16 * 1024 * 1024,  # 16 MiB line buffer for large diffs/tool outputs
                 )
             except FileNotFoundError as exc:
-                self.last_error = f"Antigravity CLI not found ({self.command[0]}). Open the Terminal tab to install or sign in."
+                self.last_error = (
+                    f"Antigravity CLI not found ({self.command[0]}). Open the Terminal tab to install or sign in."
+                )
                 await self._broadcast({"type": "status", "connected": False, "error": self.last_error})
                 raise RuntimeError(self.last_error) from exc
 
@@ -1684,9 +1682,7 @@ class ACPClient:
         if not text and not clean_images:
             return {"queued": False}
 
-        st = self._session_states.setdefault(
-            sid, SessionState(session_id=sid, title=self.session_title or "New Chat")
-        )
+        st = self._session_states.setdefault(sid, SessionState(session_id=sid, title=self.session_title or "New Chat"))
         st.last_accessed = time.time()
 
         # If this session is already processing a turn, queue the follow-up message
@@ -1740,9 +1736,7 @@ class ACPClient:
         if not blocks:
             return
 
-        st = self._session_states.setdefault(
-            sid, SessionState(session_id=sid, title=self.session_title or "New Chat")
-        )
+        st = self._session_states.setdefault(sid, SessionState(session_id=sid, title=self.session_title or "New Chat"))
         st.last_accessed = time.time()
         self._mark_asks_answered(st)
         st.background_activities.clear()
@@ -1753,8 +1747,7 @@ class ACPClient:
         user_item: dict[str, Any] = {"type": "user", "text": text}
         if images:
             user_item["images"] = [
-                {"mimeType": img.get("mimeType", "image/jpeg"), "name": img.get("name", "image")}
-                for img in images
+                {"mimeType": img.get("mimeType", "image/jpeg"), "name": img.get("name", "image")} for img in images
             ]
         st.timeline.append(user_item)
         self._trim_timeline(st)
@@ -1792,9 +1785,7 @@ class ACPClient:
                     self._unread_sessions.add(sid)
                 await self._broadcast_session_statuses()
                 if sid == self.active_session_id:
-                    await self._broadcast(
-                        {"type": "background_update", "sessionId": sid, "backgroundActivities": []}
-                    )
+                    await self._broadcast({"type": "background_update", "sessionId": sid, "backgroundActivities": []})
                     await self._broadcast(
                         {
                             "type": "turn_end",
@@ -1808,9 +1799,7 @@ class ACPClient:
                 st.background_activities.clear()
                 await self._broadcast_session_statuses()
                 if sid == self.active_session_id:
-                    await self._broadcast(
-                        {"type": "background_update", "sessionId": sid, "backgroundActivities": []}
-                    )
+                    await self._broadcast({"type": "background_update", "sessionId": sid, "backgroundActivities": []})
                     await self._broadcast({"type": "turn_end", "sessionId": sid, "stopReason": "cancelled"})
             except Exception as exc:
                 self._running_tasks.pop(sid, None)
@@ -1824,9 +1813,7 @@ class ACPClient:
                     self.auth_required = True
                     await self._broadcast({"type": "auth_required", "message": err_text})
                 if sid == self.active_session_id:
-                    await self._broadcast(
-                        {"type": "background_update", "sessionId": sid, "backgroundActivities": []}
-                    )
+                    await self._broadcast({"type": "background_update", "sessionId": sid, "backgroundActivities": []})
                     await self._broadcast({"type": "turn_error", "sessionId": sid, "error": err_text})
 
         task = asyncio.create_task(_run_turn(), name=f"acp-prompt-{sid[:8]}")

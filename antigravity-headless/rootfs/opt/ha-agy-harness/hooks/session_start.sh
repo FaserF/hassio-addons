@@ -9,8 +9,8 @@
 cat >/dev/null || true
 
 if [ -f /etc/profile.d/antigravity-ha.sh ]; then
-    # shellcheck disable=SC1091
-    source /etc/profile.d/antigravity-ha.sh 2>/dev/null || true
+	# shellcheck disable=SC1091
+	source /etc/profile.d/antigravity-ha.sh 2>/dev/null || true
 fi
 
 HA_VERSION="unknown"
@@ -18,18 +18,18 @@ ENTITY_COUNT="unknown"
 CACHE_FILE="${HA_CACHE_FILE:-/tmp/ha_entity_cache.tsv}"
 
 if [ -n "${SUPERVISOR_TOKEN}" ]; then
-    HA_VERSION=$(curl -fsSL -m 3 -K <(printf 'header = "Authorization: Bearer %s"\n' "${SUPERVISOR_TOKEN}") http://supervisor/core/api/config 2>/dev/null | jq -r '.version // "unknown"' 2>/dev/null || echo "unknown")
-    
-    # Warm up local entity cache in background or quick fetch
-    RAW_STATES=$(curl -fsSL -m 4 -K <(printf 'header = "Authorization: Bearer %s"\n' "${SUPERVISOR_TOKEN}") http://supervisor/core/api/states 2>/dev/null || echo "[]")
-    ENTITY_COUNT=$(echo "${RAW_STATES}" | jq 'length' 2>/dev/null || echo "unknown")
-    
-    if [ "${ENTITY_COUNT}" != "unknown" ] && [ "${ENTITY_COUNT}" -gt 0 ]; then
-        echo "${RAW_STATES}" | jq -r '
+	HA_VERSION=$(curl -fsSL -m 3 -K <(printf 'header = "Authorization: Bearer %s"\n' "${SUPERVISOR_TOKEN}") http://supervisor/core/api/config 2>/dev/null | jq -r '.version // "unknown"' 2>/dev/null || echo "unknown")
+
+	# Warm up local entity cache in background or quick fetch
+	RAW_STATES=$(curl -fsSL -m 4 -K <(printf 'header = "Authorization: Bearer %s"\n' "${SUPERVISOR_TOKEN}") http://supervisor/core/api/states 2>/dev/null || echo "[]")
+	ENTITY_COUNT=$(echo "${RAW_STATES}" | jq 'length' 2>/dev/null || echo "unknown")
+
+	if [ "${ENTITY_COUNT}" != "unknown" ] && [ "${ENTITY_COUNT}" -gt 0 ]; then
+		echo "${RAW_STATES}" | jq -r '
             .[] | "\(.entity_id)\t\(.state)\t\(.attributes.friendly_name // "")"
-        ' 2>/dev/null > "${CACHE_FILE}.tmp" && mv -f "${CACHE_FILE}.tmp" "${CACHE_FILE}" 2>/dev/null || true
-        touch -t 200001010000 "${CACHE_FILE}" 2>/dev/null || true
-    fi
+        ' 2>/dev/null >"${CACHE_FILE}.tmp" && mv -f "${CACHE_FILE}.tmp" "${CACHE_FILE}" 2>/dev/null || true
+		touch -t 200001010000 "${CACHE_FILE}" 2>/dev/null || true
+	fi
 fi
 
 HA_CONF_DIR="/homeassistant"

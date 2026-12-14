@@ -1,18 +1,18 @@
 /* Fixes wrapped terminal URLs and blank window.open() in HA Companion App WebViews */
 (function () {
-  "use strict";
+  'use strict';
 
   const URL_CONT_RE = /^[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+$/;
   let lastOpenAt = 0;
 
   function cleanRow(str) {
-    return (str || "")
-      .replace(/^[\s│┃║|╭╮╯╰┌┐└┘├┤┬┴┼─━]+/, "")
-      .replace(/[\s│┃║|╭╮╯╰┌┐└┘├┤┬┴┼─━]+$/, "");
+    return (str || '')
+      .replace(/^[\s│┃║|╭╮╯╰┌┐└┘├┤┬┴┼─━]+/, '')
+      .replace(/[\s│┃║|╭╮╯╰┌┐└┘├┤┬┴┼─━]+$/, '');
   }
 
   function resolveWrappedUrl(candidate) {
-    if (!candidate || typeof candidate !== "string") return candidate;
+    if (!candidate || typeof candidate !== 'string') return candidate;
     const trimmed = candidate.trim();
     const term = window.term;
     if (!term || !term.buffer || !term.buffer.active) return trimmed;
@@ -45,7 +45,7 @@
           }
         }
       }
-      const full = parts.join("");
+      const full = parts.join('');
       if (full.startsWith(trimmed) || first === trimmed || full.includes(trimmed)) {
         return full;
       }
@@ -57,18 +57,18 @@
   const origOpen = window.open ? window.open.bind(window) : null;
 
   function openDirectly(url) {
-    if (!url || typeof url !== "string") return null;
+    if (!url || typeof url !== 'string') return null;
     const now = Date.now();
     if (now - lastOpenAt < 400) return null;
     lastOpenAt = now;
 
     const fullUrl = resolveWrappedUrl(url);
     if (!/^https?:\/\//i.test(fullUrl)) return null;
-    const a = document.createElement("a");
+    const a = document.createElement('a');
     a.href = fullUrl;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.style.display = "none";
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.style.display = 'none';
     document.body.appendChild(a);
     a.click();
     setTimeout(() => a.remove(), 100);
@@ -77,17 +77,17 @@
 
   if (origOpen) {
     window.open = function (url) {
-      if (url && typeof url === "string") {
+      if (url && typeof url === 'string') {
         return openDirectly(url);
       }
       const loc = {};
-      Object.defineProperty(loc, "href", {
+      Object.defineProperty(loc, 'href', {
         configurable: true,
         set(uri) {
           openDirectly(uri);
         },
         get() {
-          return "";
+          return '';
         },
       });
       return { opener: null, location: loc };

@@ -31,8 +31,8 @@ ls -lh "${HA_DIR}"/home-assistant_v2.db "${HA_DIR}"/home-assistant.log 2>/dev/nu
 echo ""
 echo "--- [4] Recent Errors in home-assistant.log (Last 20) ---"
 if [ -f "${HA_DIR}"/home-assistant.log ]; then
-    grep -E "ERROR|CRITICAL" "${HA_DIR}"/home-assistant.log | tail -n 20 || echo "No recent ERROR lines found."
+	grep -E "ERROR|CRITICAL" "${HA_DIR}"/home-assistant.log | tail -n 20 || echo "No recent ERROR lines found."
 else
-    ha-api error-log 2>/dev/null | grep -E "ERROR|CRITICAL" | tail -n 20 || echo "No recent ERROR lines found."
+	ha-api error-log 2>/dev/null | grep -E "ERROR|CRITICAL" | tail -n 20 || echo "No recent ERROR lines found."
 fi
 echo "=================================================================="

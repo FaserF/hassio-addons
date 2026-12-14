@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 if [ -f /etc/profile.d/antigravity-ha.sh ]; then
-    # shellcheck disable=SC1091
-    source /etc/profile.d/antigravity-ha.sh
+	# shellcheck disable=SC1091
+	source /etc/profile.d/antigravity-ha.sh
 fi
 
 WORK_DIR="${AGY_WORK_DIR:-/homeassistant}"

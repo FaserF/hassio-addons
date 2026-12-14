@@ -48,24 +48,24 @@ PY
 
 # Install HA smart-home harness without clobbering token-guard or config_sync_repo GEMINI.md
 if [ -d "${HARNESS_DIR}" ]; then
-    [ -f "${HARNESS_DIR}/GEMINI.md" ] && cp -f "${HARNESS_DIR}/GEMINI.md" "${GEMINI_DIR}/config/rules/ha-harness.md"
-    [ -d "${HARNESS_DIR}/rules" ] && cp -Rf "${HARNESS_DIR}/rules/." "${GEMINI_DIR}/config/rules/"
-    [ -d "${HARNESS_DIR}/skills" ] && cp -Rf "${HARNESS_DIR}/skills/." "${GEMINI_DIR}/config/skills/"
-    [ -d "${HARNESS_DIR}/hooks" ] && cp -Rf "${HARNESS_DIR}/hooks/." "${GEMINI_DIR}/config/hooks/" && chmod +x "${GEMINI_DIR}/config/hooks/"*.sh || true
-    if [ "${ENABLE_HOOKS_VAL}" = "true" ] && [ -f "${HARNESS_DIR}/hooks.json" ]; then
-        cp -f "${HARNESS_DIR}/hooks.json" "${GEMINI_DIR}/config/hooks.json"
-    elif [ "${ENABLE_HOOKS_VAL}" != "true" ]; then
-        rm -f "${GEMINI_DIR}/config/hooks.json"
-    fi
+	[ -f "${HARNESS_DIR}/GEMINI.md" ] && cp -f "${HARNESS_DIR}/GEMINI.md" "${GEMINI_DIR}/config/rules/ha-harness.md"
+	[ -d "${HARNESS_DIR}/rules" ] && cp -Rf "${HARNESS_DIR}/rules/." "${GEMINI_DIR}/config/rules/"
+	[ -d "${HARNESS_DIR}/skills" ] && cp -Rf "${HARNESS_DIR}/skills/." "${GEMINI_DIR}/config/skills/"
+	[ -d "${HARNESS_DIR}/hooks" ] && cp -Rf "${HARNESS_DIR}/hooks/." "${GEMINI_DIR}/config/hooks/" && chmod +x "${GEMINI_DIR}/config/hooks/"*.sh || true
+	if [ "${ENABLE_HOOKS_VAL}" = "true" ] && [ -f "${HARNESS_DIR}/hooks.json" ]; then
+		cp -f "${HARNESS_DIR}/hooks.json" "${GEMINI_DIR}/config/hooks.json"
+	elif [ "${ENABLE_HOOKS_VAL}" != "true" ]; then
+		rm -f "${GEMINI_DIR}/config/hooks.json"
+	fi
 fi
 
 # Auto-wire HA built-in MCP (/api/mcp) AND custom HA MCP / MCPHub without overwriting existing servers
 AGY_GEMINI_DIR="${GEMINI_DIR}" \
-ENABLE_HA_MCP="${ENABLE_HA_MCP_VAL}" \
-HA_MCP_URL="${HA_MCP_URL_VAL}" \
-HA_MCP_TOKEN="${HA_MCP_TOKEN_VAL}" \
-SUPERVISOR_TOKEN="${SUPERVISOR_TOKEN:-}" \
-python3 - <<'PY' || true
+	ENABLE_HA_MCP="${ENABLE_HA_MCP_VAL}" \
+	HA_MCP_URL="${HA_MCP_URL_VAL}" \
+	HA_MCP_TOKEN="${HA_MCP_TOKEN_VAL}" \
+	SUPERVISOR_TOKEN="${SUPERVISOR_TOKEN:-}" \
+	python3 - <<'PY' || true
 import json
 import os
 import urllib.error
@@ -154,26 +154,26 @@ if changed:
 PY
 
 if [ -d "/homeassistant" ] && [ ! -e "/config" ]; then
-    ln -s /homeassistant /config 2>/dev/null || true
+	ln -s /homeassistant /config 2>/dev/null || true
 fi
 
 (
-    umask 077
-    {
-        # shellcheck disable=SC2016
-        echo 'export PATH="/root/.local/bin:/usr/local/bin:${PATH}"'
-        printf 'export SUPERVISOR_TOKEN=%q\n' "${SUPERVISOR_TOKEN:-}"
-        printf 'export HASSIO_TOKEN=%q\n' "${SUPERVISOR_TOKEN:-}"
-        printf 'export HA_AUTO_BACKUP=%q\n' "${AUTO_BACKUP_VAL}"
-        printf 'export AGY_DEFAULT_MODE=%q\n' "${EXEC_MODE_VAL}"
-        printf 'export AGY_ALLOW_TURBO=%q\n' "${ALLOW_TURBO_VAL}"
-        printf 'export AGY_WORK_DIR=%q\n' "${WORK_DIR_VAL}"
-        printf 'export AGY_ENABLE_TERMINAL=%q\n' "${TERMINAL_TAB_VAL}"
-        printf 'export TTYD_UPSTREAM=%q\n' "$([ "${TERMINAL_TAB_VAL}" = "true" ] && echo "http://127.0.0.1:7682" || echo "")"
-        if [ -n "${GEMINI_API_KEY_VAL}" ] && [ "${GEMINI_API_KEY_VAL}" != "null" ]; then
-            printf 'export GEMINI_API_KEY=%q\n' "${GEMINI_API_KEY_VAL}"
-        fi
-    } > /etc/profile.d/antigravity-ha.sh.tmp
-    chmod 600 /etc/profile.d/antigravity-ha.sh.tmp
-    mv -f /etc/profile.d/antigravity-ha.sh.tmp /etc/profile.d/antigravity-ha.sh
+	umask 077
+	{
+		# shellcheck disable=SC2016
+		echo 'export PATH="/root/.local/bin:/usr/local/bin:${PATH}"'
+		printf 'export SUPERVISOR_TOKEN=%q\n' "${SUPERVISOR_TOKEN:-}"
+		printf 'export HASSIO_TOKEN=%q\n' "${SUPERVISOR_TOKEN:-}"
+		printf 'export HA_AUTO_BACKUP=%q\n' "${AUTO_BACKUP_VAL}"
+		printf 'export AGY_DEFAULT_MODE=%q\n' "${EXEC_MODE_VAL}"
+		printf 'export AGY_ALLOW_TURBO=%q\n' "${ALLOW_TURBO_VAL}"
+		printf 'export AGY_WORK_DIR=%q\n' "${WORK_DIR_VAL}"
+		printf 'export AGY_ENABLE_TERMINAL=%q\n' "${TERMINAL_TAB_VAL}"
+		printf 'export TTYD_UPSTREAM=%q\n' "$([ "${TERMINAL_TAB_VAL}" = "true" ] && echo "http://127.0.0.1:7682" || echo "")"
+		if [ -n "${GEMINI_API_KEY_VAL}" ] && [ "${GEMINI_API_KEY_VAL}" != "null" ]; then
+			printf 'export GEMINI_API_KEY=%q\n' "${GEMINI_API_KEY_VAL}"
+		fi
+	} >/etc/profile.d/antigravity-ha.sh.tmp
+	chmod 600 /etc/profile.d/antigravity-ha.sh.tmp
+	mv -f /etc/profile.d/antigravity-ha.sh.tmp /etc/profile.d/antigravity-ha.sh
 )

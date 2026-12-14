@@ -232,7 +232,9 @@ def _run_agy_usage_json(home_dir: Path | None = None) -> dict[str, Any] | None:
         return None
     env = {**os.environ, "HOME": str(home_dir)} if home_dir is not None else None
     try:
-        res = subprocess.run(["agy", "usage", "--json"], capture_output=True, text=True, timeout=15, env=env, check=False)
+        res = subprocess.run(
+            ["agy", "usage", "--json"], capture_output=True, text=True, timeout=15, env=env, check=False
+        )
         if res.returncode == 0 and res.stdout.strip():
             parsed = json.loads(res.stdout)
             return parsed if isinstance(parsed, dict) else None

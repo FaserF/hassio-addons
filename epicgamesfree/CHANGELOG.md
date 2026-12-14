@@ -18,6 +18,7 @@
 ### 🔧 Maintenance
 
 - **epicgamesfree:** Deprecate addon in favor of FaserF/ha-gamesfree integration ([054585357](https://github.com/FaserF/hassio-addons/commit/054585357))
+
 ## 0.1.3 (2026-11-21)
 
 ### ✨ Features

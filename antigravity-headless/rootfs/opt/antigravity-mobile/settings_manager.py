@@ -171,9 +171,7 @@ class SettingsManager:
         self.env = env
         self.supervisor_url = supervisor_url.rstrip("/")
         self.supervisor_token = (
-            supervisor_token
-            if supervisor_token is not None
-            else os.environ.get("SUPERVISOR_TOKEN", "").strip()
+            supervisor_token if supervisor_token is not None else os.environ.get("SUPERVISOR_TOKEN", "").strip()
         )
         self._runner = runner or self._default_runner
         self._http_post = http_post or self._default_http_post
@@ -258,9 +256,7 @@ class SettingsManager:
                     raise SettingsError("colorScheme must be a short name like 'dark'")
                 data["colorScheme"] = value
             elif key == "enableTerminalSandbox":
-                raise SettingsError(
-                    "The terminal sandbox stays off: Home Assistant OS blocks the namespaces it needs."
-                )
+                raise SettingsError("The terminal sandbox stays off: Home Assistant OS blocks the namespaces it needs.")
             else:
                 raise SettingsError(f"Unknown setting: {key}")
         self._write_json_atomic(self.agy_settings_path, data)
@@ -565,7 +561,9 @@ class SettingsManager:
                 name = name_arg()
                 verb = action.split("_", 1)[1]
                 await self._agy("plugin", verb, name, timeout=60)
-                return {"enable": f"Enabled {name}", "disable": f"Disabled {name}", "uninstall": f"Uninstalled {name}"}[verb]
+                return {"enable": f"Enabled {name}", "disable": f"Disabled {name}", "uninstall": f"Uninstalled {name}"}[
+                    verb
+                ]
 
             if action == "plugin_install":
                 path = str(args.get("path") or "").strip()

@@ -38,10 +38,7 @@ _STATIC_ASSET_ATTR_RE = re.compile(r'((?:href|src)="\./static/[^"?]+\.(?:css|js)
 
 def _compute_asset_version() -> str:
     h = hashlib.sha256()
-    paths = sorted(
-        p for p in STATIC_DIR.rglob("*")
-        if p.is_file() and p.suffix in (".js", ".css")
-    )
+    paths = sorted(p for p in STATIC_DIR.rglob("*") if p.is_file() and p.suffix in (".js", ".css"))
     for p in paths:
         h.update(str(p.relative_to(STATIC_DIR)).encode("utf-8"))
         h.update(p.read_bytes())
@@ -49,13 +46,15 @@ def _compute_asset_version() -> str:
 
 
 _HA_INGRESS_IP = ".".join(("172", "30", "32", "2"))
-_INGRESS_ALLOWED_PEERS = frozenset({
-    _HA_INGRESS_IP,
-    f"::ffff:{_HA_INGRESS_IP}",
-    "127.0.0.1",
-    "::1",
-    "::ffff:127.0.0.1",
-})
+_INGRESS_ALLOWED_PEERS = frozenset(
+    {
+        _HA_INGRESS_IP,
+        f"::ffff:{_HA_INGRESS_IP}",
+        "127.0.0.1",
+        "::1",
+        "::ffff:127.0.0.1",
+    }
+)
 
 _INDEX_CSP = (
     "default-src 'self'; "
@@ -126,9 +125,8 @@ def create_app(
                     pass
 
     async def on_startup(app_inst: web.Application) -> None:
-        app_inst["http_client"] = aiohttp.ClientSession(
-            timeout=aiohttp.ClientTimeout(total=None, sock_connect=10)
-        )
+        app_inst["http_client"] = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=None, sock_connect=10))
+
         # Try initial ACP connection in background so UI loads instantly even if agy is updating
         async def _boot_acp() -> None:
             try:
@@ -319,9 +317,7 @@ def create_app(
         # WebSocket upgrade (ttyd uses subprotocol "tty")
         if request.headers.get("Upgrade", "").lower() == "websocket":
             requested_protos = [
-                p.strip()
-                for p in request.headers.get("Sec-WebSocket-Protocol", "").split(",")
-                if p.strip()
+                p.strip() for p in request.headers.get("Sec-WebSocket-Protocol", "").split(",") if p.strip()
             ]
             protocols = tuple(requested_protos) if requested_protos else ("tty",)
             client_ws = web.WebSocketResponse(protocols=protocols, heartbeat=25.0)
@@ -330,6 +326,7 @@ def create_app(
             ws_url = target_url.replace("http://", "ws://", 1).replace("https://", "wss://", 1)
             try:
                 async with http_client.ws_connect(ws_url, protocols=protocols) as upstream_ws:
+
                     async def _client_to_upstream() -> None:
                         async for m in client_ws:
                             if m.type == WSMsgType.BINARY:
@@ -433,6 +430,7 @@ async def _dispatch_ws_command(
         elif cmd == "start_login":
             asyncio.create_task(login_mgr.start(broadcast_all), name="ws-start-login")
         elif cmd == "submit_login_code":
+
             async def _on_login_success() -> None:
                 sync_current_oauth_to_accounts()
                 client.auth_required = False
@@ -485,7 +483,9 @@ async def _dispatch_ws_command(
                 return
             new_title = str(data.get("title") or "")
             sessions = await client.rename_session(sid, title=new_title)
-            await send_json({"type": "session_renamed", "sessionId": sid, "title": new_title.strip(), "sessions": sessions})
+            await send_json(
+                {"type": "session_renamed", "sessionId": sid, "title": new_title.strip(), "sessions": sessions}
+            )
         elif cmd == "load_older_history":
             before_offset = int(data.get("beforeOffset") or 0)
             page = client.get_older_history(before_offset)
