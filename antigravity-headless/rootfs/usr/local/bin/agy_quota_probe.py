@@ -51,9 +51,7 @@ def _build_user_agent(cli_ver: str | None = None) -> str:
 
 
 def _classify_group_name(name: str, buckets: list[dict[str, Any]]) -> str:
-    joined = f"{name} " + " ".join(
-        f"{b.get('id', '')} {b.get('name', '')}" for b in buckets if isinstance(b, dict)
-    )
+    joined = f"{name} " + " ".join(f"{b.get('id', '')} {b.get('name', '')}" for b in buckets if isinstance(b, dict))
     low = joined.lower()
     if any(tok in low for tok in ("claude", "3p", "thirdparty", "third-party", "gpt-oss", "anthropic")):
         return "claude"
@@ -124,7 +122,10 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
         for grp in groups:
             if not isinstance(grp, dict):
                 continue
-            buckets = grp.get("buckets") if isinstance(grp.get("buckets"), list) else []
+            raw_buckets = grp.get("buckets")
+            buckets: list[dict[str, Any]] = (
+                [b for b in raw_buckets if isinstance(b, dict)] if isinstance(raw_buckets, list) else []
+            )
             kind = _classify_group_name(str(grp.get("name") or ""), buckets)
             if not kind:
                 continue
@@ -135,7 +136,10 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
                 elif kind == "claude":
                     out.update({"claude_rem": rem_f, "claude_reset": rst, "claude_weekly_reset": wk_rst})
     else:
-        for kind, group_keys in (("gemini", ("gemini", "Gemini")), ("claude", ("claude", "3p", "thirdParty", "claudeGpt"))):
+        for kind, group_keys in (
+            ("gemini", ("gemini", "Gemini")),
+            ("claude", ("claude", "3p", "thirdParty", "claudeGpt")),
+        ):
             for gk in group_keys:
                 grp = q.get(gk)
                 if not isinstance(grp, dict):
@@ -189,9 +193,17 @@ def extract_context_metrics(snap: dict[str, Any] | None) -> dict[str, Any]:
     cal = snap.get("quotaCalibration") or {}
     eta = snap.get("burnRateEta") or snap.get("burnEta") or kpis.get("burnRateEta")
 
-    used = snap.get("usedTokens") if snap.get("usedTokens") is not None else (ctx.get("totalTokens") or snap.get("totalTokens") or kpis.get("tokensUsed") or 0)
+    used = (
+        snap.get("usedTokens")
+        if snap.get("usedTokens") is not None
+        else (ctx.get("totalTokens") or snap.get("totalTokens") or kpis.get("tokensUsed") or 0)
+    )
     limit = snap.get("contextLimit") or ctx.get("limit") or kpis.get("contextLimit") or 1048576
-    pct = snap.get("usedPercent") if snap.get("usedPercent") is not None else (ctx.get("usagePct") or kpis.get("contextPct"))
+    pct = (
+        snap.get("usedPercent")
+        if snap.get("usedPercent") is not None
+        else (ctx.get("usagePct") or kpis.get("contextPct"))
+    )
     if pct is None and isinstance(used, (int, float)) and isinstance(limit, (int, float)) and limit > 0:
         pct = round((float(used) / float(limit)) * 100.0, 1)
 
@@ -205,9 +217,18 @@ def extract_context_metrics(snap: dict[str, Any] | None) -> dict[str, Any]:
     else:
         hit_pct = 0.0
 
-    eff_score = eff.get("score") if eff.get("score") is not None else (kpis.get("efficiencyScore") or snap.get("efficiencyScore") or 0.0)
+    eff_score = (
+        eff.get("score")
+        if eff.get("score") is not None
+        else (kpis.get("efficiencyScore") or snap.get("efficiencyScore") or 0.0)
+    )
     cost_today = _pick_cost_usd(total_cost.get("today")) or _pick_cost_usd(total_cost.get("todayUsd")) or 0.0
-    cost_30d = _pick_cost_usd(total_cost.get("last30Days")) or _pick_cost_usd(total_cost.get("30d")) or _pick_cost_usd(total_cost.get("thirtyDayUsd")) or 0.0
+    cost_30d = (
+        _pick_cost_usd(total_cost.get("last30Days"))
+        or _pick_cost_usd(total_cost.get("30d"))
+        or _pick_cost_usd(total_cost.get("thirtyDayUsd"))
+        or 0.0
+    )
     sess_quota_pct = kpis.get("sessionQuotaPct")
     if sess_quota_pct is None and isinstance(cal.get("weeklyBudgetUsd"), (int, float)) and cal["weeklyBudgetUsd"] > 0:
         sess_quota_pct = round((cost_today / float(cal["weeklyBudgetUsd"])) * 100.0, 1)
@@ -253,7 +274,13 @@ def _refresh_local_token(oauth_payload: dict[str, Any], cli_ver: str | None = No
             tf = gdir / "antigravity-oauth-token"
             tf.write_text(json.dumps(oauth_payload), encoding="utf-8")
             os.chmod(tf, 0o600)
-            env = {**os.environ, "HOME": tmpdir, "XDG_CONFIG_HOME": tmpdir, "XDG_CACHE_HOME": tmpdir, "XDG_RUNTIME_DIR": tmpdir}
+            env = {
+                **os.environ,
+                "HOME": tmpdir,
+                "XDG_CONFIG_HOME": tmpdir,
+                "XDG_CACHE_HOME": tmpdir,
+                "XDG_RUNTIME_DIR": tmpdir,
+            }
             subprocess.run(["agy", "models"], env=env, capture_output=True, text=True, timeout=20, check=False)
             refreshed = json.loads(tf.read_text(encoding="utf-8"))
             if isinstance(refreshed, dict) and isinstance(refreshed.get("token"), dict):
@@ -275,17 +302,27 @@ def probe_oauth_cloudcode(oauth_payload: dict[str, Any], cli_ver: str | None = N
     # 1. Quota & reset windows via fetchAvailableModels (0 chats, 0 tokens)
     for base in ("https://daily-cloudcode-pa.googleapis.com", "https://cloudcode-pa.googleapis.com"):
         try:
-            req = urllib.request.Request(f"{base}/v1internal:fetchAvailableModels", data=b"{}", headers=headers, method="POST")
+            req = urllib.request.Request(
+                f"{base}/v1internal:fetchAvailableModels", data=b"{}", headers=headers, method="POST"
+            )
             with urllib.request.urlopen(req, timeout=10) as resp:
                 data = json.loads(resp.read().decode("utf-8", errors="replace"))
             models = data.get("models") if isinstance(data, dict) else None
             if not isinstance(models, dict):
                 continue
             for kind, keys, substr in (
-                ("gemini", ("gemini-4-hydrogen-sonar", "gemini-3.8-flash-tiered", "gemini-2.5-pro", "gemini-3-flash"), "gemini"),
+                (
+                    "gemini",
+                    ("gemini-4-hydrogen-sonar", "gemini-3.8-flash-tiered", "gemini-2.5-pro", "gemini-3-flash"),
+                    "gemini",
+                ),
                 ("claude", ("claude-sonnet-4-6", "claude-opus-4-6-thinking", "gpt-oss-120b-medium"), "claude"),
             ):
-                matched = [models[k]["quotaInfo"] for k in keys if isinstance(models.get(k), dict) and isinstance(models[k].get("quotaInfo"), dict)]
+                matched = [
+                    models[k]["quotaInfo"]
+                    for k in keys
+                    if isinstance(models.get(k), dict) and isinstance(models[k].get("quotaInfo"), dict)
+                ]
                 if not matched:
                     matched = [
                         v["quotaInfo"]

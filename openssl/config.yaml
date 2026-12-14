@@ -1,6 +1,6 @@
 ---
 name: "OpenSSL (Deprecated)"
-version: "3.0.0"
+version: "3.0.1"
 slug: openssl
 description: "[DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare."
 url: https://github.com/FaserF/ha-cloudflare
