@@ -67,7 +67,7 @@ def update_readme_status(addon, to_unsupported, reason="deprecated by vendor"):
         print("[WARN] Could not find addon in README table.")
 
 
-def update_config_yaml(addon, to_unsupported):
+def update_config_yaml(addon, to_unsupported, replacement_url=""):
     addon_dir = os.path.join(UNSUPPORTED_DIR if to_unsupported else ROOT_DIR, addon)
     config_path = os.path.join(addon_dir, "config.yaml")
     if not os.path.exists(config_path):
@@ -79,11 +79,17 @@ def update_config_yaml(addon, to_unsupported):
 
     # Update URL
     if to_unsupported:
-        content = re.sub(
-            r"url:\s*https://github\.com/FaserF/hassio-addons/tree/master/(" + re.escape(addon) + r")",
-            f"url: https://github.com/FaserF/hassio-addons/tree/master/{UNSUPPORTED_DIR}/{addon}",
-            content,
-        )
+        if replacement_url:
+            if re.search(r"^url:\s*.*$", content, flags=re.M):
+                content = re.sub(r"^url:\s*.*$", f'url: "{replacement_url}"', content, flags=re.M)
+            else:
+                content = f'url: "{replacement_url}"\n' + content
+        else:
+            content = re.sub(
+                r"url:\s*https://github\.com/FaserF/hassio-addons/tree/master/(" + re.escape(addon) + r")",
+                f"url: https://github.com/FaserF/hassio-addons/tree/master/{UNSUPPORTED_DIR}/{addon}",
+                content,
+            )
         # Update stage to deprecated
         if "stage:" in content:
             content = re.sub(r"stage:\s*\w+", "stage: deprecated", content)
@@ -172,7 +178,7 @@ def prune_images(addon):
             requests.delete(f"{url}/{vid}", headers=headers)
 
 
-def toggle_support(addon, action, reason="deprecated by vendor"):
+def toggle_support(addon, action, reason="deprecated by vendor", replacement_url=""):
     target_state_unsupported = action == "unsupported"
 
     if target_state_unsupported:
@@ -194,7 +200,7 @@ def toggle_support(addon, action, reason="deprecated by vendor"):
         shutil.move(src, dst)
 
         update_readme_status(addon, to_unsupported=True, reason=reason)
-        update_config_yaml(addon, to_unsupported=True)
+        update_config_yaml(addon, to_unsupported=True, replacement_url=replacement_url)
         prune_images(addon)
 
     else:
@@ -226,6 +232,7 @@ if __name__ == "__main__":
     parser.add_argument("addon", help="Add-on slug")
     parser.add_argument("action", choices=["supported", "unsupported"], help="Target state")
     parser.add_argument("--reason", default="deprecated by vendor", help="Reason for unsupporting")
+    parser.add_argument("--replacement-url", default="", help="Replacement repo/integration URL")
     args = parser.parse_args()
 
-    toggle_support(args.addon, args.action, args.reason)
+    toggle_support(args.addon, args.action, args.reason, args.replacement_url)
