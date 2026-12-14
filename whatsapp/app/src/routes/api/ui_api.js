@@ -79,8 +79,14 @@ export function registerUiApiRoutes(app) {
             jid = msg.key.remoteJidAlt;
           }
           if (jid.endsWith('@lid')) {
+            const rawLid = jid.split('@')[0].replace(/\D/g, '');
             const resolvedPn = resolveCanonicalUserKey(jid, session);
-            if (resolvedPn && !resolvedPn.startsWith('1576')) {
+            if (
+              resolvedPn &&
+              resolvedPn !== rawLid &&
+              !resolvedPn.startsWith('1576') &&
+              resolvedPn.length < 14
+            ) {
               jid = `${resolvedPn}@s.whatsapp.net`;
             }
           }
@@ -138,8 +144,14 @@ export function registerUiApiRoutes(app) {
           for (let jid of session.chatCache.keys()) {
             if (!jid) continue;
             if (jid.endsWith('@lid')) {
+              const rawLid = jid.split('@')[0].replace(/\D/g, '');
               const resolvedPn = resolveCanonicalUserKey(jid, session);
-              if (resolvedPn && !resolvedPn.startsWith('1576')) {
+              if (
+                resolvedPn &&
+                resolvedPn !== rawLid &&
+                !resolvedPn.startsWith('1576') &&
+                resolvedPn.length < 14
+              ) {
                 jid = `${resolvedPn}@s.whatsapp.net`;
               }
             }

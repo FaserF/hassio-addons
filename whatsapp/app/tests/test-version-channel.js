@@ -49,20 +49,13 @@ assert.strictEqual(isNewerSemver('7.0.0-rc14', '7.0.0'), true);
 assert.strictEqual(isNewerSemver('7.0.0', '7.0.0-rc14'), false);
 console.log('✅ PASSED: SemVer pre-release & RC ordering works properly');
 
-// 4. Verify all 5 Baileys postinstall patches are applied in node_modules (handleStatus is upstreamed in 7.2.0)
+// 4. Verify upstreamed Baileys 7.2.2 fixes and active postinstall patches in node_modules
 const requiredMarkers = [
   ['lib/Socket/socket.js', 'if (name && creds.me?.name !== name) {'],
-  ['lib/Defaults/index.js', 'NEWSLETTER_MEDIA_PATH_MAP'],
-  ['lib/Utils/messages.js', 'fileEncSha256: fileSha256,'],
-  ['lib/Utils/messages.js', 'newsletter: true'],
-  ['lib/Utils/messages-media.js', 'newsletter ? NEWSLETTER_MEDIA_PATHS'],
-  [
-    'lib/Utils/messages-media.js',
-    'thumbnailDirectPath: result.thumbnail_info.thumbnail_direct_path',
-  ],
-  ['lib/Socket/messages-send.js', 'mediatype: mediaType'],
-  ['lib/Socket/messages-send.js', '/* newsletter-extraAttrs-patched */'],
-  ['lib/Socket/messages-send.js', '...(extraAttrs || {})'],
+  ['lib/Utils/messages.js', 'registerNewsletterMediaHandle'],
+  ['lib/Utils/messages-media.js', 'NEWSLETTER_MEDIA_PATHS'],
+  ['lib/Utils/messages-media.js', 'thumbnailDirectPath: result.thumbnail_info.thumbnail_direct_path'],
+  ['lib/Socket/messages-send.js', '/* dedup-usync-devices-patched */'],
   ['lib/Socket/messages-recv.js', 'handleStatus'],
   ['lib/Socket/messages-recv.js', "ws.on('CB:status'"],
 ];
@@ -71,6 +64,12 @@ for (const [relPath, marker] of requiredMarkers) {
   const fullPath = path.join(BAILEYS_DIR, relPath);
   assert.ok(fs.existsSync(fullPath), `Missing Baileys file: ${relPath}`);
   const content = fs.readFileSync(fullPath, 'utf8');
-  assert.ok(content.includes(marker), `Missing Baileys patch marker in ${relPath}: ${marker}`);
+  assert.ok(content.includes(marker), `Missing Baileys marker in ${relPath}: ${marker}`);
 }
-console.log('✅ PASSED: All 5 Baileys patches + upstreamed handleStatus verified present');
+
+const sendContent = fs.readFileSync(path.join(BAILEYS_DIR, 'lib/Socket/messages-send.js'), 'utf8');
+assert.ok(
+  !sendContent.includes('type: getMessageType(message),\n                    ...(additionalAttributes || {}),\n                        ...(extraAttrs || {})'),
+  'Regular 1:1/group stanza must not include extraAttrs (causes smax-invalid 479)'
+);
+console.log('✅ PASSED: Baileys 7.2.2 upstream fixes + USync dedup patch verified');

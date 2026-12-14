@@ -13,6 +13,23 @@ export async function resolveTargetJid(session, number) {
     return jid;
   }
 
+  const rawUser = jid.split('@')[0];
+  const candidateLid = `${rawUser}@lid`;
+  if (session?.chatCache?.has(candidateLid) || session?.contactCache?.has(candidateLid)) {
+    return candidateLid;
+  }
+  try {
+    const lidMapping = session?.sock?.signalRepository?.lidMapping;
+    if (lidMapping && typeof lidMapping.getPNForLID === 'function') {
+      const pnForLid = await lidMapping.getPNForLID(candidateLid);
+      if (pnForLid) {
+        return candidateLid;
+      }
+    }
+  } catch {
+    // Not a LID; continue with PN -> LID resolution
+  }
+
   try {
     const lidMapping = session?.sock?.signalRepository?.lidMapping;
     if (lidMapping && typeof lidMapping.getLIDForPN === 'function') {
