@@ -54,6 +54,16 @@
 
 <!-- DEPRECATION_NOTICE -->
 
+
+
+
+> A simple chat bridge (Unsupported - Matterbridge not developed since Jan 2023) (Unsupported)
+
+
+
+
+<!-- DEPRECATION_NOTICE -->
+
 > A simple chat bridge (Unsupported - Matterbridge not developed since Jan 2023) (Unsupported)
 
 <!-- DEPRECATION_NOTICE -->

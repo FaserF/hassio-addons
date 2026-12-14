@@ -12,6 +12,7 @@
 - ⬆️ Update dependency fastapi to v0.168.1 ([#1514](https://github.com/FaserF/hassio-addons/issues/1514)) ([628fc0b44](https://github.com/FaserF/hassio-addons/commit/628fc0b44))
 
 ### 📌 Release Note
+
 - Synchronized release with FaserF/ha-whatsapp v2.2.6
 
 ## 2.2.5 (2026-12-14)
