@@ -72,7 +72,11 @@ def is_unsupported(addon_path: str) -> bool:
         try:
             with open(config_path, encoding="utf-8") as f:
                 cfg = yaml.safe_load(f) or {}
-                if str(cfg.get("stage", "")).strip().lower() == "deprecated":
+                if (
+                    str(cfg.get("stage", "")).strip().lower() == "deprecated"
+                    or "[deprecated]" in str(cfg.get("description", "")).lower()
+                    or "(deprecated)" in str(cfg.get("name", "")).lower()
+                ):
                     return True
         except (yaml.YAMLError, OSError):
             pass
@@ -187,7 +191,7 @@ _show_app_banner() {{
         bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
         bashio::log.error "🚨 DEPRECATED / UNSUPPORTED ADD-ON"
         bashio::log.error "   This App is no longer maintained and will NOT start!"
-        local _SUC_URL="{addon_info.get("url", "")}"
+        local _SUC_URL="{addon_info.get('url', '')}"
         if [ -n "$_SUC_URL" ]; then
             bashio::log.error "   Successor: $_SUC_URL"
         fi
@@ -206,9 +210,9 @@ _show_app_banner() {{
                     rm -rf /tmp/ha_suc /tmp/ha_suc.tar.gz
                 fi
             fi
-            mkdir -p "/config/.migrated_addons/{addon_info.get("slug", "")}"
-            cp -f /data/options.json "/config/.migrated_addons/{addon_info.get("slug", "")}/" 2>/dev/null || true
-            cp -f /data/session.json "/config/.migrated_addons/{addon_info.get("slug", "")}/" 2>/dev/null || true
+            mkdir -p "/config/.migrated_addons/{addon_info.get('slug', '')}"
+            cp -f /data/options.json "/config/.migrated_addons/{addon_info.get('slug', '')}/" 2>/dev/null || true
+            cp -f /data/session.json "/config/.migrated_addons/{addon_info.get('slug', '')}/" 2>/dev/null || true
         fi
         if [ -n "${{SUPERVISOR_TOKEN:-}}" ] && command -v curl >/dev/null 2>&1; then
             curl -sf -X POST -H "Authorization: Bearer ${{SUPERVISOR_TOKEN}}" "http://supervisor/addons/self/stop" >/dev/null 2>&1 || true

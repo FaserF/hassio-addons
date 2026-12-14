@@ -412,7 +412,12 @@ def process_addon(addon_path):
 
     # Header
     new_content = f"# {name}\n\n"
-    if str(config.get("stage", "")).strip().lower() == "deprecated" or ".unsupported" in rel_path:
+    if (
+        str(config.get("stage", "")).strip().lower() == "deprecated"
+        or "[deprecated]" in str(config.get("description", "")).lower()
+        or "(deprecated)" in str(config.get("name", "")).lower()
+        or ".unsupported" in rel_path
+    ):
         suc_url = str(config.get("url", "")).strip()
         suc_line = ""
         if suc_url and "hassio-addons" not in suc_url:

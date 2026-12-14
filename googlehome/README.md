@@ -1,5 +1,13 @@
 # Google Auth Hub (Deprecated)
 
+<!-- DEPRECATION_NOTICE -->
+> [!CAUTION]
+> **DEPRECATED — NO FURTHER UPDATES**
+>
+> This add-on is deprecated and will no longer receive any updates or bug fixes.
+> All functionality has been replaced natively by **[FaserF/ha-googlehome](https://github.com/FaserF/ha-googlehome)**.
+<!-- /DEPRECATION_NOTICE -->
+
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/googlehome/logo.png" width="100" alt="Logo" />
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_googlehome)

@@ -97,7 +97,12 @@ def _read_addon_deprecation_meta(addon_path: str) -> tuple[bool, str]:
     if cfg.is_file():
         for line in cfg.read_text(encoding="utf-8", errors="ignore").splitlines():
             stripped = line.strip()
-            if stripped.startswith("stage:") and "deprecated" in stripped.lower():
+            low = stripped.lower()
+            if (
+                (low.startswith("stage:") and "deprecated" in low)
+                or (low.startswith("description:") and "[deprecated]" in low)
+                or (low.startswith("name:") and "(deprecated)" in low)
+            ):
                 is_deprecated = True
             elif stripped.startswith("url:"):
                 replacement_url = stripped.split(":", 1)[1].strip().strip("\"'")
