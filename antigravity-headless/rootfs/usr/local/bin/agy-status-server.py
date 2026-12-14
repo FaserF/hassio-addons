@@ -207,6 +207,17 @@ def _js_runtime() -> str | None:
     return shutil.which("bun") or shutil.which("node")
 
 
+def _run_json_cmd(cmd: list[str], timeout: int, env: dict[str, str] | None = None) -> dict[str, Any] | None:
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env, check=False)
+        if res.returncode == 0 and res.stdout.strip():
+            parsed = json.loads(res.stdout)
+            return parsed if isinstance(parsed, dict) else None
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
+        LOG.debug("Command %s failed: %s", cmd[0], exc)
+    return None
+
+
 def _run_context_tui(include_quota: bool) -> dict[str, Any] | None:
     """Run blx10/AGY-Context-Plugin in JSON mode (100% local SQLite + optional agy usage --json)."""
     rt = _js_runtime()
@@ -216,16 +227,7 @@ def _run_context_tui(include_quota: bool) -> dict[str, Any] | None:
     if not include_quota:
         cmd.append("--no-quota")
     env = {**os.environ, "AGY_CONTEXT_NO_AUTO_UPDATE": "1", "NO_COLOR": "1"}
-    try:
-        res = subprocess.run(cmd, capture_output=True, text=True, timeout=20, env=env, check=False)
-        if res.returncode != 0 or not res.stdout.strip():
-            LOG.debug("context-tui exited %s: %s", res.returncode, (res.stderr or "")[:200])
-            return None
-        parsed = json.loads(res.stdout)
-        return parsed if isinstance(parsed, dict) else None
-    except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
-        LOG.debug("context-tui invocation failed: %s", exc)
-        return None
+    return _run_json_cmd(cmd, 20, env=env)
 
 
 def _run_agy_usage_json(home_dir: Path | None = None) -> dict[str, Any] | None:
@@ -233,26 +235,12 @@ def _run_agy_usage_json(home_dir: Path | None = None) -> dict[str, Any] | None:
     if not shutil.which("agy"):
         return None
     env = {**os.environ, "HOME": str(home_dir)} if home_dir is not None else None
-    try:
-        res = subprocess.run(
-            ["agy", "usage", "--json"], capture_output=True, text=True, timeout=15, env=env, check=False
-        )
-        if res.returncode == 0 and res.stdout.strip():
-            parsed = json.loads(res.stdout)
-            return parsed if isinstance(parsed, dict) else None
-    except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
-        LOG.debug("agy usage --json failed: %s", exc)
-    return None
+    return _run_json_cmd(["agy", "usage", "--json"], 15, env=env)
 
 
 def _extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
     """Normalize quota buckets from context-tui snapshot or agy usage --json."""
     return extract_quota_buckets(payload)
-
-
-def _extract_context_metrics(snap: dict[str, Any] | None) -> dict[str, Any]:
-    """Extract local context, cache, efficiency, burn-rate & cost metrics from AGY-Context-Plugin."""
-    return extract_context_metrics(snap)
 
 
 def _sync_active_account_file(payload: dict[str, Any]) -> None:
@@ -306,7 +294,9 @@ def _probe_account_isolated(account_file: Path, email: str, force: bool = False)
             usage = _run_agy_usage_json(home_dir=Path(tmp_home))
             buckets = _extract_quota_buckets(usage or {}) if usage else {}
             if not buckets or "subscription" not in buckets or buckets.get("gemini_rem") is None:
-                cc_data = probe_oauth_cloudcode(raw_oauth if isinstance(raw_oauth, dict) else {}, cli_ver=_cli_version())
+                cc_data = probe_oauth_cloudcode(
+                    raw_oauth if isinstance(raw_oauth, dict) else {}, cli_ver=_cli_version()
+                )
                 for k, v in cc_data.items():
                     if k not in buckets or buckets[k] is None:
                         buckets[k] = v
@@ -385,7 +375,7 @@ def _probe_quota_cached(force: bool = False) -> dict[str, Any]:
             "tos_healthy": True,
             "quota_exhausted": False,
             "last_probe": now_iso,
-            **_extract_context_metrics(_run_context_tui(include_quota=False)),
+            **extract_context_metrics(_run_context_tui(include_quota=False)),
         }
 
     _sync_active_account_file(payload)
@@ -403,7 +393,7 @@ def _probe_quota_cached(force: bool = False) -> dict[str, Any]:
             LOG.debug("Quota cache read failed: %s", exc)
 
     if cached_data is not None and cached_data.get("gemini_rem") is not None:
-        local_ctx = _extract_context_metrics(_run_context_tui(include_quota=False))
+        local_ctx = extract_context_metrics(_run_context_tui(include_quota=False))
         result = {**cached_data, **local_ctx}
     else:
         snap = _run_context_tui(include_quota=True)
@@ -413,7 +403,7 @@ def _probe_quota_cached(force: bool = False) -> dict[str, Any]:
             "tos_healthy": True,
             "quota_exhausted": False,
             "last_probe": now_iso,
-            **_extract_context_metrics(snap),
+            **extract_context_metrics(snap),
         }
         buckets = _extract_quota_buckets(snap or {})
         if buckets.get("gemini_rem") is None:
