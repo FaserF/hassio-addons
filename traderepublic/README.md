@@ -23,6 +23,12 @@
 
 ## 📖 About
 
+<!-- DEPRECATION_NOTICE -->
+
+<!-- /DEPRECATION_NOTICE -->
+
+> [DEPRECATED] No longer maintained. Replaced by native Trade Republic support inside FaserF/ha-finance-hub.
+
 ﻿# Trade Republic Headless Browser (DEPRECATED)
 
 This Home Assistant Add-on provides an automated headless browser service powered by Chromium & Playwright. It solves AWS WAF Bot Control challenges and maintains persistent, auto-refreshed sessions for Trade Republic.

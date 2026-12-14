@@ -43,6 +43,12 @@
 
 ## 📖 About
 
+<!-- DEPRECATION_NOTICE -->
+
+<!-- /DEPRECATION_NOTICE -->
+
+> [DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-gamesfree Home Assistant integration.
+
 ## 🌟 Features
 
 - 🔄 **Persistent Session Storage**: Stores authentication session cookies and tokens in `/data/session.json`. You login once and stay authenticated across add-on reboots and scheduled runs.

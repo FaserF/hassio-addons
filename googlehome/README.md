@@ -23,6 +23,12 @@
 
 ## 📖 About
 
+<!-- DEPRECATION_NOTICE -->
+
+<!-- /DEPRECATION_NOTICE -->
+
+> [DEPRECATED] No longer maintained. Replaced by native token & FindMy management inside FaserF/ha-googlehome.
+
 **Google Auth Hub** _(formerly Google Home Token Hub)_ is a zero-touch authentication gateway and token management app for Home Assistant. It extracts permanent Google Master Tokens (`aas_et/...`), mints ADM OAuth tokens, and captures End-to-End Encryption (E2EE) `shared_key` values — either completely headless or via the built-in **Interactive Live Browser** directly inside Home Assistant Ingress.
 
 It powers both **[ha-googlehome](https://github.com/FaserF/ha-googlehome)** (with full Config Flow, 2FA, Reauth, Reconfigure, and hybrid auto-wake parity) and **[BSkando/GoogleFindMy-HA](https://github.com/BSkando/GoogleFindMy-HA)** v1.9+ without external scripts or desktop tools.

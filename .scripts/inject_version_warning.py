@@ -191,7 +191,7 @@ _show_app_banner() {{
         bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
         bashio::log.error "🚨 DEPRECATED / UNSUPPORTED ADD-ON"
         bashio::log.error "   This App is no longer maintained and will NOT start!"
-        local _SUC_URL="{addon_info.get('url', '')}"
+        local _SUC_URL="{addon_info.get("url", "")}"
         if [ -n "$_SUC_URL" ]; then
             bashio::log.error "   Successor: $_SUC_URL"
         fi
@@ -210,10 +210,10 @@ _show_app_banner() {{
                     rm -rf /tmp/ha_suc /tmp/ha_suc.tar.gz
                 fi
             fi
-            mkdir -p "/config/.migrated_addons/{addon_info.get('slug', '')}"
-            printf "%s\n" "$_REPO_SLUG" > "/config/.migrated_addons/{addon_info.get('slug', '')}/.marketplace_register"
-            cp -f /data/options.json "/config/.migrated_addons/{addon_info.get('slug', '')}/" 2>/dev/null || true
-            cp -f /data/session.json "/config/.migrated_addons/{addon_info.get('slug', '')}/" 2>/dev/null || true
+            mkdir -p "/config/.migrated_addons/{addon_info.get("slug", "")}"
+            printf "%s\n" "$_REPO_SLUG" > "/config/.migrated_addons/{addon_info.get("slug", "")}/.marketplace_register"
+            cp -f /data/options.json "/config/.migrated_addons/{addon_info.get("slug", "")}/" 2>/dev/null || true
+            cp -f /data/session.json "/config/.migrated_addons/{addon_info.get("slug", "")}/" 2>/dev/null || true
             bashio::log.info "📦 Queued $_REPO_SLUG for Home Assistant Marketplace registration."
         fi
         if [ -n "${{SUPERVISOR_TOKEN:-}}" ] && command -v curl >/dev/null 2>&1; then
