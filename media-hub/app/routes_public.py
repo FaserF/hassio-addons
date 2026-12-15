@@ -240,17 +240,37 @@ def build_public_router(state: Any) -> APIRouter:
 
     @router.get("/sw.js")
     async def service_worker() -> Response:
-        js = """
-const CACHE = 'revera-hub-v1';
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './static/icon.png'])));
+        from pathlib import Path
+        static_dir = Path(__file__).parent / "static"
+        precache = ["./", "./tv", "./icon.png", "./logo.png", "./manifest.webmanifest"]
+        assets_dir = static_dir / "assets"
+        if assets_dir.is_dir():
+            for f in sorted(assets_dir.iterdir()):
+                if f.is_file():
+                    precache.append(f"./assets/{f.name}")
+        precache_json = json.dumps(precache)
+        js = f"""
+const CACHE = 'revera-hub-v2';
+const PRECACHE = {precache_json};
+self.addEventListener('install', (e) => {{
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)));
   self.skipWaiting();
-});
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch', (e) => {
+}});
+self.addEventListener('activate', (e) => e.waitUntil(
+  caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+));
+self.addEventListener('fetch', (e) => {{
   if (e.request.method !== 'GET' || e.request.url.includes('/api/')) return;
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-});
+  if (e.request.mode === 'navigate') {{
+    e.respondWith(fetch(e.request).catch(() => caches.match('./')));
+    return;
+  }}
+  e.respondWith(caches.match(e.request).then((cached) => cached || fetch(e.request).then((resp) => {{
+    const copy = resp.clone();
+    caches.open(CACHE).then((c) => c.put(e.request, copy));
+    return resp;
+  }}).catch(() => cached)));
+}});
 """
         return Response(content=js.strip(), media_type="application/javascript")
 

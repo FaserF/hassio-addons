@@ -46,6 +46,7 @@ export function App() {
   const [colors, setColors] = useState<[string, string, string]>(["#1ed760", "#4f46e5", "#0ea5e9"]);
 
   const [authUser, setAuthUser] = useState<{ authenticated: boolean; display_name?: string; role?: string; public_guest_mode_enabled?: boolean }>({ authenticated: false });
+  const [offlineMode, setOfflineMode] = useState(!navigator.onLine);
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginProvider, setLoginProvider] = useState("spotify");
   const [loginAccount, setLoginAccount] = useState("");
@@ -72,6 +73,7 @@ export function App() {
   const loadAll = useCallback(async () => {
     try {
       const me = await apiFetch<typeof authUser>("/api/v1/auth/me");
+      setOfflineMode(false);
       setAuthUser(me);
       if (!me.authenticated) {
         setLoginOpen(true);
@@ -88,7 +90,9 @@ export function App() {
         // Non-admin/guest users cannot access /api/v1/extensions
       }
     } catch {
-      // Ignore transient network failures during boot
+      setOfflineMode(true);
+      setTab("offline");
+      listOpfsTracks().then(setOpfsTracks).catch(() => {});
     }
   }, []);
 
