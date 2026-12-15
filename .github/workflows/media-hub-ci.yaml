@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.15"
       - name: Install backend & test dependencies
         run: |
           pip install -q fastapi uvicorn aiohttp httpx websockets pydantic jinja2 quickjs cryptography pycryptodome qrcode pillow pychromecast zeroconf pyyaml aiosqlite aiomysql python-multipart pytest pytest-asyncio ruff
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "26"
           cache: "npm"
           cache-dependency-path: media-hub/web/package-lock.json
       - name: Typecheck & build 120Hz React 19 PWA
