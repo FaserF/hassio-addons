@@ -45,13 +45,7 @@ def test_pass_receiver_roundtrip_binary_and_uri() -> None:
         "extensions": [],
     }
     box = AESGCM(aes_key).encrypt(nonce, json.dumps(payload).encode("utf-8"), sess.token)
-    frame = (
-        struct.pack(">H", len(sender_pub_der))
-        + sender_pub_der
-        + struct.pack(">H", len(nonce))
-        + nonce
-        + box
-    )
+    frame = struct.pack(">H", len(sender_pub_der)) + sender_pub_der + struct.pack(">H", len(nonce)) + nonce + box
 
     opened = receiver.open_binary_frame(frame)
     assert opened["from"] == "Pixel 9"

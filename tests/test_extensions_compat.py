@@ -49,7 +49,14 @@ def test_modern_community_manifest_variants_and_hooks(tmp_path: Path) -> None:
                     {"name": "settings.page", "why": "Match strictness"},
                 ],
                 "settings": [
-                    {"key": "match", "type": "choice", "label": "Match", "options": ["Strict", "Normal"], "default": "Normal", "section": "playback"}
+                    {
+                        "key": "match",
+                        "type": "choice",
+                        "label": "Match",
+                        "options": ["Strict", "Normal"],
+                        "default": "Normal",
+                        "section": "playback",
+                    }
                 ],
             },
             "myspoti.provide('audio-source', function(t){ return myspoti.settings.get('match') === 'Normal' ? { url: 'https://cf-media.sndcdn.com/a.mp3' } : null; });",

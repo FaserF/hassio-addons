@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-15T16:20:52.398336",
+  "timestamp": "2026-12-15T16:43:51.366766",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -417,7 +417,7 @@
     },
     "media-hub": {
       "name": "Revera Media Hub",
-      "version": "1.1.0",
+      "version": "1.0.0",
       "description": "Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-media-hub-{arch}",
@@ -721,6 +721,7 @@
           "whatsapp/rootfs/etc/s6-overlay/s6-rc.d/whatsapp/scripts/00-env.sh",
           "whatsapp/rootfs/etc/s6-overlay/s6-rc.d/whatsapp/scripts/10-integration.sh",
           "whatsapp/rootfs/etc/s6-overlay/s6-rc.d/whatsapp/scripts/20-diagnostics.sh",
+          "whatsapp/rootfs/usr/lib/bashio/10-integration-install.sh",
           "whatsapp/rootfs/usr/lib/bashio/banner.sh"
         ],
         "translations": [

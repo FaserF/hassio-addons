@@ -33,9 +33,7 @@ def load_addon_options(data_dir: str | Path = "/data") -> dict[str, Any]:
         raw = json.loads(options_path.read_text(encoding="utf-8"))
         return raw if isinstance(raw, dict) else {}
     except (OSError, ValueError) as exc:
-        logging.getLogger("ha_addon_base.config").warning(
-            "Failed to parse add-on options at %s: %s", options_path, exc
-        )
+        logging.getLogger("ha_addon_base.config").warning("Failed to parse add-on options at %s: %s", options_path, exc)
         return {}
 
 

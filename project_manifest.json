@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-15T16:20:51.623083",
+  "timestamp": "2026-12-15T16:43:50.596781",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -270,7 +270,7 @@
       "slug": "media-hub",
       "rel_path": "media-hub",
       "name": "Revera Media Hub",
-      "version": "1.1.0",
+      "version": "1.0.0",
       "description": "Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-media-hub-{arch}",
@@ -699,6 +699,14 @@
     ],
     "traderepublic/translations": ["de.yaml", "en.yaml"],
     "traderepublic/app": ["browser.py", "main.py"],
+    "traderepublic/app/ha_addon_base": [
+      "__init__.py",
+      "app_factory.py",
+      "config.py",
+      "events.py",
+      "middleware.py",
+      "supervisor.py"
+    ],
     "traderepublic/app/templates": ["index.html"],
     "traderepublic/app/static/i18n": ["de.json", "en.json"],
     "traderepublic/app/core": [
@@ -760,6 +768,10 @@
       "build.yaml",
       "config.yaml"
     ],
+    "media-hub/web": ["index.html", "package.json", "tsconfig.json"],
+    "media-hub/web/src": ["index.css"],
+    "media-hub/web/dist": ["index.html"],
+    "media-hub/web/dist/assets": ["index-CblYpxHn.js", "index-FLJz8BLs.css"],
     "media-hub/tests": ["test_phase6.py"],
     "media-hub/rootfs/usr/lib/bashio": ["10-integration-install.sh"],
     "media-hub/rootfs/etc/s6-overlay/s6-rc.d/media-hub/scripts": ["10-integration.sh"],
@@ -798,6 +810,7 @@
       "ui_looks.py"
     ],
     "media-hub/app/static": ["index.html"],
+    "media-hub/app/static/assets": ["index-CblYpxHn.js", "index-FLJz8BLs.css"],
     "switch_lan_play": [
       "CHANGELOG.md",
       "DOCS.md",
@@ -832,6 +845,14 @@
     ],
     "googlehome/translations": ["de.yaml", "en.yaml"],
     "googlehome/app": ["__init__.py", "main.py"],
+    "googlehome/app/ha_addon_base": [
+      "__init__.py",
+      "app_factory.py",
+      "config.py",
+      "events.py",
+      "middleware.py",
+      "supervisor.py"
+    ],
     "googlehome/app/templates": ["index.html"],
     "googlehome/app/routers": ["__init__.py", "auth.py", "browser_live.py", "findmy.py"],
     "googlehome/app/static": ["app.css", "app.js", "findmy_wizard.js", "live_browser.js"],
@@ -894,7 +915,12 @@
       "test_dbf_addon.py",
       "test_entramirror_addon.py",
       "test_er_dashboard_addon.py",
+      "test_extensions_compat.py",
       "test_googlehome_addon.py",
+      "test_ha_addon_base.py",
+      "test_media_hub_quickjs.py",
+      "test_pass_protocol.py",
+      "test_private_plugin_detection.py",
       "test_private_prebuilt_addons.py",
       "test_sync_edge_versions.py",
       "test_traderepublic_core.py",
@@ -1082,7 +1108,7 @@
       "build.yaml",
       "config.yaml"
     ],
-    "whatsapp/rootfs/usr/lib/bashio": ["banner.sh"],
+    "whatsapp/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
     "whatsapp/rootfs/etc/s6-overlay/s6-rc.d/whatsapp/scripts": [
       "00-env.sh",
       "10-integration.sh",

@@ -423,6 +423,7 @@ self.addEventListener('fetch', (e) => {
     @router.get("/tv", response_class=HTMLResponse)
     async def tv_view() -> HTMLResponse:
         from pathlib import Path
+
         index_file = Path(__file__).parent / "static" / "index.html"
         if index_file.is_file():
             return HTMLResponse(index_file.read_text(encoding="utf-8"))
