@@ -1,0 +1,39 @@
+configuration:
+  log_level:
+    name: Log-Level
+    description: Protokollierungsstufe für Media Hub und QuickJS-Worker.
+  auto_install_integration:
+    name: Integration automatisch installieren
+    description: Installiert und aktualisiert automatisch die Integration FaserF/ha-revera.
+  github_token:
+    name: GitHub-Token
+    description: Optionales GitHub-Token für höhere API-Limits beim Abrufen von Extension-Repositories.
+  audio_format:
+    name: Audio-Stream-Format
+    description: Ausgabeformat des PulseAudio-ffmpeg-Streams (flac, mp3 oder pcm).
+  audio_bitrate:
+    name: Audio-Bitrate
+    description: Zielbitrate für verlustbehaftete Formate (z. B. 320k).
+  novnc_enabled:
+    name: noVNC Browser-Setup aktivieren
+    description: Stellt einen interaktiven noVNC-Browser-Tab über Home Assistant Ingress für Logins bereit.
+  plugin_repos:
+    name: Extension-Repositories
+    description: Liste von Revera/Orpheon-index.json-URLs zur automatischen Registrierung.
+  auto_install_plugins:
+    name: Extensions automatisch installieren
+    description: Optionale Extension-IDs, die beim ersten Start automatisch installiert werden.
+  auto_update_plugins:
+    name: Extensions automatisch aktualisieren
+    description: Sichere Extension-Updates automatisch einspielen (Rechte-Erweiterungen pausieren zur Freigabe).
+  private_plugins_dir:
+    name: Privater Plugin-Ordner
+    description: Pfad für lokale private Erweiterungen (z. B. /config/revera/private_plugins).
+  local_cli_bridge_enabled:
+    name: Lokale CLI-Bridge aktivieren
+    description: Erlaubt explizit freigegebene lokale CLI-Programme für optionale Bridge-Extensions (standardmäßig aus).
+  allowed_cli_commands:
+    name: Erlaubte CLI-Befehle
+    description: Whitelist erlaubter CLI-Befehle bei aktivierter lokaler CLI-Bridge.
+network:
+  8198/tcp: Media Hub API, WebSocket & Audio-Stream

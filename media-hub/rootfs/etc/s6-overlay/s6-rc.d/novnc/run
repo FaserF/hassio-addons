@@ -1,0 +1,21 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck shell=bash
+
+export DISPLAY=":99"
+NOVNC_ENABLED=$(bashio::config 'novnc_enabled' 'true')
+
+if [ "$NOVNC_ENABLED" = "false" ]; then
+    bashio::log.info "noVNC disabled by configuration; sleeping."
+    exec sleep infinity
+fi
+
+for _ in $(seq 1 30); do
+    if [ -S /tmp/.X11-unix/X99 ]; then
+        break
+    fi
+    sleep 0.5
+done
+
+bashio::log.info "Starting x11vnc + noVNC on 127.0.0.1:6080..."
+x11vnc -display :99 -forever -shared -nopw -rfbport 5900 -listen 127.0.0.1 -quiet &
+exec websockify --web /usr/share/novnc 127.0.0.1:6080 127.0.0.1:5900

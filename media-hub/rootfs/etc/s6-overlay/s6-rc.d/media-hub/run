@@ -1,0 +1,40 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck disable=SC1091,SC2155
+# shellcheck shell=bash
+
+export DATA_DIR="/data"
+export PULSE_SERVER="unix:/tmp/pulse-socket"
+export PULSE_SINK="revera_sink"
+export CDP_URL="http://127.0.0.1:9222"
+export PORT="8198"
+
+if [ -d "/homeassistant" ]; then
+    export HA_CONFIG_ROOT="/homeassistant"
+elif [ -d "/config" ]; then
+    export HA_CONFIG_ROOT="/config"
+else
+    export HA_CONFIG_ROOT="/config"
+fi
+
+# Ensure API token exists
+if [ ! -f "/data/.api_token" ]; then
+    set +o pipefail
+    tr -dc 'a-zA-Z0-9' </dev/urandom | head -c 32 > /data/.api_token
+    set -o pipefail
+fi
+ADDON_API_TOKEN="$(cat /data/.api_token)"
+export ADDON_API_TOKEN
+
+export AUTO_INSTALL_INTEGRATION="$(bashio::config 'auto_install_integration' 'true')"
+export GITHUB_TOKEN="$(bashio::config 'github_token' '')"
+export LOG_LEVEL="$(bashio::config 'log_level' 'info')"
+
+# Auto-install/update FaserF/ha-revera custom component
+if [ -f "/etc/s6-overlay/s6-rc.d/media-hub/scripts/10-integration.sh" ]; then
+    bash /etc/s6-overlay/s6-rc.d/media-hub/scripts/10-integration.sh || true
+fi
+
+bashio::log.info "Starting Revera Media Hub FastAPI server on port ${PORT}..."
+cd /opt/media-hub || exit 1
+export PYTHONPATH="/opt/media-hub/app:/opt/media-hub"
+exec /opt/media-hub-venv/bin/uvicorn app.main:app --host 0.0.0.0 --port "${PORT}" --ws-ping-interval 25
