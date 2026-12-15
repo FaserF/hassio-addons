@@ -13,3 +13,4 @@ quickjs
 uvicorn
 qrcode
 pillow
+python-multipart
