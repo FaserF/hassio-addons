@@ -1,5 +1,22 @@
-# FaserF's Home Assistant Apps 🏠
+<!-- readme:header-start -->
+# repo
 
+<!-- ha-marketplace:exclude-start -->
+[![CI](https://github.com/FaserF/repo-template/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/repo-template/actions/workflows/ci.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/FaserF/repo-template?style=flat-square)](https://github.com/FaserF/repo-template/releases)
+[![License](https://img.shields.io/github/license/FaserF/repo-template.svg?style=flat-square)](LICENSE)
+[![Hermes Agent](https://img.shields.io/badge/managed_by-Hermes_Fleet_AI-blue.svg)](https://github.com/apps/faserf-hermes-agent)
+<!-- ha-marketplace:exclude-end -->
+
+## 🧭 Quick Links
+
+| | | | |
+| :--- | :--- | :--- | :--- |
+| [📖 Repository](https://github.com/FaserF/repo-template) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/repo-template/issues) |
+| [🛡️ Security](SECURITY.md) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+<!-- readme:header-end -->
+
+<!-- readme:custom-start -->
 This repository contains a collection of custom **Home Assistant Apps** (formerly known as Add-ons)
 maintained by FaserF.
 
@@ -9,7 +26,6 @@ maintained by FaserF.
 > [!NOTE]
 > These apps are primarily intended for my own private use. I strive to fix bugs or implement feature requests, but I cannot guarantee it. Apps that I no longer use myself receive poorer support from me.
 
-[![View in Code Wiki](https://img.shields.io/badge/View_in-Code_Wiki-8A2BE2?style=flat-square&logo=google&logoColor=white)](https://codewiki.google/github.com/FaserF/hassio-addons)
 
 ## Installation 🚀
 
@@ -19,7 +35,6 @@ Pre-built Docker images from official releases. Best for general use.
 _Note: In-development Apps are excluded from the stable channel._
 
 1. Click to add the stable repository:
-   [![Add Stable Repository](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons)
 
 2. Or manually add in Home Assistant (**Settings** → **Apps** → **App Store** → **⋮** → **Repositories**):
 
@@ -32,7 +47,6 @@ _Note: In-development Apps are excluded from the stable channel._
 Required for **in-development Apps** (such as Alivro, Solumati, SwitchCraft, Wiki.js V3) and bleeding-edge builds.
 
 1. Click to add the Edge repository:
-   [![Add Edge Repository](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons%23edge)
 
 2. Or manually add in Home Assistant:
    - Navigate to **Settings** → **Apps** → **App Store** → **⋮** → **Repositories**
@@ -129,8 +143,6 @@ The table below shows **all apps** in this repository, including unsupported one
 
 <div align="center">
 
-[![GitHub Sponsors](https://img.shields.io/badge/Sponsor%20on-GitHub-%23EA4AAA?style=for-the-badge&logo=github-sponsors&logoColor=white)](https://github.com/sponsors/FaserF)&nbsp;&nbsp;
-[![PayPal](https://img.shields.io/badge/Donate%20via-PayPal-%2300457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/paypalme/FaserF)
 
 </div>
 
@@ -213,7 +225,6 @@ In addition to my apps, I also maintain several other Home Assistant integration
 To install them, you must add this repository again but point to the `unsupported` branch:
 
 1. Click to add the unsupported repository:
-   [![Add Unsupported Repository](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons%23unsupported)
 
 2. Or manually add:
 
@@ -288,3 +299,49 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+<!-- readme:custom-end -->
+
+<!-- readme:install-start -->
+## 📦 Installation
+
+### Stable Channel (Recommended)
+
+[![Add Stable Repository](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Frepo-template)
+
+Or add `https://github.com/FaserF/repo-template` under **Settings → Apps → App Store → ⋮ → Repositories**.
+
+### Edge Channel (Beta / Dev)
+
+Add `https://github.com/FaserF/repo-template#edge` for pre-release builds.
+<!-- readme:install-end -->
+
+<!-- readme:support-start -->
+## ❤️ Support This Project
+
+> I maintain this project in my **free time** — bug hunting, new features, and testing on real hardware. Every donation helps keep open-source projects independent and 100% free.
+
+<div align="center">
+
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor%20on-GitHub-%23EA4AAA?style=for-the-badge&logo=github-sponsors&logoColor=white)](https://github.com/sponsors/FaserF)&nbsp;&nbsp;
+[![PayPal](https://img.shields.io/badge/Donate%20via-PayPal-%2300457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/FaserF)
+
+</div>
+<!-- readme:support-end -->
+
+<!-- readme:footer-start -->
+## 🤖 Autonomous Agent Commands
+
+Interact with `faserf-hermes-agent[bot]` in issues and pull requests:
+
+- `@faserf-hermes-agent review` — Request an on-demand automated code review.
+- `@faserf-hermes-agent resolve` — Request autonomous investigation and bugfix PR generation.
+- `@faserf-hermes-agent help` — Display supported commands and capabilities.
+
+## 🤝 Contributing
+
+Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/repo-template/issues).
+
+## 📄 License
+
+Distributed under the [MIT License](LICENSE).
+<!-- readme:footer-end -->

@@ -1,0 +1,78 @@
+name: Deprecated Repository Guard
+
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  guard:
+    name: Close PRs & Redirect Issues on Deprecated Repo
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout config
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .github/hermes-repo.yml
+          sparse-checkout-cone-mode: false
+
+      - name: Check deprecation status & enforce guard
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess
+          from pathlib import Path
+
+          cfg_path = Path(".github/hermes-repo.yml")
+          if not cfg_path.is_file():
+              raise SystemExit(0)
+
+          deprecated = False
+          replacement = ""
+          for line in cfg_path.read_text(encoding="utf-8").splitlines():
+              s = line.strip()
+              if s.startswith("deprecated:") and "true" in s.lower():
+                  deprecated = True
+              elif s.startswith("replacement:"):
+                  replacement = s.split(":", 1)[1].strip().strip("\"'")
+
+          if not deprecated:
+              raise SystemExit(0)
+
+          target_msg = (
+              f"Please use **[{replacement}](https://github.com/{replacement})** instead."
+              if replacement
+              else "This repository is no longer maintained."
+          )
+          event = os.environ["EVENT_NAME"]
+          if event == "pull_request_target":
+              pr = os.environ["PR_NUMBER"]
+              subprocess.run(
+                  [
+                      "gh", "pr", "close", pr,
+                      "--comment",
+                      f"⚠️ **This repository is deprecated and no longer accepts pull requests.**\n\n{target_msg}",
+                  ],
+                  check=False,
+              )
+          elif event == "issues":
+              num = os.environ["ISSUE_NUMBER"]
+              subprocess.run(
+                  [
+                      "gh", "issue", "close", num,
+                      "--comment",
+                      f"⚠️ **This repository is deprecated and no longer accepts new issues.**\n\n{target_msg}",
+                  ],
+                  check=False,
+              )
+          PY
