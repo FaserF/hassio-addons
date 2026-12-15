@@ -33,12 +33,33 @@ jobs:
         with:
           gradle-version: "8.10.2"
 
+      - name: Decode Android Release Keystore (if configured)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > media-hub/android-tv/app/release.jks
+            echo "HAS_KEYSTORE=true" >> "$GITHUB_ENV"
+          else
+            echo "::notice::ANDROID_KEYSTORE_BASE64 not set; building debug-signed APK."
+            echo "HAS_KEYSTORE=false" >> "$GITHUB_ENV"
+          fi
+
       - name: Build All-in-One Android (Mobile + TV) APK
         working-directory: media-hub/android-tv
-        run: gradle assembleDebug -PBASE_URL="${{ vars.REVERA_BASE_URL || 'http://homeassistant.local:8198' }}"
-
-      - name: Rename APK artifact
-        run: cp media-hub/android-tv/app/build/outputs/apk/debug/app-debug.apk media-hub/android-tv/revera-media-hub-aio.apk
+        env:
+          KEYSTORE_FILE: release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ "$HAS_KEYSTORE" = "true" ]; then
+            gradle assembleRelease -PBASE_URL="${{ vars.REVERA_BASE_URL || 'http://homeassistant.local:8198' }}"
+            cp app/build/outputs/apk/release/*.apk revera-media-hub-aio.apk
+          else
+            gradle assembleDebug -PBASE_URL="${{ vars.REVERA_BASE_URL || 'http://homeassistant.local:8198' }}"
+            cp app/build/outputs/apk/debug/*.apk revera-media-hub-aio.apk
+          fi
 
       - name: Upload AIO Android APK artifact
         uses: actions/upload-artifact@v4
