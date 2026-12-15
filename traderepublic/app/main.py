@@ -167,10 +167,7 @@ async def ingress_middleware(request: Request, call_next):
     path = request.scope.get("path", "/")
     path = re.sub(r"/+", "/", path)
 
-    ingress_path = (
-        request.headers.get("x-forwarded-prefix")
-        or request.headers.get("x-ingress-path")
-    )
+    ingress_path = request.headers.get("x-forwarded-prefix") or request.headers.get("x-ingress-path")
     if ingress_path:
         clean_prefix = re.sub(r"/+", "/", ingress_path).rstrip("/")
         if clean_prefix and path.startswith(clean_prefix):
