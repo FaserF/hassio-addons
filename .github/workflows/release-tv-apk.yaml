@@ -1,13 +1,23 @@
-name: Build & Release Revera Android TV APK
+name: Build & Release Revera Android AIO APK
 
 on:
   workflow_call:
+    inputs:
+      tag:
+        description: "Release tag to attach APK to"
+        type: string
+        default: ""
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional release tag in FaserF/ha-revera to attach APK to"
+        type: string
+        default: ""
   release:
     types: [published]
 
 jobs:
-  build-tv-apk:
+  build-aio-apk:
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -27,14 +37,27 @@ jobs:
         working-directory: media-hub/android-tv
         run: gradle assembleDebug -PBASE_URL="${{ vars.REVERA_BASE_URL || 'http://homeassistant.local:8198' }}"
 
+      - name: Rename APK artifact
+        run: cp media-hub/android-tv/app/build/outputs/apk/debug/app-debug.apk media-hub/android-tv/revera-media-hub-aio.apk
+
       - name: Upload AIO Android APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: revera-aio-android-apk
-          path: media-hub/android-tv/app/build/outputs/apk/debug/*.apk
+          path: media-hub/android-tv/revera-media-hub-aio.apk
 
       - name: Attach APK to GitHub Release
         if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
-          files: media-hub/android-tv/app/build/outputs/apk/debug/*.apk
+          files: media-hub/android-tv/revera-media-hub-aio.apk
+
+      - name: Sync APK to FaserF/ha-revera matching release
+        if: ${{ (inputs.tag != '' || github.event.release.tag_name != '') && secrets.BOT_PAT != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.BOT_PAT }}
+          TARGET_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          if gh release view "$TARGET_TAG" --repo FaserF/ha-revera >/dev/null 2>&1; then
+            gh release upload "$TARGET_TAG" media-hub/android-tv/revera-media-hub-aio.apk --repo FaserF/ha-revera --clobber
+          fi
