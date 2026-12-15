@@ -250,15 +250,18 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             if norm_prov == "spotify"
             else "https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fmusic.youtube.com%2F"
         )
-        connected = await state.cdp.ensure_connected()
-        if connected:
-            asyncio.create_task(state.cdp.send("Page.navigate", {"url": login_url}, timeout_s=5.0))
+
+        async def _nav() -> None:
+            if await state.cdp.ensure_connected():
+                await state.cdp.send("Page.navigate", {"url": login_url}, timeout_s=5.0)
+
+        asyncio.create_task(_nav())
         ticket = state.auth.sign_payload({"purpose": "provider_login", "provider": norm_prov}, ttl_seconds=600)
         response.set_cookie("revera_login_ticket", ticket, httponly=True, samesite="lax", max_age=600)
         return {
             "ok": True,
             "provider": norm_prov,
-            "cdp_connected": connected,
+            "cdp_connected": state.cdp.connected,
             "novnc_enabled": state.novnc_enabled,
             "novnc_url": "novnc/vnc.html?autoconnect=1&resize=scale&path=novnc/websockify",
         }

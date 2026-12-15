@@ -376,6 +376,11 @@ def build_router(state: Any) -> APIRouter:
         data = state.auth.verify_token(ticket)
         return bool(data and data.get("purpose") == "provider_login")
 
+    _novnc_client = httpx.AsyncClient(
+        timeout=10.0,
+        limits=httpx.Limits(max_connections=64, max_keepalive_connections=32),
+    )
+
     @router.api_route("/novnc/{subpath:path}", methods=["GET", "HEAD"])
     async def proxy_novnc_http(subpath: str, request: Request) -> Response:
         if not _has_novnc_access(request):
@@ -385,8 +390,7 @@ def build_router(state: Any) -> APIRouter:
         target = f"http://127.0.0.1:6080/{subpath}"
         if request.url.query:
             target = f"{target}?{request.url.query}"
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            resp = await client.get(target)
+        resp = await _novnc_client.get(target)
         return Response(
             content=resp.content,
             status_code=resp.status_code,
