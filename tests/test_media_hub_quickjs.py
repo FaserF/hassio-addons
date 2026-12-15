@@ -8,9 +8,12 @@ from pathlib import Path
 from Crypto.Cipher import Blowfish
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+for _mod in [k for k in sys.modules if k == "app" or k.startswith("app.")]:
+    sys.modules.pop(_mod, None)
 for p in (str(REPO_ROOT / ".shared"), str(REPO_ROOT / "media-hub")):
-    if p not in sys.path:
-        sys.path.insert(0, p)
+    if p in sys.path:
+        sys.path.remove(p)
+    sys.path.insert(0, p)
 
 from app.extensions import (  # noqa: E402
     ExtensionHostContext,
