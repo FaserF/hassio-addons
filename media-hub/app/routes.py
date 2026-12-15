@@ -371,7 +371,7 @@ def build_router(state: Any) -> APIRouter:
             "cdp_connected": state.cdp.connected,
             "novnc_enabled": state.novnc_enabled,
             "public_url": state.public_url,
-            "db_backend": state.db.backend_name,
+            "db_backend": state.db.backend,
             "capabilities": state.extensions.private_capabilities_status(),
             "extensions": exts,
             "repos": list(state.extensions.repos),
