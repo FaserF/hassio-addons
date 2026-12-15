@@ -617,6 +617,44 @@
         setHeader('Agent defaults', 'settings.json'),
         setGroup(
           linkRow('Default model', agy.model || 'agy default', 'session', 'model'),
+          h(
+            'div',
+            { class: 'set-row' },
+            labelBlock('Default reasoning effort', 'effort'),
+            h(
+              'select',
+              {
+                class: 'set-select',
+                onchange: (e) => agyUpdate({ effort: e.target.value }),
+              },
+              ...['', 'none', 'low', 'medium', 'high', 'xhigh', 'max'].map((val) =>
+                h('option', {
+                  value: val,
+                  text: val || 'agy default',
+                  selected: (agy.effort || '') === val,
+                })
+              )
+            )
+          ),
+          h(
+            'div',
+            { class: 'set-row' },
+            labelBlock('Default CLI mode', 'mode'),
+            h(
+              'select',
+              {
+                class: 'set-select',
+                onchange: (e) => agyUpdate({ mode: e.target.value }),
+              },
+              ...['', 'auto', 'accept-edits', 'plan'].map((val) =>
+                h('option', {
+                  value: val,
+                  text: val || 'agy default',
+                  selected: (agy.mode || '') === val,
+                })
+              )
+            )
+          ),
           toggleRow('Fast responses', 'runningLightSpeed', agy.runningLightSpeed === 'fast', (on) =>
             agyUpdate({ runningLightSpeed: on ? 'fast' : '' })
           ),
@@ -625,6 +663,18 @@
             'allowNonWorkspaceAccess',
             Boolean(agy.allowNonWorkspaceAccess),
             (on) => agyUpdate({ allowNonWorkspaceAccess: on })
+          ),
+          toggleRow(
+            'Disable telemetry',
+            'disableTelemetry',
+            Boolean(agy.disableTelemetry),
+            (on) => agyUpdate({ disableTelemetry: on })
+          ),
+          toggleRow(
+            'Auto-compact conversations',
+            'autoCompact',
+            agy.autoCompact !== false,
+            (on) => agyUpdate({ autoCompact: on })
           ),
           linkRow(
             'Working directory',
@@ -730,7 +780,15 @@
 
         setHeader('Account & system'),
         setGroup(
-          linkRow('Google account', state.authRequired ? 'Not signed in' : 'Signed in', 'account'),
+          linkRow(
+            'Google account',
+            state.authRequired
+              ? 'Not signed in'
+              : d.active_account
+                ? `${d.active_account} · Signed in`
+                : 'Signed in',
+            'account'
+          ),
           linkRow(
             'Gemini API key',
             addon.gemini_api_key_set ? 'Set' : 'Not set',
@@ -740,11 +798,15 @@
           linkRow('Usage', usageSummary(), 'account'),
           linkRow(
             'CLI updates',
-            addon.agy_auto_update === false ? 'Manual' : 'Automatic',
+            `${d.version ? 'v' + d.version + ' · ' : ''}${addon.agy_auto_update === false ? 'Manual' : 'Automatic'}`,
             'account',
             'agy_auto_update'
           ),
-          linkRow('Remote control', (d.remote || {}).active ? 'On' : 'Off', 'account'),
+          linkRow(
+            'Remote control',
+            (d.remote || {}).active ? 'On' : (d.remote || {}).configured ? 'Configured' : 'Off',
+            'account'
+          ),
           linkRow(
             'Saved conversations',
             conv.count ? `${conv.count} · ${conv.size}` : '',
@@ -768,6 +830,9 @@
         h(
           'div',
           { class: 'set-actions' },
+          btn('Force Update agy', () => settingsAction('cli_force_update'), {
+            busy: isBusy('cli_force_update'),
+          }),
           btn('Open terminal', openTerminalView),
           btn('Slash commands', () => renderHelpModal())
         ),
@@ -867,6 +932,9 @@
         h(
           'div',
           { class: 'set-actions' },
+          btn('Force Update agy', () => settingsAction('cli_force_update'), {
+            busy: isBusy('cli_force_update'),
+          }),
           btn(
             isDefault ? 'Default for new chats' : 'Use this model for new chats',
             () => agyUpdate({ model: defaultLabel }),
@@ -1291,7 +1359,11 @@
           h(
             'div',
             { class: 'set-row' },
-            labelBlock('Google account', null, state.authRequired ? 'Not signed in' : 'Signed in'),
+            labelBlock(
+              'Google account',
+              d.active_account || null,
+              state.authRequired ? 'Not signed in' : d.active_account ? 'Signed in' : 'Signed in'
+            ),
             state.authRequired
               ? btn('Sign in with Google', startGoogleLogin, { cls: 'primary' })
               : confirmBtn('logout', 'Sign out', () => settingsAction('logout'), {
@@ -1348,7 +1420,14 @@
             'div',
             { class: 'set-row' },
             labelBlock('Version', null, d.version ? d.version : errors.version || 'Unknown'),
-            btn('Update now', () => settingsAction('cli_update'), { busy: isBusy('cli_update') })
+            h(
+              'div',
+              { class: 'set-inline' },
+              btn('Update', () => settingsAction('cli_update'), { busy: isBusy('cli_update') }),
+              btn('Force Update', () => settingsAction('cli_force_update'), {
+                busy: isBusy('cli_force_update'),
+              })
+            )
           ),
           toggleRow(
             'Update on add-on start',
@@ -1527,6 +1606,9 @@
         h(
           'div',
           { class: 'set-actions' },
+          btn('Force Update agy', () => settingsAction('cli_force_update'), {
+            busy: isBusy('cli_force_update'),
+          }),
           btn(
             'Restart agy',
             () => {

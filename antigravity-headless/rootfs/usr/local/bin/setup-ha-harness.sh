@@ -128,14 +128,40 @@ elif sup_token:
         servers.pop("home-assistant", None)
         changed = True
 
-# Custom HA MCP integration / MCPHub support
+# Custom HA MCP integration (homeassistant-ai/ha-mcp / ha_mcp_tools) & MCPHub support
+import shutil
+ha_mcp_tools_dir = Path("/homeassistant/custom_components/ha_mcp_tools")
 if custom_url:
     entry: dict = {"disabled": False, "serverUrl": custom_url}
     if custom_token:
         entry["headers"] = {"Authorization": f"Bearer {custom_token}"}
     servers["home-assistant-custom"] = entry
     changed = True
-elif "mcphub-ha" not in servers and _probe_mcp("http://mcphub:3000/mcp/home-assistant") in (200, 400, 405):
+elif enabled and sup_token and ha_mcp_tools_dir.is_dir():
+    ha_mcp_bin = shutil.which("ha-mcp")
+    if ha_mcp_bin:
+        servers["ha-mcp"] = {
+            "disabled": False,
+            "command": ha_mcp_bin,
+            "args": [],
+            "env": {
+                "HOMEASSISTANT_URL": "http://supervisor/core",
+                "HOMEASSISTANT_TOKEN": sup_token,
+            },
+        }
+        changed = True
+    elif shutil.which("uvx"):
+        servers["ha-mcp"] = {
+            "disabled": False,
+            "command": "uvx",
+            "args": ["ha-mcp"],
+            "env": {
+                "HOMEASSISTANT_URL": "http://supervisor/core",
+                "HOMEASSISTANT_TOKEN": sup_token,
+            },
+        }
+        changed = True
+if "mcphub-ha" not in servers and _probe_mcp("http://mcphub:3000/mcp/home-assistant") in (200, 400, 405):
     servers["mcphub-ha"] = {"disabled": False, "serverUrl": "http://mcphub:3000/mcp/home-assistant"}
     changed = True
 

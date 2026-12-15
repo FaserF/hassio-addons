@@ -35,7 +35,7 @@ def test_config_yaml_contains_mobile_and_custom_mcp_options() -> None:
     ):
         assert key in opts, f"Missing option {key} in config.yaml"
         assert key in schema, f"Missing schema {key} in config.yaml"
-    assert opts["execution_mode"] == "default"
+    assert opts["execution_mode"] == "auto"
     assert opts["allow_turbo_mode"] is False
     assert opts["enable_terminal_tab"] is True
 
@@ -93,9 +93,52 @@ async def test_web_ui_health_and_accounts_quotas_routes(monkeypatch: pytest.Monk
             },
             "healthy_accounts": 2,
         }
+        fake_quotas = {
+            "active_account": "a@example.com",
+            "accounts": ["a@example.com", "b@example.com"],
+            "account_quotas": {
+                "a@example.com": {"email": "a@example.com", "gemini_rem": 90.0, "claude_rem": 80.0, "eligible": True},
+                "b@example.com": {"email": "b@example.com", "gemini_rem": 50.0, "claude_rem": 100.0, "eligible": True},
+            },
+            "healthy_accounts": 2,
+        }
         with patch("server.fetch_accounts_quota", AsyncMock(return_value=fake_quotas)):
             q_resp = await client.get("/api/accounts/quotas")
             assert q_resp.status == 200
             q_data = await q_resp.json()
             assert q_data["healthy_accounts"] == 2
             assert len(q_data["account_quotas"]) == 2
+
+        cap_resp = await client.get("/api/capabilities")
+        assert cap_resp.status == 200
+        cap_data = await cap_resp.json()
+        assert cap_data["ok"] is True
+        assert "efforts" in cap_data
+        assert "ha_access" in cap_data
+
+        srv_resp = await client.get("/api/servers")
+        assert srv_resp.status == 200
+        srv_data = await srv_resp.json()
+        assert srv_data["ok"] is True
+        assert len(srv_data["servers"]) >= 1
+
+
+def test_cluster_sync_select_best_account() -> None:
+    bin_dir = ADDON_DIR / "rootfs" / "usr" / "local" / "bin"
+    if str(bin_dir) not in sys.path:
+        sys.path.insert(0, str(bin_dir))
+    import cluster_sync
+
+    cluster_sync.record_peer_snapshot({
+        "node_id": "oracle",
+        "busy": True,
+        "agents_running": 1,
+        "active_account": "busy@example.com",
+    })
+    quotas = {
+        "busy@example.com": {"gemini_rem": 0.95, "gemini_weekly_rem": 0.90, "eligible": True},
+        "free@example.com": {"gemini_rem": 0.80, "gemini_weekly_rem": 0.85, "eligible": True},
+        "empty@example.com": {"gemini_rem": 0.0, "quota_exhausted": True, "eligible": False},
+    }
+    res = cluster_sync.select_best_account(list(quotas.keys()), quotas, current_account="busy@example.com")
+    assert res["recommended"] == "free@example.com"

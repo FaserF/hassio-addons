@@ -757,8 +757,10 @@ body {
 
 .topbar-sub {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 5px;
   max-width: 100%;
 }
 
@@ -775,7 +777,73 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 145px;
+  max-width: 165px;
+}
+
+.brand-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.host-switch-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2, rgba(255, 255, 255, 0.06));
+  color: var(--text);
+  font-size: 11px;
+  border-radius: 999px;
+  padding: 1px 8px;
+  cursor: pointer;
+}
+
+.brand-version-link {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.brand-version-link:hover {
+  text-decoration: underline;
+}
+
+.icon-btn-sm {
+  width: 26px;
+  height: 26px;
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.git-diff-btn {
+  position: relative;
+}
+
+.git-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: var(--accent, #3b82f6);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 9px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+
+.git-modal-card {
+  max-width: 780px;
+  width: 96vw;
+}
+
+.git-diff-pre {
+  background: #0b0f14;
+  color: #d0d7de;
+  padding: 10px;
+  border-radius: 8px;
+  font-family: var(--mono, monospace);
+  font-size: 12px;
+  overflow-x: auto;
+  max-height: 45vh;
+  white-space: pre;
 }
 
 .status-banner {

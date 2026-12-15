@@ -60,10 +60,10 @@ def _classify_group_name(name: str, buckets: list[dict[str, Any]]) -> str:
     return ""
 
 
-def _pick_bucket_window(buckets: list[dict[str, Any]]) -> tuple[float | None, float | None, float | None]:
-    """Return (remaining_fraction_0_to_1, five_hour_reset_ts, weekly_reset_ts) from a group's buckets."""
+def _pick_bucket_window(buckets: list[dict[str, Any]]) -> tuple[float | None, float | None, float | None, float | None]:
+    """Return (five_h_rem, five_h_reset_ts, weekly_rem, weekly_reset_ts) from a group's buckets."""
     five_h: list[tuple[float, float | None]] = []
-    weekly_rsts: list[float] = []
+    weekly: list[tuple[float, float | None]] = []
     fallback: list[tuple[float, float | None]] = []
     for b in buckets:
         if not isinstance(b, dict):
@@ -79,8 +79,7 @@ def _pick_bucket_window(buckets: list[dict[str, Any]]) -> tuple[float | None, fl
         rst = parse_iso_ts(str(b.get("resetTime") or b.get("reset_time") or ""))
         win = str(b.get("window") or b.get("id") or b.get("name") or "").lower()
         if any(w in win for w in ("7d", "week", "weekly")):
-            if rst:
-                weekly_rsts.append(rst)
+            weekly.append((rem_f, rst))
         elif any(w in win for w in ("5h", "five", "hour")):
             five_h.append((rem_f, rst))
         else:
@@ -91,8 +90,12 @@ def _pick_bucket_window(buckets: list[dict[str, Any]]) -> tuple[float | None, fl
     if primary:
         worst = min(primary, key=lambda x: x[0])
         rem_out, rst_out = worst[0], worst[1]
-    wk_out = min(weekly_rsts) if weekly_rsts else None
-    return rem_out, rst_out, wk_out
+    wk_rem_out: float | None = None
+    wk_rst_out: float | None = None
+    if weekly:
+        worst_wk = min(weekly, key=lambda x: x[0])
+        wk_rem_out, wk_rst_out = worst_wk[0], worst_wk[1]
+    return rem_out, rst_out, wk_rem_out, wk_rst_out
 
 
 def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
@@ -129,12 +132,23 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
             kind = _classify_group_name(str(grp.get("name") or ""), buckets)
             if not kind:
                 continue
-            rem_f, rst, wk_rst = _pick_bucket_window(buckets)
-            if rem_f is not None or rst is not None:
+            rem_f, rst, wk_rem_f, wk_rst = _pick_bucket_window(buckets)
+            if rem_f is not None or wk_rem_f is not None or rst is not None:
+                eff_rem = rem_f if rem_f is not None else wk_rem_f
                 if kind == "gemini":
-                    out.update({"gemini_rem": rem_f, "gemini_reset": rst, "gemini_weekly_reset": wk_rst})
+                    out.update({
+                        "gemini_rem": eff_rem,
+                        "gemini_weekly_rem": wk_rem_f,
+                        "gemini_reset": rst,
+                        "gemini_weekly_reset": wk_rst,
+                    })
                 elif kind == "claude":
-                    out.update({"claude_rem": rem_f, "claude_reset": rst, "claude_weekly_reset": wk_rst})
+                    out.update({
+                        "claude_rem": eff_rem,
+                        "claude_weekly_rem": wk_rem_f,
+                        "claude_reset": rst,
+                        "claude_weekly_reset": wk_rst,
+                    })
     else:
         for kind, group_keys in (
             ("gemini", ("gemini", "Gemini")),
@@ -291,7 +305,9 @@ def _refresh_local_token(oauth_payload: dict[str, Any], cli_ver: str | None = No
 
 
 def probe_oauth_cloudcode(oauth_payload: dict[str, Any], cli_ver: str | None = None) -> dict[str, Any]:
-    """Query Google Cloud Code PA `:fetchAvailableModels` and `:loadCodeAssist` with local OAuth token."""
+    """Optional direct CloudCode probe (disabled by default for strict ToS safety)."""
+    if os.environ.get("AGY_ALLOW_DIRECT_CLOUDCODE", "false").strip().lower() != "true":
+        return {}
     token = _refresh_local_token(oauth_payload, cli_ver=cli_ver)
     if not token:
         return {}

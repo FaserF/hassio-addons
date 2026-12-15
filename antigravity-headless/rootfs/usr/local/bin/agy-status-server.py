@@ -9,7 +9,9 @@ import os
 import re
 import shutil
 import subprocess
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -29,6 +31,14 @@ from agy_watchdog import (
     resume_conversation,
     set_auto_resume_enabled,
     start_watchdog,
+)
+from cluster_sync import (
+    authorize_cluster_request,
+    get_cluster_snapshot,
+    record_peer_snapshot,
+    save_peers,
+    select_best_account,
+    sync_with_peers,
 )
 
 PORT = int(os.environ.get("AGY_STATUS_PORT", "8091"))
@@ -207,9 +217,14 @@ def _js_runtime() -> str | None:
     return shutil.which("bun") or shutil.which("node")
 
 
-def _run_json_cmd(cmd: list[str], timeout: int, env: dict[str, str] | None = None) -> dict[str, Any] | None:
+def _run_json_cmd(
+    cmd: list[str],
+    timeout: int,
+    env: dict[str, str] | None = None,
+    cwd: str | None = None,
+) -> dict[str, Any] | None:
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env, check=False)
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env, cwd=cwd, check=False)
         if res.returncode == 0 and res.stdout.strip():
             parsed = json.loads(res.stdout)
             return parsed if isinstance(parsed, dict) else None
@@ -227,14 +242,30 @@ def _run_context_tui(include_quota: bool) -> dict[str, Any] | None:
     if not include_quota:
         cmd.append("--no-quota")
     env = {**os.environ, "AGY_CONTEXT_NO_AUTO_UPDATE": "1", "NO_COLOR": "1"}
-    return _run_json_cmd(cmd, 20, env=env)
+    work_dir = os.environ.get("AGY_WORK_DIR", "/homeassistant")
+    cwd = work_dir if Path(work_dir).is_dir() else None
+    return _run_json_cmd(cmd, 20, env=env, cwd=cwd)
 
 
 def _run_agy_usage_json(home_dir: Path | None = None) -> dict[str, Any] | None:
-    """Fallback to official `agy usage --json` CLI when context-tui has no liveQuota."""
+    """Query official `agy usage --json` CLI, isolating AGY_* paths when probing non-active accounts."""
     if not shutil.which("agy"):
         return None
-    env = {**os.environ, "HOME": str(home_dir)} if home_dir is not None else None
+    if home_dir is None:
+        env = None
+    else:
+        gdir = home_dir / ".gemini"
+        cdir = gdir / "antigravity-cli"
+        env = {
+            **os.environ,
+            "HOME": str(home_dir),
+            "XDG_CONFIG_HOME": str(home_dir),
+            "XDG_CACHE_HOME": str(home_dir),
+            "AGY_GEMINI_DIR": str(gdir),
+            "AGY_CLI_DATA_DIR": str(cdir),
+            "AGY_OAUTH_FILE": str(cdir / "antigravity-oauth-token"),
+            "AGY_ACCOUNTS_DIR": str(cdir / "accounts"),
+        }
     return _run_json_cmd(["agy", "usage", "--json"], 15, env=env)
 
 
@@ -315,6 +346,48 @@ def _probe_account_isolated(account_file: Path, email: str, force: bool = False)
     return result
 
 
+_BG_PROBE_LOCK = threading.Lock()
+_BG_PROBE_ACTIVE = False
+
+
+def _read_account_cache(email: str) -> dict[str, Any] | None:
+    import hashlib
+
+    key = hashlib.sha256(email.encode("utf-8")).hexdigest()[:12]
+    acct_cache = Path(f"/tmp/.agy_quota_cache_{key}.json")
+    if not acct_cache.exists():
+        return None
+    try:
+        cached = json.loads(acct_cache.read_text(encoding="utf-8"))
+        ttl = NEGATIVE_TTL if cached.get("negative") else PROBE_TTL
+        if time.time() - float(cached.get("ts") or 0) < ttl and isinstance(cached.get("data"), dict):
+            return cached["data"]
+    except (OSError, json.JSONDecodeError):
+        pass
+    return None
+
+
+def _trigger_background_probes(targets: list[tuple[Path, str]]) -> None:
+    global _BG_PROBE_ACTIVE
+    if not targets:
+        return
+    with _BG_PROBE_LOCK:
+        if _BG_PROBE_ACTIVE:
+            return
+        _BG_PROBE_ACTIVE = True
+
+    def _run() -> None:
+        global _BG_PROBE_ACTIVE
+        try:
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                list(pool.map(lambda item: _probe_account_isolated(item[0], item[1], force=True), targets))
+        finally:
+            with _BG_PROBE_LOCK:
+                _BG_PROBE_ACTIVE = False
+
+    threading.Thread(target=_run, daemon=True, name="agy-quota-probe").start()
+
+
 def _probe_all_accounts_quota(force: bool = False) -> dict[str, Any]:
     """Return active quota plus per-account quota map for all configured accounts."""
     active_quota = _probe_quota_cached(force=force)
@@ -329,7 +402,9 @@ def _probe_all_accounts_quota(force: bool = False) -> dict[str, Any]:
         account_quotas[active_email] = {
             "email": active_email,
             "gemini_rem": g_rem,
+            "gemini_weekly_rem": active_quota.get("gemini_weekly_rem"),
             "claude_rem": active_quota.get("claude_rem"),
+            "claude_weekly_rem": active_quota.get("claude_weekly_rem"),
             "gemini_reset": active_quota.get("gemini_reset"),
             "claude_reset": active_quota.get("claude_reset"),
             "gemini_weekly_reset": active_quota.get("gemini_weekly_reset"),
@@ -343,6 +418,7 @@ def _probe_all_accounts_quota(force: bool = False) -> dict[str, Any]:
         }
 
     if ACCOUNTS_DIR.is_dir():
+        targets: list[tuple[Path, str]] = []
         for fp in sorted(ACCOUNTS_DIR.glob("*.json")):
             try:
                 data = json.loads(fp.read_text(encoding="utf-8"))
@@ -351,7 +427,32 @@ def _probe_all_accounts_quota(force: bool = False) -> dict[str, Any]:
                 continue
             if not em or em == active_email:
                 continue
-            account_quotas[em] = _probe_account_isolated(fp, em, force=force)
+            targets.append((fp, em))
+
+        if force and targets:
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                probed = list(pool.map(lambda item: _probe_account_isolated(item[0], item[1], force=True), targets))
+            for (_, em), info in zip(targets, probed):
+                account_quotas[em] = info
+        else:
+            stale: list[tuple[Path, str]] = []
+            for fp, em in targets:
+                cached = _read_account_cache(em)
+                if cached is not None:
+                    account_quotas[em] = cached
+                else:
+                    stale.append((fp, em))
+                    account_quotas[em] = {
+                        "email": em,
+                        "tos_status": "ok",
+                        "tos_healthy": True,
+                        "quota_exhausted": False,
+                        "eligible": True,
+                        "probing": True,
+                        "last_checked": 0,
+                    }
+            if stale:
+                _trigger_background_probes(stale)
 
     healthy_accounts = sum(1 for info in account_quotas.values() if info.get("eligible", True))
     return {
@@ -501,6 +602,32 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/accounts/quotas":
             self._send_json(200, {**health, **_probe_all_accounts_quota(force=force)})
             return
+        if path == "/cluster/state":
+            if not authorize_cluster_request(self.headers):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            all_q = _probe_all_accounts_quota(force=False)
+            local_state = {
+                "busy": bool(agents_running > 0),
+                "agents_running": agents_running,
+                "authenticated": authenticated,
+                "active_account": all_q.get("active_account"),
+                "account_quotas": all_q.get("account_quotas", {}),
+            }
+            self._send_json(200, get_cluster_snapshot(local_state))
+            return
+        if path == "/cluster/select":
+            if not authorize_cluster_request(self.headers):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            all_q = _probe_all_accounts_quota(force=False)
+            rec = select_best_account(
+                all_q.get("accounts", []),
+                all_q.get("account_quotas", {}),
+                current_account=all_q.get("active_account"),
+            )
+            self._send_json(200, {"ok": True, **rec})
+            return
         self._send_json(404, {"error": "not_found"})
 
     def do_POST(self) -> None:
@@ -548,6 +675,62 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/accounts/logout":
             self._handle_logout()
+            return
+        if path == "/cluster/sync":
+            if not authorize_cluster_request(self.headers):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            body = self._read_json_body() or {}
+            if body:
+                record_peer_snapshot(body)
+            _, agents_running, _ = _agent_activity()
+            oauth = _read_oauth_payload()
+            all_q = _probe_all_accounts_quota(force=False)
+            local_state = {
+                "node_id": os.environ.get("AGY_NODE") or "ha-addon",
+                "busy": bool(agents_running > 0),
+                "agents_running": agents_running,
+                "authenticated": bool(str(oauth.get("id_token_email") or "").strip()),
+                "active_account": all_q.get("active_account"),
+                "account_quotas": all_q.get("account_quotas", {}),
+            }
+            if body.get("trigger_peers"):
+                local_state["sync_results"] = sync_with_peers(local_state)
+            self._send_json(200, local_state)
+            return
+        if path == "/cluster/peers":
+            if not authorize_cluster_request(self.headers):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            body = self._read_json_body() or {}
+            peers = save_peers(body.get("peers") or [])
+            self._send_json(200, {"ok": True, "peers": [{"id": p["id"], "name": p["name"], "url": p["url"]} for p in peers]})
+            return
+        if path == "/cluster/release":
+            if not authorize_cluster_request(self.headers):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            _, agents_running, _ = _agent_activity()
+            if agents_running > 0:
+                self._send_json(409, {"ok": False, "error": "node_busy", "agents_running": agents_running})
+                return
+            all_q = _probe_all_accounts_quota(force=False)
+            rec = select_best_account(
+                all_q.get("accounts", []),
+                all_q.get("account_quotas", {}),
+                current_account=None,
+            )
+            nxt = rec.get("recommended")
+            if nxt and nxt != all_q.get("active_account"):
+                fp = ACCOUNTS_DIR / f"{nxt}.json"
+                if fp.is_file():
+                    OAUTH_FILE.write_text(fp.read_text(encoding="utf-8"), encoding="utf-8")
+                    os.chmod(OAUTH_FILE, 0o600)
+                    CACHE_FILE.unlink(missing_ok=True)
+                    _respawn_agy_tmux()
+                    self._send_json(200, {"ok": True, "switched_to": nxt})
+                    return
+            self._send_json(200, {"ok": True, "switched_to": all_q.get("active_account"), "unchanged": True})
             return
         self._send_json(404, {"error": "not_found"})
 

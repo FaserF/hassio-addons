@@ -16,6 +16,22 @@
     btnCloseDrawer: $('btn-close-drawer'),
     btnNewChat: $('btn-new-chat'),
     btnTopNew: $('btn-top-new'),
+    btnTopRename: $('btn-top-rename'),
+    btnTopGit: $('btn-top-git'),
+    gitBadge: $('git-badge'),
+    btnVisitRemote: $('btn-visit-remote'),
+    hostSwitchBtn: $('host-switch-btn'),
+    hostSwitchLabel: $('host-switch-label'),
+    pillHost: $('pill-host'),
+    emptyTitle: $('empty-title'),
+    emptySubtitle: $('empty-subtitle'),
+    emptyHaChips: $('empty-ha-chips'),
+    gitModal: $('git-modal'),
+    gitModalBody: $('git-modal-body'),
+    btnCloseGit: $('btn-close-git'),
+    btnRefreshGit: $('btn-refresh-git'),
+    btnOpenVscode: $('btn-open-vscode'),
+    btnOpenPaseo: $('btn-open-paseo'),
     btnRefreshSessions: $('btn-refresh-sessions'),
     sessionSearch: $('session-search'),
     sessionsList: $('sessions-list'),
@@ -456,60 +472,251 @@
     return localStorage.getItem('agy_selected_server') || 'local';
   }
 
-  function getWebSocketURL() {
+  function apiPath(rel) {
     const sid = getSelectedServerId();
-    const rel = sid && sid !== 'local' ? `./proxy/${encodeURIComponent(sid)}/ws` : './ws';
-    const url = new URL(rel, window.location.href);
+    const clean = String(rel || '').replace(/^\.\//, '');
+    return sid && sid !== 'local' ? `./proxy/${encodeURIComponent(sid)}/${clean}` : `./${clean}`;
+  }
+
+  function getWebSocketURL() {
+    const url = new URL(apiPath('ws'), window.location.href);
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
     return url.toString();
   }
 
-  async function initServerSelector() {
+  function applyHostLabels() {
+    const list = state.servers || [];
+    const cur = list.find((s) => s.id === getSelectedServerId()) || list[0];
+    const name = cur ? cur.name : 'Local';
+    if (els.hostSwitchLabel) els.hostSwitchLabel.textContent = name;
+    if (els.pillHost) els.pillHost.textContent = name;
+  }
+
+  function openServerPickerModal(servers) {
+    const overlay = document.createElement('div');
+    overlay.style.cssText =
+      'position:fixed;inset:0;z-index:9999;background:rgba(10,14,20,0.88);display:flex;align-items:center;justify-content:center;padding:16px;';
+    const card = document.createElement('div');
+    card.style.cssText =
+      'background:#161b22;border:1px solid #30363d;border-radius:12px;max-width:440px;width:100%;padding:20px;color:#e6edf3;font-family:inherit;';
+    const hdr = document.createElement('div');
+    hdr.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;';
+    const title = document.createElement('h3');
+    title.textContent = 'Select Antigravity Host';
+    title.style.margin = '0';
+    const closeX = document.createElement('button');
+    closeX.type = 'button';
+    closeX.textContent = '×';
+    closeX.style.cssText = 'background:none;border:none;color:#8b949e;font-size:20px;cursor:pointer;';
+    closeX.addEventListener('click', () => overlay.remove());
+    hdr.append(title, closeX);
+    card.appendChild(hdr);
+
+    const activeId = getSelectedServerId();
+    servers.forEach((srv) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const activeMark = srv.id === activeId ? '✓ ' : '';
+      btn.textContent = `${activeMark}${srv.name}${srv.is_local ? ' (Local)' : ' (Cluster / Remote)'}${srv.is_online ? '' : ' · Offline'}`;
+      btn.style.cssText =
+        'display:block;width:100%;text-align:left;padding:10px 12px;margin:6px 0;border-radius:8px;border:1px solid #30363d;background:#0d1117;color:#e6edf3;cursor:pointer;';
+      btn.addEventListener('click', () => {
+        localStorage.setItem('agy_selected_server', srv.id);
+        overlay.remove();
+        applyHostLabels();
+        loadCapabilities();
+        if (state.ws) {
+          try {
+            state.ws.close();
+          } catch (_) {}
+          state.ws = null;
+        }
+        connectWS();
+      });
+      card.appendChild(btn);
+    });
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+  }
+
+  async function initServerSelector(forceOpen = false) {
     try {
       const resp = await fetch('./api/servers', { cache: 'no-store' });
       if (!resp.ok) return;
       const data = await resp.json();
       const servers = Array.isArray(data.servers) ? data.servers : [];
+      state.servers = servers;
+      applyHostLabels();
+      if (forceOpen && servers.length) {
+        openServerPickerModal(servers);
+        return;
+      }
       if (servers.length <= 1) return;
-
       const current = getSelectedServerId();
       if (!servers.some((s) => s.id === current)) {
-        const overlay = document.createElement('div');
-        overlay.style.cssText =
-          'position:fixed;inset:0;z-index:9999;background:rgba(10,14,20,0.88);display:flex;align-items:center;justify-content:center;padding:16px;';
-        const card = document.createElement('div');
-        card.style.cssText =
-          'background:#161b22;border:1px solid #30363d;border-radius:12px;max-width:420px;width:100%;padding:20px;color:#e6edf3;font-family:inherit;';
-        const title = document.createElement('h3');
-        title.textContent = 'Select Antigravity Server';
-        title.style.margin = '0 0 12px 0';
-        card.appendChild(title);
-
-        servers.forEach((srv) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = `${srv.name}${srv.is_local ? ' (Local)' : ' (Remote)'}${srv.is_online ? '' : ' · Offline'}`;
-          btn.style.cssText =
-            'display:block;width:100%;text-align:left;padding:10px 12px;margin:6px 0;border-radius:8px;border:1px solid #30363d;background:#0d1117;color:#e6edf3;cursor:pointer;';
-          btn.addEventListener('click', () => {
-            localStorage.setItem('agy_selected_server', srv.id);
-            overlay.remove();
-            if (state.ws) {
-              try {
-                state.ws.close();
-              } catch (_) {}
-              state.ws = null;
-            }
-            connectWS();
-          });
-          card.appendChild(btn);
-        });
-        overlay.appendChild(card);
-        document.body.appendChild(overlay);
+        openServerPickerModal(servers);
       }
     } catch (_) {}
   }
-  initServerSelector();
+
+  async function loadCapabilities() {
+    try {
+      const resp = await fetch(apiPath('api/capabilities'), { cache: 'no-store' });
+      if (!resp.ok) return;
+      const caps = await resp.json();
+      state.capabilities = caps;
+      if (els.agentVersion && caps.changelog_url) {
+        els.agentVersion.href = caps.changelog_url;
+      }
+      const hasHa = Boolean(caps.ha_access);
+      if (els.emptyTitle) {
+        els.emptyTitle.textContent = hasHa ? 'Antigravity for Home Assistant' : 'Antigravity';
+      }
+      if (els.emptySubtitle) {
+        els.emptySubtitle.textContent = hasHa
+          ? 'Ask about your smart home, build automations, inspect logs, or edit YAML — built for mobile.'
+          : 'Ask anything, inspect code, or run tasks across your workspace.';
+      }
+      if (els.emptyHaChips) {
+        els.emptyHaChips.classList.toggle('hidden', !hasHa);
+      }
+      const comps = caps.companions || {};
+      if (els.btnOpenVscode) {
+        els.btnOpenVscode.classList.toggle('hidden', !comps.vscode);
+      }
+      if (els.btnOpenPaseo) {
+        els.btnOpenPaseo.classList.toggle('hidden', !comps.paseo);
+      }
+    } catch (_) {}
+  }
+
+  async function refreshGitBadge() {
+    if (!els.gitBadge) return;
+    try {
+      const resp = await fetch(apiPath('api/git/status'), { cache: 'no-store' });
+      if (!resp.ok) return;
+      const d = await resp.json();
+      const cnt = Array.isArray(d.files) ? d.files.length : 0;
+      els.gitBadge.textContent = String(cnt);
+      els.gitBadge.classList.toggle('hidden', cnt === 0);
+    } catch (_) {}
+  }
+
+  async function openGitModal() {
+    if (!els.gitModal || !els.gitModalBody) return;
+    els.gitModal.classList.remove('hidden');
+    els.gitModalBody.textContent = 'Loading git status…';
+    try {
+      const resp = await fetch(apiPath('api/git/status'), { cache: 'no-store' });
+      const st = await resp.json();
+      els.gitModalBody.innerHTML = '';
+      if (!st.is_repo) {
+        const p = document.createElement('p');
+        p.textContent = 'Workspace is not a Git repository.';
+        els.gitModalBody.appendChild(p);
+        return;
+      }
+      const hdr = document.createElement('p');
+      hdr.textContent = `Branch: ${st.branch || 'HEAD'} · ${st.files.length} changed file(s)`;
+      els.gitModalBody.appendChild(hdr);
+      if (!st.files.length) {
+        const clean = document.createElement('p');
+        clean.className = 'modal-muted';
+        clean.textContent = 'Working tree clean.';
+        els.gitModalBody.appendChild(clean);
+        return;
+      }
+      const pre = document.createElement('pre');
+      pre.className = 'git-diff-pre';
+      pre.textContent = 'Select a file above to inspect its diff.';
+      st.files.forEach((f) => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);';
+        const nameBtn = document.createElement('button');
+        nameBtn.type = 'button';
+        nameBtn.className = 'text-btn';
+        nameBtn.style.cssText = 'flex:1;text-align:left;font-family:var(--mono,monospace);';
+        nameBtn.textContent = `[${f.index}${f.working}] ${f.path}`;
+        nameBtn.addEventListener('click', async () => {
+          pre.textContent = 'Loading diff…';
+          const dr = await fetch(apiPath(`api/git/diff?path=${encodeURIComponent(f.path)}&staged=${f.staged ? '1' : '0'}`));
+          const dd = await dr.json();
+          pre.textContent = dd.diff || dd.error || '(no diff output)';
+        });
+        const stageBtn = document.createElement('button');
+        stageBtn.type = 'button';
+        stageBtn.className = 'text-btn';
+        stageBtn.textContent = f.staged ? 'Unstage' : 'Stage';
+        stageBtn.addEventListener('click', async () => {
+          await fetch(apiPath('api/git/stage'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ path: f.path, unstage: Boolean(f.staged) }),
+          });
+          openGitModal();
+        });
+        const discBtn = document.createElement('button');
+        discBtn.type = 'button';
+        discBtn.className = 'text-btn';
+        discBtn.textContent = 'Discard';
+        discBtn.addEventListener('click', async () => {
+          if (!window.confirm(`Discard changes in ${f.path}?`)) return;
+          await fetch(apiPath('api/git/discard'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ path: f.path }),
+          });
+          openGitModal();
+        });
+        row.append(nameBtn, stageBtn, discBtn);
+        els.gitModalBody.appendChild(row);
+      });
+      els.gitModalBody.appendChild(pre);
+    } catch (err) {
+      els.gitModalBody.textContent = `Failed to load git status: ${err}`;
+    }
+  }
+
+  if (els.hostSwitchBtn) els.hostSwitchBtn.addEventListener('click', () => initServerSelector(true));
+  if (els.pillHost) els.pillHost.addEventListener('click', () => initServerSelector(true));
+  if (els.btnTopGit) els.btnTopGit.addEventListener('click', openGitModal);
+  if (els.btnRefreshGit) els.btnRefreshGit.addEventListener('click', openGitModal);
+  if (els.btnCloseGit) els.btnCloseGit.addEventListener('click', () => els.gitModal.classList.add('hidden'));
+  if (els.btnOpenVscode) {
+    els.btnOpenVscode.addEventListener('click', () => {
+      const url = ((state.capabilities || {}).companions || {}).vscode?.ingress_url;
+      if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    });
+  }
+  if (els.btnOpenPaseo) {
+    els.btnOpenPaseo.addEventListener('click', () => {
+      const url = ((state.capabilities || {}).companions || {}).paseo?.ingress_url;
+      if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    });
+  }
+  if (els.btnVisitRemote) {
+    els.btnVisitRemote.addEventListener('click', () => {
+      const cur = (state.servers || []).find((s) => s.id === getSelectedServerId());
+      const url = (cur && cur.visit_url) || (state.capabilities || {}).visit_remote_url || 'https://antigravity.google';
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+  }
+  if (els.btnTopRename) {
+    els.btnTopRename.addEventListener('click', () => {
+      if (!state.sessionId) {
+        showToast('Send a message first to name this chat');
+        return;
+      }
+      const next = window.prompt('Rename conversation:', state.title || '');
+      if (next !== null) {
+        sendWS({ type: 'rename_session', sessionId: state.sessionId, title: next.trim() });
+      }
+    });
+  }
+
+  initServerSelector(false);
+  loadCapabilities();
+  refreshGitBadge();
 
   function connectWS() {
     if (
@@ -925,9 +1132,7 @@
 
   function setAgentVersion(version) {
     state.agentVersion = String(version || '');
-    els.agentVersion.textContent = state.agentVersion
-      ? `agy ${state.agentVersion} · Home Assistant`
-      : 'Home Assistant';
+    els.agentVersion.textContent = state.agentVersion ? `agy ${state.agentVersion}` : 'Changelog';
   }
 
   function appendTimelineText(role, text) {
@@ -1042,7 +1247,8 @@
   }
 
   function setSessionEffort(value) {
-    sendWS({ type: 'set_config', configId: 'thought_level', value });
+    const thinkOpt = getSessionControls().thinkOpt;
+    sendWS({ type: 'set_config', configId: (thinkOpt && thinkOpt.id) || 'thought_level', value });
   }
 
   function setSessionMode(chosen) {
@@ -2145,6 +2351,7 @@
       images: state.attachments.map((a) => ({
         mimeType: a.mimeType,
         data: a.base64,
+        textContent: a.textContent || null,
         name: a.name,
       })),
     });
@@ -2581,16 +2788,16 @@
     updateSlashPopover();
   });
 
-  // Image attachments
+  // File & image attachments
   els.btnAttach.addEventListener('click', () => els.fileInput.click());
   els.fileInput.addEventListener('change', async () => {
     const files = Array.from(els.fileInput.files || []);
-    for (const file of files.slice(0, 4)) {
+    for (const file of files.slice(0, 6)) {
       try {
-        const att = await readImageAsBase64(file);
+        const att = await readAttachment(file);
         state.attachments.push(att);
       } catch {
-        showToast('Could not read image');
+        showToast(`Could not read ${file.name}`);
       }
     }
     els.fileInput.value = '';
@@ -2598,7 +2805,25 @@
     updateSendEnabled();
   });
 
-  function readImageAsBase64(file) {
+  function isTextAttachment(file) {
+    const t = (file.type || '').toLowerCase();
+    if (t.startsWith('text/') || t.includes('json') || t.includes('yaml') || t.includes('xml') || t.includes('javascript')) {
+      return true;
+    }
+    return /\.(txt|md|ya?ml|json|py|js|ts|tsx|jsx|css|html|sh|toml|ini|conf|log|csv|sql)$/i.test(file.name);
+  }
+
+  async function readAttachment(file) {
+    if (isTextAttachment(file) && file.size <= 524288) {
+      const textContent = await file.text();
+      return {
+        name: file.name,
+        mimeType: file.type || 'text/plain',
+        dataUrl: '',
+        base64: '',
+        textContent,
+      };
+    }
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => {
@@ -2606,9 +2831,10 @@
         const commaIdx = result.indexOf(',');
         resolve({
           name: file.name,
-          mimeType: file.type || 'image/jpeg',
-          dataUrl: result,
+          mimeType: file.type || 'application/octet-stream',
+          dataUrl: (file.type || '').startsWith('image/') ? result : '',
           base64: commaIdx >= 0 ? result.slice(commaIdx + 1) : result,
+          textContent: '',
         });
       };
       reader.onerror = reject;
@@ -2622,9 +2848,17 @@
     state.attachments.forEach((att, idx) => {
       const chip = document.createElement('div');
       chip.className = 'att-chip';
-      const img = document.createElement('img');
-      img.src = att.dataUrl;
-      img.alt = att.name;
+      if (att.dataUrl) {
+        const img = document.createElement('img');
+        img.src = att.dataUrl;
+        img.alt = att.name;
+        chip.appendChild(img);
+      } else {
+        const lbl = document.createElement('span');
+        lbl.textContent = `📄 ${att.name}`;
+        lbl.style.cssText = 'font-size:12px;padding:0 6px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+        chip.appendChild(lbl);
+      }
       const rm = document.createElement('button');
       rm.className = 'att-remove';
       rm.textContent = '×';
@@ -2633,7 +2867,7 @@
         renderAttachments();
         updateSendEnabled();
       });
-      chip.append(img, rm);
+      chip.append(rm);
       els.attachmentsPreview.appendChild(chip);
     });
   }

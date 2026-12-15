@@ -212,10 +212,15 @@ class SettingsManager:
 
         return {
             "model": str(raw.get("model") or ""),
+            "effort": str(raw.get("effort") or ""),
+            "mode": str(raw.get("mode") or ""),
             "runningLightSpeed": str(raw.get("runningLightSpeed") or ""),
             "allowNonWorkspaceAccess": bool(raw.get("allowNonWorkspaceAccess", False)),
+            "disableTelemetry": bool(raw.get("disableTelemetry", False)),
+            "autoCompact": raw.get("autoCompact", True),
             "additionalDirectories": str_list(raw.get("additionalDirectories")),
             "trustedWorkspaces": str_list(raw.get("trustedWorkspaces")),
+            "disallowedTools": str_list(raw.get("disallowedTools")),
             "permissionsAllow": [str(x) for x in allow],
             "colorScheme": str(raw.get("colorScheme") or ""),
             "enableTerminalSandbox": raw.get("enableTerminalSandbox", None),
@@ -233,6 +238,21 @@ class SettingsManager:
                     data["model"] = value.strip()
                 else:
                     data.pop("model", None)
+            elif key in ("effort", "mode"):
+                if not isinstance(value, str) or len(value) > 40:
+                    raise SettingsError(f"{key} must be a short string")
+                if value.strip():
+                    data[key] = value.strip()
+                else:
+                    data.pop(key, None)
+            elif key in ("disableTelemetry", "autoCompact"):
+                if not isinstance(value, bool):
+                    raise SettingsError(f"{key} must be true or false")
+                data[key] = value
+            elif key == "disallowedTools":
+                if not isinstance(value, list) or not all(isinstance(x, str) for x in value):
+                    raise SettingsError("disallowedTools must be a list of tool names")
+                data["disallowedTools"] = [x.strip() for x in value if x.strip()]
             elif key == "runningLightSpeed":
                 if value in ("", None, False):
                     data.pop("runningLightSpeed", None)
@@ -492,15 +512,35 @@ class SettingsManager:
         return {"count": int(m.group(1)), "size": m.group(2).strip()}
 
     async def remote_control(self) -> dict[str, Any]:
-        out = await self._agy("remote-control", "status", timeout=10)
         status = ""
         name = ""
-        for line in out.splitlines():
-            if line.lower().startswith("daemon status:"):
-                status = line.split(":", 1)[1].strip().lower()
-            elif line.lower().startswith("instance name:"):
-                name = re.sub(r"\s*\(.*\)$", "", line.split(":", 1)[1].strip())
-        return {"active": status == "active", "status": status or "unknown", "instance": name}
+        try:
+            out = await self._agy("remote-control", "status", timeout=8)
+            for line in out.splitlines():
+                if line.lower().startswith("daemon status:"):
+                    status = line.split(":", 1)[1].strip().lower()
+                elif line.lower().startswith("instance name:"):
+                    name = re.sub(r"\s*\(.*\)$", "", line.split(":", 1)[1].strip())
+        except SettingsError:
+            pass
+        tmux_active = False
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                "tmux", "has-session", "-t", "agy",
+                stdout=asyncio.subprocess.DEVNULL,
+                stderr=asyncio.subprocess.DEVNULL,
+            )
+            tmux_active = (await proc.wait()) == 0
+        except OSError:
+            pass
+        addon_rc = bool(self.addon_options().get("auto_start_remote_control", False))
+        active = status == "active" or tmux_active
+        return {
+            "active": active,
+            "configured": addon_rc,
+            "status": "active" if active else (status or ("configured" if addon_rc else "inactive")),
+            "instance": name or ("tmux:agy" if tmux_active else ""),
+        }
 
     # ------------------------------------------------------------------
     # Actions
@@ -588,8 +628,25 @@ class SettingsManager:
                 await self._agy("remote-control", verb, timeout=60)
                 return "Remote control started" if verb == "start" else "Remote control stopped"
 
-            if action == "cli_update":
-                out = await self._agy("update", timeout=300)
+            if action in ("cli_update", "cli_force_update"):
+                from cli_capabilities import invalidate_capabilities_cache
+
+                if action == "cli_force_update":
+                    proc = await asyncio.create_subprocess_exec(
+                        "bash",
+                        "-c",
+                        "curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr/local/bin && chmod +x /usr/local/bin/agy",
+                        stdout=asyncio.subprocess.PIPE,
+                        stderr=asyncio.subprocess.STDOUT,
+                        env={**os.environ, **(self.env or {})},
+                    )
+                    stdout_b, _ = await asyncio.wait_for(proc.communicate(), timeout=300)
+                    out = (stdout_b or b"").decode("utf-8", errors="replace").strip()
+                    if proc.returncode != 0:
+                        raise SettingsError(out.splitlines()[-1] if out else "Force update failed")
+                else:
+                    out = await self._agy("update", timeout=300)
+                invalidate_capabilities_cache()
                 return out.splitlines()[-1] if out else "agy is up to date"
 
             if action == "logout":
@@ -628,6 +685,15 @@ class SettingsManager:
         except SettingsError as exc:
             errors["agy"] = str(exc)
             agy = {}
+        active_email = ""
+        oauth_file = Path(os.environ.get("AGY_OAUTH_FILE", str(self.gemini_dir / "antigravity-cli" / "antigravity-oauth-token")))
+        if oauth_file.is_file():
+            try:
+                oauth_data = json.loads(oauth_file.read_text(encoding="utf-8"))
+                if isinstance(oauth_data, dict):
+                    active_email = str(oauth_data.get("id_token_email") or "").strip()
+            except (OSError, json.JSONDecodeError):
+                pass
         return {
             "agy": agy,
             "addon": self.addon_options(),
@@ -637,5 +703,7 @@ class SettingsManager:
             "plugins": plugins,
             "conversations": convs,
             "remote": remote,
+            "active_account": active_email,
+            "changelog_url": "https://antigravity.google/docs/changelog/?tab=cli",
             "errors": errors,
         }

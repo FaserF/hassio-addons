@@ -153,8 +153,10 @@
         const info = quotas[email] || {};
         const isActive = email === active;
         const gPct = rawPct(info.gemini_rem ?? (isActive ? d.gemini_rem : null));
+        const gwPct = rawPct(info.gemini_weekly_rem ?? (isActive ? d.gemini_weekly_rem : null));
         const cPct = rawPct(info.claude_rem ?? (isActive ? d.claude_rem : null));
         const gReset = fmtCountdown(info.gemini_reset ?? (isActive ? d.gemini_reset : null));
+        const gwReset = fmtCountdown(info.gemini_weekly_reset ?? (isActive ? d.gemini_weekly_reset : null));
         const cReset = fmtCountdown(info.claude_reset ?? (isActive ? d.claude_reset : null));
         const tosOk = info.tos_healthy !== false;
         const exhausted = Boolean(info.quota_exhausted);
@@ -185,8 +187,16 @@
         card.appendChild(top);
 
         const qWrap = el('div', 'acct-quotas');
-        qWrap.appendChild(buildQuotaRow('Gemini', gPct, gReset));
-        qWrap.appendChild(buildQuotaRow('Claude', cPct, cReset));
+        qWrap.appendChild(buildQuotaRow('Gemini 5h', gPct, gReset));
+        if (gwPct !== null || gwReset) {
+          qWrap.appendChild(buildQuotaRow('Gemini 7d', gwPct, gwReset));
+        }
+        if (cPct !== null || cReset) {
+          qWrap.appendChild(buildQuotaRow('Claude', cPct, cReset));
+        }
+        if (info.probing) {
+          qWrap.appendChild(el('span', 'modal-muted', 'Refreshing quota in background…'));
+        }
         card.appendChild(qWrap);
 
         const actions = el('div', 'acct-actions');

@@ -20,6 +20,8 @@ from accounts_quota import (
 )
 from acp_client import ACPClient
 from aiohttp import WSMsgType, web
+from cli_capabilities import build_capabilities_snapshot
+from git_ops import git_diff, git_discard, git_stage, git_status
 from login_manager import LoginManager
 from settings_manager import SettingsError, SettingsManager
 
@@ -398,49 +400,130 @@ def create_app(
     async def _refresh_servers() -> list[dict[str, Any]]:
         sup_token = os.environ.get("SUPERVISOR_TOKEN", "").strip()
         servers_out: list[dict[str, Any]] = [
-            {"id": "local", "name": "Local Add-on", "is_local": True, "is_online": True}
+            {
+                "id": "local",
+                "name": os.environ.get("AGY_NODE_NAME") or ("Local Add-on" if sup_token else "Local"),
+                "is_local": True,
+                "is_online": True,
+                "visit_url": os.environ.get("AGY_VISIT_REMOTE_URL", "https://antigravity.google"),
+            }
         ]
-        if not sup_token:
-            return servers_out
         http_client: aiohttp.ClientSession = app["http_client"]
-        url = "http://supervisor/core/api/services/agy_headless/list_servers?return_response"
-        try:
-            async with http_client.post(
-                url,
-                headers={"Authorization": f"Bearer {sup_token}"},
-                json={},
-                timeout=aiohttp.ClientTimeout(total=8),
-            ) as resp:
-                if resp.status == 200:
-                    payload = await resp.json()
-                    raw_servers = (payload.get("service_response") or {}).get("servers") or payload.get("servers") or []
-                    for srv in raw_servers:
-                        sid = str(srv.get("id") or "").strip()
-                        base_url = str(srv.get("base_url") or "").strip().rstrip("/")
-                        if not sid or not base_url:
-                            continue
-                        server_registry[sid] = {
-                            "id": sid,
-                            "name": str(srv.get("name") or sid),
-                            "base_url": base_url,
-                            "api_token": str(srv.get("api_token") or ""),
-                            "is_online": bool(srv.get("is_online", True)),
-                        }
-                        servers_out.append(
-                            {
+        if sup_token:
+            url = "http://supervisor/core/api/services/agy_headless/list_servers?return_response"
+            try:
+                async with http_client.post(
+                    url,
+                    headers={"Authorization": f"Bearer {sup_token}"},
+                    json={},
+                    timeout=aiohttp.ClientTimeout(total=8),
+                ) as resp:
+                    if resp.status == 200:
+                        payload = await resp.json()
+                        raw_servers = (payload.get("service_response") or {}).get("servers") or payload.get("servers") or []
+                        for srv in raw_servers:
+                            sid = str(srv.get("id") or "").strip()
+                            base_url = str(srv.get("base_url") or "").strip().rstrip("/")
+                            if not sid or not base_url:
+                                continue
+                            web_url = str(srv.get("web_url") or "").strip().rstrip("/")
+                            if not web_url:
+                                web_url = base_url.replace(":8091", ":7681")
+                            visit_url = str(srv.get("visit_url") or "https://antigravity.google").strip()
+                            is_local_entry = "local-antigravity" in base_url or "127.0.0.1" in base_url or "localhost" in base_url
+                            if is_local_entry:
+                                servers_out[0]["visit_url"] = visit_url
+                                servers_out[0]["name"] = str(srv.get("name") or servers_out[0]["name"])
+                                continue
+                            server_registry[sid] = {
+                                "id": sid,
+                                "name": str(srv.get("name") or sid),
+                                "base_url": base_url,
+                                "web_url": web_url,
+                                "visit_url": visit_url,
+                                "api_token": str(srv.get("api_token") or ""),
+                                "is_online": bool(srv.get("is_online", True)),
+                            }
+                            servers_out.append({
                                 "id": sid,
                                 "name": server_registry[sid]["name"],
                                 "is_local": False,
                                 "is_online": server_registry[sid]["is_online"],
-                            }
-                        )
-        except Exception as exc:
-            logger.debug("HA agy_headless server discovery skipped: %s", exc)
+                                "visit_url": visit_url,
+                            })
+            except Exception as exc:
+                logger.debug("HA agy_headless server discovery skipped: %s", exc)
         return servers_out
 
     async def handle_servers(_request: web.Request) -> web.Response:
         servers = await _refresh_servers()
         return web.json_response({"ok": True, "servers": servers})
+
+    async def handle_capabilities(_request: web.Request) -> web.Response:
+        http_client: aiohttp.ClientSession = app["http_client"]
+        caps = await build_capabilities_snapshot(http_client=http_client)
+        caps["work_dir"] = work_dir
+        caps["visit_remote_url"] = os.environ.get("AGY_VISIT_REMOTE_URL", "https://antigravity.google")
+        return web.json_response({"ok": True, **caps})
+
+    async def handle_cluster_state(_request: web.Request) -> web.Response:
+        http_client: aiohttp.ClientSession = app["http_client"]
+        base = os.environ.get("AGY_STATUS_URL", "http://127.0.0.1:8091").rstrip("/")
+        headers = {}
+        tok = (os.environ.get("CLUSTER_API_KEY") or os.environ.get("AGY_API_TOKEN") or "").strip()
+        if tok:
+            headers["Authorization"] = f"Bearer {tok}"
+        try:
+            async with http_client.get(f"{base}/cluster/state", headers=headers, timeout=aiohttp.ClientTimeout(total=8)) as resp:
+                return web.json_response(await resp.json(), status=resp.status)
+        except Exception as exc:
+            return web.json_response({"ok": False, "error": str(exc)}, status=502)
+
+    async def handle_cluster_sync(_request: web.Request) -> web.Response:
+        http_client: aiohttp.ClientSession = app["http_client"]
+        base = os.environ.get("AGY_STATUS_URL", "http://127.0.0.1:8091").rstrip("/")
+        headers = {"Content-Type": "application/json"}
+        tok = (os.environ.get("CLUSTER_API_KEY") or os.environ.get("AGY_API_TOKEN") or "").strip()
+        if tok:
+            headers["Authorization"] = f"Bearer {tok}"
+        try:
+            async with http_client.post(
+                f"{base}/cluster/sync",
+                headers=headers,
+                json={"trigger_peers": True},
+                timeout=aiohttp.ClientTimeout(total=12),
+            ) as resp:
+                return web.json_response(await resp.json(), status=resp.status)
+        except Exception as exc:
+            return web.json_response({"ok": False, "error": str(exc)}, status=502)
+
+    async def handle_git_status(_request: web.Request) -> web.Response:
+        return web.json_response(await git_status(Path(work_dir)))
+
+    async def handle_git_diff(request: web.Request) -> web.Response:
+        path = request.query.get("path", "")
+        staged = request.query.get("staged", "").lower() in ("1", "true")
+        try:
+            return web.json_response(await git_diff(Path(work_dir), rel_path=path, staged=staged))
+        except ValueError as exc:
+            return web.json_response({"ok": False, "error": str(exc)}, status=400)
+
+    async def handle_git_stage(request: web.Request) -> web.Response:
+        body = await request.json()
+        path = str((body or {}).get("path") or "")
+        unstage = bool((body or {}).get("unstage", False))
+        try:
+            return web.json_response(await git_stage(Path(work_dir), rel_path=path, unstage=unstage))
+        except ValueError as exc:
+            return web.json_response({"ok": False, "error": str(exc)}, status=400)
+
+    async def handle_git_discard(request: web.Request) -> web.Response:
+        body = await request.json()
+        path = str((body or {}).get("path") or "")
+        try:
+            return web.json_response(await git_discard(Path(work_dir), rel_path=path))
+        except ValueError as exc:
+            return web.json_response({"ok": False, "error": str(exc)}, status=400)
 
     async def handle_remote_proxy(request: web.Request) -> web.StreamResponse:
         sid = request.match_info.get("server_id", "").strip()
@@ -450,7 +533,8 @@ def create_app(
         srv = server_registry.get(sid)
         if not srv:
             raise web.HTTPNotFound(text="Unknown server")
-        target_url = f"{srv['base_url']}/{tail}" if tail else f"{srv['base_url']}/"
+        target_base = srv.get("web_url") or srv["base_url"]
+        target_url = f"{target_base}/{tail}" if tail else f"{target_base}/"
         if request.query_string:
             target_url = f"{target_url}?{request.query_string}"
         headers = {
@@ -518,6 +602,13 @@ def create_app(
     app.router.add_get("/", handle_index)
     app.router.add_get("/api/health", handle_health)
     app.router.add_get("/api/servers", handle_servers)
+    app.router.add_get("/api/capabilities", handle_capabilities)
+    app.router.add_get("/api/cluster/state", handle_cluster_state)
+    app.router.add_post("/api/cluster/sync", handle_cluster_sync)
+    app.router.add_get("/api/git/status", handle_git_status)
+    app.router.add_get("/api/git/diff", handle_git_diff)
+    app.router.add_post("/api/git/stage", handle_git_stage)
+    app.router.add_post("/api/git/discard", handle_git_discard)
     app.router.add_route("*", "/proxy/{server_id}", handle_remote_proxy)
     app.router.add_route("*", "/proxy/{server_id}/{tail:.*}", handle_remote_proxy)
     app.router.add_get("/api/accounts/quotas", handle_accounts_quotas)
@@ -655,7 +746,7 @@ async def _dispatch_ws_command(
             if not ok:
                 await send_json({"type": "error", "error": "Permission request already resolved or expired"})
         elif cmd == "set_mode":
-            await client.set_mode(str(data.get("modeId") or "default"))
+            await client.set_mode(str(data.get("modeId") or "auto"))
         elif cmd == "set_config":
             await client.set_config_option(
                 config_id=str(data.get("configId") or ""),
