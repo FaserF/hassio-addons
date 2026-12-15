@@ -16,7 +16,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8 \
-    APP_VERSION="1.1.0" \
+    APP_VERSION="1.0.0" \
     APP_NAME="Revera Media Hub" \
     APP_SLUG="media-hub" \
     APP_UNSUPPORTED="false" \
