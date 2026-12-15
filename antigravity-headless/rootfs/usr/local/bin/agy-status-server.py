@@ -659,7 +659,11 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/status":
             self._send_json(200, {**health, **_probe_all_accounts_quota(force=force)})
             return
-        if _rstore is not None and handle_runtime_get is not None and path in ("/threads", "/routines", "/checkpoints", "/diagnostics/latest"):
+        if (
+            _rstore is not None
+            and handle_runtime_get is not None
+            and path in ("/threads", "/routines", "/checkpoints", "/diagnostics/latest")
+        ):
             st, payload = handle_runtime_get(_rstore, path)
             self._send_json(st, payload)
             return

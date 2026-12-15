@@ -129,7 +129,11 @@ def build_router(state: Any) -> APIRouter:
         principal: AuthPrincipal = Depends(_get_user),
     ) -> dict[str, Any]:
         ext_hits = state.extensions.call_additive("search", {"query": q, "limit": limit})
-        bridge_hits = None if principal.role == "guest" else await state.query_private_bridge("search", {"query": q, "limit": limit})
+        bridge_hits = (
+            None
+            if principal.role == "guest"
+            else await state.query_private_bridge("search", {"query": q, "limit": limit})
+        )
         return {"query": q, "bridge": bridge_hits, "extensions": ext_hits}
 
     @router.get("/api/v1/library", dependencies=user_auth)
@@ -139,7 +143,9 @@ def build_router(state: Any) -> APIRouter:
     ) -> dict[str, Any]:
         home_ext = state.extensions.call_additive("home", {}) if section == "home" else []
         shelves = state.home_shelves() if section == "home" else []
-        bridge_lib = None if principal.role == "guest" else await state.query_private_bridge("library", {"section": section})
+        bridge_lib = (
+            None if principal.role == "guest" else await state.query_private_bridge("library", {"section": section})
+        )
         return {"section": section, "bridge": bridge_lib, "extensions": home_ext, "shelves": shelves}
 
     @router.get("/api/v1/library/home", dependencies=user_auth)

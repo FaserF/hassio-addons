@@ -8,7 +8,9 @@ from proactive_engine import ProactiveEngine, compute_next_run_ts
 from runtime_store import RuntimeStore
 
 
-def handle_runtime_get(store: RuntimeStore, path: str, query: dict[str, str] | None = None) -> tuple[int, dict[str, Any]]:
+def handle_runtime_get(
+    store: RuntimeStore, path: str, query: dict[str, str] | None = None
+) -> tuple[int, dict[str, Any]]:
     """Handle GET /threads, /routines, /checkpoints, /diagnostics/latest."""
     q = query or {}
     if path in ("/threads", "/api/threads"):

@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-15T14:47:46.329203",
+  "timestamp": "2026-12-15T16:20:51.623083",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -258,6 +258,22 @@
       "description": "A tool to build and deploy software on many servers",
       "arch": ["amd64"],
       "image": "ghcr.io/faserf/hassio-addons-komodo-{arch}",
+      "has_dockerfile": true,
+      "has_run_sh": false,
+      "has_rootfs": true,
+      "has_translations": true,
+      "has_www": false,
+      "has_admin": false,
+      "has_changelog": true
+    },
+    {
+      "slug": "media-hub",
+      "rel_path": "media-hub",
+      "name": "Revera Media Hub",
+      "version": "1.1.0",
+      "description": "Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI.",
+      "arch": ["aarch64", "amd64"],
+      "image": "ghcr.io/faserf/hassio-addons-media-hub-{arch}",
       "has_dockerfile": true,
       "has_run_sh": false,
       "has_rootfs": true,
@@ -571,7 +587,7 @@
       "has_changelog": true
     }
   ],
-  "addon_count": 35,
+  "addon_count": 36,
   "ai_instructions": {
     "navigation": [
       "Each addon lives in its own top-level directory named by its slug.",
@@ -735,6 +751,53 @@
     ],
     "EntraMirror/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
     "EntraMirror/translations": ["de.yaml", "en.yaml"],
+    "media-hub": [
+      "CHANGELOG.md",
+      "DOCS.md",
+      "Dockerfile",
+      "README.md",
+      "THIRD_PARTY_NOTICES.md",
+      "build.yaml",
+      "config.yaml"
+    ],
+    "media-hub/tests": ["test_phase6.py"],
+    "media-hub/rootfs/usr/lib/bashio": ["10-integration-install.sh"],
+    "media-hub/rootfs/etc/s6-overlay/s6-rc.d/media-hub/scripts": ["10-integration.sh"],
+    "media-hub/translations": ["de.yaml", "en.yaml"],
+    "media-hub/app": [
+      "audio_pipeline.py",
+      "auth.py",
+      "cache.py",
+      "cast.py",
+      "cdp_host.py",
+      "db.py",
+      "group_sessions.py",
+      "main.py",
+      "pass_receiver.py",
+      "routes.py",
+      "routes_public.py",
+      "store.py",
+      "store_models.py",
+      "users.py"
+    ],
+    "media-hub/app/ha_addon_base": [
+      "__init__.py",
+      "app_factory.py",
+      "config.py",
+      "events.py",
+      "middleware.py",
+      "supervisor.py"
+    ],
+    "media-hub/app/extensions": [
+      "__init__.py",
+      "host_bindings.py",
+      "manifest.py",
+      "prelude.js",
+      "sandbox.py",
+      "transforms.py",
+      "ui_looks.py"
+    ],
+    "media-hub/app/static": ["index.html"],
     "switch_lan_play": [
       "CHANGELOG.md",
       "DOCS.md",
@@ -958,6 +1021,9 @@
       "cli_capabilities.py",
       "git_ops.py",
       "login_manager.py",
+      "proactive_engine.py",
+      "runtime_api.py",
+      "runtime_store.py",
       "server.py",
       "settings_manager.py"
     ],

@@ -216,9 +216,7 @@ class DatabaseManager:
         user = parsed.username or "root"
         password = parsed.password or ""
 
-        bootstrap_conn = await aiomysql.connect(
-            host=host, port=port, user=user, password=password, autocommit=True
-        )
+        bootstrap_conn = await aiomysql.connect(host=host, port=port, user=user, password=password, autocommit=True)
         try:
             async with bootstrap_conn.cursor() as cur:
                 await cur.execute(
@@ -263,10 +261,12 @@ class DatabaseManager:
         if self._sqlite_conn is None:
             return
         async with self._sqlite_lock:
+
             def _run() -> None:
                 assert self._sqlite_conn is not None
                 self._sqlite_conn.execute(sql_sqlite, params)
                 self._sqlite_conn.commit()
+
             await asyncio.to_thread(_run)
 
     async def fetch_all(self, sql: str, params: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
@@ -283,10 +283,12 @@ class DatabaseManager:
         if self._sqlite_conn is None:
             return []
         async with self._sqlite_lock:
+
             def _run() -> list[dict[str, Any]]:
                 assert self._sqlite_conn is not None
                 cur = self._sqlite_conn.execute(sql, params)
                 return [dict(row) for row in cur.fetchall()]
+
             return await asyncio.to_thread(_run)
 
     async def fetch_one(self, sql: str, params: tuple[Any, ...] = ()) -> dict[str, Any] | None:
@@ -300,17 +302,10 @@ class DatabaseManager:
         updates = ", ".join(f"{c}=excluded.{c}" for c in cols if c != key_col)
         mysql_updates = ", ".join(f"{c}=VALUES({c})" for c in cols if c != key_col)
         sql_sqlite = (
-            f"INSERT INTO {table} ({col_list}) VALUES ({placeholders}) "
-            f"ON CONFLICT({key_col}) DO UPDATE SET {updates}"
+            f"INSERT INTO {table} ({col_list}) VALUES ({placeholders}) ON CONFLICT({key_col}) DO UPDATE SET {updates}"
         )
-        sql_mysql = (
-            f"INSERT INTO {table} ({col_list}) VALUES ({placeholders}) "
-            f"ON DUPLICATE KEY UPDATE {mysql_updates}"
-        )
-        vals = tuple(
-            json.dumps(v) if isinstance(v, (dict, list)) else v
-            for v in data.values()
-        )
+        sql_mysql = f"INSERT INTO {table} ({col_list}) VALUES ({placeholders}) ON DUPLICATE KEY UPDATE {mysql_updates}"
+        vals = tuple(json.dumps(v) if isinstance(v, (dict, list)) else v for v in data.values())
         await self.execute(sql_sqlite, vals, sql_mysql=sql_mysql)
 
     async def prune_expired_cache(self, max_mb: int) -> int:

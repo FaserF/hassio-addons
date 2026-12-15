@@ -67,9 +67,7 @@ class MediaCacheService:
         isrc = str(track.get("isrc") or "")
         ckey = canonical_track_key(artist, title, duration_s, isrc)
 
-        existing = await self.db.fetch_one(
-            "SELECT * FROM track_stats WHERE canonical_key = ?", (ckey,)
-        )
+        existing = await self.db.fetch_one("SELECT * FROM track_stats WHERE canonical_key = ?", (ckey,))
         play_count = int(existing.get("play_count", 0)) + 1 if existing else 1
         liked = int(existing.get("liked", 0)) if existing else 0
         best_provider = provider or (existing.get("best_provider", "") if existing else "")
@@ -103,9 +101,7 @@ class MediaCacheService:
         duration_s = float(track.get("duration_s") or track.get("duration") or 0.0)
         isrc = str(track.get("isrc") or "")
         ckey = canonical_track_key(artist, title, duration_s, isrc)
-        existing = await self.db.fetch_one(
-            "SELECT * FROM track_stats WHERE canonical_key = ?", (ckey,)
-        )
+        existing = await self.db.fetch_one("SELECT * FROM track_stats WHERE canonical_key = ?", (ckey,))
         await self.db.upsert(
             "track_stats",
             "canonical_key",

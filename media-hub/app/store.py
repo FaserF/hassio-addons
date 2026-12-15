@@ -245,10 +245,7 @@ class ExtensionManager:
             "sha256": sha,
             "id_collision": existing is not None,
             "existing_version": existing.manifest.version if existing else None,
-            "actions": [
-                {"name": name, "why": act.why, "hosts": act.hosts}
-                for name, act in manifest.actions.items()
-            ],
+            "actions": [{"name": name, "why": act.why, "hosts": act.hosts} for name, act in manifest.actions.items()],
         }
 
     def install_zip_bytes(
@@ -262,9 +259,7 @@ class ExtensionManager:
         """Install or update an extension from an in-memory .zip bundle."""
         sha = hashlib.sha256(zip_bytes).hexdigest()
         if expected_sha256 and sha.lower() != expected_sha256.strip().lower():
-            raise ManifestError(
-                f"SHA-256 mismatch: expected {expected_sha256}, got {sha}"
-            )
+            raise ManifestError(f"SHA-256 mismatch: expected {expected_sha256}, got {sha}")
         with zipfile.ZipFile(io.BytesIO(zip_bytes), "r") as zf:
             members = [n for n in zf.namelist() if not n.endswith("/")]
             prefix = ""

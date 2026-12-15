@@ -149,9 +149,7 @@ class _QuickJSRuntime:
     def invoke_hook(self, hook: str, arg: Any, timeout_s: float = 15.0) -> tuple[bool, Any]:
         with self._lock:
             arg_json = json.dumps(arg) if arg is not None else "null"
-            raw = self._ctx.eval(
-                f"globalThis.__reveraInvokeHook({json.dumps(hook)}, {json.dumps(arg_json)})"
-            )
+            raw = self._ctx.eval(f"globalThis.__reveraInvokeHook({json.dumps(hook)}, {json.dumps(arg_json)})")
             parsed = json.loads(str(raw))
             if parsed.get("missing"):
                 return False, None
@@ -160,9 +158,7 @@ class _QuickJSRuntime:
     def emit_event(self, event: str, payload: Any, timeout_s: float = 3.0) -> int:
         with self._lock:
             payload_json = json.dumps(payload) if payload is not None else "null"
-            raw = self._ctx.eval(
-                f"globalThis.__reveraEmitEvent({json.dumps(event)}, {json.dumps(payload_json)})"
-            )
+            raw = self._ctx.eval(f"globalThis.__reveraEmitEvent({json.dumps(event)}, {json.dumps(payload_json)})")
             return int(json.loads(str(raw)).get("called", 0))
 
     def close(self) -> None:

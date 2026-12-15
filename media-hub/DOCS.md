@@ -2,18 +2,18 @@
 
 ## Configuration Options
 
-| Option | Default | Description |
-|---|---|---|
-| `log_level` | `info` | Logging verbosity (`trace` to `fatal`). |
-| `auto_install_integration` | `true` | Automatically installs/updates `FaserF/ha-revera` into `/config/custom_components/revera`. |
-| `audio_format` | `flac` | Output stream format (`flac`, `mp3`, `pcm`). |
-| `novnc_enabled` | `true` | Enables interactive noVNC setup tab behind Ingress. |
-| `plugin_repos` | `[]` | List of Revera/Orpheon `index.json` URLs registered on startup. |
-| `auto_install_plugins` | `[]` | Extension IDs automatically installed from configured `plugin_repos`. |
-| `auto_update_plugins` | `false` | Automatically updates installed extensions unless new permissions/hosts require approval. |
-| `private_plugins_dir` | `/config/revera/private_plugins` | Optional local folder for private extensions (never required to boot). |
-| `local_cli_bridge_enabled` | `false` | Gates optional `cliBridge.exec` access for CLI bridge extensions. |
-| `allowed_cli_commands` | `[]` | Whitelisted CLI executables when `local_cli_bridge_enabled` is `true`. |
+| Option                     | Default                          | Description                                                                                |
+| -------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------ |
+| `log_level`                | `info`                           | Logging verbosity (`trace` to `fatal`).                                                    |
+| `auto_install_integration` | `true`                           | Automatically installs/updates `FaserF/ha-revera` into `/config/custom_components/revera`. |
+| `audio_format`             | `flac`                           | Output stream format (`flac`, `mp3`, `pcm`).                                               |
+| `novnc_enabled`            | `true`                           | Enables interactive noVNC setup tab behind Ingress.                                        |
+| `plugin_repos`             | `[]`                             | List of Revera/Orpheon `index.json` URLs registered on startup.                            |
+| `auto_install_plugins`     | `[]`                             | Extension IDs automatically installed from configured `plugin_repos`.                      |
+| `auto_update_plugins`      | `false`                          | Automatically updates installed extensions unless new permissions/hosts require approval.  |
+| `private_plugins_dir`      | `/config/revera/private_plugins` | Optional local folder for private extensions (never required to boot).                     |
+| `local_cli_bridge_enabled` | `false`                          | Gates optional `cliBridge.exec` access for CLI bridge extensions.                          |
+| `allowed_cli_commands`     | `[]`                             | Whitelisted CLI executables when `local_cli_bridge_enabled` is `true`.                     |
 
 ## First-Time Login Options
 

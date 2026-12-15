@@ -90,9 +90,15 @@ class MediaHubState:
             audio_controller=self.audio,
             local_cli_bridge_enabled=bool(self.options.get("local_cli_bridge_enabled", False)),
             allowed_cli_commands=list(self.options.get("allowed_cli_commands") or []),
-            on_change=lambda _reason: asyncio.get_event_loop().create_task(
-                self.ws_bus.broadcast("extensions_updated", {"extensions": self.extensions.list_extensions_summary()})
-            ) if asyncio.get_event_loop().is_running() else None,
+            on_change=lambda _reason: (
+                asyncio.get_event_loop().create_task(
+                    self.ws_bus.broadcast(
+                        "extensions_updated", {"extensions": self.extensions.list_extensions_summary()}
+                    )
+                )
+                if asyncio.get_event_loop().is_running()
+                else None
+            ),
         )
         self._last_playback: dict[str, Any] = {
             "state": "idle",

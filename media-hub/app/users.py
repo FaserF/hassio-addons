@@ -75,9 +75,7 @@ class UserStateManager:
                     st.avatar_url = avatar_url
                 return st
 
-            row = await self.db.fetch_one(
-                "SELECT * FROM user_profiles WHERE user_id = ?", (user_id,)
-            )
+            row = await self.db.fetch_one("SELECT * FROM user_profiles WHERE user_id = ?", (user_id,))
             if row:
                 try:
                     saved = json.loads(row.get("state_json") or "{}")

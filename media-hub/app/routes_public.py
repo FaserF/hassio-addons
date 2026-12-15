@@ -332,7 +332,9 @@ self.addEventListener('fetch', (e) => {
         """Detect active Spotify/YTM profile from CDP bridge and log in if allowlisted."""
         prof = state.extensions.call_ordered("user-profile", {})
         if not prof or not isinstance(prof.get("result"), dict):
-            raise HTTPException(status_code=404, detail="No active CDP profile detected; log in via noVNC or enter handle")
+            raise HTTPException(
+                status_code=404, detail="No active CDP profile detected; log in via noVNC or enter handle"
+            )
         info = prof["result"]
         provider = str(info.get("provider") or "spotify")
         account = str(info.get("profile_url") or info.get("id") or "")
@@ -388,7 +390,10 @@ self.addEventListener('fetch', (e) => {
         caps = state.extensions.private_capabilities_status()
         if caps.get("spotify_cdp") == "available":
             providers.append("spotify")
-        if any(e.enabled and ("youtube" in e.manifest.id.lower() or "ytm" in e.manifest.id.lower()) for e in state.extensions.extensions.values()):
+        if any(
+            e.enabled and ("youtube" in e.manifest.id.lower() or "ytm" in e.manifest.id.lower())
+            for e in state.extensions.extensions.values()
+        ):
             providers.append("youtube_music")
         if any(e.enabled and "soundcloud" in e.manifest.id.lower() for e in state.extensions.extensions.values()):
             providers.append("soundcloud")
@@ -474,7 +479,12 @@ self.addEventListener('fetch', (e) => {
                     "uri": item.uri,
                 },
             )
-        return {"ok": True, "deduplicated": deduped, "item": item.to_dict(sess.active_participant_count()), "session": sess.to_dict()}
+        return {
+            "ok": True,
+            "deduplicated": deduped,
+            "item": item.to_dict(sess.active_participant_count()),
+            "session": sess.to_dict(),
+        }
 
     @router.post("/api/v1/sessions/{token}/dedup")
     async def toggle_session_dedup(token: str, req: SessionDedupRequest) -> dict[str, Any]:

@@ -1,11 +1,21 @@
-# Revera Media Hub — Home Assistant Add-on (App)
+# Revera Media Hub
+
+<img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/media-hub/logo.png" width="100" alt="Logo" />
+
+[![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_media-hub)
+[![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
+[![Docker Image](https://img.shields.io/badge/docker-1.1.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-media-hub)
+![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
+
+> Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI.
+
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/media-hub/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/media-hub/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+
+---
+
+## 📖 About
 
 Modular, SemVer-versioned (`major.minor.patch`) Home Assistant Add-on providing a server-side synchronous **QuickJS** extension runtime, Chromium CDP host (`:9222`), **noVNC** setup UI, **PulseAudio + ffmpeg** streaming pipeline, **Chromecast & AirPlay/Web Sender** hybrid casting, **Cross-Platform Group Sessions**, and a 1:1 **Revera Glass-UI PWA**.
-
-## Credits & Open-Source Attribution
-
-- **[Revera (`caruno-git/Revera`)](https://github.com/caruno-git/Revera)** — Inspiration for the Glass-UI design language, `orpheon://pass` LAN transfer protocol, extension API contract (`API.md`, `GUIDE.md`, `UI-LOOKS.md`), and repository store specification.
-- **[Orpheon (`kota-zo/Orpheon`)](https://github.com/kota-zo/Orpheon)** — Upstream open-source extension specification, declarative `UI-LOOKS` blocks, and action-permission security model.
 
 ## Example Compatible Community Extensions
 
@@ -18,19 +28,41 @@ Modular, SemVer-versioned (`major.minor.patch`) Home Assistant Add-on providing 
 - **[`solidsnakeater/youtubemusic-myspoti`](https://gitlab.com/solidsnakeater/youtubemusic-myspoti)** — YouTube Music search & playback extension.
 - **[`VanshBhardwaj24/orpheon-fresh-home`](https://github.com/VanshBhardwaj24/orpheon-fresh-home)** — Dynamic Home recommendations & Glass-UI shelf extension.
 
-## Configuration Options (`config.yaml`)
+---
 
-| Option | Default | Description |
-|---|---|---|
-| `public_url` | `""` | Public HTTPS URL (e.g. via Cloudflared) used for `/session/<token>` Group Session links and HMAC-signed remote cast streams. |
-| `plugin_repos` | `[]` | List of Revera/Orpheon `index.json` URLs to auto-register on startup. |
-| `auto_install_plugins` | `[]` | Extension IDs to auto-install from `plugin_repos` on first boot. |
-| `auto_update_plugins` | `false` | Auto-update installed extensions (pauses on permission escalations). |
-| `database_url` | `""` | Optional MariaDB/MySQL DSN (auto-discovers HA `core_mariadb` via `mysql:want`; defaults to SQLite). |
-| `cache_max_mb` | `512` | Maximum temporary server-side stream cache size (MB). Persistent offline downloads stay strictly on the client PWA (OPFS/IndexedDB). |
-| `cache_ttl_days` | `30` | TTL in days for cached stream metadata. |
-| `allowed_spotify_accounts` | `[]` | Optional allowlist of Spotify profile URLs/handles permitted to log into the PWA. |
-| `allowed_youtube_accounts` | `[]` | Optional allowlist of YouTube Music handles/URLs permitted to log into the PWA. |
-| `public_guest_mode_enabled` | `false` | Enable an isolated anonymous-plugin-only Guest login mode. |
-| `session_inactivity_cleanup_days` | `7` | Days of inactivity before expired Group Sessions are cleaned up. |
-| `default_deduplication_enabled` | `true` | Default ISRC/canonical track deduplication & vote-boost state for Group Sessions. |
+## ⚙️ Configuration
+
+Configure the app via the **Configuration** tab in the Home Assistant App page.
+
+### Options
+
+```yaml
+allowed_cli_commands: []
+allowed_spotify_accounts: []
+allowed_youtube_accounts: []
+audio_bitrate: 320k
+audio_format: flac
+auto_install_integration: true
+auto_install_plugins: []
+auto_update_plugins: false
+cache_max_mb: 512
+cache_ttl_days: 30
+database_url: ''
+default_deduplication_enabled: true
+github_token: ''
+local_cli_bridge_enabled: false
+log_level: info
+novnc_enabled: true
+plugin_repos: []
+private_plugins_dir: /config/revera/private_plugins
+public_guest_mode_enabled: false
+public_url: ''
+session_inactivity_cleanup_days: 7
+```
+
+---
+
+## 👨‍💻 Credits & License
+
+This project is open-source and available under the MIT License.
+Maintained by **FaserF**.

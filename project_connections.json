@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-15T14:47:47.068112",
+  "timestamp": "2026-12-15T16:20:52.398336",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -114,6 +114,9 @@
           "antigravity-headless/rootfs/opt/antigravity-mobile/cli_capabilities.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/git_ops.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/login_manager.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/proactive_engine.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/runtime_api.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/runtime_store.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/server.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/settings_manager.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/app.js",
@@ -410,6 +413,28 @@
         ],
         "rootfs": ["komodo/rootfs/usr/lib/bashio/banner.sh"],
         "translations": ["komodo/translations/de.yaml", "komodo/translations/en.yaml"]
+      }
+    },
+    "media-hub": {
+      "name": "Revera Media Hub",
+      "version": "1.1.0",
+      "description": "Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI.",
+      "arch": ["aarch64", "amd64"],
+      "image": "ghcr.io/faserf/hassio-addons-media-hub-{arch}",
+      "files": {
+        "core": [
+          "media-hub/config.yaml",
+          "media-hub/Dockerfile",
+          "media-hub/build.yaml",
+          "media-hub/CHANGELOG.md",
+          "media-hub/README.md",
+          "media-hub/DOCS.md"
+        ],
+        "rootfs": [
+          "media-hub/rootfs/etc/s6-overlay/s6-rc.d/media-hub/scripts/10-integration.sh",
+          "media-hub/rootfs/usr/lib/bashio/10-integration-install.sh"
+        ],
+        "translations": ["media-hub/translations/de.yaml", "media-hub/translations/en.yaml"]
       }
     },
     "netboot-xyz": {

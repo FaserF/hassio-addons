@@ -211,10 +211,14 @@ class ProactiveEngine:
                 now=cur,
             )
             if not self.evaluate_precheck(rtn):
-                self.store.mark_routine_run(rid, last_status="skipped_precheck", next_run_ts=next_ts, enabled=still_enabled, now=cur)
+                self.store.mark_routine_run(
+                    rid, last_status="skipped_precheck", next_run_ts=next_ts, enabled=still_enabled, now=cur
+                )
                 continue
             await self.dispatch_thread(title=f"Routine: {rtn['name']}", prompt=str(rtn["prompt"]))
-            self.store.mark_routine_run(rid, last_status="triggered", next_run_ts=next_ts, enabled=still_enabled, now=cur)
+            self.store.mark_routine_run(
+                rid, last_status="triggered", next_run_ts=next_ts, enabled=still_enabled, now=cur
+            )
             self.last_routine_triggered_at = datetime.now(UTC).isoformat()
             triggered += 1
         return triggered

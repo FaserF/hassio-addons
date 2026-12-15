@@ -138,7 +138,9 @@ class ExtensionHostContext:
         url = str(req.get("url") or "").strip()
         parsed = urlparse(url)
         host = parsed.hostname or ""
-        if parsed.scheme not in ("http", "https") or not _host_allowed(host, parsed.scheme, self.manifest.allowed_hosts()):
+        if parsed.scheme not in ("http", "https") or not _host_allowed(
+            host, parsed.scheme, self.manifest.allowed_hosts()
+        ):
             raise PermissionError(f"http: host refused ({host or url})")
 
         method = str(req.get("method") or "GET").upper()
