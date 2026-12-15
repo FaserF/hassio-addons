@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "./shared/addon_ui/faserf-tokens.css";
+@import 'tailwindcss';
+@import './shared/addon_ui/faserf-tokens.css';
 
 @layer base {
   :root {
@@ -14,7 +14,8 @@
 
   html,
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
     background-color: var(--revera-bg);
     color: #ffffff;
     overflow-x: hidden;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Bell,
   Cast,
@@ -15,14 +15,14 @@ import {
   Tv,
   Users,
   X,
-} from "lucide-react";
-import { ImmersivePlayer } from "./components/ImmersivePlayer";
-import { FloatingDock } from "./shared/addon_ui";
-import { HomeView } from "./components/HomeView";
-import { LibraryView } from "./components/LibraryView";
-import { OidcConfig, ProviderLoginModal } from "./components/ProviderLoginModal";
-import { ProfileSheet, StorePanel } from "./components/StoreAndProfile";
-import { TvView } from "./components/TvView";
+} from 'lucide-react';
+import { ImmersivePlayer } from './components/ImmersivePlayer';
+import { FloatingDock } from './shared/addon_ui';
+import { HomeView } from './components/HomeView';
+import { LibraryView } from './components/LibraryView';
+import { OidcConfig, ProviderLoginModal } from './components/ProviderLoginModal';
+import { ProfileSheet, StorePanel } from './components/StoreAndProfile';
+import { TvView } from './components/TvView';
 import {
   BASE,
   ExtensionSummary,
@@ -32,9 +32,9 @@ import {
   extractDominantColors,
   listOpfsTracks,
   saveTrackOpfs,
-} from "./lib/api";
+} from './lib/api';
 
-type Tab = "home" | "search" | "library" | "store";
+type Tab = 'home' | 'search' | 'library' | 'store';
 
 interface AuthInfo {
   authenticated: boolean;
@@ -47,41 +47,42 @@ interface AuthInfo {
 }
 
 export function App() {
-  const isTvRoute = window.location.pathname.endsWith("/tv") || window.location.pathname.endsWith("/cast-receiver");
+  const isTvRoute =
+    window.location.pathname.endsWith('/tv') || window.location.pathname.endsWith('/cast-receiver');
   const [tvMode, setTvMode] = useState(isTvRoute);
-  const [tab, setTab] = useState<Tab>("home");
+  const [tab, setTab] = useState<Tab>('home');
   const [homeLoading, setHomeLoading] = useState(true);
   const [shelves, setShelves] = useState<HomeShelf[]>([]);
   const [recentTracks, setRecentTracks] = useState<TrackItem[]>([]);
   const [extensions, setExtensions] = useState<ExtensionSummary[]>([]);
   const [repos, setRepos] = useState<string[]>([]);
   const [capabilities, setCapabilities] = useState<Record<string, string>>({});
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('');
   const [searchResults, setSearchResults] = useState<TrackItem[]>([]);
   const [queue, setQueue] = useState<TrackItem[]>([]);
   const [currentTrack, setCurrentTrack] = useState<TrackItem | null>(null);
   const [playing, setPlaying] = useState(false);
   const [immersive, setImmersive] = useState(false);
-  const [colors, setColors] = useState<[string, string, string]>(["#1ed760", "#4f46e5", "#0ea5e9"]);
+  const [colors, setColors] = useState<[string, string, string]>(['#1ed760', '#4f46e5', '#0ea5e9']);
   const [lyrics, setLyrics] = useState<string[]>([]);
   const [offlineTracks, setOfflineTracks] = useState<TrackItem[]>([]);
   const [localTracks, setLocalTracks] = useState<TrackItem[]>([]);
-  const [sessionUrl, setSessionUrl] = useState("");
+  const [sessionUrl, setSessionUrl] = useState('');
   const [auth, setAuth] = useState<AuthInfo | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [passQr, setPassQr] = useState<{ payload?: string; qr_url?: string } | null>(null);
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState('');
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const notify = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast(""), 3200);
+    window.setTimeout(() => setToast(''), 3200);
   };
 
   const refreshAll = useCallback(async () => {
     try {
-      const me = await apiFetch<AuthInfo>("/api/v1/auth/me");
+      const me = await apiFetch<AuthInfo>('/api/v1/auth/me');
       setAuth(me);
       if (!me.authenticated) {
         setLoginModalOpen(true);
@@ -90,10 +91,12 @@ export function App() {
       }
       setLoginModalOpen(false);
       const [statusRes, homeRes, extRes, histRes] = await Promise.all([
-        apiFetch<{ capabilities: Record<string, string> }>("/api/v1/status"),
-        apiFetch<{ shelves: HomeShelf[] }>("/api/v1/library/home"),
-        apiFetch<{ extensions: ExtensionSummary[]; repos: string[] }>("/api/v1/extensions"),
-        apiFetch<{ items?: TrackItem[]; recent?: TrackItem[] }>("/api/v1/history/recent").catch(() => ({ items: [] })),
+        apiFetch<{ capabilities: Record<string, string> }>('/api/v1/status'),
+        apiFetch<{ shelves: HomeShelf[] }>('/api/v1/library/home'),
+        apiFetch<{ extensions: ExtensionSummary[]; repos: string[] }>('/api/v1/extensions'),
+        apiFetch<{ items?: TrackItem[]; recent?: TrackItem[] }>('/api/v1/history/recent').catch(
+          () => ({ items: [] })
+        ),
       ]);
       setCapabilities(statusRes.capabilities || {});
       setShelves(homeRes.shelves || []);
@@ -101,7 +104,7 @@ export function App() {
       setRepos(extRes.repos || []);
       setRecentTracks(histRes.items || []);
       const opfs = await listOpfsTracks();
-      setOfflineTracks(opfs.map((f) => ({ title: f.name, artist: "Offline OPFS" })));
+      setOfflineTracks(opfs.map((f) => ({ title: f.name, artist: 'Offline OPFS' })));
     } catch {
       // ignore transient startup errors
     } finally {
@@ -111,12 +114,12 @@ export function App() {
 
   useEffect(() => {
     void refreshAll();
-    const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const ws = new WebSocket(`${wsProto}//${window.location.host}${BASE}/ws`);
     ws.onmessage = (ev) => {
       try {
         const msg = JSON.parse(ev.data) as { event?: string };
-        if (msg.event === "extensions_changed" || msg.event === "pass_received") void refreshAll();
+        if (msg.event === 'extensions_changed' || msg.event === 'pass_received') void refreshAll();
       } catch {
         // ignore
       }
@@ -135,33 +138,40 @@ export function App() {
       setQueue((q) => [...q, track]);
     }
     try {
-      let src = track.objectUrl || "";
+      let src = track.objectUrl || '';
       if (!src) {
-        const resolved = await apiFetch<{ source?: { result?: { url?: string } } }>("/api/v1/resolve/audio", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title: track.title, artist: track.artist, uri: track.uri }),
-        });
-        src = resolved.source?.result?.url || "";
+        const resolved = await apiFetch<{ source?: { result?: { url?: string } } }>(
+          '/api/v1/resolve/audio',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: track.title, artist: track.artist, uri: track.uri }),
+          }
+        );
+        src = resolved.source?.result?.url || '';
       }
       if (src && audioRef.current) {
         audioRef.current.src = src;
         await audioRef.current.play();
         setPlaying(true);
       }
-      if ("mediaSession" in navigator) {
+      if ('mediaSession' in navigator) {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: track.title,
           artist: track.artist,
           artwork: track.artwork ? [{ src: track.artwork }] : [],
         });
       }
-      const lyr = await apiFetch<{ lyrics?: { result?: { lines?: string[] } }[] }>("/api/v1/resolve/lyrics", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: track.title, artist: track.artist }),
-      }).catch(() => ({ lyrics: [] }));
-      const firstLines = lyr.lyrics?.find((x) => Array.isArray(x.result?.lines))?.result?.lines || [];
+      const lyr = await apiFetch<{ lyrics?: { result?: { lines?: string[] } }[] }>(
+        '/api/v1/resolve/lyrics',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: track.title, artist: track.artist }),
+        }
+      ).catch(() => ({ lyrics: [] }));
+      const firstLines =
+        lyr.lyrics?.find((x) => Array.isArray(x.result?.lines))?.result?.lines || [];
       setLyrics(firstLines);
     } catch (e) {
       notify((e as Error).message);
@@ -185,7 +195,9 @@ export function App() {
       const res = await apiFetch<{ results?: { result?: TrackItem[] }[] }>(
         `/api/v1/search?q=${encodeURIComponent(query)}`
       );
-      setSearchResults((res.results || []).flatMap((r) => (Array.isArray(r.result) ? r.result : [])));
+      setSearchResults(
+        (res.results || []).flatMap((r) => (Array.isArray(r.result) ? r.result : []))
+      );
     } catch (e) {
       notify((e as Error).message);
     }
@@ -193,13 +205,13 @@ export function App() {
 
   const createGroupSession = async () => {
     try {
-      const res = await apiFetch<{ share_url: string }>("/api/v1/sessions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: "Live Collaborative Session" }),
+      const res = await apiFetch<{ share_url: string }>('/api/v1/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Live Collaborative Session' }),
       });
       setSessionUrl(res.share_url);
-      notify("Collaborative session ready");
+      notify('Collaborative session ready');
     } catch (e) {
       notify((e as Error).message);
     }
@@ -230,13 +242,13 @@ export function App() {
   }
 
   const headerTitle =
-    tab === "home"
-      ? "Home"
-      : tab === "search"
-        ? "Search"
-        : tab === "library"
-          ? "Your Library"
-          : "Extension Store";
+    tab === 'home'
+      ? 'Home'
+      : tab === 'search'
+        ? 'Search'
+        : tab === 'library'
+          ? 'Your Library'
+          : 'Extension Store';
 
   return (
     <div className="relative min-h-screen bg-black text-white">
@@ -250,25 +262,33 @@ export function App() {
         {/* Desktop / HA Ingress Left Sidebar */}
         <aside className="hidden w-60 shrink-0 flex-col gap-2 border-r border-white/[0.08] p-4 md:sticky md:top-0 md:flex md:h-screen">
           <div className="mb-4 flex items-center gap-3 px-2">
-            <img src={`${BASE}/icon.png`} alt="Revera" className="h-9 w-9 rounded-xl object-cover" />
+            <img
+              src={`${BASE}/icon.png`}
+              alt="Revera"
+              className="h-9 w-9 rounded-xl object-cover"
+            />
             <div className="min-w-0">
               <div className="truncate text-sm font-bold">Revera Hub</div>
-              <div className="truncate text-[11px] text-white/50">{auth?.display_name || "Home Assistant"}</div>
+              <div className="truncate text-[11px] text-white/50">
+                {auth?.display_name || 'Home Assistant'}
+              </div>
             </div>
           </div>
           {(
             [
-              ["home", "Home", Home],
-              ["search", "Search", Search],
-              ["library", "Your Library", Library],
-              ["store", "Extension Store", Store],
+              ['home', 'Home', Home],
+              ['search', 'Search', Search],
+              ['library', 'Your Library', Library],
+              ['store', 'Extension Store', Store],
             ] as const
           ).map(([id, label, Icon]) => (
             <button
               key={id}
               onClick={() => setTab(id)}
               className={`revera-spring flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold ${
-                tab === id ? "bg-white text-black" : "text-white/75 hover:bg-white/[0.08] hover:text-white"
+                tab === id
+                  ? 'bg-white text-black'
+                  : 'text-white/75 hover:bg-white/[0.08] hover:text-white'
               }`}
             >
               <Icon className="h-4 w-4" /> {label}
@@ -318,7 +338,7 @@ export function App() {
                 {auth?.avatar_url ? (
                   <img src={auth.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover" />
                 ) : (
-                  (auth?.display_name || "R").slice(0, 1).toUpperCase()
+                  (auth?.display_name || 'R').slice(0, 1).toUpperCase()
                 )}
               </button>
             </div>
@@ -330,24 +350,24 @@ export function App() {
             </div>
           )}
 
-          {tab === "home" && (
+          {tab === 'home' && (
             <HomeView
               loading={homeLoading}
               shelves={shelves}
               recentTracks={recentTracks}
               offlineTracks={offlineTracks}
               onPlayTrack={playTrack}
-              onOpenStore={() => setTab("store")}
+              onOpenStore={() => setTab('store')}
             />
           )}
 
-          {tab === "search" && (
+          {tab === 'search' && (
             <div className="space-y-4">
               <div className="flex gap-2">
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && void handleSearch()}
+                  onKeyDown={(e) => e.key === 'Enter' && void handleSearch()}
                   placeholder="Songs, artists, podcasts..."
                   className="flex-1 rounded-full border border-white/10 bg-white/[0.08] px-5 py-3 text-sm text-white outline-none placeholder:text-white/45"
                 />
@@ -364,7 +384,10 @@ export function App() {
                     key={`${track.title}-${idx}`}
                     className="flex items-center justify-between gap-3 rounded-2xl bg-white/[0.05] px-3.5 py-2.5"
                   >
-                    <button onClick={() => void playTrack(track)} className="min-w-0 flex-1 text-left">
+                    <button
+                      onClick={() => void playTrack(track)}
+                      className="min-w-0 flex-1 text-left"
+                    >
                       <div className="truncate text-sm font-semibold">{track.title}</div>
                       <div className="truncate text-xs text-white/55">{track.artist}</div>
                     </button>
@@ -380,7 +403,7 @@ export function App() {
             </div>
           )}
 
-          {tab === "library" && (
+          {tab === 'library' && (
             <LibraryView
               offlineTracks={offlineTracks}
               localTracks={localTracks}
@@ -390,43 +413,47 @@ export function App() {
                 if (!files) return;
                 setLocalTracks(
                   Array.from(files)
-                    .filter((f) => f.type.startsWith("audio/"))
-                    .map((f) => ({ title: f.name, artist: "Local File", objectUrl: URL.createObjectURL(f) }))
+                    .filter((f) => f.type.startsWith('audio/'))
+                    .map((f) => ({
+                      title: f.name,
+                      artist: 'Local File',
+                      objectUrl: URL.createObjectURL(f),
+                    }))
                 );
               }}
-              onOpenStore={() => setTab("store")}
+              onOpenStore={() => setTab('store')}
             />
           )}
 
-          {tab === "store" && (
+          {tab === 'store' && (
             <StorePanel
               extensions={extensions}
               repos={repos}
               onRefresh={() => void refreshAll()}
               onAddRepo={async (url) => {
-                await apiFetch("/api/v1/extensions/repos", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
+                await apiFetch('/api/v1/extensions/repos', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ url }),
                 });
                 await refreshAll();
               }}
               onUploadZip={async (file) => {
                 const fd = new FormData();
-                fd.append("file", file);
-                await fetch(`${BASE}/api/v1/extensions/upload`, { method: "POST", body: fd });
+                fd.append('file', file);
+                await fetch(`${BASE}/api/v1/extensions/upload`, { method: 'POST', body: fd });
                 await refreshAll();
               }}
               onToggleExtension={async (id, enabled) => {
                 await apiFetch(`/api/v1/extensions/${id}/toggle`, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ enabled }),
                 });
                 await refreshAll();
               }}
               onApproveUpdate={async (id) => {
-                await apiFetch(`/api/v1/extensions/${id}/approve-update`, { method: "POST" });
+                await apiFetch(`/api/v1/extensions/${id}/approve-update`, { method: 'POST' });
                 await refreshAll();
               }}
             />
@@ -438,10 +465,13 @@ export function App() {
       {currentTrack && (
         <div
           className="fixed inset-x-3 z-30 md:right-6 md:bottom-5 md:left-auto md:w-96"
-          style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 84px)" }}
+          style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 84px)' }}
         >
           <div className="glass-pill gpu-layer flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5">
-            <button onClick={() => setImmersive(true)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+            <button
+              onClick={() => setImmersive(true)}
+              className="flex min-w-0 flex-1 items-center gap-3 text-left"
+            >
               <img
                 src={currentTrack.artwork || `${BASE}/icon.png`}
                 alt=""
@@ -456,16 +486,29 @@ export function App() {
               <button onClick={() => stepQueue(-1)} className="p-2 text-white/65 hover:text-white">
                 <SkipBack className="h-4 w-4" />
               </button>
-              <button onClick={togglePlay} className="grid h-9 w-9 place-items-center rounded-full bg-white text-black">
-                {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current" />}
+              <button
+                onClick={togglePlay}
+                className="grid h-9 w-9 place-items-center rounded-full bg-white text-black"
+              >
+                {playing ? (
+                  <Pause className="h-4 w-4" />
+                ) : (
+                  <Play className="h-4 w-4 fill-current" />
+                )}
               </button>
               <button onClick={() => stepQueue(1)} className="p-2 text-white/65 hover:text-white">
                 <SkipForward className="h-4 w-4" />
               </button>
-              <button onClick={() => setImmersive(true)} className="hidden p-2 text-white/65 hover:text-white sm:block">
+              <button
+                onClick={() => setImmersive(true)}
+                className="hidden p-2 text-white/65 hover:text-white sm:block"
+              >
                 <Cast className="h-4 w-4" />
               </button>
-              <button onClick={() => setImmersive(true)} className="p-2 text-white/65 hover:text-white">
+              <button
+                onClick={() => setImmersive(true)}
+                className="p-2 text-white/65 hover:text-white"
+              >
                 <Maximize2 className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -477,21 +520,21 @@ export function App() {
       <FloatingDock
         className="md:hidden"
         tabs={[
-          { id: "home", label: "Home", icon: <Home className="h-5 w-5" /> },
+          { id: 'home', label: 'Home', icon: <Home className="h-5 w-5" /> },
           {
-            id: "library",
-            label: "Your Library",
+            id: 'library',
+            label: 'Your Library',
             icon: <Library className="h-5 w-5" />,
-            activeMatch: tab === "library" || tab === "store",
+            activeMatch: tab === 'library' || tab === 'store',
           },
         ]}
         activeTab={tab}
         onSelect={(id) => setTab(id)}
         actionButton={{
-          ariaLabel: "Search",
+          ariaLabel: 'Search',
           icon: <Search className="h-5 w-5" />,
-          active: tab === "search",
-          onClick: () => setTab("search"),
+          active: tab === 'search',
+          onClick: () => setTab('search'),
         }}
       />
 
@@ -502,7 +545,7 @@ export function App() {
         onClose={auth?.authenticated ? () => setLoginModalOpen(false) : undefined}
         onAuthenticated={refreshAll}
         onShowPassQr={async () => {
-          const qr = await apiFetch<{ payload?: string; qr_url?: string }>("/api/v1/pass/qr");
+          const qr = await apiFetch<{ payload?: string; qr_url?: string }>('/api/v1/pass/qr');
           setPassQr(qr);
         }}
       />
@@ -514,15 +557,15 @@ export function App() {
         sessionUrl={sessionUrl}
         onClose={() => setProfileOpen(false)}
         onOpenLogin={() => setLoginModalOpen(true)}
-        onOpenStore={() => setTab("store")}
+        onOpenStore={() => setTab('store')}
         onOpenTv={() => setTvMode(true)}
         onOpenPassQr={async () => {
-          const qr = await apiFetch<{ payload?: string; qr_url?: string }>("/api/v1/pass/qr");
+          const qr = await apiFetch<{ payload?: string; qr_url?: string }>('/api/v1/pass/qr');
           setPassQr(qr);
         }}
         onCreateSession={createGroupSession}
         onLogout={async () => {
-          await apiFetch("/api/v1/auth/logout", { method: "POST" });
+          await apiFetch('/api/v1/auth/logout', { method: 'POST' });
           setProfileOpen(false);
           await refreshAll();
         }}
@@ -539,7 +582,9 @@ export function App() {
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="text-xs text-white/60">Scan in the Revera Android app to transfer cookies &amp; extensions.</p>
+            <p className="text-xs text-white/60">
+              Scan in the Revera Android app to transfer cookies &amp; extensions.
+            </p>
             <code className="block break-all rounded-2xl bg-black/60 p-3 text-[10px] text-[#1ed760]">
               {passQr.payload || passQr.qr_url}
             </code>
@@ -555,7 +600,7 @@ export function App() {
         onTogglePlay={togglePlay}
         onPrev={() => stepQueue(-1)}
         onNext={() => stepQueue(1)}
-        onCast={() => notify("Use Cast button or TV mode to cast playback")}
+        onCast={() => notify('Use Cast button or TV mode to cast playback')}
         queue={queue}
         onReorderQueue={setQueue}
         onSelectTrack={playTrack}

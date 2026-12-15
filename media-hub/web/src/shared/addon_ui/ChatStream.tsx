@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useState } from 'react';
 
 export interface AddonChatMessage {
   id: string;
-  role: "user" | "assistant" | "system";
+  role: 'user' | 'assistant' | 'system';
   author?: string;
   text: string;
   timestamp?: string;
-  status?: "sending" | "sent" | "error";
+  status?: 'sending' | 'sent' | 'error';
 }
 
 export interface ChatStreamProps {
@@ -16,13 +16,18 @@ export interface ChatStreamProps {
   onSend: (text: string) => void | Promise<void>;
 }
 
-export function ChatStream({ messages, placeholder = "Send message...", sending = false, onSend }: ChatStreamProps) {
-  const [draft, setDraft] = useState("");
+export function ChatStream({
+  messages,
+  placeholder = 'Send message...',
+  sending = false,
+  onSend,
+}: ChatStreamProps) {
+  const [draft, setDraft] = useState('');
 
   const submit = async () => {
     const trimmed = draft.trim();
     if (!trimmed || sending) return;
-    setDraft("");
+    setDraft('');
     await onSend(trimmed);
   };
 
@@ -36,11 +41,11 @@ export function ChatStream({ messages, placeholder = "Send message...", sending 
             <div
               key={m.id}
               className={`max-w-[85%] rounded-2xl border px-3.5 py-2.5 text-sm ${
-                m.role === "user"
-                  ? "self-end border-[#1ed760]/30 bg-[#1ed760]/15"
-                  : m.role === "system"
-                    ? "self-center border-white/10 bg-white/5 text-xs text-white/60"
-                    : "self-start border-white/10 bg-white/[0.06]"
+                m.role === 'user'
+                  ? 'self-end border-[#1ed760]/30 bg-[#1ed760]/15'
+                  : m.role === 'system'
+                    ? 'self-center border-white/10 bg-white/5 text-xs text-white/60'
+                    : 'self-start border-white/10 bg-white/[0.06]'
               }`}
             >
               <div className="mb-1 flex items-center justify-between gap-3 text-[11px] text-white/50">
@@ -61,7 +66,7 @@ export function ChatStream({ messages, placeholder = "Send message...", sending 
           placeholder={placeholder}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
+            if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();
               void submit();
             }
@@ -74,7 +79,7 @@ export function ChatStream({ messages, placeholder = "Send message...", sending 
           onClick={() => void submit()}
           className="rounded-xl bg-[#1ed760] px-4 py-2 text-xs font-bold text-black disabled:opacity-40"
         >
-          {sending ? "..." : "Send"}
+          {sending ? '...' : 'Send'}
         </button>
       </div>
     </div>

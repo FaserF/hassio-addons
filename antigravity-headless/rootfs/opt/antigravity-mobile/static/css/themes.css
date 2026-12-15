@@ -3,31 +3,32 @@
    ========================================================================== */
 
 @font-face {
-  font-family: "IBM Plex Sans";
+  font-family: 'IBM Plex Sans';
   font-style: normal;
   font-weight: 100 700;
   font-display: swap;
-  src: url("../fonts/ibm-plex-sans-latin-var.woff2") format("woff2");
+  src: url('../fonts/ibm-plex-sans-latin-var.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: "IBM Plex Mono";
+  font-family: 'IBM Plex Mono';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("../fonts/ibm-plex-mono-latin-400.woff2") format("woff2");
+  src: url('../fonts/ibm-plex-mono-latin-400.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: "IBM Plex Mono";
+  font-family: 'IBM Plex Mono';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("../fonts/ibm-plex-mono-latin-500.woff2") format("woff2");
+  src: url('../fonts/ibm-plex-mono-latin-500.woff2') format('woff2');
 }
 
 :root {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --bg: #111318;
   --surface: #1a1d24;
@@ -106,7 +107,7 @@
   --safe-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--safe-bottom-offset)));
 }
 
-[data-theme="light"] {
+[data-theme='light'] {
   --bg: #f4f6f9;
   --surface: #ffffff;
   --surface-2: #eef2f7;
@@ -141,9 +142,9 @@
 }
 
 /* Optional Minimal theme: pure token overrides so all components inherit automatically. */
-[data-ui-theme="minimal"] {
-  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+[data-ui-theme='minimal'] {
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --bg: #111110;
   --surface: #1a1a18;
   --surface-2: #222220;
@@ -216,7 +217,7 @@
   --stop-text: var(--inverse-text);
 }
 
-[data-ui-theme="minimal"][data-theme="light"] {
+[data-ui-theme='minimal'][data-theme='light'] {
   --bg: #f6f5f1;
   --surface: #ffffff;
   --surface-2: #f0eee9;
@@ -254,9 +255,8 @@
   --shadow: 0 12px 32px rgba(28, 27, 25, 0.12);
 }
 
-[data-ui-emoji="false"] .brand-icon,
-[data-ui-emoji="false"] .empty-logo,
-[data-ui-emoji="false"] .chip-icon {
+[data-ui-emoji='false'] .brand-icon,
+[data-ui-emoji='false'] .empty-logo,
+[data-ui-emoji='false'] .chip-icon {
   display: none;
 }
-

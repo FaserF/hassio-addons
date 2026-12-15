@@ -1,7 +1,7 @@
-import { useEffect } from "react";
-import { motion } from "framer-motion";
-import { Pause, Play, SkipBack, SkipForward, Tv } from "lucide-react";
-import type { HomeShelf, TrackItem } from "../lib/api";
+import { useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { Pause, Play, SkipBack, SkipForward, Tv } from 'lucide-react';
+import type { HomeShelf, TrackItem } from '../lib/api';
 
 interface Props {
   shelves: HomeShelf[];
@@ -26,19 +26,19 @@ export function TvView({
 }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "MediaPlayPause") {
+      if (e.key === 'MediaPlayPause') {
         e.preventDefault();
         onTogglePlay();
-      } else if (e.key === "MediaTrackNext") {
+      } else if (e.key === 'MediaTrackNext') {
         e.preventDefault();
         onNext();
-      } else if (e.key === "MediaTrackPrevious") {
+      } else if (e.key === 'MediaTrackPrevious') {
         e.preventDefault();
         onPrev();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [onTogglePlay, onNext, onPrev]);
 
   return (
@@ -62,18 +62,21 @@ export function TvView({
       <div className="mx-auto mt-8 grid max-w-6xl grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="glass-panel flex flex-col items-center rounded-3xl p-8 text-center">
           <motion.img
-            src={track?.artwork || "icon.png"}
-            alt={track?.title || "Cover"}
+            src={track?.artwork || 'icon.png'}
+            alt={track?.title || 'Cover'}
             animate={{ scale: isPlaying ? 1 : 0.94 }}
             className="gpu-layer aspect-square w-52 rounded-2xl object-cover shadow-2xl"
           />
-          <h2 className="mt-5 text-xl font-bold">{track?.title || "Ready to Play"}</h2>
-          <p className="text-sm text-zinc-400">{track?.artist || "Use D-Pad to pick a track"}</p>
+          <h2 className="mt-5 text-xl font-bold">{track?.title || 'Ready to Play'}</h2>
+          <p className="text-sm text-zinc-400">{track?.artist || 'Use D-Pad to pick a track'}</p>
           <div className="mt-6 flex items-center gap-4">
             <button onClick={onPrev} className="tv-focus glass-panel rounded-full p-4">
               <SkipBack className="h-6 w-6" />
             </button>
-            <button onClick={onTogglePlay} className="tv-focus rounded-full bg-emerald-400 p-5 text-black">
+            <button
+              onClick={onTogglePlay}
+              className="tv-focus rounded-full bg-emerald-400 p-5 text-black"
+            >
               {isPlaying ? <Pause className="h-7 w-7" /> : <Play className="h-7 w-7" />}
             </button>
             <button onClick={onNext} className="tv-focus glass-panel rounded-full p-4">
@@ -97,7 +100,7 @@ export function TvView({
                         className="tv-focus rounded-2xl bg-white/5 p-3 text-left transition hover:bg-white/10"
                       >
                         <img
-                          src={item.artwork || "icon.png"}
+                          src={item.artwork || 'icon.png'}
                           alt={item.title}
                           className="aspect-square w-full rounded-xl object-cover"
                         />
@@ -110,7 +113,8 @@ export function TvView({
               ))
             ) : (
               <p className="text-sm text-zinc-400">
-                No Home shelves loaded yet. Install orpheon-fresh-home in Store or connect a session.
+                No Home shelves loaded yet. Install orpheon-fresh-home in Store or connect a
+                session.
               </p>
             )}
           </div>

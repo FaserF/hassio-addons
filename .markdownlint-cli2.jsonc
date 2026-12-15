@@ -4,11 +4,11 @@
     "MD007": false,
     "MD013": false,
     "MD024": {
-      "siblings_only": true
+      "siblings_only": true,
     },
     "MD025": false,
     "MD026": {
-      "punctuation": ".,;!"
+      "punctuation": ".,;!",
     },
     "MD029": false,
     "MD030": false,
@@ -16,14 +16,7 @@
     "MD036": false,
     "MD041": false,
     "MD051": false,
-    "MD060": false
+    "MD060": false,
   },
-  "ignores": [
-    "CHANGELOG.md",
-    "node_modules/**",
-    ".venv/**",
-    "venv/**",
-    "site/**",
-    ".git/**"
-  ]
+  "ignores": ["CHANGELOG.md", "node_modules/**", ".venv/**", "venv/**", "site/**", ".git/**"],
 }

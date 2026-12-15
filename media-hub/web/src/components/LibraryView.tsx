@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { FolderOpen, HardDriveDownload, Play, Store } from "lucide-react";
-import { TrackItem } from "../lib/api";
+import { useState } from 'react';
+import { FolderOpen, HardDriveDownload, Play, Store } from 'lucide-react';
+import { TrackItem } from '../lib/api';
 
 interface LibraryViewProps {
   offlineTracks: TrackItem[];
@@ -11,7 +11,7 @@ interface LibraryViewProps {
   onOpenStore: () => void;
 }
 
-const TABS = ["All", "Offline", "Local Files", "Recent"] as const;
+const TABS = ['All', 'Offline', 'Local Files', 'Recent'] as const;
 
 export function LibraryView({
   offlineTracks,
@@ -21,16 +21,16 @@ export function LibraryView({
   onPickLocalFolder,
   onOpenStore,
 }: LibraryViewProps) {
-  const [tab, setTab] = useState<(typeof TABS)[number]>("All");
+  const [tab, setTab] = useState<(typeof TABS)[number]>('All');
 
   const rows: { label: string; items: TrackItem[] }[] = [];
-  if (tab === "All" || tab === "Offline") {
+  if (tab === 'All' || tab === 'Offline') {
     rows.push({ label: `Offline Downloads (${offlineTracks.length})`, items: offlineTracks });
   }
-  if (tab === "All" || tab === "Local Files") {
+  if (tab === 'All' || tab === 'Local Files') {
     rows.push({ label: `Local Device Audio (${localTracks.length})`, items: localTracks });
   }
-  if (tab === "All" || tab === "Recent") {
+  if (tab === 'All' || tab === 'Recent') {
     rows.push({ label: `Recently Played (${recentTracks.length})`, items: recentTracks });
   }
 
@@ -44,7 +44,9 @@ export function LibraryView({
               key={chip}
               onClick={() => setTab(chip)}
               className={`revera-spring shrink-0 rounded-full px-4 py-1.5 text-[13px] font-semibold active:scale-95 ${
-                active ? "bg-white text-black" : "bg-white/[0.08] text-white/90 hover:bg-white/[0.14]"
+                active
+                  ? 'bg-white text-black'
+                  : 'bg-white/[0.08] text-white/90 hover:bg-white/[0.14]'
               }`}
             >
               {chip}
@@ -77,7 +79,9 @@ export function LibraryView({
       <div className="space-y-6">
         {rows.map((section) => (
           <section key={section.label} className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-white/45">{section.label}</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-white/45">
+              {section.label}
+            </h3>
             {section.items.length === 0 ? (
               <div className="rounded-2xl bg-white/[0.03] px-4 py-4 text-xs text-white/45">
                 Nothing here yet.
@@ -92,14 +96,20 @@ export function LibraryView({
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       {item.artwork ? (
-                        <img src={item.artwork} alt="" className="h-11 w-11 shrink-0 rounded-xl object-cover" />
+                        <img
+                          src={item.artwork}
+                          alt=""
+                          className="h-11 w-11 shrink-0 rounded-xl object-cover"
+                        />
                       ) : (
                         <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/[0.08]">
                           <HardDriveDownload className="h-4 w-4 text-white/55" />
                         </div>
                       )}
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-semibold text-white">{item.title}</div>
+                        <div className="truncate text-sm font-semibold text-white">
+                          {item.title}
+                        </div>
                         <div className="truncate text-xs text-white/55">{item.artist}</div>
                       </div>
                     </div>

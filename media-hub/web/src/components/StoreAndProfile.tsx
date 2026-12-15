@@ -1,6 +1,18 @@
-import { useState } from "react";
-import { AlertTriangle, CheckCircle2, Copy, Download, LogOut, QrCode, RefreshCw, Store, Tv, Users, X } from "lucide-react";
-import { ExtensionSummary } from "../lib/api";
+import { useState } from 'react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Copy,
+  Download,
+  LogOut,
+  QrCode,
+  RefreshCw,
+  Store,
+  Tv,
+  Users,
+  X,
+} from 'lucide-react';
+import { ExtensionSummary } from '../lib/api';
 
 interface StorePanelProps {
   extensions: ExtensionSummary[];
@@ -21,7 +33,7 @@ export function StorePanel({
   onToggleExtension,
   onApproveUpdate,
 }: StorePanelProps) {
-  const [repoInput, setRepoInput] = useState("");
+  const [repoInput, setRepoInput] = useState('');
 
   return (
     <div className="space-y-4">
@@ -48,7 +60,7 @@ export function StorePanel({
             onClick={async () => {
               if (!repoInput.trim()) return;
               await onAddRepo(repoInput.trim());
-              setRepoInput("");
+              setRepoInput('');
             }}
             className="rounded-full bg-[#1ed760] px-4 py-2 text-xs font-bold text-black"
           >
@@ -70,7 +82,10 @@ export function StorePanel({
         {repos.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {repos.map((r) => (
-              <span key={r} className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[10px] text-white/60">
+              <span
+                key={r}
+                className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[10px] text-white/60"
+              >
                 {r}
               </span>
             ))}
@@ -80,19 +95,25 @@ export function StorePanel({
 
       <div className="space-y-2.5">
         {extensions.map((ext) => (
-          <div key={ext.id} className="glass-panel flex items-center justify-between gap-3 rounded-2xl p-3.5">
+          <div
+            key={ext.id}
+            className="glass-panel flex items-center justify-between gap-3 rounded-2xl p-3.5"
+          >
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <span className="truncate">{ext.name}</span>
                 <span className="text-[11px] text-white/45">v{ext.version}</span>
                 {ext.private && (
-                  <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] text-amber-300">Private</span>
+                  <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] text-amber-300">
+                    Private
+                  </span>
                 )}
               </div>
               <div className="text-xs text-white/50">by {ext.author}</div>
               {ext.error_count > 0 && (
                 <div className="mt-1 flex items-center gap-1 text-[11px] text-amber-300">
-                  <AlertTriangle className="h-3 w-3" /> Errors: {ext.error_count}/3 ({ext.last_error})
+                  <AlertTriangle className="h-3 w-3" /> Errors: {ext.error_count}/3 (
+                  {ext.last_error})
                 </div>
               )}
             </div>
@@ -108,10 +129,10 @@ export function StorePanel({
               <button
                 onClick={() => void onToggleExtension(ext.id, !ext.enabled)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
-                  ext.enabled ? "bg-[#1ed760] text-black" : "bg-white/10 text-white/75"
+                  ext.enabled ? 'bg-[#1ed760] text-black' : 'bg-white/10 text-white/75'
                 }`}
               >
-                {ext.enabled ? "Enabled" : "Disabled"}
+                {ext.enabled ? 'Enabled' : 'Disabled'}
               </button>
             </div>
           </div>
@@ -156,16 +177,19 @@ export function ProfileSheet({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="grid h-11 w-11 place-items-center rounded-full bg-[#f43f72] text-base font-bold text-white">
-              {(user?.display_name || "R").slice(0, 1).toUpperCase()}
+              {(user?.display_name || 'R').slice(0, 1).toUpperCase()}
             </div>
             <div>
-              <div className="text-base font-bold">{user?.display_name || "Revera Listener"}</div>
+              <div className="text-base font-bold">{user?.display_name || 'Revera Listener'}</div>
               <div className="text-xs text-white/55">
-                {user?.provider || "local"} · {user?.role || "owner"}
+                {user?.provider || 'local'} · {user?.role || 'owner'}
               </div>
             </div>
           </div>
-          <button onClick={onClose} className="rounded-full bg-white/10 p-2 text-white/70 hover:text-white">
+          <button
+            onClick={onClose}
+            className="rounded-full bg-white/10 p-2 text-white/70 hover:text-white"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -235,7 +259,9 @@ export function ProfileSheet({
             <span
               key={k}
               className={`rounded-full px-2.5 py-1 text-[10px] font-medium ${
-                v === "available" ? "bg-[#1ed760]/15 text-[#1ed760]" : "bg-white/[0.07] text-white/50"
+                v === 'available'
+                  ? 'bg-[#1ed760]/15 text-[#1ed760]'
+                  : 'bg-white/[0.07] text-white/50'
               }`}
             >
               {k}: {v}

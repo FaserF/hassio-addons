@@ -455,10 +455,36 @@
 
   <body>
     <div class="container">
-      <div style="background:#b71c1c;color:#fff;border:3px solid #ff5252;border-radius:10px;padding:18px 20px;margin-bottom:20px;box-shadow:0 4px 16px rgba(183,28,28,0.5);">
-        <h2 style="margin:0 0 8px 0;font-size:20px;">⚠️ END OF LIFE / DEPRECATED ADD-ON — NO FURTHER UPDATES</h2>
-        <p style="margin:4px 0;"><strong>This add-on is deprecated and will no longer receive any updates or bug fixes.</strong></p>
-        <p style="margin:4px 0;">All Trade Republic functionality now runs natively inside the unified <a href="https://github.com/FaserF/ha-finance-hub" target="_blank" rel="noopener noreferrer" style="color:#ffeb3b;font-weight:bold;">FaserF/ha-finance-hub</a> integration.</p>
+      <div
+        style="
+          background: #b71c1c;
+          color: #fff;
+          border: 3px solid #ff5252;
+          border-radius: 10px;
+          padding: 18px 20px;
+          margin-bottom: 20px;
+          box-shadow: 0 4px 16px rgba(183, 28, 28, 0.5);
+        "
+      >
+        <h2 style="margin: 0 0 8px 0; font-size: 20px">
+          ⚠️ END OF LIFE / DEPRECATED ADD-ON — NO FURTHER UPDATES
+        </h2>
+        <p style="margin: 4px 0">
+          <strong
+            >This add-on is deprecated and will no longer receive any updates or bug fixes.</strong
+          >
+        </p>
+        <p style="margin: 4px 0">
+          All Trade Republic functionality now runs natively inside the unified
+          <a
+            href="https://github.com/FaserF/ha-finance-hub"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="color: #ffeb3b; font-weight: bold"
+            >FaserF/ha-finance-hub</a
+          >
+          integration.
+        </p>
       </div>
       <div class="header">
         <div style="flex: 1; min-width: 0; margin-right: 0.75rem">
@@ -567,9 +593,10 @@
               >
             </div>
             <div class="status-value" style="color: #60a5fa" id="ha-sync-val">
-              <span id="ha-sync-time">{{ last_sync_sec if last_sync_sec is not none else '' }}</span> (<span id="ha-req-count"
-                >{{ requests_count }}</span
+              <span id="ha-sync-time"
+                >{{ last_sync_sec if last_sync_sec is not none else '' }}</span
               >
+              (<span id="ha-req-count">{{ requests_count }}</span>
               <span data-i18n="queries">queries</span>)
             </div>
             <div
@@ -799,7 +826,9 @@
         <div class="alert alert-info" style="text-align: left; margin-bottom: 1.25rem">
           <b data-i18n="login_unified_title">📷 QR-Code Scan oder Zugangsdaten:</b><br />
           <span data-i18n="login_unified_hint"
-            >Scanne den QR-Code mit deiner Trade Republic App. Solange du unten nichts eintippst, gilt der QR-Code. Alternativ kannst du dich darunter direkt per Telefonnummer &amp; PIN anmelden.</span
+            >Scanne den QR-Code mit deiner Trade Republic App. Solange du unten nichts eintippst,
+            gilt der QR-Code. Alternativ kannst du dich darunter direkt per Telefonnummer &amp; PIN
+            anmelden.</span
           >
         </div>
 
@@ -844,7 +873,7 @@
               ></div>
               <span
                 data-i18n="qr_loading"
-                style="font-size: 0.85rem; color: #475569; font-weight: 500;"
+                style="font-size: 0.85rem; color: #475569; font-weight: 500"
               >
                 Loading QR code...
               </span>
@@ -859,10 +888,12 @@
           <div
             id="qr-unavailable-alert"
             class="alert alert-warning hidden"
-            style="margin-top: 1rem; text-align: left;"
+            style="margin-top: 1rem; text-align: left"
           >
-            ⚠️ <span data-i18n="qr_not_available">
-              QR code login is currently not provided by Trade Republic. Please use the fields below to sign in with your phone number &amp; PIN.
+            ⚠️
+            <span data-i18n="qr_not_available">
+              QR code login is currently not provided by Trade Republic. Please use the fields below
+              to sign in with your phone number &amp; PIN.
             </span>
           </div>
           <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem; justify-content: center">
@@ -870,7 +901,7 @@
               type="button"
               onclick="loadQRCode(true)"
               class="btn-secondary"
-              style="margin-top: 0; width: auto; padding: 0.55rem 1rem;"
+              style="margin-top: 0; width: auto; padding: 0.55rem 1rem"
             >
               🔄 <span data-i18n="btn_refresh_qr">Reload QR Code</span>
             </button>
@@ -878,17 +909,31 @@
               type="button"
               onclick="checkSession()"
               class="btn-primary"
-              style="margin-top: 0; background: #22c55e; width: auto; padding: 0.55rem 1rem;"
+              style="margin-top: 0; background: #22c55e; width: auto; padding: 0.55rem 1rem"
             >
               ✓ <span data-i18n="btn_check_qr">Check Status</span>
             </button>
           </div>
         </div>
 
-        <div style="display: flex; align-items: center; margin: 1.5rem 0; text-align: center; color: var(--muted); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
-          <div style="flex: 1; border-bottom: 1px solid var(--border);"></div>
-          <span style="padding: 0 0.85rem;" data-i18n="divider_or_credentials">— ODER MIT TELEFONNUMMER &amp; PIN —</span>
-          <div style="flex: 1; border-bottom: 1px solid var(--border);"></div>
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+          "
+        >
+          <div style="flex: 1; border-bottom: 1px solid var(--border)"></div>
+          <span style="padding: 0 0.85rem" data-i18n="divider_or_credentials"
+            >— ODER MIT TELEFONNUMMER &amp; PIN —</span
+          >
+          <div style="flex: 1; border-bottom: 1px solid var(--border)"></div>
         </div>
 
         <form

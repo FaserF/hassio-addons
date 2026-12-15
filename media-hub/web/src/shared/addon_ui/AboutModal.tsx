@@ -1,4 +1,4 @@
-import { OpenIssuesList } from "./OpenIssuesList";
+import { OpenIssuesList } from './OpenIssuesList';
 
 export interface AboutModalProps {
   open: boolean;
@@ -15,13 +15,13 @@ export function AboutModal({
   onClose,
   title,
   version,
-  license = "MIT / GPL-3.0",
+  license = 'MIT / GPL-3.0',
   githubRepo,
   credits = [],
 }: AboutModalProps) {
   if (!open) return null;
-  const repoUrl = githubRepo ? `https://github.com/${githubRepo}` : "";
-  const newIssueUrl = repoUrl ? `${repoUrl}/issues/new/choose` : "";
+  const repoUrl = githubRepo ? `https://github.com/${githubRepo}` : '';
+  const newIssueUrl = repoUrl ? `${repoUrl}/issues/new/choose` : '';
 
   return (
     <div
@@ -38,7 +38,11 @@ export function AboutModal({
               v{version} • {license}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold"
+          >
             Close
           </button>
         </div>
@@ -68,7 +72,9 @@ export function AboutModal({
 
         {credits.length > 0 && (
           <div className="mt-4">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-white/50">Credits</div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-white/50">
+              Credits
+            </div>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {credits.map((c) => (
                 <span key={c} className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs">
@@ -81,7 +87,9 @@ export function AboutModal({
 
         {githubRepo && (
           <div className="mt-5">
-            <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-white/50">Open Issues</div>
+            <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-white/50">
+              Open Issues
+            </div>
             <OpenIssuesList githubRepo={githubRepo} />
           </div>
         )}

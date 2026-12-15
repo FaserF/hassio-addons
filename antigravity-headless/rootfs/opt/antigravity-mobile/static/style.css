@@ -324,7 +324,7 @@ body {
 #btn-open-drawer.has-bg-running::after,
 #btn-open-drawer.has-bg-waiting::after,
 #btn-open-drawer.has-bg-ready::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 7px;
   right: 7px;
@@ -367,7 +367,10 @@ body {
   justify-content: center;
   cursor: pointer;
   opacity: 0.72;
-  transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
 }
 
 .session-more-btn:hover,
@@ -818,7 +821,10 @@ body {
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .meta-pill:hover {
@@ -1110,9 +1116,15 @@ body {
   line-height: 1.3;
 }
 
-.msg-assistant h1 { font-size: 1.25em; }
-.msg-assistant h2 { font-size: 1.15em; }
-.msg-assistant h3 { font-size: 1.05em; }
+.msg-assistant h1 {
+  font-size: 1.25em;
+}
+.msg-assistant h2 {
+  font-size: 1.15em;
+}
+.msg-assistant h3 {
+  font-size: 1.05em;
+}
 
 .msg-assistant ul,
 .msg-assistant ol {
@@ -1164,7 +1176,7 @@ body {
 }
 
 .md-file-link::before {
-  content: "📄";
+  content: '📄';
   font-size: 0.85em;
 }
 
@@ -1749,8 +1761,12 @@ body {
   animation: bounce 1.2s infinite ease-in-out;
 }
 
-.typing-indicator .dot:nth-child(2) { animation-delay: 0.15s; }
-.typing-indicator .dot:nth-child(3) { animation-delay: 0.3s; }
+.typing-indicator .dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing-indicator .dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
 
 /* Jump to bottom button */
 .scroll-bottom-btn {
@@ -1916,9 +1932,15 @@ body {
   font-weight: 700;
 }
 
-.usage-bucket-pct.high { color: var(--success); }
-.usage-bucket-pct.mid { color: var(--warning); }
-.usage-bucket-pct.low { color: var(--danger); }
+.usage-bucket-pct.high {
+  color: var(--success);
+}
+.usage-bucket-pct.mid {
+  color: var(--warning);
+}
+.usage-bucket-pct.low {
+  color: var(--danger);
+}
 
 .usage-bucket-bar {
   height: 7px;
@@ -1933,9 +1955,15 @@ body {
   transition: width 0.25s ease;
 }
 
-.usage-bucket-fill.high { background: var(--success); }
-.usage-bucket-fill.mid { background: var(--warning); }
-.usage-bucket-fill.low { background: var(--danger); }
+.usage-bucket-fill.high {
+  background: var(--success);
+}
+.usage-bucket-fill.mid {
+  background: var(--warning);
+}
+.usage-bucket-fill.low {
+  background: var(--danger);
+}
 
 .usage-bucket-note,
 .usage-footnote {
@@ -2444,7 +2472,9 @@ a.primary-btn {
     width: 300px;
     flex-shrink: 0;
     box-shadow: none;
-    transition: width 0.2s ease, opacity 0.18s ease;
+    transition:
+      width 0.2s ease,
+      opacity 0.18s ease;
   }
 
   .app-shell.sidebar-collapsed .drawer {
@@ -2544,13 +2574,26 @@ a.primary-btn {
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
 }
 
 @keyframes bounce {
-  0%, 80%, 100% { transform: scale(0.75); opacity: 0.5; }
-  40% { transform: scale(1.1); opacity: 1; }
+  0%,
+  80%,
+  100% {
+    transform: scale(0.75);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
 }
 
 /* ==========================================================================

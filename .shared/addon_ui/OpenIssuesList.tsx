@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { SkeletonBlock } from "./SkeletonBlock";
+import { useEffect, useState } from 'react';
+import { SkeletonBlock } from './SkeletonBlock';
 
 export interface AddonGitHubIssue {
   number: number;
@@ -15,7 +15,7 @@ export interface OpenIssuesListProps {
 export function OpenIssuesList({ githubRepo }: OpenIssuesListProps) {
   const [issues, setIssues] = useState<AddonGitHubIssue[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -24,7 +24,7 @@ export function OpenIssuesList({ githubRepo }: OpenIssuesListProps) {
       return;
     }
     fetch(`https://api.github.com/repos/${githubRepo}/issues?state=open&per_page=8`, {
-      headers: { Accept: "application/vnd.github+json" },
+      headers: { Accept: 'application/vnd.github+json' },
     })
       .then((res) => {
         if (!res.ok) throw new Error(`GitHub API ${res.status}`);
@@ -46,7 +46,8 @@ export function OpenIssuesList({ githubRepo }: OpenIssuesListProps) {
 
   if (loading) return <SkeletonBlock count={3} className="h-14 rounded-xl" />;
   if (error) return <p className="text-xs text-rose-400">Failed to load issues: {error}</p>;
-  if (!issues.length) return <p className="text-xs text-white/60">No open issues in {githubRepo}.</p>;
+  if (!issues.length)
+    return <p className="text-xs text-white/60">No open issues in {githubRepo}.</p>;
 
   return (
     <div className="divide-y divide-white/10">
@@ -61,7 +62,9 @@ export function OpenIssuesList({ githubRepo }: OpenIssuesListProps) {
           <div className="text-sm font-semibold">
             #{issue.number} {issue.title}
           </div>
-          <div className="mt-0.5 text-[11px] text-white/50">Opened {issue.created_at.slice(0, 10)}</div>
+          <div className="mt-0.5 text-[11px] text-white/50">
+            Opened {issue.created_at.slice(0, 10)}
+          </div>
         </a>
       ))}
     </div>

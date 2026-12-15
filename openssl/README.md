@@ -1,11 +1,13 @@
 # OpenSSL (Deprecated)
 
 <!-- DEPRECATION_NOTICE -->
+
 > [!CAUTION]
 > **DEPRECATED — NO FURTHER UPDATES**
 >
 > This add-on is deprecated and will no longer receive any updates or bug fixes.
 > All functionality has been replaced natively by **[FaserF/ha-cloudflare](https://github.com/FaserF/ha-cloudflare)**.
+
 <!-- /DEPRECATION_NOTICE -->
 
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/openssl/logo.png" width="100" alt="Logo" />

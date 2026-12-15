@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
 
 export interface GlassCardProps {
   children: ReactNode;
@@ -7,12 +7,19 @@ export interface GlassCardProps {
   onClick?: () => void;
 }
 
-export function GlassCard({ children, className = "", interactive = false, onClick }: GlassCardProps) {
+export function GlassCard({
+  children,
+  className = '',
+  interactive = false,
+  onClick,
+}: GlassCardProps) {
   return (
     <div
       onClick={onClick}
       className={`glass-panel faserf-gpu-layer rounded-2xl p-4 ${
-        interactive ? "faserf-spring cursor-pointer hover:-translate-y-0.5 hover:border-white/25" : ""
+        interactive
+          ? 'faserf-spring cursor-pointer hover:-translate-y-0.5 hover:border-white/25'
+          : ''
       } ${className}`}
     >
       {children}

@@ -1,7 +1,7 @@
-import { AnimatePresence, motion, Reorder } from "framer-motion";
-import { ChevronDown, Cast, Pause, Play, SkipBack, SkipForward, Sparkles } from "lucide-react";
-import { BASE, type TrackItem } from "../lib/api";
-import { MeshBackdrop } from "./MeshBackdrop";
+import { AnimatePresence, motion, Reorder } from 'framer-motion';
+import { ChevronDown, Cast, Pause, Play, SkipBack, SkipForward, Sparkles } from 'lucide-react';
+import { BASE, type TrackItem } from '../lib/api';
+import { MeshBackdrop } from './MeshBackdrop';
 
 interface Props {
   open: boolean;
@@ -19,7 +19,7 @@ interface Props {
   currentTime: number;
 }
 
-const SPRING = { type: "spring" as const, stiffness: 320, damping: 32, mass: 0.9 };
+const SPRING = { type: 'spring' as const, stiffness: 320, damping: 32, mass: 0.9 };
 
 export function ImmersivePlayer({
   open,
@@ -51,7 +51,7 @@ export function ImmersivePlayer({
           transition={SPRING}
           className="gpu-layer fixed inset-0 z-40 flex flex-col overflow-y-auto bg-black/80 p-6 backdrop-blur-3xl md:p-10"
         >
-          <MeshBackdrop colors={["#1ed760", "#4f46e5", "#f43f72"]} amoled={false} />
+          <MeshBackdrop colors={['#1ed760', '#4f46e5', '#f43f72']} amoled={false} />
           <div className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between">
             <button
               onClick={onClose}
@@ -71,7 +71,7 @@ export function ImmersivePlayer({
             <div className="flex flex-col items-center text-center">
               <motion.img
                 src={track?.artwork || `${BASE}/icon.png`}
-                alt={track?.title || "Cover"}
+                alt={track?.title || 'Cover'}
                 drag="x"
                 dragConstraints={{ left: 0, right: 0 }}
                 dragElastic={0.22}
@@ -84,9 +84,9 @@ export function ImmersivePlayer({
                 className="gpu-layer aspect-square w-64 cursor-grab rounded-3xl object-cover shadow-[0_32px_90px_rgba(0,0,0,0.7)] active:cursor-grabbing sm:w-80"
               />
               <h2 className="mt-6 text-2xl font-bold tracking-tight text-white">
-                {track?.title || "Not Playing"}
+                {track?.title || 'Not Playing'}
               </h2>
-              <p className="mt-1 text-sm text-zinc-400">{track?.artist || "Select a track"}</p>
+              <p className="mt-1 text-sm text-zinc-400">{track?.artist || 'Select a track'}</p>
 
               <div className="mt-6 flex items-center gap-5">
                 <motion.button
@@ -128,14 +128,16 @@ export function ImmersivePlayer({
                           scale: i === activeIdx ? 1.02 : 1,
                         }}
                         transition={{ duration: 0.25 }}
-                        className={`text-base font-medium ${i === activeIdx ? "text-white" : "text-zinc-400"}`}
+                        className={`text-base font-medium ${i === activeIdx ? 'text-white' : 'text-zinc-400'}`}
                       >
                         {line}
                       </motion.p>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-zinc-400">Synced lyrics &amp; annotations appear here when resolved by a lyrics extension.</p>
+                  <p className="text-sm text-zinc-400">
+                    Synced lyrics &amp; annotations appear here when resolved by a lyrics extension.
+                  </p>
                 )}
               </div>
 
@@ -143,7 +145,12 @@ export function ImmersivePlayer({
                 <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">
                   Live Draggable Queue ({queue.length})
                 </div>
-                <Reorder.Group axis="y" values={queue} onReorder={onReorderQueue} className="space-y-2">
+                <Reorder.Group
+                  axis="y"
+                  values={queue}
+                  onReorder={onReorderQueue}
+                  className="space-y-2"
+                >
                   {queue.map((item, idx) => (
                     <Reorder.Item
                       key={`${item.title}-${idx}`}

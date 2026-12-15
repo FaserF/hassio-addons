@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
 
 export interface DockTabItem<T extends string = string> {
   id: T;
@@ -25,7 +25,7 @@ export function FloatingDock<T extends string>({
   activeTab,
   onSelect,
   actionButton,
-  className = "",
+  className = '',
 }: FloatingDockProps<T>) {
   return (
     <nav
@@ -40,9 +40,9 @@ export function FloatingDock<T extends string>({
               key={tab.id}
               type="button"
               onClick={() => onSelect(tab.id)}
-              aria-current={isActive ? "page" : undefined}
+              aria-current={isActive ? 'page' : undefined}
               className={`faserf-spring flex flex-1 flex-col items-center justify-center rounded-full py-2 text-[11px] font-semibold ${
-                isActive ? "bg-white/[0.12] text-[#f43f72]" : "text-white/75 hover:text-white"
+                isActive ? 'bg-white/[0.12] text-[#f43f72]' : 'text-white/75 hover:text-white'
               }`}
             >
               <span className="mb-0.5 flex h-5 w-5 items-center justify-center">{tab.icon}</span>
@@ -58,7 +58,7 @@ export function FloatingDock<T extends string>({
           onClick={actionButton.onClick}
           aria-label={actionButton.ariaLabel}
           className={`glass-pill faserf-spring grid h-[58px] w-[58px] shrink-0 place-items-center rounded-full active:scale-95 ${
-            actionButton.active ? "text-[#f43f72]" : "text-white/85 hover:text-white"
+            actionButton.active ? 'text-[#f43f72]' : 'text-white/85 hover:text-white'
           }`}
         >
           {actionButton.icon}

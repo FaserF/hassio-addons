@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { CheckCircle2, KeyRound, Loader2, QrCode, ShieldCheck, UserCheck, X } from "lucide-react";
-import { BASE, apiFetch } from "../lib/api";
+import { useEffect, useState } from 'react';
+import { CheckCircle2, KeyRound, Loader2, QrCode, ShieldCheck, UserCheck, X } from 'lucide-react';
+import { BASE, apiFetch } from '../lib/api';
 
 export interface OidcConfig {
   enabled: boolean;
@@ -26,17 +26,17 @@ export function ProviderLoginModal({
   onAuthenticated,
   onShowPassQr,
 }: ProviderLoginModalProps) {
-  const [activeProvider, setActiveProvider] = useState<"spotify" | "youtube_music" | null>(null);
-  const [novncUrl, setNovncUrl] = useState("");
-  const [statusMsg, setStatusMsg] = useState("");
-  const [errorMsg, setErrorMsg] = useState("");
+  const [activeProvider, setActiveProvider] = useState<'spotify' | 'youtube_music' | null>(null);
+  const [novncUrl, setNovncUrl] = useState('');
+  const [statusMsg, setStatusMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
   const [busyProvider, setBusyProvider] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open || !oidc?.enabled || !oidc.force_sso) return;
-    if (sessionStorage.getItem("revera_oidc_auto_tried")) return;
-    sessionStorage.setItem("revera_oidc_auto_tried", "1");
-    void apiFetch<{ url?: string }>("/api/v1/auth/oidc/login")
+    if (sessionStorage.getItem('revera_oidc_auto_tried')) return;
+    sessionStorage.setItem('revera_oidc_auto_tried', '1');
+    void apiFetch<{ url?: string }>('/api/v1/auth/oidc/login')
       .then((res) => {
         if (res.url) window.location.href = res.url;
       })
@@ -72,21 +72,21 @@ export function ProviderLoginModal({
 
   if (!open) return null;
 
-  const startProviderLogin = async (provider: "spotify" | "youtube_music") => {
+  const startProviderLogin = async (provider: 'spotify' | 'youtube_music') => {
     setBusyProvider(provider);
-    setErrorMsg("");
-    setStatusMsg("");
+    setErrorMsg('');
+    setStatusMsg('');
     try {
       const res = await apiFetch<{ novnc_url: string; novnc_enabled: boolean }>(
-        "/api/v1/auth/provider-login/start",
+        '/api/v1/auth/provider-login/start',
         {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ provider }),
         }
       );
       if (!res.novnc_enabled) {
-        throw new Error("Interactive browser login (noVNC) is disabled in add-on config.");
+        throw new Error('Interactive browser login (noVNC) is disabled in add-on config.');
       }
       setNovncUrl(`${BASE}/${res.novnc_url}`);
       setActiveProvider(provider);
@@ -98,11 +98,11 @@ export function ProviderLoginModal({
   };
 
   const startOidcLogin = async () => {
-    setBusyProvider("oidc");
-    setErrorMsg("");
+    setBusyProvider('oidc');
+    setErrorMsg('');
     try {
-      const res = await apiFetch<{ url?: string }>("/api/v1/auth/oidc/login");
-      if (!res.url) throw new Error("OIDC authorization URL unavailable");
+      const res = await apiFetch<{ url?: string }>('/api/v1/auth/oidc/login');
+      if (!res.url) throw new Error('OIDC authorization URL unavailable');
       window.location.href = res.url;
     } catch (e) {
       setErrorMsg((e as Error).message);
@@ -111,10 +111,10 @@ export function ProviderLoginModal({
   };
 
   const handleGuest = async () => {
-    setBusyProvider("guest");
-    setErrorMsg("");
+    setBusyProvider('guest');
+    setErrorMsg('');
     try {
-      await apiFetch("/api/v1/auth/guest", { method: "POST" });
+      await apiFetch('/api/v1/auth/guest', { method: 'POST' });
       await onAuthenticated();
     } catch (e) {
       setErrorMsg((e as Error).message);
@@ -127,7 +127,7 @@ export function ProviderLoginModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-3 backdrop-blur-2xl md:p-6">
       <div
         className={`glass-panel gpu-layer relative flex flex-col overflow-hidden rounded-3xl ${
-          activeProvider ? "h-[88vh] w-full max-w-4xl" : "w-full max-w-md p-6"
+          activeProvider ? 'h-[88vh] w-full max-w-4xl' : 'w-full max-w-md p-6'
         }`}
       >
         {activeProvider ? (
@@ -137,7 +137,7 @@ export function ProviderLoginModal({
                 <Loader2 className="h-4 w-4 animate-spin text-[#1ed760]" />
                 <div>
                   <div className="text-sm font-semibold">
-                    Sign in with {activeProvider === "spotify" ? "Spotify" : "YouTube Music"}
+                    Sign in with {activeProvider === 'spotify' ? 'Spotify' : 'YouTube Music'}
                   </div>
                   <div className="text-[11px] text-white/55">
                     Complete sign-in below — Revera detects your session automatically.
@@ -161,10 +161,16 @@ export function ProviderLoginModal({
           <>
             <div className="mb-6 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <img src={`${BASE}/icon.png`} alt="Revera" className="h-11 w-11 rounded-2xl object-cover" />
+                <img
+                  src={`${BASE}/icon.png`}
+                  alt="Revera"
+                  className="h-11 w-11 rounded-2xl object-cover"
+                />
                 <div>
                   <h2 className="text-xl font-bold tracking-tight">Revera Media Hub</h2>
-                  <p className="text-xs text-white/55">Sign in with your streaming or SSO account</p>
+                  <p className="text-xs text-white/55">
+                    Sign in with your streaming or SSO account
+                  </p>
                 </div>
               </div>
               {onClose && (
@@ -195,26 +201,34 @@ export function ProviderLoginModal({
                   onClick={startOidcLogin}
                   className="revera-spring flex w-full items-center justify-center gap-2.5 rounded-full bg-sky-400 px-5 py-3.5 text-sm font-bold text-black hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
                 >
-                  {busyProvider === "oidc" ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
-                  {oidc.provider_name || "SSO via OIDC"}
+                  {busyProvider === 'oidc' ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <KeyRound className="h-4 w-4" />
+                  )}
+                  {oidc.provider_name || 'SSO via OIDC'}
                 </button>
               )}
 
               <button
                 disabled={busyProvider !== null}
-                onClick={() => startProviderLogin("spotify")}
+                onClick={() => startProviderLogin('spotify')}
                 className="revera-spring flex w-full items-center justify-center gap-2.5 rounded-full bg-[#1ed760] px-5 py-3.5 text-sm font-bold text-black hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
               >
-                {busyProvider === "spotify" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
+                {busyProvider === 'spotify' ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <ShieldCheck className="h-4 w-4" />
+                )}
                 Continue with Spotify
               </button>
 
               <button
                 disabled={busyProvider !== null}
-                onClick={() => startProviderLogin("youtube_music")}
+                onClick={() => startProviderLogin('youtube_music')}
                 className="revera-spring flex w-full items-center justify-center gap-2.5 rounded-full bg-white/10 px-5 py-3.5 text-sm font-semibold text-white hover:bg-white/15 active:scale-[0.98] disabled:opacity-60"
               >
-                {busyProvider === "youtube_music" ? (
+                {busyProvider === 'youtube_music' ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#ff0033]" />

@@ -4,16 +4,25 @@
   --faserf-spring-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
   --faserf-spring-slow: 320ms cubic-bezier(0.19, 1, 0.22, 1);
 
-  --faserf-glass-bg: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #141418)) 76%, transparent);
-  --faserf-glass-elevated: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1a1a20)) 86%, transparent);
+  --faserf-glass-bg: color-mix(
+    in srgb,
+    var(--ha-card-background, var(--card-background-color, #141418)) 76%,
+    transparent
+  );
+  --faserf-glass-elevated: color-mix(
+    in srgb,
+    var(--ha-card-background, var(--card-background-color, #1a1a20)) 86%,
+    transparent
+  );
   --faserf-glass-border: color-mix(in srgb, var(--primary-text-color, #ffffff) 11%, transparent);
-  --faserf-glass-highlight: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color, #ffffff) 9%, transparent);
+  --faserf-glass-highlight: inset 0 1px 0
+    color-mix(in srgb, var(--primary-text-color, #ffffff) 9%, transparent);
   --faserf-glass-blur: blur(28px) saturate(170%);
   --faserf-shadow-soft: 0 8px 28px rgba(0, 0, 0, 0.16);
   --faserf-shadow-float: 0 14px 36px rgba(0, 0, 0, 0.48);
 }
 
-[data-theme="oled"] {
+[data-theme='oled'] {
   --faserf-glass-bg: rgba(255, 255, 255, 0.055);
   --faserf-glass-elevated: rgba(26, 26, 32, 0.78);
   --faserf-glass-border: rgba(255, 255, 255, 0.12);
@@ -66,7 +75,7 @@
 }
 
 .faserf-skeleton::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(

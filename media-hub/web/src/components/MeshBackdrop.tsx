@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion } from 'framer-motion';
 
 interface Props {
   colors: [string, string, string];
@@ -18,7 +18,7 @@ export function MeshBackdrop({ colors, amoled }: Props) {
           y: [0, -40, 50, 0],
           scale: [1, 1.08, 0.96, 1],
         }}
-        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+        transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
         style={{ background: `radial-gradient(circle, ${colors[0]}, transparent 70%)` }}
       />
       <motion.div
@@ -28,13 +28,13 @@ export function MeshBackdrop({ colors, amoled }: Props) {
           y: [0, 60, -30, 0],
           scale: [1, 0.94, 1.07, 1],
         }}
-        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
+        transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
         style={{ background: `radial-gradient(circle, ${colors[1]}, transparent 70%)` }}
       />
       <motion.div
         className="gpu-layer absolute -bottom-1/4 left-1/3 h-[65vmax] w-[65vmax] rounded-full opacity-20 blur-[120px]"
         animate={{ x: [0, 35, -45, 0], y: [0, -35, 25, 0] }}
-        transition={{ duration: 24, repeat: Infinity, ease: "easeInOut" }}
+        transition={{ duration: 24, repeat: Infinity, ease: 'easeInOut' }}
         style={{ background: `radial-gradient(circle, ${colors[2]}, transparent 70%)` }}
       />
     </div>

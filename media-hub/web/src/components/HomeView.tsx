@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { Disc3, Play, Sparkles, X } from "lucide-react";
-import { HomeShelf, TrackItem } from "../lib/api";
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Disc3, Play, Sparkles, X } from 'lucide-react';
+import { HomeShelf, TrackItem } from '../lib/api';
 
 interface HomeViewProps {
   loading: boolean;
@@ -12,8 +12,8 @@ interface HomeViewProps {
   onOpenStore: () => void;
 }
 
-const FILTERS = ["All", "Music", "Podcasts", "Audiobooks"] as const;
-const SPRING_CARD = { type: "spring" as const, stiffness: 360, damping: 28, mass: 0.75 };
+const FILTERS = ['All', 'Music', 'Podcasts', 'Audiobooks'] as const;
+const SPRING_CARD = { type: 'spring' as const, stiffness: 360, damping: 28, mass: 0.75 };
 
 export function HomeView({
   loading,
@@ -23,23 +23,23 @@ export function HomeView({
   onPlayTrack,
   onOpenStore,
 }: HomeViewProps) {
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
   const [dismissedCta, setDismissedCta] = useState(false);
 
   const fallbackShelves: HomeShelf[] = [];
   if (recentTracks.length > 0) {
     fallbackShelves.push({
-      id: "local-recent",
-      title: "Jump Back In",
-      layout: "featured",
+      id: 'local-recent',
+      title: 'Jump Back In',
+      layout: 'featured',
       items: recentTracks.slice(0, 10),
     });
   }
   if (offlineTracks.length > 0) {
     fallbackShelves.push({
-      id: "local-offline",
-      title: "Downloaded & Ready Offline",
-      layout: "grid",
+      id: 'local-offline',
+      title: 'Downloaded & Ready Offline',
+      layout: 'grid',
       items: offlineTracks.slice(0, 10),
     });
   }
@@ -60,8 +60,8 @@ export function HomeView({
               onClick={() => setFilter(chip)}
               className={`shrink-0 rounded-full px-4 py-1.5 text-[13px] font-semibold ${
                 active
-                  ? "bg-white text-black"
-                  : "bg-white/[0.08] text-white/90 hover:bg-white/[0.14]"
+                  ? 'bg-white text-black'
+                  : 'bg-white/[0.08] text-white/90 hover:bg-white/[0.14]'
               }`}
             >
               {chip}
@@ -108,7 +108,10 @@ export function HomeView({
             <div className="revera-skeleton mb-3 h-5 w-36 rounded-md" />
             <div className="no-scrollbar flex gap-3.5 overflow-hidden">
               {[0, 1].map((i) => (
-                <div key={i} className="revera-skeleton h-72 w-[74vw] max-w-[300px] shrink-0 rounded-2xl" />
+                <div
+                  key={i}
+                  className="revera-skeleton h-72 w-[74vw] max-w-[300px] shrink-0 rounded-2xl"
+                />
               ))}
             </div>
           </div>
@@ -134,9 +137,12 @@ export function HomeView({
                   <Sparkles className="h-4 w-4" />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-white">Enhance Home with Extensions</div>
+                  <div className="text-xs font-semibold text-white">
+                    Enhance Home with Extensions
+                  </div>
                   <div className="text-[11px] text-white/55">
-                    Add <span className="text-white/80">orpheon-fresh-home</span> or Spotify/YTM feeds in Store
+                    Add <span className="text-white/80">orpheon-fresh-home</span> or Spotify/YTM
+                    feeds in Store
                   </div>
                 </div>
               </button>
@@ -155,8 +161,16 @@ export function HomeView({
                 <h2 className="mb-3 text-lg font-bold tracking-tight">Quick Picks</h2>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
                   {[
-                    { title: "Search Any Song", sub: "Spotify, YTM & SoundCloud", action: onOpenStore },
-                    { title: "Extension Store", sub: "Install Home & Audio sources", action: onOpenStore },
+                    {
+                      title: 'Search Any Song',
+                      sub: 'Spotify, YTM & SoundCloud',
+                      action: onOpenStore,
+                    },
+                    {
+                      title: 'Extension Store',
+                      sub: 'Install Home & Audio sources',
+                      action: onOpenStore,
+                    },
                   ].map((card) => (
                     <button
                       key={card.title}
@@ -176,7 +190,7 @@ export function HomeView({
           ) : (
             <div className="space-y-7">
               {allShelves.map((shelf, sIdx) => {
-                const isFeatured = sIdx === 0 || shelf.layout === "featured";
+                const isFeatured = sIdx === 0 || shelf.layout === 'featured';
                 return (
                   <section key={shelf.id}>
                     <h2 className="mb-3 text-[19px] font-bold tracking-tight">{shelf.title}</h2>
@@ -186,12 +200,12 @@ export function HomeView({
                           key={`${shelf.id}-${idx}`}
                           onClick={() => onPlayTrack(item)}
                           className={`revera-spring group shrink-0 text-left active:scale-[0.97] ${
-                            isFeatured ? "w-[72vw] max-w-[280px]" : "w-[39vw] max-w-[164px]"
+                            isFeatured ? 'w-[72vw] max-w-[280px]' : 'w-[39vw] max-w-[164px]'
                           }`}
                         >
                           <div
                             className={`relative overflow-hidden bg-white/[0.06] ${
-                              isFeatured ? "aspect-[4/4.3] rounded-2xl" : "aspect-square rounded-xl"
+                              isFeatured ? 'aspect-[4/4.3] rounded-2xl' : 'aspect-square rounded-xl'
                             }`}
                           >
                             {item.artwork ? (
@@ -214,7 +228,7 @@ export function HomeView({
                             {item.title}
                           </div>
                           <div className="truncate text-[12px] text-white/55">
-                            {item.artist || item.subtitle || "Track"}
+                            {item.artist || item.subtitle || 'Track'}
                           </div>
                         </button>
                       ))}

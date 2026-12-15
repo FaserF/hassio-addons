@@ -1,11 +1,13 @@
 # Tado Auto Assist (Deprecated)
 
 <!-- DEPRECATION_NOTICE -->
+
 > [!CAUTION]
 > **DEPRECATED — NO FURTHER UPDATES**
 >
 > This add-on is deprecated and will no longer receive any updates or bug fixes.
 > All functionality has been replaced natively by **[FaserF/ha-tado_aa](https://github.com/FaserF/ha-tado_aa)**.
+
 <!-- /DEPRECATION_NOTICE -->
 
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/tado_aa/logo.png" width="100" alt="Logo" />
