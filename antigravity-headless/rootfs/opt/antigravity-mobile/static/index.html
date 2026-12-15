@@ -73,39 +73,43 @@
     <!-- Main Chat Workspace -->
     <main id="chat-view" class="main-view">
       <header class="topbar">
-        <button id="btn-open-drawer" class="icon-btn" aria-label="Open menu">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-        </button>
-
-        <div class="topbar-center">
-          <div class="topbar-title-row">
-            <span id="conn-dot" class="conn-dot connecting" title="Connecting…"></span>
-            <h1 id="chat-title" class="chat-title">New Chat</h1>
-            <button id="btn-top-rename" class="icon-btn icon-btn-sm" type="button" aria-label="Rename chat" title="Rename chat">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <div class="topbar-main">
+          <div class="topbar-left">
+            <button id="btn-open-drawer" class="icon-btn" aria-label="Open menu">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
             </button>
+            <div class="topbar-title-row">
+              <span id="conn-dot" class="conn-dot connecting" title="Connecting…"></span>
+              <h1 id="chat-title" class="chat-title">New Chat</h1>
+              <button id="btn-top-rename" class="icon-btn icon-btn-sm" type="button" aria-label="Rename chat" title="Rename chat">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+            </div>
           </div>
-          <div class="topbar-sub">
-            <button id="pill-host" class="meta-pill" title="Switch host / cluster node">Host</button>
-            <button id="pill-model" class="meta-pill" title="Change model & effort">Model</button>
-            <button id="pill-mode" class="meta-pill" title="Change mode">Auto</button>
-            <button id="pill-accounts" class="meta-pill" title="Accounts & Quota Overview">Accounts</button>
+
+          <div class="topbar-actions">
+            <button id="btn-visit-remote" class="icon-btn" type="button" aria-label="Visit in Antigravity Remote" title="Visit in Antigravity Remote">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </button>
+            <button id="btn-top-git" class="icon-btn git-diff-btn" type="button" aria-label="Git Diff" title="Git Diff & VS Code / Paseo">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>
+              <span id="git-badge" class="git-badge hidden">0</span>
+            </button>
+            <button id="btn-top-terminal" class="icon-btn" aria-label="Open terminal" title="Integrated Terminal">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l4 4-4 4M12 17h7"/></svg>
+            </button>
+            <button id="btn-top-new" class="icon-btn icon-btn-primary" aria-label="New chat" title="New chat">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
           </div>
         </div>
 
-        <button id="btn-visit-remote" class="icon-btn" type="button" aria-label="Visit in Antigravity Remote" title="Visit in Antigravity Remote">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-        </button>
-        <button id="btn-top-git" class="icon-btn git-diff-btn" type="button" aria-label="Git Diff" title="Git Diff & VS Code / Paseo">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>
-          <span id="git-badge" class="git-badge hidden">0</span>
-        </button>
-        <button id="btn-top-terminal" class="icon-btn" aria-label="Open terminal" title="Integrated Terminal">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l4 4-4 4M12 17h7"/></svg>
-        </button>
-        <button id="btn-top-new" class="icon-btn" aria-label="New chat" title="New chat">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
+        <div class="topbar-sub">
+          <button id="pill-host" class="meta-pill" title="Switch host / cluster node">Local</button>
+          <button id="pill-model" class="meta-pill" title="Change model & effort">Model</button>
+          <button id="pill-mode" class="meta-pill" title="Change mode">Auto</button>
+          <button id="pill-accounts" class="meta-pill meta-pill-quota" title="Accounts & Live Quota">Accounts</button>
+        </div>
       </header>
 
       <!-- Status / Auth Banner -->

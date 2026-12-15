@@ -701,35 +701,72 @@ body {
 
 .topbar {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 8px;
-  padding: calc(8px + var(--safe-top)) 10px 8px;
-  background: var(--surface);
+  padding: calc(10px + var(--safe-top)) 14px 10px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
   z-index: 10;
 }
 
-.topbar-center {
-  flex: 1;
-  min-width: 0;
+.topbar-main {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 3px;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
 }
 
 .topbar-title-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  max-width: 100%;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--surface-2, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--border);
+}
+
+.topbar-actions .icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.topbar-actions .icon-btn-primary {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+
+.topbar-actions .icon-btn-primary:hover {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 .chat-title {
   margin: 0;
   font-size: 15px;
   font-weight: 650;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -744,6 +781,7 @@ body {
 
 .conn-dot.online {
   background: var(--success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 22%, transparent);
 }
 
 .conn-dot.connecting {
@@ -757,27 +795,53 @@ body {
 
 .topbar-sub {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 5px;
-  max-width: 100%;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 1px;
+}
+
+.topbar-sub::-webkit-scrollbar {
+  display: none;
 }
 
 .meta-pill {
-  border: var(--pill-border);
-  background: var(--pill-bg);
+  border: 1px solid var(--border);
+  background: var(--surface-2, rgba(255, 255, 255, 0.04));
   color: var(--text-muted);
   font-family: var(--pill-font);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 500;
-  padding: 2px 8px;
-  border-radius: var(--pill-radius);
+  padding: 4px 10px;
+  border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 165px;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.meta-pill:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.meta-pill-quota.pill-ok {
+  color: #56d364;
+  border-color: rgba(63, 185, 80, 0.35);
+  background: rgba(63, 185, 80, 0.1);
+}
+
+.meta-pill-quota.pill-warn {
+  color: #e3b341;
+  border-color: rgba(210, 153, 34, 0.4);
+  background: rgba(210, 153, 34, 0.12);
+}
+
+.meta-pill-quota.pill-crit {
+  color: #ff7b72;
+  border-color: rgba(248, 81, 73, 0.45);
+  background: rgba(248, 81, 73, 0.14);
 }
 
 .brand-sub-row {
@@ -2398,15 +2462,16 @@ a.primary-btn {
   }
 
   .topbar {
-    padding: 10px 18px;
-    gap: 12px;
-  }
-
-  .topbar-center {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    padding: 10px 18px;
+    gap: 14px;
+  }
+
+  .topbar-main {
+    flex: 1;
+    min-width: 0;
   }
 
   .topbar-title-row {
@@ -2420,12 +2485,17 @@ a.primary-btn {
 
   .topbar-sub {
     flex-shrink: 0;
+    order: 2;
+  }
+
+  .topbar-actions {
+    order: 3;
   }
 
   .meta-pill {
     max-width: 260px;
     font-size: 12px;
-    padding: 4px 10px;
+    padding: 4px 11px;
   }
 
   .messages-scroll {

@@ -6,11 +6,16 @@ from __future__ import annotations
 import json
 import logging
 import os
+import platform
 import re
 import shutil
 import subprocess
+import tarfile
+import tempfile
 import threading
 import time
+import urllib.error
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -77,6 +82,45 @@ _EXHAUST_RE = re.compile(
     r"(RESOURCE_EXHAUSTED|HTTP\s*429|429\s+Too\s+Many\s+Requests|quota\s+exceeded|rate[_\s-]?limit[_\s-]?exceeded)",
     re.IGNORECASE,
 )
+
+
+def _install_latest_cli() -> tuple[bool, str | None]:
+    """Download and atomically install latest Antigravity CLI from official manifest."""
+    arch = "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64"
+    manifest_url = f"https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_{arch}.json"
+    try:
+        req = urllib.request.Request(manifest_url, headers={"User-Agent": "agy-status-server"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            manifest = json.loads(resp.read().decode("utf-8", errors="replace"))
+        dl_url = str(manifest.get("url") or "").strip()
+        if not dl_url:
+            return False, "Missing download URL in manifest"
+        with tempfile.TemporaryDirectory(prefix="agy_upd_") as tmpdir:
+            tgz_path = Path(tmpdir) / "agy.tar.gz"
+            dl_req = urllib.request.Request(dl_url, headers={"User-Agent": "agy-status-server"})
+            with urllib.request.urlopen(dl_req, timeout=90) as dl_resp:
+                tgz_path.write_bytes(dl_resp.read())
+            ext_dir = Path(tmpdir) / "ext"
+            ext_dir.mkdir(parents=True, exist_ok=True)
+            with tarfile.open(tgz_path, "r:gz") as tf:
+                tf.extractall(ext_dir, filter="data")
+            candidates = [
+                p
+                for p in ext_dir.rglob("*")
+                if p.is_file() and (p.name == "agy" or p.name.startswith(("cli", "antigravity")))
+            ]
+            if not candidates:
+                return False, "CLI binary not found in archive"
+            existing = shutil.which("agy")
+            target = Path(existing) if existing else Path("/usr/local/bin/agy")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            staged = target.with_name(f"{target.name}.tmp")
+            shutil.copy2(candidates[0], staged)
+            os.chmod(staged, 0o755)
+            os.replace(staged, target)
+        return True, None
+    except Exception as exc:  # noqa: BLE001
+        return False, str(exc)
 
 
 def _cli_version() -> str | None:
@@ -594,11 +638,36 @@ class Handler(BaseHTTPRequestHandler):
         if local_exhausted:
             health["tos_status"] = "rate_limited"
             health["quota_exhausted_source"] = exhaust_src
+        try:
+            import sys as _sys
+
+            if "/opt/antigravity-mobile" not in _sys.path:
+                _sys.path.insert(0, "/opt/antigravity-mobile")
+            from runtime_store import RuntimeStore  # type: ignore[import-not-found]
+
+            _rstore = RuntimeStore()
+            health["active_threads_count"] = _rstore.active_threads_count()
+            health["scheduled_routines_count"] = _rstore.scheduled_routines_count()
+            health["last_diagnosis"] = _rstore.latest_diagnosis()
+        except Exception:
+            _rstore = None
         if path == "/health":
             self._send_json(200, health)
             return
         if path == "/status":
             self._send_json(200, {**health, **_probe_all_accounts_quota(force=force)})
+            return
+        if path == "/threads" and _rstore is not None:
+            self._send_json(200, {"threads": _rstore.list_threads()})
+            return
+        if path == "/routines" and _rstore is not None:
+            self._send_json(200, {"routines": _rstore.list_routines()})
+            return
+        if path == "/checkpoints" and _rstore is not None:
+            self._send_json(200, {"checkpoints": _rstore.list_checkpoints()})
+            return
+        if path == "/diagnostics/latest" and _rstore is not None:
+            self._send_json(200, {"diagnosis": _rstore.latest_diagnosis()})
             return
         if path == "/accounts/quotas":
             self._send_json(200, {**health, **_probe_all_accounts_quota(force=force)})
@@ -639,19 +708,13 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(200, {"ok": True, "action": "restart"})
             return
         if path in ("/update", "/update-cli"):
-            res = subprocess.run(
-                [
-                    "bash",
-                    "-c",
-                    "curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr/local/bin && chmod +x /usr/local/bin/agy",
-                ],
-                capture_output=True,
-                text=True,
-                timeout=120,
-                check=False,
-            )
-            LOG.info("CLI update exited %s", res.returncode)
-            self._send_json(200 if res.returncode == 0 else 500, {"ok": res.returncode == 0, "version": _cli_version()})
+            ok, err = _install_latest_cli()
+            ver = _cli_version()
+            LOG.info("CLI update ok=%s version=%s err=%s", ok, ver, err)
+            payload: dict[str, Any] = {"ok": ok, "version": ver}
+            if err:
+                payload["error"] = err
+            self._send_json(200 if ok else 500, payload)
             return
         if path == "/switch":
             self._handle_switch()
@@ -677,6 +740,62 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/accounts/logout":
             self._handle_logout()
             return
+        if path in ("/threads", "/routines", "/checkpoints"):
+            try:
+                import sys as _sys
+
+                if "/opt/antigravity-mobile" not in _sys.path:
+                    _sys.path.insert(0, "/opt/antigravity-mobile")
+                from proactive_engine import compute_next_run_ts  # type: ignore[import-not-found]
+                from runtime_store import RuntimeStore  # type: ignore[import-not-found]
+
+                _rstore = RuntimeStore()
+                body = self._read_json_body() or {}
+                if path == "/threads":
+                    prompt = str(body.get("prompt") or "").strip()
+                    if not prompt:
+                        self._send_json(400, {"error": "missing_prompt"})
+                        return
+                    thr = _rstore.create_thread(
+                        title=str(body.get("title") or "Background Thread"),
+                        prompt=prompt,
+                        parent_session_id=str(body.get("session_id") or "").strip() or None,
+                    )
+                    self._send_json(200, {"ok": True, "thread": thr})
+                    return
+                if path == "/routines":
+                    prompt = str(body.get("prompt") or "").strip()
+                    if not prompt:
+                        self._send_json(400, {"error": "missing_prompt"})
+                        return
+                    stype = str(body.get("schedule_type") or "interval")
+                    sexpr = str(body.get("schedule_expr") or "3600")
+                    next_ts, _ = compute_next_run_ts(stype, sexpr)
+                    rtn = _rstore.create_routine(
+                        name=str(body.get("name") or "Proactive Routine"),
+                        schedule_expr=sexpr,
+                        prompt=prompt,
+                        schedule_type=stype,
+                        precheck_type=str(body.get("precheck_type") or "always"),
+                        precheck_target=str(body.get("precheck_target") or ""),
+                        next_run_ts=next_ts,
+                    )
+                    self._send_json(200, {"ok": True, "routine": rtn})
+                    return
+                summary = str(body.get("summary") or "").strip()
+                if not summary:
+                    self._send_json(400, {"error": "missing_summary"})
+                    return
+                chk = _rstore.save_checkpoint(
+                    session_id=str(body.get("session_id") or "default"),
+                    summary=summary,
+                    open_items=body.get("open_items") if isinstance(body.get("open_items"), list) else None,
+                )
+                self._send_json(200, {"ok": True, "checkpoint": chk})
+                return
+            except Exception as exc:
+                self._send_json(500, {"error": str(exc)})
+                return
         if path == "/cluster/sync":
             if not authorize_cluster_request(self.headers):
                 self._send_json(401, {"error": "unauthorized"})

@@ -52,21 +52,37 @@
     return 'quota-bar-ok';
   }
 
+  function apiUrl(rel) {
+    if (typeof window.__agyApiPath === 'function') {
+      return window.__agyApiPath(rel);
+    }
+    return `./${String(rel || '').replace(/^\.\//, '')}`;
+  }
+
   function renderTopbarPill() {
     const pill = $('pill-accounts');
     if (!pill) return;
     const d = state.data;
+    pill.classList.remove('pill-ok', 'pill-warn', 'pill-crit');
     if (!d || !d.active_account) {
       const count = d && Array.isArray(d.accounts) ? d.accounts.length : 0;
       pill.textContent = count > 0 ? `${count} Accounts` : 'Accounts';
-      pill.classList.remove('pill-warn', 'pill-crit');
       return;
     }
     const shortEmail = String(d.active_account).split('@')[0];
+    const gPct = rawPct(d.gemini_rem);
+    const cPct = rawPct(d.claude_rem);
     const gStr = fmtPct(d.gemini_rem);
     const cStr = fmtPct(d.claude_rem);
-    pill.textContent = `${shortEmail} · G:${gStr} C:${cStr}`;
-    pill.classList.toggle('pill-crit', Boolean(d.quota_exhausted || !d.tos_healthy));
+    pill.textContent = `${shortEmail} · G ${gStr} · C ${cStr}`;
+    const minPct = Math.min(gPct ?? 100, cPct ?? 100);
+    if (d.quota_exhausted || d.tos_healthy === false || minPct <= 15) {
+      pill.classList.add('pill-crit');
+    } else if (minPct <= 40) {
+      pill.classList.add('pill-warn');
+    } else if (gPct !== null || cPct !== null) {
+      pill.classList.add('pill-ok');
+    }
   }
 
   function buildQuotaRow(label, pct, resetStr) {
@@ -233,7 +249,7 @@
     state.loading = true;
     renderModal();
     try {
-      const resp = await fetch(`./api/accounts/quotas${force ? '?force=1' : ''}`, {
+      const resp = await fetch(apiUrl(`api/accounts/quotas${force ? '?force=1' : ''}`), {
         cache: 'no-store',
       });
       if (resp.ok) {
@@ -253,7 +269,7 @@
     state.switching = email;
     renderModal();
     try {
-      const resp = await fetch('./api/accounts/switch', {
+      const resp = await fetch(apiUrl('api/accounts/switch'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ account: email }),
@@ -272,7 +288,7 @@
 
   async function logoutAccount(email) {
     if (!email) return;
-    const resp = await fetch('./api/accounts/logout', {
+    const resp = await fetch(apiUrl('api/accounts/logout'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ account: email }),
@@ -287,6 +303,11 @@
     if (!modal) return;
     modal.classList.remove('hidden');
     refresh(false);
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        refresh(false);
+      }
+    }, 60000);
   }
 
   function closeModal() {
@@ -323,6 +344,11 @@
     }
 
     refresh(false);
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        refresh(false);
+      }
+    }, 60000);
   }
 
   window.AgyAccounts = {

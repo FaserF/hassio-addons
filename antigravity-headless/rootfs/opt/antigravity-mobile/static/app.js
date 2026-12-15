@@ -477,6 +477,7 @@
     const clean = String(rel || '').replace(/^\.\//, '');
     return sid && sid !== 'local' ? `./proxy/${encodeURIComponent(sid)}/${clean}` : `./${clean}`;
   }
+  window.__agyApiPath = apiPath;
 
   function getWebSocketURL() {
     const url = new URL(apiPath('ws'), window.location.href);
@@ -553,10 +554,10 @@
         openServerPickerModal(servers);
         return;
       }
-      if (servers.length <= 1) return;
       const current = getSelectedServerId();
       if (!servers.some((s) => s.id === current)) {
-        openServerPickerModal(servers);
+        localStorage.setItem('agy_selected_server', 'local');
+        applyHostLabels();
       }
     } catch (_) {}
   }
@@ -745,7 +746,6 @@
       state.wsConnected = true;
       state.reconnectAttempt = 0;
       setConnStatus(state.acpConnected ? 'online' : 'connecting');
-      sendWS({ type: 'list_sessions' });
       if (state.settings.page) sendWS({ type: 'settings_get' });
     });
 
@@ -819,7 +819,7 @@
           setAgentVersion(msg.agentInfo.version);
         }
         if (state.settings.page) renderSettings();
-        if (msg.error) {
+        if (msg.error && !state.authRequired) {
           showBanner(msg.error, {
             isError: true,
             actions: [
@@ -963,6 +963,7 @@
         updateRunningUI();
         renderTimeline();
         sendWS({ type: 'list_sessions' });
+        if (window.AgyAccounts) window.AgyAccounts.refresh(false);
         break;
       case 'turn_error':
         state.isRunning = false;
@@ -1139,6 +1140,9 @@
     }
 
     if (state.settings.page) renderSettings();
+    if (s.connected && !s.authRequired) {
+      sendWS({ type: 'list_sessions' });
+    }
     scrollToBottom(true);
   }
 

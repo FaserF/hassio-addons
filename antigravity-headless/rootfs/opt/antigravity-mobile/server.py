@@ -23,6 +23,8 @@ from aiohttp import WSMsgType, web
 from cli_capabilities import build_capabilities_snapshot
 from git_ops import git_diff, git_discard, git_stage, git_status
 from login_manager import LoginManager
+from proactive_engine import ProactiveEngine, compute_next_run_ts
+from runtime_store import RuntimeStore
 from settings_manager import SettingsError, SettingsManager
 
 logging.basicConfig(
@@ -117,6 +119,21 @@ def create_app(
     app["ttyd_url"] = terminal_upstream
     app["websockets"] = set()
     app["http_client"] = None
+    runtime_store = RuntimeStore()
+
+    async def _run_scoped_thread(thread_id: str, prompt: str, _parent_session_id: str | None) -> str:
+        if not client.connected:
+            await client.start()
+        if not client.active_session_id:
+            await client.new_session()
+        res = await client.send_prompt(text=f"[Scoped Thread {thread_id}]\n{prompt}")
+        if res.get("queued"):
+            return f"Queued in session {client.active_session_id or 'default'}"
+        return f"Dispatched in session {client.active_session_id or 'default'}"
+
+    proactive_engine = ProactiveEngine(runtime_store, runner=_run_scoped_thread)
+    app["runtime_store"] = runtime_store
+    app["proactive_engine"] = proactive_engine
 
     async def broadcast_all(payload: dict[str, Any]) -> None:
         for ws_conn in list(app["websockets"]):
@@ -141,10 +158,30 @@ def create_app(
 
         app_inst["boot_task"] = asyncio.create_task(_boot_acp(), name="acp-boot")
 
+        async def _quota_broadcast_loop() -> None:
+            while True:
+                await asyncio.sleep(60)
+                if not app_inst["websockets"]:
+                    continue
+                try:
+                    hc = app_inst.get("http_client")
+                    if hc is not None:
+                        quotas = await fetch_accounts_quota(hc, force=False)
+                        await broadcast_all({"type": "accounts_quota", "data": quotas})
+                except asyncio.CancelledError:
+                    raise
+                except Exception as exc:
+                    logger.debug("Periodic quota broadcast skipped: %s", exc)
+
+        app_inst["quota_task"] = asyncio.create_task(_quota_broadcast_loop(), name="quota-broadcast")
+        proactive_engine.start()
+
     async def on_cleanup(app_inst: web.Application) -> None:
-        boot_task = app_inst.get("boot_task")
-        if boot_task and not boot_task.done():
-            boot_task.cancel()
+        await proactive_engine.stop()
+        for task_key in ("boot_task", "quota_task"):
+            task = app_inst.get(task_key)
+            if task and not task.done():
+                task.cancel()
         for ws in list(app_inst["websockets"]):
             await ws.close(code=1001, message=b"Server shutting down")
         await login_mgr.cancel()
@@ -202,8 +239,78 @@ def create_app(
                 "workingDir": client.cwd,
                 "sessionId": client.active_session_id,
                 "terminalEnabled": bool(terminal_upstream),
+                **proactive_engine.status_snapshot(),
             }
         )
+
+    async def handle_list_threads(_request: web.Request) -> web.Response:
+        return web.json_response({"threads": runtime_store.list_threads()})
+
+    async def handle_create_thread(request: web.Request) -> web.Response:
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        title = str((body or {}).get("title") or "Background Thread").strip()
+        prompt = str((body or {}).get("prompt") or "").strip()
+        if not prompt:
+            return web.json_response({"error": "missing_prompt"}, status=400)
+        parent_sid = str((body or {}).get("session_id") or "").strip() or None
+        thread = await proactive_engine.dispatch_thread(title=title, prompt=prompt, parent_session_id=parent_sid)
+        return web.json_response({"ok": True, "thread": thread})
+
+    async def handle_list_routines(_request: web.Request) -> web.Response:
+        return web.json_response({"routines": runtime_store.list_routines()})
+
+    async def handle_create_routine(request: web.Request) -> web.Response:
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        name = str((body or {}).get("name") or "Proactive Routine").strip()
+        prompt = str((body or {}).get("prompt") or "").strip()
+        schedule_type = str((body or {}).get("schedule_type") or "interval").strip()
+        schedule_expr = str((body or {}).get("schedule_expr") or "3600").strip()
+        precheck_type = str((body or {}).get("precheck_type") or "always").strip()
+        precheck_target = str((body or {}).get("precheck_target") or "").strip()
+        if not prompt:
+            return web.json_response({"error": "missing_prompt"}, status=400)
+        next_ts, _ = compute_next_run_ts(schedule_type, schedule_expr)
+        routine = runtime_store.create_routine(
+            name=name,
+            schedule_expr=schedule_expr,
+            prompt=prompt,
+            schedule_type=schedule_type,
+            precheck_type=precheck_type,
+            precheck_target=precheck_target,
+            next_run_ts=next_ts,
+        )
+        return web.json_response({"ok": True, "routine": routine})
+
+    async def handle_delete_routine(request: web.Request) -> web.Response:
+        rid = request.match_info.get("routine_id", "")
+        deleted = runtime_store.delete_routine(rid)
+        return web.json_response({"ok": deleted}, status=200 if deleted else 404)
+
+    async def handle_list_checkpoints(request: web.Request) -> web.Response:
+        sid = (request.query.get("session_id") or "").strip() or None
+        return web.json_response({"checkpoints": runtime_store.list_checkpoints(session_id=sid)})
+
+    async def handle_create_checkpoint(request: web.Request) -> web.Response:
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        sid = str((body or {}).get("session_id") or client.active_session_id or "default").strip()
+        summary = str((body or {}).get("summary") or "").strip()
+        if not summary:
+            return web.json_response({"error": "missing_summary"}, status=400)
+        open_items = (body or {}).get("open_items")
+        chk = runtime_store.save_checkpoint(sid, summary, open_items if isinstance(open_items, list) else None)
+        return web.json_response({"ok": True, "checkpoint": chk})
+
+    async def handle_latest_diagnosis(_request: web.Request) -> web.Response:
+        return web.json_response({"diagnosis": runtime_store.latest_diagnosis()})
 
     async def handle_accounts_quotas(request: web.Request) -> web.Response:
         force = request.query.get("force", "").strip().lower() in ("1", "true", "yes")
@@ -258,21 +365,36 @@ def create_app(
         unsubscribe = client.subscribe(send_json)
 
         try:
+            # Wait briefly for background boot task to avoid concurrent start() race
+            boot_task = app.get("boot_task")
+            if boot_task and not boot_task.done():
+                try:
+                    await asyncio.wait_for(asyncio.shield(boot_task), timeout=8.0)
+                except (TimeoutError, asyncio.CancelledError, Exception):
+                    pass
             # Ensure ACP is connected and has an active session on first connect
             if not client.connected:
                 try:
                     await client.start()
                 except Exception as exc:
-                    await send_json({"type": "error", "error": str(exc)})
-            if client.connected and not client.active_session_id:
+                    if not client.auth_required:
+                        logger.warning("ACP start on WS connect deferred: %s", exc)
+            if client.connected and not client.active_session_id and not client.auth_required:
                 try:
                     await client.new_session()
                 except Exception as exc:
-                    await send_json({"type": "error", "error": str(exc)})
+                    if not client.auth_required:
+                        logger.warning("ACP new_session on WS connect deferred: %s", exc)
 
             snap = client.snapshot()
             snap["login"] = login_mgr.snapshot()
             await send_json({"type": "state_sync", "state": snap})
+            if app.get("http_client") is not None:
+                try:
+                    quotas = await fetch_accounts_quota(app["http_client"], force=False)
+                    await send_json({"type": "accounts_quota", "data": quotas})
+                except Exception as exc:
+                    logger.debug("Initial quota push skipped: %s", exc)
 
             async for msg in ws:
                 if msg.type == WSMsgType.TEXT:
@@ -609,6 +731,14 @@ def create_app(
 
     app.router.add_get("/", handle_index)
     app.router.add_get("/api/health", handle_health)
+    app.router.add_get("/api/threads", handle_list_threads)
+    app.router.add_post("/api/threads", handle_create_thread)
+    app.router.add_get("/api/routines", handle_list_routines)
+    app.router.add_post("/api/routines", handle_create_routine)
+    app.router.add_delete("/api/routines/{routine_id}", handle_delete_routine)
+    app.router.add_get("/api/checkpoints", handle_list_checkpoints)
+    app.router.add_post("/api/checkpoints", handle_create_checkpoint)
+    app.router.add_get("/api/diagnostics/latest", handle_latest_diagnosis)
     app.router.add_get("/api/servers", handle_servers)
     app.router.add_get("/api/capabilities", handle_capabilities)
     app.router.add_get("/api/cluster/state", handle_cluster_state)
