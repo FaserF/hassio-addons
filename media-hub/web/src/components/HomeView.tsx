@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Disc3, Play, Sparkles, X } from "lucide-react";
 import { HomeShelf, TrackItem } from "../lib/api";
 
@@ -12,6 +13,7 @@ interface HomeViewProps {
 }
 
 const FILTERS = ["All", "Music", "Podcasts", "Audiobooks"] as const;
+const SPRING_CARD = { type: "spring" as const, stiffness: 360, damping: 28, mass: 0.75 };
 
 export function HomeView({
   loading,
@@ -43,6 +45,7 @@ export function HomeView({
   }
 
   const allShelves = [...shelves, ...fallbackShelves];
+  const speedDial = [...recentTracks, ...offlineTracks].slice(0, 6);
 
   return (
     <div className="space-y-6">
@@ -50,20 +53,49 @@ export function HomeView({
         {FILTERS.map((chip) => {
           const active = filter === chip;
           return (
-            <button
+            <motion.button
               key={chip}
+              whileTap={{ scale: 0.94 }}
+              transition={SPRING_CARD}
               onClick={() => setFilter(chip)}
-              className={`revera-spring shrink-0 rounded-full px-4 py-1.5 text-[13px] font-semibold active:scale-95 ${
+              className={`shrink-0 rounded-full px-4 py-1.5 text-[13px] font-semibold ${
                 active
                   ? "bg-white text-black"
                   : "bg-white/[0.08] text-white/90 hover:bg-white/[0.14]"
               }`}
             >
               {chip}
-            </button>
+            </motion.button>
           );
         })}
       </div>
+
+      {!loading && speedDial.length > 0 && (
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          {speedDial.map((item, idx) => (
+            <motion.button
+              key={`sd-${idx}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...SPRING_CARD, delay: idx * 0.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => onPlayTrack(item)}
+              className="flex items-center gap-2.5 overflow-hidden rounded-xl bg-white/[0.07] pr-2.5 text-left hover:bg-white/[0.12]"
+            >
+              {item.artwork ? (
+                <img src={item.artwork} alt="" className="h-12 w-12 shrink-0 object-cover" />
+              ) : (
+                <div className="grid h-12 w-12 shrink-0 place-items-center bg-white/[0.08]">
+                  <Disc3 className="h-5 w-5 text-white/50" />
+                </div>
+              )}
+              <span className="line-clamp-2 text-xs font-semibold leading-tight text-white">
+                {item.title}
+              </span>
+            </motion.button>
+          ))}
+        </div>
+      )}
 
       {loading ? (
         <div className="space-y-7">

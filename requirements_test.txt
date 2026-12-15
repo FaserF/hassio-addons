@@ -7,3 +7,7 @@ aiohttp
 websockets
 jinja2
 pydantic
+cryptography
+pycryptodome
+quickjs
+uvicorn

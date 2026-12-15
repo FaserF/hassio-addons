@@ -13,6 +13,8 @@ from fastapi.testclient import TestClient
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GOOGLEHOME_DIR = REPO_ROOT / "googlehome"
+for _mod in [k for k in sys.modules if k == "app" or k.startswith("app.")]:
+    sys.modules.pop(_mod, None)
 if str(GOOGLEHOME_DIR) not in sys.path:
     sys.path.insert(0, str(GOOGLEHOME_DIR))
 
