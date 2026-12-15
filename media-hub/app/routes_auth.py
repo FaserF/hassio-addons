@@ -149,9 +149,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         if not state.public_guest_mode_enabled:
             raise HTTPException(status_code=403, detail="Public guest mode is disabled")
         guest_id = f"guest:{uuid.uuid4().hex[:10]}"
-        principal = AuthPrincipal(
-            user_id=guest_id, role="guest", provider="anonymous", display_name="Guest Listener"
-        )
+        principal = AuthPrincipal(user_id=guest_id, role="guest", provider="anonymous", display_name="Guest Listener")
         await state.users.get_state(guest_id, role="guest", provider="anonymous", display_name="Guest Listener")
         cookie = state.auth.issue_session_cookie(principal)
         response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", max_age=86400)
@@ -166,7 +164,9 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
     async def auth_cdp_detect(response: Response) -> dict[str, Any]:
         info = await _detect_cdp_profile(state, "spotify") or await _detect_cdp_profile(state, "youtube_music")
         if not info:
-            raise HTTPException(status_code=404, detail="No active CDP profile detected; sign in with Spotify or YouTube Music")
+            raise HTTPException(
+                status_code=404, detail="No active CDP profile detected; sign in with Spotify or YouTube Music"
+            )
         provider = str(info.get("provider") or "spotify")
         account = str(info.get("profile_url") or info.get("id") or "")
         if not is_account_allowed(provider, account, state.allowed_spotify_accounts, state.allowed_youtube_accounts):
