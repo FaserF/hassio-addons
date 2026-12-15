@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.3 (2026-12-15)
+
+### ✨ New Features
+
+- **antigravity-headless:** ToS-safe cluster sync, dynamic CLI capabilities, git diff + vscode/paseo, ha-mcp auto-setup, UI/quota/terminal fixes ([68b613d15](https://github.com/FaserF/hassio-addons/commit/68b613d15))
+
+### 📌 Release Note
+- Synchronized release with FaserF/ha-agy-headless v1.1.3
+
 ## 1.1.2 (2026-12-14)
 
 ### 🐛 Bug Fixes
