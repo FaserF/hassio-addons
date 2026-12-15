@@ -11,3 +11,5 @@ cryptography
 pycryptodome
 quickjs
 uvicorn
+qrcode
+pillow
