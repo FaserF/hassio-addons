@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.4 (2026-12-15)
+
+### 📌 Release Note
+- Synchronized release with FaserF/ha-agy-headless v1.1.4
+
 ## 1.1.3 (2026-12-15)
 
 ### ✨ New Features
