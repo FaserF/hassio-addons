@@ -43,12 +43,47 @@ export function getBasePrefix(): string {
 
 export const BASE = getBasePrefix();
 
+export interface DebugEvent {
+  ts: string;
+  kind: string;
+  detail: string;
+}
+
+declare global {
+  interface Window {
+    __reveraDebug?: { events: DebugEvent[]; lastError: string };
+  }
+}
+
+export function recordDebugEvent(kind: string, detail: string): void {
+  if (typeof window === "undefined") return;
+  if (!window.__reveraDebug) {
+    window.__reveraDebug = { events: [], lastError: "" };
+  }
+  const buf = window.__reveraDebug;
+  buf.events.push({ ts: new Date().toISOString(), kind, detail });
+  if (buf.events.length > 80) buf.events.shift();
+  if (kind.includes("error")) buf.lastError = detail;
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("error", (ev) => recordDebugEvent("window_error", ev.message || "Script error"));
+  window.addEventListener("unhandledrejection", (ev) =>
+    recordDebugEvent("promise_error", String((ev.reason as Error)?.message || ev.reason || "Rejection"))
+  );
+}
+
 export async function apiFetch<T = unknown>(path: string, init?: RequestInit): Promise<T> {
+  const t0 = performance.now();
   const res = await fetch(`${BASE}${path}`, init);
+  const ms = Math.round(performance.now() - t0);
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error((err as { detail?: string }).detail || `HTTP ${res.status}`);
+    const msg = (err as { detail?: string }).detail || `HTTP ${res.status}`;
+    recordDebugEvent("api_error", `${init?.method || "GET"} ${path} -> ${res.status} (${ms}ms): ${msg}`);
+    throw new Error(msg);
   }
+  recordDebugEvent("api_ok", `${init?.method || "GET"} ${path} -> ${res.status} (${ms}ms)`);
   return (await res.json()) as T;
 }
 

@@ -20,6 +20,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
+import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -58,6 +59,14 @@ class MainActivity : AppCompatActivity() {
     private var tvOverride: Boolean? = null
     private var debugOverlayEnabled = false
     private var currentBaseUrl = BuildConfig.DEFAULT_BASE_URL
+    private var pageLoadStartMs = 0L
+    private val logRing = ArrayDeque<String>()
+
+    private fun recordLog(tag: String, message: String) {
+        Log.i(tag, message)
+        if (logRing.size >= 60) logRing.removeFirst()
+        logRing.addLast("[$tag] $message")
+    }
 
     inner class ReveraNativeBridge {
         @JavascriptInterface
@@ -116,7 +125,14 @@ class MainActivity : AppCompatActivity() {
             settings.cacheMode = WebSettings.LOAD_DEFAULT
             addJavascriptInterface(ReveraNativeBridge(), "ReveraNative")
             webViewClient = object : WebViewClient() {
+                override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                    pageLoadStartMs = System.currentTimeMillis()
+                    recordLog(AdbDebugReceiver.TAG, "page_start url=$url")
+                }
+
                 override fun onPageFinished(view: WebView?, url: String?) {
+                    val elapsed = if (pageLoadStartMs > 0L) System.currentTimeMillis() - pageLoadStartMs else 0L
+                    recordLog(AdbDebugReceiver.TAG, "page_done url=$url elapsed_ms=$elapsed")
                     if (errorOverlay.visibility != View.VISIBLE) {
                         webView.visibility = View.VISIBLE
                     }
@@ -130,6 +146,7 @@ class MainActivity : AppCompatActivity() {
                     if (request?.isForMainFrame == true) {
                         val code = error?.errorCode ?: -1
                         val desc = error?.description?.toString() ?: "Network error"
+                        recordLog(AdbDebugReceiver.TAG, "page_error code=$code desc=$desc url=${request.url}")
                         showNativeError(friendlyErrorMessage(code), "${request.url}", "Error $code: $desc")
                     }
                 }
@@ -141,6 +158,7 @@ class MainActivity : AppCompatActivity() {
                 ) {
                     if (request?.isForMainFrame == true && (errorResponse?.statusCode ?: 200) >= 500) {
                         val st = errorResponse?.statusCode ?: 500
+                        recordLog(AdbDebugReceiver.TAG, "http_error status=$st url=${request.url}")
                         showNativeError(
                             "The Media Hub server returned HTTP $st. Check that the add-on is running and reachable.",
                             "${request.url}",
@@ -149,7 +167,17 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
-            webChromeClient = WebChromeClient()
+            webChromeClient = object : WebChromeClient() {
+                override fun onConsoleMessage(msg: ConsoleMessage?): Boolean {
+                    if (msg != null) {
+                        recordLog(
+                            "ReveraWebConsole",
+                            "${msg.messageLevel()} ${msg.sourceId()}:${msg.lineNumber()} ${msg.message()}"
+                        )
+                    }
+                    return true
+                }
+            }
         }
 
         errorOverlay = buildErrorOverlay()
@@ -309,8 +337,12 @@ class MainActivity : AppCompatActivity() {
                 ReveraNativeBridge().updatePlayback(title, artist, playing)
             }
             "dump_state" -> {
-                val json = """{"version":"${BuildConfig.VERSION_NAME}","server_url":"$currentBaseUrl","is_tv":${effectiveIsTv()},"debug_overlay":$debugOverlayEnabled,"current_url":"${webView.url ?: ""}","error_visible":${errorOverlay.visibility == View.VISIBLE}}"""
+                val json = """{"version":"${BuildConfig.VERSION_NAME}","server_url":"$currentBaseUrl","is_tv":${effectiveIsTv()},"debug_overlay":$debugOverlayEnabled,"current_url":"${webView.url ?: ""}","error_visible":${errorOverlay.visibility == View.VISIBLE},"logs_buffered":${logRing.size}}"""
                 Log.i(AdbDebugReceiver.TAG, "STATE_JSON=$json")
+            }
+            "dump_logs" -> {
+                Log.i(AdbDebugReceiver.TAG, "LOGS_COUNT=${logRing.size}")
+                logRing.forEach { entry -> Log.i(AdbDebugReceiver.TAG, "LOG_ENTRY=$entry") }
             }
         }
     }

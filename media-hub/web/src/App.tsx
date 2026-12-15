@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { ImmersivePlayer } from "./components/ImmersivePlayer";
+import { FloatingDock } from "./shared/addon_ui";
 import { HomeView } from "./components/HomeView";
 import { LibraryView } from "./components/LibraryView";
 import { OidcConfig, ProviderLoginModal } from "./components/ProviderLoginModal";
@@ -472,41 +473,26 @@ export function App() {
       )}
 
       {/* Official Revera Mobile Floating Glass Bottom Navigation */}
-      <nav
-        className="fixed inset-x-4 z-40 flex items-center justify-between gap-3 md:hidden"
-        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)" }}
-      >
-        <div className="glass-pill flex flex-1 items-center rounded-full p-1">
-          <button
-            onClick={() => setTab("home")}
-            className={`revera-spring flex flex-1 flex-col items-center justify-center rounded-full py-2 text-[11px] font-semibold ${
-              tab === "home" ? "bg-white/[0.12] text-[#f43f72]" : "text-white/75"
-            }`}
-          >
-            <Home className="mb-0.5 h-5 w-5" />
-            Home
-          </button>
-          <button
-            onClick={() => setTab("library")}
-            className={`revera-spring flex flex-1 flex-col items-center justify-center rounded-full py-2 text-[11px] font-semibold ${
-              tab === "library" || tab === "store" ? "bg-white/[0.12] text-[#f43f72]" : "text-white/75"
-            }`}
-          >
-            <Library className="mb-0.5 h-5 w-5" />
-            Your Library
-          </button>
-        </div>
-
-        <button
-          onClick={() => setTab("search")}
-          aria-label="Search"
-          className={`glass-pill revera-spring grid h-[58px] w-[58px] shrink-0 place-items-center rounded-full active:scale-95 ${
-            tab === "search" ? "text-[#f43f72]" : "text-white/85"
-          }`}
-        >
-          <Search className="h-5 w-5" />
-        </button>
-      </nav>
+      <FloatingDock
+        className="md:hidden"
+        tabs={[
+          { id: "home", label: "Home", icon: <Home className="h-5 w-5" /> },
+          {
+            id: "library",
+            label: "Your Library",
+            icon: <Library className="h-5 w-5" />,
+            activeMatch: tab === "library" || tab === "store",
+          },
+        ]}
+        activeTab={tab}
+        onSelect={(id) => setTab(id)}
+        actionButton={{
+          ariaLabel: "Search",
+          icon: <Search className="h-5 w-5" />,
+          active: tab === "search",
+          onClick: () => setTab("search"),
+        }}
+      />
 
       <ProviderLoginModal
         open={loginModalOpen}

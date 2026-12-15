@@ -342,7 +342,33 @@ def build_router(state: Any) -> APIRouter:
 
     @router.get("/api/v1/cast/devices", dependencies=user_auth)
     async def list_cast_devices() -> dict[str, Any]:
-        return {"devices": state.audio.discover_chromecasts()}
+        return {
+            "devices": state.audio.discover_chromecasts(),
+        }
+
+    @router.get("/api/v1/debug/diagnostics", dependencies=admin_auth)
+    async def debug_diagnostics() -> dict[str, Any]:
+        """Structured diagnostics snapshot for autonomous debugging & E2E verification."""
+        exts = [
+            {
+                "id": e.manifest.id,
+                "version": e.manifest.version,
+                "enabled": e.enabled,
+                "error_count": e.error_count,
+                "last_error": e.last_error,
+            }
+            for e in state.extensions.extensions.values()
+        ]
+        return {
+            "cdp_connected": state.cdp.connected,
+            "novnc_enabled": state.novnc_enabled,
+            "public_url": state.public_url,
+            "db_backend": state.db.backend_name,
+            "capabilities": state.extensions.private_capabilities_status(),
+            "extensions": exts,
+            "repos": list(state.extensions.repos),
+            "active_group_sessions": len(state.group_sessions.sessions),
+        }
 
     @router.post("/api/v1/cast/play", dependencies=user_auth)
     async def cast_to_device(req: CastPlayRequest, request: Request) -> dict[str, Any]:
