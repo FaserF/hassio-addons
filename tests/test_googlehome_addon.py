@@ -27,6 +27,21 @@ from app.core.findmy_service import (  # noqa: E402
 from app.core.supervisor import register_supervisor_discovery  # noqa: E402
 from app.main import app  # noqa: E402
 
+_GOOGLEHOME_APP_MODULES = {k: v for k, v in sys.modules.items() if k == "app" or k.startswith("app.")}
+
+
+@pytest.fixture(autouse=True)
+def _restore_googlehome_app_modules():
+    saved = {k: v for k, v in sys.modules.items() if k == "app" or k.startswith("app.")}
+    for k in list(saved):
+        sys.modules.pop(k, None)
+    sys.modules.update(_GOOGLEHOME_APP_MODULES)
+    yield
+    for k in [m for m in sys.modules if m == "app" or m.startswith("app.")]:
+        sys.modules.pop(k, None)
+    sys.modules.update(saved)
+
+
 VALID_SHARED_KEY = "a1b2c3d4" * 8  # 64 hex chars (32 bytes)
 
 
