@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.3 (2026-12-15)
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Use str? for optional OIDC URL schema fields ([9df1b03ba](https://github.com/FaserF/hassio-addons/commit/9df1b03ba))
+
+### ⚡ Performance
+
+- **media-hub:** Pool noVNC HTTP proxy and make provider-login/start instant ([041c2dfad](https://github.com/FaserF/hassio-addons/commit/041c2dfad))
+
 ## 1.0.2 (2026-12-15)
 
 ### ✨ New Features
