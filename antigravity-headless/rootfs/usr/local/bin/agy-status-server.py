@@ -827,11 +827,11 @@ class Handler(BaseHTTPRequestHandler):
             if not authorize_cluster_request(self.headers):
                 self._send_json(401, {"error": "unauthorized"})
                 return
-            body = self._read_json_body()
-            if body is None:
+            parsed_body = self._read_json_body()
+            if parsed_body is None:
                 self._send_json(400, {"error": "invalid_json", "detail": "Request body must be valid JSON."})
                 return
-            code, res = run_generate(body, CLI_DATA_DIR)
+            code, res = run_generate(parsed_body, CLI_DATA_DIR)
             self._send_json(code, res)
             return
         if path == "/api/conversations/compact":
