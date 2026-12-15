@@ -26,9 +26,7 @@ SHELL_INSTALL_TARGETS = [
 ]
 
 
-def _sync_dir(
-    src: Path, dst: Path, check_only: bool, patterns: tuple[str, ...] = ("*.py",)
-) -> list[str]:
+def _sync_dir(src: Path, dst: Path, check_only: bool, patterns: tuple[str, ...] = ("*.py",)) -> list[str]:
     drifts: list[str] = []
     for pat in patterns:
         for src_file in sorted(src.glob(pat)):
@@ -59,9 +57,7 @@ def sync_all(*, check_only: bool = False) -> list[str]:
     if SHARED_UI_SRC.is_dir():
         for target in ADDON_UI_TARGETS:
             if target.parents[2].is_dir():
-                drifts.extend(
-                    _sync_dir(SHARED_UI_SRC, target, check_only, ("*.ts", "*.tsx", "*.css"))
-                )
+                drifts.extend(_sync_dir(SHARED_UI_SRC, target, check_only, ("*.ts", "*.tsx", "*.css")))
     for target in SHELL_INSTALL_TARGETS:
         if target.parents[4].is_dir():
             drifts.extend(_sync_file(SHARED_SH_SRC, target, check_only))

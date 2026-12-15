@@ -21633,35 +21633,32 @@ function DA({
                               }),
                               b.jsx('div', {
                                 className: 'grid grid-cols-2 gap-4 sm:grid-cols-3',
-                                children: x.items
-                                  .slice(0, 6)
-                                  .map((g, v) =>
-                                    b.jsxs(
-                                      'button',
-                                      {
-                                        onClick: () => r(g),
-                                        className:
-                                          'tv-focus rounded-2xl bg-white/5 p-3 text-left transition hover:bg-white/10',
-                                        children: [
-                                          b.jsx('img', {
-                                            src: g.artwork || 'icon.png',
-                                            alt: g.title,
-                                            className:
-                                              'aspect-square w-full rounded-xl object-cover',
-                                          }),
-                                          b.jsx('div', {
-                                            className: 'mt-2 truncate text-sm font-semibold',
-                                            children: g.title,
-                                          }),
-                                          b.jsx('div', {
-                                            className: 'truncate text-xs text-zinc-400',
-                                            children: g.artist,
-                                          }),
-                                        ],
-                                      },
-                                      `${x.id}-${v}`
-                                    )
-                                  ),
+                                children: x.items.slice(0, 6).map((g, v) =>
+                                  b.jsxs(
+                                    'button',
+                                    {
+                                      onClick: () => r(g),
+                                      className:
+                                        'tv-focus rounded-2xl bg-white/5 p-3 text-left transition hover:bg-white/10',
+                                      children: [
+                                        b.jsx('img', {
+                                          src: g.artwork || 'icon.png',
+                                          alt: g.title,
+                                          className: 'aspect-square w-full rounded-xl object-cover',
+                                        }),
+                                        b.jsx('div', {
+                                          className: 'mt-2 truncate text-sm font-semibold',
+                                          children: g.title,
+                                        }),
+                                        b.jsx('div', {
+                                          className: 'truncate text-xs text-zinc-400',
+                                          children: g.artist,
+                                        }),
+                                      ],
+                                    },
+                                    `${x.id}-${v}`
+                                  )
+                                ),
                               }),
                             ],
                           },
