@@ -556,12 +556,6 @@ header:not(.hero) .subtitle {
   object-fit: cover;
   display: block;
 }
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-}
 
 .emoji-icon {
   font-size: 26px;
