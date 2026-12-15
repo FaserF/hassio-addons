@@ -21,7 +21,7 @@ exclude = '''
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-exclude = ["node_modules", "tmp"]
+exclude = ["node_modules", "tmp", "app/ha_addon_base"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
@@ -33,7 +33,7 @@ explicit_package_bases = true
 show_error_codes = true
 ignore_missing_imports = true
 check_untyped_defs = true
-exclude = ["node_modules", "tmp"]
+exclude = ["node_modules", "tmp", "app/ha_addon_base"]
 
 [[tool.mypy.overrides]]
 module = "homeassistant.*"
