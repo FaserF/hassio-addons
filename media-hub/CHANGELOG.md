@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.1 (2026-12-15)
+
+### ✨ New Features
+
+- **media-hub,ci:** Add Revera HomeSpeedDial spring grid and fix root pytest deps ([80c91f0e2](https://github.com/FaserF/hassio-addons/commit/80c91f0e2))
+- **media-hub:** 1:1 Revera OLED/Glass UI and real Spotify/YouTube CDP login ([23742fbbc](https://github.com/FaserF/hassio-addons/commit/23742fbbc))
+
+### 🐛 Bug Fixes
+
+- **ci,mypy:** Exclude duplicate addon app bases and fix Pillow typing ([1e0f79791](https://github.com/FaserF/hassio-addons/commit/1e0f79791))
+- **media-hub,ci:** Resolve ruff UP035/UP041 and private IPv4 check ([2e3e73529](https://github.com/FaserF/hassio-addons/commit/2e3e73529))
+
 ## 1.0.0 (2026-12-15)
 
 ### ✨ New Features
