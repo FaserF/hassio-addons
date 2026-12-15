@@ -80,9 +80,10 @@ def verify_rs256_id_token(token: str, jwks: dict[str, Any], *, issuer: str, audi
     e = int.from_bytes(_b64u_decode(key["e"]), "big")
     k_len = (n.bit_length() + 7) // 8
     em = pow(int.from_bytes(sig, "big"), e, n).to_bytes(k_len, "big")
-    digest_info = bytes.fromhex("3031300d060960864801650304020105000420") + hashlib.sha256(
-        f"{parts[0]}.{parts[1]}".encode("ascii")
-    ).digest()
+    digest_info = (
+        bytes.fromhex("3031300d060960864801650304020105000420")
+        + hashlib.sha256(f"{parts[0]}.{parts[1]}".encode("ascii")).digest()
+    )
     ps_len = k_len - len(digest_info) - 3
     if ps_len < 8 or em != b"\x00\x01" + (b"\xff" * ps_len) + b"\x00" + digest_info:
         return None
@@ -105,15 +106,17 @@ async def build_authorize_url(options: dict[str, Any], default_redirect: str) ->
     verifier = secrets.token_urlsafe(32)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
     _STATES[state_tok] = (time.monotonic() + 600, verifier, redir)
-    qs = urlencode({
-        "response_type": "code",
-        "client_id": client_id,
-        "redirect_uri": redir,
-        "scope": "openid profile email groups",
-        "state": state_tok,
-        "code_challenge": challenge,
-        "code_challenge_method": "S256",
-    })
+    qs = urlencode(
+        {
+            "response_type": "code",
+            "client_id": client_id,
+            "redirect_uri": redir,
+            "scope": "openid profile email groups",
+            "state": state_tok,
+            "code_challenge": challenge,
+            "code_challenge_method": "S256",
+        }
+    )
     return f"{disco['authorization_endpoint']}?{qs}"
 
 

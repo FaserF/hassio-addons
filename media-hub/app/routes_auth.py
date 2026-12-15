@@ -214,7 +214,9 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
     async def auth_cdp_detect(response: Response) -> dict[str, Any]:
         info = await _detect_cdp_profile(state, "spotify") or await _detect_cdp_profile(state, "youtube_music")
         if not info:
-            raise HTTPException(status_code=404, detail="No active CDP profile detected; sign in with Spotify or YouTube Music")
+            raise HTTPException(
+                status_code=404, detail="No active CDP profile detected; sign in with Spotify or YouTube Music"
+            )
         provider = str(info.get("provider") or "spotify")
         account = str(info.get("profile_url") or info.get("id") or "")
         if not is_account_allowed(provider, account, state.allowed_spotify_accounts, state.allowed_youtube_accounts):
