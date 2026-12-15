@@ -704,7 +704,9 @@ class Handler(BaseHTTPRequestHandler):
                 return
             body = self._read_json_body() or {}
             peers = save_peers(body.get("peers") or [])
-            self._send_json(200, {"ok": True, "peers": [{"id": p["id"], "name": p["name"], "url": p["url"]} for p in peers]})
+            self._send_json(
+                200, {"ok": True, "peers": [{"id": p["id"], "name": p["name"], "url": p["url"]} for p in peers]}
+            )
             return
         if path == "/cluster/release":
             if not authorize_cluster_request(self.headers):

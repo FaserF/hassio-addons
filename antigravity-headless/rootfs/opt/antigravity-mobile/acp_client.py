@@ -1737,18 +1737,23 @@ class ACPClient:
             name = str(img.get("name") or "attachment")
             text_body = img.get("textContent")
             if isinstance(text_body, str) and text_body:
-                blocks.append({"type": "text", "text": f"\n\n[Attached file: {name} ({mime})]\n```\n{text_body[:120000]}\n```"})
+                blocks.append(
+                    {"type": "text", "text": f"\n\n[Attached file: {name} ({mime})]\n```\n{text_body[:120000]}\n```"}
+                )
             elif data and mime.startswith("image/"):
                 blocks.append({"type": "image", "mimeType": mime, "data": data})
             elif data:
                 import base64
+
                 raw_bytes = base64.b64decode(data, validate=False)
                 upload_dir = Path(self.cwd) / ".agy_uploads"
                 upload_dir.mkdir(parents=True, exist_ok=True)
                 safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", Path(name).name) or "upload.bin"
                 dest = upload_dir / safe_name
                 dest.write_bytes(raw_bytes)
-                blocks.append({"type": "text", "text": f"\n\n[Attached file saved at {dest} ({mime}, {len(raw_bytes)} bytes)]"})
+                blocks.append(
+                    {"type": "text", "text": f"\n\n[Attached file saved at {dest} ({mime}, {len(raw_bytes)} bytes)]"}
+                )
         if not blocks:
             return
 

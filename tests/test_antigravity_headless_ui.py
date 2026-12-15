@@ -129,12 +129,14 @@ def test_cluster_sync_select_best_account() -> None:
         sys.path.insert(0, str(bin_dir))
     import cluster_sync
 
-    cluster_sync.record_peer_snapshot({
-        "node_id": "oracle",
-        "busy": True,
-        "agents_running": 1,
-        "active_account": "busy@example.com",
-    })
+    cluster_sync.record_peer_snapshot(
+        {
+            "node_id": "oracle",
+            "busy": True,
+            "agents_running": 1,
+            "active_account": "busy@example.com",
+        }
+    )
     quotas = {
         "busy@example.com": {"gemini_rem": 0.95, "gemini_weekly_rem": 0.90, "eligible": True},
         "free@example.com": {"gemini_rem": 0.80, "gemini_weekly_rem": 0.85, "eligible": True},

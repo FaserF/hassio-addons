@@ -420,7 +420,9 @@ def create_app(
                 ) as resp:
                     if resp.status == 200:
                         payload = await resp.json()
-                        raw_servers = (payload.get("service_response") or {}).get("servers") or payload.get("servers") or []
+                        raw_servers = (
+                            (payload.get("service_response") or {}).get("servers") or payload.get("servers") or []
+                        )
                         for srv in raw_servers:
                             sid = str(srv.get("id") or "").strip()
                             base_url = str(srv.get("base_url") or "").strip().rstrip("/")
@@ -430,7 +432,9 @@ def create_app(
                             if not web_url:
                                 web_url = base_url.replace(":8091", ":7681")
                             visit_url = str(srv.get("visit_url") or "https://antigravity.google").strip()
-                            is_local_entry = "local-antigravity" in base_url or "127.0.0.1" in base_url or "localhost" in base_url
+                            is_local_entry = (
+                                "local-antigravity" in base_url or "127.0.0.1" in base_url or "localhost" in base_url
+                            )
                             if is_local_entry:
                                 servers_out[0]["visit_url"] = visit_url
                                 servers_out[0]["name"] = str(srv.get("name") or servers_out[0]["name"])
@@ -444,13 +448,15 @@ def create_app(
                                 "api_token": str(srv.get("api_token") or ""),
                                 "is_online": bool(srv.get("is_online", True)),
                             }
-                            servers_out.append({
-                                "id": sid,
-                                "name": server_registry[sid]["name"],
-                                "is_local": False,
-                                "is_online": server_registry[sid]["is_online"],
-                                "visit_url": visit_url,
-                            })
+                            servers_out.append(
+                                {
+                                    "id": sid,
+                                    "name": server_registry[sid]["name"],
+                                    "is_local": False,
+                                    "is_online": server_registry[sid]["is_online"],
+                                    "visit_url": visit_url,
+                                }
+                            )
             except Exception as exc:
                 logger.debug("HA agy_headless server discovery skipped: %s", exc)
         return servers_out
@@ -474,7 +480,9 @@ def create_app(
         if tok:
             headers["Authorization"] = f"Bearer {tok}"
         try:
-            async with http_client.get(f"{base}/cluster/state", headers=headers, timeout=aiohttp.ClientTimeout(total=8)) as resp:
+            async with http_client.get(
+                f"{base}/cluster/state", headers=headers, timeout=aiohttp.ClientTimeout(total=8)
+            ) as resp:
                 return web.json_response(await resp.json(), status=resp.status)
         except Exception as exc:
             return web.json_response({"ok": False, "error": str(exc)}, status=502)

@@ -664,17 +664,11 @@
             Boolean(agy.allowNonWorkspaceAccess),
             (on) => agyUpdate({ allowNonWorkspaceAccess: on })
           ),
-          toggleRow(
-            'Disable telemetry',
-            'disableTelemetry',
-            Boolean(agy.disableTelemetry),
-            (on) => agyUpdate({ disableTelemetry: on })
+          toggleRow('Disable telemetry', 'disableTelemetry', Boolean(agy.disableTelemetry), (on) =>
+            agyUpdate({ disableTelemetry: on })
           ),
-          toggleRow(
-            'Auto-compact conversations',
-            'autoCompact',
-            agy.autoCompact !== false,
-            (on) => agyUpdate({ autoCompact: on })
+          toggleRow('Auto-compact conversations', 'autoCompact', agy.autoCompact !== false, (on) =>
+            agyUpdate({ autoCompact: on })
           ),
           linkRow(
             'Working directory',

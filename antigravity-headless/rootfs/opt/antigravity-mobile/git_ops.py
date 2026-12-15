@@ -52,13 +52,15 @@ async def git_status(cwd: Path) -> dict[str, Any]:
         path = line[3:].strip()
         if " -> " in path:
             path = path.split(" -> ", 1)[1].strip()
-        files.append({
-            "path": path,
-            "index": idx,
-            "working": wt,
-            "staged": idx not in (" ", "?"),
-            "untracked": idx == "?" and wt == "?",
-        })
+        files.append(
+            {
+                "path": path,
+                "index": idx,
+                "working": wt,
+                "staged": idx not in (" ", "?"),
+                "untracked": idx == "?" and wt == "?",
+            }
+        )
     return {"ok": True, "is_repo": True, "branch": br_out.strip(), "files": files}
 
 

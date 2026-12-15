@@ -136,19 +136,23 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
             if rem_f is not None or wk_rem_f is not None or rst is not None:
                 eff_rem = rem_f if rem_f is not None else wk_rem_f
                 if kind == "gemini":
-                    out.update({
-                        "gemini_rem": eff_rem,
-                        "gemini_weekly_rem": wk_rem_f,
-                        "gemini_reset": rst,
-                        "gemini_weekly_reset": wk_rst,
-                    })
+                    out.update(
+                        {
+                            "gemini_rem": eff_rem,
+                            "gemini_weekly_rem": wk_rem_f,
+                            "gemini_reset": rst,
+                            "gemini_weekly_reset": wk_rst,
+                        }
+                    )
                 elif kind == "claude":
-                    out.update({
-                        "claude_rem": eff_rem,
-                        "claude_weekly_rem": wk_rem_f,
-                        "claude_reset": rst,
-                        "claude_weekly_reset": wk_rst,
-                    })
+                    out.update(
+                        {
+                            "claude_rem": eff_rem,
+                            "claude_weekly_rem": wk_rem_f,
+                            "claude_reset": rst,
+                            "claude_weekly_reset": wk_rst,
+                        }
+                    )
     else:
         for kind, group_keys in (
             ("gemini", ("gemini", "Gemini")),

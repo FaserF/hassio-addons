@@ -156,7 +156,9 @@
         const gwPct = rawPct(info.gemini_weekly_rem ?? (isActive ? d.gemini_weekly_rem : null));
         const cPct = rawPct(info.claude_rem ?? (isActive ? d.claude_rem : null));
         const gReset = fmtCountdown(info.gemini_reset ?? (isActive ? d.gemini_reset : null));
-        const gwReset = fmtCountdown(info.gemini_weekly_reset ?? (isActive ? d.gemini_weekly_reset : null));
+        const gwReset = fmtCountdown(
+          info.gemini_weekly_reset ?? (isActive ? d.gemini_weekly_reset : null)
+        );
         const cReset = fmtCountdown(info.claude_reset ?? (isActive ? d.claude_reset : null));
         const tosOk = info.tos_healthy !== false;
         const exhausted = Boolean(info.quota_exhausted);

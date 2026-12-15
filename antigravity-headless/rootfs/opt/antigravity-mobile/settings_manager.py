@@ -526,7 +526,10 @@ class SettingsManager:
         tmux_active = False
         try:
             proc = await asyncio.create_subprocess_exec(
-                "tmux", "has-session", "-t", "agy",
+                "tmux",
+                "has-session",
+                "-t",
+                "agy",
                 stdout=asyncio.subprocess.DEVNULL,
                 stderr=asyncio.subprocess.DEVNULL,
             )
@@ -686,7 +689,9 @@ class SettingsManager:
             errors["agy"] = str(exc)
             agy = {}
         active_email = ""
-        oauth_file = Path(os.environ.get("AGY_OAUTH_FILE", str(self.gemini_dir / "antigravity-cli" / "antigravity-oauth-token")))
+        oauth_file = Path(
+            os.environ.get("AGY_OAUTH_FILE", str(self.gemini_dir / "antigravity-cli" / "antigravity-oauth-token"))
+        )
         if oauth_file.is_file():
             try:
                 oauth_data = json.loads(oauth_file.read_text(encoding="utf-8"))

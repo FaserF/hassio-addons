@@ -83,12 +83,14 @@ def save_peers(peers_list: list[dict[str, Any]]) -> list[dict[str, str]]:
         pid = str(item.get("id") or item["url"]).strip()
         if pid == NODE_ID:
             continue
-        clean.append({
-            "id": pid,
-            "name": str(item.get("name") or pid),
-            "url": str(item["url"]).strip().rstrip("/"),
-            "api_token": str(item.get("api_token") or CLUSTER_API_KEY).strip(),
-        })
+        clean.append(
+            {
+                "id": pid,
+                "name": str(item.get("name") or pid),
+                "url": str(item["url"]).strip().rstrip("/"),
+                "api_token": str(item.get("api_token") or CLUSTER_API_KEY).strip(),
+            }
+        )
     CLUSTER_PEERS_FILE.parent.mkdir(parents=True, exist_ok=True)
     CLUSTER_PEERS_FILE.write_text(json.dumps(clean, indent=2), encoding="utf-8")
     os.chmod(CLUSTER_PEERS_FILE, 0o600)
@@ -118,10 +120,7 @@ def get_cluster_snapshot(local_state: dict[str, Any]) -> dict[str, Any]:
     """Return merged cluster view: local node + cached peer states."""
     now = int(time.time())
     with _LOCK:
-        peers = {
-            nid: st for nid, st in _PEER_STATES.items()
-            if now - int(st.get("received_at") or 0) < 900
-        }
+        peers = {nid: st for nid, st in _PEER_STATES.items() if now - int(st.get("received_at") or 0) < 900}
     return {
         "node_id": NODE_ID,
         "ts": now,
@@ -160,10 +159,7 @@ def select_best_account(
     """Intelligently score accounts using 5h + weekly % and peer busy leases."""
     now = time.time()
     with _LOCK:
-        peer_list = [
-            st for st in _PEER_STATES.values()
-            if now - int(st.get("received_at") or 0) < 900
-        ]
+        peer_list = [st for st in _PEER_STATES.values() if now - int(st.get("received_at") or 0) < 900]
 
     busy_accounts: dict[str, list[str]] = {}
     peer_quotas: dict[str, dict[str, Any]] = {}
@@ -203,13 +199,15 @@ def select_best_account(
         if em == current_account:
             score += 3.0  # slight hysteresis to avoid unnecessary switches
 
-        candidates.append({
-            "account": em,
-            "score": round(score, 2),
-            "gemini_5h_pct": round(pct_5h, 1),
-            "gemini_weekly_pct": round(pct_wk, 1),
-            "busy_on_peers": peers_using,
-        })
+        candidates.append(
+            {
+                "account": em,
+                "score": round(score, 2),
+                "gemini_5h_pct": round(pct_5h, 1),
+                "gemini_weekly_pct": round(pct_wk, 1),
+                "busy_on_peers": peers_using,
+            }
+        )
 
     candidates.sort(key=lambda c: c["score"], reverse=True)
     return {

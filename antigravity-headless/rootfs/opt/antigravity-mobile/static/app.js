@@ -500,14 +500,16 @@
     card.style.cssText =
       'background:#161b22;border:1px solid #30363d;border-radius:12px;max-width:440px;width:100%;padding:20px;color:#e6edf3;font-family:inherit;';
     const hdr = document.createElement('div');
-    hdr.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;';
+    hdr.style.cssText =
+      'display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;';
     const title = document.createElement('h3');
     title.textContent = 'Select Antigravity Host';
     title.style.margin = '0';
     const closeX = document.createElement('button');
     closeX.type = 'button';
     closeX.textContent = '×';
-    closeX.style.cssText = 'background:none;border:none;color:#8b949e;font-size:20px;cursor:pointer;';
+    closeX.style.cssText =
+      'background:none;border:none;color:#8b949e;font-size:20px;cursor:pointer;';
     closeX.addEventListener('click', () => overlay.remove());
     hdr.append(title, closeX);
     card.appendChild(hdr);
@@ -631,7 +633,8 @@
       pre.textContent = 'Select a file above to inspect its diff.';
       st.files.forEach((f) => {
         const row = document.createElement('div');
-        row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);';
+        row.style.cssText =
+          'display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);';
         const nameBtn = document.createElement('button');
         nameBtn.type = 'button';
         nameBtn.className = 'text-btn';
@@ -639,7 +642,11 @@
         nameBtn.textContent = `[${f.index}${f.working}] ${f.path}`;
         nameBtn.addEventListener('click', async () => {
           pre.textContent = 'Loading diff…';
-          const dr = await fetch(apiPath(`api/git/diff?path=${encodeURIComponent(f.path)}&staged=${f.staged ? '1' : '0'}`));
+          const dr = await fetch(
+            apiPath(
+              `api/git/diff?path=${encodeURIComponent(f.path)}&staged=${f.staged ? '1' : '0'}`
+            )
+          );
           const dd = await dr.json();
           pre.textContent = dd.diff || dd.error || '(no diff output)';
         });
@@ -677,11 +684,13 @@
     }
   }
 
-  if (els.hostSwitchBtn) els.hostSwitchBtn.addEventListener('click', () => initServerSelector(true));
+  if (els.hostSwitchBtn)
+    els.hostSwitchBtn.addEventListener('click', () => initServerSelector(true));
   if (els.pillHost) els.pillHost.addEventListener('click', () => initServerSelector(true));
   if (els.btnTopGit) els.btnTopGit.addEventListener('click', openGitModal);
   if (els.btnRefreshGit) els.btnRefreshGit.addEventListener('click', openGitModal);
-  if (els.btnCloseGit) els.btnCloseGit.addEventListener('click', () => els.gitModal.classList.add('hidden'));
+  if (els.btnCloseGit)
+    els.btnCloseGit.addEventListener('click', () => els.gitModal.classList.add('hidden'));
   if (els.btnOpenVscode) {
     els.btnOpenVscode.addEventListener('click', () => {
       const url = ((state.capabilities || {}).companions || {}).vscode?.ingress_url;
@@ -697,7 +706,10 @@
   if (els.btnVisitRemote) {
     els.btnVisitRemote.addEventListener('click', () => {
       const cur = (state.servers || []).find((s) => s.id === getSelectedServerId());
-      const url = (cur && cur.visit_url) || (state.capabilities || {}).visit_remote_url || 'https://antigravity.google';
+      const url =
+        (cur && cur.visit_url) ||
+        (state.capabilities || {}).visit_remote_url ||
+        'https://antigravity.google';
       window.open(url, '_blank', 'noopener,noreferrer');
     });
   }
@@ -2807,10 +2819,18 @@
 
   function isTextAttachment(file) {
     const t = (file.type || '').toLowerCase();
-    if (t.startsWith('text/') || t.includes('json') || t.includes('yaml') || t.includes('xml') || t.includes('javascript')) {
+    if (
+      t.startsWith('text/') ||
+      t.includes('json') ||
+      t.includes('yaml') ||
+      t.includes('xml') ||
+      t.includes('javascript')
+    ) {
       return true;
     }
-    return /\.(txt|md|ya?ml|json|py|js|ts|tsx|jsx|css|html|sh|toml|ini|conf|log|csv|sql)$/i.test(file.name);
+    return /\.(txt|md|ya?ml|json|py|js|ts|tsx|jsx|css|html|sh|toml|ini|conf|log|csv|sql)$/i.test(
+      file.name
+    );
   }
 
   async function readAttachment(file) {
@@ -2856,7 +2876,8 @@
       } else {
         const lbl = document.createElement('span');
         lbl.textContent = `📄 ${att.name}`;
-        lbl.style.cssText = 'font-size:12px;padding:0 6px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+        lbl.style.cssText =
+          'font-size:12px;padding:0 6px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
         chip.appendChild(lbl);
       }
       const rm = document.createElement('button');
