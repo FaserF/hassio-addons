@@ -3,6 +3,12 @@ name: Issue Triage
 on:
   issues:
     types: [opened]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: "Issue number to triage"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -11,7 +17,20 @@ permissions:
 
 jobs:
   triage:
-    uses: FaserF/repo-template/.github/workflows/reusable-issue-triage.yml@v1
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.actor != 'faserf-hermes-agent[bot]' &&
+        !endsWith(github.actor, '[bot]') &&
+        !startsWith(github.actor, 'app/') &&
+        github.event.issue.user.type != 'Bot' &&
+        !endsWith(github.event.issue.user.login, '[bot]') &&
+        !startsWith(github.event.issue.user.login, 'app/') &&
+        !contains(github.event.issue.title, 'Dependency Dashboard') &&
+        !contains(github.event.issue.title, 'Renovate') &&
+        !contains(github.event.issue.title, 'Dependabot')
+      )
+    uses: FaserF/repo-template/.github/workflows/reusable-issue-triage.yml@main
     with:
-      auto_openhands: true
+      issue_number: ${{ github.event.inputs.issue_number || '' }}
     secrets: inherit
