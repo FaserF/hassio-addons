@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.4 (2026-12-15)
+
+### ✨ New Features
+
+- **media-hub:** Add structured debug diagnostics for APK, PWA & backend ([a2876af37](https://github.com/FaserF/hassio-addons/commit/a2876af37))
+- **media-hub-apk:** Add AdbDebugReceiver, intent extras & portrait phone orientation ([adfb459ca](https://github.com/FaserF/hassio-addons/commit/adfb459ca))
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Align PWA and backend API routes (/home, /resolve/audio, /lyrics, /recent) ([98e83d4ec](https://github.com/FaserF/hassio-addons/commit/98e83d4ec))
+
 ## 1.0.3 (2026-12-15)
 
 ### 🐛 Bug Fixes
