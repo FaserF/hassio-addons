@@ -403,8 +403,15 @@ def build_router(state: Any) -> APIRouter:
         ticket_data = state.auth.verify_token(ticket)
         allowed = bool(ticket_data and ticket_data.get("purpose") == "provider_login")
         if not allowed:
+            import ipaddress
+
             client_host = websocket.client.host if websocket.client else ""
-            if websocket.headers.get("X-Ingress-Path") and client_host in ("127.0.0.1", "::1", "172.30.32.2"):
+            is_local_ingress = False
+            try:
+                is_local_ingress = ipaddress.ip_address(client_host).is_private
+            except ValueError:
+                is_local_ingress = False
+            if websocket.headers.get("X-Ingress-Path") and is_local_ingress:
                 allowed = True
             elif sup_tok and websocket.headers.get("Authorization") == f"Bearer {sup_tok}":
                 allowed = True

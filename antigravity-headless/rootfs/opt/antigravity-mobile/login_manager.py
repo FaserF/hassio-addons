@@ -9,7 +9,8 @@ import pty
 import re
 import shlex
 import subprocess
-from typing import Any, Awaitable, Callable
+from collections.abc import Awaitable, Callable
+from typing import Any
 
 logger = logging.getLogger("antigravity.login")
 
@@ -172,7 +173,7 @@ class LoginManager:
 
         try:
             await asyncio.wait_for(self._exit_event.wait(), timeout=25.0)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             self.active = False
             self.status = "error"
             self.error = "Timed out verifying the authorization code. Please try signing in again."

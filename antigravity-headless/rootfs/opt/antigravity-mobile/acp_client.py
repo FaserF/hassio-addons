@@ -12,9 +12,10 @@ import shutil
 import sqlite3
 import time
 import uuid
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Awaitable, Callable
+from typing import Any
 
 import artifacts as _artifacts
 
@@ -635,7 +636,7 @@ class ACPClient:
                 env=proc_env,
             )
             stdout_b, stderr_b = await asyncio.wait_for(proc.communicate(), timeout=20.0)
-        except asyncio.TimeoutError as exc:
+        except TimeoutError as exc:
             raise RuntimeError(f"Timed out running /{cmd_key}") from exc
         except FileNotFoundError as exc:
             raise RuntimeError(f"CLI binary not found: {full_cmd[0]}") from exc
@@ -1417,7 +1418,7 @@ class ACPClient:
                     env=proc_env,
                 )
                 stdout_b, stderr_b = await asyncio.wait_for(proc.communicate(), timeout=30.0)
-            except asyncio.TimeoutError as exc:
+            except TimeoutError as exc:
                 raise RuntimeError("Timed out deleting conversation") from exc
             except FileNotFoundError as exc:
                 raise RuntimeError(f"Delete command not found: {cmd[0]}") from exc
