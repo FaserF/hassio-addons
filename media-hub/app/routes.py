@@ -367,8 +367,19 @@ def build_router(state: Any) -> APIRouter:
             ttl_seconds=req.ttl_seconds,
         )
 
-    @router.api_route("/novnc/{subpath:path}", methods=["GET", "HEAD"], dependencies=admin_auth)
+    def _has_novnc_access(request: Request) -> bool:
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
+        if principal and principal.is_admin:
+            return True
+        ticket = request.cookies.get("revera_login_ticket", "")
+        data = state.auth.verify_token(ticket)
+        return bool(data and data.get("purpose") == "provider_login")
+
+    @router.api_route("/novnc/{subpath:path}", methods=["GET", "HEAD"])
     async def proxy_novnc_http(subpath: str, request: Request) -> Response:
+        if not _has_novnc_access(request):
+            raise HTTPException(status_code=403, detail="Admin or active login session required")
         if not state.novnc_enabled:
             raise HTTPException(status_code=404, detail="noVNC disabled")
         target = f"http://127.0.0.1:6080/{subpath}"
@@ -385,6 +396,23 @@ def build_router(state: Any) -> APIRouter:
     @router.websocket("/novnc/websockify")
     async def proxy_novnc_ws(websocket: WebSocket) -> None:
         if not state.novnc_enabled:
+            await websocket.close(code=1008)
+            return
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        ticket = websocket.cookies.get("revera_login_ticket", "")
+        ticket_data = state.auth.verify_token(ticket)
+        allowed = bool(ticket_data and ticket_data.get("purpose") == "provider_login")
+        if not allowed:
+            client_host = websocket.client.host if websocket.client else ""
+            if websocket.headers.get("X-Ingress-Path") and client_host in ("127.0.0.1", "::1", "172.30.32.2"):
+                allowed = True
+            elif sup_tok and websocket.headers.get("Authorization") == f"Bearer {sup_tok}":
+                allowed = True
+            else:
+                sess = websocket.cookies.get("revera_session", "")
+                sess_data = state.auth.verify_token(sess)
+                allowed = bool(sess_data and sess_data.get("role") == "owner")
+        if not allowed:
             await websocket.close(code=1008)
             return
         import asyncio
