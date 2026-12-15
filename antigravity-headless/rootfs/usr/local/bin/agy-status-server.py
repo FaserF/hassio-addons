@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from agy_generate_api import prune_orphaned_summaries, run_generate, sync_companion_mcp
 from agy_quota_probe import (
     extract_context_metrics,
     extract_quota_buckets,
@@ -734,6 +735,39 @@ class Handler(BaseHTTPRequestHandler):
                     return
             self._send_json(200, {"ok": True, "switched_to": all_q.get("active_account"), "unchanged": True})
             return
+        if path == "/cluster/integrations-sync":
+            if not authorize_cluster_request(self.headers):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            body = self._read_json_body() or {}
+            gemini_dir = Path(os.environ.get("AGY_GEMINI_DIR", "/root/.gemini"))
+            res = sync_companion_mcp(body, gemini_dir)
+            self._send_json(200, res)
+            return
+        if path == "/api/generate":
+            if not authorize_cluster_request(self.headers):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            body = self._read_json_body()
+            if body is None:
+                self._send_json(400, {"error": "invalid_json", "detail": "Request body must be valid JSON."})
+                return
+            code, res = run_generate(body, CLI_DATA_DIR)
+            self._send_json(code, res)
+            return
+        if path == "/api/conversations/compact":
+            if not authorize_cluster_request(self.headers):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            c_res = subprocess.run(["agy", "conversations", "compact", "--yes"], capture_output=True, text=True, timeout=60, check=False)
+            self._send_json(200 if c_res.returncode == 0 else 500, {"ok": c_res.returncode == 0, "output": (c_res.stdout or c_res.stderr or "").strip()})
+            return
+        if path == "/api/cleanup-orphans":
+            if not authorize_cluster_request(self.headers):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            self._send_json(200, {"ok": True, **prune_orphaned_summaries(CLI_DATA_DIR)})
+            return
         self._send_json(404, {"error": "not_found"})
 
     def _handle_switch(self) -> None:
@@ -834,6 +868,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    prune_orphaned_summaries(CLI_DATA_DIR)
     start_watchdog(
         CLI_DATA_DIR,
         agent_activity_fn=_agent_activity,

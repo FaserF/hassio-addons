@@ -40,6 +40,12 @@ options:
   enable_ha_mcp: true
   ha_mcp_url: ""
   ha_mcp_token: ""
+  auto_sync_integrations: true
+  mcphub_url: ""
+  mcphub_api_key: ""
+  paseo_url: ""
+  paseo_api_key: ""
+  github_token: ""
   enable_terminal_tab: true
   gemini_api_key: ""
   config_sync_repo: ""
@@ -64,6 +70,12 @@ schema:
   enable_ha_mcp: "bool"
   ha_mcp_url: "str?"
   ha_mcp_token: "password?"
+  auto_sync_integrations: "bool?"
+  mcphub_url: "str?"
+  mcphub_api_key: "password?"
+  paseo_url: "str?"
+  paseo_api_key: "password?"
+  github_token: "password?"
   enable_terminal_tab: "bool"
   gemini_api_key: "password?"
   config_sync_repo: "str?"

@@ -165,6 +165,33 @@ if "mcphub-ha" not in servers and _probe_mcp("http://mcphub:3000/mcp/home-assist
     servers["mcphub-ha"] = {"disabled": False, "serverUrl": "http://mcphub:3000/mcp/home-assistant"}
     changed = True
 
+# Companion auto-discovery & config sync: ha-mcphub & Paseo Add-on
+if os.environ.get("AGY_AUTO_SYNC_INTEGRATIONS", "true").lower() == "true":
+    mcphub_url = os.environ.get("MCPHUB_URL", "").strip().rstrip("/")
+    mcphub_key = os.environ.get("MCPHUB_API_KEY", "").strip()
+    if not mcphub_url and _probe_mcp("http://mcphub:3000/mcp") in (200, 400, 401, 405):
+        mcphub_url = "http://mcphub:3000/mcp"
+    if mcphub_url:
+        m_entry: dict = {"disabled": False, "serverUrl": mcphub_url if mcphub_url.endswith("/mcp") else f"{mcphub_url}/mcp"}
+        if mcphub_key:
+            m_entry["headers"] = {"Authorization": f"Bearer {mcphub_key}"}
+        servers["mcphub"] = m_entry
+        changed = True
+
+    paseo_url = os.environ.get("PASEO_URL", "").strip().rstrip("/")
+    paseo_key = os.environ.get("PASEO_API_KEY", "").strip()
+    if not paseo_url:
+        for cand in ("http://605cee21-paseo:6767", "http://edfe50eb-paseo:6767", "http://127.0.0.1:6767"):
+            if _probe_mcp(f"{cand}/health") in (200, 401, 404):
+                paseo_url = cand
+                break
+    if paseo_url:
+        p_entry: dict = {"disabled": False, "serverUrl": paseo_url if paseo_url.endswith("/mcp") else f"{paseo_url}/mcp"}
+        if paseo_key:
+            p_entry["headers"] = {"Authorization": f"Bearer {paseo_key}"}
+        servers["paseo"] = p_entry
+        changed = True
+
 if changed:
     cfg_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = cfg_path.with_suffix(".json.tmp")

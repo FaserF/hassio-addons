@@ -59,3 +59,7 @@ working_directory: /homeassistant
 
 This project is open-source and available under the MIT License.
 Maintained by **FaserF**.
+
+## Credits & Acknowledgments
+
+- **[`morhimi/ha-antigravity-app`](https://github.com/morhimi/ha-antigravity-app)** — Inspiration and reference for ephemeral `/api/generate`, `github_token` validation, orphan summary pruning, and Home Assistant harness optimizations.
