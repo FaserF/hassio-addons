@@ -91,9 +91,9 @@ export function App() {
       setLoginModalOpen(false);
       const [statusRes, homeRes, extRes, histRes] = await Promise.all([
         apiFetch<{ capabilities: Record<string, string> }>("/api/v1/status"),
-        apiFetch<{ shelves: HomeShelf[] }>("/api/v1/home"),
+        apiFetch<{ shelves: HomeShelf[] }>("/api/v1/library/home"),
         apiFetch<{ extensions: ExtensionSummary[]; repos: string[] }>("/api/v1/extensions"),
-        apiFetch<{ items?: TrackItem[] }>("/api/v1/history/recent").catch(() => ({ items: [] })),
+        apiFetch<{ items?: TrackItem[]; recent?: TrackItem[] }>("/api/v1/history/recent").catch(() => ({ items: [] })),
       ]);
       setCapabilities(statusRes.capabilities || {});
       setShelves(homeRes.shelves || []);
@@ -137,7 +137,7 @@ export function App() {
     try {
       let src = track.objectUrl || "";
       if (!src) {
-        const resolved = await apiFetch<{ source?: { result?: { url?: string } } }>("/api/v1/resolve/stream", {
+        const resolved = await apiFetch<{ source?: { result?: { url?: string } } }>("/api/v1/resolve/audio", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ title: track.title, artist: track.artist, uri: track.uri }),
@@ -156,12 +156,13 @@ export function App() {
           artwork: track.artwork ? [{ src: track.artwork }] : [],
         });
       }
-      const lyr = await apiFetch<{ lines?: { lines?: string[] } }>("/api/v1/lyrics", {
+      const lyr = await apiFetch<{ lyrics?: { result?: { lines?: string[] } }[] }>("/api/v1/resolve/lyrics", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: track.title, artist: track.artist }),
-      }).catch(() => ({ lines: { lines: [] } }));
-      setLyrics(lyr.lines?.lines || []);
+      }).catch(() => ({ lyrics: [] }));
+      const firstLines = lyr.lyrics?.find((x) => Array.isArray(x.result?.lines))?.result?.lines || [];
+      setLyrics(firstLines);
     } catch (e) {
       notify((e as Error).message);
     }

@@ -148,6 +148,7 @@ def build_router(state: Any) -> APIRouter:
         )
         return {"section": section, "bridge": bridge_lib, "extensions": home_ext, "shelves": shelves}
 
+    @router.get("/api/v1/home", dependencies=user_auth)
     @router.get("/api/v1/library/home", dependencies=user_auth)
     async def get_home_shelves() -> dict[str, Any]:
         return {
@@ -155,6 +156,13 @@ def build_router(state: Any) -> APIRouter:
             "ui_look": state.extensions.active_ui_look(),
         }
 
+    @router.get("/api/v1/history/recent", dependencies=user_auth)
+    async def get_recent_history() -> dict[str, Any]:
+        stats = await state.cache.get_liked_and_frequent()
+        items = stats.get("frequent") or stats.get("recent") or []
+        return {"items": items, "liked": stats.get("liked") or []}
+
+    @router.post("/api/v1/resolve/stream", dependencies=user_auth)
     @router.post("/api/v1/resolve/audio", dependencies=user_auth)
     async def resolve_audio(track: dict[str, Any]) -> dict[str, Any]:
         ans = state.extensions.call_ordered("audio-source", track)
