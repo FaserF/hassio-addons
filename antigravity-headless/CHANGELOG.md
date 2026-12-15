@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.5 (2026-12-15)
+
+### ✨ New Features
+
+- **antigravity-headless:** Mcphub/paseo sync, github_token validation, /api/generate, compact & orphan pruning (credit morhimi/ha-antigravity-app) ([30f9126ae](https://github.com/FaserF/hassio-addons/commit/30f9126ae))
+
+### 📌 Release Note
+- Synchronized release with FaserF/ha-agy-headless v1.1.5
+
 ## 1.1.4 (2026-12-15)
 
 ### 📌 Release Note
