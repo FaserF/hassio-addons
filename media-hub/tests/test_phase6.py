@@ -34,13 +34,13 @@ def _make_ext_zip(manifest: dict, js_code: str) -> bytes:
 def test_community_extensions_compatibility() -> None:
     """Verify manifests & hooks for all 7 community extension targets."""
     community_manifests = [
-        {"id": "dev.melzo.ext", "name": "Melzo-Extension", "version": "1.0.0", "versionCode": 1, "apiVersion": 1, "author": "prakha194", "main": "main.js", "provides": ["audio-source", "search"], "actions": [{"name": "network", "hosts": ["api.melzo.example"]}]},
-        {"id": "dev.y1ad.soundcloud", "name": "myspoti-soundcloud", "version": "1.0.0", "versionCode": 1, "apiVersion": 1, "author": "y1ad", "main": "main.js", "provides": ["audio-source"], "actions": []},
-        {"id": "dev.tscadden.scadify", "name": "scadify-soundcloud", "version": "1.2.0", "versionCode": 3, "apiVersion": 1, "author": "TScadden", "main": "main.js", "provides": ["audio-source", "download-source", "search"], "actions": []},
-        {"id": "dev.solidsnake.solid", "name": "solid-source-myspoti", "version": "1.0.0", "versionCode": 1, "apiVersion": 1, "author": "solidsnakeater", "main": "main.js", "provides": ["audio-source", "download-source"], "actions": []},
-        {"id": "dev.solidsnake.flac", "name": "lossless-flac-myspoti", "version": "1.0.0", "versionCode": 1, "apiVersion": 1, "author": "solidsnakeater", "main": "main.js", "provides": ["audio-source", "download-source"], "actions": []},
-        {"id": "dev.solidsnake.ytm", "name": "youtubemusic-myspoti", "version": "1.0.0", "versionCode": 1, "apiVersion": 1, "author": "solidsnakeater", "main": "main.js", "provides": ["audio-source", "search"], "actions": []},
-        {"id": "dev.vansh.freshhome", "name": "orpheon-fresh-home", "version": "1.0.0", "versionCode": 1, "apiVersion": 1, "author": "VanshBhardwaj24", "main": "main.js", "provides": ["home"], "actions": []},
+        {"id": "dev.melzo.ext", "name": "Melzo-Extension", "version": "1.0.0", "versionCode": 1, "apiVersion": 1, "author": "prakha194", "main": "main.js", "provides": ["audio-source", "search"], "permissions": ["network"]},
+        {"id": "dev.y1ad.soundcloud", "name": "myspoti-soundcloud", "version": "1.0.0", "versionCode": 1, "apiVersion": 1, "author": "y1ad", "main": "main.js", "provides": ["audio-source"], "permissions": ["network"]},
+        {"id": "dev.tscadden.scadify", "name": "scadify-soundcloud", "version": "1.2.0", "versionCode": 3, "apiVersion": 1, "author": "TScadden", "main": "main.js", "provides": ["audio-source", "download-source", "search"], "permissions": ["network"]},
+        {"id": "dev.solidsnake.solid", "name": "solid-source-myspoti", "version": "1.0.0", "versionCode": 1, "apiVersion": 1, "author": "solidsnakeater", "main": "main.js", "provides": ["audio-source", "download-source"], "permissions": ["network"]},
+        {"id": "dev.solidsnake.flac", "name": "lossless-flac-myspoti", "version": "1.0.0", "versionCode": 1, "apiVersion": 1, "author": "solidsnakeater", "main": "main.js", "provides": ["audio-source", "download-source"], "permissions": ["network"]},
+        {"id": "dev.solidsnake.ytm", "name": "youtubemusic-myspoti", "version": "1.0.0", "versionCode": 1, "apiVersion": 1, "author": "solidsnakeater", "main": "main.js", "provides": ["audio-source", "search"], "permissions": ["network"]},
+        {"id": "dev.vansh.freshhome", "name": "orpheon-fresh-home", "version": "1.0.0", "versionCode": 1, "apiVersion": 1, "author": "VanshBhardwaj24", "main": "main.js", "actions": [{"name": "storage", "why": "Home feed cache"}]},
     ]
     for raw in community_manifests:
         parsed = parse_manifest(raw)
@@ -60,7 +60,7 @@ def test_community_extensions_compatibility() -> None:
 def test_store_sha256_preview_and_3_error_autodisable(tmp_path: Path) -> None:
     mgr = ExtensionManager(tmp_path)
     zbytes = _make_ext_zip(
-        {"id": "test.crash", "name": "Crasher", "version": "1.0.0", "versionCode": 1, "apiVersion": 1, "author": "Test", "main": "main.js", "actions": []},
+        {"id": "test.crash", "name": "Crasher", "version": "1.0.0", "versionCode": 1, "apiVersion": 1, "author": "Test", "main": "main.js", "actions": [{"name": "storage", "why": "Test"}]},
         "myspoti.provide('audio-source', function(){ throw new Error('boom'); });",
     )
     preview = mgr.preview_zip_bytes(zbytes)
