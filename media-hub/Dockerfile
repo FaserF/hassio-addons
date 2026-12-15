@@ -1,4 +1,12 @@
 ARG BUILD_FROM=ghcr.io/home-assistant/base-debian:trixie
+
+FROM node:22-alpine AS web-builder
+WORKDIR /web
+COPY web/package.json ./
+RUN npm install --no-audit --no-fund
+COPY web/ ./
+RUN npm run build
+
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM}
 ARG BUILD_DATE="unknown"
@@ -77,9 +85,10 @@ RUN python3 -m venv "${VENV_PATH}" \
         aiomysql \
         python-multipart
 
-# 3. Copy app and rootfs
+# 3. Copy app, built 120Hz PWA assets, and rootfs
 WORKDIR /opt/media-hub
 COPY . .
+COPY --from=web-builder /web/dist/ /opt/media-hub/app/static/
 
 RUN if [ -d "rootfs" ]; then \
         cp -rv rootfs/* /; \

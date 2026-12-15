@@ -420,6 +420,51 @@ self.addEventListener('fetch', (e) => {
         share_url = f"{prefix}/session/{sess.token}" if prefix else f"/session/{sess.token}"
         return {"token": sess.token, "share_url": share_url, "session": sess.to_dict()}
 
+    @router.get("/tv", response_class=HTMLResponse)
+    async def tv_view() -> HTMLResponse:
+        from pathlib import Path
+        index_file = Path(__file__).parent / "static" / "index.html"
+        if index_file.is_file():
+            return HTMLResponse(index_file.read_text(encoding="utf-8"))
+        return HTMLResponse("<h1>Revera TV</h1>")
+
+    @router.get("/cast-receiver", response_class=HTMLResponse)
+    async def cast_custom_receiver() -> HTMLResponse:
+        return HTMLResponse("""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Revera Cast Receiver</title>
+  <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  <style>
+    body { margin:0; background:radial-gradient(circle at center,#12241b,#06060a 70%); color:#f5f5f7; font-family:system-ui,sans-serif; display:grid; place-items:center; height:100vh; }
+    .card { text-align:center; padding:40px; border-radius:28px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); backdrop-filter:blur(24px); max-width:540px; }
+    cast-media-player { --theme-hue: 145deg; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="title" style="margin:0 0 8px">Revera Media Hub</h1>
+    <p id="status" style="color:#9ea0ad;margin:0 0 20px">Ready for Cast · Use TV Remote Play/Pause</p>
+    <cast-media-player></cast-media-player>
+  </div>
+  <script>
+    const ctx = cast.framework.CastReceiverContext.getInstance();
+    const pm = ctx.getPlayerManager();
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'MediaPlayPause' || e.key === 'Enter') {
+        pm.getPlayerState() === 'PLAYING' ? pm.pause() : pm.play();
+      } else if (e.key === 'MediaTrackNext' || e.key === 'ArrowRight') {
+        pm.queueNext();
+      } else if (e.key === 'MediaTrackPrevious' || e.key === 'ArrowLeft') {
+        pm.queuePrev();
+      }
+    });
+    ctx.start({ disableIdleTimeout: false });
+  </script>
+</body>
+</html>""")
+
     @router.get("/session/{token}", response_class=HTMLResponse)
     async def view_group_session(token: str, request: Request) -> HTMLResponse:
         sess = state.group_sessions.get_session(token)

@@ -233,6 +233,9 @@ app = create_addon_app(
 app.include_router(build_router(state))
 app.include_router(build_public_router(state))
 if STATIC_DIR.is_dir():
+    assets_dir = STATIC_DIR / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 

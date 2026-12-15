@@ -11,11 +11,11 @@ from typing import Any
 
 import aiohttp
 from browser import browser_service
-from fastapi import FastAPI, HTTPException, Request, Security
+from fastapi import FastAPI, Request, Security
 from fastapi.responses import HTMLResponse
-from fastapi.security.api_key import APIKeyHeader
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from ha_addon_base import require_internal_or_token_auth as require_supervisor_auth
 from pydantic import BaseModel
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -31,41 +31,9 @@ class EndpointFilter(logging.Filter):
 logging.getLogger("uvicorn.access").addFilter(EndpointFilter())
 
 _SUPERVISOR_TOKEN = os.getenv("SUPERVISOR_TOKEN", "")
-_api_key_header = APIKeyHeader(name="Authorization", auto_error=False)
-
 _CACHED_ADDON_VERSION: str | None = None
 _CACHED_ADDON_HOSTNAME: str | None = None
 _INTEGRATION_VERSION_CACHE: tuple[float, str] = (0.0, "—")
-
-
-async def require_supervisor_auth(
-    request: Request,
-    authorization: str | None = Security(_api_key_header),
-) -> None:
-    """Require valid auth: allow Home Assistant container subnet (172.30.32.0/23, 127.0.0.1) or valid Bearer token."""
-    client_ip = request.client.host if request.client else ""
-
-    if (
-        client_ip in ("127.0.0.1", "::1", "localhost")
-        or client_ip.startswith("172.30.")
-        or client_ip.startswith("172.17.")
-    ):
-        return
-
-    if _SUPERVISOR_TOKEN:
-        expected = f"Bearer {_SUPERVISOR_TOKEN}"
-        if authorization and authorization == expected:
-            return
-
-    if (
-        request.headers.get("X-Forwarded-Prefix")
-        or request.headers.get("x-forwarded-prefix")
-        or request.headers.get("X-Ingress-Path")
-        or request.headers.get("x-ingress-path")
-    ):
-        return
-
-    raise HTTPException(status_code=403, detail="Forbidden: internal network or valid authorization required")
 
 
 async def _fetch_supervisor_self_info() -> dict[str, Any]:

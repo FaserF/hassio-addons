@@ -3,7 +3,6 @@
 import asyncio
 import logging
 import os
-import re
 import time
 from contextlib import asynccontextmanager
 
@@ -11,7 +10,6 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from starlette.types import ASGIApp, Receive, Scope, Send
 
 from .core.browser_auth import browser_service
 from .core.callbacks import on_shared_key_acquired, on_token_acquired
@@ -26,6 +24,7 @@ from .core.supervisor import (
     register_supervisor_discovery,
     update_activity_timestamp,
 )
+from .ha_addon_base import IngressPrefixMiddleware
 from .routers.auth import router as auth_router
 from .routers.browser_live import router as browser_live_router
 from .routers.findmy import router as findmy_router
@@ -51,30 +50,10 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="Google Auth Hub", lifespan=lifespan)
 
 
-class IngressPrefixMiddleware:
-    """Pure ASGI middleware to normalize Ingress subpath prefixes without BaseHTTPMiddleware stream bugs."""
-
-    def __init__(self, asgi_app: ASGIApp) -> None:
-        self.app = asgi_app
-
-    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] == "http":
-            update_activity_timestamp()
-            path = re.sub(r"/+", "/", scope.get("path", "/") or "/")
-            ingress_path = ""
-            for raw_key, raw_val in scope.get("headers") or ():
-                if raw_key.lower() == b"x-forwarded-prefix":
-                    ingress_path = raw_val.decode("latin-1")
-                    break
-                if raw_key.lower() == b"x-ingress-path" and not ingress_path:
-                    ingress_path = raw_val.decode("latin-1")
-            if ingress_path:
-                clean_prefix = re.sub(r"/+", "/", ingress_path).rstrip("/")
-                if clean_prefix and path.startswith(clean_prefix):
-                    path = path[len(clean_prefix) :] or "/"
-                    path = re.sub(r"/+", "/", path)
-            scope["path"] = path or "/"
-        await self.app(scope, receive, send)
+@app.middleware("http")
+async def _track_activity(request: Request, call_next):
+    update_activity_timestamp()
+    return await call_next(request)
 
 
 app.add_middleware(IngressPrefixMiddleware)
