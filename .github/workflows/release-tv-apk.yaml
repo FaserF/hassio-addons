@@ -18,7 +18,7 @@ on:
 
 jobs:
   android-aio-apk:
-    uses: FaserF/repo-template/.github/workflows/reusable-android-apk.yml@v1.4.4
+    uses: FaserF/repo-template/.github/workflows/reusable-android-apk.yml@v1.5.1
     with:
       project_dir: "media-hub/android-tv"
       apk_filename: "revera-media-hub-aio.apk"

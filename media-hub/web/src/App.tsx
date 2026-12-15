@@ -218,8 +218,13 @@ export function App() {
     return (
       <TvView
         shelves={shelves}
+        recentTracks={recentTracks}
+        offlineTracks={offlineTracks}
         track={currentTrack}
         isPlaying={playing}
+        colors={colors}
+        lyrics={lyrics}
+        queue={queue}
         onPlayTrack={playTrack}
         onTogglePlay={togglePlay}
         onPrev={() => stepQueue(-1)}
