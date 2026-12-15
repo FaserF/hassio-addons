@@ -50,12 +50,16 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="Google Auth Hub", lifespan=lifespan)
 
 
-@app.middleware("http")
-async def _track_activity(request: Request, call_next):
-    update_activity_timestamp()
-    return await call_next(request)
+class TrackActivityMiddleware:
+    def __init__(self, app):
+        self.app = app
 
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            update_activity_timestamp()
+        await self.app(scope, receive, send)
 
+app.add_middleware(TrackActivityMiddleware)
 app.add_middleware(IngressPrefixMiddleware)
 
 
