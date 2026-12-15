@@ -57,7 +57,12 @@ async def require_supervisor_auth(
         if authorization and authorization == expected:
             return
 
-    if request.headers.get("X-Ingress-Path") or request.headers.get("x-ingress-path"):
+    if (
+        request.headers.get("X-Forwarded-Prefix")
+        or request.headers.get("x-forwarded-prefix")
+        or request.headers.get("X-Ingress-Path")
+        or request.headers.get("x-ingress-path")
+    ):
         return
 
     raise HTTPException(status_code=403, detail="Forbidden: internal network or valid authorization required")
@@ -162,7 +167,10 @@ async def ingress_middleware(request: Request, call_next):
     path = request.scope.get("path", "/")
     path = re.sub(r"/+", "/", path)
 
-    ingress_path = request.headers.get("x-ingress-path")
+    ingress_path = (
+        request.headers.get("x-forwarded-prefix")
+        or request.headers.get("x-ingress-path")
+    )
     if ingress_path:
         clean_prefix = re.sub(r"/+", "/", ingress_path).rstrip("/")
         if clean_prefix and path.startswith(clean_prefix):

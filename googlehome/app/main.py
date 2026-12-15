@@ -63,9 +63,11 @@ class IngressPrefixMiddleware:
             path = re.sub(r"/+", "/", scope.get("path", "/") or "/")
             ingress_path = ""
             for raw_key, raw_val in scope.get("headers") or ():
-                if raw_key.lower() == b"x-ingress-path":
+                if raw_key.lower() == b"x-forwarded-prefix":
                     ingress_path = raw_val.decode("latin-1")
                     break
+                if raw_key.lower() == b"x-ingress-path" and not ingress_path:
+                    ingress_path = raw_val.decode("latin-1")
             if ingress_path:
                 clean_prefix = re.sub(r"/+", "/", ingress_path).rstrip("/")
                 if clean_prefix and path.startswith(clean_prefix):
@@ -118,7 +120,13 @@ def _format_last_sync(last_sync_time: float | None) -> str:
 @app.get("/index.html", response_class=HTMLResponse)
 async def get_index(request: Request) -> HTMLResponse:
     """Render Google Auth Hub Ingress Web UI."""
-    root_path = (request.headers.get("X-Ingress-Path") or request.headers.get("x-ingress-path") or "").rstrip("/")
+    root_path = (
+        request.headers.get("X-Forwarded-Prefix")
+        or request.headers.get("x-forwarded-prefix")
+        or request.headers.get("X-Ingress-Path")
+        or request.headers.get("x-ingress-path")
+        or ""
+    ).rstrip("/")
     findmy_validation = validate_findmy_bundle(
         email=state.email,
         master_token=state.master_token,

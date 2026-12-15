@@ -157,7 +157,12 @@ async def require_auth(
     if token and authorization == f"Bearer {token}":
         return
 
-    if request.headers.get("X-Ingress-Path") or request.headers.get("x-ingress-path"):
+    if (
+        request.headers.get("X-Forwarded-Prefix")
+        or request.headers.get("x-forwarded-prefix")
+        or request.headers.get("X-Ingress-Path")
+        or request.headers.get("x-ingress-path")
+    ):
         return
 
     raise HTTPException(status_code=403, detail="Forbidden: Internal network or Ingress required")
