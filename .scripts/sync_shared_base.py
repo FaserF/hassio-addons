@@ -9,10 +9,15 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SHARED_PY_SRC = REPO_ROOT / ".shared" / "ha_addon_base"
+SHARED_UI_SRC = REPO_ROOT / ".shared" / "addon_ui"
 SHARED_SH_SRC = REPO_ROOT / ".scripts" / "shared" / "10-integration-install.sh"
 
 PYTHON_BASE_TARGETS = [
     REPO_ROOT / "media-hub" / "app" / "ha_addon_base",
+]
+
+ADDON_UI_TARGETS = [
+    REPO_ROOT / "media-hub" / "web" / "src" / "shared" / "addon_ui",
 ]
 
 SHELL_INSTALL_TARGETS = [
@@ -21,16 +26,19 @@ SHELL_INSTALL_TARGETS = [
 ]
 
 
-def _sync_dir(src: Path, dst: Path, check_only: bool) -> list[str]:
+def _sync_dir(
+    src: Path, dst: Path, check_only: bool, patterns: tuple[str, ...] = ("*.py",)
+) -> list[str]:
     drifts: list[str] = []
-    for src_file in sorted(src.glob("*.py")):
-        rel = src_file.name
-        dst_file = dst / rel
-        if not dst_file.is_file() or dst_file.read_bytes() != src_file.read_bytes():
-            drifts.append(str(dst_file.relative_to(REPO_ROOT)))
-            if not check_only:
-                dst.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(src_file, dst_file)
+    for pat in patterns:
+        for src_file in sorted(src.glob(pat)):
+            rel = src_file.name
+            dst_file = dst / rel
+            if not dst_file.is_file() or dst_file.read_bytes() != src_file.read_bytes():
+                drifts.append(str(dst_file.relative_to(REPO_ROOT)))
+                if not check_only:
+                    dst.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(src_file, dst_file)
     return drifts
 
 
@@ -48,6 +56,12 @@ def sync_all(*, check_only: bool = False) -> list[str]:
     for target in PYTHON_BASE_TARGETS:
         if target.parent.parent.is_dir():
             drifts.extend(_sync_dir(SHARED_PY_SRC, target, check_only))
+    if SHARED_UI_SRC.is_dir():
+        for target in ADDON_UI_TARGETS:
+            if target.parents[2].is_dir():
+                drifts.extend(
+                    _sync_dir(SHARED_UI_SRC, target, check_only, ("*.ts", "*.tsx", "*.css"))
+                )
     for target in SHELL_INSTALL_TARGETS:
         if target.parents[4].is_dir():
             drifts.extend(_sync_file(SHARED_SH_SRC, target, check_only))
