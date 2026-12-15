@@ -19,7 +19,7 @@ import {
 import { ImmersivePlayer } from "./components/ImmersivePlayer";
 import { HomeView } from "./components/HomeView";
 import { LibraryView } from "./components/LibraryView";
-import { ProviderLoginModal } from "./components/ProviderLoginModal";
+import { OidcConfig, ProviderLoginModal } from "./components/ProviderLoginModal";
 import { ProfileSheet, StorePanel } from "./components/StoreAndProfile";
 import { TvView } from "./components/TvView";
 import {
@@ -42,6 +42,7 @@ interface AuthInfo {
   provider?: string;
   role?: string;
   avatar_url?: string;
+  oidc?: OidcConfig;
 }
 
 export function App() {
@@ -510,6 +511,7 @@ export function App() {
       <ProviderLoginModal
         open={loginModalOpen}
         guestEnabled={Boolean(auth?.public_guest_mode_enabled)}
+        oidc={auth?.oidc}
         onClose={auth?.authenticated ? () => setLoginModalOpen(false) : undefined}
         onAuthenticated={refreshAll}
         onShowPassQr={async () => {
