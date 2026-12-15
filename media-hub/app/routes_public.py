@@ -241,6 +241,7 @@ def build_public_router(state: Any) -> APIRouter:
     @router.get("/sw.js")
     async def service_worker() -> Response:
         from pathlib import Path
+
         static_dir = Path(__file__).parent / "static"
         precache = ["./", "./tv", "./icon.png", "./logo.png", "./manifest.webmanifest"]
         assets_dir = static_dir / "assets"

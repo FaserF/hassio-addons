@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-15T16:55:46.485057",
+  "timestamp": "2026-12-15T17:02:04.347589",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -772,7 +772,7 @@
     "media-hub/web": ["index.html", "package.json", "tsconfig.json"],
     "media-hub/web/src": ["index.css"],
     "media-hub/web/dist": ["index.html"],
-    "media-hub/web/dist/assets": ["index-CblYpxHn.js", "index-FLJz8BLs.css"],
+    "media-hub/web/dist/assets": ["index-CbVlfo03.js", "index-DZVCbbOG.css"],
     "media-hub/tests": ["test_phase6.py"],
     "media-hub/rootfs/usr/lib/bashio": ["10-integration-install.sh"],
     "media-hub/rootfs/etc/s6-overlay/s6-rc.d/media-hub/scripts": ["10-integration.sh"],
@@ -811,7 +811,12 @@
       "ui_looks.py"
     ],
     "media-hub/app/static": ["index.html"],
-    "media-hub/app/static/assets": ["index-CblYpxHn.js", "index-FLJz8BLs.css"],
+    "media-hub/app/static/assets": [
+      "index-CbVlfo03.js",
+      "index-CblYpxHn.js",
+      "index-DZVCbbOG.css",
+      "index-FLJz8BLs.css"
+    ],
     "switch_lan_play": [
       "CHANGELOG.md",
       "DOCS.md",
