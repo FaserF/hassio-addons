@@ -43,10 +43,19 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 ### Options
 
 ```yaml
+agy_api_key: ''
+agy_url: ''
+auto_sync_integrations: true
 cpu_priority: low
 developer_recommendations: false
+enable_ha_mcp: true
+github_token: ''
+ha_mcp_token: ''
+ha_mcp_url: ''
 log_level: info
 max_memory_mb: 0
+mcphub_api_key: ''
+mcphub_url: ''
 model: omniroute/coding-cascade
 omniroute_api_key: ''
 omniroute_url: https://omniroute.fabiseitz.de/v1
