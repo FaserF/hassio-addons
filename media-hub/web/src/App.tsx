@@ -202,6 +202,15 @@ export function App() {
     }
   };
 
+  const stepQueue = (delta: number) => {
+    if (!queue.length) return;
+    const idx = currentTrack
+      ? queue.findIndex((t) => t.title === currentTrack.title && t.artist === currentTrack.artist)
+      : -1;
+    const nextIdx = (idx + delta + queue.length) % queue.length;
+    void playTrack(queue[nextIdx]);
+  };
+
   if (tvMode) {
     return (
       <TvView
@@ -210,8 +219,8 @@ export function App() {
         isPlaying={playing}
         onPlayTrack={playTrack}
         onTogglePlay={togglePlay}
-        onPrev={() => {}}
-        onNext={() => {}}
+        onPrev={() => stepQueue(-1)}
+        onNext={() => stepQueue(1)}
         onExitTv={() => setTvMode(false)}
       />
     );
@@ -229,8 +238,8 @@ export function App() {
   return (
     <div className="relative min-h-screen bg-black text-white">
       <div
-        className="pointer-events-none fixed inset-x-0 top-0 h-72 opacity-40"
-        style={{ background: "radial-gradient(ellipse at top, rgba(30, 215, 96, 0.16), transparent 70%)" }}
+        className="pointer-events-none fixed inset-x-0 top-0 h-72 opacity-45 transition-all duration-700"
+        style={{ background: `radial-gradient(ellipse at top, ${colors[0]}33, transparent 70%)` }}
       />
       <audio ref={audioRef} x-webkit-airplay="allow" onEnded={() => setPlaying(false)} />
 
@@ -441,13 +450,13 @@ export function App() {
               </div>
             </button>
             <div className="flex items-center gap-1">
-              <button onClick={() => setImmersive(true)} className="p-2 text-white/65 hover:text-white">
+              <button onClick={() => stepQueue(-1)} className="p-2 text-white/65 hover:text-white">
                 <SkipBack className="h-4 w-4" />
               </button>
               <button onClick={togglePlay} className="grid h-9 w-9 place-items-center rounded-full bg-white text-black">
                 {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current" />}
               </button>
-              <button onClick={() => setImmersive(true)} className="p-2 text-white/65 hover:text-white">
+              <button onClick={() => stepQueue(1)} className="p-2 text-white/65 hover:text-white">
                 <SkipForward className="h-4 w-4" />
               </button>
               <button onClick={() => setImmersive(true)} className="hidden p-2 text-white/65 hover:text-white sm:block">
@@ -555,8 +564,8 @@ export function App() {
         track={currentTrack}
         isPlaying={playing}
         onTogglePlay={togglePlay}
-        onPrev={() => {}}
-        onNext={() => {}}
+        onPrev={() => stepQueue(-1)}
+        onNext={() => stepQueue(1)}
         onCast={() => notify("Use Cast button or TV mode to cast playback")}
         queue={queue}
         onReorderQueue={setQueue}

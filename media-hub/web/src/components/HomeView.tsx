@@ -98,7 +98,12 @@ export function HomeView({
       )}
 
       {loading ? (
-        <div className="space-y-7">
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className="revera-skeleton h-12 rounded-xl" />
+            ))}
+          </div>
           <div>
             <div className="revera-skeleton mb-3 h-5 w-36 rounded-md" />
             <div className="no-scrollbar flex gap-3.5 overflow-hidden">
