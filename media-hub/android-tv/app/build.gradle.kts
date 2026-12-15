@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "io.github.faserf.revera"
+    namespace = "de.fabiseitz.mediahub"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.github.faserf.revera"
+        applicationId = "de.fabiseitz.mediahub"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

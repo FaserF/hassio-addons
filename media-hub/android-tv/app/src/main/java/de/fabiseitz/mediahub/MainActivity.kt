@@ -1,4 +1,4 @@
-package io.github.faserf.revera
+package de.fabiseitz.mediahub
 
 import android.Manifest
 import android.annotation.SuppressLint

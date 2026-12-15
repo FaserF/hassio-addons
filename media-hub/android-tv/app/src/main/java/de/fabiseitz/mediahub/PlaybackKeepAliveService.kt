@@ -1,4 +1,4 @@
-package io.github.faserf.revera
+package de.fabiseitz.mediahub
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
