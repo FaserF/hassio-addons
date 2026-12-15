@@ -41,6 +41,9 @@ options:
   reject_unauthorized: true
   auto_install_integration: true
   github_token: ""
+  oauth2_proxy_enabled: false
+  oauth2_proxy_url: "http://127.0.0.1:4180"
+  oauth2_proxy_bypass_paths: "/api/webhook,/webhook,/health"
 
 schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
@@ -66,6 +69,9 @@ schema:
   reject_unauthorized: bool
   auto_install_integration: bool
   github_token: str?
+  oauth2_proxy_enabled: bool?
+  oauth2_proxy_url: url?
+  oauth2_proxy_bypass_paths: str?
 
 ports:
   8066/tcp: 8066

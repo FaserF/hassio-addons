@@ -44,6 +44,16 @@ options:
   release_type: "stable"
   environment: "production"
   default_locale: "en"
+  oidc_enabled: false
+  oidc_force_sso: false
+  oidc_provider_name: "SSO via OIDC"
+  oidc_issuer_url: ""
+  oidc_client_id: ""
+  oidc_client_secret: ""
+  oidc_redirect_uri: ""
+  mcp_auth_mode: "hybrid"
+  mcp_resource_uri: ""
+  mcp_oidc_default_scope: "aegisbot:read"
 
 schema:
   telegram_bot_token: password?
@@ -78,4 +88,14 @@ schema:
   first_admin_password: password?
   environment: str?
   default_locale: str?
+  oidc_enabled: bool?
+  oidc_force_sso: bool?
+  oidc_provider_name: str?
+  oidc_issuer_url: url?
+  oidc_client_id: str?
+  oidc_client_secret: password?
+  oidc_redirect_uri: url?
+  mcp_auth_mode: list(hybrid|oidc|apikey)?
+  mcp_resource_uri: url?
+  mcp_oidc_default_scope: str?
 stage: experimental

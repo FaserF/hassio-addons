@@ -47,6 +47,15 @@ options:
   allowed_spotify_accounts: []
   allowed_youtube_accounts: []
   public_guest_mode_enabled: false
+  oidc_enabled: false
+  oidc_force_sso: false
+  oidc_seamless_sso: true
+  oidc_provider_name: "SSO via OIDC"
+  oidc_issuer_url: ""
+  oidc_client_id: ""
+  oidc_client_secret: ""
+  oidc_redirect_uri: ""
+  local_admin_password: ""
 schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
   auto_install_integration: bool
@@ -74,6 +83,15 @@ schema:
   allowed_youtube_accounts:
     - str
   public_guest_mode_enabled: bool
+  oidc_enabled: bool?
+  oidc_force_sso: bool?
+  oidc_seamless_sso: bool?
+  oidc_provider_name: str?
+  oidc_issuer_url: url?
+  oidc_client_id: str?
+  oidc_client_secret: password?
+  oidc_redirect_uri: url?
+  local_admin_password: password?
 ports:
   8198/tcp: 8198
 ports_description:

@@ -713,6 +713,9 @@ def create_app(
     app.router.add_route("*", "/terminal", handle_terminal_proxy)
     app.router.add_route("*", "/terminal/{tail:.*}", handle_terminal_proxy)
 
+    from oidc_auth import install_oidc_auth
+    install_oidc_auth(app)
+
     return app
 
 

@@ -58,6 +58,15 @@ options:
   max_memory_mb: 0
   cpu_priority: "low"
   log_level: "info"
+  oidc_enabled: false
+  oidc_force_sso: false
+  oidc_seamless_sso: true
+  oidc_provider_name: "SSO via OIDC"
+  oidc_issuer_url: ""
+  oidc_client_id: ""
+  oidc_client_secret: ""
+  oidc_redirect_uri: ""
+  local_admin_password: ""
 schema:
   auto_start_remote_control: "bool"
   auto_resume_tasks: "bool"
@@ -89,4 +98,13 @@ schema:
   max_memory_mb: "int?"
   cpu_priority: "list(normal|low|idle)?"
   log_level: "list(trace|debug|info|notice|warning|error|fatal)?"
+  oidc_enabled: "bool?"
+  oidc_force_sso: "bool?"
+  oidc_seamless_sso: "bool?"
+  oidc_provider_name: "str?"
+  oidc_issuer_url: "url?"
+  oidc_client_id: "str?"
+  oidc_client_secret: "password?"
+  oidc_redirect_uri: "url?"
+  local_admin_password: "password?"
 image: "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}"

@@ -472,6 +472,13 @@ if bashio::config.has_value 'environment'; then
 	ENVIRONMENT=$(bashio::config 'environment')
 	export ENVIRONMENT
 fi
+for _opt in oidc_enabled oidc_force_sso oidc_provider_name oidc_issuer_url oidc_client_id oidc_client_secret oidc_redirect_uri mcp_auth_mode mcp_resource_uri mcp_oidc_default_scope; do
+	if bashio::config.has_value "${_opt}"; then
+		_val=$(bashio::config "${_opt}")
+		_var="${_opt^^}"
+		export "${_var}=${_val}"
+	fi
+done
 export API_V1_STR="/api/v1"
 
 # GitHub OAuth (Optional) - Removed from Env, driven by DB/UI now
@@ -953,6 +960,16 @@ bashio::log.info "Creating .env file for backend..."
 	[ -n "${AI_MODEL:-}" ] && echo "AI_MODEL=${AI_MODEL:-}"
 	[ -n "${RELEASE_TYPE:-}" ] && echo "RELEASE_TYPE=${RELEASE_TYPE:-}"
 	[ -n "${FIRST_ADMIN_PASSWORD:-}" ] && echo "FIRST_ADMIN_PASSWORD=${FIRST_ADMIN_PASSWORD:-}"
+	[ -n "${OIDC_ENABLED:-}" ] && echo "OIDC_ENABLED=${OIDC_ENABLED}"
+	[ -n "${OIDC_FORCE_SSO:-}" ] && echo "OIDC_FORCE_SSO=${OIDC_FORCE_SSO}"
+	[ -n "${OIDC_PROVIDER_NAME:-}" ] && echo "OIDC_PROVIDER_NAME=${OIDC_PROVIDER_NAME}"
+	[ -n "${OIDC_ISSUER_URL:-}" ] && echo "OIDC_ISSUER_URL=${OIDC_ISSUER_URL}"
+	[ -n "${OIDC_CLIENT_ID:-}" ] && echo "OIDC_CLIENT_ID=${OIDC_CLIENT_ID}"
+	[ -n "${OIDC_CLIENT_SECRET:-}" ] && echo "OIDC_CLIENT_SECRET=${OIDC_CLIENT_SECRET}"
+	[ -n "${OIDC_REDIRECT_URI:-}" ] && echo "OIDC_REDIRECT_URI=${OIDC_REDIRECT_URI}"
+	[ -n "${MCP_AUTH_MODE:-}" ] && echo "MCP_AUTH_MODE=${MCP_AUTH_MODE}"
+	[ -n "${MCP_RESOURCE_URI:-}" ] && echo "MCP_RESOURCE_URI=${MCP_RESOURCE_URI}"
+	[ -n "${MCP_OIDC_DEFAULT_SCOPE:-}" ] && echo "MCP_OIDC_DEFAULT_SCOPE=${MCP_OIDC_DEFAULT_SCOPE}"
 	echo "ENVIRONMENT=${ENVIRONMENT:-production}"
 	echo "API_V1_STR=${API_V1_STR:-/api/v1}"
 	echo "ADDON_VERSION=${APP_VERSION:-${VERSION:-0.6.1}}"
