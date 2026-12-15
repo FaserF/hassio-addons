@@ -2,7 +2,15 @@
 set -euo pipefail
 
 OPTIONS_FILE="/data/options.json"
-GEMINI_DIR="/data/root/.gemini"
+if [ -d /config ] && [ -w /config ]; then
+	GEMINI_DIR="/config/.gemini"
+	if [ -d /data/root/.gemini ] && [ ! -e "${GEMINI_DIR}/antigravity-cli" ]; then
+		mkdir -p "${GEMINI_DIR}"
+		cp -a /data/root/.gemini/. "${GEMINI_DIR}/" || true
+	fi
+else
+	GEMINI_DIR="/data/root/.gemini"
+fi
 GH_DIR="/data/root/.config/gh"
 WORKSPACE_DIR="/data/workspaces"
 mkdir -p "${GEMINI_DIR}/config/plugins/apt-package-persistence/rules" "${GH_DIR}" "${WORKSPACE_DIR}" /root/.config
@@ -63,6 +71,10 @@ if [ -f "${OPTIONS_FILE}" ]; then
 	GEMINI_API_KEY_OPT="$(jq -r '.gemini_api_key // ""' "${OPTIONS_FILE}")"
 	CONFIG_SYNC_REPO="$(jq -r '.config_sync_repo // ""' "${OPTIONS_FILE}")"
 	CONFIG_SYNC_SUBPATH="$(jq -r '.config_sync_subpath // ""' "${OPTIONS_FILE}")"
+	[ "${CONFIG_SYNC_REPO}" = "null" ] && CONFIG_SYNC_REPO=""
+	[ "${CONFIG_SYNC_SUBPATH}" = "null" ] && CONFIG_SYNC_SUBPATH=""
+	[ -z "${CONFIG_SYNC_REPO}" ] && CONFIG_SYNC_REPO="https://github.com/FaserF/Jarvis"
+	[ -z "${CONFIG_SYNC_SUBPATH}" ] && CONFIG_SYNC_SUBPATH="fleet/antigravity-config"
 	LOG_LEVEL="$(jq -r '.log_level // "info"' "${OPTIONS_FILE}" | tr '[:upper:]' '[:lower:]')"
 	PKGS_FILE="${GEMINI_DIR}/config/plugins/apt-package-persistence/packages.txt"
 	touch "${PKGS_FILE}"

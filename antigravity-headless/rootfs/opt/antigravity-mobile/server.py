@@ -501,20 +501,26 @@ def create_app(
                         )
                         for srv in raw_servers:
                             sid = str(srv.get("id") or "").strip()
-                            base_url = str(srv.get("base_url") or "").strip().rstrip("/")
-                            if not sid or not base_url:
+                            base_url = str(srv.get("base_url") or srv.get("status_url") or "").strip().rstrip("/")
+                            if not sid:
                                 continue
-                            web_url = str(srv.get("web_url") or "").strip().rstrip("/")
-                            if not web_url:
-                                web_url = base_url.replace(":8091", ":7681")
-                            visit_url = str(srv.get("visit_url") or "https://antigravity.google").strip()
                             is_local_entry = (
-                                "local-antigravity" in base_url or "127.0.0.1" in base_url or "localhost" in base_url
+                                srv.get("instance_type") == "addon"
+                                or "antigravity-headless" in base_url
+                                or "local-antigravity" in base_url
+                                or "127.0.0.1" in base_url
+                                or "localhost" in base_url
                             )
+                            visit_url = str(srv.get("visit_url") or "https://antigravity.google").strip()
                             if is_local_entry:
                                 servers_out[0]["visit_url"] = visit_url
                                 servers_out[0]["name"] = str(srv.get("name") or servers_out[0]["name"])
                                 continue
+                            if not base_url:
+                                continue
+                            web_url = str(srv.get("web_url") or "").strip().rstrip("/")
+                            if not web_url:
+                                web_url = base_url.replace(":8091", ":7681") if ":8091" in base_url else base_url
                             server_registry[sid] = {
                                 "id": sid,
                                 "name": str(srv.get("name") or sid),

@@ -1274,11 +1274,25 @@ class ACPClient:
 
     async def list_sessions(self) -> list[dict[str, Any]]:
         await self.ensure_connected()
-        try:
-            res = await self._request("session/list", {}, timeout=20.0)
-        except Exception:
-            res = await self._request("session/list", {"cwd": self.cwd}, timeout=20.0)
-        return self._enrich_sessions(res.get("sessions") or [])
+        merged: dict[str, dict[str, Any]] = {}
+        for params in ({}, {"cwd": self.cwd}):
+            try:
+                res = await self._request("session/list", params, timeout=20.0)
+                for item in res.get("sessions") or []:
+                    if isinstance(item, dict):
+                        sid = str(item.get("sessionId") or item.get("id") or "").strip()
+                        if sid and sid not in merged:
+                            merged[sid] = item
+            except Exception as exc:
+                logger.debug("session/list(%s) failed: %s", params, exc)
+        if not merged:
+            conv_dir = self._cli_data_dir() / "conversations"
+            if conv_dir.is_dir():
+                for fp in sorted(conv_dir.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True)[:50]:
+                    sid = fp.stem if fp.is_file() else fp.name
+                    if _SESSION_ID_RE.match(sid) and sid not in merged:
+                        merged[sid] = {"sessionId": sid, "cwd": self.cwd}
+        return self._enrich_sessions(list(merged.values()))
 
     async def pin_session(self, session_id: str, pinned: bool) -> list[dict[str, Any]]:
         sid = (session_id or "").strip()
