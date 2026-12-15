@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 (2026-12-15)
+
+### ✨ New Features
+
+- **media-hub:** Add OIDC SSO and non-blocking CDP provider login modal ([ca22745e9](https://github.com/FaserF/hassio-addons/commit/ca22745e9))
+- **auth,oidc:** Add optional OIDC SSO, MCP metadata proxy, oauth2-proxy toggles, and remove wealth_ui ([cbf640457](https://github.com/FaserF/hassio-addons/commit/cbf640457))
+
 ## 1.0.1 (2026-12-15)
 
 ### ✨ New Features
