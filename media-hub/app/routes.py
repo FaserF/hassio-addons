@@ -128,13 +128,18 @@ def build_router(state: Any) -> APIRouter:
         limit: int = 20,
         principal: AuthPrincipal = Depends(_get_user),
     ) -> dict[str, Any]:
-        ext_hits = state.extensions.call_additive("search", {"query": q, "limit": limit})
+        import asyncio
+
+        ext_hits = await asyncio.to_thread(state.extensions.call_additive, "search", {"query": q, "limit": limit})
         bridge_hits = (
             None
             if principal.role == "guest"
             else await state.query_private_bridge("search", {"query": q, "limit": limit})
         )
-        return {"query": q, "bridge": bridge_hits, "extensions": ext_hits}
+        results = list(ext_hits)
+        if bridge_hits:
+            results.insert(0, {"extension_id": "private.spotify.cdp.bridge", "result": bridge_hits})
+        return {"query": q, "bridge": bridge_hits, "extensions": ext_hits, "results": results}
 
     @router.get("/api/v1/library", dependencies=user_auth)
     async def get_library(
@@ -165,7 +170,9 @@ def build_router(state: Any) -> APIRouter:
     @router.post("/api/v1/resolve/stream", dependencies=user_auth)
     @router.post("/api/v1/resolve/audio", dependencies=user_auth)
     async def resolve_audio(track: dict[str, Any]) -> dict[str, Any]:
-        ans = state.extensions.call_ordered("audio-source", track)
+        import asyncio
+
+        ans = await asyncio.to_thread(state.extensions.call_ordered, "audio-source", track)
         if ans and isinstance(ans.get("result"), dict):
             url = str(ans["result"].get("url") or "")
             quality = str(ans["result"].get("quality") or "auto")
