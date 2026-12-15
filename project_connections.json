@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-15T00:35:51.394245",
+  "timestamp": "2026-12-15T09:31:26.541178",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -94,7 +94,7 @@
     },
     "antigravity-headless": {
       "name": "Antigravity Headless",
-      "version": "1.1.2",
+      "version": "1.1.4",
       "description": "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}",
@@ -147,6 +147,7 @@
           "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-notifications/SKILL.md",
           "antigravity-headless/rootfs/usr/lib/bashio/banner.sh",
           "antigravity-headless/rootfs/usr/local/bin/agy-status-server.py",
+          "antigravity-headless/rootfs/usr/local/bin/agy_generate_api.py",
           "antigravity-headless/rootfs/usr/local/bin/agy_quota_probe.py",
           "antigravity-headless/rootfs/usr/local/bin/agy_watchdog.py",
           "antigravity-headless/rootfs/usr/local/bin/cluster_sync.py",

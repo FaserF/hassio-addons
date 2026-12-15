@@ -73,7 +73,9 @@ def _cleanup_ephemeral(cli_data_dir: Path, conv_id: str) -> None:
     if not conv_id:
         return
     if shutil.which("agy"):
-        subprocess.run(["agy", "conversations", "clean", "--yes", conv_id], capture_output=True, timeout=20, check=False)
+        subprocess.run(
+            ["agy", "conversations", "clean", "--yes", conv_id], capture_output=True, timeout=20, check=False
+        )
     conv_dir = cli_data_dir / "conversations"
     for ext in (".db", ".db-wal", ".db-shm"):
         (conv_dir / f"{conv_id}{ext}").unlink(missing_ok=True)
@@ -154,11 +156,14 @@ def run_generate(body: dict[str, Any], cli_data_dir: Path) -> tuple[int, dict[st
         return 200, resp_obj
 
     if is_async:
+
         def _bg() -> None:
             code, payload = _exec()
             sup = os.environ.get("SUPERVISOR_TOKEN", "").strip()
             if sup and event_type:
-                ev_payload = json.dumps({"status": code, "metadata": body.get("metadata") or {}, **payload}).encode("utf-8")
+                ev_payload = json.dumps({"status": code, "metadata": body.get("metadata") or {}, **payload}).encode(
+                    "utf-8"
+                )
                 req = urllib.request.Request(
                     f"http://supervisor/core/api/events/{event_type}",
                     data=ev_payload,

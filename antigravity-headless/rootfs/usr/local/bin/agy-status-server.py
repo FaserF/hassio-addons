@@ -759,8 +759,13 @@ class Handler(BaseHTTPRequestHandler):
             if not authorize_cluster_request(self.headers):
                 self._send_json(401, {"error": "unauthorized"})
                 return
-            c_res = subprocess.run(["agy", "conversations", "compact", "--yes"], capture_output=True, text=True, timeout=60, check=False)
-            self._send_json(200 if c_res.returncode == 0 else 500, {"ok": c_res.returncode == 0, "output": (c_res.stdout or c_res.stderr or "").strip()})
+            c_res = subprocess.run(
+                ["agy", "conversations", "compact", "--yes"], capture_output=True, text=True, timeout=60, check=False
+            )
+            self._send_json(
+                200 if c_res.returncode == 0 else 500,
+                {"ok": c_res.returncode == 0, "output": (c_res.stdout or c_res.stderr or "").strip()},
+            )
             return
         if path == "/api/cleanup-orphans":
             if not authorize_cluster_request(self.headers):
