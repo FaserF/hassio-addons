@@ -87,10 +87,10 @@ schema:
   oidc_force_sso: bool?
   oidc_seamless_sso: bool?
   oidc_provider_name: str?
-  oidc_issuer_url: url?
+  oidc_issuer_url: str?
   oidc_client_id: str?
   oidc_client_secret: password?
-  oidc_redirect_uri: url?
+  oidc_redirect_uri: str?
   local_admin_password: password?
 ports:
   8198/tcp: 8198
