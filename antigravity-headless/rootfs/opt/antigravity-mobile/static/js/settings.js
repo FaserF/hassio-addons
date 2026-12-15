@@ -627,7 +627,7 @@
                 class: 'set-select',
                 onchange: (e) => agyUpdate({ effort: e.target.value }),
               },
-              ...['', 'none', 'low', 'medium', 'high', 'xhigh', 'max'].map((val) =>
+              ...[''].concat(((state.capabilities || {}).efforts) || ['none', 'low', 'medium', 'high', 'xhigh', 'max']).map((val) =>
                 h('option', {
                   value: val,
                   text: val || 'agy default',
@@ -646,7 +646,7 @@
                 class: 'set-select',
                 onchange: (e) => agyUpdate({ mode: e.target.value }),
               },
-              ...['', 'auto', 'accept-edits', 'plan'].map((val) =>
+              ...[''].concat(((state.capabilities || {}).modes) || ['auto', 'accept-edits', 'plan']).map((val) =>
                 h('option', {
                   value: val,
                   text: val || 'agy default',
