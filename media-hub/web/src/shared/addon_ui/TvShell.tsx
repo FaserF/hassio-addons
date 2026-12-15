@@ -11,6 +11,10 @@ interface TvShellProps {
   activeId: string;
   onSelect: (id: string) => void;
   onBack?: () => void;
+  onMediaToggle?: () => void;
+  onMediaNext?: () => void;
+  onMediaPrev?: () => void;
+  title?: string;
   children: ReactNode;
   bottomBar?: ReactNode;
 }
@@ -49,11 +53,47 @@ function findNextFocusable(current: HTMLElement, dir: "ArrowUp" | "ArrowDown" | 
   return best;
 }
 
-export function TvShell({ items, activeId, onSelect, onBack, children, bottomBar }: TvShellProps) {
+export function TvShell({
+  items,
+  activeId,
+  onSelect,
+  onBack,
+  onMediaToggle,
+  onMediaNext,
+  onMediaPrev,
+  title = "TV",
+  children,
+  bottomBar,
+}: TvShellProps) {
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const first = document.querySelector<HTMLElement>('[data-tv-focusable="true"]');
+      if (first && (!document.activeElement || document.activeElement === document.body)) {
+        first.focus();
+      }
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [activeId]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const active = document.activeElement as HTMLElement | null;
       const isInput = active?.tagName === "INPUT" || active?.tagName === "TEXTAREA";
+      if (e.key === "MediaPlayPause" && onMediaToggle) {
+        e.preventDefault();
+        onMediaToggle();
+        return;
+      }
+      if (e.key === "MediaTrackNext" && onMediaNext) {
+        e.preventDefault();
+        onMediaNext();
+        return;
+      }
+      if (e.key === "MediaTrackPrevious" && onMediaPrev) {
+        e.preventDefault();
+        onMediaPrev();
+        return;
+      }
       if ((e.key === "Escape" || (e.key === "Backspace" && !isInput)) && onBack) {
         e.preventDefault();
         onBack();
@@ -74,17 +114,17 @@ export function TvShell({ items, activeId, onSelect, onBack, children, bottomBar
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onBack]);
+  }, [onBack, onMediaToggle, onMediaNext, onMediaPrev]);
 
   return (
     <div className="relative flex min-h-screen bg-black text-white">
-      <aside className="group sticky top-0 z-20 flex h-screen w-20 shrink-0 flex-col gap-2 border-r border-white/[0.08] bg-black/80 px-3 py-6 backdrop-blur-2xl transition-all duration-300 focus-within:w-56 hover:w-56">
+      <aside className="group sticky top-0 z-20 flex h-screen w-20 shrink-0 flex-col gap-2 border-r border-white/[0.08] bg-black/75 px-3 py-6 backdrop-blur-2xl transition-all duration-300 focus-within:w-56 hover:w-56">
         <div className="mb-5 flex items-center gap-3 overflow-hidden px-2">
           <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#1ed760] text-sm font-black text-black">
-            R
+            {title.slice(0, 1).toUpperCase()}
           </div>
           <span className="truncate text-base font-bold opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100">
-            Revera TV
+            {title}
           </span>
         </div>
         {items.map((item) => {

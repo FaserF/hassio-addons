@@ -49,6 +49,12 @@ export function ImmersivePlayer({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 48 }}
           transition={SPRING}
+          drag="y"
+          dragConstraints={{ top: 0, bottom: 0 }}
+          dragElastic={{ top: 0, bottom: 0.35 }}
+          onDragEnd={(_, info) => {
+            if (info.offset.y > 110) onClose();
+          }}
           className="gpu-layer fixed inset-0 z-40 flex flex-col overflow-y-auto bg-black/80 p-6 backdrop-blur-3xl md:p-10"
         >
           <MeshBackdrop colors={["#1ed760", "#4f46e5", "#f43f72"]} amoled={false} />

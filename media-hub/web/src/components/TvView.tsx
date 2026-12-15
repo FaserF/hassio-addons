@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Disc3, Home, Library, Music2, Pause, Play, Search, SkipBack, SkipForward, Smartphone } from "lucide-react";
 import { BASE, HomeShelf, TrackItem, apiFetch } from "../lib/api";
 import { TvShell } from "../shared/addon_ui/TvShell";
+import { MeshBackdrop } from "./MeshBackdrop";
 import { TvNowPlaying } from "./TvNowPlaying";
 
 interface Props {
@@ -104,13 +105,19 @@ export function TvView({
     ) : null;
 
   return (
-    <TvShell
-      items={navItems}
-      activeId={tab}
-      onSelect={(id) => (id === "exit" ? onExitTv() : setTab(id as TvTab))}
-      onBack={() => (tab !== "home" ? setTab("home") : undefined)}
-      bottomBar={miniBar}
-    >
+    <div className="relative min-h-screen bg-black">
+      <MeshBackdrop colors={colors} amoled={false} />
+      <TvShell
+        items={navItems}
+        activeId={tab}
+        title="Revera TV"
+        onSelect={(id) => (id === "exit" ? onExitTv() : setTab(id as TvTab))}
+        onBack={() => (tab !== "home" ? setTab("home") : undefined)}
+        onMediaToggle={onTogglePlay}
+        onMediaNext={onNext}
+        onMediaPrev={onPrev}
+        bottomBar={miniBar}
+      >
       {tab === "now_playing" ? (
         <TvNowPlaying
           track={track}
@@ -284,5 +291,6 @@ export function TvView({
         </div>
       )}
     </TvShell>
+    </div>
   );
 }
