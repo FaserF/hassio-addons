@@ -50,10 +50,19 @@ ha_dev_config_dir: /data/ha-dev-test
 ha_dev_port: 8124
 ha_mcp_token: ''
 ha_mcp_url: ''
+local_admin_password: ''
 log_level: info
 max_memory_mb: 0
 mcphub_api_key: ''
 mcphub_url: ''
+oidc_client_id: ''
+oidc_client_secret: ''
+oidc_enabled: false
+oidc_force_sso: false
+oidc_issuer_url: ''
+oidc_provider_name: SSO via OIDC
+oidc_redirect_uri: ''
+oidc_seamless_sso: true
 paseo_api_key: ''
 paseo_url: ''
 working_directory: /homeassistant

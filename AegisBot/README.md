@@ -47,6 +47,16 @@ environment: production
 github_repo: FaserF/AegisBot
 github_token: ''
 log_level: info
+mcp_auth_mode: hybrid
+mcp_oidc_default_scope: aegisbot:read
+mcp_resource_uri: ''
+oidc_client_id: ''
+oidc_client_secret: ''
+oidc_enabled: false
+oidc_force_sso: false
+oidc_issuer_url: ''
+oidc_provider_name: SSO via OIDC
+oidc_redirect_uri: ''
 project_name: AegisBot
 release_type: stable
 reset_database: false

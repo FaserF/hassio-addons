@@ -14,10 +14,9 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
+from app.auth import SESSION_COOKIE_NAME, AuthPrincipal
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
-
-from app.auth import SESSION_COOKIE_NAME, AuthPrincipal
 
 _OIDC_STATES: dict[str, tuple[float, str, str]] = {}
 
@@ -63,7 +62,10 @@ def _verify_rs256(token: str, jwks: dict[str, Any], issuer: str, audience: str) 
     e = int.from_bytes(_b64u(key["e"]), "big")
     k_len = (n.bit_length() + 7) // 8
     em = pow(int.from_bytes(sig, "big"), e, n).to_bytes(k_len, "big")
-    di = bytes.fromhex("3031300d060960864801650304020105000420") + hashlib.sha256(f"{parts[0]}.{parts[1]}".encode("ascii")).digest()
+    di = (
+        bytes.fromhex("3031300d060960864801650304020105000420")
+        + hashlib.sha256(f"{parts[0]}.{parts[1]}".encode("ascii")).digest()
+    )
     ps_len = k_len - len(di) - 3
     if ps_len < 8 or em != b"\x00\x01" + (b"\xff" * ps_len) + b"\x00" + di:
         return None
@@ -82,7 +84,9 @@ def register_oidc_routes(router: APIRouter, state: Any) -> None:
 
     @router.get("/api/auth/oidc/config")
     async def mh_oidc_config() -> dict[str, Any]:
-        enabled = bool(_mh_cfg("oidc_enabled", False) and _mh_cfg("oidc_issuer_url", "") and _mh_cfg("oidc_client_id", ""))
+        enabled = bool(
+            _mh_cfg("oidc_enabled", False) and _mh_cfg("oidc_issuer_url", "") and _mh_cfg("oidc_client_id", "")
+        )
         return {
             "enabled": enabled,
             "force_sso": bool(enabled and _mh_cfg("oidc_force_sso", False)),
@@ -108,15 +112,17 @@ def register_oidc_routes(router: APIRouter, state: Any) -> None:
         ver = secrets.token_urlsafe(32)
         chal = base64.urlsafe_b64encode(hashlib.sha256(ver.encode()).digest()).rstrip(b"=").decode()
         _OIDC_STATES[st] = (time.monotonic() + 600, ver, redir)
-        qs = urllib.parse.urlencode({
-            "response_type": "code",
-            "client_id": client_id,
-            "redirect_uri": redir,
-            "scope": "openid profile email groups",
-            "state": st,
-            "code_challenge": chal,
-            "code_challenge_method": "S256",
-        })
+        qs = urllib.parse.urlencode(
+            {
+                "response_type": "code",
+                "client_id": client_id,
+                "redirect_uri": redir,
+                "scope": "openid profile email groups",
+                "state": st,
+                "code_challenge": chal,
+                "code_challenge_method": "S256",
+            }
+        )
         return {"url": f"{disco['authorization_endpoint']}?{qs}"}
 
     @router.get("/api/auth/oidc/callback")
@@ -132,10 +138,18 @@ def register_oidc_routes(router: APIRouter, state: Any) -> None:
         def _exchange() -> tuple[dict[str, Any], dict[str, Any]]:
             with urllib.request.urlopen(f"{issuer}/.well-known/openid-configuration", timeout=10) as r:
                 disco = json.loads(r.read().decode())
-            form = {"grant_type": "authorization_code", "code": code, "redirect_uri": redir, "client_id": client_id, "code_verifier": ver}
+            form = {
+                "grant_type": "authorization_code",
+                "code": code,
+                "redirect_uri": redir,
+                "client_id": client_id,
+                "code_verifier": ver,
+            }
             if client_secret:
                 form["client_secret"] = client_secret
-            req = urllib.request.Request(disco["token_endpoint"], data=urllib.parse.urlencode(form).encode(), method="POST")
+            req = urllib.request.Request(
+                disco["token_endpoint"], data=urllib.parse.urlencode(form).encode(), method="POST"
+            )
             with urllib.request.urlopen(req, timeout=15) as r:
                 tok = json.loads(r.read().decode())
             with urllib.request.urlopen(disco["jwks_uri"], timeout=10) as r:

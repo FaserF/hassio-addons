@@ -106,6 +106,9 @@ mark_online: false
 mask_sensitive_data: false
 media_folder: ''
 message_send_interval: 1000
+oauth2_proxy_bypass_paths: /api/webhook,/webhook,/health
+oauth2_proxy_enabled: false
+oauth2_proxy_url: http://127.0.0.1:4180
 reject_unauthorized: true
 reset_session: false
 send_message_timeout: 25000

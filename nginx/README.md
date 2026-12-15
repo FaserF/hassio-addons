@@ -57,6 +57,10 @@ document_root: /share/htdocs
 init_commands: []
 keyfile: privkey.pem
 log_level: notice
+oauth2_proxy:
+  bypass_paths: /api,/webhook,/mcp,/ws,/health
+  enabled: false
+  proxy_url: http://127.0.0.1:4180
 php_ini: default
 ssl: false
 stream_gateway:

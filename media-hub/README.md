@@ -50,9 +50,18 @@ cache_ttl_days: 30
 database_url: ''
 default_deduplication_enabled: true
 github_token: ''
+local_admin_password: ''
 local_cli_bridge_enabled: false
 log_level: info
 novnc_enabled: true
+oidc_client_id: ''
+oidc_client_secret: ''
+oidc_enabled: false
+oidc_force_sso: false
+oidc_issuer_url: ''
+oidc_provider_name: SSO via OIDC
+oidc_redirect_uri: ''
+oidc_seamless_sso: true
 plugin_repos: []
 private_plugins_dir: /config/revera/private_plugins
 public_guest_mode_enabled: false

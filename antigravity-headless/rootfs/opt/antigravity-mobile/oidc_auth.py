@@ -122,13 +122,17 @@ async def _get_jwks(http_client: aiohttp.ClientSession, jwks_uri: str) -> dict[s
     return data
 
 
-def _login_html(provider_name: str, oidc_enabled: bool, force_sso: bool, seamless_sso: bool, issuer_url: str, has_local: bool) -> str:
-    cfg_json = json.dumps({
-        "oidc_enabled": oidc_enabled,
-        "force_sso": force_sso,
-        "seamless_sso": seamless_sso,
-        "issuer_url": issuer_url,
-    })
+def _login_html(
+    provider_name: str, oidc_enabled: bool, force_sso: bool, seamless_sso: bool, issuer_url: str, has_local: bool
+) -> str:
+    cfg_json = json.dumps(
+        {
+            "oidc_enabled": oidc_enabled,
+            "force_sso": force_sso,
+            "seamless_sso": seamless_sso,
+            "issuer_url": issuer_url,
+        }
+    )
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Antigravity Login</title>
 <style>body{{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}}
@@ -137,8 +141,8 @@ h1{{margin:0 0 16px;font-size:20px}} .btn{{width:100%;padding:10px;border:0;bord
 .oidc{{background:#38bdf8;color:#0f172a}} .local{{background:#475569;color:#f8fafc}}
 input{{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;margin-top:10px}}</style></head>
 <body><div class="card"><h1>Antigravity Headless</h1>
-{f'<button class="btn oidc" onclick="startOidc()">{provider_name}</button>' if oidc_enabled else ''}
-{f'<form method="post" action="/api/auth/local"><input type="password" name="password" placeholder="Local break-glass password" required><button class="btn local" type="submit">Local Sign In</button></form>' if has_local else ''}
+{f'<button class="btn oidc" onclick="startOidc()">{provider_name}</button>' if oidc_enabled else ""}
+{'<form method="post" action="/api/auth/local"><input type="password" name="password" placeholder="Local break-glass password" required><button class="btn local" type="submit">Local Sign In</button></form>' if has_local else ""}
 </div><script>
 const CFG={cfg_json};
 async function startOidc(){{const r=await fetch('/api/auth/oidc/login');const d=await r.json();if(d.url)location.href=d.url;}}
@@ -175,7 +179,10 @@ def _verify_rs256_id_token(token: str, jwks: dict[str, Any], *, issuer: str, aud
     e = int.from_bytes(_b64u_decode(key["e"]), "big")
     k_len = (n.bit_length() + 7) // 8
     em = pow(int.from_bytes(sig, "big"), e, n).to_bytes(k_len, "big")
-    digest_info = bytes.fromhex("3031300d060960864801650304020105000420") + hashlib.sha256(f"{parts[0]}.{parts[1]}".encode("ascii")).digest()
+    digest_info = (
+        bytes.fromhex("3031300d060960864801650304020105000420")
+        + hashlib.sha256(f"{parts[0]}.{parts[1]}".encode("ascii")).digest()
+    )
     ps_len = k_len - len(digest_info) - 3
     if ps_len < 8 or em != b"\x00\x01" + (b"\xff" * ps_len) + b"\x00" + digest_info:
         return None
@@ -224,12 +231,14 @@ def install_oidc_auth(app: web.Application) -> None:
 
     async def handle_oidc_config(_request: web.Request) -> web.Response:
         oidc_on = bool(_cfg("oidc_enabled", False) and _cfg("oidc_issuer_url", "") and _cfg("oidc_client_id", ""))
-        return web.json_response({
-            "enabled": oidc_on,
-            "force_sso": bool(oidc_on and _cfg("oidc_force_sso", False)),
-            "seamless_sso": bool(oidc_on and _cfg("oidc_seamless_sso", True)),
-            "provider_name": str(_cfg("oidc_provider_name", "SSO via OIDC")),
-        })
+        return web.json_response(
+            {
+                "enabled": oidc_on,
+                "force_sso": bool(oidc_on and _cfg("oidc_force_sso", False)),
+                "seamless_sso": bool(oidc_on and _cfg("oidc_seamless_sso", True)),
+                "provider_name": str(_cfg("oidc_provider_name", "SSO via OIDC")),
+            }
+        )
 
     async def handle_oidc_login(request: web.Request) -> web.Response:
         issuer = str(_cfg("oidc_issuer_url", "")).rstrip("/")
@@ -242,15 +251,17 @@ def install_oidc_auth(app: web.Application) -> None:
         verifier = secrets.token_urlsafe(32)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
         _STATES[state] = (time.monotonic() + 600, verifier, redir)
-        qs = urlencode({
-            "response_type": "code",
-            "client_id": client_id,
-            "redirect_uri": redir,
-            "scope": "openid profile email groups",
-            "state": state,
-            "code_challenge": challenge,
-            "code_challenge_method": "S256",
-        })
+        qs = urlencode(
+            {
+                "response_type": "code",
+                "client_id": client_id,
+                "redirect_uri": redir,
+                "scope": "openid profile email groups",
+                "state": state,
+                "code_challenge": challenge,
+                "code_challenge_method": "S256",
+            }
+        )
         return web.json_response({"url": f"{disco['authorization_endpoint']}?{qs}"})
 
     async def handle_oidc_callback(request: web.Request) -> web.StreamResponse:
@@ -264,7 +275,13 @@ def install_oidc_auth(app: web.Application) -> None:
         client_id = str(_cfg("oidc_client_id", ""))
         client_secret = str(_cfg("oidc_client_secret", ""))
         disco = await _get_discovery(app["http_client"], issuer)
-        form = {"grant_type": "authorization_code", "code": code, "redirect_uri": redir, "client_id": client_id, "code_verifier": verifier}
+        form = {
+            "grant_type": "authorization_code",
+            "code": code,
+            "redirect_uri": redir,
+            "client_id": client_id,
+            "code_verifier": verifier,
+        }
         if client_secret:
             form["client_secret"] = client_secret
         async with app["http_client"].post(disco["token_endpoint"], data=form) as resp:
@@ -279,7 +296,14 @@ def install_oidc_auth(app: web.Application) -> None:
         if not claims:
             raise web.HTTPFound("/login?oidc_error=Invalid+id_token")
         resp = web.HTTPFound("/")
-        resp.set_cookie(_COOKIE_NAME, _sign_session(str(claims.get("sub", "oidc"))), httponly=True, samesite="Lax", path="/", max_age=86400)
+        resp.set_cookie(
+            _COOKIE_NAME,
+            _sign_session(str(claims.get("sub", "oidc"))),
+            httponly=True,
+            samesite="Lax",
+            path="/",
+            max_age=86400,
+        )
         return resp
 
     async def handle_local_login(request: web.Request) -> web.StreamResponse:
@@ -289,7 +313,9 @@ def install_oidc_auth(app: web.Application) -> None:
         if not expected or not hmac.compare_digest(pwd, expected):
             raise web.HTTPFound("/login?oidc_error=Invalid+password")
         resp = web.HTTPFound("/")
-        resp.set_cookie(_COOKIE_NAME, _sign_session("local-admin"), httponly=True, samesite="Lax", path="/", max_age=86400)
+        resp.set_cookie(
+            _COOKIE_NAME, _sign_session("local-admin"), httponly=True, samesite="Lax", path="/", max_age=86400
+        )
         return resp
 
     app.router.add_get("/login", handle_login_page)
