@@ -63,3 +63,4 @@ Leave `config_sync_repo` empty (`""`) to disable external config syncing.
 - **[`blx10/AGY-Context-Plugin`](https://github.com/blx10/AGY-Context-Plugin)** (based on [`ahmetdotsh/agy-context`](https://github.com/ahmetdotsh/agy-context)) for 100% local SQLite & transcript telemetry.
 - **[`yottabit42/antigravity_headless`](https://github.com/yottabit42/antigravity_headless)** for the foundational headless container design.
 - **[`tsl0922/ttyd`](https://github.com/tsl0922/ttyd)** for the Web Terminal.
+- **[`laijsg1/Hachimi`](https://github.com/laijsg1/Hachimi)** for the scoped task-thread, event-collapser, zero-token heartbeat pre-check, failure-diagnostics, and context-checkpoint architecture patterns.

@@ -23,8 +23,9 @@ from aiohttp import WSMsgType, web
 from cli_capabilities import build_capabilities_snapshot
 from git_ops import git_diff, git_discard, git_stage, git_status
 from login_manager import LoginManager
-from proactive_engine import ProactiveEngine, compute_next_run_ts
-from runtime_store import RuntimeStore
+from proactive_engine import ProactiveEngine
+from runtime_api import handle_runtime_delete, handle_runtime_get, handle_runtime_post
+from runtime_store import get_runtime_store
 from settings_manager import SettingsError, SettingsManager
 
 logging.basicConfig(
@@ -119,7 +120,7 @@ def create_app(
     app["ttyd_url"] = terminal_upstream
     app["websockets"] = set()
     app["http_client"] = None
-    runtime_store = RuntimeStore()
+    runtime_store = get_runtime_store()
 
     async def _run_scoped_thread(thread_id: str, prompt: str, _parent_session_id: str | None) -> str:
         if not client.connected:
@@ -243,74 +244,27 @@ def create_app(
             }
         )
 
-    async def handle_list_threads(_request: web.Request) -> web.Response:
-        return web.json_response({"threads": runtime_store.list_threads()})
+    async def handle_list_threads(request: web.Request) -> web.Response:
+        status_code, payload = handle_runtime_get(runtime_store, request.path, dict(request.query))
+        return web.json_response(payload, status=status_code)
 
     async def handle_create_thread(request: web.Request) -> web.Response:
         try:
             body = await request.json()
         except Exception:
             body = {}
-        title = str((body or {}).get("title") or "Background Thread").strip()
-        prompt = str((body or {}).get("prompt") or "").strip()
-        if not prompt:
-            return web.json_response({"error": "missing_prompt"}, status=400)
-        parent_sid = str((body or {}).get("session_id") or "").strip() or None
-        thread = await proactive_engine.dispatch_thread(title=title, prompt=prompt, parent_session_id=parent_sid)
-        return web.json_response({"ok": True, "thread": thread})
-
-    async def handle_list_routines(_request: web.Request) -> web.Response:
-        return web.json_response({"routines": runtime_store.list_routines()})
-
-    async def handle_create_routine(request: web.Request) -> web.Response:
-        try:
-            body = await request.json()
-        except Exception:
-            body = {}
-        name = str((body or {}).get("name") or "Proactive Routine").strip()
-        prompt = str((body or {}).get("prompt") or "").strip()
-        schedule_type = str((body or {}).get("schedule_type") or "interval").strip()
-        schedule_expr = str((body or {}).get("schedule_expr") or "3600").strip()
-        precheck_type = str((body or {}).get("precheck_type") or "always").strip()
-        precheck_target = str((body or {}).get("precheck_target") or "").strip()
-        if not prompt:
-            return web.json_response({"error": "missing_prompt"}, status=400)
-        next_ts, _ = compute_next_run_ts(schedule_type, schedule_expr)
-        routine = runtime_store.create_routine(
-            name=name,
-            schedule_expr=schedule_expr,
-            prompt=prompt,
-            schedule_type=schedule_type,
-            precheck_type=precheck_type,
-            precheck_target=precheck_target,
-            next_run_ts=next_ts,
+        status_code, payload = await handle_runtime_post(
+            runtime_store,
+            request.path,
+            body if isinstance(body, dict) else {},
+            engine=proactive_engine,
+            default_session_id=client.active_session_id,
         )
-        return web.json_response({"ok": True, "routine": routine})
+        return web.json_response(payload, status=status_code)
 
     async def handle_delete_routine(request: web.Request) -> web.Response:
-        rid = request.match_info.get("routine_id", "")
-        deleted = runtime_store.delete_routine(rid)
-        return web.json_response({"ok": deleted}, status=200 if deleted else 404)
-
-    async def handle_list_checkpoints(request: web.Request) -> web.Response:
-        sid = (request.query.get("session_id") or "").strip() or None
-        return web.json_response({"checkpoints": runtime_store.list_checkpoints(session_id=sid)})
-
-    async def handle_create_checkpoint(request: web.Request) -> web.Response:
-        try:
-            body = await request.json()
-        except Exception:
-            body = {}
-        sid = str((body or {}).get("session_id") or client.active_session_id or "default").strip()
-        summary = str((body or {}).get("summary") or "").strip()
-        if not summary:
-            return web.json_response({"error": "missing_summary"}, status=400)
-        open_items = (body or {}).get("open_items")
-        chk = runtime_store.save_checkpoint(sid, summary, open_items if isinstance(open_items, list) else None)
-        return web.json_response({"ok": True, "checkpoint": chk})
-
-    async def handle_latest_diagnosis(_request: web.Request) -> web.Response:
-        return web.json_response({"diagnosis": runtime_store.latest_diagnosis()})
+        status_code, payload = handle_runtime_delete(runtime_store, request.match_info.get("routine_id", ""))
+        return web.json_response(payload, status=status_code)
 
     async def handle_accounts_quotas(request: web.Request) -> web.Response:
         force = request.query.get("force", "").strip().lower() in ("1", "true", "yes")
@@ -733,12 +687,13 @@ def create_app(
     app.router.add_get("/api/health", handle_health)
     app.router.add_get("/api/threads", handle_list_threads)
     app.router.add_post("/api/threads", handle_create_thread)
-    app.router.add_get("/api/routines", handle_list_routines)
-    app.router.add_post("/api/routines", handle_create_routine)
+    app.router.add_get("/api/routines", handle_list_threads)
+    app.router.add_post("/api/routines", handle_create_thread)
     app.router.add_delete("/api/routines/{routine_id}", handle_delete_routine)
-    app.router.add_get("/api/checkpoints", handle_list_checkpoints)
-    app.router.add_post("/api/checkpoints", handle_create_checkpoint)
-    app.router.add_get("/api/diagnostics/latest", handle_latest_diagnosis)
+    app.router.add_get("/api/checkpoints", handle_list_threads)
+    app.router.add_post("/api/checkpoints", handle_create_thread)
+    app.router.add_get("/api/diagnostics/latest", handle_list_threads)
+    app.router.add_post("/api/maintenance/cleanup", handle_create_thread)
     app.router.add_get("/api/servers", handle_servers)
     app.router.add_get("/api/capabilities", handle_capabilities)
     app.router.add_get("/api/cluster/state", handle_cluster_state)

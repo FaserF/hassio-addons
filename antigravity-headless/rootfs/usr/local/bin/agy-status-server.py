@@ -643,31 +643,25 @@ class Handler(BaseHTTPRequestHandler):
 
             if "/opt/antigravity-mobile" not in _sys.path:
                 _sys.path.insert(0, "/opt/antigravity-mobile")
-            from runtime_store import RuntimeStore  # type: ignore[import-not-found]
+            from runtime_api import handle_runtime_get  # type: ignore[import-not-found]
+            from runtime_store import get_runtime_store  # type: ignore[import-not-found]
 
-            _rstore = RuntimeStore()
+            _rstore = get_runtime_store()
             health["active_threads_count"] = _rstore.active_threads_count()
             health["scheduled_routines_count"] = _rstore.scheduled_routines_count()
             health["last_diagnosis"] = _rstore.latest_diagnosis()
         except Exception:
             _rstore = None
+            handle_runtime_get = None  # type: ignore[assignment]
         if path == "/health":
             self._send_json(200, health)
             return
         if path == "/status":
             self._send_json(200, {**health, **_probe_all_accounts_quota(force=force)})
             return
-        if path == "/threads" and _rstore is not None:
-            self._send_json(200, {"threads": _rstore.list_threads()})
-            return
-        if path == "/routines" and _rstore is not None:
-            self._send_json(200, {"routines": _rstore.list_routines()})
-            return
-        if path == "/checkpoints" and _rstore is not None:
-            self._send_json(200, {"checkpoints": _rstore.list_checkpoints()})
-            return
-        if path == "/diagnostics/latest" and _rstore is not None:
-            self._send_json(200, {"diagnosis": _rstore.latest_diagnosis()})
+        if _rstore is not None and handle_runtime_get is not None and path in ("/threads", "/routines", "/checkpoints", "/diagnostics/latest"):
+            st, payload = handle_runtime_get(_rstore, path)
+            self._send_json(st, payload)
             return
         if path == "/accounts/quotas":
             self._send_json(200, {**health, **_probe_all_accounts_quota(force=force)})
@@ -740,58 +734,20 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/accounts/logout":
             self._handle_logout()
             return
-        if path in ("/threads", "/routines", "/checkpoints"):
+        if path in ("/threads", "/routines", "/checkpoints", "/maintenance/cleanup"):
             try:
+                import asyncio as _asyncio
                 import sys as _sys
 
                 if "/opt/antigravity-mobile" not in _sys.path:
                     _sys.path.insert(0, "/opt/antigravity-mobile")
-                from proactive_engine import compute_next_run_ts  # type: ignore[import-not-found]
-                from runtime_store import RuntimeStore  # type: ignore[import-not-found]
+                from runtime_api import handle_runtime_post  # type: ignore[import-not-found]
+                from runtime_store import get_runtime_store  # type: ignore[import-not-found]
 
-                _rstore = RuntimeStore()
+                _rstore = get_runtime_store()
                 body = self._read_json_body() or {}
-                if path == "/threads":
-                    prompt = str(body.get("prompt") or "").strip()
-                    if not prompt:
-                        self._send_json(400, {"error": "missing_prompt"})
-                        return
-                    thr = _rstore.create_thread(
-                        title=str(body.get("title") or "Background Thread"),
-                        prompt=prompt,
-                        parent_session_id=str(body.get("session_id") or "").strip() or None,
-                    )
-                    self._send_json(200, {"ok": True, "thread": thr})
-                    return
-                if path == "/routines":
-                    prompt = str(body.get("prompt") or "").strip()
-                    if not prompt:
-                        self._send_json(400, {"error": "missing_prompt"})
-                        return
-                    stype = str(body.get("schedule_type") or "interval")
-                    sexpr = str(body.get("schedule_expr") or "3600")
-                    next_ts, _ = compute_next_run_ts(stype, sexpr)
-                    rtn = _rstore.create_routine(
-                        name=str(body.get("name") or "Proactive Routine"),
-                        schedule_expr=sexpr,
-                        prompt=prompt,
-                        schedule_type=stype,
-                        precheck_type=str(body.get("precheck_type") or "always"),
-                        precheck_target=str(body.get("precheck_target") or ""),
-                        next_run_ts=next_ts,
-                    )
-                    self._send_json(200, {"ok": True, "routine": rtn})
-                    return
-                summary = str(body.get("summary") or "").strip()
-                if not summary:
-                    self._send_json(400, {"error": "missing_summary"})
-                    return
-                chk = _rstore.save_checkpoint(
-                    session_id=str(body.get("session_id") or "default"),
-                    summary=summary,
-                    open_items=body.get("open_items") if isinstance(body.get("open_items"), list) else None,
-                )
-                self._send_json(200, {"ok": True, "checkpoint": chk})
+                st, payload = _asyncio.run(handle_runtime_post(_rstore, path, body))
+                self._send_json(st, payload)
                 return
             except Exception as exc:
                 self._send_json(500, {"error": str(exc)})
