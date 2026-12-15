@@ -1,4 +1,4 @@
-package io.github.faserf.revera.tv
+package io.github.faserf.revera
 
 import android.app.Notification
 import android.app.NotificationChannel

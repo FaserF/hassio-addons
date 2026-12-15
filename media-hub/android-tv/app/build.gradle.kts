@@ -4,18 +4,17 @@ plugins {
 }
 
 android {
-    namespace = "io.github.faserf.revera.tv"
+    namespace = "io.github.faserf.revera"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.github.faserf.revera.tv"
+        applicationId = "io.github.faserf.revera"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "1.1.0"
+        versionName = "1.0.0"
         val baseUrl = (project.findProperty("BASE_URL") as String?) ?: "http://homeassistant.local:8198"
-        buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
-        buildConfigField("String", "TV_URL", "\"$baseUrl/tv\"")
+        buildConfigField("String", "DEFAULT_BASE_URL", "\"$baseUrl\"")
     }
 
     buildFeatures {
