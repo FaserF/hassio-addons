@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Dialog
 import android.app.UiModeManager
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
@@ -12,18 +13,21 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
+import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
+import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
+import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -48,7 +52,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var errorDescView: TextView
     private lateinit var errorUrlView: TextView
     private lateinit var errorDetailsView: TextView
+    private lateinit var debugHudView: TextView
+    private lateinit var debugReceiver: AdbDebugReceiver
     private var isTv = false
+    private var tvOverride: Boolean? = null
+    private var debugOverlayEnabled = false
     private var currentBaseUrl = BuildConfig.DEFAULT_BASE_URL
 
     inner class ReveraNativeBridge {
@@ -145,8 +153,27 @@ class MainActivity : AppCompatActivity() {
         }
 
         errorOverlay = buildErrorOverlay()
+        debugHudView = TextView(this).apply {
+            setTextColor(Color.parseColor("#1ED760"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+            visibility = View.GONE
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#CC0A0A10"))
+                cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), Color.parseColor("#441ED760"))
+            }
+        }
         rootContainer.addView(webView, FrameLayout.LayoutParams(-1, -1))
         rootContainer.addView(errorOverlay, FrameLayout.LayoutParams(-1, -1))
+        rootContainer.addView(
+            debugHudView,
+            FrameLayout.LayoutParams(-2, -2).apply {
+                gravity = Gravity.TOP or Gravity.END
+                topMargin = dp(12)
+                marginEnd = dp(12)
+            }
+        )
         setContentView(rootContainer)
 
         onBackPressedDispatcher.addCallback(
@@ -164,11 +191,127 @@ class MainActivity : AppCompatActivity() {
         )
 
         val prefs = getSharedPreferences("revera_prefs", MODE_PRIVATE)
+        if (prefs.contains("tv_mode_override")) {
+            tvOverride = prefs.getBoolean("tv_mode_override", isTv)
+        }
+        debugOverlayEnabled = prefs.getBoolean("debug_overlay", false)
+        updateDebugHud()
+
+        debugReceiver = AdbDebugReceiver { cmdIntent -> runOnUiThread { handleDebugCommand(cmdIntent) } }
+        val filter = IntentFilter(AdbDebugReceiver.ACTION_DEBUG_CMD)
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(debugReceiver, filter, RECEIVER_EXPORTED)
+        } else {
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(debugReceiver, filter)
+        }
+
+        handleIntentExtras(intent)
         val savedUrl = prefs.getString("server_url", null)
         if (savedUrl.isNullOrBlank()) {
             promptServerUrl(initial = true)
         } else {
             loadServerUrl(savedUrl)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntentExtras(intent)
+    }
+
+    override fun onDestroy() {
+        runCatching { unregisterReceiver(debugReceiver) }
+        super.onDestroy()
+    }
+
+    private fun effectiveIsTv(): Boolean = tvOverride ?: isTv
+
+    private fun updateDebugHud() {
+        if (!::debugHudView.isInitialized) return
+        if (!debugOverlayEnabled) {
+            debugHudView.visibility = View.GONE
+            return
+        }
+        debugHudView.text = "v${BuildConfig.VERSION_NAME} | tv=${effectiveIsTv()} | $currentBaseUrl"
+        debugHudView.visibility = View.VISIBLE
+    }
+
+    private fun handleIntentExtras(intent: Intent?) {
+        if (intent == null) return
+        val prefs = getSharedPreferences("revera_prefs", MODE_PRIVATE)
+        intent.getStringExtra("server_url")?.trim()?.trimEnd('/')?.takeIf { it.isNotEmpty() }?.let { url ->
+            prefs.edit().putString("server_url", url).apply()
+            loadServerUrl(url)
+        }
+        if (intent.hasExtra("tv_mode")) {
+            val tv = intent.getBooleanExtra("tv_mode", isTv)
+            tvOverride = tv
+            prefs.edit().putBoolean("tv_mode_override", tv).apply()
+            updateDebugHud()
+        }
+        if (intent.hasExtra("debug_overlay")) {
+            debugOverlayEnabled = intent.getBooleanExtra("debug_overlay", false)
+            prefs.edit().putBoolean("debug_overlay", debugOverlayEnabled).apply()
+            updateDebugHud()
+        }
+        if (intent.hasExtra("cmd")) {
+            handleDebugCommand(intent)
+        }
+    }
+
+    private fun handleDebugCommand(intent: Intent) {
+        val prefs = getSharedPreferences("revera_prefs", MODE_PRIVATE)
+        when (intent.getStringExtra("cmd")) {
+            "set_server_url" -> {
+                val url = intent.getStringExtra("url")?.trim()?.trimEnd('/') ?: return
+                if (url.isNotEmpty()) {
+                    prefs.edit().putString("server_url", url).apply()
+                    loadServerUrl(url)
+                }
+            }
+            "set_tv_mode" -> {
+                val enabled = intent.getBooleanExtra("enabled", isTv)
+                tvOverride = enabled
+                prefs.edit().putBoolean("tv_mode_override", enabled).apply()
+                loadServerUrl(currentBaseUrl)
+            }
+            "set_debug_overlay" -> {
+                debugOverlayEnabled = intent.getBooleanExtra("enabled", true)
+                prefs.edit().putBoolean("debug_overlay", debugOverlayEnabled).apply()
+                updateDebugHud()
+            }
+            "navigate" -> {
+                val path = intent.getStringExtra("path") ?: "/"
+                val clean = if (path.startsWith("/")) path else "/$path"
+                errorOverlay.visibility = View.GONE
+                webView.visibility = View.VISIBLE
+                webView.loadUrl("${currentBaseUrl.trimEnd('/')}$clean")
+            }
+            "open_settings" -> promptServerUrl(initial = false)
+            "clear_cache" -> {
+                webView.clearCache(true)
+                WebStorage.getInstance().deleteAllData()
+                CookieManager.getInstance().removeAllCookies(null)
+                loadServerUrl(currentBaseUrl)
+            }
+            "eval_js" -> {
+                val js = intent.getStringExtra("js") ?: return
+                webView.evaluateJavascript(js) { res ->
+                    Log.i(AdbDebugReceiver.TAG, "eval_js => $res")
+                }
+            }
+            "test_notification" -> {
+                val title = intent.getStringExtra("title") ?: "Revera Test Track"
+                val artist = intent.getStringExtra("artist") ?: "Media Hub"
+                val playing = intent.getBooleanExtra("playing", true)
+                ReveraNativeBridge().updatePlayback(title, artist, playing)
+            }
+            "dump_state" -> {
+                val json = """{"version":"${BuildConfig.VERSION_NAME}","server_url":"$currentBaseUrl","is_tv":${effectiveIsTv()},"debug_overlay":$debugOverlayEnabled,"current_url":"${webView.url ?: ""}","error_visible":${errorOverlay.visibility == View.VISIBLE}}"""
+                Log.i(AdbDebugReceiver.TAG, "STATE_JSON=$json")
+            }
         }
     }
 
@@ -289,7 +432,8 @@ class MainActivity : AppCompatActivity() {
         currentBaseUrl = clean
         errorOverlay.visibility = View.GONE
         webView.visibility = View.VISIBLE
-        val target = if (isTv) "$clean/tv" else "$clean/"
+        val target = if (effectiveIsTv()) "$clean/tv" else "$clean/"
+        updateDebugHud()
         webView.loadUrl(target)
     }
 
