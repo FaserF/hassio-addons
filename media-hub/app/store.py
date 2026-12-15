@@ -459,13 +459,13 @@ class ExtensionManager:
 
     def _record_hook_outcome(self, ext: InstalledExtension, res: dict[str, Any]) -> None:
         outcome = res.get("outcome")
-        if outcome in ("found", "empty"):
+        if outcome in ("found", "empty", "not-found"):
             if ext.error_count > 0 or ext.last_error:
                 ext.error_count = 0
                 ext.last_error = ""
                 self._save_state()
             return
-        if outcome == "error":
+        if outcome in ("error", "bug"):
             err = str(res.get("error") or "Unknown runtime error")
             low = err.lower()
             if "timeout" in low or "timed out" in low or "network" in low or "connection" in low:
