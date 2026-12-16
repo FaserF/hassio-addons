@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Bell,
   Cast,
@@ -17,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { ImmersivePlayer } from "./components/ImmersivePlayer";
+import { MeshBackdrop } from "./components/MeshBackdrop";
 import { FloatingDock } from "./shared/addon_ui";
 import { HomeView } from "./components/HomeView";
 import { LibraryView } from "./components/LibraryView";
@@ -244,14 +246,11 @@ export function App() {
           : "Extension Store";
 
   return (
-    <div className="relative min-h-screen bg-black text-white">
-      <div
-        className="pointer-events-none fixed inset-x-0 top-0 h-72 opacity-45 transition-all duration-700"
-        style={{ background: `radial-gradient(ellipse at top, ${colors[0]}33, transparent 70%)` }}
-      />
+    <div className="relative min-h-screen bg-[#07070b] text-white">
+      <MeshBackdrop colors={colors} amoled={false} />
       <audio ref={audioRef} x-webkit-airplay="allow" onEnded={() => setPlaying(false)} />
 
-      <div className="relative mx-auto flex max-w-7xl">
+      <div className="relative z-10 mx-auto flex max-w-7xl">
         {/* Desktop / HA Ingress Left Sidebar */}
         <aside className="hidden w-60 shrink-0 flex-col gap-2 border-r border-white/[0.08] p-4 md:sticky md:top-0 md:flex md:h-screen">
           <div className="mb-4 flex items-center gap-3 px-2">
@@ -335,18 +334,26 @@ export function App() {
             </div>
           )}
 
-          {tab === "home" && (
-            <HomeView
-              loading={homeLoading}
-              shelves={shelves}
-              recentTracks={recentTracks}
-              offlineTracks={offlineTracks}
-              onPlayTrack={playTrack}
-              onOpenStore={() => setTab("store")}
-            />
-          )}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tab}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18 }}
+            >
+              {tab === "home" && (
+                <HomeView
+                  loading={homeLoading}
+                  shelves={shelves}
+                  recentTracks={recentTracks}
+                  offlineTracks={offlineTracks}
+                  onPlayTrack={playTrack}
+                  onOpenStore={() => setTab("store")}
+                />
+              )}
 
-          {tab === "search" && (
+              {tab === "search" && (
             <div className="space-y-4">
               <div className="flex gap-2">
                 <input
@@ -436,6 +443,8 @@ export function App() {
               }}
             />
           )}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 

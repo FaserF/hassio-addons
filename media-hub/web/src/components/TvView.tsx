@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Disc3, Home, Library, Music2, Pause, Play, Search, SkipBack, SkipForward, Smartphone } from "lucide-react";
 import { BASE, HomeShelf, TrackItem, apiFetch } from "../lib/api";
 import { TvShell } from "../shared/addon_ui/TvShell";
@@ -105,7 +106,7 @@ export function TvView({
     ) : null;
 
   return (
-    <div className="relative min-h-screen bg-black">
+    <div className="relative min-h-screen bg-[#07070b]">
       <MeshBackdrop colors={colors} amoled={false} />
       <TvShell
         items={navItems}
@@ -118,6 +119,14 @@ export function TvView({
         onMediaPrev={onPrev}
         bottomBar={miniBar}
       >
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={tab}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.2 }}
+        >
       {tab === "now_playing" ? (
         <TvNowPlaying
           track={track}
@@ -290,6 +299,8 @@ export function TvView({
           )}
         </div>
       )}
+        </motion.div>
+      </AnimatePresence>
     </TvShell>
     </div>
   );
