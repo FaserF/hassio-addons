@@ -35,5 +35,59 @@ configuration:
   allowed_cli_commands:
     name: Allowed CLI Commands
     description: Whitelist of local CLI executables permitted when Local CLI Bridge is enabled.
+  public_url:
+    name: Public URL
+    description: Public HTTPS base URL for group sessions, remote cast streams, and OIDC callbacks.
+  session_inactivity_cleanup_days:
+    name: Session Inactivity Cleanup (Days)
+    description: Automatically archive or delete inactive group session playlists after this many days.
+  default_deduplication_enabled:
+    name: Default Track Deduplication
+    description: Enable cross-platform ISRC/title deduplication by default for new group sessions.
+  database_url:
+    name: Database URL
+    description: Optional MariaDB/MySQL DSN (leave empty to auto-detect HA MariaDB or fall back to SQLite).
+  cache_max_mb:
+    name: Cache Limit (MB)
+    description: Maximum server-side metadata and pre-cache buffer size in megabytes.
+  cache_ttl_days:
+    name: Cache TTL (Days)
+    description: Retention time in days for cached provider resolutions.
+  allowed_spotify_accounts:
+    name: Allowed Spotify Accounts
+    description: Optional list of approved Spotify account URLs or user IDs permitted to sign in.
+  allowed_youtube_accounts:
+    name: Allowed YouTube Accounts
+    description: Optional list of approved YouTube Music handles or channel URLs permitted to sign in.
+  public_guest_mode_enabled:
+    name: Enable Public Guest Mode
+    description: Allow unauthenticated guests to browse and play via anonymous extension sources.
+  oidc_enabled:
+    name: Enable OIDC SSO
+    description: Enable OpenID Connect single sign-on for the standalone PWA and Android app.
+  oidc_force_sso:
+    name: Force OIDC SSO
+    description: Require OIDC authentication and hide local password login on the standalone PWA.
+  oidc_seamless_sso:
+    name: Seamless OIDC Redirect
+    description: Automatically redirect unauthenticated users to the OIDC provider when Force OIDC SSO is enabled.
+  oidc_provider_name:
+    name: OIDC Provider Label
+    description: Display label shown on the OIDC sign-in button.
+  oidc_issuer_url:
+    name: OIDC Issuer URL
+    description: OpenID Connect discovery issuer URL.
+  oidc_client_id:
+    name: OIDC Client ID
+    description: Client identifier registered with the OIDC provider.
+  oidc_client_secret:
+    name: OIDC Client Secret
+    description: Client secret registered with the OIDC provider.
+  oidc_redirect_uri:
+    name: OIDC Redirect URI
+    description: Explicit OIDC callback URL (defaults to public_url + /api/v1/auth/oidc/callback).
+  local_admin_password:
+    name: Local Admin Password
+    description: Optional fallback password for standalone PWA owner sign-in.
 network:
   8198/tcp: Media Hub API, WebSocket & Audio Stream
