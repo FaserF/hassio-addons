@@ -18,3 +18,4 @@ venv
 **/venv/**
 **/.mypy_cache/**
 **/.pytest_cache/**
+README.md
