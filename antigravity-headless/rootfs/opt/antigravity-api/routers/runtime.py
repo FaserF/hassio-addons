@@ -89,7 +89,11 @@ async def api_git_discard(request: Request) -> dict[str, Any]:
 
 @router.get("/api/artifact-file", response_model=None)
 async def api_artifact_file(path: str = "", session_id: str = "") -> Response:
-    resolved = resolve_artifact_image(session_id or "default", path) if session_id else (Path(path) if Path(path).is_file() else None)
+    resolved = (
+        resolve_artifact_image(session_id or "default", path)
+        if session_id
+        else (Path(path) if Path(path).is_file() else None)
+    )
     if not resolved or not Path(resolved).is_file():
         return JSONResponse({"ok": False, "error": "not_found"}, status_code=404)
     return FileResponse(resolved)

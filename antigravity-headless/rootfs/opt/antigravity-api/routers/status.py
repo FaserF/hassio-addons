@@ -137,14 +137,18 @@ async def capabilities() -> dict[str, Any]:
 
 @router.get("/api/servers")
 async def list_servers() -> dict[str, Any]:
-    snap = await asyncio.to_thread(get_cluster_snapshot, {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT})
+    snap = await asyncio.to_thread(
+        get_cluster_snapshot, {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT}
+    )
     return {"ok": True, "servers": snap.get("peers", []), "self": snap.get("self")}
 
 
 @router.get("/cluster/state")
 @router.get("/api/cluster/state")
 async def cluster_state() -> dict[str, Any]:
-    return await asyncio.to_thread(get_cluster_snapshot, {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT})
+    return await asyncio.to_thread(
+        get_cluster_snapshot, {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT}
+    )
 
 
 @router.post("/cluster/sync")
@@ -198,7 +202,9 @@ async def api_generate(request: Request) -> dict[str, Any]:
         return {"ok": False, "error": "missing_prompt"}
     backend = str((body or {}).get("backend") or "auto").lower()
     sdk = request.app.state.sdk_runner
-    if backend == "sdk" or (backend == "auto" and sdk.is_available() and not getattr(request.app.state.acp_client, "connected", False)):
+    if backend == "sdk" or (
+        backend == "auto" and sdk.is_available() and not getattr(request.app.state.acp_client, "connected", False)
+    ):
         return await sdk.run_prompt(
             prompt,
             cwd=(body or {}).get("cwd"),

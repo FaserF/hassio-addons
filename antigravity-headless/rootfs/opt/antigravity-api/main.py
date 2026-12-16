@@ -149,7 +149,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         ),
         asyncio.create_task(_supervised_loop("watchdog_tick", 60.0, _watchdog_tick, stop_event)),
         asyncio.create_task(
-            _supervised_loop("cluster_sync", 180.0, lambda: asyncio.to_thread(sync_with_peers, local_cluster_state), stop_event)
+            _supervised_loop(
+                "cluster_sync", 180.0, lambda: asyncio.to_thread(sync_with_peers, local_cluster_state), stop_event
+            )
         ),
     ]
 
