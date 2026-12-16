@@ -218,7 +218,9 @@ class ACPClient:
 
     async def requeue_cleaned_prompts(self, session_id: str, entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """Re-enqueue cleaned prompts into a session after account switch/resume."""
-        st = self._session_states.setdefault(session_id, SessionState(session_id=session_id, title=self.session_title or "New Chat"))
+        st = self._session_states.setdefault(
+            session_id, SessionState(session_id=session_id, title=self.session_title or "New Chat")
+        )
         for entry in entries:
             st.queued_prompts.append(
                 {

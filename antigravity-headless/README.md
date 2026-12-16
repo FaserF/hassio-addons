@@ -43,6 +43,7 @@ auto_sync_integrations: true
 config_sync_repo: https://github.com/FaserF/Jarvis
 config_sync_subpath: fleet/antigravity-config
 cpu_priority: low
+db_backend: auto
 enable_ha_dev_instance: false
 enable_ha_mcp: true
 enable_safety_hooks: true
@@ -57,6 +58,11 @@ ha_mcp_token: ''
 ha_mcp_url: ''
 local_admin_password: ''
 log_level: info
+mariadb_database: antigravity_headless
+mariadb_host: ''
+mariadb_password: ''
+mariadb_port: 3306
+mariadb_user: ''
 max_memory_mb: 0
 mcphub_api_key: ''
 mcphub_url: ''

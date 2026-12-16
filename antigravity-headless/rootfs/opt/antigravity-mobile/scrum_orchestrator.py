@@ -56,7 +56,9 @@ class ScrumOrchestrator:
                 self.store.upsert_task({"task_id": task["task_id"], "status": new_status, "error_summary": ""})
                 for sub in task.get("subtasks") or []:
                     if sub.get("status") == "queued_in_acp":
-                        self.store.update_subtask(sub["subtask_id"], status="done" if new_status == "done" else "pending")
+                        self.store.update_subtask(
+                            sub["subtask_id"], status="done" if new_status == "done" else "pending"
+                        )
             await self.broadcast_state()
             await self.tick()
             return
@@ -126,7 +128,11 @@ class ScrumOrchestrator:
                 acp_queue_id=res.get("id"),
             )
             sub = next(
-                (s for s in (self.store.get_task(task_id) or {}).get("subtasks", []) if s["subtask_id"] == sub["subtask_id"]),
+                (
+                    s
+                    for s in (self.store.get_task(task_id) or {}).get("subtasks", [])
+                    if s["subtask_id"] == sub["subtask_id"]
+                ),
                 sub,
             )
         await self.broadcast_state()

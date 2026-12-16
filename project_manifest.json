@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-16T09:21:01.637912",
+  "timestamp": "2026-12-16T09:27:08.989794",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -1062,10 +1062,17 @@
       "login_manager.py",
       "oidc_auth.py",
       "proactive_engine.py",
+      "prompt_prefilter.py",
+      "quota_recovery.py",
+      "repo_discovery.py",
       "runtime_api.py",
       "runtime_store.py",
+      "scrum_api.py",
+      "scrum_orchestrator.py",
+      "scrum_store.py",
       "server.py",
-      "settings_manager.py"
+      "settings_manager.py",
+      "test_scrum_suite.py"
     ],
     "antigravity-headless/rootfs/opt/antigravity-mobile/static": [
       "app.js",
@@ -1076,6 +1083,7 @@
       "accounts.js",
       "artifacts.js",
       "markdown.js",
+      "scrum.js",
       "settings.js",
       "themes.js",
       "voice.js"
@@ -1083,6 +1091,7 @@
     "antigravity-headless/rootfs/opt/antigravity-mobile/static/fonts": ["OFL.txt"],
     "antigravity-headless/rootfs/opt/antigravity-mobile/static/css": [
       "accounts.css",
+      "scrum.css",
       "settings.css",
       "themes.css"
     ],

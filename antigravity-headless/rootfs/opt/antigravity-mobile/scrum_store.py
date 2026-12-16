@@ -88,7 +88,8 @@ def resolve_mariadb_config() -> dict[str, Any] | None:
             "port": int(sup.get("port") or 3306),
             "user": str(sup.get("username") or sup.get("user") or "root"),
             "password": str(sup.get("password") or ""),
-            "database": os.environ.get("AGY_MARIADB_DATABASE", "antigravity_headless").strip() or "antigravity_headless",
+            "database": os.environ.get("AGY_MARIADB_DATABASE", "antigravity_headless").strip()
+            or "antigravity_headless",
         }
     return None
 
@@ -166,7 +167,9 @@ class ScrumStore:
         try:
             with conn.cursor() as cur:
                 db_name = cfg["database"].replace("`", "")
-                cur.execute(f"CREATE DATABASE IF NOT EXISTS `{db_name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
+                cur.execute(
+                    f"CREATE DATABASE IF NOT EXISTS `{db_name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+                )
         finally:
             conn.close()
 
@@ -410,9 +413,7 @@ class ScrumStore:
         session_id = data.get("session_id") if "session_id" in data else (existing or {}).get("session_id")
         thread_id = data.get("thread_id") if "thread_id" in data else (existing or {}).get("thread_id")
         prefilter_mode = str(
-            data.get("prefilter_mode")
-            if "prefilter_mode" in data
-            else (existing or {}).get("prefilter_mode") or "auto"
+            data.get("prefilter_mode") if "prefilter_mode" in data else (existing or {}).get("prefilter_mode") or "auto"
         ).strip()
         error_summary = str(
             data.get("error_summary") if "error_summary" in data else (existing or {}).get("error_summary") or ""
@@ -431,9 +432,24 @@ class ScrumStore:
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
-                        tid, title, repo_path, prompt, raw_prompt, prio, status,
-                        model, thinking, schedule_at, cron_expr, session_id, thread_id,
-                        prefilter_mode, error_summary, resume_after, now, now,
+                        tid,
+                        title,
+                        repo_path,
+                        prompt,
+                        raw_prompt,
+                        prio,
+                        status,
+                        model,
+                        thinking,
+                        schedule_at,
+                        cron_expr,
+                        session_id,
+                        thread_id,
+                        prefilter_mode,
+                        error_summary,
+                        resume_after,
+                        now,
+                        now,
                     ),
                 )
             else:
@@ -447,9 +463,23 @@ class ScrumStore:
                     WHERE task_id = ?
                     """,
                     (
-                        title, repo_path, prompt, raw_prompt, prio, status,
-                        model, thinking, schedule_at, cron_expr, session_id, thread_id,
-                        prefilter_mode, error_summary, resume_after, now, tid,
+                        title,
+                        repo_path,
+                        prompt,
+                        raw_prompt,
+                        prio,
+                        status,
+                        model,
+                        thinking,
+                        schedule_at,
+                        cron_expr,
+                        session_id,
+                        thread_id,
+                        prefilter_mode,
+                        error_summary,
+                        resume_after,
+                        now,
+                        tid,
                     ),
                 )
         return self.get_task(tid) or {}
