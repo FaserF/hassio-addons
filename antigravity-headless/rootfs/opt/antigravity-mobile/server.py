@@ -66,10 +66,13 @@ def _compute_asset_version() -> str:
 
 
 _HA_INGRESS_IP = ".".join(("172", "30", "32", "2"))
+_HA_CORE_IP = ".".join(("172", "30", "32", "1"))
 _INGRESS_ALLOWED_PEERS = frozenset(
     {
         _HA_INGRESS_IP,
         f"::ffff:{_HA_INGRESS_IP}",
+        _HA_CORE_IP,
+        f"::ffff:{_HA_CORE_IP}",
         "127.0.0.1",
         "::1",
         "::ffff:127.0.0.1",
@@ -192,6 +195,11 @@ def create_app(
         async def _quota_broadcast_loop() -> None:
             while True:
                 await asyncio.sleep(60)
+                if not server_registry:
+                    try:
+                        await _refresh_servers()
+                    except Exception as exc:
+                        logger.debug("Deferred cluster discovery skipped: %s", exc)
                 if not app_inst[WEBSOCKETS_KEY]:
                     continue
                 try:
