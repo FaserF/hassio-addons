@@ -3,7 +3,7 @@ import { mkdir, readdir, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import mime from 'mime-types';
 
-const temporaryName = /^wa-tmp-(\d{13})-[a-f0-9]{32}\.[a-z0-9]+$/;
+const temporaryName = /^wa-tmp-(\d{13})-[a-f0-9]{32}\.[a-z0-9_-]+$/;
 const pdfHeader = Buffer.from('%PDF-');
 
 function allowlist(value = '') {

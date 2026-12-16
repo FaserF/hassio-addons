@@ -53,6 +53,21 @@ try {
   await expireTemporary(dir, Date.now() + 16 * 60000);
   await assert.rejects(readFile(second.file), { code: 'ENOENT' });
   assert.deepEqual(await readFile(ordinary.file), pdf);
+  // MIME registry extensions may contain hyphens or underscores.
+  const temporary = incomingPolicy({ INCOMING_MEDIA_TTL_MINUTES: '15' });
+  for (const [type, ext] of [
+    ['application/x-virtualbox-vbox-extpack', '.vbox-extpack'],
+    ['model/vnd.parasolid.transmit.binary', '.x_b'],
+  ]) {
+    const saveMedia = () => receiveMedia(temporary, dir, chat, type, () => pdf);
+    const manual = await saveMedia();
+    assert.equal(path.extname(manual.file), ext);
+    assert.equal(await removeTemporary(dir, path.basename(manual.url)), true);
+    await assert.rejects(readFile(manual.file), { code: 'ENOENT' });
+    const automatic = await saveMedia();
+    await expireTemporary(dir, Date.now() + 16 * 60000);
+    await assert.rejects(readFile(automatic.file), { code: 'ENOENT' });
+  }
   console.log('Incoming media privacy checks passed');
 } finally {
   await rm(dir, { recursive: true, force: true });
