@@ -50,7 +50,7 @@ RUNTIME_STORE_KEY: web.AppKey[Any] = web.AppKey("runtime_store", object)
 PROACTIVE_ENGINE_KEY: web.AppKey[ProactiveEngine] = web.AppKey("proactive_engine", ProactiveEngine)
 BOOT_TASK_KEY: web.AppKey[asyncio.Task[None]] = web.AppKey("boot_task", asyncio.Task)
 QUOTA_TASK_KEY: web.AppKey[asyncio.Task[None]] = web.AppKey("quota_task", asyncio.Task)
-CLUSTER_BOOT_TASK_KEY: web.AppKey[asyncio.Task[None]] = web.AppKey("cluster_boot_task", asyncio.Task)
+CLUSTER_BOOT_TASK_KEY: web.AppKey[asyncio.Task[Any]] = web.AppKey("cluster_boot_task", asyncio.Task)
 
 
 _STATIC_ASSET_ATTR_RE = re.compile(r'((?:href|src)="\./static/[^"?]+\.(?:css|js))(")')
@@ -136,7 +136,8 @@ def create_app(
     app[LOGIN_MGR_KEY] = login_mgr
     app[SETTINGS_MGR_KEY] = settings_mgr
     app[TTYD_URL_KEY] = terminal_upstream
-    app[WEBSOCKETS_KEY] = set()
+    ws_clients: set[web.WebSocketResponse] = set()
+    app[WEBSOCKETS_KEY] = ws_clients
     app[HTTP_CLIENT_KEY] = None
     runtime_store = get_runtime_store()
 
