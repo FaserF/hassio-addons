@@ -35,5 +35,59 @@ configuration:
   allowed_cli_commands:
     name: Erlaubte CLI-Befehle
     description: Whitelist erlaubter CLI-Befehle bei aktivierter lokaler CLI-Bridge.
+  public_url:
+    name: Öffentliche URL
+    description: Öffentliche HTTPS-Basis-URL für Gruppensitzungen, Remote-Cast-Streams und OIDC-Callbacks.
+  session_inactivity_cleanup_days:
+    name: Sitzungs-Bereinigung (Tage)
+    description: Inaktive Gruppensitzungs-Playlists nach dieser Anzahl an Tagen automatisch bereinigen.
+  default_deduplication_enabled:
+    name: Standard-Deduplizierung
+    description: Plattformübergreifende ISRC-/Titel-Deduplizierung standardmäßig für neue Sitzungen aktivieren.
+  database_url:
+    name: Datenbank-URL
+    description: Optionale MariaDB/MySQL-DSN (leer lassen für automatische HA-MariaDB-Erkennung oder SQLite-Fallback).
+  cache_max_mb:
+    name: Cache-Limit (MB)
+    description: Maximale serverseitige Metadaten- und Pre-Cache-Größe in Megabyte.
+  cache_ttl_days:
+    name: Cache-TTL (Tage)
+    description: Aufbewahrungsdauer in Tagen für zwischengespeicherte Provider-Auflösungen.
+  allowed_spotify_accounts:
+    name: Erlaubte Spotify-Konten
+    description: Optionale Liste freigegebener Spotify-Konten oder Benutzer-IDs für den Login.
+  allowed_youtube_accounts:
+    name: Erlaubte YouTube-Konten
+    description: Optionale Liste freigegebener YouTube-Music-Handles oder Kanal-URLs für den Login.
+  public_guest_mode_enabled:
+    name: Öffentlichen Gastmodus aktivieren
+    description: Erlaubt Gästen ohne Login die Wiedergabe über anonyme Extension-Quellen.
+  oidc_enabled:
+    name: OIDC-SSO aktivieren
+    description: OpenID Connect Single Sign-On für die eigenständige PWA und Android-App aktivieren.
+  oidc_force_sso:
+    name: OIDC-SSO erzwingen
+    description: OIDC-Anmeldung erzwingen und lokalen Passwort-Login in der PWA ausblenden.
+  oidc_seamless_sso:
+    name: Nahtlose OIDC-Weiterleitung
+    description: Nicht angemeldete Benutzer bei erzwungenem SSO automatisch zum OIDC-Provider weiterleiten.
+  oidc_provider_name:
+    name: OIDC-Anbietername
+    description: Anzeigetext auf dem OIDC-Anmeldebutton.
+  oidc_issuer_url:
+    name: OIDC-Issuer-URL
+    description: OpenID-Connect-Discovery-URL des Identity-Providers.
+  oidc_client_id:
+    name: OIDC-Client-ID
+    description: Beim OIDC-Provider registrierte Client-ID.
+  oidc_client_secret:
+    name: OIDC-Client-Secret
+    description: Beim OIDC-Provider registriertes Client-Secret.
+  oidc_redirect_uri:
+    name: OIDC-Redirect-URI
+    description: Explizite OIDC-Callback-URL (Standard ist public_url + /api/v1/auth/oidc/callback).
+  local_admin_password:
+    name: Lokales Admin-Passwort
+    description: Optionales Fallback-Passwort für die Besitzer-Anmeldung in der eigenständigen PWA.
 network:
   8198/tcp: Media Hub API, WebSocket & Audio-Stream
