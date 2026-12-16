@@ -43,9 +43,11 @@ from agy_watchdog import (
 from cluster_sync import (
     authorize_cluster_request,
     get_cluster_snapshot,
+    import_accounts_map,
     record_peer_snapshot,
     save_peers,
     select_best_account,
+    sync_accounts_from_peers,
     sync_with_peers,
 )
 
@@ -736,6 +738,14 @@ class Handler(BaseHTTPRequestHandler):
             }
             self._send_json(200, get_cluster_snapshot(local_state))
             return
+        if path == "/cluster/accounts-sync":
+            if not authorize_cluster_request(self.headers):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            from cluster_sync import export_local_accounts
+
+            self._send_json(200, {"ok": True, "accounts": export_local_accounts(ACCOUNTS_DIR)})
+            return
         if path == "/cluster/select":
             if not authorize_cluster_request(self.headers):
                 self._send_json(401, {"error": "unauthorized"})
@@ -828,7 +838,19 @@ class Handler(BaseHTTPRequestHandler):
             }
             if body.get("trigger_peers"):
                 local_state["sync_results"] = sync_with_peers(local_state)
+                local_state["accounts_sync"] = sync_accounts_from_peers(ACCOUNTS_DIR)
             self._send_json(200, local_state)
+            return
+        if path == "/cluster/accounts-sync":
+            if not authorize_cluster_request(self.headers):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            body = self._read_json_body() or {}
+            if isinstance(body.get("accounts"), dict):
+                imported = import_accounts_map(ACCOUNTS_DIR, body["accounts"])
+                self._send_json(200, {"ok": True, "imported": imported})
+                return
+            self._send_json(200, sync_accounts_from_peers(ACCOUNTS_DIR))
             return
         if path == "/cluster/peers":
             if not authorize_cluster_request(self.headers):

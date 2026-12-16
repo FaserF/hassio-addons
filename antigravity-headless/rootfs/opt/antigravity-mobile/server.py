@@ -50,6 +50,7 @@ RUNTIME_STORE_KEY: web.AppKey[Any] = web.AppKey("runtime_store", object)
 PROACTIVE_ENGINE_KEY: web.AppKey[ProactiveEngine] = web.AppKey("proactive_engine", ProactiveEngine)
 BOOT_TASK_KEY: web.AppKey[asyncio.Task[None]] = web.AppKey("boot_task", asyncio.Task)
 QUOTA_TASK_KEY: web.AppKey[asyncio.Task[None]] = web.AppKey("quota_task", asyncio.Task)
+CLUSTER_BOOT_TASK_KEY: web.AppKey[asyncio.Task[None]] = web.AppKey("cluster_boot_task", asyncio.Task)
 
 
 _STATIC_ASSET_ATTR_RE = re.compile(r'((?:href|src)="\./static/[^"?]+\.(?:css|js))(")')
@@ -65,10 +66,13 @@ def _compute_asset_version() -> str:
 
 
 _HA_INGRESS_IP = ".".join(("172", "30", "32", "2"))
+_HA_CORE_IP = ".".join(("172", "30", "32", "1"))
 _INGRESS_ALLOWED_PEERS = frozenset(
     {
         _HA_INGRESS_IP,
         f"::ffff:{_HA_INGRESS_IP}",
+        _HA_CORE_IP,
+        f"::ffff:{_HA_CORE_IP}",
         "127.0.0.1",
         "::1",
         "::ffff:127.0.0.1",
@@ -186,10 +190,16 @@ def create_app(
                 logger.warning("Initial ACP boot deferred: %s", exc)
 
         app_inst[BOOT_TASK_KEY] = asyncio.create_task(_boot_acp(), name="acp-boot")
+        app_inst[CLUSTER_BOOT_TASK_KEY] = asyncio.create_task(_refresh_servers(), name="cluster-auto-discover")
 
         async def _quota_broadcast_loop() -> None:
             while True:
                 await asyncio.sleep(60)
+                if not server_registry:
+                    try:
+                        await _refresh_servers()
+                    except Exception as exc:
+                        logger.debug("Deferred cluster discovery skipped: %s", exc)
                 if not app_inst[WEBSOCKETS_KEY]:
                     continue
                 try:
@@ -567,6 +577,43 @@ def create_app(
                                     "visit_url": visit_url,
                                 }
                             )
+                        # Push discovered remote nodes into local status-server cluster_peers.json & sync accounts
+                        peers_payload = []
+                        for srv_item in server_registry.values():
+                            b_url = srv_item["base_url"]
+                            if b_url.endswith("/status"):
+                                b_url = b_url[:-7]
+                            peers_payload.append(
+                                {
+                                    "id": srv_item["id"],
+                                    "name": srv_item["name"],
+                                    "url": b_url,
+                                    "api_token": srv_item.get("api_token") or "",
+                                }
+                            )
+                        if peers_payload:
+                            st_base = os.environ.get("AGY_STATUS_URL", "http://127.0.0.1:8091").rstrip("/")
+                            c_hdrs = {"Content-Type": "application/json"}
+                            c_tok = (os.environ.get("CLUSTER_API_KEY") or os.environ.get("AGY_API_TOKEN") or "").strip()
+                            if c_tok:
+                                c_hdrs["Authorization"] = f"Bearer {c_tok}"
+                            try:
+                                async with http_client.post(
+                                    f"{st_base}/cluster/peers",
+                                    headers=c_hdrs,
+                                    json={"peers": peers_payload},
+                                    timeout=aiohttp.ClientTimeout(total=5),
+                                ):
+                                    pass
+                                async with http_client.post(
+                                    f"{st_base}/cluster/sync",
+                                    headers=c_hdrs,
+                                    json={"trigger_peers": True},
+                                    timeout=aiohttp.ClientTimeout(total=10),
+                                ):
+                                    pass
+                            except Exception as exc:
+                                logger.debug("Auto cluster peer sync skipped: %s", exc)
             except Exception as exc:
                 logger.debug("HA agy_headless server discovery skipped: %s", exc)
         return servers_out
