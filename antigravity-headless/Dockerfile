@@ -17,7 +17,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # hadolint ignore=DL3008
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.1.7"
+ENV APP_VERSION="1.1.8"
 ENV APP_NAME="Antigravity Headless"
 ENV APP_SLUG="antigravity-headless"
 ENV APP_UNSUPPORTED="false"
