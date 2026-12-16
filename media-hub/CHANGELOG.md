@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.10 (2026-12-16)
+
+### 🔧 Maintenance
+
+- ⬆️ Update plugin org.jetbrains.kotlin.android to v2.5.0 ([#1549](https://github.com/FaserF/hassio-addons/issues/1549)) ([3d0863522](https://github.com/FaserF/hassio-addons/commit/3d0863522))
+
 ## 1.0.9 (2026-12-16)
 
 ### ✨ New Features
