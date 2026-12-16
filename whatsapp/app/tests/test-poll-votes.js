@@ -11,12 +11,8 @@ const pollMessage = {
   },
 };
 
-const hashA = new Uint8Array(
-  crypto.createHash('sha256').update(Buffer.from('Test A')).digest()
-);
-const hashB = new Uint8Array(
-  crypto.createHash('sha256').update(Buffer.from('Test B')).digest()
-);
+const hashA = new Uint8Array(crypto.createHash('sha256').update(Buffer.from('Test A')).digest());
+const hashB = new Uint8Array(crypto.createHash('sha256').update(Buffer.from('Test B')).digest());
 
 const agg = getAggregateVotesInPollMessage({
   message: pollMessage,

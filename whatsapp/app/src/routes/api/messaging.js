@@ -967,9 +967,7 @@ export function registerMessagingRoutes(app) {
           if (!cleanLocal || (domain !== 's.whatsapp.net' && domain !== 'lid')) return null;
           return `${cleanLocal}@${domain}`;
         };
-        const cachedContacts = session.contactCache
-          ? Array.from(session.contactCache.keys())
-          : [];
+        const cachedContacts = session.contactCache ? Array.from(session.contactCache.keys()) : [];
         const cachedChats = session.chatCache ? Array.from(session.chatCache.keys()) : [];
         const baseCandidates =
           rawRecipients.length > 0
@@ -978,11 +976,7 @@ export function registerMessagingRoutes(app) {
                 String(j).endsWith('@s.whatsapp.net')
               );
         const statusJidList = [
-          ...new Set(
-            [...baseCandidates, ownId || ownLid]
-              .map(normalizeStatusJid)
-              .filter(Boolean)
-          ),
+          ...new Set([...baseCandidates, ownId || ownLid].map(normalizeStatusJid).filter(Boolean)),
         ];
         const statusOptions = { statusJidList };
         const sentMsg = await session.sock.sendMessage(statusJid, payload, statusOptions);

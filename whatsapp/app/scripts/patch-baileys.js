@@ -48,7 +48,7 @@ const messagesUtilFile = path.join(BAILEYS_DIR, 'lib/Utils/messages.js');
 if (fs.existsSync(messagesUtilFile)) {
   let content = fs.readFileSync(messagesUtilFile, 'utf8');
   if (
-    content.includes('sha256(Buffer.from(opt.optionName || \'\')).toString()') &&
+    content.includes("sha256(Buffer.from(opt.optionName || '')).toString()") &&
     content.includes('const hash = option.toString();') &&
     !content.includes('/* poll-hex-hash-patched */')
   ) {
