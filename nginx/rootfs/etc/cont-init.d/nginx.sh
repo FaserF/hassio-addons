@@ -530,6 +530,17 @@ rm -rf /var/www/wealth-ui /etc/nginx/snippets/wealth_ui.conf /etc/nginx/sites-en
 
 # Optional oauth2-proxy auth_request snippet for external subdomain exposure (disabled by default; HA Ingress unaffected)
 if bashio::config.true 'oauth2_proxy.enabled'; then
+	if ! bashio::config.false 'oauth2_proxy.oidc_auto_configure' && command -v python3 >/dev/null 2>&1; then
+		website_host=$(bashio::config 'website_name' 'web.local')
+		proto="http"
+		bashio::config.true 'ssl' && proto="https"
+		if python3 -m ha_addon_base.oidc_bootstrap \
+			--client-name "NGINX (${website_host})" \
+			--redirect-uri "${proto}://${website_host}/oauth2/callback" \
+			--env-file /data/oauth2_proxy.env 2>/dev/null; then
+			bashio::log.info "Auto-configured OIDC client via hass-oidc-server -> /data/oauth2_proxy.env"
+		fi
+	fi
 	o2p_url=$(bashio::config 'oauth2_proxy.proxy_url' 'http://127.0.0.1:4180')
 	o2p_url="${o2p_url%/}"
 	mkdir -p /etc/nginx/snippets

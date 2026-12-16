@@ -126,22 +126,13 @@ cat <<'EOF' >/root/.gitconfig
 	directory = *
 EOF
 
-# Seed blx10/AGY-Context-Plugin (tui/context-tui)
-CTX_SRC="/usr/local/share/antigravity/plugins/context-tui"
-CTX_DST="${GEMINI_DIR}/config/plugins/context-tui"
-if [ -d "${CTX_SRC}" ]; then
-	mkdir -p "${CTX_DST}"
-	cp -af "${CTX_SRC}/." "${CTX_DST}/"
-	log_debug "Seeded AGY-Context-Plugin -> ${CTX_DST}"
-fi
-
-# Configure agy CLI statusLine if not already configured
+# Configure yuhuan-dev/antigravity-usage-monitor CLI statusLine
+UM_PANEL="/usr/local/share/antigravity/usage-monitor/sidecars/panel"
 CLI_SETTINGS="${GEMINI_DIR}/antigravity-cli/settings.json"
-if [ -d "${CTX_DST}" ] && [ ! -f "${CLI_SETTINGS}" ]; then
+if [ -d "${UM_PANEL}" ] && [ ! -f "${CLI_SETTINGS}" ]; then
 	mkdir -p "$(dirname "${CLI_SETTINGS}")"
-	RUNTIME_BIN="$(command -v bun || command -v node || true)"
-	if [ -n "${RUNTIME_BIN}" ]; then
-		jq -nc --arg cmd "${RUNTIME_BIN} ${CTX_DST}/bin/context-tui.mjs --statusline" \
+	if command -v node >/dev/null 2>&1; then
+		jq -nc --arg cmd "node ${UM_PANEL}/cli-statusline.mjs" \
 			'{statusLine: {command: $cmd, stack_with_default: true}}' >"${CLI_SETTINGS}"
 	fi
 fi
@@ -246,7 +237,26 @@ export AGY_GEMINI_DIR="${GEMINI_DIR}"
 export AGY_OAUTH_FILE="${GEMINI_DIR}/antigravity-cli/antigravity-oauth-token"
 export AGY_ACCOUNTS_DIR="${GEMINI_DIR}/antigravity-cli/accounts"
 export AGY_CLI_DATA_DIR="${GEMINI_DIR}/antigravity-cli"
-export AGY_CONTEXT_TUI_PATH="${GEMINI_DIR}/config/plugins/context-tui/bin/context-tui.mjs"
+export AGY_USAGE_MONITOR_DIR="/usr/local/share/antigravity/usage-monitor"
+export AGY_USAGE_MONITOR_URL="http://127.0.0.1:7683"
+if [ -f "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" ] && command -v node >/dev/null 2>&1; then
+	(
+		while true; do
+			HOST=127.0.0.1 PORT=7683 node "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" >/dev/null 2>&1 || true
+			sleep 3
+		done
+	) &
+fi
+
+# Auto-discover companions (oidc_provider, mcphub, paseo, ssh/vscode terminals) via ha_addon_base
+if command -v python3 >/dev/null 2>&1; then
+	python3 -m ha_addon_base.companion_bootstrap \
+		--addon-slug "antigravity-headless" \
+		--service-name "agy_headless" \
+		--port 7681 \
+		--mcp-config "${GEMINI_DIR}/mcp_config.json" \
+		--out-file "/data/discovered_companions.json" || true
+fi
 
 if [ -x /usr/local/bin/setup-ha-harness.sh ]; then
 	/usr/local/bin/setup-ha-harness.sh || log_warn "setup-ha-harness.sh failed"
@@ -257,7 +267,26 @@ export AGY_GEMINI_DIR="${GEMINI_DIR}"
 export AGY_OAUTH_FILE="${GEMINI_DIR}/antigravity-cli/antigravity-oauth-token"
 export AGY_ACCOUNTS_DIR="${GEMINI_DIR}/antigravity-cli/accounts"
 export AGY_CLI_DATA_DIR="${GEMINI_DIR}/antigravity-cli"
-export AGY_CONTEXT_TUI_PATH="${GEMINI_DIR}/config/plugins/context-tui/bin/context-tui.mjs"
+export AGY_USAGE_MONITOR_DIR="/usr/local/share/antigravity/usage-monitor"
+export AGY_USAGE_MONITOR_URL="http://127.0.0.1:7683"
+if [ -f "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" ] && command -v node >/dev/null 2>&1; then
+	(
+		while true; do
+			HOST=127.0.0.1 PORT=7683 node "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" >/dev/null 2>&1 || true
+			sleep 3
+		done
+	) &
+fi
+
+# Auto-discover companions (oidc_provider, mcphub, paseo, ssh/vscode terminals) via ha_addon_base
+if command -v python3 >/dev/null 2>&1; then
+	python3 -m ha_addon_base.companion_bootstrap \
+		--addon-slug "antigravity-headless" \
+		--service-name "agy_headless" \
+		--port 7681 \
+		--mcp-config "${GEMINI_DIR}/mcp_config.json" \
+		--out-file "/data/discovered_companions.json" || true
+fi
 EOF
 # shellcheck disable=SC1091
 [ -f /etc/profile.d/antigravity-ha.sh ] && source /etc/profile.d/antigravity-ha.sh
@@ -266,14 +295,26 @@ if [ "${AUTO_RC}" = "true" ]; then
 	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
 fi
 
-python3 -u /usr/local/bin/agy-status-server.py &
+python3_bin="${HA_DEV_VENV:-/opt/ha-dev-venv}/bin/python"
+[ -x "${python3_bin}" ] || python3_bin="python3"
 
 if [ "${ENABLE_TERMINAL_OPT}" = "true" ]; then
-	ttyd -W -i 127.0.0.1 -p 7682 -d "${TTYD_LOG_LEVEL}" -t titleFixed="Antigravity Terminal" /usr/local/bin/terminal-entrypoint &
+	(
+		while true; do
+			ttyd -W -i 127.0.0.1 -p 7682 -d "${TTYD_LOG_LEVEL}" -t titleFixed="Antigravity Terminal" /usr/local/bin/terminal-entrypoint || true
+			sleep 2
+		done
+	) &
 fi
 
-log_info "Antigravity Headless HA App started (log_level=${LOG_LEVEL}, mode=${EXEC_MODE_OPT}, terminal=${ENABLE_TERMINAL_OPT})"
+log_info "Antigravity Headless HA App started (FastAPI=:7681, log_level=${LOG_LEVEL}, mode=${EXEC_MODE_OPT}, terminal=${ENABLE_TERMINAL_OPT})"
 log_debug "HA Dev Tools: ruff, mypy, pytest, yamllint, shellcheck, ha-dev"
 
 export PORT=7681
-exec python3 -u /opt/antigravity-mobile/server.py
+export PYTHONPATH="/opt/antigravity-api:/opt/antigravity-mobile:/usr/local/bin"
+cd /opt/antigravity-api
+while true; do
+	"${python3_bin}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${LOG_LEVEL}" || true
+	log_warn "FastAPI uvicorn exited; restarting in 2s..."
+	sleep 2
+done

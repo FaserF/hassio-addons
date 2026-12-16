@@ -15,6 +15,7 @@ map:
   - homeassistant_config:rw
 ingress: true
 ingress_port: 80
+homeassistant_api: true
 hassio_api: true
 init: false
 panel_icon: mdi:web-box
@@ -54,6 +55,7 @@ options:
     transcode_port: 8099
   oauth2_proxy:
     enabled: false
+    oidc_auto_configure: true
     proxy_url: "http://127.0.0.1:4180"
     bypass_paths: "/api,/webhook,/mcp,/ws,/health"
 schema:
@@ -93,6 +95,7 @@ schema:
     transcode_port: port?
   oauth2_proxy:
     enabled: bool?
+    oidc_auto_configure: bool?
     proxy_url: url?
     bypass_paths: str?
 services:

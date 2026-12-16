@@ -538,5 +538,15 @@ if [ -f /usr/local/bin/patch-paseo-ingress.py ]; then
     python3 /usr/local/bin/patch-paseo-ingress.py || bashio::log.warning "Failed to patch Paseo Web UI bundle for Ingress"
 fi
 
+# Auto-discover companions (agy_headless, mcphub, oidc_provider) and publish Paseo discovery
+if command -v python3 >/dev/null 2>&1; then
+    python3 -m ha_addon_base.companion_bootstrap \
+        --addon-slug "paseo" \
+        --service-name "paseo" \
+        --port 6767 \
+        --publish \
+        --out-file "/data/discovered_companions.json" || true
+fi
+
 bashio::log.info "Paseo initialization completed successfully."
 

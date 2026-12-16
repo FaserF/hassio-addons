@@ -469,5 +469,16 @@ fi
 bashio::log.info ""
 bashio::log.info "---------------------------------------------------"
 
+if bashio::config.true 'oauth2_proxy.enabled' && ! bashio::config.false 'oauth2_proxy.oidc_auto_configure' && command -v python3 >/dev/null 2>&1; then
+	proto_oidc="http"
+	[ "$ssl" = "true" ] && proto_oidc="https"
+	if python3 -m ha_addon_base.oidc_bootstrap \
+		--client-name "Apache2 (${website_name})" \
+		--redirect-uri "${proto_oidc}://${website_name}/oauth2/callback" \
+		--env-file /data/oauth2_proxy.env 2>/dev/null; then
+		bashio::log.info "Auto-configured OIDC client via hass-oidc-server -> /data/oauth2_proxy.env"
+	fi
+fi
+
 echo "Starting Apache2..."
 exec /usr/sbin/httpd -D FOREGROUND
