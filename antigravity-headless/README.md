@@ -15,9 +15,14 @@
 
 ## 📖 About
 
-## ⚙️ Configuration
+Headless Google Antigravity CLI (`agy`) running inside a persistent `tmux` session on a Debian Trixie base, complete with Home Assistant Ingress (`ttyd`), optional integrated HA dev test instance, and multi-account quota/ToS monitoring.
 
-Configure the app via the **Configuration** tab in the Home Assistant App page.
+### ✨ Features
+
+* **Persistent Remote Control**: Runs `agy --remote-control` inside `tmux` with web terminal Ingress and automatic OAuth sign-in wizard.
+* **Multi-Account & Cluster Sync**: Manages multiple Google accounts, Google Family quota/ToS reconciliation, and ToS-safe cluster peer syncing.
+* **Local Telemetry & Token Guard**: Integrates `AGY-Context-Plugin` and `antigravity-token-guard` for local context/cost tracking and instant `429` exhaustion detection.
+* **Pre-installed Dev CLI Tools**: Includes `ripgrep` (`rg`), `fd-find` (`fd`), GitHub CLI (`gh`), `uv`/`uvx`, and optional HA MCP + Paseo integration.
 
 ---
 

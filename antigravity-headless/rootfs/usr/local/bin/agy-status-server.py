@@ -24,11 +24,13 @@ from typing import Any
 
 from agy_generate_api import prune_orphaned_summaries, run_generate, sync_companion_mcp
 from agy_quota_probe import (
+    detect_cli_tos_error,
     extract_context_metrics,
     extract_quota_buckets,
     parse_cli_version,
     parse_iso_ts,
     probe_oauth_cloudcode,
+    reconcile_family_accounts,
 )
 from agy_watchdog import (
     get_resume_state,
@@ -311,7 +313,24 @@ def _run_agy_usage_json(home_dir: Path | None = None) -> dict[str, Any] | None:
             "AGY_OAUTH_FILE": str(cdir / "antigravity-oauth-token"),
             "AGY_ACCOUNTS_DIR": str(cdir / "accounts"),
         }
-    return _run_json_cmd(["agy", "usage", "--json"], 15, env=env)
+    try:
+        res = subprocess.run(["agy", "usage", "--json"], capture_output=True, text=True, timeout=15, env=env, check=False)
+        parsed: dict[str, Any] = {}
+        if res.stdout and res.stdout.strip().startswith("{"):
+            try:
+                raw = json.loads(res.stdout)
+                if isinstance(raw, dict):
+                    parsed = raw
+            except json.JSONDecodeError:
+                pass
+        cli_err = detect_cli_tos_error(res.returncode, res.stdout or "", res.stderr or "")
+        if cli_err:
+            parsed.update(cli_err)
+        if parsed:
+            return parsed
+    except (OSError, subprocess.SubprocessError) as exc:
+        LOG.debug("Command agy usage failed: %s", exc)
+    return None
 
 
 def _extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
@@ -369,6 +388,10 @@ def _probe_account_isolated(account_file: Path, email: str, force: bool = False)
             os.chmod(oauth_dst, 0o600)
             usage = _run_agy_usage_json(home_dir=Path(tmp_home))
             buckets = _extract_quota_buckets(usage or {}) if usage else {}
+            if isinstance(usage, dict):
+                for k in ("tos_healthy", "tos_status", "eligible", "quota_exhausted", "family_group"):
+                    if k in usage and usage[k] is not None:
+                        buckets.setdefault(k, usage[k])
             if not buckets or "subscription" not in buckets or buckets.get("gemini_rem") is None:
                 cc_data = probe_oauth_cloudcode(
                     raw_oauth if isinstance(raw_oauth, dict) else {}, cli_ver=_cli_version()
@@ -382,8 +405,9 @@ def _probe_account_isolated(account_file: Path, email: str, force: bool = False)
                 result["eligible"] = False
             if not bool(result.get("tos_healthy", True)):
                 result["eligible"] = False
+            is_neg = result.get("gemini_rem") is None and bool(result.get("tos_healthy", True))
             acct_cache.write_text(
-                json.dumps({"email": email, "ts": now, "negative": result.get("gemini_rem") is None, "data": result}),
+                json.dumps({"email": email, "ts": now, "negative": is_neg, "data": result}),
                 encoding="utf-8",
             )
     except Exception as exc:
@@ -499,12 +523,35 @@ def _probe_all_accounts_quota(force: bool = False) -> dict[str, Any]:
             if stale:
                 _trigger_background_probes(stale)
 
+    family_groups = reconcile_family_accounts(account_quotas)
+    if active_email and active_email in account_quotas:
+        act_info = account_quotas[active_email]
+        for k in (
+            "tos_healthy",
+            "tos_status",
+            "tos_source_account",
+            "quota_exhausted",
+            "family_group",
+            "family_members",
+            "gemini_rem",
+            "claude_rem",
+            "gemini_weekly_rem",
+            "claude_weekly_rem",
+            "gemini_reset",
+            "claude_reset",
+            "gemini_weekly_reset",
+            "claude_weekly_reset",
+        ):
+            if act_info.get(k) is not None:
+                active_quota[k] = act_info[k]
+
     healthy_accounts = sum(1 for info in account_quotas.values() if info.get("eligible", True))
     return {
         **active_quota,
         "accounts": accounts,
         "accounts_count": len(accounts),
         "account_quotas": account_quotas,
+        "family_groups": family_groups,
         "healthy_accounts": healthy_accounts,
     }
 
@@ -552,12 +599,15 @@ def _probe_quota_cached(force: bool = False) -> dict[str, Any]:
             **extract_context_metrics(snap),
         }
         buckets = _extract_quota_buckets(snap or {})
-        if buckets.get("gemini_rem") is None:
+        if buckets.get("gemini_rem") is None or buckets.get("tos_healthy") is None:
             usage = _run_agy_usage_json()
             if usage:
                 for k, v in _extract_quota_buckets(usage).items():
                     if k not in buckets or buckets[k] is None:
                         buckets[k] = v
+                for k in ("tos_healthy", "tos_status", "quota_exhausted", "family_group"):
+                    if usage.get(k) is not None and (k not in buckets or buckets[k] is None):
+                        buckets[k] = usage[k]
         if buckets.get("gemini_rem") is None or "subscription" not in buckets:
             cc_data = probe_oauth_cloudcode(payload, cli_ver=_cli_version())
             for k, v in cc_data.items():

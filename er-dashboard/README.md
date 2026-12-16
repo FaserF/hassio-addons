@@ -15,6 +15,8 @@
 
 ## 📖 About
 
+A modern, highly customizable dashboard with a neon aesthetic.
+
 ## Installation
 
 1. Search for "ER-Startseite" in the Home Assistant App Store.

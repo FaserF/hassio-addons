@@ -22,9 +22,7 @@
 
 ## 📖 About
 
-## ⚙️ Configuration
-
-Configure the app via the **Configuration** tab in the Home Assistant App page.
+Unsupported - Bluetooth MQTT Gateway Server (no longer maintained) (Unsupported)
 
 ---
 

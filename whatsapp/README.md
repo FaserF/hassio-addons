@@ -15,11 +15,7 @@
 
 ## 📖 About
 
-## 🛠️ Usage & Integration
-
-To actually send messages and automate WhatsApp, you need the **WhatsApp Custom Integration** for Home Assistant.
-
-- **[Official Documentation & Examples](https://faserf.github.io/ha-whatsapp/)**: Comprehensive guide on how to use the `notify` service, send buttons, polls, images, and creating bot automations.
+Home Assistant WhatsApp App (Baileys/Node.js).
 
 ### 🗝️ Native Control Commands
 

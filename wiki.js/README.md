@@ -15,6 +15,8 @@
 
 ## 📖 About
 
+The most powerful and extensible open source Wiki software
+
 ## 🏁 First Startup
 
 On the first startup, you will be prompted with an administration setup wizard. The wizard will guide you through the initial configuration of your wiki connection and the creation of your administrator account.
