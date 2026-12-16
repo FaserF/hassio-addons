@@ -12,6 +12,7 @@
     "release_sync.py": "1.5.0",
     "render_pages.py": "1.5.0",
     "render_readme.py": "1.5.0",
+    "scaffold_lib.py": "1.5.0",
     "smart_beta.py": "1.5.0",
     "update_templates.py": "1.5.0",
     "version_manager.py": "1.5.0",

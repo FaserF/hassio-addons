@@ -198,6 +198,20 @@ def _write_cargo_version(cargo_path: Path, clean: str) -> None:
         cargo_path.write_text("".join(out), encoding="utf-8")
 
 
+def _write_pubspec_version(pubspec_path: Path, clean: str) -> None:
+    """Update top-level version in pubspec.yaml, preserving +buildNumber if present."""
+    txt = pubspec_path.read_text(encoding="utf-8")
+    new_txt = re.sub(
+        r"""^(version:\s*)["']?[^"'\s+]+(\+\d+)?["']?""",
+        lambda m: f"{m.group(1)}{clean}{m.group(2) or ''}",
+        txt,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    if new_txt != txt:
+        pubspec_path.write_text(new_txt, encoding="utf-8")
+
+
 def _version_sort_key(ver: str) -> tuple[int, int, int, int, int, int, str]:
     m = VER_RE.match(ver.strip())
     if not m:
@@ -246,6 +260,20 @@ def get_file_version(manifest_path: str | None = None) -> str | None:
         pkg = json.loads(Path("package.json").read_text(encoding="utf-8"))
         if pkg.get("version"):
             return str(pkg["version"])
+    def _write_pubspec_version(path: Path, ver: str) -> None:
+        txt = path.read_text(encoding="utf-8")
+        new_txt = re.sub(r"^version:\s*.*$", f"version: {ver}", txt, count=1, flags=re.MULTILINE)
+        if new_txt != txt:
+            path.write_text(new_txt, encoding="utf-8")
+
+    if Path("pubspec.yaml").is_file():
+        m = re.search(
+            r"""^version:\s*["']?([^"'\s+]+)(?:\+\d+)?["']?""",
+            Path("pubspec.yaml").read_text(encoding="utf-8"),
+            re.MULTILINE,
+        )
+        if m:
+            return m.group(1)
     if Path("VERSION").is_file():
         ver_txt = Path("VERSION").read_text(encoding="utf-8").strip().lstrip("vV")
         if ver_txt:
@@ -332,7 +360,35 @@ def write_version(ver: str, manifest_path: str | None = None) -> None:
         if raw.strip() != clean:
             Path("VERSION").write_text(f"{clean}{suffix}", encoding="utf-8")
 
+    def _write_pubspec_version(path: Path, ver: str) -> None:
+        txt = path.read_text(encoding="utf-8")
+        new_txt = re.sub(r"^version:\s*.*$", f"version: {ver}", txt, count=1, flags=re.MULTILINE)
+        if new_txt != txt:
+            path.write_text(new_txt, encoding="utf-8")
+
+    if Path("pubspec.yaml").is_file():
+        _write_pubspec_version(Path("pubspec.yaml"), clean)
+
     rel_cfg = _read_hermes_release_config()
+    extra_files = rel_cfg.get("extra_version_files")
+    if isinstance(extra_files, list):
+        for rel_path in extra_files:
+            p = Path(str(rel_path))
+            if not p.is_file():
+                continue
+            if p.name == "pubspec.yaml":
+                _write_pubspec_version(p, clean)
+            elif p.suffix == ".py":
+                ptxt = p.read_text(encoding="utf-8")
+                pnew = re.sub(
+                    r'^(__version__\s*=\s*)["\'][^"\']*["\']',
+                    rf'\g<1>"{clean}"',
+                    ptxt,
+                    count=1,
+                    flags=re.MULTILINE,
+                )
+                if pnew != ptxt:
+                    p.write_text(pnew, encoding="utf-8")
     if rel_cfg.get("bump_script_versions") and Path("scripts").is_dir():
         for sp in sorted(Path("scripts").glob("*.py")):
             stxt = sp.read_text(encoding="utf-8")

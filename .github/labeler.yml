@@ -1,21 +1,36 @@
-# Pull Request Labeler configuration
+# Pull Request Labeler configuration (synced by FaserF/repo-template)
 enhancement:
   - head-branch: ['^feat/', '^feature/']
 
 bug:
-  - head-branch: ['^fix/', '^bugfix/']
+  - head-branch: ['^fix/', '^bugfix/', '^hotfix/']
 
 dependencies:
-  - head-branch: ['^renovate/', '^deps/']
+  - head-branch: ['^renovate/', '^deps/', '^dependabot/']
+
+template-sync:
+  - head-branch: ['^renovate/faserf-repo-template', '^chore/template-']
 
 documentation:
   - changed-files:
-    - any-glob-to-any-file: ['**/*.md', 'docs/**']
+    - any-glob-to-any-file: ['**/*.md', 'docs/**', 'pages-template/**']
 
-ci:
+area:ci:
   - changed-files:
     - any-glob-to-any-file: ['.github/**', 'scripts/**']
 
-tests:
+area:tests:
   - changed-files:
-    - any-glob-to-any-file: ['tests/**', '**/*test*']
+    - any-glob-to-any-file: ['tests/**', '**/*test*.py', '**/*test*.ts']
+
+area:frontend:
+  - changed-files:
+    - any-glob-to-any-file: ['**/frontend/**', 'web/**', 'frontend-template/**', '**/*.css', '**/*.tsx', '**/*.ts']
+
+area:backend:
+  - changed-files:
+    - any-glob-to-any-file: ['custom_components/**/*.py', 'app/**/*.py', '*.go']
+
+area:docker:
+  - changed-files:
+    - any-glob-to-any-file: ['**/Dockerfile*', '**/compose.y*ml', '**/config.yaml', '**/build.yaml']

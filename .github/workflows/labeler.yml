@@ -46,7 +46,42 @@ jobs:
           configuration-path: .github/labeler.yml
           sync-labels: true
 
-      - name: Label Issues
+      - name: Smart PR & Hass.io Add-on Area Labels
+        if: github.event_name == 'pull_request_target'
+        uses: actions/github-script@v9
+        with:
+          github-token: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
+          script: |
+            const pr = context.payload.pull_request;
+            if (!pr) return;
+            const labels = new Set();
+            if (/^[a-z]+(\([^)]+\))?!:/.test(pr.title || "")) {
+              labels.add("breaking-change");
+            }
+            if (context.repo.repo === "hassio-addons") {
+              const files = await github.paginate(github.rest.pulls.listFiles, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: pr.number,
+                per_page: 100,
+              });
+              for (const f of files) {
+                const top = (f.filename || "").split("/")[0];
+                if (top && !top.startsWith(".") && !["docs", "scripts", "tests", "data"].includes(top) && f.filename.includes("/")) {
+                  labels.add(`area:addon/${top}`);
+                }
+              }
+            }
+            if (labels.size > 0) {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr.number,
+                labels: [...labels].slice(0, 10),
+              });
+            }
+
+      - name: Label Issues (Hermes-Friendly)
         if: github.event_name == 'issues'
         uses: actions/github-script@v9
         with:
@@ -60,23 +95,31 @@ jobs:
             const title = (issue.title || "").toLowerCase();
             if (title.includes("dependency dashboard")) return;
             const body = (issue.body || "").toLowerCase();
+            const text = `${title}\n${body}`;
             const labels = [];
 
-            if (title.includes("bug") || body.includes("bug") || body.includes("fehler")) {
+            if (text.includes("bug") || text.includes("error") || text.includes("fehler") || text.includes("traceback")) {
               labels.push("bug");
             }
-            if (title.includes("feature") || title.includes("request") || body.includes("wunsch")) {
+            if (text.includes("feature") || text.includes("request") || text.includes("wunsch")) {
               labels.push("enhancement");
             }
-            if (title.includes("documentation") || title.includes("docs") || body.includes("doku")) {
+            if (text.includes("documentation") || text.includes("docs") || text.includes("doku")) {
               labels.push("documentation");
             }
+            if (text.includes("ui") || text.includes("panel") || text.includes("frontend") || text.includes("dashboard")) {
+              labels.push("area:frontend");
+            }
+            if (text.includes("workflow") || text.includes("action") || text.includes("ci")) {
+              labels.push("area:ci");
+            }
+            labels.push("hermes-ready");
 
             if (labels.length > 0) {
               await github.rest.issues.addLabels({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: issue.number,
-                labels,
+                labels: [...new Set(labels)],
               });
             }
