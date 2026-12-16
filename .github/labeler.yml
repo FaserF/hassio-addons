@@ -10,12 +10,13 @@ dependencies:
 
 documentation:
   - changed-files:
-    - any-glob-to-any-file: ['**/*.md', 'docs/**']
+      - any-glob-to-any-file: ['**/*.md', 'docs/**']
 
 ci:
   - changed-files:
-    - any-glob-to-any-file: ['.github/**', 'scripts/**']
+      - any-glob-to-any-file: ['.github/**', 'scripts/**']
 
 tests:
   - changed-files:
-    - any-glob-to-any-file: ['tests/**', '**/*test*']
+      - any-glob-to-any-file: ['tests/**', '**/*test*']
+

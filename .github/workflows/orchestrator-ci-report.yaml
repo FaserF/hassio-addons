@@ -93,13 +93,16 @@ jobs:
             // Failure = conclusion is failure, cancelled, or timed_out
 
             const isSuccess = run.conclusion === 'success';
+            const stickyMarker = "<!-- orchestrator-ci-report -->";
 
-            // Fetch existing comments to minimize old ones
+            // Fetch existing comments to reuse sticky report or minimize legacy comments
             const { data: comments } = await github.rest.issues.listComments({
                owner: context.repo.owner,
                repo: context.repo.repo,
                issue_number: issue_number,
             });
+
+            const existingSticky = comments.find(c => c.user.type === 'Bot' && (c.body || "").includes(stickyMarker));
 
             const signaturesToMinimize = [
                 "<!-- ci-start-comment -->",
@@ -110,7 +113,9 @@ jobs:
             ];
 
             const commentsToMinimize = comments.filter(c =>
-                c.user.type === 'Bot' && signaturesToMinimize.some(sig => c.body.includes(sig))
+                c.user.type === 'Bot' &&
+                !(c.body || "").includes(stickyMarker) &&
+                signaturesToMinimize.some(sig => (c.body || "").includes(sig))
             );
 
             for (const comment of commentsToMinimize) {
@@ -154,23 +159,34 @@ jobs:
                     autoMergeNote = "\n\n🚀 **Auto-merge will be enabled** if branch protection rules are satisfied.";
                 }
 
-                // Generate message using the script we checked out
-                const generateMessage = require('./.scripts/generate_ci_success_message.js');
-                const body = generateMessage({
-                    skipped: allSkipped,
-                    buildStatus: buildStatus,
-                    autoMergeNote: autoMergeNote,
-                    previousErrorsNote: "",
-                    isSelfDev: isSelfDev,
-                    isCompact: isCompactAuthor
-                });
+                // Generate message using the script we checked out (skip noisy comment when all jobs were skipped)
+                if (!allSkipped) {
+                  const generateMessage = require('./.scripts/generate_ci_success_message.js');
+                  const body = generateMessage({
+                      skipped: allSkipped,
+                      buildStatus: buildStatus,
+                      autoMergeNote: autoMergeNote,
+                      previousErrorsNote: "",
+                      isSelfDev: isSelfDev,
+                      isCompact: isCompactAuthor
+                  }) + `\n${stickyMarker}`;
 
-                await github.rest.issues.createComment({
-                    owner: context.repo.owner,
-                    repo: context.repo.repo,
-                    issue_number: issue_number,
-                    body: body
-                });
+                  if (existingSticky) {
+                    await github.rest.issues.updateComment({
+                      owner: context.repo.owner,
+                      repo: context.repo.repo,
+                      comment_id: existingSticky.id,
+                      body: body
+                    });
+                  } else {
+                    await github.rest.issues.createComment({
+                      owner: context.repo.owner,
+                      repo: context.repo.repo,
+                      issue_number: issue_number,
+                      body: body
+                    });
+                  }
+                }
 
                 // Update Labels
                 const { data: currentLabels } = await github.rest.issues.listLabelsOnIssue({
@@ -273,12 +289,22 @@ jobs:
                         }
                     }
 
-                    await github.rest.issues.createComment({
+                    const failureBody = report + `\n<!-- general-ci-failure-report -->\n${stickyMarker}`;
+                    if (existingSticky) {
+                      await github.rest.issues.updateComment({
+                        owner: context.repo.owner,
+                        repo: context.repo.repo,
+                        comment_id: existingSticky.id,
+                        body: failureBody
+                      });
+                    } else {
+                      await github.rest.issues.createComment({
                         owner: context.repo.owner,
                         repo: context.repo.repo,
                         issue_number: issue_number,
-                        body: report + "\n<!-- general-ci-failure-report -->"
-                    });
+                        body: failureBody
+                      });
+                    }
                 }
 
                 // Update Labels to Failed

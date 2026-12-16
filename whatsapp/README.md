@@ -4,7 +4,7 @@
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_whatsapp)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-2.2.6-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-whatsapp)
+[![Docker Image](https://img.shields.io/badge/docker-2.2.7-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-whatsapp)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
 > Home Assistant WhatsApp App (Baileys/Node.js).
@@ -96,6 +96,9 @@ github_token: ''
 group_fetch_cooldown_on_error: 60000
 group_fetch_cooldown_on_rate_limit: 900000
 group_fetch_interval: 300000
+incoming_media_chats: ''
+incoming_media_ttl_minutes: 0
+incoming_media_types: ''
 keep_alive_interval: 30000
 log_level: info
 mark_online: false

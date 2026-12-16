@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.8 (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Use AppKey in server.py, configure pytest loop scope, enhance accounts UI ([414077c1a](https://github.com/FaserF/hassio-addons/commit/414077c1a))
+- **antigravity-headless:** Family ToS/quota sync, Pro Trial limits, READMEs & workflows ([ec6da6a7c](https://github.com/FaserF/hassio-addons/commit/ec6da6a7c))
+
 ## 1.1.7 (2026-12-16)
 
 ### ✨ New Features
