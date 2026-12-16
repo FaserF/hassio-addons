@@ -30,6 +30,7 @@ async function run() {
   try {
     console.log('--- 1/12 Validating UI Scope & References ---');
     await import('./validate-ui-scope.js');
+    await import('./test-incoming-media.js');
 
     console.log('\n--- 2/12 Testing UI Rendering ---');
     const { runUiRenderTests } = await import('./test-ui-render.js');
