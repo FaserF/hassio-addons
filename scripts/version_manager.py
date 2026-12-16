@@ -17,7 +17,7 @@ import re
 import subprocess
 from pathlib import Path
 
-__version__ = "2.1.0"
+__version__ = "1.5.0"
 
 VER_RE = re.compile(
     r"^v?(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(?:-(dev|nightly|alpha|a|beta|b|rc)\.?(\d+)?|(a|b|rc)(\d+))?$",
@@ -26,8 +26,10 @@ VER_RE = re.compile(
 
 
 def _read_hermes_config() -> dict[str, object]:
-    """Read .github/hermes-repo.yml safely without hard dependencies."""
-    cfg_path = Path(".github/hermes-repo.yml")
+    """Read .github/repo-config.yml (or legacy hermes-repo.yml) safely without hard dependencies."""
+    cfg_path = Path(".github/repo-config.yml")
+    if not cfg_path.is_file():
+        cfg_path = Path(".github/hermes-repo.yml")
     if not cfg_path.is_file():
         return {}
     text = cfg_path.read_text(encoding="utf-8", errors="ignore")
@@ -43,11 +45,17 @@ def _read_hermes_config() -> dict[str, object]:
     if m_type := re.search(r"^\s*type:\s*([a-zA-Z0-9_-]+)", text, re.MULTILINE):
         out["type"] = m_type.group(1).lower()
     rel: dict[str, object] = {}
-    if m_scheme := re.search(r"^\s*version_scheme:\s*([a-zA-Z0-9_-]+)", text, re.MULTILINE):
+    if m_scheme := re.search(
+        r"^\s*version_scheme:\s*([a-zA-Z0-9_-]+)", text, re.MULTILINE
+    ):
         rel["version_scheme"] = m_scheme.group(1).lower()
-    if m_pdb := re.search(r"^\s*post_dev_bump:\s*(true|false)", text, re.MULTILINE | re.IGNORECASE):
+    if m_pdb := re.search(
+        r"^\s*post_dev_bump:\s*(true|false)", text, re.MULTILINE | re.IGNORECASE
+    ):
         rel["post_dev_bump"] = m_pdb.group(1).lower() == "true"
-    if m_ab := re.search(r"^\s*auto_beta:\s*(true|false)", text, re.MULTILINE | re.IGNORECASE):
+    if m_ab := re.search(
+        r"^\s*auto_beta:\s*(true|false)", text, re.MULTILINE | re.IGNORECASE
+    ):
         rel["auto_beta"] = m_ab.group(1).lower() == "true"
     if rel:
         out["releases"] = rel
@@ -172,8 +180,14 @@ def _write_cargo_version(cargo_path: Path, clean: str) -> None:
             section = stripped
             out.append(line)
             continue
-        if section in ("[workspace.package]", "[package]") and re.match(r'^version\s*=\s*"[^"]+"', stripped):
-            nl = "\r\n" if line.endswith("\r\n") else ("\n" if line.endswith("\n") else "")
+        if section in ("[workspace.package]", "[package]") and re.match(
+            r'^version\s*=\s*"[^"]+"', stripped
+        ):
+            nl = (
+                "\r\n"
+                if line.endswith("\r\n")
+                else ("\n" if line.endswith("\n") else "")
+            )
             new_line = f'version = "{clean}"{nl}'
             if new_line != line:
                 changed = True
@@ -182,6 +196,20 @@ def _write_cargo_version(cargo_path: Path, clean: str) -> None:
             out.append(line)
     if changed:
         cargo_path.write_text("".join(out), encoding="utf-8")
+
+
+def _write_pubspec_version(pubspec_path: Path, clean: str) -> None:
+    """Update top-level version in pubspec.yaml, preserving +buildNumber if present."""
+    txt = pubspec_path.read_text(encoding="utf-8")
+    new_txt = re.sub(
+        r"""^(version:\s*)["']?[^"'\s+]+(\+\d+)?["']?""",
+        lambda m: f"{m.group(1)}{clean}{m.group(2) or ''}",
+        txt,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    if new_txt != txt:
+        pubspec_path.write_text(new_txt, encoding="utf-8")
 
 
 def _version_sort_key(ver: str) -> tuple[int, int, int, int, int, int, str]:
@@ -198,10 +226,16 @@ def get_file_version(manifest_path: str | None = None) -> str | None:
     """Read current version from repository metadata files (ignoring git tags)."""
     manifest_path = manifest_path or find_manifest()
     if manifest_path and Path(manifest_path).is_file():
-        return str(json.loads(Path(manifest_path).read_text(encoding="utf-8")).get("version", "1.0.0"))
+        return str(
+            json.loads(Path(manifest_path).read_text(encoding="utf-8")).get(
+                "version", "1.0.0"
+            )
+        )
     if Path("config.yaml").is_file() and (
         Path("Dockerfile").is_file()
-        or re.search(r"^slug:", Path("config.yaml").read_text(encoding="utf-8"), re.MULTILINE)
+        or re.search(
+            r"^slug:", Path("config.yaml").read_text(encoding="utf-8"), re.MULTILINE
+        )
     ):
         m = re.search(
             r"""^version:\s*["']?([^"'\s]+)["']?""",
@@ -226,6 +260,20 @@ def get_file_version(manifest_path: str | None = None) -> str | None:
         pkg = json.loads(Path("package.json").read_text(encoding="utf-8"))
         if pkg.get("version"):
             return str(pkg["version"])
+    def _write_pubspec_version(path: Path, ver: str) -> None:
+        txt = path.read_text(encoding="utf-8")
+        new_txt = re.sub(r"^version:\s*.*$", f"version: {ver}", txt, count=1, flags=re.MULTILINE)
+        if new_txt != txt:
+            path.write_text(new_txt, encoding="utf-8")
+
+    if Path("pubspec.yaml").is_file():
+        m = re.search(
+            r"""^version:\s*["']?([^"'\s+]+)(?:\+\d+)?["']?""",
+            Path("pubspec.yaml").read_text(encoding="utf-8"),
+            re.MULTILINE,
+        )
+        if m:
+            return m.group(1)
     if Path("VERSION").is_file():
         ver_txt = Path("VERSION").read_text(encoding="utf-8").strip().lstrip("vV")
         if ver_txt:
@@ -233,21 +281,29 @@ def get_file_version(manifest_path: str | None = None) -> str | None:
     return None
 
 
-def get_current_version(manifest_path: str | None = None, *, from_files: bool = False) -> str:
+def get_current_version(
+    manifest_path: str | None = None, *, from_files: bool = False
+) -> str:
     """Resolve highest semantic/CalVer tag or file version."""
     file_ver = get_file_version(manifest_path)
     tag_ver: str | None = None
     try:
-        tags = subprocess.check_output(["git", "tag"], stderr=subprocess.DEVNULL, text=True).splitlines()
+        tags = subprocess.check_output(
+            ["git", "tag"], stderr=subprocess.DEVNULL, text=True
+        ).splitlines()
         parsed = [_version_sort_key(raw) for raw in tags if VER_RE.match(raw.strip())]
         if parsed:
             tag_ver = max(parsed)[-1]
     except (subprocess.SubprocessError, OSError):
         pass
 
+    if tag_ver and file_ver and VER_RE.match(file_ver.strip()):
+        return (
+            tag_ver
+            if _version_sort_key(tag_ver) >= _version_sort_key(file_ver)
+            else file_ver
+        )
     if from_files and file_ver:
-        if tag_ver and _version_sort_key(tag_ver) > _version_sort_key(file_ver):
-            return tag_ver
         return file_ver
     if tag_ver:
         return tag_ver
@@ -257,7 +313,11 @@ def get_current_version(manifest_path: str | None = None, *, from_files: bool = 
 def write_version(ver: str, manifest_path: str | None = None) -> None:
     """Write updated version string to all supported repository metadata files."""
     clean = ver.lstrip("vV")
-    for mf in [manifest_path] if manifest_path else sorted(glob.glob("custom_components/*/manifest.json")):
+    for mf in (
+        [manifest_path]
+        if manifest_path
+        else sorted(glob.glob("custom_components/*/manifest.json"))
+    ):
         if mf and Path(mf).is_file():
             data = json.loads(Path(mf).read_text(encoding="utf-8"))
             data["version"] = clean
@@ -282,11 +342,15 @@ def write_version(ver: str, manifest_path: str | None = None) -> None:
         pkg = json.loads(Path("package.json").read_text(encoding="utf-8"))
         if "version" in pkg:
             pkg["version"] = clean
-            Path("package.json").write_text(json.dumps(pkg, indent=2) + "\n", encoding="utf-8")
+            Path("package.json").write_text(
+                json.dumps(pkg, indent=2) + "\n", encoding="utf-8"
+            )
 
     if Path("config.yaml").is_file() and Path("Dockerfile").is_file():
         cfg = Path("config.yaml").read_text(encoding="utf-8")
-        new_cfg = re.sub(r"^version:\s*.*$", f'version: "{clean}"', cfg, count=1, flags=re.MULTILINE)
+        new_cfg = re.sub(
+            r"^version:\s*.*$", f'version: "{clean}"', cfg, count=1, flags=re.MULTILINE
+        )
         if new_cfg != cfg:
             Path("config.yaml").write_text(new_cfg, encoding="utf-8")
 
@@ -295,6 +359,60 @@ def write_version(ver: str, manifest_path: str | None = None) -> None:
         suffix = "\n" if raw.endswith("\n") else ""
         if raw.strip() != clean:
             Path("VERSION").write_text(f"{clean}{suffix}", encoding="utf-8")
+
+    def _write_pubspec_version(path: Path, ver: str) -> None:
+        txt = path.read_text(encoding="utf-8")
+        new_txt = re.sub(r"^version:\s*.*$", f"version: {ver}", txt, count=1, flags=re.MULTILINE)
+        if new_txt != txt:
+            path.write_text(new_txt, encoding="utf-8")
+
+    if Path("pubspec.yaml").is_file():
+        _write_pubspec_version(Path("pubspec.yaml"), clean)
+
+    rel_cfg = _read_hermes_release_config()
+    extra_files = rel_cfg.get("extra_version_files")
+    if isinstance(extra_files, list):
+        for rel_path in extra_files:
+            p = Path(str(rel_path))
+            if not p.is_file():
+                continue
+            if p.name == "pubspec.yaml":
+                _write_pubspec_version(p, clean)
+            elif p.suffix == ".py":
+                ptxt = p.read_text(encoding="utf-8")
+                pnew = re.sub(
+                    r'^(__version__\s*=\s*)["\'][^"\']*["\']',
+                    rf'\g<1>"{clean}"',
+                    ptxt,
+                    count=1,
+                    flags=re.MULTILINE,
+                )
+                if pnew != ptxt:
+                    p.write_text(pnew, encoding="utf-8")
+    if rel_cfg.get("bump_script_versions") and Path("scripts").is_dir():
+        for sp in sorted(Path("scripts").glob("*.py")):
+            stxt = sp.read_text(encoding="utf-8")
+            snew = re.sub(
+                r'^(__version__\s*=\s*)["\'][^"\']*["\']',
+                rf'\g<1>"{clean}"',
+                stxt,
+                count=1,
+                flags=re.MULTILINE,
+            )
+            if snew != stxt:
+                sp.write_text(snew, encoding="utf-8")
+        ts_path = Path(".github/template-sync.json")
+        if ts_path.is_file():
+            try:
+                ts_data = json.loads(ts_path.read_text(encoding="utf-8"))
+                if isinstance(ts_data, dict):
+                    ts_data["template_ref"] = f"v{clean}"
+                    ts_path.write_text(
+                        json.dumps(ts_data, indent=2, sort_keys=True) + "\n",
+                        encoding="utf-8",
+                    )
+            except (OSError, json.JSONDecodeError):
+                pass
 
 
 def calculate_version(
@@ -322,7 +440,9 @@ def calculate_version(
 
     v1, v2, v3 = int(m.group(1)), int(m.group(2)), int(m.group(3))
     hf = int(m.group(4)) if m.group(4) is not None else 0
-    stype, snum, is_hyphen_beta = _normalize_suffix(m.group(5), m.group(6), m.group(7), m.group(8))
+    stype, snum, is_hyphen_beta = _normalize_suffix(
+        m.group(5), m.group(6), m.group(7), m.group(8)
+    )
 
     if not scheme:
         cfg_scheme = str(_read_hermes_release_config().get("version_scheme", "auto"))
@@ -336,7 +456,11 @@ def calculate_version(
         if channel == "rc":
             return f"{v1}.{v2}.{v3}.{next_hf}-rc.0"
         if channel == "beta":
-            return f"{v1}.{v2}.{v3}.{next_hf}-beta.0" if is_hyphen_beta else f"{v1}.{v2}.{v3}.{next_hf}b0"
+            return (
+                f"{v1}.{v2}.{v3}.{next_hf}-beta.0"
+                if is_hyphen_beta
+                else f"{v1}.{v2}.{v3}.{next_hf}b0"
+            )
         return f"{v1}.{v2}.{v3}.{next_hf}-dev0"
 
     if is_calver:
@@ -365,7 +489,11 @@ def calculate_version(
             return f"{year}.{month}.{p + 1}b0"
         if new_cycle:
             return f"{year}.{month}.0-dev0"
-        return f"{year}.{month}.{p}-dev{snum + 1}" if stype == "-dev" else f"{year}.{month}.{p + 1}-dev0"
+        return (
+            f"{year}.{month}.{p}-dev{snum + 1}"
+            if stype == "-dev"
+            else f"{year}.{month}.{p + 1}-dev0"
+        )
 
     if channel == "stable":
         if stype and level == "patch":
@@ -389,14 +517,20 @@ def calculate_version(
 
     if channel == "beta":
         if stype == "b" and level == "patch":
-            return f"{v1}.{v2}.{v3}-beta.{snum + 1}" if is_hyphen_beta else f"{v1}.{v2}.{v3}b{snum + 1}"
+            return (
+                f"{v1}.{v2}.{v3}-beta.{snum + 1}"
+                if is_hyphen_beta
+                else f"{v1}.{v2}.{v3}b{snum + 1}"
+            )
         if stype in ("-dev", "-nightly", "a") and level == "patch":
             return f"{v1}.{v2}.{v3}-beta.0" if is_hyphen_beta else f"{v1}.{v2}.{v3}b0"
         if level == "major":
             return f"{v1 + 1}.0.0-beta.0" if is_hyphen_beta else f"{v1 + 1}.0.0b0"
         if level == "minor":
             return f"{v1}.{v2 + 1}.0-beta.0" if is_hyphen_beta else f"{v1}.{v2 + 1}.0b0"
-        return f"{v1}.{v2}.{v3 + 1}-beta.0" if is_hyphen_beta else f"{v1}.{v2}.{v3 + 1}b0"
+        return (
+            f"{v1}.{v2}.{v3 + 1}-beta.0" if is_hyphen_beta else f"{v1}.{v2}.{v3 + 1}b0"
+        )
 
     if stype == "-dev" and level == "patch":
         return f"{v1}.{v2}.{v3}-dev{snum + 1}"
@@ -410,12 +544,18 @@ def calculate_version(
 def main() -> int:
     """CLI entrypoint for release version resolution."""
     parser = argparse.ArgumentParser(description="SemVer/CalVer/Hotfix Version Manager")
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("bump", "dry-run"):
         sp = sub.add_parser(name)
-        sp.add_argument("--type", choices=["stable", "rc", "beta", "dev", "nightly"], required=True)
-        sp.add_argument("--level", choices=["major", "minor", "patch", "hotfix"], default="patch")
+        sp.add_argument(
+            "--type", choices=["stable", "rc", "beta", "dev", "nightly"], required=True
+        )
+        sp.add_argument(
+            "--level", choices=["major", "minor", "patch", "hotfix"], default="patch"
+        )
         sp.add_argument("--override", default="")
         sp.add_argument("--scheme", choices=["auto", "semver", "calver"], default="")
         sp.add_argument(

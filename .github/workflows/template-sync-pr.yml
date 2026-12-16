@@ -1,0 +1,16 @@
+name: Template Sync (Renovate PR)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - ".github/template-sync.json"
+      - ".github/workflows/**"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-pr:
+    uses: FaserF/repo-template/.github/workflows/reusable-template-sync-pr.yml@v1
