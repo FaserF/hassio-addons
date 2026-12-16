@@ -8,14 +8,15 @@
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/hassio-addons?style=flat-square)](https://github.com/FaserF/hassio-addons/releases)
 [![License](https://img.shields.io/github/license/FaserF/hassio-addons.svg?style=flat-square)](LICENSE)
 [![Hermes Agent](https://img.shields.io/badge/managed_by-Hermes_Fleet_AI-blue.svg)](https://github.com/apps/faserf-hermes-agent)
+[![Documentation](https://img.shields.io/badge/docs-Material--MkDocs-blue.svg?style=flat-square)](https://faserf.github.io/hassio-addons/)
 <!-- ha-marketplace:exclude-end -->
 
 ## 🧭 Quick Links
 
-|                                                          |                                   |                                      |                                                             |
-| :------------------------------------------------------- | :-------------------------------- | :----------------------------------- | :---------------------------------------------------------- |
-| [📖 Repository](https://github.com/FaserF/hassio-addons) | [✨ Features](#-features)         | [📦 Installation](#-installation)    | [🐛 Issues](https://github.com/FaserF/hassio-addons/issues) |
-| [🛡️ Security](SECURITY.md)                               | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license)                                     |
+|                                                    |                                   |                                      |                                                             |
+| :------------------------------------------------- | :-------------------------------- | :----------------------------------- | :---------------------------------------------------------- |
+| [📖 Docs](https://faserf.github.io/hassio-addons/) | [✨ Features](#-features)         | [📦 Installation](#-installation)    | [🐛 Issues](https://github.com/FaserF/hassio-addons/issues) |
+| [🛡️ Security](SECURITY.md)                         | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license)                                     |
 
 <!-- readme:header-end -->
 

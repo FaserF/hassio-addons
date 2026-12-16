@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { motion } from "framer-motion";
 
 export interface DockTabItem<T extends string = string> {
   id: T;
@@ -41,12 +42,19 @@ export function FloatingDock<T extends string>({
               type="button"
               onClick={() => onSelect(tab.id)}
               aria-current={isActive ? "page" : undefined}
-              className={`faserf-spring flex flex-1 flex-col items-center justify-center rounded-full py-2 text-[11px] font-semibold ${
-                isActive ? "bg-white/[0.12] text-[#f43f72]" : "text-white/75 hover:text-white"
+              className={`faserf-spring relative flex flex-1 flex-col items-center justify-center rounded-full py-2 text-[11px] font-semibold ${
+                isActive ? "text-[#f43f72]" : "text-white/75 hover:text-white"
               }`}
             >
-              <span className="mb-0.5 flex h-5 w-5 items-center justify-center">{tab.icon}</span>
-              {tab.label}
+              {isActive && (
+                <motion.span
+                  layoutId="mobile-nav-pill"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-full bg-white/[0.12]"
+                />
+              )}
+              <span className="relative z-10 mb-0.5 flex h-5 w-5 items-center justify-center">{tab.icon}</span>
+              <span className="relative z-10">{tab.label}</span>
             </button>
           );
         })}

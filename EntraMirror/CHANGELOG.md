@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.4 (2026-12-16)
+
+### ✨ New Features
+
+- **auth,oidc:** Add optional OIDC SSO, MCP metadata proxy, oauth2-proxy toggles, and remove wealth_ui ([cbf640457](https://github.com/FaserF/hassio-addons/commit/cbf640457))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency PyYAML to v6.0.5 ([#1516](https://github.com/FaserF/hassio-addons/issues/1516)) ([1d79d4c10](https://github.com/FaserF/hassio-addons/commit/1d79d4c10))
+- ⬆️ Update dependency fastapi to v0.168.1 ([#1514](https://github.com/FaserF/hassio-addons/issues/1514)) ([628fc0b44](https://github.com/FaserF/hassio-addons/commit/628fc0b44))
+- ⬆️ Update dependency pymdown-extensions to v14 ([#1500](https://github.com/FaserF/hassio-addons/issues/1500)) ([bc17534f4](https://github.com/FaserF/hassio-addons/commit/bc17534f4))
+- ⬆️ Update dependency uvicorn to v0.57.0 ([#1511](https://github.com/FaserF/hassio-addons/issues/1511)) ([441345562](https://github.com/FaserF/hassio-addons/commit/441345562))
+
+### 📌 Release Note
+
+- Rebuild add-on with upstream FaserF/EntraMirror v1.0.2
+
 ## 0.2.3 (2026-12-12)
 
 ### 🔧 Maintenance

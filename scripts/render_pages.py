@@ -244,8 +244,10 @@ def _build_hero(
 def build_pages(repo_root: Path, out_dir: Path, *, check_links: bool = False) -> list[str]:
     """Render docs/*.md (or README.md fallback) into Glassmorphic HTML in out_dir."""
     cfg = _load_cfg(repo_root)
-    readme_cfg = cfg.get("readme") if isinstance(cfg.get("readme"), dict) else {}
-    ha_cfg = cfg.get("ha_integration") if isinstance(cfg.get("ha_integration"), dict) else {}
+    raw_readme = cfg.get("readme")
+    readme_cfg: dict[str, Any] = raw_readme if isinstance(raw_readme, dict) else {}
+    raw_ha = cfg.get("ha_integration")
+    ha_cfg: dict[str, Any] = raw_ha if isinstance(raw_ha, dict) else {}
     repo_type = str(cfg.get("type") or "generic")
     repo_name = str(readme_cfg.get("repo_name") or repo_root.resolve().name)
     repo_slug = _detect_repo_slug(repo_root, repo_name, readme_cfg)

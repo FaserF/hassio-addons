@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.7 (2026-12-16)
+
+- Manual release via Orchestrator
+
 ## 1.0.6 (2026-12-16)
 
 ### 🐛 Bug Fixes

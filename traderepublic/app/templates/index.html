@@ -6,21 +6,26 @@
     <title>Trade Republic Session Provider</title>
     <style>
       :root {
-        --bg: #0b0f19;
-        --card: #151e2e;
-        --card-inner: #0f172a;
-        --text: #f8fafc;
+        --faserf-spring: cubic-bezier(0.22, 1, 0.36, 1);
+        --bg: #070a0f;
+        --card: rgba(18, 22, 30, 0.72);
+        --card-inner: rgba(24, 30, 42, 0.84);
+        --text: #f3f6fb;
         --muted: #94a3b8;
-        --accent: #3b82f6;
-        --accent-hover: #2563eb;
-        --success: #22c55e;
+        --accent: #03a9f4;
+        --accent-hover: #0284c7;
+        --success: #1ed760;
         --danger: #ef4444;
-        --border: #223049;
+        --border: rgba(255, 255, 255, 0.11);
       }
 
       body {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        background: var(--bg);
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+        background-color: var(--bg);
+        background-image:
+          radial-gradient(at 12% 8%, color-mix(in srgb, var(--accent) 16%, transparent) 0, transparent 42%),
+          radial-gradient(at 88% 12%, rgba(244, 63, 114, 0.1) 0, transparent 40%);
+        background-attachment: fixed;
         color: var(--text);
         margin: 0;
         padding: 2rem 1rem;
@@ -34,10 +39,17 @@
         width: 100%;
         max-width: 620px;
         background: var(--card);
-        border-radius: 16px;
+        backdrop-filter: blur(28px) saturate(170%);
+        -webkit-backdrop-filter: blur(28px) saturate(170%);
+        border-radius: 20px;
         padding: 2rem;
         border: 1px solid var(--border);
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 20px 44px rgba(0, 0, 0, 0.52);
+        transition: transform 240ms var(--faserf-spring), border-color 180ms ease;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .container { transition: none !important; }
       }
 
       .header {

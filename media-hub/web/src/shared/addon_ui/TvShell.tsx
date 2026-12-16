@@ -1,4 +1,5 @@
 import { ReactNode, useEffect } from "react";
+import { motion } from "framer-motion";
 
 export interface TvNavItem {
   id: string;
@@ -117,8 +118,8 @@ export function TvShell({
   }, [onBack, onMediaToggle, onMediaNext, onMediaPrev]);
 
   return (
-    <div className="relative flex min-h-screen bg-black text-white">
-      <aside className="group sticky top-0 z-20 flex h-screen w-20 shrink-0 flex-col gap-2 border-r border-white/[0.08] bg-black/75 px-3 py-6 backdrop-blur-2xl transition-all duration-300 focus-within:w-56 hover:w-56">
+    <div className="relative z-10 flex min-h-screen bg-transparent text-white">
+      <aside className="group sticky top-0 z-20 flex h-screen w-20 shrink-0 flex-col gap-2 border-r border-white/[0.08] bg-black/55 px-3 py-6 backdrop-blur-2xl transition-all duration-300 focus-within:w-56 hover:w-56">
         <div className="mb-5 flex items-center gap-3 overflow-hidden px-2">
           <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#1ed760] text-sm font-black text-black">
             {title.slice(0, 1).toUpperCase()}
@@ -134,10 +135,17 @@ export function TvShell({
               key={item.id}
               data-tv-focusable="true"
               onClick={() => onSelect(item.id)}
-              className={`tv-focus flex items-center gap-3.5 overflow-hidden rounded-2xl px-3.5 py-3 text-sm font-semibold transition-all ${
-                active ? "bg-white text-black" : "text-white/75 hover:bg-white/10 focus:bg-white/15 focus:text-white"
+              className={`tv-focus relative flex items-center gap-3.5 overflow-hidden rounded-2xl px-3.5 py-3 text-sm font-semibold transition-all ${
+                active ? "text-black" : "text-white/75 hover:bg-white/10 focus:bg-white/15 focus:text-white"
               }`}
             >
+              {active && (
+                <motion.span
+                  layoutId="tv-nav-pill"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  className="absolute inset-0 -z-10 rounded-2xl bg-white"
+                />
+              )}
               <span className="shrink-0">{item.icon}</span>
               <span className="truncate opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100">
                 {item.label}
