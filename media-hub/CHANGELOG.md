@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.11 (2026-12-16)
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency androidx.core:core-ktx to v1.20.0 ([#1550](https://github.com/FaserF/hassio-addons/issues/1550)) ([d86184592](https://github.com/FaserF/hassio-addons/commit/d86184592))
+
 ## 1.0.10 (2026-12-16)
 
 ### 🔧 Maintenance
