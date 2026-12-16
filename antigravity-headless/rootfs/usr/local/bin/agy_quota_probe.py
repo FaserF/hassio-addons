@@ -213,7 +213,9 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
             out["five_hour_budget_usd"] = fh_usd
 
     # Family ID / group if explicitly provided
-    fam_id = payload.get("familyGroup") or payload.get("family_group") or payload.get("familyId") or payload.get("family_id")
+    fam_id = (
+        payload.get("familyGroup") or payload.get("family_group") or payload.get("familyId") or payload.get("family_id")
+    )
     if isinstance(fam_id, str) and fam_id.strip():
         out["family_group"] = fam_id.strip()
 

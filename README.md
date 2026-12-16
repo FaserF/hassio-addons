@@ -1,7 +1,9 @@
 <!-- readme:header-start -->
+
 # hassio-addons
 
 <!-- ha-marketplace:exclude-start -->
+
 [![CI](https://github.com/FaserF/hassio-addons/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/hassio-addons/actions/workflows/ci.yml)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/hassio-addons?style=flat-square)](https://github.com/FaserF/hassio-addons/releases)
 [![License](https://img.shields.io/github/license/FaserF/hassio-addons.svg?style=flat-square)](LICENSE)
@@ -10,13 +12,15 @@
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Repository](https://github.com/FaserF/hassio-addons) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/hassio-addons/issues) |
-| [🛡️ Security](SECURITY.md) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+|                                                          |                                   |                                      |                                                             |
+| :------------------------------------------------------- | :-------------------------------- | :----------------------------------- | :---------------------------------------------------------- |
+| [📖 Repository](https://github.com/FaserF/hassio-addons) | [✨ Features](#-features)         | [📦 Installation](#-installation)    | [🐛 Issues](https://github.com/FaserF/hassio-addons/issues) |
+| [🛡️ Security](SECURITY.md)                               | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license)                                     |
+
 <!-- readme:header-end -->
 
 <!-- readme:custom-start -->
+
 This repository contains a collection of custom **Home Assistant Apps** (formerly known as Add-ons)
 maintained by FaserF.
 
@@ -25,7 +29,6 @@ maintained by FaserF.
 
 > [!NOTE]
 > These apps are primarily intended for my own private use. I strive to fix bugs or implement feature requests, but I cannot guarantee it. Apps that I no longer use myself receive poorer support from me.
-
 
 ## Installation 🚀
 
@@ -142,7 +145,6 @@ The table below shows **all apps** in this repository, including unsupported one
 > Donations are completely voluntary — but the more support I receive, the less I depend on other income and the more time I can dedicate to these projects.
 
 <div align="center">
-
 
 </div>
 
@@ -302,6 +304,7 @@ SOFTWARE.
 <!-- readme:custom-end -->
 
 <!-- readme:install-start -->
+
 ## 📦 Installation
 
 ### Stable Channel (Recommended)
@@ -316,6 +319,7 @@ Add `https://github.com/FaserF/hassio-addons#edge` for pre-release builds.
 <!-- readme:install-end -->
 
 <!-- readme:support-start -->
+
 ## ❤️ Support This Project
 
 > I maintain this project in my **free time** — bug hunting, new features, and testing on real hardware. Every donation helps keep open-source projects independent and 100% free.
@@ -329,6 +333,7 @@ Add `https://github.com/FaserF/hassio-addons#edge` for pre-release builds.
 <!-- readme:support-end -->
 
 <!-- readme:footer-start -->
+
 ## 🤖 Autonomous Agent Commands
 
 Interact with `faserf-hermes-agent[bot]` in issues and pull requests:

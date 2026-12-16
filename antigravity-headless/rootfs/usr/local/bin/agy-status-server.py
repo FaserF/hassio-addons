@@ -314,7 +314,9 @@ def _run_agy_usage_json(home_dir: Path | None = None) -> dict[str, Any] | None:
             "AGY_ACCOUNTS_DIR": str(cdir / "accounts"),
         }
     try:
-        res = subprocess.run(["agy", "usage", "--json"], capture_output=True, text=True, timeout=15, env=env, check=False)
+        res = subprocess.run(
+            ["agy", "usage", "--json"], capture_output=True, text=True, timeout=15, env=env, check=False
+        )
         parsed: dict[str, Any] = {}
         if res.stdout and res.stdout.strip().startswith("{"):
             try:
