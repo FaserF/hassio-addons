@@ -1,6 +1,6 @@
 ---
 name: "Antigravity Headless"
-version: "1.1.5"
+version: "1.1.8"
 slug: "antigravity-headless"
 description: "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress."
 url: "https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless"
@@ -15,9 +15,12 @@ panel_icon: "mdi:rocket-launch"
 panel_title: "Antigravity"
 homeassistant_api: true
 hassio_api: true
+services:
+  - mysql:want
 discovery:
   - agy_headless
 map:
+  - addon_config:rw
   - homeassistant_config:rw
   - share:rw
   - ssl:rw
@@ -48,8 +51,8 @@ options:
   github_token: ""
   enable_terminal_tab: true
   gemini_api_key: ""
-  config_sync_repo: ""
-  config_sync_subpath: ""
+  config_sync_repo: "https://github.com/FaserF/Jarvis"
+  config_sync_subpath: "fleet/antigravity-config"
   enable_supervisor_helpers: true
   enable_ha_dev_instance: false
   ha_dev_port: 8124
@@ -58,6 +61,21 @@ options:
   max_memory_mb: 0
   cpu_priority: "low"
   log_level: "info"
+  oidc_enabled: false
+  oidc_force_sso: false
+  oidc_seamless_sso: true
+  oidc_provider_name: "SSO via OIDC"
+  oidc_issuer_url: ""
+  oidc_client_id: ""
+  oidc_client_secret: ""
+  oidc_redirect_uri: ""
+  local_admin_password: ""
+  db_backend: "auto"
+  mariadb_host: ""
+  mariadb_port: 3306
+  mariadb_user: ""
+  mariadb_password: ""
+  mariadb_database: "antigravity_headless"
 schema:
   auto_start_remote_control: "bool"
   auto_resume_tasks: "bool"
@@ -89,4 +107,19 @@ schema:
   max_memory_mb: "int?"
   cpu_priority: "list(normal|low|idle)?"
   log_level: "list(trace|debug|info|notice|warning|error|fatal)?"
+  oidc_enabled: "bool?"
+  oidc_force_sso: "bool?"
+  oidc_seamless_sso: "bool?"
+  oidc_provider_name: "str?"
+  oidc_issuer_url: "url?"
+  oidc_client_id: "str?"
+  oidc_client_secret: "password?"
+  oidc_redirect_uri: "url?"
+  local_admin_password: "password?"
+  db_backend: "list(auto|sqlite|mariadb)?"
+  mariadb_host: "str?"
+  mariadb_port: "port?"
+  mariadb_user: "str?"
+  mariadb_password: "password?"
+  mariadb_database: "str?"
 image: "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}"

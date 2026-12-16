@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.2.7 (2026-12-16)
+
+### ✨ New Features
+
+- **auth,oidc:** Add optional OIDC SSO, MCP metadata proxy, oauth2-proxy toggles, and remove wealth_ui ([cbf640457](https://github.com/FaserF/hassio-addons/commit/cbf640457))
+- **ingress:** Prefer X-Forwarded-Prefix with X-Ingress-Path fallback ([036e97072](https://github.com/FaserF/hassio-addons/commit/036e97072))
+
+### 🐛 Bug Fixes
+
+- Small fixes and improvements ([4340db8ea](https://github.com/FaserF/hassio-addons/commit/4340db8ea))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency @whiskeysockets/baileys to v7.2.3 ([#1527](https://github.com/FaserF/hassio-addons/issues/1527)) ([3c748ca48](https://github.com/FaserF/hassio-addons/commit/3c748ca48))
+
 ## 2.2.6 (2026-12-14)
 
 ### 🐛 Bug Fixes

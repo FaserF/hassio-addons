@@ -30,6 +30,7 @@ async function run() {
   try {
     console.log('--- 1/12 Validating UI Scope & References ---');
     await import('./validate-ui-scope.js');
+    await import('./test-incoming-media.js');
 
     console.log('\n--- 2/12 Testing UI Rendering ---');
     const { runUiRenderTests } = await import('./test-ui-render.js');
@@ -69,8 +70,11 @@ async function run() {
     console.log('\n--- 13/14 Testing Reaction Events & Newsletter Channels ---');
     await import('./test-reactions-and-channels.js');
 
-    console.log('\n--- 14/14 Testing Release Channel & Baileys Patches ---');
+    console.log('\n--- 14/15 Testing Release Channel & Baileys Patches ---');
     await import('./test-version-channel.js');
+
+    console.log('\n--- 15/15 Testing Poll Vote Hex Hash Resolution ---');
+    await import('./test-poll-votes.js');
 
     const duration = ((performance.now() - startTime) / 1000).toFixed(2);
     console.log(`\n🎉 ALL TEST SUITES PASSED IN ${duration}s!`);

@@ -1,0 +1,216 @@
+.scrum-modal-card {
+  max-width: 1180px;
+  width: 96vw;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.scrum-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border, #2a2f3a);
+  background: var(--surface-2, #181c24);
+}
+
+.scrum-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.scrum-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-3, #232834);
+  border: 1px solid var(--border, #2e3440);
+  color: var(--text-muted, #9aa4b2);
+}
+
+.scrum-badge.ok {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.35);
+}
+
+.scrum-composer {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border, #2a2f3a);
+  display: grid;
+  gap: 8px;
+  background: var(--surface-1, #13161d);
+}
+
+.scrum-composer-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 0.7fr 0.9fr 0.9fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .scrum-composer-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.scrum-input,
+.scrum-select,
+.scrum-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--surface-2, #1b1f29);
+  color: var(--text, #e6edf3);
+  border: 1px solid var(--border, #2f3542);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.scrum-textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+
+.scrum-composer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.scrum-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(210px, 1fr));
+  gap: 10px;
+  padding: 12px 16px;
+  overflow-x: auto;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.scrum-col {
+  background: var(--surface-2, #171b23);
+  border: 1px solid var(--border, #2a2f3a);
+  border-radius: 10px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 220px;
+}
+
+.scrum-col-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, #9aa4b2);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border, #2a2f3a);
+}
+
+.scrum-card {
+  background: var(--surface-1, #11141b);
+  border: 1px solid var(--border, #2c323e);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.scrum-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.scrum-prio {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.scrum-prio.P0 { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+.scrum-prio.P1 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+.scrum-prio.P2 { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+.scrum-prio.P3 { background: rgba(148, 163, 184, 0.2); color: #94a3b8; }
+
+.scrum-card-title {
+  font-weight: 600;
+  color: var(--text, #e6edf3);
+}
+
+.scrum-card-meta {
+  font-size: 11px;
+  color: var(--text-muted, #9aa4b2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.scrum-card-prompt {
+  font-size: 12px;
+  color: var(--text-muted, #b4becb);
+  white-space: pre-wrap;
+  max-height: 68px;
+  overflow: hidden;
+}
+
+.scrum-subtasks {
+  display: grid;
+  gap: 4px;
+  border-top: 1px dashed var(--border, #2a2f3a);
+  padding-top: 5px;
+}
+
+.scrum-subtask-item {
+  font-size: 11.5px;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--text-muted, #9aa4b2);
+}
+
+.scrum-subtask-form {
+  display: flex;
+  gap: 4px;
+}
+
+.scrum-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.scrum-btn-sm {
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border, #2f3542);
+  background: var(--surface-3, #1e2430);
+  color: var(--text, #e6edf3);
+  cursor: pointer;
+}
+
+.scrum-btn-sm.primary {
+  background: var(--accent, #3b82f6);
+  border-color: transparent;
+  color: #fff;
+}
+
+.scrum-btn-sm.danger {
+  color: #f87171;
+}

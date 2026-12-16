@@ -3,7 +3,7 @@ ARG BUILD_FROM=ghcr.io/home-assistant/base-debian:trixie
 FROM node:22-alpine AS web-builder
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.0.0"
+ENV APP_VERSION="1.0.7"
 ENV APP_NAME="Revera Media Hub"
 ENV APP_SLUG="media-hub"
 ENV APP_UNSUPPORTED="false"

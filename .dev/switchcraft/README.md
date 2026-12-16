@@ -35,6 +35,8 @@
 
 ## 📖 About
 
+SwitchCraft is your powerful, cross-platform tool designed to be a comprehensive packaging assistant for IT Professionals.
+
 ## Installation
 
 1. Search for the "SwitchCraft" app in the Home Assistant App store and install it.
