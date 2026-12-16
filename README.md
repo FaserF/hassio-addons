@@ -1,10 +1,10 @@
 <!-- readme:header-start -->
-# repo
+# hassio-addons
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/repo-template/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/repo-template/actions/workflows/ci.yml)
-[![GitHub Release](https://img.shields.io/github/v/release/FaserF/repo-template?style=flat-square)](https://github.com/FaserF/repo-template/releases)
-[![License](https://img.shields.io/github/license/FaserF/repo-template.svg?style=flat-square)](LICENSE)
+[![CI](https://github.com/FaserF/hassio-addons/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/hassio-addons/actions/workflows/ci.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/FaserF/hassio-addons?style=flat-square)](https://github.com/FaserF/hassio-addons/releases)
+[![License](https://img.shields.io/github/license/FaserF/hassio-addons.svg?style=flat-square)](LICENSE)
 [![Hermes Agent](https://img.shields.io/badge/managed_by-Hermes_Fleet_AI-blue.svg)](https://github.com/apps/faserf-hermes-agent)
 <!-- ha-marketplace:exclude-end -->
 
@@ -12,7 +12,7 @@
 
 | | | | |
 | :--- | :--- | :--- | :--- |
-| [📖 Repository](https://github.com/FaserF/repo-template) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/repo-template/issues) |
+| [📖 Repository](https://github.com/FaserF/hassio-addons) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/hassio-addons/issues) |
 | [🛡️ Security](SECURITY.md) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
 <!-- readme:header-end -->
 
@@ -306,13 +306,13 @@ SOFTWARE.
 
 ### Stable Channel (Recommended)
 
-[![Add Stable Repository](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Frepo-template)
+[![Add Stable Repository](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons)
 
-Or add `https://github.com/FaserF/repo-template` under **Settings → Apps → App Store → ⋮ → Repositories**.
+Or add `https://github.com/FaserF/hassio-addons` under **Settings → Apps → App Store → ⋮ → Repositories**.
 
 ### Edge Channel (Beta / Dev)
 
-Add `https://github.com/FaserF/repo-template#edge` for pre-release builds.
+Add `https://github.com/FaserF/hassio-addons#edge` for pre-release builds.
 <!-- readme:install-end -->
 
 <!-- readme:support-start -->
@@ -339,7 +339,7 @@ Interact with `faserf-hermes-agent[bot]` in issues and pull requests:
 
 ## 🤝 Contributing
 
-Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/repo-template/issues).
+Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/hassio-addons/issues).
 
 ## 📄 License
 
