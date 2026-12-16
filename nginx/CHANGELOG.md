@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.21 (2026-12-16)
+
+### ✨ New Features
+
+- **auth,oidc:** Add optional OIDC SSO, MCP metadata proxy, oauth2-proxy toggles, and remove wealth_ui ([cbf640457](https://github.com/FaserF/hassio-addons/commit/cbf640457))
+- **nginx:** Add optional collapsible wealth_ui integration ([bf389800e](https://github.com/FaserF/hassio-addons/commit/bf389800e))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency alpine_edge/nginx to v1.30.9-r1 ([#1519](https://github.com/FaserF/hassio-addons/issues/1519)) ([5a1326610](https://github.com/FaserF/hassio-addons/commit/5a1326610))
+
 ## 0.4.20 (2026-12-10)
 
 ### 🔧 Maintenance
