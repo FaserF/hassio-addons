@@ -126,11 +126,17 @@ def md_to_html(md: str) -> tuple[str, str]:
             i += 1
             continue
         stripped = line.lstrip()
-        if stripped.startswith("<") and re.match(r"^<(?:/?(?:div|section|script|style|details|summary|iframe|img|a|table|thead|tbody|tr|th|td|p|span|button|br|hr|ul|ol|li|h[1-6])[\s>/]|!--)", stripped, re.IGNORECASE):
+        if stripped.startswith("<") and re.match(
+            r"^<(?:/?(?:div|section|script|style|details|summary|iframe|img|a|table|thead|tbody|tr|th|td|p|span|button|br|hr|ul|ol|li|h[1-6])[\s>/]|!--)",
+            stripped,
+            re.IGNORECASE,
+        ):
             close_list()
             flush_table()
             out.append(raw)
-            if re.match(r"^<(script|style)\b", stripped, re.IGNORECASE) and not re.search(r"</(?:script|style)>", stripped, re.IGNORECASE):
+            if re.match(r"^<(script|style)\b", stripped, re.IGNORECASE) and not re.search(
+                r"</(?:script|style)>", stripped, re.IGNORECASE
+            ):
                 tag = "script" if stripped.lower().startswith("<script") else "style"
                 i += 1
                 while i < len(lines):
@@ -159,7 +165,7 @@ def md_to_html(md: str) -> tuple[str, str]:
                 i += 1
             out.append(
                 f'<div class="callout {cls}"><div class="callout-title">{html.escape(kind)}</div>'
-                f'<div>{_inline_md(" ".join(body_lines))}</div></div>'
+                f"<div>{_inline_md(' '.join(body_lines))}</div></div>"
             )
             continue
 
@@ -252,10 +258,9 @@ def build_pages(repo_root: Path, out_dir: Path, *, check_links: bool = False) ->
 
     docs_dir = repo_root / "docs"
     md_files: list[Path] = sorted(docs_dir.rglob("*.md")) if docs_dir.is_dir() else []
-    has_docs_index = any(
-        p.relative_to(docs_dir).as_posix().lower() == "index.md"
-        for p in md_files
-    ) if docs_dir.is_dir() else False
+    has_docs_index = (
+        any(p.relative_to(docs_dir).as_posix().lower() == "index.md" for p in md_files) if docs_dir.is_dir() else False
+    )
     readme_file = repo_root / "README.md"
     if not has_docs_index and readme_file.is_file():
         md_files.insert(0, readme_file)
@@ -364,11 +369,25 @@ def build_pages(repo_root: Path, out_dir: Path, *, check_links: bool = False) ->
             f'<a class="nav-link {"active" if item["out"] == page["out"] else ""}" href="{rel_prefix}{item["out"]}">{html.escape(item["title"])}</a>'
             for item in pages
         )
-        hero = _build_hero(site_title, tagline, repo_slug, repo_type, domain, repo_url) if page["out"] == "index.html" else ""
-        favicon_tag = f'<link rel="icon" href="{rel_prefix}{html.escape(favicon_rel, quote=True)}" />' if favicon_rel else ""
-        brand_logo = f'<img src="{rel_prefix}{html.escape(logo_rel, quote=True)}" alt="" style="width:24px;height:24px;border-radius:6px;object-fit:contain" />' if logo_rel else ""
-        extra_css_html = "\n  ".join(f'<link rel="stylesheet" href="{rel_prefix}{html.escape(c, quote=True)}" />' for c in extra_css_list)
-        extra_js_html = "\n  ".join(f'<script defer src="{rel_prefix}{html.escape(j, quote=True)}"></script>' for j in extra_js_list)
+        hero = (
+            _build_hero(site_title, tagline, repo_slug, repo_type, domain, repo_url)
+            if page["out"] == "index.html"
+            else ""
+        )
+        favicon_tag = (
+            f'<link rel="icon" href="{rel_prefix}{html.escape(favicon_rel, quote=True)}" />' if favicon_rel else ""
+        )
+        brand_logo = (
+            f'<img src="{rel_prefix}{html.escape(logo_rel, quote=True)}" alt="" style="width:24px;height:24px;border-radius:6px;object-fit:contain" />'
+            if logo_rel
+            else ""
+        )
+        extra_css_html = "\n  ".join(
+            f'<link rel="stylesheet" href="{rel_prefix}{html.escape(c, quote=True)}" />' for c in extra_css_list
+        )
+        extra_js_html = "\n  ".join(
+            f'<script defer src="{rel_prefix}{html.escape(j, quote=True)}"></script>' for j in extra_js_list
+        )
         if use_mermaid:
             extra_js_html += '\n  <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";mermaid.initialize({startOnLoad:true,theme:"dark"});</script>'
         rendered = (

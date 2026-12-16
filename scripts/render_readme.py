@@ -39,10 +39,7 @@ def _extract_custom_block(readme_path: Path) -> str:
     # Safe migration: preserve existing README body (strip leading title/badges) when markers are absent
     body = re.sub(r"^\s*<p[^>]*>.*?</p>\s*", "", text, flags=re.DOTALL)
     body = re.sub(r"^#\s+[^\n]+\n+", "", body)
-    lines = [
-        ln for ln in body.splitlines()
-        if not ln.strip().startswith("[![")
-    ]
+    lines = [ln for ln in body.splitlines() if not ln.strip().startswith("[![")]
     return "\n".join(lines).strip()
 
 
@@ -89,23 +86,17 @@ def _build_quick_links(repo_slug: str, docs_url: str, has_support: bool) -> str:
         "[🐛 Issues](https://github.com/" + repo_slug + "/issues)",
         "[🛡️ Security](SECURITY.md)",
         "[🤝 Contributing](#-contributing)",
-        "[❤️ Support](#-support-this-project)" if has_support else "[💬 Discussions](https://github.com/" + repo_slug + "/discussions)",
+        "[❤️ Support](#-support-this-project)"
+        if has_support
+        else "[💬 Discussions](https://github.com/" + repo_slug + "/discussions)",
         "[📄 License](#-license)",
     ]
     row1 = " | ".join(links[:4])
     row2 = " | ".join(links[4:])
-    return (
-        "## 🧭 Quick Links\n\n"
-        "| | | | |\n"
-        "| :--- | :--- | :--- | :--- |\n"
-        f"| {row1} |\n"
-        f"| {row2} |"
-    )
+    return f"## 🧭 Quick Links\n\n| | | | |\n| :--- | :--- | :--- | :--- |\n| {row1} |\n| {row2} |"
 
 
-def _build_installation(
-    repo_slug: str, repo_name: str, repo_type: str, domain: str
-) -> str:
+def _build_installation(repo_slug: str, repo_name: str, repo_type: str, domain: str) -> str:
     if repo_type == "ha-integration":
         return (
             "<!-- readme:install-start -->\n"
@@ -145,9 +136,7 @@ def _build_installation(
 def _resolve_sponsors(cfg: dict[str, Any], readme_cfg: dict[str, Any], owner: str) -> dict[str, Any]:
     raw = cfg.get("sponsors") if isinstance(cfg.get("sponsors"), dict) else {}
     is_faserf = owner.lower() == "faserf"
-    default_on = is_faserf and (
-        bool(readme_cfg.get("show_support", True)) if "show_support" in readme_cfg else True
-    )
+    default_on = is_faserf and (bool(readme_cfg.get("show_support", True)) if "show_support" in readme_cfg else True)
     enabled = bool(raw.get("enabled", default_on))
     if readme_cfg.get("show_support") is False:
         enabled = False
@@ -183,9 +172,7 @@ def _build_support_section(sp: dict[str, Any]) -> str:
         "## ❤️ Support This Project\n\n"
         "> I maintain this project in my **free time** — bug hunting, new features, and testing on real hardware. "
         "Every donation helps keep open-source projects independent and 100% free.\n\n"
-        "<div align=\"center\">\n\n"
-        + "&nbsp;&nbsp;\n".join(badges)
-        + "\n\n</div>\n<!-- readme:support-end -->"
+        '<div align="center">\n\n' + "&nbsp;&nbsp;\n".join(badges) + "\n\n</div>\n<!-- readme:support-end -->"
     )
 
 
@@ -216,11 +203,7 @@ def render_readme(repo_root: Path) -> str:
     """Render standardized README.md content from repository configuration."""
     cfg = _load_hermes_config(repo_root)
     readme_cfg = cfg.get("readme", {}) if isinstance(cfg.get("readme"), dict) else {}
-    ha_cfg = (
-        cfg.get("ha_integration", {})
-        if isinstance(cfg.get("ha_integration"), dict)
-        else {}
-    )
+    ha_cfg = cfg.get("ha_integration", {}) if isinstance(cfg.get("ha_integration"), dict) else {}
 
     repo_name = str(readme_cfg.get("repo_name") or repo_root.resolve().name)
     repo_slug = _detect_repo_slug(repo_root, repo_name, readme_cfg)
@@ -243,15 +226,11 @@ def render_readme(repo_root: Path) -> str:
 
     header_parts: list[str] = [f"# {title}"]
     if logo:
-        header_parts.append(
-            f'<img src="{logo}" alt="{title} Logo" align="right" width="128" height="128">'
-        )
+        header_parts.append(f'<img src="{logo}" alt="{title} Logo" align="right" width="128" height="128">')
 
     badges = _build_badges(repo_slug, repo_type, domain, docs_url, zip_name)
     header_parts.append(
-        "<!-- ha-marketplace:exclude-start -->\n"
-        + "\n".join(badges)
-        + "\n<!-- ha-marketplace:exclude-end -->"
+        "<!-- ha-marketplace:exclude-start -->\n" + "\n".join(badges) + "\n<!-- ha-marketplace:exclude-end -->"
     )
 
     if tagline:
@@ -259,15 +238,9 @@ def render_readme(repo_root: Path) -> str:
     if show_quick_links:
         header_parts.append(_build_quick_links(repo_slug, docs_url, show_support))
 
-    parts: list[str] = [
-        "<!-- readme:header-start -->\n"
-        + "\n\n".join(header_parts)
-        + "\n<!-- readme:header-end -->"
-    ]
+    parts: list[str] = ["<!-- readme:header-start -->\n" + "\n\n".join(header_parts) + "\n<!-- readme:header-end -->"]
 
-    custom_file = str(
-        readme_cfg.get("custom_sections_file") or ".github/readme-sections.md"
-    )
+    custom_file = str(readme_cfg.get("custom_sections_file") or ".github/readme-sections.md")
     custom_path = repo_root / custom_file
     custom_body = ""
     if custom_path.is_file():
@@ -276,11 +249,7 @@ def render_readme(repo_root: Path) -> str:
         custom_body = _extract_custom_block(repo_root / "README.md")
 
     if custom_body:
-        parts.append(
-            "<!-- readme:custom-start -->\n"
-            + custom_body
-            + "\n<!-- readme:custom-end -->"
-        )
+        parts.append("<!-- readme:custom-start -->\n" + custom_body + "\n<!-- readme:custom-end -->")
     else:
         parts.append(
             "<!-- readme:custom-start -->\n"
@@ -313,11 +282,7 @@ def render_readme(repo_root: Path) -> str:
         "## 📄 License\n\n"
         "Distributed under the [MIT License](LICENSE)."
     )
-    parts.append(
-        "<!-- readme:footer-start -->\n"
-        + "\n\n".join(footer_parts)
-        + "\n<!-- readme:footer-end -->"
-    )
+    parts.append("<!-- readme:footer-start -->\n" + "\n\n".join(footer_parts) + "\n<!-- readme:footer-end -->")
 
     return "\n\n".join(parts) + "\n"
 
@@ -343,9 +308,7 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Exit 1 if README.md differs from rendered output",
     )
-    parser.add_argument(
-        "--write", action="store_true", help="Write rendered output to README.md"
-    )
+    parser.add_argument("--write", action="store_true", help="Write rendered output to README.md")
     args = parser.parse_args(argv)
 
     root = args.root.resolve()
@@ -355,9 +318,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.check:
         if not is_readme_managed(root):
             return 0
-        current = (
-            readme_path.read_text(encoding="utf-8") if readme_path.is_file() else ""
-        )
+        current = readme_path.read_text(encoding="utf-8") if readme_path.is_file() else ""
         if current != rendered:
             print(
                 "README.md is out of sync with .github/hermes-repo.yml; run scripts/render_readme.py --write",
