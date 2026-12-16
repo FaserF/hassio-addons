@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.6 (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Widen group_sessions token column to VARCHAR(512) ([9d268c852](https://github.com/FaserF/hassio-addons/commit/9d268c852))
+
 ## 1.0.5 (2026-12-16)
 
 ### ✨ New Features

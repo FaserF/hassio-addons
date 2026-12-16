@@ -189,7 +189,8 @@
               : info.tos_status || 'ToS Alert';
         } else if (exhausted) {
           badgeClass = 'acct-badge acct-badge-warn';
-          badgeText = info.tos_status === 'family_quota_exhausted' ? 'Family Exhausted' : 'Exhausted';
+          badgeText =
+            info.tos_status === 'family_quota_exhausted' ? 'Family Exhausted' : 'Exhausted';
         } else if (isActive) {
           badgeClass = 'acct-badge acct-badge-active';
           badgeText = 'Active';
