@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.5 (2026-12-16)
+
+### ✨ New Features
+
+- **media-hub,tv:** Adopt repo-template@v1.5.2 TvShell, tokens & TV/mobile polish ([c267f25cf](https://github.com/FaserF/hassio-addons/commit/c267f25cf))
+- **media-hub,tv:** 1:1 Revera TvApp + TvNowPlaying + TvShell & repo-template@v1.5.1 ([051682493](https://github.com/FaserF/hassio-addons/commit/051682493))
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Use state.db.backend in debug diagnostics ([1b34533fd](https://github.com/FaserF/hassio-addons/commit/1b34533fd))
+
+### ⚡ Performance
+
+- **media-hub:** Offload QuickJS/CDP calls to threadpool & return search results ([4e5e159c9](https://github.com/FaserF/hassio-addons/commit/4e5e159c9))
+
 ## 1.0.4 (2026-12-15)
 
 ### ✨ New Features
