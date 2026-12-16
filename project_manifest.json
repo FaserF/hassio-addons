@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-16T21:16:23.640557",
+  "timestamp": "2026-12-16T23:22:02.327037",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -963,7 +963,6 @@
       "config.yaml"
     ],
     "antigravity-headless/rootfs/usr/local/bin": [
-      "agy-status-server.py",
       "agy_generate_api.py",
       "agy_quota_probe.py",
       "agy_watchdog.py",
@@ -1006,6 +1005,7 @@
       "cli_updater.py",
       "config.py",
       "main.py",
+      "quota_service.py",
       "sdk_runner.py",
       "test_fastapi_app.py"
     ],

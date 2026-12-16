@@ -67,7 +67,9 @@ async def _collect_status_payload(request: Request) -> dict[str, Any]:
         "active_session_id": getattr(acp, "active_session_id", None),
         "sdk": sdk.status(),
         **quotas,
-        "unfinished_tasks_count": int(unfinished.get("unfinished_tasks_count") or 0) if isinstance(unfinished, dict) else 0,
+        "unfinished_tasks_count": int(unfinished.get("unfinished_tasks_count") or 0)
+        if isinstance(unfinished, dict)
+        else 0,
         "unfinished_tasks": unfinished,
         "auto_resume": resume_state,
         "usage": usage,
@@ -185,7 +187,9 @@ async def cluster_sync(request: Request) -> dict[str, Any]:
         state = await asyncio.to_thread(probe_all_accounts_quota)
         return {"ok": True, "node_id": os.environ.get("AGY_NODE", "standalone"), "port": PORT, **state}
     state = await asyncio.to_thread(probe_all_accounts_quota)
-    res = await asyncio.to_thread(sync_with_peers, {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT, **state})
+    res = await asyncio.to_thread(
+        sync_with_peers, {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT, **state}
+    )
     acc_res = await asyncio.to_thread(sync_accounts_from_peers, ACCOUNTS_DIR)
     return {"ok": True, "peers_result": res, "accounts_sync": acc_res}
 

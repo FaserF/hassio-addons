@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-16T21:16:24.267832",
+  "timestamp": "2026-12-16T23:22:03.635188",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -114,6 +114,7 @@
           "antigravity-headless/rootfs/opt/antigravity-api/cli_updater.py",
           "antigravity-headless/rootfs/opt/antigravity-api/config.py",
           "antigravity-headless/rootfs/opt/antigravity-api/main.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/quota_service.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/__init__.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/runtime.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/scrum.py",
@@ -175,7 +176,6 @@
           "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-helpers/SKILL.md",
           "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-notifications/SKILL.md",
           "antigravity-headless/rootfs/usr/lib/bashio/banner.sh",
-          "antigravity-headless/rootfs/usr/local/bin/agy-status-server.py",
           "antigravity-headless/rootfs/usr/local/bin/agy_generate_api.py",
           "antigravity-headless/rootfs/usr/local/bin/agy_quota_probe.py",
           "antigravity-headless/rootfs/usr/local/bin/agy_watchdog.py",
