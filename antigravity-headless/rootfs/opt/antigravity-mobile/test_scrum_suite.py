@@ -78,3 +78,64 @@ def test_repo_discovery_sync(tmp_path: Path) -> None:
     (repo / ".git").mkdir(parents=True)
     repos = discover_repos_sync([str(tmp_path)])
     assert any(r["name"] == "demo-repo" and r["is_git"] is True for r in repos)
+
+
+def test_weekly_zero_caps_5h_and_family_tos_ban_zeroes_quota(tmp_path: Path) -> None:
+    bin_dir = Path(__file__).resolve().parents[2] / "usr" / "local" / "bin"
+    sys.path.insert(0, str(bin_dir))
+    from agy_quota_probe import extract_quota_buckets, reconcile_family_accounts
+    from cluster_sync import export_local_accounts, import_accounts_map
+
+    # 1. Weekly 0% must cap 5h 100% -> 0%
+    parsed = extract_quota_buckets(
+        {
+            "groups": [
+                {
+                    "name": "gemini",
+                    "buckets": [
+                        {"window": "fiveHour", "remainingPct": 100},
+                        {"window": "weekly", "remainingPct": 0},
+                    ],
+                }
+            ]
+        }
+    )
+    assert parsed["gemini_weekly_rem"] == 0.0
+    assert parsed["gemini_rem"] == 0.0
+    assert parsed["quota_exhausted"] is True
+
+    # 2. Family ToS ban zeroes quota across all family members even without weekly_reset on banned account
+    quotas = {
+        "banned@example.com": {
+            "tos_healthy": False,
+            "tos_status": "tos_violation",
+            "family_group": "family_1",
+            "gemini_rem": 1.0,
+            "gemini_weekly_rem": 1.0,
+        },
+        "sibling@example.com": {
+            "tos_healthy": True,
+            "tos_status": "ok",
+            "family_group": "family_1",
+            "gemini_rem": 1.0,
+            "gemini_weekly_rem": 1.0,
+        },
+    }
+    groups = reconcile_family_accounts(quotas)
+    assert "family_1" in groups
+    assert quotas["sibling@example.com"]["tos_healthy"] is False
+    assert quotas["sibling@example.com"]["tos_status"] == "family_tos_ban"
+    assert quotas["sibling@example.com"]["gemini_rem"] == 0.0
+    assert quotas["sibling@example.com"]["gemini_weekly_rem"] == 0.0
+    assert quotas["banned@example.com"]["gemini_rem"] == 0.0
+
+    # 3. Cluster account export & import
+    src_dir = tmp_path / "src_accts"
+    dst_dir = tmp_path / "dst_accts"
+    src_dir.mkdir()
+    (src_dir / "a@example.com.json").write_text('{"id_token_email":"a@example.com","token":"x"}', encoding="utf-8")
+    exported = export_local_accounts(src_dir)
+    assert "a@example.com" in exported
+    imported = import_accounts_map(dst_dir, exported)
+    assert imported == ["a@example.com"]
+    assert (dst_dir / "a@example.com.json").is_file()
