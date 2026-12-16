@@ -44,6 +44,16 @@ def test_health_and_sdk_status() -> None:
         assert "ttft_ms" in r_usage.json()
         assert "today_tokens" in r_usage.json()
 
+        r_quotas = client.get("/api/accounts/quotas")
+        assert r_quotas.status_code == 200
+        assert r_quotas.json()["ok"] is True
+        assert "accounts" in r_quotas.json()
+
+        r_sync = client.get("/cluster/accounts-sync")
+        assert r_sync.status_code == 200
+        assert r_sync.json()["ok"] is True
+        assert "accounts" in r_sync.json()
+
 
 def test_normalize_usage_summary() -> None:
     from routers.usage import normalize_usage_summary

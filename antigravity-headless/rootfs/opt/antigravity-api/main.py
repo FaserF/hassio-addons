@@ -13,17 +13,17 @@ from typing import Any
 
 import aiohttp
 import config as _cfg  # noqa: F401 - ensures sys.path includes mobile/bin dirs
-from accounts_quota import fetch_accounts_quota
 from acp_client import ACPClient
 from agy_watchdog import inspect_unfinished_tasks, is_auto_resume_enabled, resume_conversation
 from auth import build_auth_router, create_auth_manager, is_request_authorized
-from cluster_sync import sync_with_peers
-from config import CLI_DATA_DIR, PORT, STATIC_DIR
+from cluster_sync import authorize_cluster_request, sync_accounts_from_peers, sync_with_peers
+from config import ACCOUNTS_DIR, CLI_DATA_DIR, PORT, STATIC_DIR
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from login_manager import LoginManager
 from proactive_engine import ProactiveEngine
+from quota_service import probe_all_accounts_quota
 from routers.runtime import router as runtime_router
 from routers.scrum import router as scrum_router
 from routers.status import router as status_router
@@ -141,11 +141,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 await asyncio.to_thread(resume_conversation, CLI_DATA_DIR, str(sid))
 
     local_cluster_state = {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT}
+
+    async def _cluster_sync_tick() -> None:
+        state = await asyncio.to_thread(probe_all_accounts_quota)
+        await asyncio.to_thread(sync_with_peers, {**local_cluster_state, **state})
+        await asyncio.to_thread(sync_accounts_from_peers, ACCOUNTS_DIR)
+
     tasks = [
         asyncio.create_task(_supervised_loop("scrum_tick", 15.0, scrum_orchestrator.tick, stop_event)),
         asyncio.create_task(_supervised_loop("proactive_tick", 30.0, proactive_engine.run_due_routines, stop_event)),
         asyncio.create_task(
-            _supervised_loop("quota_probe", 120.0, lambda: fetch_accounts_quota(http_client), stop_event)
+            _supervised_loop("quota_probe", 120.0, lambda: asyncio.to_thread(probe_all_accounts_quota), stop_event)
         ),
         asyncio.create_task(_supervised_loop("watchdog_tick", 60.0, _watchdog_tick, stop_event)),
         asyncio.create_task(
@@ -179,6 +185,9 @@ def create_app() -> FastAPI:
 
     @app.middleware("http")
     async def auth_middleware(request: Request, call_next: Any) -> Response:
+        if request.url.path.startswith(("/cluster/", "/api/cluster/")):
+            if authorize_cluster_request(dict(request.headers)):
+                return await call_next(request)
         if not is_request_authorized(request, auth_mgr):
             if request.url.path.startswith("/api/") or request.url.path.startswith("/cluster/"):
                 return JSONResponse({"ok": False, "error": "unauthorized"}, status_code=401)

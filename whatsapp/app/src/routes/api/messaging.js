@@ -81,16 +81,18 @@ export function registerMessagingRoutes(app) {
         const options = getSendOptions(session, jid, req.body);
 
         let urlToUse = url;
+        let validatedUrlObj = null;
         if (typeof urlToUse === 'string') {
           const safeUrl = validateSafeHttpUrl(urlToUse);
           if (!safeUrl) return res.status(400).json({ detail: 'Invalid or forbidden URL' });
-          // Preserve the query string (e.g. cache-busting params like ?t=...)
-          urlToUse = safeUrl.cleanUrl + new URL(urlToUse.trim()).search;
+          validatedUrlObj = new URL(safeUrl.cleanUrl);
+          validatedUrlObj.search = new URL(urlToUse.trim()).search;
+          urlToUse = validatedUrlObj.toString();
         }
 
         let imagePayload = { url: urlToUse };
-        if (jid.endsWith('@newsletter') && typeof urlToUse === 'string') {
-          const resp = await fetch(urlToUse);
+        if (jid.endsWith('@newsletter') && validatedUrlObj) {
+          const resp = await fetch(validatedUrlObj);
           if (!resp.ok) {
             const safeErrUrl = new URL(urlToUse);
             safeErrUrl.search = '';

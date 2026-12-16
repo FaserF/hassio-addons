@@ -9,24 +9,30 @@ import platform
 import time
 from typing import Any
 
-from accounts_quota import fetch_accounts_quota, logout_account, switch_account
 from agy_generate_api import prune_orphaned_summaries, run_generate
-from agy_quota_probe import extract_context_metrics
+from agy_quota_probe import load_family_config, save_family_config
 from agy_watchdog import get_resume_state, inspect_unfinished_tasks, resume_conversation, set_auto_resume_enabled
 from cli_capabilities import build_capabilities_snapshot
 from cli_updater import get_cli_version, install_latest_cli
 from cluster_sync import (
     get_cluster_snapshot,
     import_accounts_map,
+    record_peer_snapshot,
     save_peers,
     select_best_account,
     sync_accounts_from_peers,
     sync_with_peers,
 )
-from config import CLI_DATA_DIR, PORT
+from config import ACCOUNTS_DIR, CLI_DATA_DIR, PORT
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from login_manager import LoginManager
+from quota_service import (
+    export_accounts_map,
+    logout_active_account,
+    probe_all_accounts_quota,
+    switch_active_account,
+)
 from routers.usage import collect_usage_summary
 
 logger = logging.getLogger("antigravity.routers.status")
@@ -40,17 +46,17 @@ async def _collect_status_payload(request: Request) -> dict[str, Any]:
     acp = request.app.state.acp_client
     sdk = request.app.state.sdk_runner
     hc = request.app.state.http_client
-    quotas = await fetch_accounts_quota(hc)
+    quotas = await asyncio.to_thread(probe_all_accounts_quota)
     cli_ver = await asyncio.to_thread(get_cli_version)
-    ctx_metrics = await asyncio.to_thread(extract_context_metrics, CLI_DATA_DIR)
     unfinished = await asyncio.to_thread(inspect_unfinished_tasks, CLI_DATA_DIR)
     resume_state = await asyncio.to_thread(get_resume_state)
     usage = await collect_usage_summary(hc)
 
-    active = next((a for a in quotas.get("accounts", []) if a.get("active")), None)
     return {
         "ok": True,
         "status": "online",
+        "running": bool(getattr(acp, "is_running", False)),
+        "reachable": True,
         "node": os.environ.get("AGY_NODE", platform.node()),
         "runtime": os.environ.get("AGY_RUNTIME", "antigravity-headless"),
         "version": os.environ.get("APP_VERSION", "2.0.0"),
@@ -60,10 +66,8 @@ async def _collect_status_payload(request: Request) -> dict[str, Any]:
         "acp_running": bool(getattr(acp, "is_running", False)),
         "active_session_id": getattr(acp, "active_session_id", None),
         "sdk": sdk.status(),
-        "active_account": active.get("email") if active else None,
-        "accounts_count": len(quotas.get("accounts", [])),
-        "accounts": quotas.get("accounts", []),
-        "context_metrics": ctx_metrics,
+        **quotas,
+        "unfinished_tasks_count": int(unfinished.get("unfinished_tasks_count") or 0) if isinstance(unfinished, dict) else 0,
         "unfinished_tasks": unfinished,
         "auto_resume": resume_state,
         "usage": usage,
@@ -94,18 +98,22 @@ async def status(request: Request) -> dict[str, Any]:
 
 @router.get("/accounts/quotas")
 @router.get("/api/accounts/quotas")
-async def accounts_quotas(request: Request) -> dict[str, Any]:
-    return await fetch_accounts_quota(request.app.state.http_client)
+async def accounts_quotas(force: int = 0) -> dict[str, Any]:
+    return await asyncio.to_thread(probe_all_accounts_quota, force=bool(force))
 
 
 @router.post("/switch")
 @router.post("/api/accounts/switch")
 async def api_switch_account(request: Request) -> JSONResponse:
     body = await request.json()
-    email = str((body or {}).get("email") or "").strip()
+    email = str((body or {}).get("account") or (body or {}).get("email") or "").strip()
     if not email:
         return JSONResponse({"ok": False, "error": "missing_email"}, status_code=400)
-    res = await asyncio.to_thread(switch_account, email)
+    res = await asyncio.to_thread(switch_active_account, email)
+    if res.get("ok"):
+        acp = request.app.state.acp_client
+        if getattr(acp, "connected", False):
+            await acp.restart()
     return JSONResponse(res, status_code=200 if res.get("ok") else 400)
 
 
@@ -113,9 +121,23 @@ async def api_switch_account(request: Request) -> JSONResponse:
 @router.post("/api/accounts/logout")
 async def api_logout_account(request: Request) -> JSONResponse:
     body = await request.json()
-    email = str((body or {}).get("email") or "").strip()
-    res = await asyncio.to_thread(logout_account, email)
+    email = str((body or {}).get("account") or (body or {}).get("email") or "").strip()
+    res = await asyncio.to_thread(logout_active_account, email)
     return JSONResponse(res, status_code=200 if res.get("ok") else 400)
+
+
+@router.get("/api/accounts/family-groups")
+async def api_get_family_groups() -> dict[str, Any]:
+    return {"ok": True, **await asyncio.to_thread(load_family_config)}
+
+
+@router.post("/api/accounts/family-groups")
+async def api_set_family_groups(request: Request) -> dict[str, Any]:
+    body = await request.json()
+    groups = body.get("groups") if isinstance(body, dict) and isinstance(body.get("groups"), dict) else {}
+    unlinked = body.get("unlinked") if isinstance(body, dict) and isinstance(body.get("unlinked"), list) else []
+    saved = await asyncio.to_thread(save_family_config, groups, unlinked)
+    return {"ok": True, **saved}
 
 
 @router.post("/accounts/login")
@@ -153,24 +175,41 @@ async def cluster_state() -> dict[str, Any]:
 
 @router.post("/cluster/sync")
 @router.post("/api/cluster/sync")
-async def cluster_sync() -> dict[str, Any]:
-    return await asyncio.to_thread(sync_with_peers, {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT})
+async def cluster_sync(request: Request) -> dict[str, Any]:
+    try:
+        body = await request.json()
+    except Exception:
+        body = None
+    if isinstance(body, dict) and body.get("node_id"):
+        await asyncio.to_thread(record_peer_snapshot, body)
+        state = await asyncio.to_thread(probe_all_accounts_quota)
+        return {"ok": True, "node_id": os.environ.get("AGY_NODE", "standalone"), "port": PORT, **state}
+    state = await asyncio.to_thread(probe_all_accounts_quota)
+    res = await asyncio.to_thread(sync_with_peers, {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT, **state})
+    acc_res = await asyncio.to_thread(sync_accounts_from_peers, ACCOUNTS_DIR)
+    return {"ok": True, "peers_result": res, "accounts_sync": acc_res}
 
 
 @router.get("/cluster/select")
 @router.post("/cluster/select")
 async def cluster_select() -> dict[str, Any]:
-    return await asyncio.to_thread(select_best_account)
+    state = await asyncio.to_thread(probe_all_accounts_quota)
+    return await asyncio.to_thread(select_best_account, state)
 
 
 @router.post("/cluster/accounts-sync")
 @router.get("/cluster/accounts-sync")
+@router.post("/api/cluster/accounts-sync")
+@router.get("/api/cluster/accounts-sync")
 async def cluster_accounts_sync(request: Request) -> dict[str, Any]:
     if request.method == "POST":
         body = await request.json()
         if isinstance(body, dict) and "accounts" in body:
-            return await asyncio.to_thread(import_accounts_map, body["accounts"])
-    return await asyncio.to_thread(sync_accounts_from_peers)
+            imported = await asyncio.to_thread(import_accounts_map, ACCOUNTS_DIR, body["accounts"])
+            return {"ok": True, "imported": imported}
+        return await asyncio.to_thread(sync_accounts_from_peers, ACCOUNTS_DIR)
+    accounts_map = await asyncio.to_thread(export_accounts_map)
+    return {"ok": True, "accounts": accounts_map, "count": len(accounts_map)}
 
 
 @router.post("/cluster/peers")

@@ -28,8 +28,10 @@ map:
   - all_app_configs:rw
   - backup:rw
 ports:
+  7681/tcp: 7681
   8124/tcp: 8124
 ports_description:
+  7681/tcp: "Unified FastAPI, Web UI & Cluster Sync API"
   8124/tcp: "Optional Integrated Home Assistant Dev Test Instance"
 options:
   auto_start_remote_control: false

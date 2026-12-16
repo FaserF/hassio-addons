@@ -1,5 +1,8 @@
 name: Build & Release Revera Android AIO APK
 
+permissions:
+  contents: read
+
 on:
   workflow_call:
     inputs:

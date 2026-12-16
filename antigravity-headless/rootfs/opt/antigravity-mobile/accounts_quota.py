@@ -12,7 +12,7 @@ import aiohttp
 
 logger = logging.getLogger("antigravity.accounts")
 
-STATUS_SERVER_URL = os.environ.get("AGY_STATUS_URL", "http://127.0.0.1:8091").rstrip("/")
+STATUS_SERVER_URL = os.environ.get("AGY_STATUS_URL", "http://127.0.0.1:7681").rstrip("/")
 OAUTH_FILE = Path(os.environ.get("AGY_OAUTH_FILE", "/root/.gemini/antigravity-cli/antigravity-oauth-token"))
 ACCOUNTS_DIR = Path(os.environ.get("AGY_ACCOUNTS_DIR", "/root/.gemini/antigravity-cli/accounts"))
 

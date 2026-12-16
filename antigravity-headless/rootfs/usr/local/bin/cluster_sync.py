@@ -45,19 +45,22 @@ def _load_peers() -> list[dict[str, str]]:
 
     env_raw = os.environ.get("CLUSTER_PEERS", "").strip()
     if env_raw:
-        try:
-            parsed = json.loads(env_raw) if env_raw.startswith("[") else []
-            if isinstance(parsed, list):
-                for item in parsed:
-                    if isinstance(item, dict) and item.get("url"):
-                        pid = str(item.get("id") or item["url"]).strip()
-                        peers[pid] = {
-                            "id": pid,
-                            "name": str(item.get("name") or pid),
-                            "url": str(item["url"]).strip().rstrip("/"),
-                            "api_token": str(item.get("api_token") or CLUSTER_API_KEY).strip(),
-                        }
-        except json.JSONDecodeError:
+        if env_raw.startswith("["):
+            try:
+                parsed = json.loads(env_raw)
+                if isinstance(parsed, list):
+                    for item in parsed:
+                        if isinstance(item, dict) and item.get("url"):
+                            pid = str(item.get("id") or item["url"]).strip()
+                            peers[pid] = {
+                                "id": pid,
+                                "name": str(item.get("name") or pid),
+                                "url": str(item["url"]).strip().rstrip("/"),
+                                "api_token": str(item.get("api_token") or CLUSTER_API_KEY).strip(),
+                            }
+            except json.JSONDecodeError:
+                pass
+        else:
             for part in env_raw.split(","):
                 part = part.strip()
                 if not part:

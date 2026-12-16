@@ -32,6 +32,7 @@
     "sharp": "^0.35.4"
   },
   "overrides": {
+    "css-what": ">=8.1.0",
     "link-preview-js": "6.0.1",
     "protobufjs": "^8.7.1",
     "brace-expansion": "5.1.5",

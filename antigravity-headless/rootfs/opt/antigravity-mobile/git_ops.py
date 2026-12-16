@@ -23,14 +23,19 @@ async def _run_git(cwd: Path, *args: str, timeout: float = 10.0) -> tuple[int, s
     )
 
 
-def _safe_rel_path(cwd: Path, rel_path: str) -> str:
+def _safe_target(cwd: Path, rel_path: str) -> tuple[str, Path]:
     clean = (rel_path or "").strip().lstrip("/")
     if not clean or ".." in Path(clean).parts:
         raise ValueError("Invalid relative file path")
-    resolved = (cwd / clean).resolve()
     root = cwd.resolve()
-    if resolved != root and root not in resolved.parents:
+    resolved = (root / clean).resolve()
+    if not resolved.is_relative_to(root) or resolved == root:
         raise ValueError("Path outside workspace")
+    return clean, resolved
+
+
+def _safe_rel_path(cwd: Path, rel_path: str) -> str:
+    clean, _ = _safe_target(cwd, rel_path)
     return clean
 
 
@@ -75,7 +80,7 @@ async def git_diff(cwd: Path, rel_path: str = "", staged: bool = False) -> dict[
     if rc != 0:
         return {"ok": False, "error": err.strip() or "git diff failed", "diff": ""}
     if not out and rel_path and not staged:
-        target = cwd / _safe_rel_path(cwd, rel_path)
+        _, target = _safe_target(cwd, rel_path)
         if target.is_file() and target.stat().st_size <= 262144:
             try:
                 txt = target.read_text(encoding="utf-8", errors="replace")
@@ -94,8 +99,7 @@ async def git_stage(cwd: Path, rel_path: str, unstage: bool = False) -> dict[str
 
 
 async def git_discard(cwd: Path, rel_path: str) -> dict[str, Any]:
-    clean = _safe_rel_path(cwd, rel_path)
-    target = cwd / clean
+    clean, target = _safe_target(cwd, rel_path)
     _, st_out, _ = await _run_git(cwd, "status", "--porcelain=v1", "--", clean)
     if st_out.startswith("??"):
         if target.is_file():

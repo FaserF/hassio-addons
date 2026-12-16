@@ -44,7 +44,10 @@ class CdpBridge:
             resp.raise_for_status()
             targets = resp.json()
             for tgt in targets:
-                if tgt.get("type") == "page" and "open.spotify.com" in str(tgt.get("url") or ""):
+                from urllib.parse import urlparse
+
+                tgt_host = (urlparse(str(tgt.get("url") or "")).hostname or "").lower()
+                if tgt.get("type") == "page" and (tgt_host == "open.spotify.com" or tgt_host.endswith(".spotify.com")):
                     return str(tgt["webSocketDebuggerUrl"])
             for tgt in targets:
                 if tgt.get("type") == "page" and tgt.get("webSocketDebuggerUrl"):

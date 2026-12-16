@@ -114,6 +114,9 @@ class TranscodeHandler(BaseHTTPRequestHandler):
             return
 
         src_url = f"{UPSTREAM_BASE}/{quote(rel)}"
+        if not src_url.startswith(("http://", "https://")) or any(ch.isspace() for ch in src_url):
+            self.send_error(HTTPStatus.FORBIDDEN, "Invalid upstream URL")
+            return
         cmd = [
             "ffmpeg",
             "-hide_banner",

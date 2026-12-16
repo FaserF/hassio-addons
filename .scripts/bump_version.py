@@ -59,8 +59,14 @@ def get_git_remote_url() -> str:
 
 
 def _repo_slug_from_url(url: str) -> str:
-    if "github.com/" in url:
-        return url.split("github.com/", 1)[1].strip("/")
+    from urllib.parse import urlparse
+
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if (host == "github.com" or host.endswith(".github.com")) and parsed.path:
+        slug = parsed.path.strip("/")
+        if slug:
+            return slug
     return "FaserF/hassio-addons"
 
 

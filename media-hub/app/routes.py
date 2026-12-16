@@ -308,8 +308,23 @@ def build_router(state: Any) -> APIRouter:
             await state.ws_bus.broadcast("extensions_updated", state.status_payload())
             return {"installed": installed.manifest.id, "version": installed.manifest.version}
         if req.url:
-            async with httpx.AsyncClient(timeout=20.0, follow_redirects=True) as client:
-                resp = await client.get(req.url)
+            import ipaddress
+            from urllib.parse import urlparse
+
+            parsed_url = urlparse(req.url.strip())
+            host = (parsed_url.hostname or "").lower()
+            if parsed_url.scheme not in ("http", "https") or not host:
+                raise HTTPException(status_code=400, detail="Invalid extension URL")
+            try:
+                ip_obj = ipaddress.ip_address(host)
+                if ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_reserved:
+                    raise HTTPException(status_code=400, detail="Forbidden extension host")
+            except ValueError:
+                if host in ("localhost", "localhost.localdomain") or host.endswith(".local"):
+                    raise HTTPException(status_code=400, detail="Forbidden extension host")
+            safe_ext_url = parsed_url.geturl()
+            async with httpx.AsyncClient(timeout=20.0, follow_redirects=False) as client:
+                resp = await client.get(safe_ext_url)
                 resp.raise_for_status()
             installed = state.extensions.install_zip_bytes(resp.content, approve_escalations=req.approve_escalations)
             await state.ws_bus.broadcast("extensions_updated", state.status_payload())
@@ -344,8 +359,8 @@ def build_router(state: Any) -> APIRouter:
             await state.apply_pass_payload(payload)
             return Response(content="ok", status_code=200, media_type="text/plain")
         except Exception as exc:  # noqa: BLE001
-            _LOGGER.warning("Rejected invalid /pass payload: %s", exc)
-            return Response(content=str(exc), status_code=400, media_type="text/plain")
+            _LOGGER.warning("Rejected invalid /pass payload (%s)", type(exc).__name__)
+            return Response(content="Invalid encrypted pass payload", status_code=400, media_type="text/plain")
 
     @router.get("/api/v1/audio/stream", dependencies=user_auth)
     async def stream_audio(fmt: str | None = None) -> StreamingResponse:

@@ -97,6 +97,15 @@ def run_generate(body: dict[str, Any], cli_data_dir: Path) -> tuple[int, dict[st
     model = str(body.get("model") or "").strip()
     effort = str(body.get("effort") or "").strip()
     conv_id = str(body.get("conversation_id") or "").strip()
+    import re as _re
+
+    _safe_arg = _re.compile(r"^[A-Za-z0-9._:/-]+$")
+    if model and not _safe_arg.match(model):
+        return 400, {"error": "invalid_model", "detail": "Invalid model identifier."}
+    if effort and not _safe_arg.match(effort):
+        return 400, {"error": "invalid_effort", "detail": "Invalid effort value."}
+    if conv_id and not _safe_arg.match(conv_id):
+        return 400, {"error": "invalid_conversation_id", "detail": "Invalid conversation_id."}
     json_schema = body.get("json_schema")
     ephemeral = bool(body.get("ephemeral", not bool(conv_id)))
     disable_slash = bool(body.get("disable_slash_commands", True))

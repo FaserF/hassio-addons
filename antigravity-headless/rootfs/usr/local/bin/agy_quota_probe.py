@@ -173,7 +173,7 @@ def _pick_bucket_window(buckets: list[dict[str, Any]]) -> tuple[float | None, fl
             rem = b.get("remainingPct")
         if rem is None:
             continue
-        rem_f = float(rem) / 100.0 if float(rem) > 1.0 else float(rem)
+        rem_f = 0.0 if b.get("disabled") else (float(rem) / 100.0 if float(rem) > 1.0 else float(rem))
         rst = parse_iso_ts(str(b.get("resetTime") or b.get("reset_time") or ""))
         win = str(b.get("window") or b.get("id") or b.get("name") or "").lower()
         if any(w in win for w in ("7d", "week", "weekly")):
@@ -306,7 +306,10 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
 
     g_wk = out.get("gemini_weekly_rem")
     g_rem = out.get("gemini_rem")
-    if isinstance(g_wk, (int, float)) and isinstance(g_rem, (int, float)):
+    if isinstance(g_wk, (int, float)) and float(g_wk) <= 0.0:
+        out["gemini_rem"] = 0.0
+        g_rem = 0.0
+    elif isinstance(g_wk, (int, float)) and isinstance(g_rem, (int, float)):
         out["gemini_rem"] = min(float(g_rem), float(g_wk))
         g_rem = out["gemini_rem"]
     elif isinstance(g_wk, (int, float)) and g_rem is None:
@@ -314,7 +317,9 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
         g_rem = out["gemini_rem"]
     c_wk = out.get("claude_weekly_rem")
     c_rem = out.get("claude_rem")
-    if isinstance(c_wk, (int, float)) and isinstance(c_rem, (int, float)):
+    if isinstance(c_wk, (int, float)) and float(c_wk) <= 0.0:
+        out["claude_rem"] = 0.0
+    elif isinstance(c_wk, (int, float)) and isinstance(c_rem, (int, float)):
         out["claude_rem"] = min(float(c_rem), float(c_wk))
     if (isinstance(g_rem, (int, float)) and g_rem <= 0.05) or (isinstance(g_wk, (int, float)) and g_wk <= 0.05):
         out["quota_exhausted"] = True
@@ -452,8 +457,13 @@ def _refresh_local_token(oauth_payload: dict[str, Any], cli_ver: str | None = No
             gdir = Path(tmpdir) / ".gemini" / "antigravity-cli"
             gdir.mkdir(parents=True, exist_ok=True)
             tf = gdir / "antigravity-oauth-token"
-            tf.write_text(json.dumps(oauth_payload), encoding="utf-8")
-            os.chmod(tf, 0o600)
+            payload_str = json.dumps(oauth_payload)
+            if os.name != "nt":
+                fd = os.open(tf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                    handle.write(payload_str)
+            else:
+                tf.write_text(payload_str, encoding="utf-8")
             env = {
                 **os.environ,
                 "HOME": tmpdir,
@@ -466,7 +476,7 @@ def _refresh_local_token(oauth_payload: dict[str, Any], cli_ver: str | None = No
             if isinstance(refreshed, dict) and isinstance(refreshed.get("token"), dict):
                 return str(refreshed["token"].get("access_token") or access_tok).strip()
     except Exception as exc:  # noqa: BLE001
-        LOG.debug("Local isolated token refresh failed: %s", exc)
+        LOG.debug("Local isolated token refresh failed (%s)", type(exc).__name__)
     return access_tok
 
 
@@ -573,14 +583,52 @@ def _as_ts(val: Any) -> float | None:
     return None
 
 
+def load_family_config() -> dict[str, Any]:
+    """Load optional manual family group overrides from AGY_FAMILY_GROUPS_FILE."""
+    cfg_path = Path(os.environ.get("AGY_FAMILY_GROUPS_FILE", "/data/family_groups.json"))
+    if not cfg_path.is_file():
+        return {"groups": {}, "unlinked": []}
+    try:
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return {"groups": {}, "unlinked": []}
+        return {
+            "groups": data.get("groups") if isinstance(data.get("groups"), dict) else {},
+            "unlinked": data.get("unlinked") if isinstance(data.get("unlinked"), list) else [],
+        }
+    except (OSError, json.JSONDecodeError):
+        return {"groups": {}, "unlinked": []}
+
+
+def save_family_config(groups: dict[str, list[str]], unlinked: list[str]) -> dict[str, Any]:
+    """Persist manual family group overrides to AGY_FAMILY_GROUPS_FILE."""
+    cfg_path = Path(os.environ.get("AGY_FAMILY_GROUPS_FILE", "/data/family_groups.json"))
+    cfg_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"groups": groups, "unlinked": sorted({e.strip().lower() for e in unlinked if e.strip()})}
+    cfg_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return payload
+
+
 def reconcile_family_accounts(account_quotas: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
-    """Group Google Family accounts by shared reset/ID and propagate ToS bans & shared quota."""
+    """Group Google Family accounts by manual config, explicit ID, or shared reset, propagating ToS & quota."""
+    cfg = load_family_config()
+    unlinked_set = {str(e).strip().lower() for e in cfg.get("unlinked", [])}
     explicit_groups: dict[str, list[str]] = {}
+    manual_assigned: set[str] = set()
+    for gid, members in (cfg.get("groups") or {}).items():
+        if isinstance(members, list):
+            clean_m = [str(m).strip() for m in members if str(m).strip() in account_quotas]
+            if len(clean_m) > 1:
+                explicit_groups[str(gid)] = clean_m
+                manual_assigned.update(m.lower() for m in clean_m)
+
     reset_buckets: list[tuple[float, list[str]]] = []
 
     for email in sorted(account_quotas):
         info = account_quotas[email]
         if not isinstance(info, dict):
+            continue
+        if email.lower() in unlinked_set or email.lower() in manual_assigned:
             continue
         fg = info.get("family_group")
         if isinstance(fg, str) and fg.strip():
