@@ -13,12 +13,14 @@ permissions:
 jobs:
   guard:
     name: Close PRs & Redirect Issues on Deprecated Repo
-    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    runs-on: ${{ ((github.event.repository.private == true && vars.USE_GITHUB_RUNNERS != 'true') || vars.FORCE_SELF_HOSTED_RUNNER == 'true' || vars.USE_SELF_HOSTED_RUNNERS == 'true' || vars.USE_GITHUB_RUNNERS == 'false') && fromJSON('["self-hosted", "linux"]') || 'ubuntu-latest' }}
     steps:
       - name: Checkout config
         uses: actions/checkout@v7
         with:
           sparse-checkout: |
+            .github/repo-config.yml
             .github/hermes-repo.yml
           sparse-checkout-cone-mode: false
 
@@ -33,8 +35,8 @@ jobs:
           import os, subprocess
           from pathlib import Path
 
-          cfg_path = Path(".github/hermes-repo.yml")
-          if not cfg_path.is_file():
+          cfg_path = next((Path(p) for p in (".github/repo-config.yml", ".github/hermes-repo.yml") if Path(p).is_file()), None)
+          if cfg_path is None:
               raise SystemExit(0)
 
           deprecated = False

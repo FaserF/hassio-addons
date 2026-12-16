@@ -689,9 +689,36 @@
       "allowedVersions": "<2.1.0"
     },
     {
-      "description": "Group all FaserF/repo-template updates (workflows, scripts, frontend, README, issue templates) into one PR per release",
+      "description": "Keep GitHub Actions at @Major or @Major.Minor (disable patch & digest PRs to reduce runner/review load)",
       "matchManagers": [
-        "github-actions",
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Pin FaserF/repo-template reusable workflows to @major only (e.g. @v1); skip minor/patch PRs",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "/^FaserF\\/repo-template/"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Group FaserF/repo-template script & template sync updates into one PR per release",
+      "matchManagers": [
         "custom.regex"
       ],
       "matchPackageNames": [
