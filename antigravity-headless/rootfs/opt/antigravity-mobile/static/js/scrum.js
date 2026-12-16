@@ -34,11 +34,18 @@
   }
 
   async function apiJson(url, opts = {}) {
-    const res = await fetch(url, {
-      headers: { 'Content-Type': 'application/json' },
-      ...opts,
-    });
-    return res.json();
+    try {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts,
+      });
+      if (!res.ok) {
+        return { ok: false, error: `http_${res.status}` };
+      }
+      return await res.json();
+    } catch (err) {
+      return { ok: false, error: String(err) };
+    }
   }
 
   async function refreshAll() {
@@ -79,8 +86,8 @@
     });
     if (res && res.ok && res.optimized) {
       promptEl.value = res.optimized;
-    } else {
-      alert('OmniRoute Pre-Filter unavailable: ' + ((res && res.error) || 'unknown error'));
+    } else if (window.__agyShowToast) {
+      window.__agyShowToast('OmniRoute Pre-Filter unavailable: ' + ((res && res.error) || 'offline'));
     }
   }
 
