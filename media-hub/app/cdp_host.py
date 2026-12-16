@@ -149,6 +149,7 @@ class CdpBridge:
                         "awaitPromise": True,
                         "returnByValue": True,
                     },
+                    timeout_s=float(args.get("timeout_s") or 4.0),
                 )
                 return (res.get("result") or {}).get("value")
             if op == "setCookies":
@@ -172,7 +173,7 @@ class CdpBridge:
             raise ValueError(f"Unsupported CDP op: {op}")
 
         fut: Future[Any] = asyncio.run_coroutine_threadsafe(_run(), self._loop)
-        return fut.result(timeout=18.0)
+        return fut.result(timeout=6.0)
 
 
 class MdnsAdvertiser:

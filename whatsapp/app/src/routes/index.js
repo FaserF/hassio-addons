@@ -1,3 +1,4 @@
+import { registerIncomingMedia } from './api/incomingMedia.js';
 import express from 'express';
 import { registerAPIRoutes } from './api/index.js';
 import { registerUIRoutes } from './ui/index.js';
@@ -5,8 +6,6 @@ import { apiLimiter, uiLimiter, ipFilterMiddleware } from '../middleware.js';
 import { MEDIA_DIR } from '../config.js';
 
 export function registerRoutes(app) {
-  app.use('/media', express.static(MEDIA_DIR));
-
   // Apply limiters to route groups
   app.use('/session', apiLimiter);
   app.use('/qr', apiLimiter);
@@ -24,6 +23,9 @@ export function registerRoutes(app) {
   app.use('/mark_as_read', apiLimiter);
   app.use('/logs', apiLimiter);
   app.use('/api', apiLimiter);
+
+  registerIncomingMedia(app);
+  app.use('/media', express.static(MEDIA_DIR));
 
   registerAPIRoutes(app);
 

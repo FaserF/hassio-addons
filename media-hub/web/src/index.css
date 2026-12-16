@@ -1,19 +1,25 @@
 @import "tailwindcss";
+@import "./shared/addon_ui/faserf-tokens.css";
+@import "./shared/addon_ui/faserf-tokens.css";
 
 @layer base {
   :root {
     --revera-accent: #1ed760;
-    --revera-bg: #07070b;
+    --revera-pink: #f43f72;
+    --revera-bg: #000000;
   }
 
   * {
     -webkit-tap-highlight-color: transparent;
   }
 
+  html,
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
     background-color: var(--revera-bg);
+    color: #ffffff;
     overflow-x: hidden;
+    overscroll-behavior-y: contain;
   }
 }
 
@@ -22,15 +28,68 @@
   will-change: transform, opacity;
 }
 
+.revera-spring {
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease;
+}
+
 .glass-panel {
   background: rgba(255, 255, 255, 0.055);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+}
+
+.glass-pill {
+  background: rgba(26, 26, 32, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+}
+
+@keyframes revera-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.revera-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.045) 0%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.045) 100%
+  );
+  background-size: 200% 100%;
+  animation: revera-shimmer 1.6s ease-in-out infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .tv-focus:focus-visible {
   outline: 3px solid var(--revera-accent);
   outline-offset: 4px;
   transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revera-spring,
+  .revera-skeleton {
+    animation: none !important;
+    transition: none !important;
+  }
 }

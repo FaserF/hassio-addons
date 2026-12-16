@@ -17,7 +17,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # hadolint ignore=DL3008
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.1.5"
+ENV APP_VERSION="1.1.8"
 ENV APP_NAME="Antigravity Headless"
 ENV APP_SLUG="antigravity-headless"
 ENV APP_UNSUPPORTED="false"
@@ -47,6 +47,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3-aiohttp \
     python3-dev \
     python3-pip \
+    python3-pymysql \
     python3-requests \
     python3-venv \
     python3-yaml \

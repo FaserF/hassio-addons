@@ -189,3 +189,7 @@ This app uses the AegisBot project which is licensed under MIT.
 
 - Original AegisBot Project: FaserF
 - Home Assistant App: FaserF
+
+## Optional OIDC SSO & MCP OAuth 2.1
+
+Enable `oidc_enabled: true` (keeping `oidc_force_sso: false` for local break-glass) and configure `oidc_issuer_url`, `oidc_client_id`, `oidc_client_secret`, and `mcp_auth_mode: hybrid|oidc|apikey` to authenticate both the Web UI and the built-in MCP server (`/.well-known/oauth-protected-resource`) against an external OIDC provider.

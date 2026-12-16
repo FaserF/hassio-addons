@@ -2,7 +2,15 @@
 set -euo pipefail
 
 OPTIONS_FILE="/data/options.json"
-GEMINI_DIR="/data/root/.gemini"
+if [ -d /config ] && [ -w /config ]; then
+	GEMINI_DIR="/config/.gemini"
+	if [ -d /data/root/.gemini ] && [ ! -e "${GEMINI_DIR}/antigravity-cli" ]; then
+		mkdir -p "${GEMINI_DIR}"
+		cp -a /data/root/.gemini/. "${GEMINI_DIR}/" || true
+	fi
+else
+	GEMINI_DIR="/data/root/.gemini"
+fi
 GH_DIR="/data/root/.config/gh"
 WORKSPACE_DIR="/data/workspaces"
 mkdir -p "${GEMINI_DIR}/config/plugins/apt-package-persistence/rules" "${GH_DIR}" "${WORKSPACE_DIR}" /root/.config
@@ -61,8 +69,18 @@ if [ -f "${OPTIONS_FILE}" ]; then
 	GITHUB_TOKEN_OPT="$(jq -r '.github_token // ""' "${OPTIONS_FILE}")"
 	ENABLE_TERMINAL_OPT="$(jq -r '.enable_terminal_tab // true' "${OPTIONS_FILE}")"
 	GEMINI_API_KEY_OPT="$(jq -r '.gemini_api_key // ""' "${OPTIONS_FILE}")"
+	DB_BACKEND_OPT="$(jq -r '.db_backend // "auto"' "${OPTIONS_FILE}")"
+	MARIADB_HOST_OPT="$(jq -r '.mariadb_host // ""' "${OPTIONS_FILE}")"
+	MARIADB_PORT_OPT="$(jq -r '.mariadb_port // 3306' "${OPTIONS_FILE}")"
+	MARIADB_USER_OPT="$(jq -r '.mariadb_user // ""' "${OPTIONS_FILE}")"
+	MARIADB_PASS_OPT="$(jq -r '.mariadb_password // ""' "${OPTIONS_FILE}")"
+	MARIADB_DB_OPT="$(jq -r '.mariadb_database // "antigravity_headless"' "${OPTIONS_FILE}")"
 	CONFIG_SYNC_REPO="$(jq -r '.config_sync_repo // ""' "${OPTIONS_FILE}")"
 	CONFIG_SYNC_SUBPATH="$(jq -r '.config_sync_subpath // ""' "${OPTIONS_FILE}")"
+	[ "${CONFIG_SYNC_REPO}" = "null" ] && CONFIG_SYNC_REPO=""
+	[ "${CONFIG_SYNC_SUBPATH}" = "null" ] && CONFIG_SYNC_SUBPATH=""
+	[ -z "${CONFIG_SYNC_REPO}" ] && CONFIG_SYNC_REPO="https://github.com/FaserF/Jarvis"
+	[ -z "${CONFIG_SYNC_SUBPATH}" ] && CONFIG_SYNC_SUBPATH="fleet/antigravity-config"
 	LOG_LEVEL="$(jq -r '.log_level // "info"' "${OPTIONS_FILE}" | tr '[:upper:]' '[:lower:]')"
 	PKGS_FILE="${GEMINI_DIR}/config/plugins/apt-package-persistence/packages.txt"
 	touch "${PKGS_FILE}"
@@ -215,6 +233,12 @@ if [ -n "${GITHUB_TOKEN_OPT:-}" ] && [ "${GITHUB_TOKEN_OPT}" != "null" ]; then
 	fi
 fi
 export AGY_ENABLE_TERMINAL="${ENABLE_TERMINAL_OPT}"
+export AGY_DB_BACKEND="${DB_BACKEND_OPT:-auto}"
+export AGY_MARIADB_HOST="${MARIADB_HOST_OPT:-}"
+export AGY_MARIADB_PORT="${MARIADB_PORT_OPT:-3306}"
+export AGY_MARIADB_USER="${MARIADB_USER_OPT:-}"
+export AGY_MARIADB_PASSWORD="${MARIADB_PASS_OPT:-}"
+export AGY_MARIADB_DATABASE="${MARIADB_DB_OPT:-antigravity_headless}"
 [ -n "${GEMINI_API_KEY_OPT}" ] && [ "${GEMINI_API_KEY_OPT}" != "null" ] && export GEMINI_API_KEY="${GEMINI_API_KEY_OPT}"
 export AGY_GEMINI_DIR="${GEMINI_DIR}"
 export AGY_OAUTH_FILE="${GEMINI_DIR}/antigravity-cli/antigravity-oauth-token"

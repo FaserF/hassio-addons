@@ -15,6 +15,8 @@
 
 ## 📖 About
 
+The elegant open source project tracking tool
+
 ## Installation
 
 1. Search for "Planka" in the Home Assistant App Store.

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, Reorder } from "framer-motion";
 import { ChevronDown, Cast, Pause, Play, SkipBack, SkipForward, Sparkles } from "lucide-react";
-import type { TrackItem } from "../lib/api";
+import { BASE, type TrackItem } from "../lib/api";
+import { MeshBackdrop } from "./MeshBackdrop";
 
 interface Props {
   open: boolean;
@@ -48,9 +49,16 @@ export function ImmersivePlayer({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 48 }}
           transition={SPRING}
-          className="gpu-layer fixed inset-0 z-40 flex flex-col overflow-y-auto bg-black/75 p-6 backdrop-blur-3xl md:p-10"
+          drag="y"
+          dragConstraints={{ top: 0, bottom: 0 }}
+          dragElastic={{ top: 0, bottom: 0.35 }}
+          onDragEnd={(_, info) => {
+            if (info.offset.y > 110) onClose();
+          }}
+          className="gpu-layer fixed inset-0 z-40 flex flex-col overflow-y-auto bg-black/80 p-6 backdrop-blur-3xl md:p-10"
         >
-          <div className="mx-auto flex w-full max-w-5xl items-center justify-between">
+          <MeshBackdrop colors={["#1ed760", "#4f46e5", "#f43f72"]} amoled={false} />
+          <div className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between">
             <button
               onClick={onClose}
               className="glass-panel flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10"
@@ -65,14 +73,21 @@ export function ImmersivePlayer({
             </button>
           </div>
 
-          <div className="mx-auto mt-8 grid w-full max-w-5xl flex-1 grid-cols-1 items-center gap-10 lg:grid-cols-2">
+          <div className="relative z-10 mx-auto mt-8 grid w-full max-w-5xl flex-1 grid-cols-1 items-center gap-10 lg:grid-cols-2">
             <div className="flex flex-col items-center text-center">
               <motion.img
-                src={track?.artwork || "icon.png"}
+                src={track?.artwork || `${BASE}/icon.png`}
                 alt={track?.title || "Cover"}
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.22}
+                onDragEnd={(_, info) => {
+                  if (info.offset.x < -70) onNext();
+                  else if (info.offset.x > 70) onPrev();
+                }}
                 animate={{ scale: isPlaying ? 1 : 0.93 }}
                 transition={SPRING}
-                className="gpu-layer aspect-square w-64 rounded-3xl object-cover shadow-[0_32px_90px_rgba(0,0,0,0.7)] sm:w-80"
+                className="gpu-layer aspect-square w-64 cursor-grab rounded-3xl object-cover shadow-[0_32px_90px_rgba(0,0,0,0.7)] active:cursor-grabbing sm:w-80"
               />
               <h2 className="mt-6 text-2xl font-bold tracking-tight text-white">
                 {track?.title || "Not Playing"}

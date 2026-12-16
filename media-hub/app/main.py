@@ -10,8 +10,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from ha_addon_base import SupervisorClient, WebSocketBus, configure_logging, create_addon_app, load_addon_options
 
@@ -170,7 +170,7 @@ class MediaHubState:
         return {"ok": True, "bridge_result": res, "state": state}
 
     async def query_private_bridge(self, hook: str, payload: dict[str, Any]) -> Any:
-        ans = self.extensions.call_ordered(f"bridge-{hook}", payload)
+        ans = await asyncio.to_thread(self.extensions.call_ordered, f"bridge-{hook}", payload)
         return ans.get("result") if ans else None
 
     async def apply_pass_payload(self, payload: dict[str, Any]) -> None:
@@ -237,6 +237,22 @@ if STATIC_DIR.is_dir():
     if assets_dir.is_dir():
         app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+@app.get("/icon.png")
+async def serve_icon() -> Response:
+    icon_file = STATIC_DIR / "icon.png"
+    if icon_file.is_file():
+        return Response(content=icon_file.read_bytes(), media_type="image/png")
+    raise HTTPException(status_code=404, detail="icon.png not found")
+
+
+@app.get("/logo.png")
+async def serve_logo() -> Response:
+    logo_file = STATIC_DIR / "logo.png"
+    if logo_file.is_file():
+        return Response(content=logo_file.read_bytes(), media_type="image/png")
+    raise HTTPException(status_code=404, detail="logo.png not found")
 
 
 @app.get("/", response_class=HTMLResponse)

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.8 (2026-12-16)
+
+### ✨ New Features
+
+- **auth,oidc:** Add optional OIDC SSO, MCP metadata proxy, oauth2-proxy toggles, and remove wealth_ui ([cbf640457](https://github.com/FaserF/hassio-addons/commit/cbf640457))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency PyYAML to v6.0.5 ([#1516](https://github.com/FaserF/hassio-addons/issues/1516)) ([1d79d4c10](https://github.com/FaserF/hassio-addons/commit/1d79d4c10))
+- ⬆️ Update dependency openai to v3.69.1 ([#1518](https://github.com/FaserF/hassio-addons/issues/1518)) ([84cd0ac7f](https://github.com/FaserF/hassio-addons/commit/84cd0ac7f))
+- ⬆️ Update dependency fastapi to v0.168.1 ([#1514](https://github.com/FaserF/hassio-addons/issues/1514)) ([628fc0b44](https://github.com/FaserF/hassio-addons/commit/628fc0b44))
+- ⬆️ Update dependency openai to v3.69.0 ([#1513](https://github.com/FaserF/hassio-addons/issues/1513)) ([6c19cd800](https://github.com/FaserF/hassio-addons/commit/6c19cd800))
+- ⬆️ Update dependency uvicorn to v0.57.0 ([#1511](https://github.com/FaserF/hassio-addons/issues/1511)) ([441345562](https://github.com/FaserF/hassio-addons/commit/441345562))
+
 ## 0.7.7 (2026-12-12)
 
 ### 🔧 Maintenance

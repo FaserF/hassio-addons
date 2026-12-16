@@ -128,13 +128,18 @@ def build_router(state: Any) -> APIRouter:
         limit: int = 20,
         principal: AuthPrincipal = Depends(_get_user),
     ) -> dict[str, Any]:
-        ext_hits = state.extensions.call_additive("search", {"query": q, "limit": limit})
+        import asyncio
+
+        ext_hits = await asyncio.to_thread(state.extensions.call_additive, "search", {"query": q, "limit": limit})
         bridge_hits = (
             None
             if principal.role == "guest"
             else await state.query_private_bridge("search", {"query": q, "limit": limit})
         )
-        return {"query": q, "bridge": bridge_hits, "extensions": ext_hits}
+        results = list(ext_hits)
+        if bridge_hits:
+            results.insert(0, {"extension_id": "private.spotify.cdp.bridge", "result": bridge_hits})
+        return {"query": q, "bridge": bridge_hits, "extensions": ext_hits, "results": results}
 
     @router.get("/api/v1/library", dependencies=user_auth)
     async def get_library(
@@ -148,6 +153,7 @@ def build_router(state: Any) -> APIRouter:
         )
         return {"section": section, "bridge": bridge_lib, "extensions": home_ext, "shelves": shelves}
 
+    @router.get("/api/v1/home", dependencies=user_auth)
     @router.get("/api/v1/library/home", dependencies=user_auth)
     async def get_home_shelves() -> dict[str, Any]:
         return {
@@ -155,9 +161,18 @@ def build_router(state: Any) -> APIRouter:
             "ui_look": state.extensions.active_ui_look(),
         }
 
+    @router.get("/api/v1/history/recent", dependencies=user_auth)
+    async def get_recent_history() -> dict[str, Any]:
+        stats = await state.cache.get_liked_and_frequent()
+        items = stats.get("frequent") or stats.get("recent") or []
+        return {"items": items, "liked": stats.get("liked") or []}
+
+    @router.post("/api/v1/resolve/stream", dependencies=user_auth)
     @router.post("/api/v1/resolve/audio", dependencies=user_auth)
     async def resolve_audio(track: dict[str, Any]) -> dict[str, Any]:
-        ans = state.extensions.call_ordered("audio-source", track)
+        import asyncio
+
+        ans = await asyncio.to_thread(state.extensions.call_ordered, "audio-source", track)
         if ans and isinstance(ans.get("result"), dict):
             url = str(ans["result"].get("url") or "")
             quality = str(ans["result"].get("quality") or "auto")
@@ -342,7 +357,33 @@ def build_router(state: Any) -> APIRouter:
 
     @router.get("/api/v1/cast/devices", dependencies=user_auth)
     async def list_cast_devices() -> dict[str, Any]:
-        return {"devices": state.audio.discover_chromecasts()}
+        return {
+            "devices": state.audio.discover_chromecasts(),
+        }
+
+    @router.get("/api/v1/debug/diagnostics", dependencies=admin_auth)
+    async def debug_diagnostics() -> dict[str, Any]:
+        """Structured diagnostics snapshot for autonomous debugging & E2E verification."""
+        exts = [
+            {
+                "id": e.manifest.id,
+                "version": e.manifest.version,
+                "enabled": e.enabled,
+                "error_count": e.error_count,
+                "last_error": e.last_error,
+            }
+            for e in state.extensions.extensions.values()
+        ]
+        return {
+            "cdp_connected": state.cdp.connected,
+            "novnc_enabled": state.novnc_enabled,
+            "public_url": state.public_url,
+            "db_backend": state.db.backend,
+            "capabilities": state.extensions.private_capabilities_status(),
+            "extensions": exts,
+            "repos": list(state.extensions.repos),
+            "active_group_sessions": len(state.group_sessions.sessions),
+        }
 
     @router.post("/api/v1/cast/play", dependencies=user_auth)
     async def cast_to_device(req: CastPlayRequest, request: Request) -> dict[str, Any]:
@@ -367,15 +408,30 @@ def build_router(state: Any) -> APIRouter:
             ttl_seconds=req.ttl_seconds,
         )
 
-    @router.api_route("/novnc/{subpath:path}", methods=["GET", "HEAD"], dependencies=admin_auth)
+    def _has_novnc_access(request: Request) -> bool:
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
+        if principal and principal.is_admin:
+            return True
+        ticket = request.cookies.get("revera_login_ticket", "")
+        data = state.auth.verify_token(ticket)
+        return bool(data and data.get("purpose") == "provider_login")
+
+    _novnc_client = httpx.AsyncClient(
+        timeout=10.0,
+        limits=httpx.Limits(max_connections=64, max_keepalive_connections=32),
+    )
+
+    @router.api_route("/novnc/{subpath:path}", methods=["GET", "HEAD"])
     async def proxy_novnc_http(subpath: str, request: Request) -> Response:
+        if not _has_novnc_access(request):
+            raise HTTPException(status_code=403, detail="Admin or active login session required")
         if not state.novnc_enabled:
             raise HTTPException(status_code=404, detail="noVNC disabled")
         target = f"http://127.0.0.1:6080/{subpath}"
         if request.url.query:
             target = f"{target}?{request.url.query}"
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            resp = await client.get(target)
+        resp = await _novnc_client.get(target)
         return Response(
             content=resp.content,
             status_code=resp.status_code,
@@ -385,6 +441,30 @@ def build_router(state: Any) -> APIRouter:
     @router.websocket("/novnc/websockify")
     async def proxy_novnc_ws(websocket: WebSocket) -> None:
         if not state.novnc_enabled:
+            await websocket.close(code=1008)
+            return
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        ticket = websocket.cookies.get("revera_login_ticket", "")
+        ticket_data = state.auth.verify_token(ticket)
+        allowed = bool(ticket_data and ticket_data.get("purpose") == "provider_login")
+        if not allowed:
+            import ipaddress
+
+            client_host = websocket.client.host if websocket.client else ""
+            is_local_ingress = False
+            try:
+                is_local_ingress = ipaddress.ip_address(client_host).is_private
+            except ValueError:
+                is_local_ingress = False
+            if websocket.headers.get("X-Ingress-Path") and is_local_ingress:
+                allowed = True
+            elif sup_tok and websocket.headers.get("Authorization") == f"Bearer {sup_tok}":
+                allowed = True
+            else:
+                sess = websocket.cookies.get("revera_session", "")
+                sess_data = state.auth.verify_token(sess)
+                allowed = bool(sess_data and sess_data.get("role") == "owner")
+        if not allowed:
             await websocket.close(code=1008)
             return
         import asyncio
@@ -417,6 +497,10 @@ def build_router(state: Any) -> APIRouter:
             return
         except Exception as exc:  # noqa: BLE001
             _LOGGER.debug("noVNC websockify proxy ended: %s", exc)
+
+    from app.oidc_auth import register_oidc_routes
+
+    register_oidc_routes(router, state)
 
     return router
 

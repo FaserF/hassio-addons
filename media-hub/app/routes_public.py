@@ -5,7 +5,6 @@ from __future__ import annotations
 import html
 import json
 import os
-import uuid
 from typing import Any
 
 import httpx
@@ -13,14 +12,8 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
-from .auth import SESSION_COOKIE_NAME, AuthPrincipal, is_account_allowed, require_principal
-
-
-class LoginRequest(BaseModel):
-    provider: str  # spotify | youtube_music
-    account: str
-    display_name: str = ""
-    avatar_url: str = ""
+from .auth import require_principal
+from .routes_auth import build_auth_router
 
 
 class CreateSessionRequest(BaseModel):
@@ -220,6 +213,7 @@ def _guest_landing_html(sess: dict[str, Any], prefix: str = "") -> str:
 
 def build_public_router(state: Any) -> APIRouter:
     router = APIRouter()
+    router.include_router(build_auth_router(state))
 
     @router.get("/manifest.webmanifest")
     async def pwa_manifest() -> JSONResponse:
@@ -274,113 +268,6 @@ self.addEventListener('fetch', (e) => {{
 }});
 """
         return Response(content=js.strip(), media_type="application/javascript")
-
-    @router.get("/api/v1/auth/me")
-    async def auth_me(request: Request) -> dict[str, Any]:
-        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
-        principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
-        if not principal:
-            return {
-                "authenticated": False,
-                "public_guest_mode_enabled": state.public_guest_mode_enabled,
-                "providers": ["spotify", "youtube_music"],
-            }
-        return {
-            "authenticated": True,
-            "user_id": principal.user_id,
-            "role": principal.role,
-            "provider": principal.provider,
-            "account_handle": principal.account_handle,
-            "display_name": principal.display_name,
-            "avatar_url": principal.avatar_url,
-            "is_admin": principal.is_admin,
-            "public_guest_mode_enabled": state.public_guest_mode_enabled,
-        }
-
-    @router.post("/api/v1/auth/login")
-    async def auth_login(req: LoginRequest, response: Response) -> dict[str, Any]:
-        if not is_account_allowed(
-            req.provider,
-            req.account,
-            state.allowed_spotify_accounts,
-            state.allowed_youtube_accounts,
-        ):
-            raise HTTPException(status_code=403, detail="Account is not in the configured allowlist")
-        user_id = f"{req.provider.lower()}:{req.account.strip().lower()}"
-        principal = AuthPrincipal(
-            user_id=user_id,
-            role="owner",
-            provider=req.provider.lower(),
-            account_handle=req.account.strip(),
-            display_name=req.display_name or req.account.strip(),
-            avatar_url=req.avatar_url,
-        )
-        await state.users.get_state(
-            user_id,
-            role="owner",
-            provider=principal.provider,
-            account_handle=principal.account_handle,
-            display_name=principal.display_name,
-            avatar_url=principal.avatar_url,
-        )
-        cookie = state.auth.issue_session_cookie(principal)
-        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", max_age=30 * 86400)
-        return {"ok": True, "user_id": user_id, "role": principal.role, "display_name": principal.display_name}
-
-    @router.post("/api/v1/auth/guest")
-    async def auth_guest(response: Response) -> dict[str, Any]:
-        if not state.public_guest_mode_enabled:
-            raise HTTPException(status_code=403, detail="Public guest mode is disabled")
-        guest_id = f"guest:{uuid.uuid4().hex[:10]}"
-        principal = AuthPrincipal(
-            user_id=guest_id,
-            role="guest",
-            provider="anonymous",
-            display_name="Guest Listener",
-        )
-        await state.users.get_state(guest_id, role="guest", provider="anonymous", display_name="Guest Listener")
-        cookie = state.auth.issue_session_cookie(principal)
-        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", max_age=86400)
-        return {"ok": True, "user_id": guest_id, "role": "guest", "anonymous_only": True}
-
-    @router.post("/api/v1/auth/logout")
-    async def auth_logout(response: Response) -> dict[str, Any]:
-        response.delete_cookie(SESSION_COOKIE_NAME)
-        return {"ok": True}
-
-    @router.post("/api/v1/auth/cdp-detect")
-    async def auth_cdp_detect(response: Response) -> dict[str, Any]:
-        """Detect active Spotify/YTM profile from CDP bridge and log in if allowlisted."""
-        prof = state.extensions.call_ordered("user-profile", {})
-        if not prof or not isinstance(prof.get("result"), dict):
-            raise HTTPException(
-                status_code=404, detail="No active CDP profile detected; log in via noVNC or enter handle"
-            )
-        info = prof["result"]
-        provider = str(info.get("provider") or "spotify")
-        account = str(info.get("profile_url") or info.get("id") or "")
-        if not is_account_allowed(provider, account, state.allowed_spotify_accounts, state.allowed_youtube_accounts):
-            raise HTTPException(status_code=403, detail="Detected CDP account is not in the allowlist")
-        user_id = f"{provider}:{str(info.get('id') or account).lower()}"
-        principal = AuthPrincipal(
-            user_id=user_id,
-            role="owner",
-            provider=provider,
-            account_handle=account,
-            display_name=str(info.get("display_name") or account),
-            avatar_url=str(info.get("avatar_url") or ""),
-        )
-        await state.users.get_state(
-            user_id,
-            role="owner",
-            provider=provider,
-            account_handle=account,
-            display_name=principal.display_name,
-            avatar_url=principal.avatar_url,
-        )
-        cookie = state.auth.issue_session_cookie(principal)
-        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", max_age=30 * 86400)
-        return {"ok": True, "user_id": user_id, "display_name": principal.display_name}
 
     @router.get("/api/v1/cast/stream/{token}")
     async def signed_cast_stream(token: str) -> StreamingResponse:
