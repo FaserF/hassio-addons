@@ -38,9 +38,20 @@ describe('RBAC & WhatsApp Login Tests', () => {
     assert.strictEqual(normalizePhoneNumber(''), '');
   });
 
-  it('Ingress requests are automatically authorized as Super Admin', () => {
+  it('Ingress requests are automatically authorized as Super Admin (X-Ingress-Path fallback)', () => {
     const req = {
       headers: { 'x-ingress-path': '/api/hassio_ingress/xyz' },
+      ip: '192.168.1.50',
+    };
+    const roleInfo = determineUserRole(req);
+    assert.strictEqual(roleInfo.role, 'superadmin');
+    assert.strictEqual(roleInfo.isSuperAdmin, true);
+    assert.strictEqual(roleInfo.authMethod, 'ingress');
+  });
+
+  it('Ingress requests with X-Forwarded-Prefix are automatically authorized as Super Admin', () => {
+    const req = {
+      headers: { 'x-forwarded-prefix': '/api/hassio_ingress/xyz' },
       ip: '192.168.1.50',
     };
     const roleInfo = determineUserRole(req);

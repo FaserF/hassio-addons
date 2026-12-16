@@ -1,0 +1,98 @@
+name: "Revera Media Hub"
+version: "1.0.7"
+slug: "media-hub"
+image: ghcr.io/faserf/hassio-addons-media-hub-{arch}
+description: "Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI."
+url: "https://github.com/FaserF/ha-revera"
+arch:
+  - aarch64
+  - amd64
+init: false
+host_network: true
+startup: services
+discovery:
+  - media_hub
+map:
+  - homeassistant_config:rw
+  - media:rw
+  - share:rw
+hassio_api: true
+homeassistant_api: true
+services:
+  - mysql:want
+ingress: true
+ingress_port: 8198
+ingress_entry: /
+panel_icon: mdi:music-box-multiple
+panel_title: "Revera Media Hub"
+options:
+  log_level: "info"
+  auto_install_integration: true
+  github_token: ""
+  audio_format: "flac"
+  audio_bitrate: "320k"
+  novnc_enabled: true
+  plugin_repos: []
+  auto_install_plugins: []
+  auto_update_plugins: false
+  private_plugins_dir: "/config/revera/private_plugins"
+  local_cli_bridge_enabled: false
+  allowed_cli_commands: []
+  public_url: ""
+  session_inactivity_cleanup_days: 7
+  default_deduplication_enabled: true
+  database_url: ""
+  cache_max_mb: 512
+  cache_ttl_days: 30
+  allowed_spotify_accounts: []
+  allowed_youtube_accounts: []
+  public_guest_mode_enabled: false
+  oidc_enabled: false
+  oidc_force_sso: false
+  oidc_seamless_sso: true
+  oidc_provider_name: "SSO via OIDC"
+  oidc_issuer_url: ""
+  oidc_client_id: ""
+  oidc_client_secret: ""
+  oidc_redirect_uri: ""
+  local_admin_password: ""
+schema:
+  log_level: list(trace|debug|info|notice|warning|error|fatal)?
+  auto_install_integration: bool
+  github_token: str?
+  audio_format: list(flac|mp3|pcm)
+  audio_bitrate: str
+  novnc_enabled: bool
+  plugin_repos:
+    - url
+  auto_install_plugins:
+    - str
+  auto_update_plugins: bool
+  private_plugins_dir: str?
+  local_cli_bridge_enabled: bool
+  allowed_cli_commands:
+    - str
+  public_url: str?
+  session_inactivity_cleanup_days: int(1,365)
+  default_deduplication_enabled: bool
+  database_url: str?
+  cache_max_mb: int(64,102400)
+  cache_ttl_days: int(1,3650)
+  allowed_spotify_accounts:
+    - str
+  allowed_youtube_accounts:
+    - str
+  public_guest_mode_enabled: bool
+  oidc_enabled: bool?
+  oidc_force_sso: bool?
+  oidc_seamless_sso: bool?
+  oidc_provider_name: str?
+  oidc_issuer_url: str?
+  oidc_client_id: str?
+  oidc_client_secret: password?
+  oidc_redirect_uri: str?
+  local_admin_password: password?
+ports:
+  8198/tcp: 8198
+ports_description:
+  8198/tcp: "Media Hub REST, WebSocket & Audio Stream API"

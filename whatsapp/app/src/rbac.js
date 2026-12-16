@@ -78,7 +78,7 @@ export function isPrivateIP(ip) {
   Evaluates user role based on request headers, IP address, auth config, and session tokens.
  */
 export function determineUserRole(req) {
-  const isIngress = Boolean(req.headers['x-ingress-path']);
+  const isIngress = Boolean(req.headers['x-forwarded-prefix'] || req.headers['x-ingress-path']);
   const rawIp = req.ip || req.socket?.remoteAddress || '';
   const isPrivate = isPrivateIP(rawIp);
 

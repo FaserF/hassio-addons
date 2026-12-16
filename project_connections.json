@@ -1,11 +1,11 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-15T00:35:51.394245",
+  "timestamp": "2026-12-16T09:27:09.624868",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
-      "version": "0.7.7",
+      "version": "0.7.8",
       "description": "Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-aegisbot-{arch}",
@@ -29,7 +29,7 @@
     },
     "EntraMirror": {
       "name": "EntraMirror",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "description": "Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning for Home Assistant.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-entramirror-{arch}",
@@ -94,7 +94,7 @@
     },
     "antigravity-headless": {
       "name": "Antigravity Headless",
-      "version": "1.1.2",
+      "version": "1.1.8",
       "description": "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}",
@@ -114,10 +114,21 @@
           "antigravity-headless/rootfs/opt/antigravity-mobile/cli_capabilities.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/git_ops.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/login_manager.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/oidc_auth.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/proactive_engine.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/prompt_prefilter.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/quota_recovery.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/repo_discovery.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/runtime_api.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/runtime_store.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/scrum_api.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/scrum_orchestrator.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/scrum_store.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/server.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/settings_manager.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/app.js",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/css/accounts.css",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/css/scrum.css",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/css/settings.css",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/css/themes.css",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/fonts/OFL.txt",
@@ -125,10 +136,12 @@
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/js/accounts.js",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/js/artifacts.js",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/js/markdown.js",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/js/scrum.js",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/js/settings.js",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/js/themes.js",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/js/voice.js",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/style.css",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/test_scrum_suite.py",
           "antigravity-headless/rootfs/opt/ha-agy-harness/GEMINI.md",
           "antigravity-headless/rootfs/opt/ha-agy-harness/hooks.json",
           "antigravity-headless/rootfs/opt/ha-agy-harness/hooks/post_edit_check.sh",
@@ -147,6 +160,7 @@
           "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-notifications/SKILL.md",
           "antigravity-headless/rootfs/usr/lib/bashio/banner.sh",
           "antigravity-headless/rootfs/usr/local/bin/agy-status-server.py",
+          "antigravity-headless/rootfs/usr/local/bin/agy_generate_api.py",
           "antigravity-headless/rootfs/usr/local/bin/agy_quota_probe.py",
           "antigravity-headless/rootfs/usr/local/bin/agy_watchdog.py",
           "antigravity-headless/rootfs/usr/local/bin/cluster_sync.py",
@@ -411,6 +425,28 @@
         "translations": ["komodo/translations/de.yaml", "komodo/translations/en.yaml"]
       }
     },
+    "media-hub": {
+      "name": "Revera Media Hub",
+      "version": "1.0.7",
+      "description": "Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI.",
+      "arch": ["aarch64", "amd64"],
+      "image": "ghcr.io/faserf/hassio-addons-media-hub-{arch}",
+      "files": {
+        "core": [
+          "media-hub/config.yaml",
+          "media-hub/Dockerfile",
+          "media-hub/build.yaml",
+          "media-hub/CHANGELOG.md",
+          "media-hub/README.md",
+          "media-hub/DOCS.md"
+        ],
+        "rootfs": [
+          "media-hub/rootfs/etc/s6-overlay/s6-rc.d/media-hub/scripts/10-integration.sh",
+          "media-hub/rootfs/usr/lib/bashio/10-integration-install.sh"
+        ],
+        "translations": ["media-hub/translations/de.yaml", "media-hub/translations/en.yaml"]
+      }
+    },
     "netboot-xyz": {
       "name": "Netboot.xyz",
       "version": "2.4.10",
@@ -475,7 +511,7 @@
     },
     "paseo": {
       "name": "Paseo",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "description": "Autonomous AI Code Studio & Web IDE powered by OmniRoute and OpenCode.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-paseo-{arch}",
@@ -678,7 +714,7 @@
     },
     "whatsapp": {
       "name": "WhatsApp Gateway",
-      "version": "2.2.6",
+      "version": "2.2.7",
       "description": "Home Assistant WhatsApp App (Baileys/Node.js).",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-whatsapp-{arch}",
@@ -695,6 +731,7 @@
           "whatsapp/rootfs/etc/s6-overlay/s6-rc.d/whatsapp/scripts/00-env.sh",
           "whatsapp/rootfs/etc/s6-overlay/s6-rc.d/whatsapp/scripts/10-integration.sh",
           "whatsapp/rootfs/etc/s6-overlay/s6-rc.d/whatsapp/scripts/20-diagnostics.sh",
+          "whatsapp/rootfs/usr/lib/bashio/10-integration-install.sh",
           "whatsapp/rootfs/usr/lib/bashio/banner.sh"
         ],
         "translations": [

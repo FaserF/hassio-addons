@@ -49,3 +49,7 @@ This Home Assistant add-on packages the complete FastAPI backend, React frontend
 
 - **Repository**: [https://github.com/FaserF/EntraMirror](https://github.com/FaserF/EntraMirror)
 - **Add-on Issues**: [https://github.com/FaserF/hassio-addons/issues](https://github.com/FaserF/hassio-addons/issues)
+
+## Optional OIDC SSO & MCP OAuth 2.1
+
+Alongside Microsoft Entra ID SSO, you can enable generic OIDC (`oidc_enabled: true`, `oidc_force_sso: false`, `oidc_seamless_sso: true`, `oidc_issuer_url`, `oidc_client_id`, `oidc_client_secret`) and OAuth 2.1 MCP protection (`mcp_auth_mode: hybrid|oidc|apikey`, `mcp_resource_uri`) while keeping local admin break-glass (`?local=1`) active.

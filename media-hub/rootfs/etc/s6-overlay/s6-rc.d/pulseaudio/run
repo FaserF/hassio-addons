@@ -1,0 +1,16 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck shell=bash
+
+bashio::log.info "Starting PulseAudio virtual audio sink (revera_sink)..."
+mkdir -p /tmp /run/pulse
+rm -f /tmp/pulse-socket
+
+# Start PulseAudio in foreground with virtual null sink for ffmpeg capture
+exec pulseaudio \
+    --disallow-exit \
+    --exit-idle-time=-1 \
+    --disable-shm=true \
+    --load="module-native-protocol-unix socket=/tmp/pulse-socket auth-anonymous=1" \
+    --load="module-null-sink sink_name=revera_sink sink_properties=device.description=ReveraVirtualSink" \
+    --load="module-always-sink" \
+    -n

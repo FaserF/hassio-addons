@@ -1,0 +1,29 @@
+name: Build & Release Revera Android AIO APK
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: "Release tag to attach APK to"
+        type: string
+        default: ""
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional release tag in FaserF/ha-revera to attach APK to"
+        type: string
+        default: ""
+  release:
+    types: [published]
+
+jobs:
+  android-aio-apk:
+    uses: FaserF/repo-template/.github/workflows/reusable-android-apk.yml@v1.5.3
+    with:
+      project_dir: "media-hub/android-tv"
+      apk_filename: "revera-media-hub-aio.apk"
+      artifact_name: "revera-aio-android-apk"
+      gradle_args: "-PBASE_URL=http://homeassistant.local:8198"
+      sync_repo: "FaserF/ha-revera"
+      sync_tag: ${{ inputs.tag }}
+    secrets: inherit

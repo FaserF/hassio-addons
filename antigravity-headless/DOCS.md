@@ -63,3 +63,8 @@ Leave `config_sync_repo` empty (`""`) to disable external config syncing.
 - **[`blx10/AGY-Context-Plugin`](https://github.com/blx10/AGY-Context-Plugin)** (based on [`ahmetdotsh/agy-context`](https://github.com/ahmetdotsh/agy-context)) for 100% local SQLite & transcript telemetry.
 - **[`yottabit42/antigravity_headless`](https://github.com/yottabit42/antigravity_headless)** for the foundational headless container design.
 - **[`tsl0922/ttyd`](https://github.com/tsl0922/ttyd)** for the Web Terminal.
+- **[`laijsg1/Hachimi`](https://github.com/laijsg1/Hachimi)** for the scoped task-thread, event-collapser, zero-token heartbeat pre-check, failure-diagnostics, and context-checkpoint architecture patterns.
+
+## Optional OIDC SSO
+
+HA Ingress remains authenticated by Supervisor. For external subdomain exposure, set `oidc_enabled: true`, `oidc_force_sso: false`, `oidc_seamless_sso: true`, `oidc_issuer_url`, `oidc_client_id`, `oidc_client_secret`, and optionally `local_admin_password` for break-glass access (`/login?local=1`).

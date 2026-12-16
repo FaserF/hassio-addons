@@ -47,6 +47,8 @@ def _parse_cli_help() -> dict[str, Any]:
     efforts = ["none", "low", "medium", "high", "xhigh", "max"]
     modes = ["accept-edits", "auto", "plan"]
     flags: list[dict[str, str]] = []
+    subcommands: list[dict[str, str]] = []
+    models: list[str] = []
     try:
         h_res = subprocess.run(["agy", "--help"], capture_output=True, text=True, timeout=8, check=False)
         help_txt = (h_res.stdout or "") + "\n" + (h_res.stderr or "")
@@ -58,14 +60,37 @@ def _parse_cli_help() -> dict[str, Any]:
             modes = [x.strip() for x in re.split(r"[,|]", m_mod.group(1)) if x.strip()]
         for m_flag in _FLAG_RE.finditer(help_txt):
             flags.append({"flag": m_flag.group(1), "desc": m_flag.group(2).strip()})
+        in_subs = False
+        for line in help_txt.splitlines():
+            if "Available subcommands:" in line:
+                in_subs = True
+                continue
+            if in_subs:
+                m_sub = re.match(r"^\s{2}([a-zA-Z0-9_-]+)\s{2,}(.+)$", line)
+                if m_sub:
+                    subcommands.append({"name": m_sub.group(1).strip(), "desc": m_sub.group(2).strip()})
+                elif line.strip() and not line.startswith(" "):
+                    in_subs = False
     except (OSError, subprocess.SubprocessError) as exc:
         logger.debug("agy --help probe failed: %s", exc)
+
+    try:
+        m_res = subprocess.run(["agy", "models"], capture_output=True, text=True, timeout=8, check=False)
+        if m_res.returncode == 0 and m_res.stdout.strip():
+            for ln in m_res.stdout.splitlines():
+                tok = ln.strip().split()[0] if ln.strip() else ""
+                if tok and not tok.startswith(("Available", "Model", "---")):
+                    models.append(tok)
+    except (OSError, subprocess.SubprocessError):
+        pass
 
     manifest = {
         "version": version,
         "efforts": efforts,
         "modes": modes,
         "flags": flags,
+        "subcommands": subcommands,
+        "models": models,
         "changelog_url": CHANGELOG_URL,
         "cached_at": int(time.time()),
     }

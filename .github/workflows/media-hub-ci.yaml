@@ -1,0 +1,50 @@
+name: Media Hub App CI
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "media-hub/**"
+      - ".github/workflows/media-hub-ci.yaml"
+  pull_request:
+    branches: [master]
+    paths:
+      - "media-hub/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - name: Install backend & test dependencies
+        run: |
+          pip install -q fastapi uvicorn aiohttp httpx websockets pydantic jinja2 quickjs cryptography pycryptodome qrcode pillow pychromecast zeroconf pyyaml aiosqlite aiomysql python-multipart pytest pytest-asyncio ruff
+      - name: Run ruff lint & compliance check
+        run: |
+          ruff check media-hub/app media-hub/tests
+          python .scripts/check_compliance.py media-hub
+      - name: Run pytest suite
+        working-directory: media-hub
+        run: pytest tests/ -v
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: "npm"
+          cache-dependency-path: media-hub/web/package-lock.json
+      - name: Typecheck & build 120Hz React 19 PWA
+        working-directory: media-hub/web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build

@@ -6,23 +6,31 @@ from __future__ import annotations
 import json
 import logging
 import os
+import platform
 import re
 import shutil
 import subprocess
+import tarfile
+import tempfile
 import threading
 import time
+import urllib.error
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from agy_generate_api import prune_orphaned_summaries, run_generate, sync_companion_mcp
 from agy_quota_probe import (
+    detect_cli_tos_error,
     extract_context_metrics,
     extract_quota_buckets,
     parse_cli_version,
     parse_iso_ts,
     probe_oauth_cloudcode,
+    reconcile_family_accounts,
 )
 from agy_watchdog import (
     get_resume_state,
@@ -76,6 +84,45 @@ _EXHAUST_RE = re.compile(
     r"(RESOURCE_EXHAUSTED|HTTP\s*429|429\s+Too\s+Many\s+Requests|quota\s+exceeded|rate[_\s-]?limit[_\s-]?exceeded)",
     re.IGNORECASE,
 )
+
+
+def _install_latest_cli() -> tuple[bool, str | None]:
+    """Download and atomically install latest Antigravity CLI from official manifest."""
+    arch = "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64"
+    manifest_url = f"https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_{arch}.json"
+    try:
+        req = urllib.request.Request(manifest_url, headers={"User-Agent": "agy-status-server"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            manifest = json.loads(resp.read().decode("utf-8", errors="replace"))
+        dl_url = str(manifest.get("url") or "").strip()
+        if not dl_url:
+            return False, "Missing download URL in manifest"
+        with tempfile.TemporaryDirectory(prefix="agy_upd_") as tmpdir:
+            tgz_path = Path(tmpdir) / "agy.tar.gz"
+            dl_req = urllib.request.Request(dl_url, headers={"User-Agent": "agy-status-server"})
+            with urllib.request.urlopen(dl_req, timeout=90) as dl_resp:
+                tgz_path.write_bytes(dl_resp.read())
+            ext_dir = Path(tmpdir) / "ext"
+            ext_dir.mkdir(parents=True, exist_ok=True)
+            with tarfile.open(tgz_path, "r:gz") as tf:
+                tf.extractall(ext_dir, filter="data")
+            candidates = [
+                p
+                for p in ext_dir.rglob("*")
+                if p.is_file() and (p.name == "agy" or p.name.startswith(("cli", "antigravity")))
+            ]
+            if not candidates:
+                return False, "CLI binary not found in archive"
+            existing = shutil.which("agy")
+            target = Path(existing) if existing else Path("/usr/local/bin/agy")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            staged = target.with_name(f"{target.name}.tmp")
+            shutil.copy2(candidates[0], staged)
+            os.chmod(staged, 0o755)
+            os.replace(staged, target)
+        return True, None
+    except Exception as exc:  # noqa: BLE001
+        return False, str(exc)
 
 
 def _cli_version() -> str | None:
@@ -266,7 +313,26 @@ def _run_agy_usage_json(home_dir: Path | None = None) -> dict[str, Any] | None:
             "AGY_OAUTH_FILE": str(cdir / "antigravity-oauth-token"),
             "AGY_ACCOUNTS_DIR": str(cdir / "accounts"),
         }
-    return _run_json_cmd(["agy", "usage", "--json"], 15, env=env)
+    try:
+        res = subprocess.run(
+            ["agy", "usage", "--json"], capture_output=True, text=True, timeout=15, env=env, check=False
+        )
+        parsed: dict[str, Any] = {}
+        if res.stdout and res.stdout.strip().startswith("{"):
+            try:
+                raw = json.loads(res.stdout)
+                if isinstance(raw, dict):
+                    parsed = raw
+            except json.JSONDecodeError:
+                pass
+        cli_err = detect_cli_tos_error(res.returncode, res.stdout or "", res.stderr or "")
+        if cli_err:
+            parsed.update(cli_err)
+        if parsed:
+            return parsed
+    except (OSError, subprocess.SubprocessError) as exc:
+        LOG.debug("Command agy usage failed: %s", exc)
+    return None
 
 
 def _extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
@@ -324,6 +390,10 @@ def _probe_account_isolated(account_file: Path, email: str, force: bool = False)
             os.chmod(oauth_dst, 0o600)
             usage = _run_agy_usage_json(home_dir=Path(tmp_home))
             buckets = _extract_quota_buckets(usage or {}) if usage else {}
+            if isinstance(usage, dict):
+                for k in ("tos_healthy", "tos_status", "eligible", "quota_exhausted", "family_group"):
+                    if k in usage and usage[k] is not None:
+                        buckets.setdefault(k, usage[k])
             if not buckets or "subscription" not in buckets or buckets.get("gemini_rem") is None:
                 cc_data = probe_oauth_cloudcode(
                     raw_oauth if isinstance(raw_oauth, dict) else {}, cli_ver=_cli_version()
@@ -337,8 +407,9 @@ def _probe_account_isolated(account_file: Path, email: str, force: bool = False)
                 result["eligible"] = False
             if not bool(result.get("tos_healthy", True)):
                 result["eligible"] = False
+            is_neg = result.get("gemini_rem") is None and bool(result.get("tos_healthy", True))
             acct_cache.write_text(
-                json.dumps({"email": email, "ts": now, "negative": result.get("gemini_rem") is None, "data": result}),
+                json.dumps({"email": email, "ts": now, "negative": is_neg, "data": result}),
                 encoding="utf-8",
             )
     except Exception as exc:
@@ -454,12 +525,35 @@ def _probe_all_accounts_quota(force: bool = False) -> dict[str, Any]:
             if stale:
                 _trigger_background_probes(stale)
 
+    family_groups = reconcile_family_accounts(account_quotas)
+    if active_email and active_email in account_quotas:
+        act_info = account_quotas[active_email]
+        for k in (
+            "tos_healthy",
+            "tos_status",
+            "tos_source_account",
+            "quota_exhausted",
+            "family_group",
+            "family_members",
+            "gemini_rem",
+            "claude_rem",
+            "gemini_weekly_rem",
+            "claude_weekly_rem",
+            "gemini_reset",
+            "claude_reset",
+            "gemini_weekly_reset",
+            "claude_weekly_reset",
+        ):
+            if act_info.get(k) is not None:
+                active_quota[k] = act_info[k]
+
     healthy_accounts = sum(1 for info in account_quotas.values() if info.get("eligible", True))
     return {
         **active_quota,
         "accounts": accounts,
         "accounts_count": len(accounts),
         "account_quotas": account_quotas,
+        "family_groups": family_groups,
         "healthy_accounts": healthy_accounts,
     }
 
@@ -507,12 +601,15 @@ def _probe_quota_cached(force: bool = False) -> dict[str, Any]:
             **extract_context_metrics(snap),
         }
         buckets = _extract_quota_buckets(snap or {})
-        if buckets.get("gemini_rem") is None:
+        if buckets.get("gemini_rem") is None or buckets.get("tos_healthy") is None:
             usage = _run_agy_usage_json()
             if usage:
                 for k, v in _extract_quota_buckets(usage).items():
                     if k not in buckets or buckets[k] is None:
                         buckets[k] = v
+                for k in ("tos_healthy", "tos_status", "quota_exhausted", "family_group"):
+                    if usage.get(k) is not None and (k not in buckets or buckets[k] is None):
+                        buckets[k] = usage[k]
         if buckets.get("gemini_rem") is None or "subscription" not in buckets:
             cc_data = probe_oauth_cloudcode(payload, cli_ver=_cli_version())
             for k, v in cc_data.items():
@@ -593,11 +690,34 @@ class Handler(BaseHTTPRequestHandler):
         if local_exhausted:
             health["tos_status"] = "rate_limited"
             health["quota_exhausted_source"] = exhaust_src
+        try:
+            import sys as _sys
+
+            if "/opt/antigravity-mobile" not in _sys.path:
+                _sys.path.insert(0, "/opt/antigravity-mobile")
+            from runtime_api import handle_runtime_get  # type: ignore[import-not-found]
+            from runtime_store import get_runtime_store  # type: ignore[import-not-found]
+
+            _rstore = get_runtime_store()
+            health["active_threads_count"] = _rstore.active_threads_count()
+            health["scheduled_routines_count"] = _rstore.scheduled_routines_count()
+            health["last_diagnosis"] = _rstore.latest_diagnosis()
+        except Exception:
+            _rstore = None
+            handle_runtime_get = None  # type: ignore[assignment]
         if path == "/health":
             self._send_json(200, health)
             return
         if path == "/status":
             self._send_json(200, {**health, **_probe_all_accounts_quota(force=force)})
+            return
+        if (
+            _rstore is not None
+            and handle_runtime_get is not None
+            and path in ("/threads", "/routines", "/checkpoints", "/diagnostics/latest")
+        ):
+            st, payload = handle_runtime_get(_rstore, path)
+            self._send_json(st, payload)
             return
         if path == "/accounts/quotas":
             self._send_json(200, {**health, **_probe_all_accounts_quota(force=force)})
@@ -638,19 +758,13 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(200, {"ok": True, "action": "restart"})
             return
         if path in ("/update", "/update-cli"):
-            res = subprocess.run(
-                [
-                    "bash",
-                    "-c",
-                    "curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr/local/bin && chmod +x /usr/local/bin/agy",
-                ],
-                capture_output=True,
-                text=True,
-                timeout=120,
-                check=False,
-            )
-            LOG.info("CLI update exited %s", res.returncode)
-            self._send_json(200 if res.returncode == 0 else 500, {"ok": res.returncode == 0, "version": _cli_version()})
+            ok, err = _install_latest_cli()
+            ver = _cli_version()
+            LOG.info("CLI update ok=%s version=%s err=%s", ok, ver, err)
+            payload: dict[str, Any] = {"ok": ok, "version": ver}
+            if err:
+                payload["error"] = err
+            self._send_json(200 if ok else 500, payload)
             return
         if path == "/switch":
             self._handle_switch()
@@ -676,6 +790,24 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/accounts/logout":
             self._handle_logout()
             return
+        if path in ("/threads", "/routines", "/checkpoints", "/maintenance/cleanup"):
+            try:
+                import asyncio as _asyncio
+                import sys as _sys
+
+                if "/opt/antigravity-mobile" not in _sys.path:
+                    _sys.path.insert(0, "/opt/antigravity-mobile")
+                from runtime_api import handle_runtime_post  # type: ignore[import-not-found]
+                from runtime_store import get_runtime_store  # type: ignore[import-not-found]
+
+                _rstore = get_runtime_store()
+                body = self._read_json_body() or {}
+                st, payload = _asyncio.run(handle_runtime_post(_rstore, path, body))
+                self._send_json(st, payload)
+                return
+            except Exception as exc:
+                self._send_json(500, {"error": str(exc)})
+                return
         if path == "/cluster/sync":
             if not authorize_cluster_request(self.headers):
                 self._send_json(401, {"error": "unauthorized"})
@@ -733,6 +865,44 @@ class Handler(BaseHTTPRequestHandler):
                     self._send_json(200, {"ok": True, "switched_to": nxt})
                     return
             self._send_json(200, {"ok": True, "switched_to": all_q.get("active_account"), "unchanged": True})
+            return
+        if path == "/cluster/integrations-sync":
+            if not authorize_cluster_request(self.headers):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            body = self._read_json_body() or {}
+            gemini_dir = Path(os.environ.get("AGY_GEMINI_DIR", "/root/.gemini"))
+            res = sync_companion_mcp(body, gemini_dir)
+            self._send_json(200, res)
+            return
+        if path == "/api/generate":
+            if not authorize_cluster_request(self.headers):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            parsed_body = self._read_json_body()
+            if parsed_body is None:
+                self._send_json(400, {"error": "invalid_json", "detail": "Request body must be valid JSON."})
+                return
+            code, res = run_generate(parsed_body, CLI_DATA_DIR)
+            self._send_json(code, res)
+            return
+        if path == "/api/conversations/compact":
+            if not authorize_cluster_request(self.headers):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            c_res = subprocess.run(
+                ["agy", "conversations", "compact", "--yes"], capture_output=True, text=True, timeout=60, check=False
+            )
+            self._send_json(
+                200 if c_res.returncode == 0 else 500,
+                {"ok": c_res.returncode == 0, "output": (c_res.stdout or c_res.stderr or "").strip()},
+            )
+            return
+        if path == "/api/cleanup-orphans":
+            if not authorize_cluster_request(self.headers):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            self._send_json(200, {"ok": True, **prune_orphaned_summaries(CLI_DATA_DIR)})
             return
         self._send_json(404, {"error": "not_found"})
 
@@ -834,6 +1004,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    prune_orphaned_summaries(CLI_DATA_DIR)
     start_watchdog(
         CLI_DATA_DIR,
         agent_activity_fn=_agent_activity,

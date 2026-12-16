@@ -1,0 +1,73 @@
+name: Revera Upstream Spec Sync
+
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  spec_sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check Bot App Secrets
+        id: app-token-check
+        env:
+          BOT_APP_ID: ${{ secrets.BOT_APP_ID }}
+          BOT_PRIVATE_KEY: ${{ secrets.BOT_PRIVATE_KEY }}
+        run: |
+          if [ -n "$BOT_APP_ID" ] && [ -n "$BOT_PRIVATE_KEY" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate GitHub App Bot Token
+        id: app-token
+        if: ${{ steps.app-token-check.outputs.ready == 'true' }}
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          client-id: ${{ secrets.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          token: ${{ steps.app-token.outputs.token || github.token }}
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.15"
+
+      - name: Check upstream Revera extension specs
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
+        run: python .scripts/sync_revera_spec.py
+
+      - name: Open or update PR via faserf-hermes-agent[bot]
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
+        run: |
+          if [ -z "$(git status --porcelain media-hub/)" ]; then
+            echo "No upstream spec changes."
+            exit 0
+          fi
+          git config user.name "faserf-hermes-agent[bot]"
+          git config user.email "342667397+faserf-hermes-agent[bot]@users.noreply.github.com"
+          BRANCH="chore/revera-spec-sync"
+          git checkout -B "$BRANCH"
+          git add media-hub/upstream_spec_state.json media-hub/UPSTREAM_SPEC_DIGEST.md
+          git commit -m "chore(media-hub): sync upstream revera extension specs"
+          git push --force-with-lease origin "$BRANCH"
+          BODY=$(cat media-hub/UPSTREAM_SPEC_DIGEST.md)
+          gh pr create \
+            --base master \
+            --head "$BRANCH" \
+            --title "chore(media-hub): sync Revera extension spec" \
+            --body "$BODY" || gh pr edit "$BRANCH" --body "$BODY"

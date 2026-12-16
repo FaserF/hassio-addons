@@ -3,15 +3,14 @@
 import asyncio
 import logging
 import os
-import re
 import time
 from contextlib import asynccontextmanager
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from starlette.types import ASGIApp, Receive, Scope, Send
 
 from .core.browser_auth import browser_service
 from .core.callbacks import on_shared_key_acquired, on_token_acquired
@@ -26,6 +25,7 @@ from .core.supervisor import (
     register_supervisor_discovery,
     update_activity_timestamp,
 )
+from .ha_addon_base import IngressPrefixMiddleware
 from .routers.auth import router as auth_router
 from .routers.browser_live import router as browser_live_router
 from .routers.findmy import router as findmy_router
@@ -51,30 +51,19 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="Google Auth Hub", lifespan=lifespan)
 
 
-class IngressPrefixMiddleware:
-    """Pure ASGI middleware to normalize Ingress subpath prefixes without BaseHTTPMiddleware stream bugs."""
+class _TrackActivityMiddleware:
+    """Pure ASGI activity tracker avoiding BaseHTTPMiddleware."""
 
-    def __init__(self, asgi_app: ASGIApp) -> None:
+    def __init__(self, asgi_app: Any) -> None:
         self.app = asgi_app
 
-    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] == "http":
+    async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
+        if scope.get("type") == "http":
             update_activity_timestamp()
-            path = re.sub(r"/+", "/", scope.get("path", "/") or "/")
-            ingress_path = ""
-            for raw_key, raw_val in scope.get("headers") or ():
-                if raw_key.lower() == b"x-ingress-path":
-                    ingress_path = raw_val.decode("latin-1")
-                    break
-            if ingress_path:
-                clean_prefix = re.sub(r"/+", "/", ingress_path).rstrip("/")
-                if clean_prefix and path.startswith(clean_prefix):
-                    path = path[len(clean_prefix) :] or "/"
-                    path = re.sub(r"/+", "/", path)
-            scope["path"] = path or "/"
         await self.app(scope, receive, send)
 
 
+app.add_middleware(_TrackActivityMiddleware)
 app.add_middleware(IngressPrefixMiddleware)
 
 
@@ -118,7 +107,13 @@ def _format_last_sync(last_sync_time: float | None) -> str:
 @app.get("/index.html", response_class=HTMLResponse)
 async def get_index(request: Request) -> HTMLResponse:
     """Render Google Auth Hub Ingress Web UI."""
-    root_path = (request.headers.get("X-Ingress-Path") or request.headers.get("x-ingress-path") or "").rstrip("/")
+    root_path = (
+        request.headers.get("X-Forwarded-Prefix")
+        or request.headers.get("x-forwarded-prefix")
+        or request.headers.get("X-Ingress-Path")
+        or request.headers.get("x-ingress-path")
+        or ""
+    ).rstrip("/")
     findmy_validation = validate_findmy_bundle(
         email=state.email,
         master_token=state.master_token,

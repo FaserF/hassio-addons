@@ -62,6 +62,8 @@ node_modules/
 *.bak
 *.exe
 *.pem
+private_plugins/
+**/private_plugins/
 /switchcraft/sources
 /whatsapp/integration
 .ruff_cache/

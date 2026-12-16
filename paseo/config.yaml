@@ -1,6 +1,6 @@
 ---
 name: "Paseo"
-version: "0.3.5"
+version: "0.3.6"
 slug: "paseo"
 description: "Autonomous AI Code Studio & Web IDE powered by OmniRoute and OpenCode."
 url: "https://github.com/FaserF/hassio-addons/tree/master/paseo"
@@ -14,6 +14,8 @@ panel_icon: "mdi:code-tags"
 panel_title: "Paseo"
 homeassistant_api: true
 hassio_api: true
+discovery:
+  - paseo
 map:
   - homeassistant_config:rw
   - share:rw
@@ -32,6 +34,15 @@ options:
   workspace: "/homeassistant"
   developer_recommendations: false
   remote_access: true
+  enable_ha_mcp: true
+  ha_mcp_url: ""
+  ha_mcp_token: ""
+  auto_sync_integrations: true
+  mcphub_url: ""
+  mcphub_api_key: ""
+  agy_url: ""
+  agy_api_key: ""
+  github_token: ""
   max_memory_mb: 0
   cpu_priority: "low"
   log_level: "info"
@@ -43,6 +54,15 @@ schema:
   workspace: "str"
   developer_recommendations: "bool?"
   remote_access: "bool"
+  enable_ha_mcp: "bool?"
+  ha_mcp_url: "str?"
+  ha_mcp_token: "password?"
+  auto_sync_integrations: "bool?"
+  mcphub_url: "str?"
+  mcphub_api_key: "password?"
+  agy_url: "str?"
+  agy_api_key: "password?"
+  github_token: "password?"
   max_memory_mb: "int?"
   cpu_priority: "list(normal|low|idle)?"
   log_level: "list(trace|debug|info|notice|warning|error|fatal)?"

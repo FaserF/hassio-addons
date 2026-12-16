@@ -139,7 +139,7 @@ export const uiAuthMiddleware = (req, res, next) => {
 export const ingressPrefixMiddleware = (req, res, next) => {
   if (req.url.startsWith('//')) req.url = req.url.replace(/\/+/g, '/');
 
-  const ingressPath = req.headers['x-ingress-path'];
+  const ingressPath = req.headers['x-forwarded-prefix'] || req.headers['x-ingress-path'];
   if (ingressPath) {
     const cleanPrefix = ingressPath.replace(/\/$/, '');
     if (req.url.startsWith(cleanPrefix)) {

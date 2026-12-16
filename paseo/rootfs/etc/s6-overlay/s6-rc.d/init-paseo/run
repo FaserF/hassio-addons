@@ -14,6 +14,15 @@ WORKSPACE=$(bashio::config 'workspace')
 LOG_LEVEL=$(bashio::config 'log_level')
 USER_MAX_MEM=$(bashio::config 'max_memory_mb')
 CPU_PRIORITY=$(bashio::config 'cpu_priority')
+ENABLE_HA_MCP=$(bashio::config 'enable_ha_mcp' || echo 'true')
+HA_MCP_URL=$(bashio::config 'ha_mcp_url' || echo '')
+HA_MCP_TOKEN=$(bashio::config 'ha_mcp_token' || echo '')
+AUTO_SYNC_INT=$(bashio::config 'auto_sync_integrations' || echo 'true')
+MCPHUB_URL=$(bashio::config 'mcphub_url' || echo '')
+MCPHUB_API_KEY=$(bashio::config 'mcphub_api_key' || echo '')
+AGY_URL=$(bashio::config 'agy_url' || echo '')
+AGY_API_KEY=$(bashio::config 'agy_api_key' || echo '')
+GITHUB_TOKEN_OPT=$(bashio::config 'github_token' || echo '')
 
 [ -z "${WORKSPACE}" ] && { [ -d "/homeassistant" ] && WORKSPACE="/homeassistant" || WORKSPACE="/config"; }
 [ -z "${MODEL}" ] && MODEL="omniroute/coding-cascade"
@@ -78,7 +87,25 @@ export NICE_VAL=${NICE_VAL}
 export WORKSPACE=${WORKSPACE}
 export PASEO_HOSTNAMES="true"
 export PASEO_ALLOWED_HOSTS="true"
+export PASEO_ENABLE_HA_MCP="${ENABLE_HA_MCP:-true}"
+export HA_MCP_URL="${HA_MCP_URL:-}"
+export HA_MCP_TOKEN="${HA_MCP_TOKEN:-}"
+export PASEO_AUTO_SYNC_INTEGRATIONS="${AUTO_SYNC_INT:-true}"
+export MCPHUB_URL="${MCPHUB_URL:-}"
+export MCPHUB_API_KEY="${MCPHUB_API_KEY:-}"
+export AGY_URL="${AGY_URL:-}"
+export AGY_API_KEY="${AGY_API_KEY:-}"
 EOF
+if [ -n "${GITHUB_TOKEN_OPT:-}" ] && [ "${GITHUB_TOKEN_OPT}" != "null" ]; then
+	if curl -fsS -m 5 -H "Authorization: Bearer ${GITHUB_TOKEN_OPT}" https://api.github.com/user >/dev/null 2>&1; then
+		{
+			echo "export GH_TOKEN=\"${GITHUB_TOKEN_OPT}\""
+			echo "export GITHUB_TOKEN=\"${GITHUB_TOKEN_OPT}\""
+		} >> /run/paseo/env
+	else
+		bashio::log.warning "Configured github_token failed validation (HTTP != 200); withholding GH_TOKEN"
+	fi
+fi
 
 # Ensure workspace and configuration directories exist
 mkdir -p "${WORKSPACE}"

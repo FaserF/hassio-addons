@@ -29,6 +29,15 @@ configuration:
   ui_auth_password:
     name: "UI Passwort"
     description: "Das Passwort für die Web-Oberfläche (Benutzername ist immer 'admin')."
+  incoming_media_chats:
+    name: "Chats für eingehende Medien"
+    description: "Exakte Chat-IDs, kommagetrennt. Leer erlaubt alle Chats."
+  incoming_media_types:
+    name: "Eingehende Medientypen"
+    description: "Kommagetrennte MIME-Typen, z. B. application/pdf. Leer erlaubt alle Typen."
+  incoming_media_ttl_minutes:
+    name: "Lebensdauer temporärer Medien (Minuten)"
+    description: "0 behält die normale Speicherung bei. 1–10080 aktiviert geschützte temporäre Dateien und Löschen nach der Verarbeitung."
   media_folder:
     name: "Medien-Ordner"
     description: "Pfad zu einem öffentlichen Ordner (z.B. /media/whatsapp) zum Speichern empfangener Medien. Falls gesetzt, ist die automatische Bereinigung DEAKTIVIERT."

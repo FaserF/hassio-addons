@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.6 (2026-12-15)
+
+### ✨ New Features
+
+- **paseo:** Parity with antigravity-headless (discovery, mcphub/agy sync, ha_mcp, github_token validation) ([fac19e99d](https://github.com/FaserF/hassio-addons/commit/fac19e99d))
+
 ## 0.3.5 (2026-12-10)
 
 ### 🐛 Bug Fixes

@@ -1,0 +1,87 @@
+# Changelog
+
+## 1.0.7 (2026-12-16)
+
+- Manual release via Orchestrator
+
+## 1.0.6 (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Widen group_sessions token column to VARCHAR(512) ([9d268c852](https://github.com/FaserF/hassio-addons/commit/9d268c852))
+
+## 1.0.5 (2026-12-16)
+
+### ✨ New Features
+
+- **media-hub,tv:** Adopt repo-template@v1.5.2 TvShell, tokens & TV/mobile polish ([c267f25cf](https://github.com/FaserF/hassio-addons/commit/c267f25cf))
+- **media-hub,tv:** 1:1 Revera TvApp + TvNowPlaying + TvShell & repo-template@v1.5.1 ([051682493](https://github.com/FaserF/hassio-addons/commit/051682493))
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Use state.db.backend in debug diagnostics ([1b34533fd](https://github.com/FaserF/hassio-addons/commit/1b34533fd))
+
+### ⚡ Performance
+
+- **media-hub:** Offload QuickJS/CDP calls to threadpool & return search results ([4e5e159c9](https://github.com/FaserF/hassio-addons/commit/4e5e159c9))
+
+## 1.0.4 (2026-12-15)
+
+### ✨ New Features
+
+- **media-hub:** Add structured debug diagnostics for APK, PWA & backend ([a2876af37](https://github.com/FaserF/hassio-addons/commit/a2876af37))
+- **media-hub-apk:** Add AdbDebugReceiver, intent extras & portrait phone orientation ([adfb459ca](https://github.com/FaserF/hassio-addons/commit/adfb459ca))
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Align PWA and backend API routes (/home, /resolve/audio, /lyrics, /recent) ([98e83d4ec](https://github.com/FaserF/hassio-addons/commit/98e83d4ec))
+
+## 1.0.3 (2026-12-15)
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Use str? for optional OIDC URL schema fields ([9df1b03ba](https://github.com/FaserF/hassio-addons/commit/9df1b03ba))
+
+### ⚡ Performance
+
+- **media-hub:** Pool noVNC HTTP proxy and make provider-login/start instant ([041c2dfad](https://github.com/FaserF/hassio-addons/commit/041c2dfad))
+
+## 1.0.2 (2026-12-15)
+
+### ✨ New Features
+
+- **media-hub:** Add OIDC SSO and non-blocking CDP provider login modal ([ca22745e9](https://github.com/FaserF/hassio-addons/commit/ca22745e9))
+- **auth,oidc:** Add optional OIDC SSO, MCP metadata proxy, oauth2-proxy toggles, and remove wealth_ui ([cbf640457](https://github.com/FaserF/hassio-addons/commit/cbf640457))
+
+## 1.0.1 (2026-12-15)
+
+### ✨ New Features
+
+- **media-hub,ci:** Add Revera HomeSpeedDial spring grid and fix root pytest deps ([80c91f0e2](https://github.com/FaserF/hassio-addons/commit/80c91f0e2))
+- **media-hub:** 1:1 Revera OLED/Glass UI and real Spotify/YouTube CDP login ([23742fbbc](https://github.com/FaserF/hassio-addons/commit/23742fbbc))
+
+### 🐛 Bug Fixes
+
+- **ci,mypy:** Exclude duplicate addon app bases and fix Pillow typing ([1e0f79791](https://github.com/FaserF/hassio-addons/commit/1e0f79791))
+- **media-hub,ci:** Resolve ruff UP035/UP041 and private IPv4 check ([2e3e73529](https://github.com/FaserF/hassio-addons/commit/2e3e73529))
+
+## 1.0.0 (2026-12-15)
+
+### ✨ New Features
+
+- **android-aio,pwa:** Add HA-grade error recovery UI, MediaStyle notifications, Android 17 edge-to-edge, and offline-first SW ([56f2462dc](https://github.com/FaserF/hassio-addons/commit/56f2462dc))
+- **media-hub,addons:** Add 120Hz React 19 PWA, Android TV/AIO APK + CI, and roll out ha_addon_base ([84c910bac](https://github.com/FaserF/hassio-addons/commit/84c910bac))
+
+### 🐛 Bug Fixes
+
+- **android-aio:** Use Theme.AppCompat, universal io.github.faserf.revera id, and custom server URL prompt ([df4f31629](https://github.com/FaserF/hassio-addons/commit/df4f31629))
+- **media-hub:** Count sandbox 'bug' outcome toward 3-error auto-disable rule ([79387d727](https://github.com/FaserF/hassio-addons/commit/79387d727))
+
+### 🎨 UI / Translations
+
+- **media-hub:** Unify brand assets via generate_brand_assets.py ([66be948da](https://github.com/FaserF/hassio-addons/commit/66be948da))
+
+### 🔧 Maintenance
+
+- **android-aio,pwa:** Use de.fabiseitz.mediahub package and v1.0.0 ([96566541c](https://github.com/FaserF/hassio-addons/commit/96566541c))
+- **media-hub:** Set official initial release version to 1.0.0 ([74b1ddb20](https://github.com/FaserF/hassio-addons/commit/74b1ddb20))

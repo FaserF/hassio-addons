@@ -23,6 +23,12 @@ from aiohttp import WSMsgType, web
 from cli_capabilities import build_capabilities_snapshot
 from git_ops import git_diff, git_discard, git_stage, git_status
 from login_manager import LoginManager
+from proactive_engine import ProactiveEngine
+from runtime_api import handle_runtime_delete, handle_runtime_get, handle_runtime_post
+from runtime_store import get_runtime_store
+from scrum_api import register_scrum_routes
+from scrum_orchestrator import ScrumOrchestrator
+from scrum_store import get_scrum_store
 from settings_manager import SettingsError, SettingsManager
 
 logging.basicConfig(
@@ -33,6 +39,17 @@ logger = logging.getLogger("antigravity.server")
 
 APP_DIR = Path(__file__).resolve().parent
 STATIC_DIR = APP_DIR / "static"
+
+ACP_KEY: web.AppKey[ACPClient] = web.AppKey("acp", ACPClient)
+LOGIN_MGR_KEY: web.AppKey[LoginManager] = web.AppKey("login_mgr", LoginManager)
+SETTINGS_MGR_KEY: web.AppKey[SettingsManager] = web.AppKey("settings_mgr", SettingsManager)
+TTYD_URL_KEY: web.AppKey[str] = web.AppKey("ttyd_url", str)
+WEBSOCKETS_KEY: web.AppKey[Any] = web.AppKey("websockets", object)
+HTTP_CLIENT_KEY: web.AppKey[Any] = web.AppKey("http_client", object)
+RUNTIME_STORE_KEY: web.AppKey[Any] = web.AppKey("runtime_store", object)
+PROACTIVE_ENGINE_KEY: web.AppKey[ProactiveEngine] = web.AppKey("proactive_engine", ProactiveEngine)
+BOOT_TASK_KEY: web.AppKey[asyncio.Task[None]] = web.AppKey("boot_task", asyncio.Task)
+QUOTA_TASK_KEY: web.AppKey[asyncio.Task[None]] = web.AppKey("quota_task", asyncio.Task)
 
 
 _STATIC_ASSET_ATTR_RE = re.compile(r'((?:href|src)="\./static/[^"?]+\.(?:css|js))(")')
@@ -111,15 +128,38 @@ def create_app(
         middlewares=[_security_and_cache_middleware],
     )
     asset_version = _compute_asset_version()
-    app["acp"] = client
-    app["login_mgr"] = login_mgr
-    app["settings_mgr"] = settings_mgr
-    app["ttyd_url"] = terminal_upstream
-    app["websockets"] = set()
-    app["http_client"] = None
+    app[ACP_KEY] = client
+    app[LOGIN_MGR_KEY] = login_mgr
+    app[SETTINGS_MGR_KEY] = settings_mgr
+    app[TTYD_URL_KEY] = terminal_upstream
+    app[WEBSOCKETS_KEY] = set()
+    app[HTTP_CLIENT_KEY] = None
+    runtime_store = get_runtime_store()
+
+    async def _run_scoped_thread(thread_id: str, prompt: str, _parent_session_id: str | None) -> str:
+        if not client.connected:
+            await client.start()
+        if not client.active_session_id:
+            await client.new_session()
+        res = await client.send_prompt(text=f"[Scoped Thread {thread_id}]\n{prompt}")
+        if res.get("queued"):
+            return f"Queued in session {client.active_session_id or 'default'}"
+        return f"Dispatched in session {client.active_session_id or 'default'}"
+
+    scrum_store = get_scrum_store()
+    scrum_orch_holder: dict[str, ScrumOrchestrator | None] = {"orch": None}
+
+    async def _scrum_tick() -> None:
+        orch = scrum_orch_holder["orch"]
+        if orch is not None:
+            await orch.tick()
+
+    proactive_engine = ProactiveEngine(runtime_store, runner=_run_scoped_thread, scrum_tick_cb=_scrum_tick)
+    app[RUNTIME_STORE_KEY] = runtime_store
+    app[PROACTIVE_ENGINE_KEY] = proactive_engine
 
     async def broadcast_all(payload: dict[str, Any]) -> None:
-        for ws_conn in list(app["websockets"]):
+        for ws_conn in list(app[WEBSOCKETS_KEY]):
             if not ws_conn.closed:
                 try:
                     await ws_conn.send_json(payload)
@@ -128,7 +168,13 @@ def create_app(
 
     async def on_startup(app_inst: web.Application) -> None:
         sync_current_oauth_to_accounts()
-        app_inst["http_client"] = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=None, sock_connect=10))
+        app_inst[HTTP_CLIENT_KEY] = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=None, sock_connect=10))
+        scrum_orch_holder["orch"] = ScrumOrchestrator(
+            scrum_store,
+            client,
+            app_inst[HTTP_CLIENT_KEY],
+            broadcast_all,
+        )
 
         # Try initial ACP connection in background so UI loads instantly even if agy is updating
         async def _boot_acp() -> None:
@@ -139,17 +185,37 @@ def create_app(
             except Exception as exc:
                 logger.warning("Initial ACP boot deferred: %s", exc)
 
-        app_inst["boot_task"] = asyncio.create_task(_boot_acp(), name="acp-boot")
+        app_inst[BOOT_TASK_KEY] = asyncio.create_task(_boot_acp(), name="acp-boot")
+
+        async def _quota_broadcast_loop() -> None:
+            while True:
+                await asyncio.sleep(60)
+                if not app_inst[WEBSOCKETS_KEY]:
+                    continue
+                try:
+                    hc = app_inst.get(HTTP_CLIENT_KEY)
+                    if hc is not None:
+                        quotas = await fetch_accounts_quota(hc, force=False)
+                        await broadcast_all({"type": "accounts_quota", "data": quotas})
+                except asyncio.CancelledError:
+                    raise
+                except Exception as exc:
+                    logger.debug("Periodic quota broadcast skipped: %s", exc)
+
+        app_inst[QUOTA_TASK_KEY] = asyncio.create_task(_quota_broadcast_loop(), name="quota-broadcast")
+        proactive_engine.start()
 
     async def on_cleanup(app_inst: web.Application) -> None:
-        boot_task = app_inst.get("boot_task")
-        if boot_task and not boot_task.done():
-            boot_task.cancel()
-        for ws in list(app_inst["websockets"]):
+        await proactive_engine.stop()
+        for task_key in (BOOT_TASK_KEY, QUOTA_TASK_KEY):
+            task = app_inst.get(task_key)
+            if task and not task.done():
+                task.cancel()
+        for ws in list(app_inst[WEBSOCKETS_KEY]):
             await ws.close(code=1001, message=b"Server shutting down")
         await login_mgr.cancel()
         await client.stop()
-        http_client: aiohttp.ClientSession | None = app_inst.get("http_client")
+        http_client: aiohttp.ClientSession | None = app_inst.get(HTTP_CLIENT_KEY)
         if http_client and not http_client.closed:
             await http_client.close()
 
@@ -202,12 +268,35 @@ def create_app(
                 "workingDir": client.cwd,
                 "sessionId": client.active_session_id,
                 "terminalEnabled": bool(terminal_upstream),
+                **proactive_engine.status_snapshot(),
             }
         )
 
+    async def handle_list_threads(request: web.Request) -> web.Response:
+        status_code, payload = handle_runtime_get(runtime_store, request.path, dict(request.query))
+        return web.json_response(payload, status=status_code)
+
+    async def handle_create_thread(request: web.Request) -> web.Response:
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        status_code, payload = await handle_runtime_post(
+            runtime_store,
+            request.path,
+            body if isinstance(body, dict) else {},
+            engine=proactive_engine,
+            default_session_id=client.active_session_id,
+        )
+        return web.json_response(payload, status=status_code)
+
+    async def handle_delete_routine(request: web.Request) -> web.Response:
+        status_code, payload = handle_runtime_delete(runtime_store, request.match_info.get("routine_id", ""))
+        return web.json_response(payload, status=status_code)
+
     async def handle_accounts_quotas(request: web.Request) -> web.Response:
         force = request.query.get("force", "").strip().lower() in ("1", "true", "yes")
-        http_client: aiohttp.ClientSession = app["http_client"]
+        http_client: aiohttp.ClientSession = app[HTTP_CLIENT_KEY]
         data = await fetch_accounts_quota(http_client, force=force)
         return web.json_response(data)
 
@@ -217,7 +306,7 @@ def create_app(
         except Exception:
             body = {}
         account = str((body or {}).get("account") or "").strip()
-        http_client: aiohttp.ClientSession = app["http_client"]
+        http_client: aiohttp.ClientSession = app[HTTP_CLIENT_KEY]
         res = await switch_account(http_client, account, acp_client=client)
         if res.get("ok"):
             snap = client.snapshot()
@@ -231,7 +320,7 @@ def create_app(
         except Exception:
             body = {}
         account = str((body or {}).get("account") or "").strip()
-        http_client: aiohttp.ClientSession = app["http_client"]
+        http_client: aiohttp.ClientSession = app[HTTP_CLIENT_KEY]
         res = await logout_account(http_client, account, acp_client=client)
         if res.get("ok"):
             snap = client.snapshot()
@@ -246,7 +335,7 @@ def create_app(
     async def handle_ws(request: web.Request) -> web.WebSocketResponse:
         ws = web.WebSocketResponse(heartbeat=25.0, max_msg_size=20 * 1024 * 1024)
         await ws.prepare(request)
-        app["websockets"].add(ws)
+        app[WEBSOCKETS_KEY].add(ws)
 
         async def send_json(payload: dict[str, Any]) -> None:
             if not ws.closed:
@@ -258,21 +347,36 @@ def create_app(
         unsubscribe = client.subscribe(send_json)
 
         try:
+            # Wait briefly for background boot task to avoid concurrent start() race
+            boot_task = app.get(BOOT_TASK_KEY)
+            if boot_task and not boot_task.done():
+                try:
+                    await asyncio.wait_for(asyncio.shield(boot_task), timeout=8.0)
+                except (TimeoutError, asyncio.CancelledError, Exception):
+                    pass
             # Ensure ACP is connected and has an active session on first connect
             if not client.connected:
                 try:
                     await client.start()
                 except Exception as exc:
-                    await send_json({"type": "error", "error": str(exc)})
-            if client.connected and not client.active_session_id:
+                    if not client.auth_required:
+                        logger.warning("ACP start on WS connect deferred: %s", exc)
+            if client.connected and not client.active_session_id and not client.auth_required:
                 try:
                     await client.new_session()
                 except Exception as exc:
-                    await send_json({"type": "error", "error": str(exc)})
+                    if not client.auth_required:
+                        logger.warning("ACP new_session on WS connect deferred: %s", exc)
 
             snap = client.snapshot()
             snap["login"] = login_mgr.snapshot()
             await send_json({"type": "state_sync", "state": snap})
+            if app.get(HTTP_CLIENT_KEY) is not None:
+                try:
+                    quotas = await fetch_accounts_quota(app[HTTP_CLIENT_KEY], force=False)
+                    await send_json({"type": "accounts_quota", "data": quotas})
+                except Exception as exc:
+                    logger.debug("Initial quota push skipped: %s", exc)
 
             async for msg in ws:
                 if msg.type == WSMsgType.TEXT:
@@ -285,13 +389,13 @@ def create_app(
                         await send_json({"type": "error", "error": "WebSocket payload must be a JSON object"})
                         continue
                     await _dispatch_ws_command(
-                        client, login_mgr, broadcast_all, send_json, data, settings_mgr, app["http_client"]
+                        client, login_mgr, broadcast_all, send_json, data, settings_mgr, app[HTTP_CLIENT_KEY]
                     )
                 elif msg.type == WSMsgType.ERROR:
                     logger.warning("WebSocket closed with error: %s", ws.exception())
         finally:
             unsubscribe()
-            app["websockets"].discard(ws)
+            app[WEBSOCKETS_KEY].discard(ws)
 
         return ws
 
@@ -310,7 +414,7 @@ def create_app(
                     "<p>Enable <code>enable_terminal_tab</code> in the add-on configuration to use it.</p></body></html>"
                 ),
             )
-        http_client: aiohttp.ClientSession = app["http_client"]
+        http_client: aiohttp.ClientSession = app[HTTP_CLIENT_KEY]
         tail = request.match_info.get("tail", "")
         target_path = f"/{tail}" if tail else "/"
         if request.query_string:
@@ -408,7 +512,7 @@ def create_app(
                 "visit_url": os.environ.get("AGY_VISIT_REMOTE_URL", "https://antigravity.google"),
             }
         ]
-        http_client: aiohttp.ClientSession = app["http_client"]
+        http_client: aiohttp.ClientSession = app[HTTP_CLIENT_KEY]
         if sup_token:
             url = "http://supervisor/core/api/services/agy_headless/list_servers?return_response"
             try:
@@ -425,20 +529,26 @@ def create_app(
                         )
                         for srv in raw_servers:
                             sid = str(srv.get("id") or "").strip()
-                            base_url = str(srv.get("base_url") or "").strip().rstrip("/")
-                            if not sid or not base_url:
+                            base_url = str(srv.get("base_url") or srv.get("status_url") or "").strip().rstrip("/")
+                            if not sid:
                                 continue
-                            web_url = str(srv.get("web_url") or "").strip().rstrip("/")
-                            if not web_url:
-                                web_url = base_url.replace(":8091", ":7681")
-                            visit_url = str(srv.get("visit_url") or "https://antigravity.google").strip()
                             is_local_entry = (
-                                "local-antigravity" in base_url or "127.0.0.1" in base_url or "localhost" in base_url
+                                srv.get("instance_type") == "addon"
+                                or "antigravity-headless" in base_url
+                                or "local-antigravity" in base_url
+                                or "127.0.0.1" in base_url
+                                or "localhost" in base_url
                             )
+                            visit_url = str(srv.get("visit_url") or "https://antigravity.google").strip()
                             if is_local_entry:
                                 servers_out[0]["visit_url"] = visit_url
                                 servers_out[0]["name"] = str(srv.get("name") or servers_out[0]["name"])
                                 continue
+                            if not base_url:
+                                continue
+                            web_url = str(srv.get("web_url") or "").strip().rstrip("/")
+                            if not web_url:
+                                web_url = base_url.replace(":8091", ":7681") if ":8091" in base_url else base_url
                             server_registry[sid] = {
                                 "id": sid,
                                 "name": str(srv.get("name") or sid),
@@ -466,14 +576,14 @@ def create_app(
         return web.json_response({"ok": True, "servers": servers})
 
     async def handle_capabilities(_request: web.Request) -> web.Response:
-        http_client: aiohttp.ClientSession = app["http_client"]
+        http_client: aiohttp.ClientSession = app[HTTP_CLIENT_KEY]
         caps = await build_capabilities_snapshot(http_client=http_client)
         caps["work_dir"] = work_dir
         caps["visit_remote_url"] = os.environ.get("AGY_VISIT_REMOTE_URL", "https://antigravity.google")
         return web.json_response({"ok": True, **caps})
 
     async def handle_cluster_state(_request: web.Request) -> web.Response:
-        http_client: aiohttp.ClientSession = app["http_client"]
+        http_client: aiohttp.ClientSession = app[HTTP_CLIENT_KEY]
         base = os.environ.get("AGY_STATUS_URL", "http://127.0.0.1:8091").rstrip("/")
         headers = {}
         tok = (os.environ.get("CLUSTER_API_KEY") or os.environ.get("AGY_API_TOKEN") or "").strip()
@@ -488,7 +598,7 @@ def create_app(
             return web.json_response({"ok": False, "error": str(exc)}, status=502)
 
     async def handle_cluster_sync(_request: web.Request) -> web.Response:
-        http_client: aiohttp.ClientSession = app["http_client"]
+        http_client: aiohttp.ClientSession = app[HTTP_CLIENT_KEY]
         base = os.environ.get("AGY_STATUS_URL", "http://127.0.0.1:8091").rstrip("/")
         headers = {"Content-Type": "application/json"}
         tok = (os.environ.get("CLUSTER_API_KEY") or os.environ.get("AGY_API_TOKEN") or "").strip()
@@ -560,7 +670,7 @@ def create_app(
         }
         if srv.get("api_token"):
             headers["Authorization"] = f"Bearer {srv['api_token']}"
-        http_client: aiohttp.ClientSession = app["http_client"]
+        http_client: aiohttp.ClientSession = app[HTTP_CLIENT_KEY]
 
         if request.headers.get("Upgrade", "").lower() == "websocket":
             ws_client = web.WebSocketResponse()
@@ -609,6 +719,15 @@ def create_app(
 
     app.router.add_get("/", handle_index)
     app.router.add_get("/api/health", handle_health)
+    app.router.add_get("/api/threads", handle_list_threads)
+    app.router.add_post("/api/threads", handle_create_thread)
+    app.router.add_get("/api/routines", handle_list_threads)
+    app.router.add_post("/api/routines", handle_create_thread)
+    app.router.add_delete("/api/routines/{routine_id}", handle_delete_routine)
+    app.router.add_get("/api/checkpoints", handle_list_threads)
+    app.router.add_post("/api/checkpoints", handle_create_thread)
+    app.router.add_get("/api/diagnostics/latest", handle_list_threads)
+    app.router.add_post("/api/maintenance/cleanup", handle_create_thread)
     app.router.add_get("/api/servers", handle_servers)
     app.router.add_get("/api/capabilities", handle_capabilities)
     app.router.add_get("/api/cluster/state", handle_cluster_state)
@@ -622,11 +741,22 @@ def create_app(
     app.router.add_get("/api/accounts/quotas", handle_accounts_quotas)
     app.router.add_post("/api/accounts/switch", handle_accounts_switch)
     app.router.add_post("/api/accounts/logout", handle_accounts_logout)
+    register_scrum_routes(
+        app,
+        scrum_store=scrum_store,
+        get_orchestrator=lambda: scrum_orch_holder["orch"],
+        get_http_client=lambda: app.get(HTTP_CLIENT_KEY),
+        acp_client=client,
+    )
     app.router.add_get("/api/artifact-file", handle_artifact_file)
     app.router.add_get("/ws", handle_ws)
     app.router.add_static("/static", STATIC_DIR, show_index=False)
     app.router.add_route("*", "/terminal", handle_terminal_proxy)
     app.router.add_route("*", "/terminal/{tail:.*}", handle_terminal_proxy)
+
+    from oidc_auth import install_oidc_auth
+
+    install_oidc_auth(app)
 
     return app
 

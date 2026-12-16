@@ -1,8 +1,39 @@
 # Changelog
 
+## 1.1.8 (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Use AppKey in server.py, configure pytest loop scope, enhance accounts UI ([414077c1a](https://github.com/FaserF/hassio-addons/commit/414077c1a))
+- **antigravity-headless:** Family ToS/quota sync, Pro Trial limits, READMEs & workflows ([ec6da6a7c](https://github.com/FaserF/hassio-addons/commit/ec6da6a7c))
+
+## 1.1.7 (2026-12-16)
+
+### ✨ New Features
+
+- **antigravity-headless:** V1.1.6 persistent /config/.gemini, Oracle parity sync, session list & cluster discovery ([007d9a305](https://github.com/FaserF/hassio-addons/commit/007d9a305))
+- **auth,oidc:** Add optional OIDC SSO, MCP metadata proxy, oauth2-proxy toggles, and remove wealth_ui ([cbf640457](https://github.com/FaserF/hassio-addons/commit/cbf640457))
+- **antigravity-headless:** Add unified SQLite runtime store, proactive engine, retention cleanup & shared runtime API ([c4f30f385](https://github.com/FaserF/hassio-addons/commit/c4f30f385))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Resolve remaining mypy errors for CI ([7e581ea56](https://github.com/FaserF/hassio-addons/commit/7e581ea56))
+- **antigravity-headless:** Universal CLI updater, live quota WS push & topbar redesign ([6ac24bb3f](https://github.com/FaserF/hassio-addons/commit/6ac24bb3f))
+
+## 1.1.5 (2026-12-15)
+
+### ✨ New Features
+
+- **antigravity-headless:** Mcphub/paseo sync, github_token validation, /api/generate, compact & orphan pruning (credit morhimi/ha-antigravity-app) ([30f9126ae](https://github.com/FaserF/hassio-addons/commit/30f9126ae))
+
+### 📌 Release Note
+
+- Synchronized release with FaserF/ha-agy-headless v1.1.5
+
 ## 1.1.4 (2026-12-15)
 
 ### 📌 Release Note
+
 - Synchronized release with FaserF/ha-agy-headless v1.1.4
 
 ## 1.1.3 (2026-12-15)
@@ -12,6 +43,7 @@
 - **antigravity-headless:** ToS-safe cluster sync, dynamic CLI capabilities, git diff + vscode/paseo, ha-mcp auto-setup, UI/quota/terminal fixes ([68b613d15](https://github.com/FaserF/hassio-addons/commit/68b613d15))
 
 ### 📌 Release Note
+
 - Synchronized release with FaserF/ha-agy-headless v1.1.3
 
 ## 1.1.2 (2026-12-14)
