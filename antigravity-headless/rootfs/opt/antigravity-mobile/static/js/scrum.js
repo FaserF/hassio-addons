@@ -87,7 +87,9 @@
     if (res && res.ok && res.optimized) {
       promptEl.value = res.optimized;
     } else if (window.__agyShowToast) {
-      window.__agyShowToast('OmniRoute Pre-Filter unavailable: ' + ((res && res.error) || 'offline'));
+      window.__agyShowToast(
+        'OmniRoute Pre-Filter unavailable: ' + ((res && res.error) || 'offline')
+      );
     }
   }
 
