@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-15T23:30:07.702682",
+  "timestamp": "2026-12-16T00:06:39.692335",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -270,7 +270,7 @@
       "slug": "media-hub",
       "rel_path": "media-hub",
       "name": "Revera Media Hub",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "description": "Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-media-hub-{arch}",
@@ -773,7 +773,7 @@
     "media-hub/web/src": ["index.css"],
     "media-hub/web/src/shared/addon_ui": ["faserf-tokens.css"],
     "media-hub/web/dist": ["index.html"],
-    "media-hub/web/dist/assets": ["index-7T3B6bng.css", "index-D32vF7h6.js"],
+    "media-hub/web/dist/assets": ["index-CtUoyKoF.js", "index-eUlYpAn_.css"],
     "media-hub/tests": ["test_phase6.py"],
     "media-hub/rootfs/usr/lib/bashio": ["10-integration-install.sh"],
     "media-hub/rootfs/etc/s6-overlay/s6-rc.d/media-hub/scripts": ["10-integration.sh"],
@@ -816,7 +816,7 @@
       "ui_looks.py"
     ],
     "media-hub/app/static": ["index.html"],
-    "media-hub/app/static/assets": ["index-7T3B6bng.css", "index-D32vF7h6.js"],
+    "media-hub/app/static/assets": ["index-CtUoyKoF.js", "index-eUlYpAn_.css"],
     "switch_lan_play": [
       "CHANGELOG.md",
       "DOCS.md",
