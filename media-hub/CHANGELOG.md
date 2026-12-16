@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.8 (2026-12-16)
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Add missing en/de translations for all config options ([4b8a6bdb4](https://github.com/FaserF/hassio-addons/commit/4b8a6bdb4))
+
 ## 1.0.7 (2026-12-16)
 
 - Manual release via Orchestrator
