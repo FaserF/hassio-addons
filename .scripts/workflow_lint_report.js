@@ -134,14 +134,30 @@ module.exports = async ({ github, context, core }) => {
     await core.summary.write();
   }
 
-  // --- Generate PR Comment ---
+  if (isLikelySuccess) {
+    // Zero-spam: remove error label if present and exit without posting a comment.
+    try {
+      await github.rest.issues.removeLabel({
+        owner: context.repo.owner,
+        repo: context.repo.repo,
+        issue_number: context.issue.number,
+        name: 'workflow/lint-error',
+      });
+    } catch (e) {
+      // Label may not exist
+    }
+    if (core) {
+      core.setOutput('has-errors', 'false');
+      core.setOutput('error-count', '0');
+    }
+    return;
+  }
+
+  // --- Generate PR Comment (failures/errors only) ---
   body += '### 🔗 Results\n';
   body += `> 📊 **View Full Report**: [GitHub Step Summary](${workflowRunUrl})\n\n`;
 
-  if (isLikelySuccess) {
-    body += '### ✅ Success\n\n';
-    body += 'No linting issues were found.\n\n';
-  } else if (isInternalError) {
+  if (isInternalError) {
     body += '> [!CAUTION]\n';
     body +=
       '> `actionlint` exited with an error code, but no linting issues were found in stdout.\n\n';

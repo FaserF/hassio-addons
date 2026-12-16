@@ -21,7 +21,7 @@ exclude = '''
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-exclude = ["node_modules", "tmp"]
+exclude = ["node_modules", "tmp", "app[/\\\\]ha_addon_base"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
@@ -46,3 +46,6 @@ ignore_missing_imports = true
 [[tool.mypy.overrides]]
 module = "yaml.*"
 ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"

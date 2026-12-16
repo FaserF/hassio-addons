@@ -15,6 +15,8 @@
 
 ## 📖 About
 
+A web-based news feed (RSS/Atom) reader and aggregator
+
 ## Installation
 
 1. Search for "Tiny Tiny RSS" in the Home Assistant App Store.

@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { getAggregateVotesInPollMessage, decryptPollVote } from '@whiskeysockets/baileys';
 import { logger } from '../../logger.js';
 
@@ -103,6 +104,27 @@ export async function resolvePollVotes(pollUpdate, originalPoll, session) {
 
     if (!decryptedVote) {
       throw decryptionError || new Error('Decryption returned no result');
+    }
+
+    const pollMsg = originalPoll.message || {};
+    const pollOptions =
+      pollMsg.pollCreationMessage?.options ||
+      pollMsg.pollCreationMessageV2?.options ||
+      pollMsg.pollCreationMessageV3?.options ||
+      [];
+
+    if (pollOptions.length > 0) {
+      const optionByHex = new Map();
+      for (const opt of pollOptions) {
+        const name = opt?.optionName || '';
+        const hex = crypto.createHash('sha256').update(Buffer.from(name)).digest('hex');
+        optionByHex.set(hex, name);
+      }
+      const selected = (decryptedVote.selectedOptions || []).map((optHash) => {
+        const hex = Buffer.from(optHash).toString('hex');
+        return optionByHex.get(hex) || 'Unknown';
+      });
+      return { vote: selected, error: null };
     }
 
     const decryptedUpdate = {

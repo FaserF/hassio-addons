@@ -57,6 +57,10 @@ document_root: /share/htdocs
 init_commands: []
 keyfile: privkey.pem
 log_level: notice
+oauth2_proxy:
+  bypass_paths: /api,/webhook,/mcp,/ws,/health
+  enabled: false
+  proxy_url: http://127.0.0.1:4180
 php_ini: default
 ssl: false
 stream_gateway:
@@ -80,16 +84,6 @@ stream_gateway:
   vfs_read_ahead: 64M
   vfs_read_chunk_size: 8M
   vfs_read_chunk_size_limit: 64M
-wealth_ui:
-  base_path: /wealth
-  db_host: core-mariadb
-  db_name: fints_wealth
-  db_password: ''
-  db_port: 3306
-  db_user: fints
-  enabled: false
-  github_ref: main
-  port: 0
 website_name: web.local
 ```
 

@@ -1,15 +1,18 @@
-"""Authentication, real CDP browser login, and account allowlist routes."""
+"""Authentication, real CDP browser login, OIDC SSO, and account allowlist routes."""
 
 from __future__ import annotations
 
+import asyncio
 import os
 import uuid
 from typing import TYPE_CHECKING, Any
 
 from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
 from .auth import SESSION_COOKIE_NAME, AuthPrincipal, is_account_allowed
+from .oidc import build_authorize_url, exchange_callback_code, oidc_config_summary
 
 if TYPE_CHECKING:
     from .main import MediaHubState
@@ -32,63 +35,76 @@ def _normalize_provider(raw: str) -> str:
 
 
 async def _detect_cdp_profile(state: MediaHubState, norm_prov: str) -> dict[str, Any] | None:
+    if not await state.cdp.ensure_connected():
+        return None
+    target_url = "https://open.spotify.com" if norm_prov == "spotify" else "https://music.youtube.com"
+    try:
+        cookies_res = await state.cdp.send("Network.getCookies", {"urls": [target_url]}, timeout_s=3.0)
+    except Exception:  # noqa: BLE001
+        return None
+    cookies = {c.get("name"): c.get("value") for c in cookies_res.get("cookies") or [] if isinstance(c, dict)}
+
+    if norm_prov == "spotify" and cookies.get("sp_dc"):
+        try:
+            eval_res = await state.cdp.send(
+                "Runtime.evaluate",
+                {
+                    "expression": (
+                        "(async () => {"
+                        "  try {"
+                        "    const tokR = await fetch('/get_access_token?reason=transport&productType=web_player');"
+                        "    const tok = await tokR.json();"
+                        "    if (!tok || !tok.accessToken) return null;"
+                        "    const meR = await fetch('https://api.spotify.com/v1/me', {headers: {Authorization: 'Bearer ' + tok.accessToken}});"
+                        "    if (!meR.ok) return null;"
+                        "    const me = await meR.json();"
+                        "    return {provider:'spotify', id:me.id, display_name:me.display_name || me.id, avatar_url:(me.images&&me.images[0]&&me.images[0].url)||'', profile_url:'https://open.spotify.com/user/' + me.id};"
+                        "  } catch (e) { return null; }"
+                        "})()"
+                    ),
+                    "awaitPromise": True,
+                    "returnByValue": True,
+                },
+                timeout_s=4.0,
+            )
+            val = (eval_res.get("result") or {}).get("value")
+            if isinstance(val, dict) and val.get("id"):
+                return val
+        except Exception:  # noqa: BLE001
+            return None
+
+    if norm_prov == "youtube_music" and (cookies.get("SAPISID") or cookies.get("__Secure-3PAPISID")):
+        try:
+            eval_res = await state.cdp.send(
+                "Runtime.evaluate",
+                {
+                    "expression": (
+                        "(() => {"
+                        "  try {"
+                        "    const img = document.querySelector('ytmusic-settings-button img, #avatar-btn img');"
+                        "    const btn = document.querySelector('ytmusic-settings-button, #avatar-btn');"
+                        "    const name = (btn && (btn.getAttribute('aria-label') || btn.title)) || '';"
+                        "    const handleMatch = document.body.innerHTML.match(/@[A-Za-z0-9_.-]{3,30}/);"
+                        "    const handle = handleMatch ? handleMatch[0] : (name || 'ytm_user');"
+                        "    return {provider:'youtube_music', id:handle, display_name:name || handle, avatar_url:(img && img.src) || '', profile_url:'https://music.youtube.com/' + handle};"
+                        "  } catch (e) { return null; }"
+                        "})()"
+                    ),
+                    "returnByValue": True,
+                },
+                timeout_s=3.0,
+            )
+            val = (eval_res.get("result") or {}).get("value")
+            if isinstance(val, dict) and val.get("id"):
+                return val
+        except Exception:  # noqa: BLE001
+            return None
+
     prof = state.extensions.call_ordered("user-profile", {"provider": norm_prov})
     if prof and isinstance(prof.get("result"), dict):
         res_info = prof["result"]
         if res_info.get("id") or res_info.get("profile_url"):
             return res_info
-
-    if not await state.cdp.ensure_connected():
-        return None
-    target_url = "https://open.spotify.com" if norm_prov == "spotify" else "https://music.youtube.com"
-    cookies_res = await state.cdp.send("Network.getCookies", {"urls": [target_url]})
-    cookies = {c.get("name"): c.get("value") for c in cookies_res.get("cookies") or [] if isinstance(c, dict)}
-
-    if norm_prov == "spotify" and cookies.get("sp_dc"):
-        eval_res = await state.cdp.send(
-            "Runtime.evaluate",
-            {
-                "expression": (
-                    "(async () => {"
-                    "  try {"
-                    "    const tokR = await fetch('/get_access_token?reason=transport&productType=web_player');"
-                    "    const tok = await tokR.json();"
-                    "    if (!tok || !tok.accessToken) return null;"
-                    "    const meR = await fetch('https://api.spotify.com/v1/me', {headers: {Authorization: 'Bearer ' + tok.accessToken}});"
-                    "    if (!meR.ok) return null;"
-                    "    const me = await meR.json();"
-                    "    return {provider:'spotify', id:me.id, display_name:me.display_name || me.id, avatar_url:(me.images&&me.images[0]&&me.images[0].url)||'', profile_url:'https://open.spotify.com/user/' + me.id};"
-                    "  } catch (e) { return null; }"
-                    "})()"
-                ),
-                "awaitPromise": True,
-                "returnByValue": True,
-            },
-        )
-        val = (eval_res.get("result") or {}).get("value")
-        return val if isinstance(val, dict) and val.get("id") else None
-
-    if norm_prov == "youtube_music" and (cookies.get("SAPISID") or cookies.get("__Secure-3PAPISID")):
-        eval_res = await state.cdp.send(
-            "Runtime.evaluate",
-            {
-                "expression": (
-                    "(() => {"
-                    "  try {"
-                    "    const img = document.querySelector('ytmusic-settings-button img, #avatar-btn img');"
-                    "    const btn = document.querySelector('ytmusic-settings-button, #avatar-btn');"
-                    "    const name = (btn && (btn.getAttribute('aria-label') || btn.title)) || '';"
-                    "    const handleMatch = document.body.innerHTML.match(/@[A-Za-z0-9_.-]{3,30}/);"
-                    "    const handle = handleMatch ? handleMatch[0] : (name || 'ytm_user');"
-                    "    return {provider:'youtube_music', id:handle, display_name:name || handle, avatar_url:(img && img.src) || '', profile_url:'https://music.youtube.com/' + handle};"
-                    "  } catch (e) { return null; }"
-                    "})()"
-                ),
-                "returnByValue": True,
-            },
-        )
-        val = (eval_res.get("result") or {}).get("value")
-        return val if isinstance(val, dict) and val.get("id") else None
     return None
 
 
@@ -99,11 +115,13 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
     async def auth_me(request: Request) -> dict[str, Any]:
         sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
         principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
+        oidc_info = oidc_config_summary(state.options)
         if not principal:
             return {
                 "authenticated": False,
                 "public_guest_mode_enabled": state.public_guest_mode_enabled,
                 "providers": ["spotify", "youtube_music"],
+                "oidc": oidc_info,
             }
         return {
             "authenticated": True,
@@ -115,7 +133,39 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             "avatar_url": principal.avatar_url,
             "is_admin": principal.is_admin,
             "public_guest_mode_enabled": state.public_guest_mode_enabled,
+            "oidc": oidc_info,
         }
+
+    @router.get("/api/v1/auth/oidc/config")
+    async def oidc_config() -> dict[str, Any]:
+        return oidc_config_summary(state.options)
+
+    @router.get("/api/v1/auth/oidc/login")
+    async def oidc_login(request: Request) -> dict[str, Any]:
+        cfg = oidc_config_summary(state.options)
+        if not cfg["enabled"]:
+            raise HTTPException(status_code=404, detail="OIDC SSO is not configured")
+        proto = request.headers.get("X-Forwarded-Proto") or request.url.scheme or "https"
+        host = request.headers.get("X-Forwarded-Host") or request.headers.get("Host") or request.url.netloc
+        base = (state.public_url or f"{proto}://{host}").rstrip("/")
+        url = await build_authorize_url(state.options, f"{base}/api/v1/auth/oidc/callback")
+        return {"url": url}
+
+    @router.get("/api/v1/auth/oidc/callback")
+    async def oidc_callback(code: str = "", state_param: str = "", request: Request = None) -> RedirectResponse:
+        state_tok = state_param or (request.query_params.get("state", "") if request else "")
+        claims = await exchange_callback_code(state.options, code, state_tok)
+        if not claims:
+            return RedirectResponse(url="/?oidc_error=invalid_oidc_response", status_code=302)
+        sub = str(claims.get("sub") or claims.get("preferred_username") or "oidc_user")
+        name = str(claims.get("name") or claims.get("preferred_username") or claims.get("email") or sub)
+        user_id = f"oidc:{sub}"
+        principal = AuthPrincipal(user_id=user_id, role="owner", provider="oidc", account_handle=sub, display_name=name)
+        await state.users.get_state(user_id, role="owner", provider="oidc", account_handle=sub, display_name=name)
+        cookie = state.auth.issue_session_cookie(principal)
+        resp = RedirectResponse(url="/", status_code=302)
+        resp.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", max_age=30 * 86400)
+        return resp
 
     @router.post("/api/v1/auth/login")
     async def auth_login(req: LoginRequest, response: Response) -> dict[str, Any]:
@@ -200,15 +250,18 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             if norm_prov == "spotify"
             else "https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fmusic.youtube.com%2F"
         )
-        connected = await state.cdp.ensure_connected()
-        if connected:
-            await state.cdp.send("Page.navigate", {"url": login_url})
+
+        async def _nav() -> None:
+            if await state.cdp.ensure_connected():
+                await state.cdp.send("Page.navigate", {"url": login_url}, timeout_s=5.0)
+
+        asyncio.create_task(_nav())
         ticket = state.auth.sign_payload({"purpose": "provider_login", "provider": norm_prov}, ttl_seconds=600)
         response.set_cookie("revera_login_ticket", ticket, httponly=True, samesite="lax", max_age=600)
         return {
             "ok": True,
             "provider": norm_prov,
-            "cdp_connected": connected,
+            "cdp_connected": state.cdp.connected,
             "novnc_enabled": state.novnc_enabled,
             "novnc_url": "novnc/vnc.html?autoconnect=1&resize=scale&path=novnc/websockify",
         }

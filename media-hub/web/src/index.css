@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./shared/addon_ui/faserf-tokens.css";
+@import "./shared/addon_ui/faserf-tokens.css";
 
 @layer base {
   :root {
@@ -82,4 +84,12 @@
   outline: 3px solid var(--revera-accent);
   outline-offset: 4px;
   transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revera-spring,
+  .revera-skeleton {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -691,7 +691,7 @@ class SettingsManager:
             agy = {}
         active_email = ""
         oauth_file = Path(
-            os.environ.get("AGY_OAUTH_FILE", str(self.gemini_dir / "antigravity-cli" / "antigravity-oauth-token"))
+            os.environ.get("AGY_OAUTH_FILE", str(self.home / ".gemini" / "antigravity-cli" / "antigravity-oauth-token"))
         )
         if oauth_file.is_file():
             try:

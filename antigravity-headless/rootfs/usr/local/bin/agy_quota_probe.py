@@ -21,6 +21,104 @@ LOG = logging.getLogger("agy-status-server")
 
 _SEMVER_RE = re.compile(r"\b(\d+\.\d+\.\d+(?:[-+._a-zA-Z0-9]*)?)\b")
 
+_TOS_REASON_TOKENS = (
+    "tos_violation",
+    "terms of service",
+    "terms_of_service",
+    "account_ineligible",
+    "ineligible",
+    "validation_required",
+    "verification_required",
+    "verify your account",
+    "http 403",
+    "403 forbidden",
+    "suspended",
+    "account disabled",
+    "banned",
+)
+_AUTH_ERROR_TOKENS = (
+    "invalid_grant",
+    "token expired",
+    "unauthenticated",
+    "401 unauthorized",
+    "not signed in",
+    "auth_expired",
+)
+_RATE_LIMIT_TOKENS = (
+    "resource_exhausted",
+    "http 429",
+    "429 too many requests",
+    "quota exceeded",
+    "rate_limit",
+    "rate limit",
+)
+_NON_TOS_STATUSES = frozenset(
+    {"ok", "disabled", "rate_limited", "auth_expired", "missing_token", "unauthenticated", "family_quota_exhausted"}
+)
+
+_TIER_LIMITS: dict[str, tuple[str, float, float]] = {
+    "ultra": ("Ultra", 250.0, 25.0),
+    "pro": ("Pro", 100.0, 15.0),
+    "pro_trial": ("Pro Trial", 35.0, 5.0),
+    "free": ("Free", 10.0, 2.0),
+}
+
+
+def normalize_subscription_tier(raw_sub: str | None) -> tuple[str, str, float, float]:
+    """Return (plan_tier, display_label, weekly_budget_usd, five_hour_budget_usd)."""
+    text = str(raw_sub or "").strip()
+    low = text.lower()
+    if not low:
+        return "unknown", "Unknown", 0.0, 0.0
+    if "ultra" in low:
+        return "ultra", *_TIER_LIMITS["ultra"]
+    if "trial" in low and ("pro" in low or "g1" in low or "ai" in low):
+        return "pro_trial", *_TIER_LIMITS["pro_trial"]
+    if "pro" in low or "standard" in low:
+        return "pro", *_TIER_LIMITS["pro"]
+    if "free" in low or "trial" in low:
+        return "free", *_TIER_LIMITS["free"]
+    return "unknown", text, 0.0, 0.0
+
+
+def detect_cli_tos_error(returncode: int, stdout: str, stderr: str) -> dict[str, Any]:
+    """Detect ToS bans, auth errors, or rate limits from CLI stdout/stderr (even on non-zero exit)."""
+    combined = f"{stdout or ''}\n{stderr or ''}".strip()
+    if stdout and stdout.strip().startswith("{"):
+        try:
+            parsed = json.loads(stdout)
+            if isinstance(parsed, dict):
+                tiers = parsed.get("ineligibleTiers")
+                if isinstance(tiers, list) and tiers:
+                    first = tiers[0] if isinstance(tiers[0], dict) else {}
+                    reason = str(first.get("reasonCode") or "account_ineligible").strip().lower()
+                    return {"tos_healthy": False, "tos_status": reason, "eligible": False}
+                err_obj = parsed.get("error") or (parsed.get("command") or {}).get("error")
+                if err_obj:
+                    combined = f"{combined}\n{json.dumps(err_obj)}"
+        except json.JSONDecodeError:
+            pass
+    if returncode == 0 and not any(tok in combined.lower() for tok in _TOS_REASON_TOKENS):
+        return {}
+    low = combined.lower()
+    for tok in _TOS_REASON_TOKENS:
+        if tok in low:
+            status = tok.replace(" ", "_")
+            if tok in ("terms of service", "terms_of_service"):
+                status = "tos_violation"
+            elif tok in ("http 403", "403 forbidden", "verify your account"):
+                status = "verification_required"
+            elif tok in ("account disabled",):
+                status = "account_ineligible"
+            return {"tos_healthy": False, "tos_status": status, "eligible": False}
+    for tok in _AUTH_ERROR_TOKENS:
+        if tok in low:
+            return {"tos_healthy": False, "tos_status": "auth_expired", "eligible": False}
+    for tok in _RATE_LIMIT_TOKENS:
+        if tok in low:
+            return {"quota_exhausted": True, "tos_status": "rate_limited", "eligible": False}
+    return {}
+
 
 def parse_cli_version(stdout: str) -> str | None:
     """Extract clean SemVer string from `agy --version` output."""
@@ -107,7 +205,31 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
     # Subscription / plan calibration (from context-tui --json)
     cal = payload.get("quotaCalibration")
     if isinstance(cal, dict) and cal.get("detectedPlan"):
-        out["subscription"] = str(cal["detectedPlan"])
+        tier_key, tier_label, wk_usd, fh_usd = normalize_subscription_tier(str(cal["detectedPlan"]))
+        out["subscription"] = tier_label
+        out["plan_tier"] = tier_key
+        if wk_usd > 0:
+            out["weekly_budget_usd"] = wk_usd
+            out["five_hour_budget_usd"] = fh_usd
+
+    # Family ID / group if explicitly provided
+    fam_id = (
+        payload.get("familyGroup") or payload.get("family_group") or payload.get("familyId") or payload.get("family_id")
+    )
+    if isinstance(fam_id, str) and fam_id.strip():
+        out["family_group"] = fam_id.strip()
+
+    # Ineligible / ToS fields if present in payload
+    tiers = payload.get("ineligibleTiers")
+    if isinstance(tiers, list) and tiers:
+        first = tiers[0] if isinstance(tiers[0], dict) else {}
+        out["tos_healthy"] = False
+        out["tos_status"] = str(first.get("reasonCode") or "account_ineligible").strip().lower()
+        out["eligible"] = False
+    elif payload.get("tos_healthy") is False:
+        out["tos_healthy"] = False
+        out["tos_status"] = str(payload.get("tos_status") or "tos_violation").strip().lower()
+        out["eligible"] = False
 
     # Unwrap `agy usage --json` (`command.data.groups`) or `context-tui --json` (`liveQuota.groups`)
     cmd_data = (payload.get("command") or {}).get("data") if isinstance(payload.get("command"), dict) else None
@@ -247,9 +369,31 @@ def extract_context_metrics(snap: dict[str, Any] | None) -> dict[str, Any]:
         or _pick_cost_usd(total_cost.get("thirtyDayUsd"))
         or 0.0
     )
+    tier_key, tier_label, tier_wk_usd, tier_fh_usd = normalize_subscription_tier(cal.get("detectedPlan"))
+    raw_wk_budget = cal.get("weeklyBudgetUsd")
+    if (
+        isinstance(raw_wk_budget, (int, float))
+        and float(raw_wk_budget) > 0
+        and not (tier_key == "pro_trial" and float(raw_wk_budget) >= 80.0)
+    ):
+        weekly_budget_usd = float(raw_wk_budget)
+    else:
+        weekly_budget_usd = tier_wk_usd
+    five_hour_budget_usd = tier_fh_usd if tier_fh_usd > 0 else round(weekly_budget_usd * 0.15, 2)
+
     sess_quota_pct = kpis.get("sessionQuotaPct")
-    if sess_quota_pct is None and isinstance(cal.get("weeklyBudgetUsd"), (int, float)) and cal["weeklyBudgetUsd"] > 0:
-        sess_quota_pct = round((cost_today / float(cal["weeklyBudgetUsd"])) * 100.0, 1)
+    if sess_quota_pct is None and weekly_budget_usd > 0:
+        sess_quota_pct = round((cost_today / weekly_budget_usd) * 100.0, 1)
+
+    if (not eta or str(eta).strip().lower() == "idle") and cost_today > 0 and five_hour_budget_usd > 0:
+        ratio = cost_today / five_hour_budget_usd
+        if ratio >= 1.0:
+            eta = "Exhausted"
+        else:
+            rem_hours = max(0.1, (1.0 - ratio) * 5.0)
+            hrs = int(rem_hours)
+            mins = int(round((rem_hours - hrs) * 60))
+            eta = f"~{hrs}h {mins}m" if hrs > 0 else f"~{mins}m"
 
     accts = snap.get("accounts")
     accounts_usage = accts if isinstance(accts, dict) else {"accounts": accts or []}
@@ -270,9 +414,12 @@ def extract_context_metrics(snap: dict[str, Any] | None) -> dict[str, Any]:
         "cost_session_quota_pct": round(float(sess_quota_pct or 0.0), 1),
         "active_conversations": int(active_convs),
         "accounts_usage": accounts_usage,
+        "plan_tier": tier_key,
+        "weekly_budget_usd": weekly_budget_usd,
+        "five_hour_budget_usd": five_hour_budget_usd,
     }
     if isinstance(cal, dict) and cal.get("detectedPlan"):
-        out["subscription"] = str(cal["detectedPlan"])
+        out["subscription"] = tier_label
     return out
 
 
@@ -377,7 +524,12 @@ def probe_oauth_cloudcode(oauth_payload: dict[str, Any], cli_ver: str | None = N
                     tier = data["currentTier"]
                     sub = str(tier.get("name") or tier.get("id") or "").strip()
                     if sub:
-                        out["subscription"] = sub
+                        t_key, t_label, wk_usd, fh_usd = normalize_subscription_tier(sub)
+                        out["subscription"] = t_label
+                        out["plan_tier"] = t_key
+                        if wk_usd > 0:
+                            out["weekly_budget_usd"] = wk_usd
+                            out["five_hour_budget_usd"] = fh_usd
                 tiers = data.get("ineligibleTiers")
                 if isinstance(tiers, list) and tiers:
                     first = tiers[0] if isinstance(tiers[0], dict) else {}
@@ -395,3 +547,116 @@ def probe_oauth_cloudcode(oauth_payload: dict[str, Any], cli_ver: str | None = N
     if isinstance(out.get("gemini_rem"), (int, float)) and out["gemini_rem"] <= 0.05:
         out["quota_exhausted"] = True
     return out
+
+
+def _as_ts(val: Any) -> float | None:
+    if isinstance(val, (int, float)) and float(val) > 0:
+        f = float(val)
+        return f / 1000.0 if f > 1e12 else f
+    if isinstance(val, str) and val.strip():
+        return parse_iso_ts(val.strip())
+    return None
+
+
+def reconcile_family_accounts(account_quotas: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
+    """Group Google Family accounts by shared reset/ID and propagate ToS bans & shared quota."""
+    explicit_groups: dict[str, list[str]] = {}
+    reset_buckets: list[tuple[float, list[str]]] = []
+
+    for email in sorted(account_quotas):
+        info = account_quotas[email]
+        if not isinstance(info, dict):
+            continue
+        fg = info.get("family_group")
+        if isinstance(fg, str) and fg.strip() and not fg.startswith("family_"):
+            explicit_groups.setdefault(fg.strip(), []).append(email)
+            continue
+        rst = _as_ts(info.get("gemini_weekly_reset")) or _as_ts(info.get("claude_weekly_reset"))
+        if rst is None:
+            continue
+        matched = False
+        for bucket_ts, members in reset_buckets:
+            if abs(bucket_ts - rst) <= 2.0:
+                members.append(email)
+                matched = True
+                break
+        if not matched:
+            reset_buckets.append((rst, [email]))
+
+    groups: dict[str, list[str]] = {}
+    for gid, members in explicit_groups.items():
+        if len(members) > 1:
+            groups[gid] = members
+    idx = 1
+    for _, members in reset_buckets:
+        if len(members) > 1:
+            while f"family_{idx}" in groups:
+                idx += 1
+            groups[f"family_{idx}"] = members
+            idx += 1
+
+    quota_fields = (
+        "gemini_rem",
+        "gemini_weekly_rem",
+        "claude_rem",
+        "claude_weekly_rem",
+        "gemini_reset",
+        "claude_reset",
+        "gemini_weekly_reset",
+        "claude_weekly_reset",
+    )
+
+    for gid, members in groups.items():
+        # 1. Find any member with a ToS / ineligibility ban (propagates to entire family)
+        banned_source: tuple[str, str] | None = None
+        for em in members:
+            inf = account_quotas[em]
+            st = str(inf.get("tos_status") or "ok").strip().lower()
+            if inf.get("tos_healthy") is False and st not in _NON_TOS_STATUSES:
+                banned_source = (em, st)
+                break
+
+        # 2. Find freshest member with quota data and any exhausted member
+        freshest_info: dict[str, Any] | None = None
+        freshest_ts = -1.0
+        any_exhausted = False
+        for em in members:
+            inf = account_quotas[em]
+            if inf.get("quota_exhausted"):
+                any_exhausted = True
+            ts = float(inf.get("last_checked") or 0)
+            has_q = inf.get("gemini_rem") is not None or inf.get("claude_rem") is not None
+            if has_q and ts >= freshest_ts:
+                freshest_ts = ts
+                freshest_info = inf
+
+        # 3. Sync family metadata, shared quota, and ToS status across all members
+        for em in members:
+            inf = account_quotas[em]
+            inf["family_group"] = gid
+            inf["family_members"] = members
+            if freshest_info is not None:
+                cur_ts = float(inf.get("last_checked") or 0)
+                for qk in quota_fields:
+                    if inf.get(qk) is None or cur_ts < freshest_ts:
+                        if freshest_info.get(qk) is not None:
+                            inf[qk] = freshest_info[qk]
+            if any_exhausted:
+                inf["quota_exhausted"] = True
+                inf["eligible"] = False
+                if inf.get("gemini_rem") is None or float(inf.get("gemini_rem") or 0) > 0.05:
+                    inf["gemini_rem"] = 0.0
+                if str(inf.get("tos_status") or "ok").lower() == "ok":
+                    inf["tos_status"] = "family_quota_exhausted"
+            if banned_source is not None:
+                src_em, src_st = banned_source
+                inf["tos_healthy"] = False
+                inf["eligible"] = False
+                if em != src_em:
+                    inf["tos_source_account"] = src_em
+                    if str(inf.get("tos_status") or "ok").lower() in ("ok", "family_quota_exhausted"):
+                        inf["tos_status"] = "family_tos_ban"
+                else:
+                    inf["tos_status"] = src_st
+
+    return groups

@@ -170,9 +170,31 @@ def clean_existing_content(content):
     )
     content = re.sub(r"^##\s*(?:📖\s*)?About\s*$", "", content, flags=re.MULTILINE | re.IGNORECASE)
 
+    HEADERS_TO_SKIP = [
+        "## ❤️ Support This Project",
+        "## 🏠 Home Assistant Integration",
+        "## 🐛 Report a Bug",
+        "## 💡 Feature Request",
+        "## 🛠️ Usage & Integration",
+        "## ⚠️ IMPORTANT DISCLAIMERS",
+        "## 🧰 Hardware Requirements",
+        "## Hardware Requirements",
+        "## Requirements",
+        "## 🧰 Versions",
+        "## Versions",
+        "## 📚 Documentation",
+        "## 👨‍💻 Credits & License",
+        "## Credits",
+        "## License",
+        "## ⚙️ Configuration",
+        "## Configuration",
+        "### Options",
+    ]
+
     lines = content.splitlines()
     cleaned_lines = []
     skip_mode = True
+    skip_block = False
 
     for line in lines:
         sline = line.strip()
@@ -233,9 +255,12 @@ def clean_existing_content(content):
                 skip_mode = False
                 continue
 
-            # If we see any other header, it's content
+            # If we see any other header, check if it should be skipped before entering content mode
             if sline.startswith("##"):
                 skip_mode = False
+                if any(sline.startswith(h) for h in HEADERS_TO_SKIP):
+                    skip_block = True
+                    continue
                 cleaned_lines.append(line)
                 continue
 
@@ -249,51 +274,12 @@ def clean_existing_content(content):
 
         else:
             # --- CONTENT PROCESSING (AGGRESSIVE) ---
-
-            # Headers to skip entirely (and their content)
-            HEADERS_TO_SKIP = [
-                "## ❤️ Support This Project",
-                "## 🏠 Home Assistant Integration",
-                "## 🐛 Report a Bug",
-                "## 💡 Feature Request",
-                "## 🛠️ Usage & Integration",
-                "## ⚠️ IMPORTANT DISCLAIMERS",
-                "## 🧰 Hardware Requirements",
-                "## Hardware Requirements",
-                "## Requirements",  # Also skip Requirements header
-                "## 🧰 Versions",
-                "## Versions",
-                "## 📚 Documentation",
-                "## 👨‍💻 Credits & License",
-                "## Credits",
-                "## License",
-                "## ⚙️ Configuration",
-                "## Configuration",
-                "### Options",  # Also skip nested options header
-            ]
-
-            # If we hit one of these headers, skip until the next header
-            matching_header = False
-            for h in HEADERS_TO_SKIP:
-                if sline.startswith(h):
-                    matching_header = True
-                    break
-
-            if matching_header:
-                # Enter a sub-skip mode until next header
-                # We can do this by just not appending and setting a flag
-                # But to keep it simple in this loop, we skip this line and
-                # we need to skip subsequent lines too.
-                # Let's adjust the logic slightly.
-                pass  # Handled below
-
-            # Revised logic for block skipping
             if any(sline.startswith(h) for h in HEADERS_TO_SKIP):
                 skip_block = True
                 continue
 
             # If we were skipping a block and hit a NEW header NOT in HEADERS_TO_SKIP, stop skipping
-            if "skip_block" in locals() and skip_block:
+            if skip_block:
                 if sline.startswith("##"):
                     if not any(sline.startswith(h) for h in HEADERS_TO_SKIP):
                         skip_block = False
@@ -512,12 +498,24 @@ def process_addon(addon_path):
         "wordpress": "WordPress is the world's most popular open-source content management and blogging platform.\n\n### ✨ Features\n\n* **Pre-configured Environment**: Built on Apache with PHP and MariaDB database connectivity.\n* **Extensible & Customizable**: Full access to themes, plugins, and custom PHP scripts.\n* **Ingress & Direct Access**: Accessible through Home Assistant Ingress and dedicated web ports.",
         "tuya-convert": "Tuya-Convert is a specialized firmware flashing utility for Tuya-based IoT devices without opening the device.\n\n### ⚠️ Important Notice\n\n* Many newer Tuya devices manufactured after 2020 have patched bootloaders that block OTA flashing.\n* Use with compatible legacy devices or hardware UART flashing if OTA fails.",
         "sap-abap-cloud-dev": "SAP ABAP Platform Developer Edition provides a local development and learning environment for ABAP and ABAP Cloud.\n\n### ⚠️ Important Notice\n\n* This add-on requires high CPU and RAM resources (minimum 16 GB RAM recommended).\n* Free developer license must be obtained from SAP.",
+        "antigravity-headless": (
+            "Headless Google Antigravity CLI (`agy`) running inside a persistent `tmux` session on a Debian Trixie base, "
+            "complete with Home Assistant Ingress (`ttyd`), optional integrated HA dev test instance, and multi-account quota/ToS monitoring.\n\n"
+            "### ✨ Features\n\n"
+            "* **Persistent Remote Control**: Runs `agy --remote-control` inside `tmux` with web terminal Ingress and automatic OAuth sign-in wizard.\n"
+            "* **Multi-Account & Cluster Sync**: Manages multiple Google accounts, Google Family quota/ToS reconciliation, and ToS-safe cluster peer syncing.\n"
+            "* **Local Telemetry & Token Guard**: Integrates `AGY-Context-Plugin` and `antigravity-token-guard` for local context/cost tracking and instant `429` exhaustion detection.\n"
+            "* **Pre-installed Dev CLI Tools**: Includes `ripgrep` (`rg`), `fd-find` (`fd`), GitHub CLI (`gh`), `uv`/`uvx`, and optional HA MCP + Paseo integration."
+        ),
     }
 
     if body_content.strip() and len(body_content.strip()) > 30 and addon_dirname not in specific_about:
         # Avoid duplicating the text if we already injected it for webserver addons
         if addon_dirname not in WEBSERVER_ADDONS:
-            new_content += body_content + "\n\n"
+            if body_content.lstrip().startswith("##"):
+                new_content += f"{description}\n\n{body_content}\n\n"
+            else:
+                new_content += body_content + "\n\n"
     elif addon_dirname in specific_about:
         new_content += specific_about[addon_dirname] + "\n\n"
     else:
@@ -545,7 +543,7 @@ def process_addon(addon_path):
     new_content += f"Maintained by **{MAINTAINER}**.\n"
 
     # 5. Write
-    with open(readme_path, "w", encoding="utf-8") as f:
+    with open(readme_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(new_content)
 
     print(f"✅ {addon_dirname} Standardized (Beta={is_beta(version)}).")

@@ -4,7 +4,7 @@
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_whatsapp)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-2.2.6-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-whatsapp)
+[![Docker Image](https://img.shields.io/badge/docker-2.2.7-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-whatsapp)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
 > Home Assistant WhatsApp App (Baileys/Node.js).
@@ -15,11 +15,7 @@
 
 ## 📖 About
 
-## 🛠️ Usage & Integration
-
-To actually send messages and automate WhatsApp, you need the **WhatsApp Custom Integration** for Home Assistant.
-
-- **[Official Documentation & Examples](https://faserf.github.io/ha-whatsapp/)**: Comprehensive guide on how to use the `notify` service, send buttons, polls, images, and creating bot automations.
+Home Assistant WhatsApp App (Baileys/Node.js).
 
 ### 🗝️ Native Control Commands
 
@@ -100,12 +96,18 @@ github_token: ''
 group_fetch_cooldown_on_error: 60000
 group_fetch_cooldown_on_rate_limit: 900000
 group_fetch_interval: 300000
+incoming_media_chats: ''
+incoming_media_ttl_minutes: 0
+incoming_media_types: ''
 keep_alive_interval: 30000
 log_level: info
 mark_online: false
 mask_sensitive_data: false
 media_folder: ''
 message_send_interval: 1000
+oauth2_proxy_bypass_paths: /api/webhook,/webhook,/health
+oauth2_proxy_enabled: false
+oauth2_proxy_url: http://127.0.0.1:4180
 reject_unauthorized: true
 reset_session: false
 send_message_timeout: 25000

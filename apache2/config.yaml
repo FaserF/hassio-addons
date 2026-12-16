@@ -31,6 +31,10 @@ options:
   keyfile: privkey.pem
   log_level: "info"
   init_commands: []
+  oauth2_proxy:
+    enabled: false
+    proxy_url: "http://127.0.0.1:4180"
+    bypass_paths: "/api,/webhook,/mcp,/ws,/health"
 schema:
   document_root: str
   php_ini: str
@@ -45,6 +49,10 @@ schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
   init_commands:
     - str?
+  oauth2_proxy:
+    enabled: bool?
+    proxy_url: url?
+    bypass_paths: str?
 ports:
   80/tcp: 80
   443/tcp: 8324

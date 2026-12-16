@@ -366,3 +366,54 @@ The bot can automatically greet new users who send a direct message for the firs
 The Group Moderation Engine, Content Locks, Security Federations, and Group Commands features in this project were inspired by the conceptual architecture of **Miss Rose** and **[AegisBot](https://github.com/FaserF/AegisBot)**.
 
 - **AegisBot Project**: [https://github.com/FaserF/AegisBot](https://github.com/FaserF/AegisBot)
+
+### Restrict incoming media and remove files after processing
+
+For example, download PDFs from one group and remove unprocessed copies after an hour.
+Replace the example with the exact chat ID, not a group name or a participant's number.
+
+```yaml
+media_folder: /media/whatsapp
+incoming_media_chats: '123456789@g.us'
+incoming_media_types: 'application/pdf'
+incoming_media_ttl_minutes: 60
+```
+
+- The chat and MIME lists are comma-separated. Empty lists allow all. Both filters must
+  match before the normal incoming media handler downloads a file. Events and captions
+  still arrive for skipped media, with no saved path or URL. These settings apply to
+  all sessions. They do not restrict other features such as speech recognition, manual
+  forwarding, or copies stored in automation traces.
+- Filtering uses the declared MIME type. When filtering types, PDFs also need a
+  `%PDF-` header before storage. Validate documents separately before processing.
+- The default lifetime of 0 keeps ordinary storage. With 1–10080 minutes, temporary
+  files go in a hidden `.incoming` subdirectory. Use a dedicated folder. The gateway
+  requires its API token for temporary media URLs. Local apps with filesystem access
+  can still read the files. Cleanup runs at startup and every minute while running.
+- Standalone environment variables are `INCOMING_MEDIA_CHATS`, `INCOMING_MEDIA_TYPES`
+  and `INCOMING_MEDIA_TTL_MINUTES`.
+
+For immediate cleanup, configure a Home Assistant REST command using the gateway's
+address and token. Call it **after** your processor has finished reading the file.
+The gateway cannot infer completion from a message being delivered or read.
+
+```yaml
+rest_command:
+  remove_processed_media:
+    url: 'http://GATEWAY:8066/api/incoming-media/{{ filename | urlencode }}'
+    method: DELETE
+    headers:
+      X-Auth-Token: !secret whatsapp_gateway_token
+```
+
+Use this final action in the same automation, after checking the event has a
+temporary PDF and the intended group ID. Retain only the validated result.
+
+```yaml
+- action: rest_command.remove_processed_media
+  data:
+    filename: "{{ trigger.event.data.media_url.split('/') | last }}"
+```
+
+Only gateway-generated temporary filenames are accepted. Repeated deletion returns
+204, invalid filenames return 400. If processing fails before cleanup, expiry still applies.

@@ -174,14 +174,23 @@ def select_best_account(
                 if not prev or int(q.get("last_checked") or 0) > int(prev.get("last_checked") or 0):
                     peer_quotas[em] = q
 
+    busy_families: set[str] = set()
+    for p_act in busy_accounts:
+        q_act = account_quotas.get(p_act) or peer_quotas.get(p_act) or {}
+        fg = q_act.get("family_group")
+        if isinstance(fg, str) and fg:
+            busy_families.add(fg)
+
     candidates: list[dict[str, Any]] = []
     for em in local_accounts:
         q = account_quotas.get(em) or peer_quotas.get(em) or {}
+        if q.get("tos_healthy") is False:
+            continue
         if not q.get("eligible", True) or q.get("quota_exhausted"):
             rst = q.get("gemini_reset") or 0
             if rst and now < float(rst):
                 continue
-            if q.get("tos_healthy") is False:
+            if q.get("quota_exhausted"):
                 continue
 
         rem_5h = q.get("gemini_rem")
@@ -191,10 +200,11 @@ def select_best_account(
         if pct_5h <= 5.0 or pct_wk <= 2.0:
             continue
 
-        # Weight 5h headroom + weekly reserve; penalize accounts currently busy on another node
+        # Weight 5h headroom + weekly reserve; penalize accounts (or family siblings) busy on another node
         score = (0.65 * pct_5h) + (0.35 * pct_wk)
         peers_using = busy_accounts.get(em, [])
-        if peers_using:
+        fg = q.get("family_group")
+        if peers_using or (isinstance(fg, str) and fg in busy_families):
             score -= 45.0
         if em == current_account:
             score += 3.0  # slight hysteresis to avoid unnecessary switches

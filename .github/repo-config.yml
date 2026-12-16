@@ -1,0 +1,42 @@
+# Hermes Fleet Configuration
+type: ha-addon
+profile: full
+openhands:
+  enabled: true
+  auto_triage: true
+  interactive_commands: true
+code_review:
+  enabled: true
+releases:
+  enabled: true
+  post_dev_bump: false
+  auto_beta: false
+  app_release_sync:
+    whatsapp:
+      enabled: true
+      counterpart_repo: FaserF/ha-whatsapp
+      counterpart_type: ha-integration
+    traderepublic:
+      enabled: true
+      counterpart_repo: FaserF/ha-traderepublic
+      counterpart_type: ha-integration
+    antigravity-headless:
+      enabled: true
+      counterpart_repo: FaserF/ha-agy-headless
+      counterpart_type: ha-integration
+permissions:
+  # admins: (optional — omit to auto-detect from repo owner + collaborator write/admin permissions)
+  # admins:
+  #   - FaserF
+  #   - Eidolf
+  allow_collaborators: true
+  public_actions:
+    - review
+    - help
+  restricted_actions:
+    - resolve
+    - autofix
+    - pause
+
+pages:
+  enabled: true
