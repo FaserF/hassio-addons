@@ -14,6 +14,7 @@
 - ⬆️ Update dependency uvicorn to v0.57.0 ([#1511](https://github.com/FaserF/hassio-addons/issues/1511)) ([441345562](https://github.com/FaserF/hassio-addons/commit/441345562))
 
 ### 📌 Release Note
+
 - Rebuild add-on with upstream FaserF/EntraMirror v1.0.2
 
 ## 0.2.3 (2026-12-12)
