@@ -256,7 +256,10 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
                 continue
             rem_f, rst, wk_rem_f, wk_rst = _pick_bucket_window(buckets)
             if rem_f is not None or wk_rem_f is not None or rst is not None:
-                eff_rem = rem_f if rem_f is not None else wk_rem_f
+                if rem_f is not None and wk_rem_f is not None:
+                    eff_rem: float | None = min(rem_f, wk_rem_f)
+                else:
+                    eff_rem = rem_f if rem_f is not None else wk_rem_f
                 if kind == "gemini":
                     out.update(
                         {
@@ -301,9 +304,21 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
                 )
                 break
 
+    g_wk = out.get("gemini_weekly_rem")
     g_rem = out.get("gemini_rem")
-    if isinstance(g_rem, (int, float)) and g_rem <= 0.05:
+    if isinstance(g_wk, (int, float)) and isinstance(g_rem, (int, float)):
+        out["gemini_rem"] = min(float(g_rem), float(g_wk))
+        g_rem = out["gemini_rem"]
+    elif isinstance(g_wk, (int, float)) and g_rem is None:
+        out["gemini_rem"] = float(g_wk)
+        g_rem = out["gemini_rem"]
+    c_wk = out.get("claude_weekly_rem")
+    c_rem = out.get("claude_rem")
+    if isinstance(c_wk, (int, float)) and isinstance(c_rem, (int, float)):
+        out["claude_rem"] = min(float(c_rem), float(c_wk))
+    if (isinstance(g_rem, (int, float)) and g_rem <= 0.05) or (isinstance(g_wk, (int, float)) and g_wk <= 0.05):
         out["quota_exhausted"] = True
+        out["eligible"] = False
     return out
 
 
@@ -568,7 +583,7 @@ def reconcile_family_accounts(account_quotas: dict[str, dict[str, Any]]) -> dict
         if not isinstance(info, dict):
             continue
         fg = info.get("family_group")
-        if isinstance(fg, str) and fg.strip() and not fg.startswith("family_"):
+        if isinstance(fg, str) and fg.strip():
             explicit_groups.setdefault(fg.strip(), []).append(email)
             continue
         rst = _as_ts(info.get("gemini_weekly_reset")) or _as_ts(info.get("claude_weekly_reset"))
@@ -652,11 +667,29 @@ def reconcile_family_accounts(account_quotas: dict[str, dict[str, Any]]) -> dict
                 src_em, src_st = banned_source
                 inf["tos_healthy"] = False
                 inf["eligible"] = False
+                inf["quota_exhausted"] = True
+                inf["gemini_rem"] = 0.0
+                inf["gemini_weekly_rem"] = 0.0
+                inf["claude_rem"] = 0.0
+                inf["claude_weekly_rem"] = 0.0
                 if em != src_em:
                     inf["tos_source_account"] = src_em
                     if str(inf.get("tos_status") or "ok").lower() in ("ok", "family_quota_exhausted"):
                         inf["tos_status"] = "family_tos_ban"
                 else:
                     inf["tos_status"] = src_st
+            else:
+                gw = inf.get("gemini_weekly_rem")
+                gr = inf.get("gemini_rem")
+                if isinstance(gw, (int, float)):
+                    if isinstance(gr, (int, float)):
+                        inf["gemini_rem"] = min(float(gr), float(gw))
+                    if float(gw) <= 0.05:
+                        inf["quota_exhausted"] = True
+                        inf["eligible"] = False
+                cw = inf.get("claude_weekly_rem")
+                cr = inf.get("claude_rem")
+                if isinstance(cw, (int, float)) and isinstance(cr, (int, float)):
+                    inf["claude_rem"] = min(float(cr), float(cw))
 
     return groups

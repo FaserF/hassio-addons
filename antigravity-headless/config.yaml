@@ -76,6 +76,7 @@ options:
   mariadb_user: ""
   mariadb_password: ""
   mariadb_database: "antigravity_headless"
+  cluster_peers: ""
 schema:
   auto_start_remote_control: "bool"
   auto_resume_tasks: "bool"
@@ -122,4 +123,5 @@ schema:
   mariadb_user: "str?"
   mariadb_password: "password?"
   mariadb_database: "str?"
+  cluster_peers: "str?"
 image: "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}"
