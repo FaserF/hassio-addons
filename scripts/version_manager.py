@@ -26,8 +26,10 @@ VER_RE = re.compile(
 
 
 def _read_hermes_config() -> dict[str, object]:
-    """Read .github/hermes-repo.yml safely without hard dependencies."""
-    cfg_path = Path(".github/hermes-repo.yml")
+    """Read .github/repo-config.yml (or legacy hermes-repo.yml) safely without hard dependencies."""
+    cfg_path = Path(".github/repo-config.yml")
+    if not cfg_path.is_file():
+        cfg_path = Path(".github/hermes-repo.yml")
     if not cfg_path.is_file():
         return {}
     text = cfg_path.read_text(encoding="utf-8", errors="ignore")
