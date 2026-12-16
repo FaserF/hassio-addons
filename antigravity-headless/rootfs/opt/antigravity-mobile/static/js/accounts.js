@@ -168,16 +168,24 @@
       accountList.forEach((email) => {
         const info = quotas[email] || {};
         const isActive = email === active;
-        const gPct = rawPct(info.gemini_rem ?? (isActive ? d.gemini_rem : null));
-        const gwPct = rawPct(info.gemini_weekly_rem ?? (isActive ? d.gemini_weekly_rem : null));
-        const cPct = rawPct(info.claude_rem ?? (isActive ? d.claude_rem : null));
+        const tosOk = info.tos_healthy !== false;
+        let gwPct = rawPct(info.gemini_weekly_rem ?? (isActive ? d.gemini_weekly_rem : null));
+        let gPct = rawPct(info.gemini_rem ?? (isActive ? d.gemini_rem : null));
+        let cPct = rawPct(info.claude_rem ?? (isActive ? d.claude_rem : null));
+        if (!tosOk) {
+          gPct = 0;
+          gwPct = 0;
+          cPct = 0;
+        } else {
+          if (gwPct !== null && gPct !== null) gPct = Math.min(gPct, gwPct);
+          if (gwPct === 0) gPct = 0;
+        }
         const gReset = fmtCountdown(info.gemini_reset ?? (isActive ? d.gemini_reset : null));
         const gwReset = fmtCountdown(
           info.gemini_weekly_reset ?? (isActive ? d.gemini_weekly_reset : null)
         );
         const cReset = fmtCountdown(info.claude_reset ?? (isActive ? d.claude_reset : null));
-        const tosOk = info.tos_healthy !== false;
-        const exhausted = Boolean(info.quota_exhausted);
+        const exhausted = Boolean(info.quota_exhausted) || gwPct === 0 || gPct === 0;
 
         let badgeClass = 'acct-badge acct-badge-ok';
         let badgeText = 'Ready';
