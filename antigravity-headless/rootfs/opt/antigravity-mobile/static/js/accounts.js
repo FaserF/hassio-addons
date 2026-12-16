@@ -183,10 +183,13 @@
         let badgeText = 'Ready';
         if (!tosOk) {
           badgeClass = 'acct-badge acct-badge-crit';
-          badgeText = 'ToS Alert';
+          badgeText =
+            info.tos_status === 'family_tos_ban'
+              ? `Family ToS${info.tos_source_account ? ` (${info.tos_source_account})` : ''}`
+              : info.tos_status || 'ToS Alert';
         } else if (exhausted) {
           badgeClass = 'acct-badge acct-badge-warn';
-          badgeText = 'Exhausted';
+          badgeText = info.tos_status === 'family_quota_exhausted' ? 'Family Exhausted' : 'Exhausted';
         } else if (isActive) {
           badgeClass = 'acct-badge acct-badge-active';
           badgeText = 'Active';
@@ -196,10 +199,19 @@
         const top = el('div', 'acct-card-top');
         const emailWrap = el('div', 'acct-email-wrap');
         emailWrap.appendChild(el('div', 'acct-email', email));
-        if (info.subscription) {
-          emailWrap.appendChild(el('span', 'acct-sub', info.subscription));
+        const subText =
+          info.plan_tier === 'pro_trial'
+            ? 'Pro Trial ($35/wk)'
+            : info.plan_tier === 'pro'
+              ? 'Pro ($100/wk)'
+              : info.subscription || '';
+        if (subText) {
+          emailWrap.appendChild(el('span', 'acct-sub', subText));
         }
         const badges = el('div', 'acct-badges');
+        if (info.family_group) {
+          badges.appendChild(el('span', 'acct-badge acct-badge-ok', info.family_group));
+        }
         badges.appendChild(el('span', badgeClass, badgeText));
         top.append(emailWrap, badges);
         card.appendChild(top);
