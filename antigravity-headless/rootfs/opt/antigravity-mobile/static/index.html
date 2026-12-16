@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./static/css/settings.css" />
   <link rel="stylesheet" href="./static/css/accounts.css" />
   <link rel="stylesheet" href="./static/css/scrum.css" />
+  <link rel="stylesheet" href="./static/css/usage.css" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -89,6 +90,9 @@
           </div>
 
           <div class="topbar-actions">
+            <button id="btn-top-usage" class="icon-btn" type="button" aria-label="Usage &amp; Speed Monitor" title="Usage &amp; Speed Monitor">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+            </button>
             <button id="btn-top-scrum" class="icon-btn" type="button" aria-label="Scrum Dashboard" title="24/7 Scrum Dashboard & Queue">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>
             </button>
@@ -336,6 +340,22 @@
     </div>
   </div>
 
+  <!-- Usage & Speed Monitor Modal -->
+  <div id="usage-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="usage-modal-title">
+    <div class="modal-card usage-modal-card">
+      <div class="modal-header">
+        <h2 id="usage-modal-title">Usage &amp; Speed Monitor</h2>
+        <div class="modal-header-actions">
+          <button id="btn-refresh-usage" type="button" class="text-btn">Refresh</button>
+          <button id="btn-close-usage" type="button" class="icon-btn" aria-label="Close Usage Monitor">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="usage-modal-body" class="info-modal-body"></div>
+    </div>
+  </div>
+
   <!-- Scrum Dashboard Modal -->
   <div id="scrum-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scrum-modal-title">
     <div class="modal-card scrum-modal-card">
@@ -361,6 +381,7 @@
   <script src="./static/js/settings.js"></script>
   <script src="./static/js/accounts.js"></script>
   <script src="./static/js/scrum.js"></script>
+  <script src="./static/js/usage.js"></script>
   <script src="./static/app.js"></script>
 </body>
 </html>

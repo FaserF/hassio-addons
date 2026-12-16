@@ -242,7 +242,7 @@ export AGY_USAGE_MONITOR_URL="http://127.0.0.1:7683"
 if [ -f "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" ] && command -v node >/dev/null 2>&1; then
 	(
 		while true; do
-			HOST=127.0.0.1 PORT=7683 node "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" >/dev/null 2>&1 || true
+			node "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" --host 127.0.0.1 --port 7683 >/dev/null 2>&1 || true
 			sleep 3
 		done
 	) &
@@ -272,7 +272,7 @@ export AGY_USAGE_MONITOR_URL="http://127.0.0.1:7683"
 if [ -f "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" ] && command -v node >/dev/null 2>&1; then
 	(
 		while true; do
-			HOST=127.0.0.1 PORT=7683 node "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" >/dev/null 2>&1 || true
+			node "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" --host 127.0.0.1 --port 7683 >/dev/null 2>&1 || true
 			sleep 3
 		done
 	) &

@@ -1,0 +1,172 @@
+"""FastAPI bridge for yuhuan-dev/antigravity-usage-monitor (local-first telemetry & sessions)."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import os
+import shutil
+from pathlib import Path
+from typing import Any
+
+import aiohttp
+from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse
+
+logger = logging.getLogger("antigravity.routers.usage")
+
+router = APIRouter(prefix="/api/usage", tags=["usage"])
+
+UM_URL = os.environ.get("AGY_USAGE_MONITOR_URL", "http://127.0.0.1:7683").rstrip("/")
+UM_DIR = Path(os.environ.get("AGY_USAGE_MONITOR_DIR", "/usr/local/share/antigravity/usage-monitor"))
+
+
+def _cli_usage_script() -> Path:
+    return UM_DIR / "sidecars" / "panel" / "cli-usage.mjs"
+
+
+async def _fetch_um_json(hc: aiohttp.ClientSession, path: str) -> dict[str, Any] | None:
+    try:
+        async with hc.get(f"{UM_URL}{path}", timeout=aiohttp.ClientTimeout(total=3)) as resp:
+            if resp.status == 200:
+                data = await resp.json(content_type=None)
+                if isinstance(data, dict):
+                    return data
+    except Exception:
+        pass
+    return None
+
+
+async def _run_cli_usage_json() -> dict[str, Any] | None:
+    script = _cli_usage_script()
+    node_bin = shutil.which("node")
+    if not node_bin or not script.is_file():
+        return None
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            node_bin,
+            str(script),
+            "--json",
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        stdout, _ = await asyncio.wait_for(proc.communicate(), timeout=5.0)
+        if proc.returncode == 0 and stdout:
+            data = json.loads(stdout.decode("utf-8", errors="replace"))
+            return data if isinstance(data, dict) else None
+    except Exception as exc:
+        logger.debug("cli-usage.mjs fallback failed: %s", exc)
+    return None
+
+
+def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
+    """Normalize antigravity-usage-monitor payload into a stable HA + Web UI schema."""
+    if not raw:
+        return {
+            "available": False,
+            "tps": None,
+            "ttft_ms": None,
+            "cache_hit_rate_pct": None,
+            "context_usage_pct": None,
+            "today_tokens": 0,
+            "today_cost_usd": 0.0,
+            "usage_7d": {},
+            "usage_30d": {},
+            "top_models": [],
+            "top_projects": [],
+            "subagent_stats": {},
+            "active_session_tokens": 0,
+        }
+
+    perf = raw.get("performance") or raw.get("speed") or {}
+    consumption = raw.get("consumption") or {}
+    presets = consumption.get("presets") or {}
+    active_conv = raw.get("activeConversation") or {}
+    today = raw.get("today") or presets.get("today") or presets.get("day") or {}
+    ctx = raw.get("context") or active_conv.get("context") or {}
+
+    tps = perf.get("tps") if perf.get("tps") is not None else (active_conv.get("tps") if active_conv.get("tps") is not None else raw.get("tps"))
+    ttft = perf.get("ttftMs") if perf.get("ttftMs") is not None else (active_conv.get("ttftMs") if active_conv.get("ttftMs") is not None else raw.get("ttft_ms"))
+    cache_hit = (
+        perf.get("cacheHitRate")
+        if perf.get("cacheHitRate") is not None
+        else (active_conv.get("cacheHitRate") if active_conv.get("cacheHitRate") is not None else raw.get("cache_hit_rate_pct"))
+    )
+    ctx_pct = (
+        ctx.get("percent")
+        if ctx.get("percent") is not None
+        else (active_conv.get("contextPercent") if active_conv.get("contextPercent") is not None else raw.get("context_usage_pct"))
+    )
+    models = raw.get("models") or raw.get("top_models") or raw.get("modelBreakdown") or []
+    if isinstance(models, dict):
+        models = [{"name": k, **(v if isinstance(v, dict) else {"totalTokens": v})} for k, v in models.items()]
+    projects = raw.get("projects") or raw.get("top_projects") or consumption.get("topWorkspaces") or []
+
+    return {
+        "available": True,
+        "tps": tps,
+        "ttft_ms": ttft,
+        "cache_hit_rate_pct": cache_hit,
+        "context_usage_pct": ctx_pct,
+        "today_tokens": int(today.get("totalTokens") or today.get("tokens") or raw.get("today_tokens") or 0),
+        "today_cost_usd": round(float(today.get("costUsd") or today.get("cost") or raw.get("today_cost_usd") or 0.0), 4),
+        "usage_7d": raw.get("last7d") or raw.get("usage_7d") or presets.get("7d") or presets.get("week") or {},
+        "usage_30d": raw.get("last30d") or raw.get("usage_30d") or presets.get("30d") or presets.get("month") or {},
+        "top_models": list(models)[:10],
+        "top_projects": list(projects)[:10],
+        "subagent_stats": raw.get("subagents") or raw.get("subagent_stats") or consumption.get("sourcesBreakdown") or {},
+        "active_session_tokens": int(ctx.get("totalTokens") or active_conv.get("totalTokens") or raw.get("active_session_tokens") or 0),
+        "raw": raw,
+    }
+
+
+async def collect_usage_summary(hc: aiohttp.ClientSession) -> dict[str, Any]:
+    """Fetch usage summary from internal usage-monitor daemon or cli-usage.mjs."""
+    raw = (
+        await _fetch_um_json(hc, "/api/telemetry")
+        or await _fetch_um_json(hc, "/api/summary")
+        or await _run_cli_usage_json()
+    )
+    return normalize_usage_summary(raw)
+
+
+@router.get("/summary")
+async def usage_summary(request: Request) -> dict[str, Any]:
+    data = await collect_usage_summary(request.app.state.http_client)
+    return {"ok": True, **data}
+
+
+@router.get("/sessions")
+async def usage_sessions(request: Request) -> dict[str, Any]:
+    data = await _fetch_um_json(request.app.state.http_client, "/api/sessions/list")
+    return {"ok": data is not None, "sessions": (data or {}).get("sessions", (data or {}).get("items", []))}
+
+
+@router.post("/sessions/migrate")
+async def usage_sessions_migrate(request: Request) -> JSONResponse:
+    hc: aiohttp.ClientSession = request.app.state.http_client
+    body = await request.json()
+    try:
+        async with hc.post(
+            f"{UM_URL}/api/session-migration/migrate",
+            json=body,
+            timeout=aiohttp.ClientTimeout(total=15),
+        ) as resp:
+            data = await resp.json(content_type=None)
+            return JSONResponse(data if isinstance(data, dict) else {"ok": resp.status < 400}, status_code=resp.status)
+    except Exception as exc:
+        return JSONResponse({"ok": False, "error": str(exc)}, status_code=502)
+
+
+@router.get("/heatmap")
+async def usage_heatmap(request: Request) -> dict[str, Any]:
+    data = await _fetch_um_json(request.app.state.http_client, "/api/telemetry")
+    consumption = (data or {}).get("consumption") or {}
+    return {"ok": data is not None, "trendSeries": consumption.get("trendSeries", []), "monthlySeries": consumption.get("monthlySeries", [])}
+
+
+@router.get("/export")
+async def usage_export(request: Request, format: str = "json") -> JSONResponse:
+    summary = await collect_usage_summary(request.app.state.http_client)
+    return JSONResponse({"ok": True, "format": format, "data": summary})

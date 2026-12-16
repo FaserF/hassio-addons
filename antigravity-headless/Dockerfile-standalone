@@ -19,7 +19,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     openssh-client \
     python3 \
     python3-aiohttp \
+    python3-pip \
     python3-requests \
+    python3-venv \
     python3-yaml \
     python-is-python3 \
     sqlite3 \
@@ -47,29 +49,37 @@ RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr
     && (curl -fsSL https://herdr.dev/install.sh | sh || true) \
     && (curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh || true)
 
-# Install Bun (fast ~50ms runtime for AGY-Context-Plugin) with Node.js 24 LTS fallback on incompatible ARM64 CPUs
-RUN (curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr/local bash && /usr/local/bin/bun --version) || \
-    (curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
-     && apt-get install -y --no-install-recommends nodejs \
-     && rm -rf /var/lib/apt/lists/*)
+# Install Node.js 26 (runtime for antigravity-usage-monitor)
+RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
+    && apt-get install -y --no-install-recommends nodejs \
+    && rm -rf /var/lib/apt/lists/*
 
-# Pre-install blx10/AGY-Context-Plugin (100% local SQLite & transcript telemetry + agy usage --json)
-RUN git clone --depth 1 https://github.com/blx10/AGY-Context-Plugin.git /tmp/agy-context-plugin \
-    && mkdir -p /usr/local/share/antigravity/plugins \
-    && cp -a /tmp/agy-context-plugin/tui/context-tui /usr/local/share/antigravity/plugins/context-tui \
-    && rm -rf /tmp/agy-context-plugin /usr/local/share/antigravity/plugins/context-tui/.git
+# Pre-install yuhuan-dev/antigravity-usage-monitor (unmodified upstream clone for easy updates)
+ARG USAGE_MONITOR_REF="main"
+RUN git clone --depth 1 --branch "${USAGE_MONITOR_REF}" https://github.com/yuhuan-dev/antigravity-usage-monitor.git /usr/local/share/antigravity/usage-monitor \
+    && rm -rf /usr/local/share/antigravity/usage-monitor/.git
 
 # Pre-install zackruce/antigravity-token-guard (5-layer token-saving & prompt-cache pipeline)
 RUN git clone --depth 1 https://github.com/zackruce/antigravity-token-guard.git /usr/local/share/antigravity/antigravity-token-guard \
     && rm -rf /usr/local/share/antigravity/antigravity-token-guard/.git
 
+# Dedicated FastAPI + Google Antigravity SDK venv
+ENV AGY_API_VENV=/opt/agy-api-venv
+RUN python3 -m venv "${AGY_API_VENV}" \
+    && "${AGY_API_VENV}/bin/pip" install --no-cache-dir --upgrade pip \
+    && "${AGY_API_VENV}/bin/pip" install --no-cache-dir fastapi "uvicorn[standard]" aiohttp pydantic \
+    && ("${AGY_API_VENV}/bin/pip" install --no-cache-dir google-antigravity || true) \
+    && ln -sf "${AGY_API_VENV}/bin/uvicorn" /usr/local/bin/uvicorn
+
+COPY rootfs/opt/antigravity-api /opt/antigravity-api
 COPY rootfs/opt/antigravity-mobile /opt/antigravity-mobile
 COPY rootfs/opt/ha-agy-harness /opt/ha-agy-harness
 COPY rootfs/usr/share/ttyd/link-fix.js /usr/share/ttyd/link-fix.js
 COPY rootfs/usr/local/bin/agy-attach /usr/local/bin/agy-attach
+COPY rootfs/usr/local/bin/agy_generate_api.py /usr/local/bin/agy_generate_api.py
 COPY rootfs/usr/local/bin/agy_quota_probe.py /usr/local/bin/agy_quota_probe.py
 COPY rootfs/usr/local/bin/agy_watchdog.py /usr/local/bin/agy_watchdog.py
-COPY rootfs/usr/local/bin/agy-status-server.py /usr/local/bin/agy-status-server.py
+COPY rootfs/usr/local/bin/cluster_sync.py /usr/local/bin/cluster_sync.py
 COPY rootfs/usr/local/bin/atg /usr/local/bin/atg
 COPY rootfs/usr/local/bin/entrypoint-standalone.sh /usr/local/bin/entrypoint-standalone.sh
 COPY rootfs/usr/local/bin/host-exec /usr/local/bin/host-exec
@@ -79,14 +89,14 @@ COPY rootfs/usr/local/bin/terminal-entrypoint /usr/local/bin/terminal-entrypoint
 COPY rootfs/usr/local/bin/setup-ha-harness.sh /usr/local/bin/setup-ha-harness.sh
 COPY rootfs/etc/cron.d/antigravity-token-guard /etc/cron.d/antigravity-token-guard
 
-RUN chmod +x /usr/local/bin/agy-attach /usr/local/bin/agy_watchdog.py /usr/local/bin/agy-status-server.py /usr/local/bin/atg /usr/local/bin/entrypoint-standalone.sh /usr/local/bin/host-exec /usr/local/bin/ha-api /usr/local/bin/prepare-ttyd-ui /usr/local/bin/terminal-entrypoint /usr/local/bin/setup-ha-harness.sh /opt/ha-agy-harness/hooks/*.sh \
+RUN chmod +x /usr/local/bin/agy-attach /usr/local/bin/agy_watchdog.py /usr/local/bin/atg /usr/local/bin/entrypoint-standalone.sh /usr/local/bin/host-exec /usr/local/bin/ha-api /usr/local/bin/prepare-ttyd-ui /usr/local/bin/terminal-entrypoint /usr/local/bin/setup-ha-harness.sh /opt/ha-agy-harness/hooks/*.sh \
     && chmod 0644 /etc/cron.d/antigravity-token-guard \
     && /usr/local/bin/prepare-ttyd-ui || true
 
-EXPOSE 8091 7681
+EXPOSE 7681
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD ["sh", "-c", "curl --fail -s http://127.0.0.1:8091/health >/dev/null && curl --fail -s http://127.0.0.1:7681/api/health >/dev/null"]
+    CMD ["sh", "-c", "curl --fail -s http://127.0.0.1:7681/api/health >/dev/null"]
 
 ENTRYPOINT ["/usr/local/bin/entrypoint-standalone.sh"]
 

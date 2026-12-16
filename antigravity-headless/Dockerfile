@@ -105,17 +105,15 @@ RUN ARCH="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" \
     && (curl -fsSL https://herdr.dev/install.sh | sh || true) \
     && (curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh || true)
 
-# Install Bun (fast ~50ms runtime for AGY-Context-Plugin) with Node.js 24 LTS fallback on incompatible ARM64 CPUs
-RUN (curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr/local bash && /usr/local/bin/bun --version) || \
-    (curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
-     && apt-get install -y --no-install-recommends nodejs \
-     && rm -rf /var/lib/apt/lists/*)
+# Install Node.js 26 (runtime for antigravity-usage-monitor)
+RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
+    && apt-get install -y --no-install-recommends nodejs \
+    && rm -rf /var/lib/apt/lists/*
 
-# Pre-install blx10/AGY-Context-Plugin (100% local SQLite & transcript telemetry + agy usage --json)
-RUN git clone --depth 1 https://github.com/blx10/AGY-Context-Plugin.git /tmp/agy-context-plugin \
-    && mkdir -p /usr/local/share/antigravity/plugins \
-    && cp -a /tmp/agy-context-plugin/tui/context-tui /usr/local/share/antigravity/plugins/context-tui \
-    && rm -rf /tmp/agy-context-plugin /usr/local/share/antigravity/plugins/context-tui/.git
+# Pre-install yuhuan-dev/antigravity-usage-monitor (unmodified upstream clone for easy updates)
+ARG USAGE_MONITOR_REF="main"
+RUN git clone --depth 1 --branch "${USAGE_MONITOR_REF}" https://github.com/yuhuan-dev/antigravity-usage-monitor.git /usr/local/share/antigravity/usage-monitor \
+    && rm -rf /usr/local/share/antigravity/usage-monitor/.git
 
 # Pre-install zackruce/antigravity-token-guard (5-layer token-saving & prompt-cache pipeline)
 RUN git clone --depth 1 https://github.com/zackruce/antigravity-token-guard.git /usr/local/share/antigravity/antigravity-token-guard \

@@ -15,21 +15,13 @@ if [ ! -e /root/GitHub ]; then
 	ln -sfn /root/workspaces /root/GitHub
 fi
 
-# Seed blx10/AGY-Context-Plugin (tui/context-tui)
-CTX_SRC="/usr/local/share/antigravity/plugins/context-tui"
-CTX_DST="/root/.gemini/config/plugins/context-tui"
-if [ -d "${CTX_SRC}" ]; then
-	mkdir -p "${CTX_DST}"
-	cp -af "${CTX_SRC}/." "${CTX_DST}/"
-fi
-
-# Configure agy CLI statusLine if not already configured
+# Configure yuhuan-dev/antigravity-usage-monitor CLI statusLine
+UM_PANEL="/usr/local/share/antigravity/usage-monitor/sidecars/panel"
 CLI_SETTINGS="/root/.gemini/antigravity-cli/settings.json"
-if [ -d "${CTX_DST}" ] && [ ! -f "${CLI_SETTINGS}" ]; then
+if [ -d "${UM_PANEL}" ] && [ ! -f "${CLI_SETTINGS}" ]; then
 	mkdir -p "$(dirname "${CLI_SETTINGS}")"
-	RUNTIME_BIN="$(command -v bun || command -v node || true)"
-	if [ -n "${RUNTIME_BIN}" ]; then
-		jq -nc --arg cmd "${RUNTIME_BIN} ${CTX_DST}/bin/context-tui.mjs --statusline" \
+	if command -v node >/dev/null 2>&1; then
+		jq -nc --arg cmd "node ${UM_PANEL}/cli-statusline.mjs" \
 			'{statusLine: {command: $cmd, stack_with_default: true}}' >"${CLI_SETTINGS}"
 	fi
 fi
@@ -76,16 +68,38 @@ fi
 # shellcheck disable=SC1091
 [ -f /etc/profile.d/antigravity-ha.sh ] && source /etc/profile.d/antigravity-ha.sh
 
-python3 -u /usr/local/bin/agy-status-server.py &
-
 if [ "${AUTO_START_REMOTE_CONTROL:-false}" = "true" ]; then
 	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
 fi
 
 if [ "${AGY_ENABLE_TERMINAL}" = "true" ]; then
-	ttyd -W -i 127.0.0.1 -p 7682 -d "${TTYD_LOG_LEVEL}" -t titleFixed="Antigravity Terminal" /usr/local/bin/terminal-entrypoint &
+	(
+		while true; do
+			ttyd -W -i 127.0.0.1 -p 7682 -d "${TTYD_LOG_LEVEL}" -t titleFixed="Antigravity Terminal" /usr/local/bin/terminal-entrypoint || true
+			sleep 2
+		done
+	) &
 fi
 
-echo "[antigravity-headless] Standalone container started (node=${AGY_NODE:-standalone}, status=:8091, webui=:7681, log_level=${LOG_LEVEL})"
+echo "[antigravity-headless] Standalone container started (node=${AGY_NODE:-standalone}, fastapi=:7681, log_level=${LOG_LEVEL})"
+export AGY_USAGE_MONITOR_DIR="/usr/local/share/antigravity/usage-monitor"
+export AGY_USAGE_MONITOR_URL="http://127.0.0.1:7683"
+if [ -f "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" ] && command -v node >/dev/null 2>&1; then
+	(
+		while true; do
+			node "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" --host 127.0.0.1 --port 7683 >/dev/null 2>&1 || true
+			sleep 3
+		done
+	) &
+fi
+
 export PORT=7681
-exec python3 -u /opt/antigravity-mobile/server.py
+export PYTHONPATH="/opt/antigravity-api:/opt/antigravity-mobile:/usr/local/bin"
+PY_BIN="${AGY_API_VENV:-/opt/agy-api-venv}/bin/python"
+[ -x "${PY_BIN}" ] || PY_BIN="python3"
+cd /opt/antigravity-api
+while true; do
+	"${PY_BIN}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${LOG_LEVEL}" || true
+	echo "[antigravity-headless] FastAPI uvicorn exited; restarting in 2s..."
+	sleep 2
+done

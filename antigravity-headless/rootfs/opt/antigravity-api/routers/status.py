@@ -1,0 +1,228 @@
+"""Unified status, quota, account rotation, cluster sync, and generation routes."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import os
+import platform
+import time
+from typing import Any
+
+from accounts_quota import fetch_accounts_quota, logout_account, switch_account
+from agy_generate_api import prune_orphaned_summaries, run_generate
+from agy_quota_probe import extract_context_metrics
+from agy_watchdog import get_resume_state, inspect_unfinished_tasks, resume_conversation, set_auto_resume_enabled
+from cli_capabilities import build_capabilities_snapshot
+from cli_updater import get_cli_version, install_latest_cli
+from cluster_sync import (
+    get_cluster_snapshot,
+    import_accounts_map,
+    save_peers,
+    select_best_account,
+    sync_accounts_from_peers,
+    sync_with_peers,
+)
+from config import CLI_DATA_DIR, PORT
+from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse
+from login_manager import LoginManager
+from routers.usage import collect_usage_summary
+
+logger = logging.getLogger("antigravity.routers.status")
+
+router = APIRouter(tags=["status"])
+_START_TS = time.time()
+
+
+async def _collect_status_payload(request: Request) -> dict[str, Any]:
+    """Assemble full node status, quota, CLI version, watchdog, and SDK availability."""
+    acp = request.app.state.acp_client
+    sdk = request.app.state.sdk_runner
+    hc = request.app.state.http_client
+    quotas = await fetch_accounts_quota(hc)
+    cli_ver = await asyncio.to_thread(get_cli_version)
+    ctx_metrics = await asyncio.to_thread(extract_context_metrics, CLI_DATA_DIR)
+    unfinished = await asyncio.to_thread(inspect_unfinished_tasks, CLI_DATA_DIR)
+    resume_state = await asyncio.to_thread(get_resume_state)
+    usage = await collect_usage_summary(hc)
+
+    active = next((a for a in quotas.get("accounts", []) if a.get("active")), None)
+    return {
+        "ok": True,
+        "status": "online",
+        "node": os.environ.get("AGY_NODE", platform.node()),
+        "runtime": os.environ.get("AGY_RUNTIME", "antigravity-headless"),
+        "version": os.environ.get("APP_VERSION", "2.0.0"),
+        "cli_version": cli_ver,
+        "uptime_seconds": int(time.time() - _START_TS),
+        "acp_connected": bool(getattr(acp, "connected", False)),
+        "acp_running": bool(getattr(acp, "is_running", False)),
+        "active_session_id": getattr(acp, "active_session_id", None),
+        "sdk": sdk.status(),
+        "active_account": active.get("email") if active else None,
+        "accounts_count": len(quotas.get("accounts", [])),
+        "accounts": quotas.get("accounts", []),
+        "context_metrics": ctx_metrics,
+        "unfinished_tasks": unfinished,
+        "auto_resume": resume_state,
+        "usage": usage,
+    }
+
+
+@router.get("/health")
+@router.get("/api/health")
+async def health(request: Request) -> dict[str, Any]:
+    acp = request.app.state.acp_client
+    sdk = request.app.state.sdk_runner
+    return {
+        "ok": True,
+        "status": "healthy",
+        "node": os.environ.get("AGY_NODE", platform.node()),
+        "port": 7681,
+        "acp_connected": bool(getattr(acp, "connected", False)),
+        "sdk_available": sdk.is_available(),
+        "uptime_seconds": int(time.time() - _START_TS),
+    }
+
+
+@router.get("/status")
+@router.get("/api/status")
+async def status(request: Request) -> dict[str, Any]:
+    return await _collect_status_payload(request)
+
+
+@router.get("/accounts/quotas")
+@router.get("/api/accounts/quotas")
+async def accounts_quotas(request: Request) -> dict[str, Any]:
+    return await fetch_accounts_quota(request.app.state.http_client)
+
+
+@router.post("/switch")
+@router.post("/api/accounts/switch")
+async def api_switch_account(request: Request) -> JSONResponse:
+    body = await request.json()
+    email = str((body or {}).get("email") or "").strip()
+    if not email:
+        return JSONResponse({"ok": False, "error": "missing_email"}, status_code=400)
+    res = await asyncio.to_thread(switch_account, email)
+    return JSONResponse(res, status_code=200 if res.get("ok") else 400)
+
+
+@router.post("/accounts/logout")
+@router.post("/api/accounts/logout")
+async def api_logout_account(request: Request) -> JSONResponse:
+    body = await request.json()
+    email = str((body or {}).get("email") or "").strip()
+    res = await asyncio.to_thread(logout_account, email)
+    return JSONResponse(res, status_code=200 if res.get("ok") else 400)
+
+
+@router.post("/accounts/login")
+@router.post("/api/accounts/login")
+async def api_login_account(request: Request) -> JSONResponse:
+    body = await request.json()
+    mgr: LoginManager = request.app.state.login_manager
+    action = str((body or {}).get("action") or "start")
+    if action == "status":
+        return JSONResponse(mgr.status())
+    res = await asyncio.to_thread(mgr.start)
+    return JSONResponse(res)
+
+
+@router.get("/api/capabilities")
+async def capabilities() -> dict[str, Any]:
+    return await asyncio.to_thread(build_capabilities_snapshot)
+
+
+@router.get("/api/servers")
+async def list_servers() -> dict[str, Any]:
+    snap = await asyncio.to_thread(get_cluster_snapshot, {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT})
+    return {"ok": True, "servers": snap.get("peers", []), "self": snap.get("self")}
+
+
+@router.get("/cluster/state")
+@router.get("/api/cluster/state")
+async def cluster_state() -> dict[str, Any]:
+    return await asyncio.to_thread(get_cluster_snapshot, {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT})
+
+
+@router.post("/cluster/sync")
+@router.post("/api/cluster/sync")
+async def cluster_sync() -> dict[str, Any]:
+    return await asyncio.to_thread(sync_with_peers, {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT})
+
+
+@router.get("/cluster/select")
+@router.post("/cluster/select")
+async def cluster_select() -> dict[str, Any]:
+    return await asyncio.to_thread(select_best_account)
+
+
+@router.post("/cluster/accounts-sync")
+@router.get("/cluster/accounts-sync")
+async def cluster_accounts_sync(request: Request) -> dict[str, Any]:
+    if request.method == "POST":
+        body = await request.json()
+        if isinstance(body, dict) and "accounts" in body:
+            return await asyncio.to_thread(import_accounts_map, body["accounts"])
+    return await asyncio.to_thread(sync_accounts_from_peers)
+
+
+@router.post("/cluster/peers")
+async def cluster_peers(request: Request) -> dict[str, Any]:
+    body = await request.json()
+    peers = body.get("peers", []) if isinstance(body, dict) else []
+    return await asyncio.to_thread(save_peers, peers)
+
+
+@router.post("/resume")
+async def api_resume(request: Request) -> dict[str, Any]:
+    body = await request.json()
+    sid = str((body or {}).get("session_id") or "").strip() or None
+    return await asyncio.to_thread(resume_conversation, CLI_DATA_DIR, sid)
+
+
+@router.post("/config/auto-resume")
+async def api_auto_resume(request: Request) -> dict[str, Any]:
+    body = await request.json()
+    enabled = bool((body or {}).get("enabled", True))
+    return await asyncio.to_thread(set_auto_resume_enabled, enabled)
+
+
+@router.post("/api/generate")
+async def api_generate(request: Request) -> dict[str, Any]:
+    body = await request.json()
+    prompt = str((body or {}).get("prompt") or "").strip()
+    if not prompt:
+        return {"ok": False, "error": "missing_prompt"}
+    backend = str((body or {}).get("backend") or "auto").lower()
+    sdk = request.app.state.sdk_runner
+    if backend == "sdk" or (backend == "auto" and sdk.is_available() and not getattr(request.app.state.acp_client, "connected", False)):
+        return await sdk.run_prompt(
+            prompt,
+            cwd=(body or {}).get("cwd"),
+            model=(body or {}).get("model"),
+        )
+    return await asyncio.to_thread(run_generate, body or {})
+
+
+@router.post("/api/cleanup-orphans")
+async def api_cleanup_orphans() -> dict[str, Any]:
+    return await asyncio.to_thread(prune_orphaned_summaries)
+
+
+@router.post("/update")
+@router.post("/update-cli")
+@router.post("/api/update-cli")
+async def api_update_cli() -> JSONResponse:
+    res = await asyncio.to_thread(install_latest_cli)
+    return JSONResponse(res, status_code=200 if res.get("ok") else 500)
+
+
+@router.post("/restart")
+@router.post("/api/restart")
+async def api_restart(request: Request) -> dict[str, Any]:
+    acp = request.app.state.acp_client
+    await acp.stop()
+    return {"ok": True, "action": "restart"}

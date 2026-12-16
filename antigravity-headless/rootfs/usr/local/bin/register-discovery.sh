@@ -8,7 +8,7 @@ if [ ! -S "${SUP_SOCK}" ] && [ -z "${SUPERVISOR_TOKEN:-}" ]; then
 fi
 
 HOST_NAME="$(hostname)"
-PAYLOAD=$(jq -nc --arg host "${HOST_NAME}" --arg status_url "http://${HOST_NAME}:8091/status" '{service: "agy_headless", config: {host: $host, port: 7681, slug: "antigravity-headless", status_url: $status_url}}')
+PAYLOAD=$(jq -nc --arg host "${HOST_NAME}" --arg status_url "http://${HOST_NAME}:7681/status" '{service: "agy_headless", config: {host: $host, port: 7681, slug: "antigravity-headless", status_url: $status_url}}')
 
 CURL_ARGS=(-fsSL -X POST -H "Content-Type: application/json" -d "${PAYLOAD}")
 if [ -S "${SUP_SOCK}" ]; then
