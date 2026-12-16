@@ -188,6 +188,62 @@ class ACPClient:
         self._running_tasks: dict[str, asyncio.Task[None]] = {}
         self._unread_sessions: set[str] = set()
         self._awaiting_input_sessions: set[str] = set()
+        self._turn_callbacks: list[Any] = []
+        self._last_prompt_by_session: dict[str, str] = {}
+
+    def add_turn_callback(self, cb: Any) -> None:
+        if cb not in self._turn_callbacks:
+            self._turn_callbacks.append(cb)
+
+    async def _emit_turn_event(self, payload: dict[str, Any]) -> None:
+        for cb in list(self._turn_callbacks):
+            try:
+                res = cb(payload)
+                if asyncio.iscoroutine(res):
+                    await res
+            except Exception as exc:
+                logger.warning("Turn callback error: %s", exc)
+
+    async def snapshot_and_clean_queue(self, session_id: str | None = None) -> list[dict[str, Any]]:
+        """Snapshot queued prompts for a session and clear the active queue before switch/resume."""
+        target_sid = session_id or self.active_session_id
+        if not target_sid or target_sid not in self._session_states:
+            return []
+        st = self._session_states[target_sid]
+        snap = [dict(q) for q in st.queued_prompts]
+        st.queued_prompts.clear()
+        if target_sid == self.active_session_id:
+            await self._broadcast({"type": "queue_update", "sessionId": target_sid, "queuedPrompts": []})
+        return snap
+
+    async def requeue_cleaned_prompts(self, session_id: str, entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Re-enqueue cleaned prompts into a session after account switch/resume."""
+        st = self._session_states.setdefault(session_id, SessionState(session_id=session_id, title=self.session_title or "New Chat"))
+        for entry in entries:
+            st.queued_prompts.append(
+                {
+                    "id": str(entry.get("id") or uuid.uuid4()),
+                    "text": str(entry.get("text") or ""),
+                    "images": entry.get("images") or [],
+                }
+            )
+        serialized = self._serialize_queue(st)
+        if session_id == self.active_session_id:
+            await self._broadcast({"type": "queue_update", "sessionId": session_id, "queuedPrompts": serialized})
+        return serialized
+
+    async def apply_model_and_thinking(self, model: str | None = None, thought_level: str | None = None) -> None:
+        """Apply desired model and thinking level via ACP config options."""
+        if model:
+            _, matched_model = self._match_config_option(self.config_options, "model", model)
+            if matched_model:
+                await self.set_config_option("model", matched_model)
+        if thought_level:
+            _, matched_effort = self._match_config_option(
+                self.config_options, "thought_level", thought_level, aliases=self._EFFORT_ALIASES
+            )
+            if matched_effort:
+                await self.set_config_option("thought_level", matched_effort)
 
     def _waiting_session_ids(self) -> list[str]:
         ids: list[str] = []
@@ -1702,6 +1758,7 @@ class ACPClient:
 
         st = self._session_states.setdefault(sid, SessionState(session_id=sid, title=self.session_title or "New Chat"))
         st.last_accessed = time.time()
+        self._last_prompt_by_session[sid] = text
 
         # If this session is already processing a turn, queue the follow-up message
         if sid in self._running_tasks:
@@ -1774,6 +1831,7 @@ class ACPClient:
 
         st = self._session_states.setdefault(sid, SessionState(session_id=sid, title=self.session_title or "New Chat"))
         st.last_accessed = time.time()
+        self._last_prompt_by_session[sid] = text
         self._mark_asks_answered(st)
         st.background_activities.clear()
         self._unread_sessions.discard(sid)
@@ -1830,6 +1888,7 @@ class ACPClient:
                             "usage": res.get("usage"),
                         }
                     )
+                await self._emit_turn_event({"event": "turn_end", "sessionId": sid, "stopReason": stop_reason})
             except asyncio.CancelledError:
                 self._running_tasks.pop(sid, None)
                 st.background_activities.clear()
@@ -1851,6 +1910,14 @@ class ACPClient:
                 if sid == self.active_session_id:
                     await self._broadcast({"type": "background_update", "sessionId": sid, "backgroundActivities": []})
                     await self._broadcast({"type": "turn_error", "sessionId": sid, "error": err_text})
+                await self._emit_turn_event(
+                    {
+                        "event": "turn_error",
+                        "sessionId": sid,
+                        "error": err_text,
+                        "lastPrompt": self._last_prompt_by_session.get(sid, ""),
+                    }
+                )
 
         task = asyncio.create_task(_run_turn(), name=f"acp-prompt-{sid[:8]}")
         self._running_tasks[sid] = task

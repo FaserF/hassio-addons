@@ -1,0 +1,233 @@
+"""24/7 quota-exhaustion recovery: queue cleanup, account switch, auto-resume, and queue re-enqueue."""
+
+from __future__ import annotations
+
+import logging
+import time
+from datetime import datetime
+from typing import Any
+
+import aiohttp
+from accounts_quota import fetch_accounts_quota, switch_account
+from scrum_store import ScrumStore
+
+logger = logging.getLogger("antigravity.quota_recovery")
+
+_QUOTA_TOKENS = ("429", "rate limit", "quota", "exhausted", "resource_exhausted", "too many requests")
+
+
+def is_quota_error(error_text: str) -> bool:
+    """Return True if an error message indicates model quota or rate-limit exhaustion."""
+    low = (error_text or "").lower()
+    return any(tok in low for tok in _QUOTA_TOKENS)
+
+
+def clean_queued_prompts(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Deduplicate and sanitize queued prompts before account switch / resume."""
+    cleaned: list[dict[str, Any]] = []
+    seen_texts: set[str] = set()
+    for item in entries:
+        if not isinstance(item, dict):
+            continue
+        text = str(item.get("text") or "").strip()
+        images = item.get("images") if isinstance(item.get("images"), list) else []
+        if not text and not images:
+            continue
+        # Drop internal auto-retry markers so they don't pile up across switches
+        if text.startswith("[auto-resume]") or text.startswith("[retry]"):
+            continue
+        norm = " ".join(text.split()).lower()
+        if norm and norm in seen_texts and not images:
+            continue
+        if norm:
+            seen_texts.add(norm)
+        cleaned.append({"id": item.get("id"), "text": text, "images": images})
+    return cleaned
+
+
+def _parse_reset_ts(raw_reset: Any) -> float | None:
+    if isinstance(raw_reset, (int, float)) and raw_reset > 0:
+        return float(raw_reset)
+    if isinstance(raw_reset, str) and raw_reset.strip():
+        try:
+            dt = datetime.fromisoformat(raw_reset.strip().replace("Z", "+00:00"))
+            return dt.timestamp()
+        except ValueError:
+            return None
+    return None
+
+
+def select_best_account(
+    quota_data: dict[str, Any],
+    *,
+    exclude_account: str | None = None,
+) -> tuple[str | None, float | None]:
+    """Select the healthiest available account, or return (None, earliest_reset_ts) if all exhausted."""
+    local_q = quota_data.get("account_quotas") if isinstance(quota_data.get("account_quotas"), dict) else {}
+    summary_q = quota_data.get("accounts_summary") if isinstance(quota_data.get("accounts_summary"), dict) else {}
+    accounts = quota_data.get("accounts") if isinstance(quota_data.get("accounts"), list) else []
+
+    emails: list[str] = []
+    for em in [*accounts, *local_q.keys(), *summary_q.keys()]:
+        s = str(em).strip()
+        if s and s not in emails:
+            emails.append(s)
+
+    candidates: list[tuple[float, str]] = []
+    earliest_reset: float | None = None
+    now = time.time()
+
+    for em in emails:
+        info = {**(summary_q.get(em) or {}), **(local_q.get(em) or {})}
+        if not bool(info.get("tos_healthy", True)):
+            continue
+        reset_ts = _parse_reset_ts(info.get("gemini_reset") or info.get("claude_reset"))
+        if reset_ts and reset_ts > now:
+            earliest_reset = reset_ts if earliest_reset is None else min(earliest_reset, reset_ts)
+
+        if exclude_account and em == exclude_account:
+            continue
+        if bool(info.get("quota_exhausted", False)):
+            continue
+        g_rem = info.get("gemini_rem")
+        score = float(g_rem) if isinstance(g_rem, (int, float)) else 0.5
+        if score <= 0.02:
+            continue
+        candidates.append((score, em))
+
+    if candidates:
+        candidates.sort(key=lambda pair: pair[0], reverse=True)
+        return candidates[0][1], None
+
+    return None, earliest_reset or (now + 300.0)
+
+
+class QuotaRecoveryManager:
+    """Coordinates queue cleanup, account switching, auto-resume, and queue re-submission."""
+
+    def __init__(self, scrum_store: ScrumStore, acp_client: Any) -> None:
+        self.scrum_store = scrum_store
+        self.acp_client = acp_client
+        self._recovering = False
+
+    async def handle_quota_exhausted(
+        self,
+        http_client: aiohttp.ClientSession,
+        *,
+        session_id: str,
+        interrupted_prompt: str,
+        task_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Clean queue, switch account (or pause until reset), resume prompt, and re-enqueue."""
+        if self._recovering:
+            return {"ok": False, "reason": "recovery_already_running"}
+        self._recovering = True
+        try:
+            # 1. Snapshot and clean queued prompts before switching/restarting ACP
+            raw_queue = await self.acp_client.snapshot_and_clean_queue(session_id)
+            cleaned_queue = clean_queued_prompts(raw_queue)
+
+            # 2. Check quota across all accounts
+            quota_data = await fetch_accounts_quota(http_client, force=True)
+            active_em = quota_data.get("active_account")
+            next_acc, earliest_reset = select_best_account(quota_data, exclude_account=active_em)
+
+            if not next_acc:
+                # All accounts exhausted -> persist paused_quota state & queue for 24/7 auto-resume
+                resume_at = earliest_reset or (time.time() + 300.0)
+                if task_id:
+                    self.scrum_store.upsert_task(
+                        {
+                            "task_id": task_id,
+                            "status": "paused_quota",
+                            "resume_after": resume_at,
+                            "error_summary": "All accounts quota exhausted; waiting for automatic reset.",
+                        }
+                    )
+                self.scrum_store.update_settings({})  # ensure initialized
+                return {
+                    "ok": False,
+                    "paused_quota": True,
+                    "resume_after": resume_at,
+                    "cleaned_queue_count": len(cleaned_queue),
+                }
+
+            # 3. Switch account and restart ACP cleanly
+            sw_res = await switch_account(http_client, next_acc, acp_client=self.acp_client)
+            if not sw_res.get("ok"):
+                logger.warning("Account switch to %s failed: %s", next_acc, sw_res)
+                return {"ok": False, "error": sw_res.get("error", "switch_failed")}
+
+            # 4. Resume interrupted prompt (preserving model/thinking if task exists)
+            task = self.scrum_store.get_task(task_id) if task_id else None
+            if task:
+                await self.acp_client.apply_model_and_thinking(
+                    task.get("model") or "hydrogen",
+                    task.get("thinking_level") or "medium",
+                )
+                self.scrum_store.upsert_task(
+                    {
+                        "task_id": task["task_id"],
+                        "status": "running",
+                        "session_id": self.acp_client.active_session_id,
+                        "error_summary": "",
+                        "resume_after": None,
+                    }
+                )
+
+            resume_text = interrupted_prompt.strip() or "Continue the interrupted task from the last checkpoint."
+            await self.acp_client.send_prompt(resume_text)
+
+            # 5. Re-enqueue cleaned follow-up prompts into the active session
+            if cleaned_queue and self.acp_client.active_session_id:
+                await self.acp_client.requeue_cleaned_prompts(self.acp_client.active_session_id, cleaned_queue)
+
+            return {
+                "ok": True,
+                "switched_to": next_acc,
+                "requeued_count": len(cleaned_queue),
+            }
+        finally:
+            self._recovering = False
+
+    async def check_and_resume_paused(self, http_client: aiohttp.ClientSession) -> int:
+        """Check paused_quota tasks whose reset window has passed and auto-resume them."""
+        due = self.scrum_store.list_paused_quota_tasks()
+        if not due or self._recovering:
+            return 0
+        quota_data = await fetch_accounts_quota(http_client, force=True)
+        next_acc, _ = select_best_account(quota_data)
+        if not next_acc:
+            return 0
+
+        resumed = 0
+        for task in due[:1]:  # Resume highest-priority paused task first
+            active_em = quota_data.get("active_account")
+            if next_acc != active_em:
+                sw_res = await switch_account(http_client, next_acc, acp_client=self.acp_client)
+                if not sw_res.get("ok"):
+                    continue
+            await self.acp_client.apply_model_and_thinking(
+                task.get("model") or "hydrogen",
+                task.get("thinking_level") or "medium",
+            )
+            self.scrum_store.upsert_task(
+                {
+                    "task_id": task["task_id"],
+                    "status": "running",
+                    "session_id": self.acp_client.active_session_id,
+                    "error_summary": "",
+                    "resume_after": None,
+                }
+            )
+            await self.acp_client.send_prompt(str(task.get("prompt") or ""))
+            for sub in task.get("subtasks") or []:
+                if sub.get("status") in ("pending", "queued_in_acp"):
+                    res = await self.acp_client.send_prompt(str(sub.get("prompt") or ""))
+                    self.scrum_store.update_subtask(
+                        sub["subtask_id"],
+                        status="queued_in_acp",
+                        acp_queue_id=res.get("id"),
+                    )
+            resumed += 1
+        return resumed

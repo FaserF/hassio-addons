@@ -1004,6 +1004,9 @@
       case 'accounts_quota':
         if (window.AgyAccounts) window.AgyAccounts.handleWsMessage(msg);
         break;
+      case 'scrum_update':
+        if (window.ScrumUI) window.ScrumUI.handleWsMessage(msg);
+        break;
       case 'local_command_result':
         if (msg.command === 'usage' && state.settings.usageLoading) {
           state.settings.usageLoading = false;
