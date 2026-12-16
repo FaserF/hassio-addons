@@ -60,6 +60,7 @@ log_level: notice
 oauth2_proxy:
   bypass_paths: /api,/webhook,/mcp,/ws,/health
   enabled: false
+  oidc_auto_configure: true
   proxy_url: http://127.0.0.1:4180
 php_ini: default
 ssl: false
