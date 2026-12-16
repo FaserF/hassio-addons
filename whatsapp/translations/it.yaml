@@ -29,6 +29,15 @@ configuration:
   ui_auth_password:
     name: "Password dell'interfaccia"
     description: "La password dell'interfaccia web (il nome utente è sempre 'admin')."
+  incoming_media_chats:
+    name: "Chat per i media in arrivo"
+    description: "ID esatti delle chat separati da virgole. Vuoto consente tutte le chat."
+  incoming_media_types:
+    name: "Tipi di media in arrivo"
+    description: "Tipi MIME separati da virgole, ad es. application/pdf. Vuoto consente tutti i tipi."
+  incoming_media_ttl_minutes:
+    name: "Durata dei media temporanei (minuti)"
+    description: "0 mantiene la normale archiviazione. 1–10080 abilita i file temporanei protetti e la cancellazione dopo l’elaborazione."
   media_folder:
     name: "Cartella dei contenuti multimediali"
     description: "Percorso di una cartella pubblica (es. /media/whatsapp) in cui salvare i contenuti multimediali ricevuti. Se impostato, la pulizia automatica è DISATTIVATA."

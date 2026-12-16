@@ -1,627 +1,583 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
+  Bell,
   Cast,
-  Disc3,
-  FolderOpen,
-  HardDriveDownload,
   Home,
+  Library,
   Maximize2,
-  Moon,
   Pause,
   Play,
+  QrCode,
   Search,
-  Share2,
   SkipBack,
   SkipForward,
   Store,
   Tv,
-  User,
+  Users,
+  X,
 } from "lucide-react";
+import { ImmersivePlayer } from "./components/ImmersivePlayer";
+import { MeshBackdrop } from "./components/MeshBackdrop";
+import { FloatingDock } from "./shared/addon_ui";
+import { HomeView } from "./components/HomeView";
+import { LibraryView } from "./components/LibraryView";
+import { OidcConfig, ProviderLoginModal } from "./components/ProviderLoginModal";
+import { ProfileSheet, StorePanel } from "./components/StoreAndProfile";
+import { TvView } from "./components/TvView";
 import {
-  apiFetch,
   BASE,
+  ExtensionSummary,
+  HomeShelf,
+  TrackItem,
+  apiFetch,
   extractDominantColors,
   listOpfsTracks,
   saveTrackOpfs,
-  type ExtensionSummary,
-  type HomeShelf,
-  type TrackItem,
 } from "./lib/api";
-import { MeshBackdrop } from "./components/MeshBackdrop";
-import { ImmersivePlayer } from "./components/ImmersivePlayer";
-import { TvView } from "./components/TvView";
 
-type TabId = "home" | "search" | "offline" | "sessions" | "store";
+type Tab = "home" | "search" | "library" | "store";
+
+interface AuthInfo {
+  authenticated: boolean;
+  public_guest_mode_enabled?: boolean;
+  display_name?: string;
+  provider?: string;
+  role?: string;
+  avatar_url?: string;
+  oidc?: OidcConfig;
+}
 
 export function App() {
-  const isTvRoute =
-    window.location.pathname.endsWith("/tv") ||
-    new URLSearchParams(window.location.search).get("tv") === "1";
-
+  const isTvRoute = window.location.pathname.endsWith("/tv") || window.location.pathname.endsWith("/cast-receiver");
   const [tvMode, setTvMode] = useState(isTvRoute);
-  const [tab, setTab] = useState<TabId>("home");
-  const [amoled, setAmoled] = useState(false);
-  const [immersive, setImmersive] = useState(false);
-  const [colors, setColors] = useState<[string, string, string]>(["#1ed760", "#4f46e5", "#0ea5e9"]);
-
-  const [authUser, setAuthUser] = useState<{ authenticated: boolean; display_name?: string; role?: string; public_guest_mode_enabled?: boolean }>({ authenticated: false });
-  const [offlineMode, setOfflineMode] = useState(!navigator.onLine);
-  const [loginOpen, setLoginOpen] = useState(false);
-  const [loginProvider, setLoginProvider] = useState("spotify");
-  const [loginAccount, setLoginAccount] = useState("");
-  const [loginErr, setLoginErr] = useState("");
-
+  const [tab, setTab] = useState<Tab>("home");
+  const [homeLoading, setHomeLoading] = useState(true);
   const [shelves, setShelves] = useState<HomeShelf[]>([]);
-  const [searchQ, setSearchQ] = useState("");
+  const [recentTracks, setRecentTracks] = useState<TrackItem[]>([]);
+  const [extensions, setExtensions] = useState<ExtensionSummary[]>([]);
+  const [repos, setRepos] = useState<string[]>([]);
+  const [capabilities, setCapabilities] = useState<Record<string, string>>({});
+  const [query, setQuery] = useState("");
   const [searchResults, setSearchResults] = useState<TrackItem[]>([]);
   const [queue, setQueue] = useState<TrackItem[]>([]);
   const [currentTrack, setCurrentTrack] = useState<TrackItem | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [lyricsLines, setLyricsLines] = useState<string[]>([]);
-
-  const [opfsTracks, setOpfsTracks] = useState<{ name: string; getFile: () => Promise<File> }[]>([]);
-  const [sessionTitle, setSessionTitle] = useState("Weekend Party Mix");
+  const [playing, setPlaying] = useState(false);
+  const [immersive, setImmersive] = useState(false);
+  const [colors, setColors] = useState<[string, string, string]>(["#1ed760", "#4f46e5", "#0ea5e9"]);
+  const [lyrics, setLyrics] = useState<string[]>([]);
+  const [offlineTracks, setOfflineTracks] = useState<TrackItem[]>([]);
+  const [localTracks, setLocalTracks] = useState<TrackItem[]>([]);
   const [sessionUrl, setSessionUrl] = useState("");
-  const [extensions, setExtensions] = useState<ExtensionSummary[]>([]);
-  const [repoUrl, setRepoUrl] = useState("");
-
+  const [auth, setAuth] = useState<AuthInfo | null>(null);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [passQr, setPassQr] = useState<{ payload?: string; qr_url?: string } | null>(null);
+  const [toast, setToast] = useState("");
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const folderRef = useRef<HTMLInputElement | null>(null);
 
-  const loadAll = useCallback(async () => {
+  const notify = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast(""), 3200);
+  };
+
+  const refreshAll = useCallback(async () => {
     try {
-      const me = await apiFetch<typeof authUser>("/api/v1/auth/me");
-      setOfflineMode(false);
-      setAuthUser(me);
+      const me = await apiFetch<AuthInfo>("/api/v1/auth/me");
+      setAuth(me);
       if (!me.authenticated) {
-        setLoginOpen(true);
+        setLoginModalOpen(true);
+        setHomeLoading(false);
         return;
       }
-      const home = await apiFetch<{ shelves?: HomeShelf[] }>("/api/v1/library/home");
-      setShelves(home.shelves || []);
+      setLoginModalOpen(false);
+      const [statusRes, homeRes, extRes, histRes] = await Promise.all([
+        apiFetch<{ capabilities: Record<string, string> }>("/api/v1/status"),
+        apiFetch<{ shelves: HomeShelf[] }>("/api/v1/library/home"),
+        apiFetch<{ extensions: ExtensionSummary[]; repos: string[] }>("/api/v1/extensions"),
+        apiFetch<{ items?: TrackItem[]; recent?: TrackItem[] }>("/api/v1/history/recent").catch(() => ({ items: [] })),
+      ]);
+      setCapabilities(statusRes.capabilities || {});
+      setShelves(homeRes.shelves || []);
+      setExtensions(extRes.extensions || []);
+      setRepos(extRes.repos || []);
+      setRecentTracks(histRes.items || []);
       const opfs = await listOpfsTracks();
-      setOpfsTracks(opfs);
-      try {
-        const ext = await apiFetch<{ extensions?: ExtensionSummary[] }>("/api/v1/extensions");
-        setExtensions(ext.extensions || []);
-      } catch {
-        // Non-admin/guest users cannot access /api/v1/extensions
-      }
+      setOfflineTracks(opfs.map((f) => ({ title: f.name, artist: "Offline OPFS" })));
     } catch {
-      setOfflineMode(true);
-      setTab("offline");
-      listOpfsTracks().then(setOpfsTracks).catch(() => {});
+      // ignore transient startup errors
+    } finally {
+      setHomeLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register(`${BASE}/sw.js`).catch(() => {});
-    }
-    if (navigator.storage?.persist) {
-      navigator.storage.persist().catch(() => {});
-    }
-    loadAll();
-
-    const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const ws = new WebSocket(`${proto}//${window.location.host}${BASE}/ws`);
+    void refreshAll();
+    const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const ws = new WebSocket(`${wsProto}//${window.location.host}${BASE}/ws`);
     ws.onmessage = (ev) => {
       try {
-        const msg = JSON.parse(ev.data);
-        if (msg.event === "extensions_updated") loadAll();
+        const msg = JSON.parse(ev.data) as { event?: string };
+        if (msg.event === "extensions_changed" || msg.event === "pass_received") void refreshAll();
       } catch {
-        // Ignore malformed WS frame
+        // ignore
       }
     };
     return () => ws.close();
-  }, [loadAll]);
+  }, [refreshAll]);
 
-  const playTrack = useCallback(async (track: TrackItem) => {
+  useEffect(() => {
+    if (!currentTrack?.artwork) return;
+    void extractDominantColors(currentTrack.artwork).then(setColors);
+  }, [currentTrack]);
+
+  const playTrack = async (track: TrackItem) => {
     setCurrentTrack(track);
-    extractDominantColors(track.artwork || "").then(setColors);
-
-    if ("mediaSession" in navigator) {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: track.title,
-        artist: track.artist,
-        artwork: track.artwork ? [{ src: track.artwork }] : [],
-      });
+    if (!queue.some((t) => t.title === track.title && t.artist === track.artist)) {
+      setQueue((q) => [...q, track]);
     }
-    const bridge = (window as unknown as { ReveraNative?: { updatePlayback: (t: string, a: string, p: boolean) => void } }).ReveraNative;
-    bridge?.updatePlayback(track.title, track.artist, true);
-
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (track.objectUrl) {
-      audio.src = track.objectUrl;
-      await audio.play().catch(() => {});
-      setIsPlaying(true);
-      return;
-    }
-
     try {
-      const res = await apiFetch<{ resolved: boolean; source?: { result?: { url?: string } } }>("/api/v1/resolve/audio", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(track),
-      });
-      const url = res.source?.result?.url;
-      if (url) {
-        audio.src = url;
-        await audio.play().catch(() => {});
-        setIsPlaying(true);
+      let src = track.objectUrl || "";
+      if (!src) {
+        const resolved = await apiFetch<{ source?: { result?: { url?: string } } }>("/api/v1/resolve/audio", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: track.title, artist: track.artist, uri: track.uri }),
+        });
+        src = resolved.source?.result?.url || "";
       }
-      const lyr = await apiFetch<{ lyrics?: { result?: { lines?: string[]; text?: string } }[] }>("/api/v1/resolve/lyrics", {
+      if (src && audioRef.current) {
+        audioRef.current.src = src;
+        await audioRef.current.play();
+        setPlaying(true);
+      }
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title,
+          artist: track.artist,
+          artwork: track.artwork ? [{ src: track.artwork }] : [],
+        });
+      }
+      const lyr = await apiFetch<{ lyrics?: { result?: { lines?: string[] } }[] }>("/api/v1/resolve/lyrics", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(track),
-      });
-      const first = lyr.lyrics?.[0]?.result;
-      if (first?.lines) setLyricsLines(first.lines);
-      else if (first?.text) setLyricsLines(first.text.split("\n"));
-      else setLyricsLines([]);
-    } catch {
-      // Extension resolution optional
+        body: JSON.stringify({ title: track.title, artist: track.artist }),
+      }).catch(() => ({ lyrics: [] }));
+      const firstLines = lyr.lyrics?.find((x) => Array.isArray(x.result?.lines))?.result?.lines || [];
+      setLyrics(firstLines);
+    } catch (e) {
+      notify((e as Error).message);
     }
-  }, []);
+  };
 
-  const togglePlay = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (audio.paused) {
-      audio.play().catch(() => {});
-      setIsPlaying(true);
+  const togglePlay = () => {
+    if (!audioRef.current) return;
+    if (playing) {
+      audioRef.current.pause();
+      setPlaying(false);
     } else {
-      audio.pause();
-      setIsPlaying(false);
+      void audioRef.current.play();
+      setPlaying(true);
     }
-  }, []);
+  };
 
-  const handleCast = useCallback(async () => {
-    const audio = audioRef.current as (HTMLAudioElement & { remote?: { prompt: () => Promise<void> } }) | null;
-    if (audio?.remote?.prompt) {
-      audio.remote.prompt().catch(() => {});
+  const handleSearch = async () => {
+    if (!query.trim()) return;
+    try {
+      const res = await apiFetch<{ results?: { result?: TrackItem[] }[] }>(
+        `/api/v1/search?q=${encodeURIComponent(query)}`
+      );
+      setSearchResults((res.results || []).flatMap((r) => (Array.isArray(r.result) ? r.result : [])));
+    } catch (e) {
+      notify((e as Error).message);
     }
-    if (audio?.src) {
-      await apiFetch("/api/v1/cast/remote-url", {
+  };
+
+  const createGroupSession = async () => {
+    try {
+      const res = await apiFetch<{ share_url: string }>("/api/v1/sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ track_url: audio.src }),
-      }).catch(() => {});
+        body: JSON.stringify({ title: "Live Collaborative Session" }),
+      });
+      setSessionUrl(res.share_url);
+      notify("Collaborative session ready");
+    } catch (e) {
+      notify((e as Error).message);
     }
-  }, []);
+  };
+
+  const stepQueue = (delta: number) => {
+    if (!queue.length) return;
+    const idx = currentTrack
+      ? queue.findIndex((t) => t.title === currentTrack.title && t.artist === currentTrack.artist)
+      : -1;
+    const nextIdx = (idx + delta + queue.length) % queue.length;
+    void playTrack(queue[nextIdx]);
+  };
 
   if (tvMode) {
     return (
-      <>
-        <MeshBackdrop colors={colors} amoled={amoled} />
-        <TvView
-          shelves={shelves}
-          track={currentTrack}
-          isPlaying={isPlaying}
-          onPlayTrack={playTrack}
-          onTogglePlay={togglePlay}
-          onPrev={() => queue[0] && playTrack(queue[0])}
-          onNext={() => queue[1] && playTrack(queue[1])}
-          onExitTv={() => setTvMode(false)}
-        />
-        <audio
-          ref={audioRef}
-          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-          onEnded={() => setIsPlaying(false)}
-          playsInline
-          className="hidden"
-        />
-      </>
+      <TvView
+        shelves={shelves}
+        recentTracks={recentTracks}
+        offlineTracks={offlineTracks}
+        track={currentTrack}
+        isPlaying={playing}
+        colors={colors}
+        lyrics={lyrics}
+        queue={queue}
+        onPlayTrack={playTrack}
+        onTogglePlay={togglePlay}
+        onPrev={() => stepQueue(-1)}
+        onNext={() => stepQueue(1)}
+        onExitTv={() => setTvMode(false)}
+      />
     );
   }
 
-  return (
-    <div className="min-h-screen pb-28">
-      <MeshBackdrop colors={colors} amoled={amoled} />
+  const headerTitle =
+    tab === "home"
+      ? "Home"
+      : tab === "search"
+        ? "Search"
+        : tab === "library"
+          ? "Your Library"
+          : "Extension Store";
 
-      <div className="mx-auto max-w-6xl space-y-5 p-4 md:p-6">
-        <header className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-3.5">
-          <div className="flex items-center gap-3">
-            <img src="icon.png" alt="Revera" className="h-9 w-9 rounded-xl" />
-            <div>
-              <div className="text-sm font-bold tracking-tight text-white">Revera Media Hub</div>
-              <div className="text-xs text-zinc-400">
-                {authUser.authenticated ? `${authUser.display_name} · ${authUser.role}` : "Sign in required"}
-              </div>
+  return (
+    <div className="relative min-h-screen bg-[#07070b] text-white">
+      <MeshBackdrop colors={colors} amoled={false} />
+      <audio ref={audioRef} x-webkit-airplay="allow" onEnded={() => setPlaying(false)} />
+
+      <div className="relative z-10 mx-auto flex max-w-7xl">
+        {/* Desktop / HA Ingress Left Sidebar */}
+        <aside className="hidden w-60 shrink-0 flex-col gap-2 border-r border-white/[0.08] p-4 md:sticky md:top-0 md:flex md:h-screen">
+          <div className="mb-4 flex items-center gap-3 px-2">
+            <img src={`${BASE}/icon.png`} alt="Revera" className="h-9 w-9 rounded-xl object-cover" />
+            <div className="min-w-0">
+              <div className="truncate text-sm font-bold">Revera Hub</div>
+              <div className="truncate text-[11px] text-white/50">{auth?.display_name || "Home Assistant"}</div>
             </div>
           </div>
-
-          <nav className="flex flex-wrap items-center gap-1.5">
-            {(
-              [
-                ["home", "Home", Home],
-                ["search", "Search", Search],
-                ["offline", "Offline", HardDriveDownload],
-                ["sessions", "Sessions", Share2],
-                ["store", "Store", Store],
-              ] as const
-            ).map(([id, label, Icon]) => (
-              <button
-                key={id}
-                onClick={() => setTab(id)}
-                className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                  tab === id ? "bg-emerald-400 text-black" : "bg-white/5 text-zinc-300 hover:bg-white/10"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" /> {label}
-              </button>
-            ))}
+          {(
+            [
+              ["home", "Home", Home],
+              ["search", "Search", Search],
+              ["library", "Your Library", Library],
+              ["store", "Extension Store", Store],
+            ] as const
+          ).map(([id, label, Icon]) => (
+            <button
+              key={id}
+              onClick={() => setTab(id)}
+              className={`revera-spring flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold ${
+                tab === id ? "bg-white text-black" : "text-white/75 hover:bg-white/[0.08] hover:text-white"
+              }`}
+            >
+              <Icon className="h-4 w-4" /> {label}
+            </button>
+          ))}
+          <div className="mt-auto space-y-1.5 border-t border-white/[0.08] pt-3">
+            <button
+              onClick={() => void createGroupSession()}
+              className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2 text-xs font-medium text-white/70 hover:bg-white/[0.08] hover:text-white"
+            >
+              <Users className="h-4 w-4" /> Group Session
+            </button>
             <button
               onClick={() => setTvMode(true)}
-              className="rounded-xl bg-white/5 p-2 text-zinc-300 hover:bg-white/10"
-              title="10-Foot TV Mode"
+              className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2 text-xs font-medium text-white/70 hover:bg-white/[0.08] hover:text-white"
             >
-              <Tv className="h-4 w-4" />
+              <Tv className="h-4 w-4" /> TV / Cast UI
             </button>
-            <button
-              onClick={() => setAmoled((v) => !v)}
-              className="rounded-xl bg-white/5 p-2 text-zinc-300 hover:bg-white/10"
-              title="Toggle AMOLED"
-            >
-              <Moon className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => setLoginOpen(true)}
-              className="rounded-xl bg-white/5 p-2 text-zinc-300 hover:bg-white/10"
-              title="Account"
-            >
-              <User className="h-4 w-4" />
-            </button>
-          </nav>
-        </header>
+          </div>
+        </aside>
 
-        {tab === "home" && (
-          <motion.section
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="glass-panel rounded-3xl p-6"
-          >
-            <h2 className="text-lg font-bold">Home Recommendations</h2>
-            <div className="mt-4 space-y-6">
-              {shelves.length ? (
-                shelves.map((shelf) => (
-                  <div key={shelf.id}>
-                    <h3 className="mb-3 text-sm font-semibold text-zinc-300">{shelf.title}</h3>
-                    <div className="flex gap-4 overflow-x-auto pb-2">
-                      {shelf.items.map((item, i) => (
-                        <motion.button
-                          whileHover={{ y: -4 }}
-                          whileTap={{ scale: 0.97 }}
-                          key={`${shelf.id}-${i}`}
-                          onClick={() => {
-                            setQueue((q) => [item, ...q]);
-                            playTrack(item);
-                          }}
-                          className="w-44 shrink-0 rounded-2xl bg-white/5 p-3 text-left transition hover:bg-white/10"
-                        >
-                          <img
-                            src={item.artwork || "icon.png"}
-                            alt={item.title}
-                            className="aspect-square w-full rounded-xl object-cover"
-                          />
-                          <div className="mt-2.5 truncate text-sm font-semibold">{item.title}</div>
-                          <div className="truncate text-xs text-zinc-400">{item.subtitle || item.artist}</div>
-                        </motion.button>
-                      ))}
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p className="text-sm text-zinc-400">
-                  No Home extension shelves active yet. Add e.g. orpheon-fresh-home in Store.
-                </p>
+        {/* Main Content Canvas */}
+        <main className="min-h-screen flex-1 px-4 pt-4 pb-40 md:px-8 md:pt-6 md:pb-28">
+          <header className="mb-4 flex items-center justify-between">
+            <h1 className="text-[26px] font-bold tracking-tight">{headerTitle}</h1>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => void createGroupSession()}
+                title="Group Session"
+                className="grid h-9 w-9 place-items-center rounded-full text-white/85 hover:bg-white/10"
+              >
+                <Users className="h-5 w-5" />
+              </button>
+              <button
+                onClick={() => setProfileOpen(true)}
+                title="Status & Alerts"
+                className="relative grid h-9 w-9 place-items-center rounded-full text-white/85 hover:bg-white/10"
+              >
+                <Bell className="h-5 w-5" />
+                <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#1ed760]" />
+              </button>
+              <button
+                onClick={() => setProfileOpen(true)}
+                title="Account & Settings"
+                className="grid h-9 w-9 place-items-center rounded-full bg-[#f43f72] text-sm font-bold text-black shadow-md transition-transform active:scale-95"
+              >
+                {auth?.avatar_url ? (
+                  <img src={auth.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover" />
+                ) : (
+                  (auth?.display_name || "R").slice(0, 1).toUpperCase()
+                )}
+              </button>
+            </div>
+          </header>
+
+          {toast && (
+            <div className="mb-4 rounded-2xl border border-[#1ed760]/30 bg-[#1ed760]/15 px-4 py-2 text-xs text-[#1ed760]">
+              {toast}
+            </div>
+          )}
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tab}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18 }}
+            >
+              {tab === "home" && (
+                <HomeView
+                  loading={homeLoading}
+                  shelves={shelves}
+                  recentTracks={recentTracks}
+                  offlineTracks={offlineTracks}
+                  onPlayTrack={playTrack}
+                  onOpenStore={() => setTab("store")}
+                />
               )}
-            </div>
-          </motion.section>
-        )}
 
-        {tab === "search" && (
-          <section className="glass-panel rounded-3xl p-6">
-            <div className="flex gap-2">
-              <input
-                value={searchQ}
-                onChange={(e) => setSearchQ(e.target.value)}
-                placeholder="Search tracks across installed plugins..."
-                className="flex-1 rounded-xl border border-white/10 bg-black/40 px-4 py-2.5 text-sm outline-none focus:border-emerald-400"
-              />
-              <button
-                onClick={async () => {
-                  const res = await apiFetch<{ extensions?: { result?: TrackItem[] | { items?: TrackItem[] } }[] }>(
-                    `/api/v1/search?q=${encodeURIComponent(searchQ)}`
-                  );
-                  const rows: TrackItem[] = [];
-                  (res.extensions || []).forEach((e) => {
-                    const arr = Array.isArray(e.result) ? e.result : e.result?.items || [];
-                    rows.push(...arr.slice(0, 12));
-                  });
-                  setSearchResults(rows);
-                }}
-                className="rounded-xl bg-emerald-400 px-5 py-2.5 text-sm font-bold text-black"
-              >
-                Search
-              </button>
-            </div>
-            <div className="mt-4 divide-y divide-white/5">
-              {searchResults.map((it, idx) => (
-                <div key={idx} className="flex items-center justify-between py-3">
-                  <div>
-                    <div className="text-sm font-semibold">{it.title}</div>
-                    <div className="text-xs text-zinc-400">{it.artist}</div>
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => saveTrackOpfs(it).then(() => listOpfsTracks().then(setOpfsTracks))}
-                      className="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-semibold"
-                    >
-                      Save OPFS
-                    </button>
-                    <button
-                      onClick={() => playTrack(it)}
-                      className="rounded-xl bg-emerald-400 px-3 py-1.5 text-xs font-bold text-black"
-                    >
-                      Play
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {tab === "offline" && (
-          <section className="glass-panel rounded-3xl p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold">Client OPFS Offline Cache &amp; Local Files</h2>
-                <p className="text-xs text-zinc-400">
-                  Offline downloads are persisted strictly on this client device (OPFS/IndexedDB), never stored permanently on the server.
-                </p>
+              {tab === "search" && (
+            <div className="space-y-4">
+              <div className="flex gap-2">
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && void handleSearch()}
+                  placeholder="Songs, artists, podcasts..."
+                  className="flex-1 rounded-full border border-white/10 bg-white/[0.08] px-5 py-3 text-sm text-white outline-none placeholder:text-white/45"
+                />
+                <button
+                  onClick={() => void handleSearch()}
+                  className="rounded-full bg-[#1ed760] px-5 py-3 text-sm font-bold text-black"
+                >
+                  Search
+                </button>
               </div>
-              <button
-                onClick={() => folderRef.current?.click()}
-                className="flex items-center gap-2 rounded-xl bg-emerald-400 px-4 py-2 text-xs font-bold text-black"
-              >
-                <FolderOpen className="h-4 w-4" /> Play Local Folder
-              </button>
-              <input
-                ref={folderRef}
-                type="file"
-                webkitdirectory=""
-                multiple
-                accept="audio/*"
-                className="hidden"
-                onChange={(e) => {
-                  const files = Array.from(e.target.files || []);
-                  if (files[0]) {
-                    playTrack({ title: files[0].name, artist: "Local Device", objectUrl: URL.createObjectURL(files[0]) });
-                  }
-                }}
-              />
-            </div>
-            <div className="mt-4 divide-y divide-white/5">
-              {opfsTracks.map((t) => (
-                <div key={t.name} className="flex items-center justify-between py-2.5 text-sm">
-                  <span>{t.name}</span>
-                  <button
-                    onClick={async () => {
-                      const f = await t.getFile();
-                      playTrack({ title: t.name, artist: "Client OPFS", objectUrl: URL.createObjectURL(f) });
-                    }}
-                    className="rounded-xl bg-white/10 px-3 py-1 text-xs font-semibold"
+              <div className="space-y-2">
+                {searchResults.map((track, idx) => (
+                  <div
+                    key={`${track.title}-${idx}`}
+                    className="flex items-center justify-between gap-3 rounded-2xl bg-white/[0.05] px-3.5 py-2.5"
                   >
-                    Play Offline
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {tab === "sessions" && (
-          <section className="glass-panel rounded-3xl p-6">
-            <h2 className="text-lg font-bold">Cross-Platform Group Sessions</h2>
-            <div className="mt-3 flex gap-2">
-              <input
-                value={sessionTitle}
-                onChange={(e) => setSessionTitle(e.target.value)}
-                className="flex-1 rounded-xl border border-white/10 bg-black/40 px-4 py-2 text-sm"
-              />
-              <button
-                onClick={async () => {
-                  const res = await apiFetch<{ share_url: string }>("/api/v1/sessions", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ title: sessionTitle }),
-                  });
-                  setSessionUrl(res.share_url);
-                }}
-                className="rounded-xl bg-emerald-400 px-5 py-2 text-sm font-bold text-black"
-              >
-                Create Session
-              </button>
-            </div>
-            {sessionUrl && (
-              <a href={sessionUrl} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm text-emerald-400 underline">
-                {sessionUrl}
-              </a>
-            )}
-          </section>
-        )}
-
-        {tab === "store" && (
-          <section className="glass-panel rounded-3xl p-6">
-            <h2 className="text-lg font-bold">1:1 Revera Extension Store</h2>
-            <div className="mt-3 flex gap-2">
-              <input
-                value={repoUrl}
-                onChange={(e) => setRepoUrl(e.target.value)}
-                placeholder="Add repository index.json URL..."
-                className="flex-1 rounded-xl border border-white/10 bg-black/40 px-4 py-2 text-sm"
-              />
-              <button
-                onClick={async () => {
-                  if (!repoUrl.trim()) return;
-                  await apiFetch("/api/v1/extensions/repos", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ url: repoUrl.trim() }),
-                  });
-                  setRepoUrl("");
-                  loadAll();
-                }}
-                className="rounded-xl bg-emerald-400 px-4 py-2 text-xs font-bold text-black"
-              >
-                Add Repo
-              </button>
-            </div>
-            <div className="mt-4 divide-y divide-white/5">
-              {extensions.map((ext) => (
-                <div key={ext.id} className="flex items-center justify-between py-3">
-                  <div>
-                    <div className="text-sm font-semibold">
-                      {ext.name} <span className="text-xs text-zinc-400">v{ext.version}</span>
-                    </div>
-                    {ext.last_error && (
-                      <div className="text-xs text-rose-400">
-                        Error ({ext.error_count}/3): {ext.last_error}
-                      </div>
-                    )}
+                    <button onClick={() => void playTrack(track)} className="min-w-0 flex-1 text-left">
+                      <div className="truncate text-sm font-semibold">{track.title}</div>
+                      <div className="truncate text-xs text-white/55">{track.artist}</div>
+                    </button>
+                    <button
+                      onClick={() => void saveTrackOpfs(track).then(() => void refreshAll())}
+                      className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium hover:bg-white/15"
+                    >
+                      Save Offline
+                    </button>
                   </div>
-                  <button
-                    onClick={async () => {
-                      await apiFetch(`/api/v1/extensions/${encodeURIComponent(ext.id)}/toggle?enabled=${!ext.enabled}`, { method: "POST" });
-                      loadAll();
-                    }}
-                    className="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-semibold"
-                  >
-                    {ext.enabled ? "Disable" : "Enable"}
-                  </button>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </section>
-        )}
+          )}
+
+          {tab === "library" && (
+            <LibraryView
+              offlineTracks={offlineTracks}
+              localTracks={localTracks}
+              recentTracks={recentTracks}
+              onPlayTrack={playTrack}
+              onPickLocalFolder={(files) => {
+                if (!files) return;
+                setLocalTracks(
+                  Array.from(files)
+                    .filter((f) => f.type.startsWith("audio/"))
+                    .map((f) => ({ title: f.name, artist: "Local File", objectUrl: URL.createObjectURL(f) }))
+                );
+              }}
+              onOpenStore={() => setTab("store")}
+            />
+          )}
+
+          {tab === "store" && (
+            <StorePanel
+              extensions={extensions}
+              repos={repos}
+              onRefresh={() => void refreshAll()}
+              onAddRepo={async (url) => {
+                await apiFetch("/api/v1/extensions/repos", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ url }),
+                });
+                await refreshAll();
+              }}
+              onUploadZip={async (file) => {
+                const fd = new FormData();
+                fd.append("file", file);
+                await fetch(`${BASE}/api/v1/extensions/upload`, { method: "POST", body: fd });
+                await refreshAll();
+              }}
+              onToggleExtension={async (id, enabled) => {
+                await apiFetch(`/api/v1/extensions/${id}/toggle`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ enabled }),
+                });
+                await refreshAll();
+              }}
+              onApproveUpdate={async (id) => {
+                await apiFetch(`/api/v1/extensions/${id}/approve-update`, { method: "POST" });
+                await refreshAll();
+              }}
+            />
+          )}
+            </motion.div>
+          </AnimatePresence>
+        </main>
       </div>
 
-      <motion.div
-        layout
-        className="glass-panel fixed inset-x-3 bottom-3 z-30 mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-2xl px-4 py-2.5 shadow-2xl"
-      >
-        <div className="flex min-w-0 items-center gap-3">
-          <Disc3 className={`h-9 w-9 shrink-0 text-emerald-400 ${isPlaying ? "animate-spin" : ""}`} />
-          <div className="min-w-0">
-            <div className="truncate text-sm font-bold">{currentTrack?.title || "Not Playing"}</div>
-            <div className="truncate text-xs text-zinc-400">{currentTrack?.artist || "Revera Media Hub"}</div>
+      {/* Floating Mini-Player (docked cleanly above bottom nav pill when active) */}
+      {currentTrack && (
+        <div
+          className="fixed inset-x-3 z-30 md:right-6 md:bottom-5 md:left-auto md:w-96"
+          style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 84px)" }}
+        >
+          <div className="glass-pill gpu-layer flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5">
+            <button onClick={() => setImmersive(true)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+              <img
+                src={currentTrack.artwork || `${BASE}/icon.png`}
+                alt=""
+                className="h-10 w-10 shrink-0 rounded-xl object-cover"
+              />
+              <div className="min-w-0">
+                <div className="truncate text-sm font-semibold">{currentTrack.title}</div>
+                <div className="truncate text-xs text-white/55">{currentTrack.artist}</div>
+              </div>
+            </button>
+            <div className="flex items-center gap-1">
+              <button onClick={() => stepQueue(-1)} className="p-2 text-white/65 hover:text-white">
+                <SkipBack className="h-4 w-4" />
+              </button>
+              <button onClick={togglePlay} className="grid h-9 w-9 place-items-center rounded-full bg-white text-black">
+                {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current" />}
+              </button>
+              <button onClick={() => stepQueue(1)} className="p-2 text-white/65 hover:text-white">
+                <SkipForward className="h-4 w-4" />
+              </button>
+              <button onClick={() => setImmersive(true)} className="hidden p-2 text-white/65 hover:text-white sm:block">
+                <Cast className="h-4 w-4" />
+              </button>
+              <button onClick={() => setImmersive(true)} className="p-2 text-white/65 hover:text-white">
+                <Maximize2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <button onClick={() => queue[0] && playTrack(queue[0])} className="rounded-xl bg-white/10 p-2">
-            <SkipBack className="h-4 w-4" />
-          </button>
-          <button onClick={togglePlay} className="rounded-xl bg-emerald-400 p-2.5 text-black">
-            {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-          </button>
-          <button onClick={() => queue[1] && playTrack(queue[1])} className="rounded-xl bg-white/10 p-2">
-            <SkipForward className="h-4 w-4" />
-          </button>
-          <button onClick={handleCast} className="rounded-xl bg-white/10 p-2" title="Cast / AirPlay">
-            <Cast className="h-4 w-4" />
-          </button>
-          <button onClick={() => setImmersive(true)} className="rounded-xl bg-white/10 p-2" title="Immersive Player">
-            <Maximize2 className="h-4 w-4" />
-          </button>
+      )}
+
+      {/* Official Revera Mobile Floating Glass Bottom Navigation */}
+      <FloatingDock
+        className="md:hidden"
+        tabs={[
+          { id: "home", label: "Home", icon: <Home className="h-5 w-5" /> },
+          {
+            id: "library",
+            label: "Your Library",
+            icon: <Library className="h-5 w-5" />,
+            activeMatch: tab === "library" || tab === "store",
+          },
+        ]}
+        activeTab={tab}
+        onSelect={(id) => setTab(id)}
+        actionButton={{
+          ariaLabel: "Search",
+          icon: <Search className="h-5 w-5" />,
+          active: tab === "search",
+          onClick: () => setTab("search"),
+        }}
+      />
+
+      <ProviderLoginModal
+        open={loginModalOpen}
+        guestEnabled={Boolean(auth?.public_guest_mode_enabled)}
+        oidc={auth?.oidc}
+        onClose={auth?.authenticated ? () => setLoginModalOpen(false) : undefined}
+        onAuthenticated={refreshAll}
+        onShowPassQr={async () => {
+          const qr = await apiFetch<{ payload?: string; qr_url?: string }>("/api/v1/pass/qr");
+          setPassQr(qr);
+        }}
+      />
+
+      <ProfileSheet
+        open={profileOpen}
+        user={auth}
+        capabilities={capabilities}
+        sessionUrl={sessionUrl}
+        onClose={() => setProfileOpen(false)}
+        onOpenLogin={() => setLoginModalOpen(true)}
+        onOpenStore={() => setTab("store")}
+        onOpenTv={() => setTvMode(true)}
+        onOpenPassQr={async () => {
+          const qr = await apiFetch<{ payload?: string; qr_url?: string }>("/api/v1/pass/qr");
+          setPassQr(qr);
+        }}
+        onCreateSession={createGroupSession}
+        onLogout={async () => {
+          await apiFetch("/api/v1/auth/logout", { method: "POST" });
+          setProfileOpen(false);
+          await refreshAll();
+        }}
+      />
+
+      {passQr && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-xl">
+          <div className="glass-panel w-full max-w-sm space-y-3 rounded-3xl p-5 text-center">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-2 text-sm font-bold">
+                <QrCode className="h-4 w-4 text-[#1ed760]" /> Revera PassSender
+              </span>
+              <button onClick={() => setPassQr(null)} className="rounded-full bg-white/10 p-1.5">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="text-xs text-white/60">Scan in the Revera Android app to transfer cookies &amp; extensions.</p>
+            <code className="block break-all rounded-2xl bg-black/60 p-3 text-[10px] text-[#1ed760]">
+              {passQr.payload || passQr.qr_url}
+            </code>
+          </div>
         </div>
-      </motion.div>
+      )}
 
       <ImmersivePlayer
         open={immersive}
         onClose={() => setImmersive(false)}
         track={currentTrack}
-        isPlaying={isPlaying}
+        isPlaying={playing}
         onTogglePlay={togglePlay}
-        onPrev={() => queue[0] && playTrack(queue[0])}
-        onNext={() => queue[1] && playTrack(queue[1])}
-        onCast={handleCast}
+        onPrev={() => stepQueue(-1)}
+        onNext={() => stepQueue(1)}
+        onCast={() => notify("Use Cast button or TV mode to cast playback")}
         queue={queue}
         onReorderQueue={setQueue}
         onSelectTrack={playTrack}
-        lyricsLines={lyricsLines}
-        currentTime={currentTime}
-      />
-
-      {loginOpen && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 backdrop-blur-md">
-          <div className="glass-panel w-full max-w-md space-y-3 rounded-3xl p-6">
-            <h3 className="text-lg font-bold">Sign in to Revera Media Hub</h3>
-            <select
-              value={loginProvider}
-              onChange={(e) => setLoginProvider(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-sm"
-            >
-              <option value="spotify">Spotify</option>
-              <option value="youtube_music">YouTube Music</option>
-            </select>
-            <input
-              value={loginAccount}
-              onChange={(e) => setLoginAccount(e.target.value)}
-              placeholder="Account URL or handle (e.g. faserf)"
-              className="w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-sm"
-            />
-            {loginErr && <p className="text-xs text-rose-400">{loginErr}</p>}
-            <button
-              onClick={async () => {
-                setLoginErr("");
-                try {
-                  await apiFetch("/api/v1/auth/login", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ provider: loginProvider, account: loginAccount }),
-                  });
-                  setLoginOpen(false);
-                  loadAll();
-                } catch (e) {
-                  setLoginErr((e as Error).message);
-                }
-              }}
-              className="w-full rounded-xl bg-emerald-400 py-2.5 text-sm font-bold text-black"
-            >
-              Sign In
-            </button>
-            {authUser.public_guest_mode_enabled && (
-              <button
-                onClick={async () => {
-                  await apiFetch("/api/v1/auth/guest", { method: "POST" });
-                  setLoginOpen(false);
-                  loadAll();
-                }}
-                className="w-full rounded-xl bg-white/10 py-2.5 text-xs font-semibold"
-              >
-                Continue as Guest (Anonymous Plugins Only)
-              </button>
-            )}
-            <button onClick={() => setLoginOpen(false)} className="w-full text-xs text-zinc-400">
-              Close
-            </button>
-          </div>
-        </div>
-      )}
-
-      <audio
-        ref={audioRef}
-        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-        onEnded={() => setIsPlaying(false)}
-        playsInline
-        x-webkit-airplay="allow"
-        className="hidden"
+        lyricsLines={lyrics}
+        currentTime={0}
       />
     </div>
   );
 }
+
+export default App;

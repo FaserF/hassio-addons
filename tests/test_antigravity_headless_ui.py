@@ -144,3 +144,75 @@ def test_cluster_sync_select_best_account() -> None:
     }
     res = cluster_sync.select_best_account(list(quotas.keys()), quotas, current_account="busy@example.com")
     assert res["recommended"] == "free@example.com"
+
+
+def test_family_tos_propagation_and_cli_error_detection() -> None:
+    bin_dir = ADDON_DIR / "rootfs" / "usr" / "local" / "bin"
+    if str(bin_dir) not in sys.path:
+        sys.path.insert(0, str(bin_dir))
+    import agy_quota_probe
+
+    err = agy_quota_probe.detect_cli_tos_error(1, "", "Error: HTTP 403 Forbidden - TOS_VIOLATION")
+    assert err["tos_healthy"] is False
+    assert err["tos_status"] == "tos_violation"
+
+    quotas = {
+        "admin@example.com": {
+            "email": "admin@example.com",
+            "gemini_rem": 0.0,
+            "gemini_weekly_reset": 1797897319.0,
+            "tos_healthy": False,
+            "tos_status": "tos_violation",
+            "eligible": False,
+            "last_checked": 200,
+        },
+        "juz@example.com": {
+            "email": "juz@example.com",
+            "gemini_rem": 0.85,
+            "gemini_weekly_reset": 1797897319.0,
+            "tos_healthy": True,
+            "tos_status": "ok",
+            "eligible": True,
+            "last_checked": 100,
+        },
+    }
+    groups = agy_quota_probe.reconcile_family_accounts(quotas)
+    assert groups == {"family_1": ["admin@example.com", "juz@example.com"]}
+    assert quotas["juz@example.com"]["tos_healthy"] is False
+    assert quotas["juz@example.com"]["tos_status"] == "family_tos_ban"
+    assert quotas["juz@example.com"]["tos_source_account"] == "admin@example.com"
+    assert quotas["juz@example.com"]["eligible"] is False
+    assert quotas["juz@example.com"]["gemini_rem"] == 0.0
+
+
+def test_pro_trial_vs_pro_limits_and_eta() -> None:
+    bin_dir = ADDON_DIR / "rootfs" / "usr" / "local" / "bin"
+    if str(bin_dir) not in sys.path:
+        sys.path.insert(0, str(bin_dir))
+    import agy_quota_probe
+
+    trial_ctx = agy_quota_probe.extract_context_metrics(
+        {
+            "conversationId": "c-trial",
+            "totalCost": {"today": {"usd": 2.5}, "last30Days": {"usd": 5.0}},
+            "quotaCalibration": {"detectedPlan": "Pro Trial", "weeklyBudgetUsd": 100.0},
+        }
+    )
+    pro_ctx = agy_quota_probe.extract_context_metrics(
+        {
+            "conversationId": "c-pro",
+            "totalCost": {"today": {"usd": 2.5}, "last30Days": {"usd": 5.0}},
+            "quotaCalibration": {"detectedPlan": "Pro", "weeklyBudgetUsd": 100.0},
+        }
+    )
+    assert trial_ctx["plan_tier"] == "pro_trial"
+    assert trial_ctx["weekly_budget_usd"] == 35.0
+    assert trial_ctx["five_hour_budget_usd"] == 5.0
+    assert trial_ctx["cost_session_quota_pct"] == round((2.5 / 35.0) * 100.0, 1)
+    assert trial_ctx["burn_rate_eta"] == "~2h 30m"
+
+    assert pro_ctx["plan_tier"] == "pro"
+    assert pro_ctx["weekly_budget_usd"] == 100.0
+    assert pro_ctx["five_hour_budget_usd"] == 15.0
+    assert pro_ctx["cost_session_quota_pct"] == 2.5
+    assert pro_ctx["burn_rate_eta"] != trial_ctx["burn_rate_eta"]

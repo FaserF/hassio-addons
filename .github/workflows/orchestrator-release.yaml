@@ -637,7 +637,7 @@ jobs:
               [ -z "$App" ] && continue
               LAST_REL=$(git log -n 1 --format=%H --grep="release(${App}):" -- "${App}/" || true)
               if [ -n "$LAST_REL" ]; then
-                NON_REL_COMMITS=$(git log "${LAST_REL}..HEAD" --format="%s" -- "${App}/" | grep -Ev '^(🚀 release\(|📝 release\()' | wc -l | tr -d ' ')
+                NON_REL_COMMITS=$(git log "${LAST_REL}..HEAD" --format="%s" -- "${App}/" | grep -Ecv '^(🚀 release\(|📝 release\()' || true)
                 if [ "$NON_REL_COMMITS" -eq 0 ]; then
                   echo "⏭️ Skipping ${App}: 0 changes since last release (${LAST_REL:0:7})"
                   continue

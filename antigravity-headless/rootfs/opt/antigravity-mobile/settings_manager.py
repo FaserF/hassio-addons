@@ -18,8 +18,9 @@ import logging
 import os
 import re
 import shlex
+from collections.abc import Awaitable, Callable
 from pathlib import Path
-from typing import Any, Awaitable, Callable
+from typing import Any
 from urllib.parse import urlsplit
 
 logger = logging.getLogger("antigravity.settings")
@@ -441,7 +442,7 @@ class SettingsManager:
             raise SettingsError(f"agy is not installed ({args[0]} not found)") from exc
         try:
             out_b, err_b = await asyncio.wait_for(proc.communicate(), timeout=timeout)
-        except asyncio.TimeoutError as exc:
+        except TimeoutError as exc:
             proc.kill()
             await proc.wait()
             raise SettingsError(f"agy {' '.join(args[1:3])} timed out") from exc
@@ -690,7 +691,7 @@ class SettingsManager:
             agy = {}
         active_email = ""
         oauth_file = Path(
-            os.environ.get("AGY_OAUTH_FILE", str(self.gemini_dir / "antigravity-cli" / "antigravity-oauth-token"))
+            os.environ.get("AGY_OAUTH_FILE", str(self.home / ".gemini" / "antigravity-cli" / "antigravity-oauth-token"))
         )
         if oauth_file.is_file():
             try:

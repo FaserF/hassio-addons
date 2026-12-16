@@ -1,40 +1,29 @@
-name: Build & Release Revera Android TV APK
+name: Build & Release Revera Android AIO APK
 
 on:
   workflow_call:
+    inputs:
+      tag:
+        description: "Release tag to attach APK to"
+        type: string
+        default: ""
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional release tag in FaserF/ha-revera to attach APK to"
+        type: string
+        default: ""
   release:
     types: [published]
 
 jobs:
-  build-tv-apk:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.10.2"
-
-      - name: Build All-in-One Android (Mobile + TV) APK
-        working-directory: media-hub/android-tv
-        run: gradle assembleDebug -PBASE_URL="${{ vars.REVERA_BASE_URL || 'http://homeassistant.local:8198' }}"
-
-      - name: Upload AIO Android APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: revera-aio-android-apk
-          path: media-hub/android-tv/app/build/outputs/apk/debug/*.apk
-
-      - name: Attach APK to GitHub Release
-        if: github.event_name == 'release'
-        uses: softprops/action-gh-release@v2
-        with:
-          files: media-hub/android-tv/app/build/outputs/apk/debug/*.apk
+  android-aio-apk:
+    uses: FaserF/repo-template/.github/workflows/reusable-android-apk.yml@v1.5.3
+    with:
+      project_dir: "media-hub/android-tv"
+      apk_filename: "revera-media-hub-aio.apk"
+      artifact_name: "revera-aio-android-apk"
+      gradle_args: "-PBASE_URL=http://homeassistant.local:8198"
+      sync_repo: "FaserF/ha-revera"
+      sync_tag: ${{ inputs.tag }}
+    secrets: inherit

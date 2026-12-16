@@ -4,7 +4,7 @@
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_AegisBot)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-0.7.7-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-aegisbot)
+[![Docker Image](https://img.shields.io/badge/docker-0.7.8-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-aegisbot)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
 > Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.
@@ -47,6 +47,16 @@ environment: production
 github_repo: FaserF/AegisBot
 github_token: ''
 log_level: info
+mcp_auth_mode: hybrid
+mcp_oidc_default_scope: aegisbot:read
+mcp_resource_uri: ''
+oidc_client_id: ''
+oidc_client_secret: ''
+oidc_enabled: false
+oidc_force_sso: false
+oidc_issuer_url: ''
+oidc_provider_name: SSO via OIDC
+oidc_redirect_uri: ''
 project_name: AegisBot
 release_type: stable
 reset_database: false

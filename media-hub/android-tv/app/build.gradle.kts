@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "io.github.faserf.revera"
+    namespace = "de.fabiseitz.mediahub"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.github.faserf.revera"
+        applicationId = "de.fabiseitz.mediahub"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
@@ -21,9 +21,27 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        create("release") {
+            val ksPath = System.getenv("KEYSTORE_FILE")
+            if (!ksPath.isNullOrBlank() && file(ksPath).exists()) {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            val ksPath = System.getenv("KEYSTORE_FILE")
+            signingConfig = if (!ksPath.isNullOrBlank() && file(ksPath).exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 

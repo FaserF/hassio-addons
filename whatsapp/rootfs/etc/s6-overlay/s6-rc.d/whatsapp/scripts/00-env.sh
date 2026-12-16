@@ -155,6 +155,12 @@ if ! MEDIA_FOLDER=$(bashio::config 'media_folder') || [ -z "$MEDIA_FOLDER" ]; th
 	MEDIA_FOLDER="null"
 fi
 
+# Optional incoming media restrictions
+INCOMING_MEDIA_CHATS=$(bashio::config 'incoming_media_chats' '')
+INCOMING_MEDIA_TYPES=$(bashio::config 'incoming_media_types' '')
+INCOMING_MEDIA_TTL_MINUTES=$(bashio::config 'incoming_media_ttl_minutes' 0)
+export INCOMING_MEDIA_CHATS INCOMING_MEDIA_TYPES INCOMING_MEDIA_TTL_MINUTES
+
 # New Rate Limiting & Fetch Options
 if ! MESSAGE_SEND_INTERVAL=$(bashio::config 'message_send_interval') || [ -z "$MESSAGE_SEND_INTERVAL" ]; then
 	MESSAGE_SEND_INTERVAL=1000
