@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.10 (2026-12-16)
+
+### 🔧 Maintenance
+
+- ⬆️ Update plugin org.jetbrains.kotlin.android to v2.5.0 ([#1549](https://github.com/FaserF/hassio-addons/issues/1549)) ([3d0863522](https://github.com/FaserF/hassio-addons/commit/3d0863522))
+
+## 1.0.9 (2026-12-16)
+
+### ✨ New Features
+
+- **media-hub:** Auto-resolve GitHub/GitLab plugin repos and schedule 6h auto-updates ([1427c3b2f](https://github.com/FaserF/hassio-addons/commit/1427c3b2f))
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Silence harmless aiomysql DDL warnings and Chromium DBus noise ([3c8cb0e89](https://github.com/FaserF/hassio-addons/commit/3c8cb0e89))
+
 ## 1.0.8 (2026-12-16)
 
 ### 🐛 Bug Fixes
