@@ -1344,7 +1344,8 @@ class ACPClient:
             except Exception as exc:
                 logger.debug("session/list(%s) failed: %s", params, exc)
         if not merged:
-            conv_dir = self._cli_data_dir() / "conversations"
+            home_dir = Path((self.env or {}).get("HOME") or Path.home())
+            conv_dir = home_dir / ".gemini" / "antigravity-cli" / "conversations"
             if conv_dir.is_dir():
                 for fp in sorted(conv_dir.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True)[:50]:
                     sid = fp.stem if fp.is_file() else fp.name
