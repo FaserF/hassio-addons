@@ -960,19 +960,71 @@ export function registerMessagingRoutes(app) {
         const ownLid = session.sock?.user?.lid
           ? `${String(session.sock.user.lid).split(':')[0].split('@')[0]}@lid`
           : null;
+        const normalizeStatusJid = (j) => {
+          if (typeof j !== 'string' || !j.includes('@')) return null;
+          const [local, domain] = j.split('@');
+          const cleanLocal = local.split(':')[0];
+          if (!cleanLocal || (domain !== 's.whatsapp.net' && domain !== 'lid')) return null;
+          return `${cleanLocal}@${domain}`;
+        };
+        const cachedContacts = session.contactCache
+          ? Array.from(session.contactCache.keys())
+          : [];
         const cachedChats = session.chatCache ? Array.from(session.chatCache.keys()) : [];
-        const cachedContacts = session.contactCache ? Array.from(session.contactCache.keys()) : [];
+        const baseCandidates =
+          rawRecipients.length > 0
+            ? rawRecipients
+            : [...cachedContacts, ...cachedChats].filter((j) =>
+                String(j).endsWith('@s.whatsapp.net')
+              );
         const statusJidList = [
           ...new Set(
-            [...rawRecipients, ...cachedChats, ...cachedContacts, ownId, ownLid].filter(
-              (j) => typeof j === 'string' && (j.endsWith('@s.whatsapp.net') || j.endsWith('@lid'))
-            )
+            [...baseCandidates, ownId || ownLid]
+              .map(normalizeStatusJid)
+              .filter(Boolean)
           ),
         ];
         const statusOptions = { statusJidList };
         const sentMsg = await session.sock.sendMessage(statusJid, payload, statusOptions);
+        const msgId = sentMsg?.key?.id;
+        // Brief check for immediate server rejection ack (e.g. error 400 on status@broadcast)
+        if (msgId && session.sock?.ev) {
+          const ackError = await new Promise((resolve) => {
+            const timer = setTimeout(() => {
+              session.sock.ev.off('messages.update', onUpdate);
+              resolve(null);
+            }, 1500);
+            function onUpdate(updates) {
+              for (const u of updates || []) {
+                if (
+                  u.key?.id === msgId &&
+                  (u.update?.status === 0 || u.update?.status === 'ERROR')
+                ) {
+                  clearTimeout(timer);
+                  session.sock.ev.off('messages.update', onUpdate);
+                  resolve(u.update?.messageStubParameters?.[0] || 'Unknown');
+                  return;
+                }
+              }
+            }
+            session.sock.ev.on('messages.update', onUpdate);
+          });
+          if (ackError) {
+            trackFailure(
+              session,
+              'status@broadcast',
+              `[Status Update] ${message || caption || ''}`,
+              `Server rejection (${ackError})`
+            );
+            return res.status(502).json({
+              detail: `WhatsApp server rejected status with error: ${ackError}`,
+              id: msgId,
+              recipients: statusJidList.length,
+            });
+          }
+        }
         trackSent(session, 'status@broadcast', `[Status Update] ${message || caption || ''}`);
-        res.json({ status: 'sent', id: sentMsg?.key?.id });
+        res.json({ status: 'sent', id: msgId, recipients: statusJidList.length });
       } catch (err) {
         trackFailure(
           session,

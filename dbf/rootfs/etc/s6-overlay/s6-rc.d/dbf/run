@@ -271,13 +271,17 @@ else
         NUM_WORKERS=2
     fi
 fi
-CONFIG_ACCEPTS=$(bashio::config 'worker_accepts' '50')
+CONFIG_ACCEPTS=$(bashio::config 'worker_accepts' '250')
+[ -z "$CONFIG_ACCEPTS" ] || [ "$CONFIG_ACCEPTS" = "null" ] && CONFIG_ACCEPTS=250
 CONFIG_CLIENTS=$(bashio::config 'worker_clients' '10')
+[ -z "$CONFIG_CLIENTS" ] || [ "$CONFIG_CLIENTS" = "null" ] && CONFIG_CLIENTS=10
 CONFIG_SPARE=$(bashio::config 'worker_spare' '0')
+[ -z "$CONFIG_SPARE" ] || [ "$CONFIG_SPARE" = "null" ] && CONFIG_SPARE=0
 export DBFAKEDISPLAY_WORKERS="$NUM_WORKERS"
-export DBFAKEDISPLAY_ACCEPTS="${CONFIG_ACCEPTS:-50}"
-export DBFAKEDISPLAY_CLIENTS="${CONFIG_CLIENTS:-10}"
-export DBFAKEDISPLAY_SPARE="${CONFIG_SPARE:-0}"
+export DBFAKEDISPLAY_ACCEPTS="$CONFIG_ACCEPTS"
+export DBFAKEDISPLAY_CLIENTS="$CONFIG_CLIENTS"
+export DBFAKEDISPLAY_SPARE="$CONFIG_SPARE"
+export HYPNOTOAD_HEARTBEAT_TIMEOUT="${HYPNOTOAD_HEARTBEAT_TIMEOUT:-120}"
 bashio::log.info "Configured Hypnotoad workers=${DBFAKEDISPLAY_WORKERS}, spare=${DBFAKEDISPLAY_SPARE}, accepts=${DBFAKEDISPLAY_ACCEPTS}, clients=${DBFAKEDISPLAY_CLIENTS}"
 LOOKAHEAD=$(bashio::config 'lookahead' '180')
 export DBFAKEDISPLAY_LOOKAHEAD="${LOOKAHEAD}"
