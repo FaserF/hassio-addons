@@ -24,6 +24,7 @@ from .extensions import (
     parse_manifest,
     parse_ui_look,
 )
+from .repo_resolver import fetch_repo_feed
 from .store_models import InstalledExtension
 
 _LOGGER = logging.getLogger("media_hub.store")
@@ -371,23 +372,8 @@ class ExtensionManager:
         return await self.install_from_repos(ext_id, github_token=github_token, approve_escalations=True)
 
     async def refresh_repo(self, index_url: str, *, github_token: str = "") -> dict[str, Any]:
-        """Fetch a Revera/Orpheon repository index.json."""
-        headers = {"User-Agent": "Revera-Media-Hub/1.0"}
-        if github_token:
-            headers["Authorization"] = f"Bearer {github_token}"
-        try:
-            async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as client:
-                resp = await client.get(index_url, headers=headers)
-                resp.raise_for_status()
-                data = resp.json()
-            entry = {
-                "url": index_url,
-                "name": str(data.get("name") or index_url),
-                "extensions": list(data.get("extensions") or []),
-                "error": None,
-            }
-        except Exception as exc:  # noqa: BLE001
-            entry = {"url": index_url, "name": index_url, "extensions": [], "error": str(exc)}
+        """Fetch a Revera/Orpheon repository index.json or GitHub/GitLab repo."""
+        entry = await fetch_repo_feed(index_url, github_token=github_token)
         self.repos[index_url] = entry
         self._save_state()
         self._notify_change("repo_refreshed")
@@ -400,10 +386,23 @@ class ExtensionManager:
             if str(url).strip():
                 await self.refresh_repo(str(url).strip(), github_token=gh_tok)
 
-        for ext_id in options.get("auto_install_plugins") or []:
-            eid = str(ext_id).strip()
-            if eid and eid not in self.extensions:
-                await self.install_from_repos(eid, github_token=gh_tok)
+        auto_ids = [str(x).strip() for x in (options.get("auto_install_plugins") or []) if str(x).strip()]
+        if "*" in auto_ids:
+            for repo in self.repos.values():
+                for item in repo.get("extensions") or []:
+                    eid = str(item.get("id") or "").strip()
+                    if eid and eid not in self.extensions:
+                        try:
+                            await self.install_from_repos(eid, github_token=gh_tok)
+                        except Exception as exc:  # noqa: BLE001
+                            _LOGGER.warning("Auto-install %s failed: %s", eid, exc)
+        else:
+            for eid in auto_ids:
+                if eid not in self.extensions:
+                    try:
+                        await self.install_from_repos(eid, github_token=gh_tok)
+                    except Exception as exc:  # noqa: BLE001
+                        _LOGGER.warning("Auto-install %s failed: %s", eid, exc)
 
         if options.get("auto_update_plugins"):
             await self.check_and_apply_updates(github_token=gh_tok)

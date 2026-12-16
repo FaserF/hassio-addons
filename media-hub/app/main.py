@@ -137,10 +137,19 @@ class MediaHubState:
         return normalize_home_shelves(raw)
 
     async def _adaptive_sync_loop(self) -> None:
+        last_ext_check = 0.0
         while True:
             try:
                 await self.group_sessions.cleanup_inactive_sessions()
                 await self.db.prune_expired_cache(self.cache.max_mb)
+                now = asyncio.get_running_loop().time()
+                if self.options.get("auto_update_plugins") and (now - last_ext_check) >= 21600.0:
+                    last_ext_check = now
+                    gh_tok = str(self.options.get("github_token") or "")
+                    for url in self.options.get("plugin_repos") or []:
+                        if str(url).strip():
+                            await self.extensions.refresh_repo(str(url).strip(), github_token=gh_tok)
+                    await self.extensions.check_and_apply_updates(github_token=gh_tok)
             except asyncio.CancelledError:
                 raise
             except Exception as exc:  # noqa: BLE001

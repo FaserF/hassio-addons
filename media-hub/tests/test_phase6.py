@@ -237,3 +237,21 @@ def test_auth_allowlist_and_client_only_download(tmp_path: Path) -> None:
     signed = cast.create_signed_stream_url(user_id="owner", track_url="https://cdn.example.com/a.mp3")
     assert "/api/v1/cast/stream/" in signed["stream_url"]
     assert cast.verify_stream_token(signed["token"]) is not None
+
+
+def test_repo_resolver_url_patterns() -> None:
+    from app.repo_resolver import _GH_REPO_RE, _GL_REPO_RE, _synthesized_feed
+
+    gh = _GH_REPO_RE.match("https://github.com/prakha194/Melzo-Extension")
+    assert gh is not None and gh.groups() == ("prakha194", "Melzo-Extension")
+    gl = _GL_REPO_RE.match("https://gitlab.com/solidsnakeater/youtubemusic-myspoti")
+    assert gl is not None and gl.groups() == ("solidsnakeater", "youtubemusic-myspoti")
+    feed = _synthesized_feed(
+        "https://gitlab.com/solidsnakeater/youtubemusic-myspoti",
+        "solidsnakeater",
+        {"id": "dev.solidsnake.ytm", "name": "YTM", "version": "1.2.0", "versionCode": 3},
+        "https://gitlab.com/solidsnakeater/youtubemusic-myspoti/-/archive/HEAD/youtubemusic-myspoti-HEAD.zip",
+    )
+    assert feed["error"] is None
+    assert feed["extensions"][0]["id"] == "dev.solidsnake.ytm"
+    assert feed["extensions"][0]["versionCode"] == 3
