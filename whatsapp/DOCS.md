@@ -374,8 +374,8 @@ Replace the example with the exact chat ID, not a group name or a participant's 
 
 ```yaml
 media_folder: /media/whatsapp
-incoming_media_chats: "123456789@g.us"
-incoming_media_types: "application/pdf"
+incoming_media_chats: '123456789@g.us'
+incoming_media_types: 'application/pdf'
 incoming_media_ttl_minutes: 60
 ```
 
@@ -400,7 +400,7 @@ The gateway cannot infer completion from a message being delivered or read.
 ```yaml
 rest_command:
   remove_processed_media:
-    url: "http://GATEWAY:8066/api/incoming-media/{{ filename | urlencode }}"
+    url: 'http://GATEWAY:8066/api/incoming-media/{{ filename | urlencode }}'
     method: DELETE
     headers:
       X-Auth-Token: !secret whatsapp_gateway_token

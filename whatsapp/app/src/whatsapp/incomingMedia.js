@@ -8,7 +8,14 @@ const pdfHeader = Buffer.from('%PDF-');
 
 function allowlist(value = '') {
   // Only an absent or empty option means unrestricted. Malformed lists fail closed.
-  return value === '' ? null : new Set(value.split(',').map((v) => v.trim()).filter(Boolean));
+  return value === ''
+    ? null
+    : new Set(
+        value
+          .split(',')
+          .map((v) => v.trim())
+          .filter(Boolean)
+      );
 }
 
 export function incomingPolicy(env) {

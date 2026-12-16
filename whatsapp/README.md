@@ -96,6 +96,9 @@ github_token: ''
 group_fetch_cooldown_on_error: 60000
 group_fetch_cooldown_on_rate_limit: 900000
 group_fetch_interval: 300000
+incoming_media_chats: ''
+incoming_media_ttl_minutes: 0
+incoming_media_types: ''
 keep_alive_interval: 30000
 log_level: info
 mark_online: false
