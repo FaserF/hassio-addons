@@ -224,3 +224,62 @@ def select_best_account(
         "recommended": candidates[0]["account"] if candidates else None,
         "candidates": candidates,
     }
+
+
+def export_local_accounts(accounts_dir: Path) -> dict[str, dict[str, Any]]:
+    """Export local OAuth JSON tokens keyed by account email for authenticated cluster peers."""
+    exported: dict[str, dict[str, Any]] = {}
+    if not accounts_dir.is_dir():
+        return exported
+    for p in sorted(accounts_dir.glob("*.json")):
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                em = str(data.get("id_token_email") or p.stem).strip()
+                if em:
+                    exported[em] = data
+        except (OSError, json.JSONDecodeError) as exc:
+            LOG.debug("Skipping unreadable account file %s: %s", p, exc)
+    return exported
+
+
+def import_accounts_map(accounts_dir: Path, accounts_map: dict[str, Any]) -> list[str]:
+    """Write missing OAuth account JSONs from a peer into accounts_dir (chmod 0600)."""
+    imported: list[str] = []
+    if not isinstance(accounts_map, dict):
+        return imported
+    accounts_dir.mkdir(parents=True, exist_ok=True)
+    for em, data in accounts_map.items():
+        email = str(em or "").strip()
+        if not email or not isinstance(data, dict):
+            continue
+        target = accounts_dir / f"{email}.json"
+        if target.is_file():
+            continue
+        try:
+            target.write_text(json.dumps(data), encoding="utf-8")
+            os.chmod(target, 0o600)
+            imported.append(email)
+        except OSError as exc:
+            LOG.debug("Failed writing synced account %s: %s", email, exc)
+    return imported
+
+
+def sync_accounts_from_peers(accounts_dir: Path) -> dict[str, Any]:
+    """Pull missing OAuth account tokens from all configured cluster peers."""
+    peers = _load_peers()
+    imported_all: list[str] = []
+    errors: dict[str, str] = {}
+    for peer in peers:
+        headers = {"Accept": "application/json"}
+        if peer.get("api_token"):
+            headers["Authorization"] = f"Bearer {peer['api_token']}"
+        req = urllib.request.Request(f"{peer['url']}/cluster/accounts-sync", headers=headers, method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                payload = json.loads(resp.read().decode("utf-8", errors="replace"))
+                if isinstance(payload, dict) and isinstance(payload.get("accounts"), dict):
+                    imported_all.extend(import_accounts_map(accounts_dir, payload["accounts"]))
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
+            errors[peer["id"]] = str(exc)
+    return {"ok": True, "imported": imported_all, "errors": errors}

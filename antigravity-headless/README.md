@@ -40,6 +40,7 @@ auto_install_integration: true
 auto_resume_tasks: true
 auto_start_remote_control: false
 auto_sync_integrations: true
+cluster_peers: ''
 config_sync_repo: https://github.com/FaserF/Jarvis
 config_sync_subpath: fleet/antigravity-config
 cpu_priority: low
