@@ -354,7 +354,7 @@ class ScrumStore:
             else:
                 cur.execute(
                     "SELECT * FROM scrum_tasks ORDER BY priority ASC, created_at ASC LIMIT ?",
-                    (max(1, min(limit, 500))),
+                    (max(1, min(limit, 500)),),
                 )
             tasks = cur.fetchall()
             cur.execute("SELECT * FROM scrum_subtasks ORDER BY created_at ASC")
