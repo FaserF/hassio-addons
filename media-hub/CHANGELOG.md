@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.7 (2026-12-16)
+
+### ✨ New Features
+
+- **media-hub:** Fix MeshBackdrop layering, add fluid tab transitions and sync TvShell v1.5.3 ([7beed2fca](https://github.com/FaserF/hassio-addons/commit/7beed2fca))
+
 ## 1.0.6 (2026-12-16)
 
 ### 🐛 Bug Fixes
