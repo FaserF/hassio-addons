@@ -392,6 +392,18 @@
       "datasourceTemplate": "repology",
       "depNameTemplate": "alpine_3_21/apache2",
       "versioningTemplate": "loose"
+    },
+    {
+      "customType": "regex",
+      "description": "Track FaserF/repo-template release version in .github/template-sync.json",
+      "managerFilePatterns": [
+        "/^\\.github/template-sync\\.json$/"
+      ],
+      "matchStrings": [
+        "\"template_ref\":\\s*\"(?<currentValue>v[^\"]+)\""
+      ],
+      "depNameTemplate": "FaserF/repo-template",
+      "datasourceTemplate": "github-releases"
     }
   ],
   "customDatasources": {
@@ -677,17 +689,19 @@
       "allowedVersions": "<2.1.0"
     },
     {
-      "description": "Never pin digests for FaserF/repo-template; keep on floating v1",
+      "description": "Keep GitHub Actions at @Major or @Major.Minor (disable patch & digest PRs to reduce runner/review load)",
       "matchManagers": [
         "github-actions"
       ],
-      "matchPackageNames": [
-        "/^FaserF\\/repo-template/"
+      "matchUpdateTypes": [
+        "patch",
+        "pin",
+        "digest"
       ],
-      "pinDigests": false
+      "enabled": false
     },
     {
-      "description": "Only allow major updates for FaserF/repo-template (stay on v1)",
+      "description": "Pin FaserF/repo-template reusable workflows to @major only (e.g. @v1); skip minor/patch PRs",
       "matchManagers": [
         "github-actions"
       ],
@@ -701,6 +715,21 @@
         "digest"
       ],
       "enabled": false
+    },
+    {
+      "description": "Group FaserF/repo-template script & template sync updates into one PR per release",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchPackageNames": [
+        "/^FaserF\\/repo-template/"
+      ],
+      "groupName": "FaserF/repo-template",
+      "pinDigests": false,
+      "automerge": false,
+      "addLabels": [
+        "template-sync"
+      ]
     }
   ]
 }
