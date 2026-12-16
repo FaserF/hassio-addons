@@ -63,9 +63,12 @@ def select_best_account(
     exclude_account: str | None = None,
 ) -> tuple[str | None, float | None]:
     """Select the healthiest available account, or return (None, earliest_reset_ts) if all exhausted."""
-    local_q = quota_data.get("account_quotas") if isinstance(quota_data.get("account_quotas"), dict) else {}
-    summary_q = quota_data.get("accounts_summary") if isinstance(quota_data.get("accounts_summary"), dict) else {}
-    accounts = quota_data.get("accounts") if isinstance(quota_data.get("accounts"), list) else []
+    raw_local = quota_data.get("account_quotas")
+    local_q: dict[str, Any] = raw_local if isinstance(raw_local, dict) else {}
+    raw_summary = quota_data.get("accounts_summary")
+    summary_q: dict[str, Any] = raw_summary if isinstance(raw_summary, dict) else {}
+    raw_accounts = quota_data.get("accounts")
+    accounts: list[Any] = raw_accounts if isinstance(raw_accounts, list) else []
 
     emails: list[str] = []
     for em in [*accounts, *local_q.keys(), *summary_q.keys()]:
