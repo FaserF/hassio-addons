@@ -26,6 +26,9 @@ from login_manager import LoginManager
 from proactive_engine import ProactiveEngine
 from runtime_api import handle_runtime_delete, handle_runtime_get, handle_runtime_post
 from runtime_store import get_runtime_store
+from scrum_api import register_scrum_routes
+from scrum_orchestrator import ScrumOrchestrator
+from scrum_store import get_scrum_store
 from settings_manager import SettingsError, SettingsManager
 
 logging.basicConfig(
@@ -41,7 +44,7 @@ ACP_KEY: web.AppKey[ACPClient] = web.AppKey("acp", ACPClient)
 LOGIN_MGR_KEY: web.AppKey[LoginManager] = web.AppKey("login_mgr", LoginManager)
 SETTINGS_MGR_KEY: web.AppKey[SettingsManager] = web.AppKey("settings_mgr", SettingsManager)
 TTYD_URL_KEY: web.AppKey[str] = web.AppKey("ttyd_url", str)
-WEBSOCKETS_KEY: web.AppKey[set[web.WebSocketResponse]] = web.AppKey("websockets", set)
+WEBSOCKETS_KEY: web.AppKey[Any] = web.AppKey("websockets", object)
 HTTP_CLIENT_KEY: web.AppKey[Any] = web.AppKey("http_client", object)
 RUNTIME_STORE_KEY: web.AppKey[Any] = web.AppKey("runtime_store", object)
 PROACTIVE_ENGINE_KEY: web.AppKey[ProactiveEngine] = web.AppKey("proactive_engine", ProactiveEngine)
@@ -143,7 +146,15 @@ def create_app(
             return f"Queued in session {client.active_session_id or 'default'}"
         return f"Dispatched in session {client.active_session_id or 'default'}"
 
-    proactive_engine = ProactiveEngine(runtime_store, runner=_run_scoped_thread)
+    scrum_store = get_scrum_store()
+    scrum_orch_holder: dict[str, ScrumOrchestrator | None] = {"orch": None}
+
+    async def _scrum_tick() -> None:
+        orch = scrum_orch_holder["orch"]
+        if orch is not None:
+            await orch.tick()
+
+    proactive_engine = ProactiveEngine(runtime_store, runner=_run_scoped_thread, scrum_tick_cb=_scrum_tick)
     app[RUNTIME_STORE_KEY] = runtime_store
     app[PROACTIVE_ENGINE_KEY] = proactive_engine
 
@@ -158,6 +169,12 @@ def create_app(
     async def on_startup(app_inst: web.Application) -> None:
         sync_current_oauth_to_accounts()
         app_inst[HTTP_CLIENT_KEY] = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=None, sock_connect=10))
+        scrum_orch_holder["orch"] = ScrumOrchestrator(
+            scrum_store,
+            client,
+            app_inst[HTTP_CLIENT_KEY],
+            broadcast_all,
+        )
 
         # Try initial ACP connection in background so UI loads instantly even if agy is updating
         async def _boot_acp() -> None:
@@ -724,6 +741,13 @@ def create_app(
     app.router.add_get("/api/accounts/quotas", handle_accounts_quotas)
     app.router.add_post("/api/accounts/switch", handle_accounts_switch)
     app.router.add_post("/api/accounts/logout", handle_accounts_logout)
+    register_scrum_routes(
+        app,
+        scrum_store=scrum_store,
+        get_orchestrator=lambda: scrum_orch_holder["orch"],
+        get_http_client=lambda: app.get(HTTP_CLIENT_KEY),
+        acp_client=client,
+    )
     app.router.add_get("/api/artifact-file", handle_artifact_file)
     app.router.add_get("/ws", handle_ws)
     app.router.add_static("/static", STATIC_DIR, show_index=False)

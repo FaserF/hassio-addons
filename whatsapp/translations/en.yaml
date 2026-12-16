@@ -29,6 +29,15 @@ configuration:
   ui_auth_password:
     name: "UI Password"
     description: "The password for the Web UI (Username is always 'admin')."
+  incoming_media_chats:
+    name: "Incoming media chats"
+    description: "Exact chat IDs, comma-separated. Empty allows all chats."
+  incoming_media_types:
+    name: "Incoming media types"
+    description: "Comma-separated MIME types, e.g. application/pdf. Empty allows all types."
+  incoming_media_ttl_minutes:
+    name: "Temporary media lifetime (minutes)"
+    description: "0 keeps normal storage. 1–10080 enables protected temporary files and deletion after processing."
   media_folder:
     name: "Media Folder"
     description: "Path to a public folder (e.g. /media/whatsapp) to save received media. If set, automatic cleanup is DISABLED."

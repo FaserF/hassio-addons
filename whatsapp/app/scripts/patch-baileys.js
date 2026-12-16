@@ -43,4 +43,28 @@ if (fs.existsSync(sendFile)) {
   }
 }
 
+// 2. Fix Uint8Array vs Buffer.toString() hash mismatch in getAggregateVotesInPollMessage (Utils/messages.js)
+const messagesUtilFile = path.join(BAILEYS_DIR, 'lib/Utils/messages.js');
+if (fs.existsSync(messagesUtilFile)) {
+  let content = fs.readFileSync(messagesUtilFile, 'utf8');
+  if (
+    content.includes("sha256(Buffer.from(opt.optionName || '')).toString()") &&
+    content.includes('const hash = option.toString();') &&
+    !content.includes('/* poll-hex-hash-patched */')
+  ) {
+    content = content
+      .replace(
+        "const hash = sha256(Buffer.from(opt.optionName || '')).toString();",
+        "/* poll-hex-hash-patched */\n        const hash = Buffer.from(sha256(Buffer.from(opt.optionName || ''))).toString('hex');"
+      )
+      .replace(
+        'const hash = option.toString();',
+        "const hash = Buffer.from(option).toString('hex');"
+      );
+    fs.writeFileSync(messagesUtilFile, content, 'utf8');
+    console.log('✅ Patched Utils/messages.js (hex poll option hash comparison)');
+    patchedCount++;
+  }
+}
+
 console.log(`🎉 Baileys patch check complete (${patchedCount} patched).`);

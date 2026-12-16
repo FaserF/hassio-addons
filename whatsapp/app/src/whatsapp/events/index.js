@@ -1,10 +1,9 @@
 import { downloadMediaMessage, getContentType } from '@whiskeysockets/baileys';
 import fs from 'fs';
 import path from 'path';
-import crypto from 'crypto';
-import mime from 'mime-types';
+import { incomingPolicy, receiveMedia } from '../incomingMedia.js';
 import { logger } from '../../logger.js';
-import { ADDON_VERSION, INTEGRATION_VERSION, BAILEYS_VERSION } from '../../config.js';
+import { MEDIA_DIR, ADDON_VERSION, INTEGRATION_VERSION, BAILEYS_VERSION } from '../../config.js';
 import { fetchHAVersions } from '../../ha.js';
 import { formatDuration } from '../../utils/format.js';
 import { maskData, isAdmin, normalizeJid } from '../../utils/security.js';
@@ -51,7 +50,7 @@ import { evaluateMissedMessage } from '../startup/missedMessages.js';
 export { bindStore } from './store.js';
 export { getChangelogUrl, checkSystemUpdates, monitorHACore } from './system.js';
 
-const MEDIA_DIR = process.env.MEDIA_FOLDER || path.join(process.cwd(), 'media');
+const mediaPolicy = incomingPolicy(process.env);
 const processedParticipantEvents = new Map();
 
 export function unwrapProtocolNode(m) {
@@ -932,22 +931,17 @@ export function handleIncomingMessages(session) {
             mimeType = mediaContent?.mimetype;
 
             const mediaMsg = realMsgObj?.[messageType] ? { ...msg, message: realMsgObj } : msg;
-            const buffer = await downloadMediaMessage(
-              mediaMsg,
-              'buffer',
-              {},
-              { logger: logger.child({ module: `media-dl-${session.id}` }) }
+            const saved = await receiveMedia(mediaPolicy, MEDIA_DIR, senderJid, mimeType, () =>
+              downloadMediaMessage(
+                mediaMsg,
+                'buffer',
+                {},
+                { logger: logger.child({ module: `media-dl-${session.id}` }) }
+              )
             );
-            if (buffer) {
-              const ext = mime.extension(mimeType) || 'bin';
-              const filename = `${Date.now()}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
-              const savePath = path.join(MEDIA_DIR, filename);
-              if (!fs.existsSync(MEDIA_DIR)) {
-                fs.mkdirSync(MEDIA_DIR, { recursive: true });
-              }
-              fs.writeFileSync(savePath, buffer);
-              mediaPath = savePath;
-              mediaUrl = `/media/${filename}`;
+            if (saved) {
+              mediaPath = saved.file;
+              mediaUrl = saved.url;
               // Attach media metadata to the stored message so /api/messages can expose it
               msg._mediaUrl = mediaUrl;
               msg._mediaType = mediaType;
