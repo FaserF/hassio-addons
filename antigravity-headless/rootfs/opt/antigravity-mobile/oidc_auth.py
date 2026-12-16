@@ -85,10 +85,14 @@ def _verify_session(token: str) -> dict[str, Any] | None:
 
 
 def _is_ingress_or_local(request: web.Request) -> bool:
+    peer = request.remote or ""
     if request.headers.get("X-Ingress-Path"):
-        peer = request.remote or ""
         if peer in ("127.0.0.1", "::1", "172.30.32.2") or peer.startswith("172.30.32."):
             return True
+    if peer in ("172.30.32.1", "::ffff:172.30.32.1") and (
+        request.path.startswith("/api/scrum/") or request.path == "/api/repos"
+    ):
+        return True
     return False
 
 
