@@ -382,6 +382,7 @@ fi
 # Change directory to app root
 cd /app || exit 1
 
-# Start Hypnotoad in foreground with nice priority to protect host system services
-bashio::log.info "Starting Hypnotoad with CPU niceness (+10)..."
-exec nice -n 10 hypnotoad -f index.pl
+# Start Hypnotoad in foreground with extended heartbeat timeout for slow upstream IRIS fetches
+export DBFAKEDISPLAY_HEARTBEAT_TIMEOUT="${DBFAKEDISPLAY_HEARTBEAT_TIMEOUT:-180}"
+bashio::log.info "Starting Hypnotoad (heartbeat_timeout=${DBFAKEDISPLAY_HEARTBEAT_TIMEOUT}s)..."
+exec hypnotoad -f index.pl
