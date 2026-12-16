@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repo &amp; Add-on Generator — FaserF/repo-template</title>
+  <link rel="stylesheet" href="faserf-tokens.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">repo-template</a>
+    <nav class="nav" aria-label="Primary">
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link active" href="generator.html">Generator</a>
+    </nav>
+  </header>
+  <main class="container">
+    <section class="glass-card hero">
+      <span class="badge">FaserF &amp; Eidolf Only</span>
+      <h1>Interactive Repo &amp; Add-on Generator</h1>
+      <p>Configure any repository preset or Home Assistant Add-on and let <code>faserf-hermes-agent[bot]</code> create it or open a ready-to-merge PR.</p>
+    </section>
+
+    <section class="glass-card" id="auth-card">
+      <h2>1. GitHub Access Check</h2>
+      <p>Enter a GitHub PAT (<code>repo</code> + <code>workflow</code> scope). Access is strictly restricted to <strong>FaserF</strong> and <strong>Eidolf</strong>.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <input id="gh-token" type="password" placeholder="ghp_... or github_pat_..." style="flex:1;min-width:220px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:inherit" />
+        <button id="btn-auth" type="button" class="btn-primary">Verify Access</button>
+      </div>
+      <p id="auth-status" style="margin-top:8px;opacity:.85"></p>
+    </section>
+
+    <section class="glass-card" id="wizard-card" style="display:none">
+      <h2>2. Target &amp; Archetype</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+        <label>Mode
+          <select id="mode" style="width:100%;padding:8px;border-radius:8px;margin-top:4px">
+            <option value="repo">New / Existing Repository</option>
+            <option value="addon">New Add-on in FaserF/hassio-addons (FaserF only)</option>
+          </select>
+        </label>
+        <label id="lbl-owner">Owner
+          <select id="owner" style="width:100%;padding:8px;border-radius:8px;margin-top:4px">
+            <option value="FaserF">FaserF</option>
+            <option value="Eidolf">Eidolf</option>
+          </select>
+        </label>
+        <label>Repository / Add-on Slug
+          <input id="repo-slug" placeholder="e.g. ha-my-device or my-addon" style="width:100%;padding:8px;border-radius:8px;margin-top:4px" />
+        </label>
+        <label id="lbl-type">Archetype
+          <select id="repo-type" style="width:100%;padding:8px;border-radius:8px;margin-top:4px">
+            <option value="ha-integration">HA Integration (ha-integration)</option>
+            <option value="docker">Docker Service (docker)</option>
+            <option value="ha-addon">HA Add-on Repo (ha-addon)</option>
+            <option value="python">Python Package (python)</option>
+            <option value="go">Go Service (go)</option>
+            <option value="node">Node/TypeScript (node)</option>
+            <option value="generic">Generic (generic)</option>
+          </select>
+        </label>
+        <label>Display Title
+          <input id="title" placeholder="My Awesome Project" style="width:100%;padding:8px;border-radius:8px;margin-top:4px" />
+        </label>
+        <label>Tagline / Description
+          <input id="tagline" placeholder="Concise one-line description" style="width:100%;padding:8px;border-radius:8px;margin-top:4px" />
+        </label>
+        <label id="lbl-domain">HA Domain (for ha-integration)
+          <input id="domain" placeholder="my_device" style="width:100%;padding:8px;border-radius:8px;margin-top:4px" />
+        </label>
+        <label id="lbl-port">Port (Docker / Add-on Ingress)
+          <input id="port" type="number" value="8080" style="width:100%;padding:8px;border-radius:8px;margin-top:4px" />
+        </label>
+        <label id="lbl-base">Docker / Add-on Base Image
+          <input id="base-image" value="python:3.14-alpine" style="width:100%;padding:8px;border-radius:8px;margin-top:4px" />
+        </label>
+        <label id="lbl-runtime" style="display:none">Add-on Runtime
+          <select id="runtime" style="width:100%;padding:8px;border-radius:8px;margin-top:4px">
+            <option value="python">Python</option>
+            <option value="node">Node.js</option>
+            <option value="go">Go</option>
+            <option value="bash">Bash</option>
+          </select>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px"><input id="private-repo" type="checkbox" /> Private Repository</label>
+        <label style="display:flex;align-items:center;gap:8px"><input id="pages-enabled" type="checkbox" checked /> Enable GitHub Pages</label>
+        <label style="display:flex;align-items:center;gap:8px"><input id="frontend-enabled" type="checkbox" /> Enable Lit 3 / React UI</label>
+        <label style="display:flex;align-items:center;gap:8px"><input id="sponsors-enabled" type="checkbox" /> Enable Sponsors Block</label>
+      </div>
+
+      <h3 style="margin-top:16px">Live Payload Preview</h3>
+      <pre id="preview" style="padding:12px;border-radius:10px;overflow:auto;background:rgba(0,0,0,.35)"></pre>
+      <button id="btn-dispatch" type="button" class="btn-primary">Run Autonomous Scaffold via faserf-hermes-agent[bot]</button>
+      <p id="dispatch-status" style="margin-top:8px"></p>
+    </section>
+  </main>
+  <script>
+    const ALLOWED = new Set(["FaserF", "Eidolf"]);
+    let verifiedUser = "";
+    const $ = (id) => document.getElementById(id);
+
+    function buildPayload() {
+      const mode = $("mode").value;
+      const slug = $("repo-slug").value.trim();
+      if (mode === "addon") {
+        return {
+          mode: "addon",
+          slug,
+          name: $("title").value.trim() || slug,
+          description: $("tagline").value.trim(),
+          runtime: $("runtime").value,
+          port: Number($("port").value || 8080),
+          base_image: $("base-image").value.trim() || "ghcr.io/hassio-addons/base:21.1.1",
+          ingress: true,
+        };
+      }
+      return {
+        mode: "repo",
+        owner: $("owner").value,
+        repo: slug,
+        type: $("repo-type").value,
+        title: $("title").value.trim() || slug,
+        tagline: $("tagline").value.trim(),
+        domain: $("domain").value.trim(),
+        port: Number($("port").value || 8080),
+        base_image: $("base-image").value.trim(),
+        private: $("private-repo").checked,
+        pages_enabled: $("pages-enabled").checked,
+        frontend_enabled: $("frontend-enabled").checked,
+        sponsors_enabled: $("sponsors-enabled").checked,
+      };
+    }
+
+    function refreshUI() {
+      const isAddon = $("mode").value === "addon";
+      $("lbl-owner").style.display = isAddon ? "none" : "";
+      $("lbl-type").style.display = isAddon ? "none" : "";
+      $("lbl-domain").style.display = (!isAddon && $("repo-type").value === "ha-integration") ? "" : "none";
+      $("lbl-runtime").style.display = isAddon ? "" : "none";
+      if (isAddon && $("base-image").value === "python:3.14-alpine") {
+        $("base-image").value = "ghcr.io/hassio-addons/base:21.1.1";
+      }
+      $("preview").textContent = JSON.stringify(buildPayload(), null, 2);
+    }
+
+    ["mode","owner","repo-slug","repo-type","title","tagline","domain","port","base-image","runtime","private-repo","pages-enabled","frontend-enabled","sponsors-enabled"]
+      .forEach((id) => $(id).addEventListener("input", refreshUI));
+
+    $("btn-auth").addEventListener("click", async () => {
+      const tok = $("gh-token").value.trim();
+      if (!tok) return;
+      const res = await fetch("https://api.github.com/user", { headers: { Authorization: `Bearer ${tok}` } });
+      if (!res.ok) { $("auth-status").textContent = "Authentication failed."; return; }
+      const user = await res.json();
+      if (!ALLOWED.has(user.login)) {
+        $("auth-status").textContent = `Access denied for '${user.login}'. Restricted to FaserF and Eidolf.`;
+        $("wizard-card").style.display = "none";
+        return;
+      }
+      verifiedUser = user.login;
+      $("auth-status").textContent = `Verified as ${user.login}.`;
+      $("wizard-card").style.display = "block";
+      refreshUI();
+    });
+
+    $("btn-dispatch").addEventListener("click", async () => {
+      const tok = $("gh-token").value.trim();
+      const payload = buildPayload();
+      if (payload.mode === "addon" && verifiedUser !== "FaserF") {
+        $("dispatch-status").textContent = "Add-on deployment into FaserF/hassio-addons is restricted to FaserF.";
+        return;
+      }
+      const wf = payload.mode === "addon" ? "scaffold-addon.yml" : "scaffold-repo.yml";
+      const res = await fetch(`https://api.github.com/repos/FaserF/repo-template/actions/workflows/${wf}/dispatches`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json" },
+        body: JSON.stringify({ ref: "main", inputs: { payload_json: JSON.stringify(payload) } }),
+      });
+      $("dispatch-status").textContent = res.ok
+        ? `Dispatched ${wf}! Check Actions in FaserF/repo-template.`
+        : `Dispatch failed (HTTP ${res.status}).`;
+    });
+  </script>
+</body>
+</html>
