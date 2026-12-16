@@ -4,7 +4,7 @@
 export DISPLAY=":99"
 export PULSE_SERVER="unix:/tmp/pulse-socket"
 export PULSE_SINK="revera_sink"
-export DBUS_SESSION_BUS_ADDRESS="/dev/null"
+export DBUS_SESSION_BUS_ADDRESS="disabled:"
 
 mkdir -p /data/browser-profile
 rm -f /tmp/.X99-lock /tmp/.X11-unix/X99
@@ -46,5 +46,6 @@ exec "${BROWSER_BIN}" \
     --no-first-run \
     --no-default-browser-check \
     --autoplay-policy=no-user-gesture-required \
+    --log-level=3 \
     --window-size=1280,800 \
     about:blank

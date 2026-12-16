@@ -7,6 +7,7 @@ import json
 import logging
 import sqlite3
 import time
+import warnings
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -218,10 +219,12 @@ class DatabaseManager:
 
         bootstrap_conn = await aiomysql.connect(host=host, port=port, user=user, password=password, autocommit=True)
         try:
-            async with bootstrap_conn.cursor() as cur:
-                await cur.execute(
-                    f"CREATE DATABASE IF NOT EXISTS `{db_name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-                )
+            with warnings.catch_warnings():
+                warnings.filterwarnings("ignore", category=aiomysql.Warning)
+                async with bootstrap_conn.cursor() as cur:
+                    await cur.execute(
+                        f"CREATE DATABASE IF NOT EXISTS `{db_name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+                    )
         finally:
             bootstrap_conn.close()
 
@@ -237,10 +240,12 @@ class DatabaseManager:
             charset="utf8mb4",
         )
         async with self._mysql_pool.acquire() as conn:
-            async with conn.cursor() as cur:
-                for stmt in _MYSQL_DDL:
-                    await cur.execute(stmt)
-                await cur.execute("ALTER TABLE group_sessions MODIFY COLUMN token VARCHAR(512) NOT NULL")
+            with warnings.catch_warnings():
+                warnings.filterwarnings("ignore", category=aiomysql.Warning)
+                async with conn.cursor() as cur:
+                    for stmt in _MYSQL_DDL:
+                        await cur.execute(stmt)
+                    await cur.execute("ALTER TABLE group_sessions MODIFY COLUMN token VARCHAR(512) NOT NULL")
 
     async def close(self) -> None:
         if self._mysql_pool is not None:
