@@ -22,9 +22,7 @@
 
 ## 📖 About
 
-## ⚙️ Configuration
-
-Configure the app via the **Configuration** tab in the Home Assistant App page.
+Unsupported - Xiaomi router firmware modification scripts (no longer maintained) (Unsupported)
 
 ---
 

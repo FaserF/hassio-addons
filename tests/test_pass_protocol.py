@@ -13,9 +13,13 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path = [x for x in sys.path if "googlehome" not in x]
+for _mod in [k for k in sys.modules if k == "app" or k.startswith("app.")]:
+    sys.modules.pop(_mod, None)
 for p in (str(REPO_ROOT / ".shared"), str(REPO_ROOT / "media-hub")):
-    if p not in sys.path:
-        sys.path.insert(0, p)
+    if p in sys.path:
+        sys.path.remove(p)
+    sys.path.insert(0, p)
 
 from app.pass_receiver import PASS_INFO, PassReceiver, _hkdf_sha256_expand_one  # noqa: E402
 

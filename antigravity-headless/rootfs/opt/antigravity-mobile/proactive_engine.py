@@ -102,10 +102,17 @@ def compute_next_run_ts(schedule_type: str, schedule_expr: str, now: float | Non
 class ProactiveEngine:
     """Runs zero-token heartbeat pre-checks and dispatches scoped background threads."""
 
-    def __init__(self, store: RuntimeStore, runner: ThreadRunner | None = None, tick_seconds: float = 60.0) -> None:
+    def __init__(
+        self,
+        store: RuntimeStore,
+        runner: ThreadRunner | None = None,
+        tick_seconds: float = 60.0,
+        scrum_tick_cb: Callable[[], Awaitable[None]] | None = None,
+    ) -> None:
         self.store = store
         self.runner = runner
         self.tick_seconds = max(5.0, float(tick_seconds))
+        self.scrum_tick_cb = scrum_tick_cb
         self.collapser = EventCollapser()
         self._task: asyncio.Task[None] | None = None
         self._stop_event = asyncio.Event()
@@ -133,6 +140,8 @@ class ProactiveEngine:
         while not self._stop_event.is_set():
             try:
                 await self.run_due_routines()
+                if self.scrum_tick_cb is not None:
+                    await self.scrum_tick_cb()
                 if (time.time() - self._last_cleanup_ts) >= 3600.0:
                     self.last_cleanup_pruned = self.store.cleanup()
                     self._last_cleanup_ts = time.time()

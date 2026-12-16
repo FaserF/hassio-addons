@@ -20,3 +20,7 @@
 1. **Mobile QR Transfer (`orpheon://pass`):** Open the **Mobile QR Pair** tab in Ingress and scan the QR code using the official Revera Android app.
 2. **Interactive Browser (noVNC):** Open the **Browser Setup (noVNC)** tab in Ingress and sign into any web player directly inside the container's persistent Chromium profile.
 3. **Public Companion Extensions:** Register `https://raw.githubusercontent.com/FaserF/ha-revera/main/revera_extensions/index.json` in `plugin_repos` to access optional companion extensions (`ha-revera-companion`, `group-sessions-sync`, and CLI bridge fallbacks).
+
+## Optional OIDC SSO
+
+HA Ingress remains untouched. For external exposure, set `oidc_enabled: true`, `oidc_force_sso: false`, `oidc_seamless_sso: true`, `oidc_issuer_url`, `oidc_client_id`, `oidc_client_secret`, and `local_admin_password` for local break-glass fallback.

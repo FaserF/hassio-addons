@@ -389,6 +389,14 @@ else
 	export ENTRAMIRROR_SSO_ENABLED="false"
 fi
 
+for _opt in oidc_enabled oidc_force_sso oidc_seamless_sso oidc_provider_name oidc_issuer_url oidc_client_id oidc_client_secret oidc_redirect_uri mcp_auth_mode mcp_resource_uri mcp_oidc_default_scope; do
+	if bashio::config.has_value "${_opt}"; then
+		_val=$(bashio::config "${_opt}")
+		_var="ENTRAMIRROR_${_opt^^}"
+		export "${_var}=${_val}"
+	fi
+done
+
 # First Admin Password (if provided)
 if bashio::config.has_value 'first_admin_password'; then
 	FIRST_ADMIN_PASSWORD=$(bashio::config 'first_admin_password')
@@ -815,6 +823,17 @@ bashio::log.info "Creating .env file for backend..."
 	echo "ENTRAMIRROR_SSO_ENABLED=${ENTRAMIRROR_SSO_ENABLED:-false}"
 	[ -n "${ENTRAMIRROR_SSO_CLIENT_ID:-}" ] && echo "ENTRAMIRROR_SSO_CLIENT_ID=${ENTRAMIRROR_SSO_CLIENT_ID}"
 	[ -n "${ENTRAMIRROR_SSO_TENANT_ID:-}" ] && echo "ENTRAMIRROR_SSO_TENANT_ID=${ENTRAMIRROR_SSO_TENANT_ID}"
+	[ -n "${ENTRAMIRROR_OIDC_ENABLED:-}" ] && echo "ENTRAMIRROR_OIDC_ENABLED=${ENTRAMIRROR_OIDC_ENABLED}"
+	[ -n "${ENTRAMIRROR_OIDC_FORCE_SSO:-}" ] && echo "ENTRAMIRROR_OIDC_FORCE_SSO=${ENTRAMIRROR_OIDC_FORCE_SSO}"
+	[ -n "${ENTRAMIRROR_OIDC_SEAMLESS_SSO:-}" ] && echo "ENTRAMIRROR_OIDC_SEAMLESS_SSO=${ENTRAMIRROR_OIDC_SEAMLESS_SSO}"
+	[ -n "${ENTRAMIRROR_OIDC_PROVIDER_NAME:-}" ] && echo "ENTRAMIRROR_OIDC_PROVIDER_NAME=${ENTRAMIRROR_OIDC_PROVIDER_NAME}"
+	[ -n "${ENTRAMIRROR_OIDC_ISSUER_URL:-}" ] && echo "ENTRAMIRROR_OIDC_ISSUER_URL=${ENTRAMIRROR_OIDC_ISSUER_URL}"
+	[ -n "${ENTRAMIRROR_OIDC_CLIENT_ID:-}" ] && echo "ENTRAMIRROR_OIDC_CLIENT_ID=${ENTRAMIRROR_OIDC_CLIENT_ID}"
+	[ -n "${ENTRAMIRROR_OIDC_CLIENT_SECRET:-}" ] && echo "ENTRAMIRROR_OIDC_CLIENT_SECRET=${ENTRAMIRROR_OIDC_CLIENT_SECRET}"
+	[ -n "${ENTRAMIRROR_OIDC_REDIRECT_URI:-}" ] && echo "ENTRAMIRROR_OIDC_REDIRECT_URI=${ENTRAMIRROR_OIDC_REDIRECT_URI}"
+	[ -n "${ENTRAMIRROR_MCP_AUTH_MODE:-}" ] && echo "ENTRAMIRROR_MCP_AUTH_MODE=${ENTRAMIRROR_MCP_AUTH_MODE}"
+	[ -n "${ENTRAMIRROR_MCP_RESOURCE_URI:-}" ] && echo "ENTRAMIRROR_MCP_RESOURCE_URI=${ENTRAMIRROR_MCP_RESOURCE_URI}"
+	[ -n "${ENTRAMIRROR_MCP_OIDC_DEFAULT_SCOPE:-}" ] && echo "ENTRAMIRROR_MCP_OIDC_DEFAULT_SCOPE=${ENTRAMIRROR_MCP_OIDC_DEFAULT_SCOPE}"
 	[ -n "${ENTRAMIRROR_FIRST_ADMIN_PASSWORD:-}" ] && echo "ENTRAMIRROR_FIRST_ADMIN_PASSWORD=${ENTRAMIRROR_FIRST_ADMIN_PASSWORD}"
 	echo "APP_VERSION=${APP_VERSION:-0.1.0-dev}"
 	echo "ADDON_VERSION=${APP_VERSION:-0.1.0-dev}"

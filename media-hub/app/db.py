@@ -137,7 +137,7 @@ _MYSQL_DDL = [
         updated_at DOUBLE DEFAULT 0
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""",
     """CREATE TABLE IF NOT EXISTS group_sessions (
-        token VARCHAR(128) PRIMARY KEY,
+        token VARCHAR(512) PRIMARY KEY,
         host_user_id VARCHAR(191) NOT NULL,
         title VARCHAR(255) DEFAULT 'Group Session',
         deduplication_enabled TINYINT(1) DEFAULT 1,
@@ -240,6 +240,7 @@ class DatabaseManager:
             async with conn.cursor() as cur:
                 for stmt in _MYSQL_DDL:
                     await cur.execute(stmt)
+                await cur.execute("ALTER TABLE group_sessions MODIFY COLUMN token VARCHAR(512) NOT NULL")
 
     async def close(self) -> None:
         if self._mysql_pool is not None:

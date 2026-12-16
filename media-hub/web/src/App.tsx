@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Bell,
   Cast,
@@ -17,9 +18,11 @@ import {
   X,
 } from "lucide-react";
 import { ImmersivePlayer } from "./components/ImmersivePlayer";
+import { MeshBackdrop } from "./components/MeshBackdrop";
+import { FloatingDock } from "./shared/addon_ui";
 import { HomeView } from "./components/HomeView";
 import { LibraryView } from "./components/LibraryView";
-import { ProviderLoginModal } from "./components/ProviderLoginModal";
+import { OidcConfig, ProviderLoginModal } from "./components/ProviderLoginModal";
 import { ProfileSheet, StorePanel } from "./components/StoreAndProfile";
 import { TvView } from "./components/TvView";
 import {
@@ -42,6 +45,7 @@ interface AuthInfo {
   provider?: string;
   role?: string;
   avatar_url?: string;
+  oidc?: OidcConfig;
 }
 
 export function App() {
@@ -89,9 +93,9 @@ export function App() {
       setLoginModalOpen(false);
       const [statusRes, homeRes, extRes, histRes] = await Promise.all([
         apiFetch<{ capabilities: Record<string, string> }>("/api/v1/status"),
-        apiFetch<{ shelves: HomeShelf[] }>("/api/v1/home"),
+        apiFetch<{ shelves: HomeShelf[] }>("/api/v1/library/home"),
         apiFetch<{ extensions: ExtensionSummary[]; repos: string[] }>("/api/v1/extensions"),
-        apiFetch<{ items?: TrackItem[] }>("/api/v1/history/recent").catch(() => ({ items: [] })),
+        apiFetch<{ items?: TrackItem[]; recent?: TrackItem[] }>("/api/v1/history/recent").catch(() => ({ items: [] })),
       ]);
       setCapabilities(statusRes.capabilities || {});
       setShelves(homeRes.shelves || []);
@@ -135,7 +139,7 @@ export function App() {
     try {
       let src = track.objectUrl || "";
       if (!src) {
-        const resolved = await apiFetch<{ source?: { result?: { url?: string } } }>("/api/v1/resolve/stream", {
+        const resolved = await apiFetch<{ source?: { result?: { url?: string } } }>("/api/v1/resolve/audio", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ title: track.title, artist: track.artist, uri: track.uri }),
@@ -154,12 +158,13 @@ export function App() {
           artwork: track.artwork ? [{ src: track.artwork }] : [],
         });
       }
-      const lyr = await apiFetch<{ lines?: { lines?: string[] } }>("/api/v1/lyrics", {
+      const lyr = await apiFetch<{ lyrics?: { result?: { lines?: string[] } }[] }>("/api/v1/resolve/lyrics", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: track.title, artist: track.artist }),
-      }).catch(() => ({ lines: { lines: [] } }));
-      setLyrics(lyr.lines?.lines || []);
+      }).catch(() => ({ lyrics: [] }));
+      const firstLines = lyr.lyrics?.find((x) => Array.isArray(x.result?.lines))?.result?.lines || [];
+      setLyrics(firstLines);
     } catch (e) {
       notify((e as Error).message);
     }
@@ -202,16 +207,30 @@ export function App() {
     }
   };
 
+  const stepQueue = (delta: number) => {
+    if (!queue.length) return;
+    const idx = currentTrack
+      ? queue.findIndex((t) => t.title === currentTrack.title && t.artist === currentTrack.artist)
+      : -1;
+    const nextIdx = (idx + delta + queue.length) % queue.length;
+    void playTrack(queue[nextIdx]);
+  };
+
   if (tvMode) {
     return (
       <TvView
         shelves={shelves}
+        recentTracks={recentTracks}
+        offlineTracks={offlineTracks}
         track={currentTrack}
         isPlaying={playing}
+        colors={colors}
+        lyrics={lyrics}
+        queue={queue}
         onPlayTrack={playTrack}
         onTogglePlay={togglePlay}
-        onPrev={() => {}}
-        onNext={() => {}}
+        onPrev={() => stepQueue(-1)}
+        onNext={() => stepQueue(1)}
         onExitTv={() => setTvMode(false)}
       />
     );
@@ -227,14 +246,11 @@ export function App() {
           : "Extension Store";
 
   return (
-    <div className="relative min-h-screen bg-black text-white">
-      <div
-        className="pointer-events-none fixed inset-x-0 top-0 h-72 opacity-40"
-        style={{ background: "radial-gradient(ellipse at top, rgba(30, 215, 96, 0.16), transparent 70%)" }}
-      />
+    <div className="relative min-h-screen bg-[#07070b] text-white">
+      <MeshBackdrop colors={colors} amoled={false} />
       <audio ref={audioRef} x-webkit-airplay="allow" onEnded={() => setPlaying(false)} />
 
-      <div className="relative mx-auto flex max-w-7xl">
+      <div className="relative z-10 mx-auto flex max-w-7xl">
         {/* Desktop / HA Ingress Left Sidebar */}
         <aside className="hidden w-60 shrink-0 flex-col gap-2 border-r border-white/[0.08] p-4 md:sticky md:top-0 md:flex md:h-screen">
           <div className="mb-4 flex items-center gap-3 px-2">
@@ -318,18 +334,26 @@ export function App() {
             </div>
           )}
 
-          {tab === "home" && (
-            <HomeView
-              loading={homeLoading}
-              shelves={shelves}
-              recentTracks={recentTracks}
-              offlineTracks={offlineTracks}
-              onPlayTrack={playTrack}
-              onOpenStore={() => setTab("store")}
-            />
-          )}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tab}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18 }}
+            >
+              {tab === "home" && (
+                <HomeView
+                  loading={homeLoading}
+                  shelves={shelves}
+                  recentTracks={recentTracks}
+                  offlineTracks={offlineTracks}
+                  onPlayTrack={playTrack}
+                  onOpenStore={() => setTab("store")}
+                />
+              )}
 
-          {tab === "search" && (
+              {tab === "search" && (
             <div className="space-y-4">
               <div className="flex gap-2">
                 <input
@@ -419,6 +443,8 @@ export function App() {
               }}
             />
           )}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 
@@ -441,13 +467,13 @@ export function App() {
               </div>
             </button>
             <div className="flex items-center gap-1">
-              <button onClick={() => setImmersive(true)} className="p-2 text-white/65 hover:text-white">
+              <button onClick={() => stepQueue(-1)} className="p-2 text-white/65 hover:text-white">
                 <SkipBack className="h-4 w-4" />
               </button>
               <button onClick={togglePlay} className="grid h-9 w-9 place-items-center rounded-full bg-white text-black">
                 {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current" />}
               </button>
-              <button onClick={() => setImmersive(true)} className="p-2 text-white/65 hover:text-white">
+              <button onClick={() => stepQueue(1)} className="p-2 text-white/65 hover:text-white">
                 <SkipForward className="h-4 w-4" />
               </button>
               <button onClick={() => setImmersive(true)} className="hidden p-2 text-white/65 hover:text-white sm:block">
@@ -462,45 +488,31 @@ export function App() {
       )}
 
       {/* Official Revera Mobile Floating Glass Bottom Navigation */}
-      <nav
-        className="fixed inset-x-4 z-40 flex items-center justify-between gap-3 md:hidden"
-        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)" }}
-      >
-        <div className="glass-pill flex flex-1 items-center rounded-full p-1">
-          <button
-            onClick={() => setTab("home")}
-            className={`revera-spring flex flex-1 flex-col items-center justify-center rounded-full py-2 text-[11px] font-semibold ${
-              tab === "home" ? "bg-white/[0.12] text-[#f43f72]" : "text-white/75"
-            }`}
-          >
-            <Home className="mb-0.5 h-5 w-5" />
-            Home
-          </button>
-          <button
-            onClick={() => setTab("library")}
-            className={`revera-spring flex flex-1 flex-col items-center justify-center rounded-full py-2 text-[11px] font-semibold ${
-              tab === "library" || tab === "store" ? "bg-white/[0.12] text-[#f43f72]" : "text-white/75"
-            }`}
-          >
-            <Library className="mb-0.5 h-5 w-5" />
-            Your Library
-          </button>
-        </div>
-
-        <button
-          onClick={() => setTab("search")}
-          aria-label="Search"
-          className={`glass-pill revera-spring grid h-[58px] w-[58px] shrink-0 place-items-center rounded-full active:scale-95 ${
-            tab === "search" ? "text-[#f43f72]" : "text-white/85"
-          }`}
-        >
-          <Search className="h-5 w-5" />
-        </button>
-      </nav>
+      <FloatingDock
+        className="md:hidden"
+        tabs={[
+          { id: "home", label: "Home", icon: <Home className="h-5 w-5" /> },
+          {
+            id: "library",
+            label: "Your Library",
+            icon: <Library className="h-5 w-5" />,
+            activeMatch: tab === "library" || tab === "store",
+          },
+        ]}
+        activeTab={tab}
+        onSelect={(id) => setTab(id)}
+        actionButton={{
+          ariaLabel: "Search",
+          icon: <Search className="h-5 w-5" />,
+          active: tab === "search",
+          onClick: () => setTab("search"),
+        }}
+      />
 
       <ProviderLoginModal
         open={loginModalOpen}
         guestEnabled={Boolean(auth?.public_guest_mode_enabled)}
+        oidc={auth?.oidc}
         onClose={auth?.authenticated ? () => setLoginModalOpen(false) : undefined}
         onAuthenticated={refreshAll}
         onShowPassQr={async () => {
@@ -555,8 +567,8 @@ export function App() {
         track={currentTrack}
         isPlaying={playing}
         onTogglePlay={togglePlay}
-        onPrev={() => {}}
-        onNext={() => {}}
+        onPrev={() => stepQueue(-1)}
+        onNext={() => stepQueue(1)}
         onCast={() => notify("Use Cast button or TV mode to cast playback")}
         queue={queue}
         onReorderQueue={setQueue}

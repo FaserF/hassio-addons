@@ -170,7 +170,7 @@ class MediaHubState:
         return {"ok": True, "bridge_result": res, "state": state}
 
     async def query_private_bridge(self, hook: str, payload: dict[str, Any]) -> Any:
-        ans = self.extensions.call_ordered(f"bridge-{hook}", payload)
+        ans = await asyncio.to_thread(self.extensions.call_ordered, f"bridge-{hook}", payload)
         return ans.get("result") if ans else None
 
     async def apply_pass_payload(self, payload: dict[str, Any]) -> None:

@@ -12,10 +12,15 @@ def _to_transparent_emblem(src: Image.Image) -> Image.Image:
     """Convert near-white background into smooth alpha transparency and crop tightly."""
     rgba = src.convert("RGBA")
     px = rgba.load()
+    if px is None:
+        return rgba
     w, h = rgba.size
     for y in range(h):
         for x in range(w):
-            r, g, b, a = px[x, y]
+            pixel = px[x, y]
+            if not isinstance(pixel, tuple) or len(pixel) < 4:
+                continue
+            r, g, b, a = pixel[:4]
             if r > 240 and g > 240 and b > 240:
                 px[x, y] = (r, g, b, 0)
             elif r > 220 and g > 220 and b > 220:

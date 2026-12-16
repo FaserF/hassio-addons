@@ -15,6 +15,8 @@
 
 ## 📖 About
 
+PXE-Server to deploy a OS inside your local network
+
 ## Example Configuration
 
 An example `menu.ipxe` configuration file can be found [in the examples directory](examples/menu.ipxe).
