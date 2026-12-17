@@ -4,8 +4,7 @@
 
 ### ✨ New Features
 
-- **cloud_mount:** Add `cloud_mount.mode` (`auto`, `fuse_smb`, `nfs`) with automatic userspace NFSv3 (`rclone serve nfs`) fallback when `/dev/fuse` is unavailable (e.g. LXC hosts).
-
+- **nginx:** Add userspace NFSv3 fallback for cloud_mount (v0.5.2) ([553becb85](https://github.com/FaserF/hassio-addons/commit/553becb85))
 ## 0.5.1 (2026-12-17)
 
 ### ✨ New Features
