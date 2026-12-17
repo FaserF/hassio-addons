@@ -4,7 +4,7 @@
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_media-hub)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-1.1.3-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-media-hub)
+[![Docker Image](https://img.shields.io/badge/docker-1.1.4-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-media-hub)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
 > Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI.
@@ -54,6 +54,8 @@ local_admin_password: ''
 local_cli_bridge_enabled: false
 log_level: info
 novnc_enabled: true
+oidc_allowed_emails: []
+oidc_allowed_groups: []
 oidc_client_id: ''
 oidc_client_secret: ''
 oidc_enabled: false
@@ -61,6 +63,7 @@ oidc_force_sso: false
 oidc_issuer_url: ''
 oidc_provider_name: SSO via OIDC
 oidc_redirect_uri: ''
+oidc_scopes: openid profile email groups
 oidc_seamless_sso: true
 plugin_repos: []
 private_plugins_dir: /config/revera/private_plugins
