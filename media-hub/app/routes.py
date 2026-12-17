@@ -204,6 +204,7 @@ def build_router(state: Any) -> APIRouter:
                     stream_url=url,
                     headers=ans["result"].get("headers") or {},
                 )
+            await asyncio.to_thread(state.extensions.emit_event, "track", track)
         return {"resolved": ans is not None, "source": ans}
 
     @router.post("/api/v1/resolve/download", dependencies=user_auth)
@@ -226,6 +227,20 @@ def build_router(state: Any) -> APIRouter:
         answers = state.extensions.call_additive("lyrics", track)
         romanization = state.extensions.call_additive("romanization", track)
         return {"lyrics": answers, "romanization": romanization}
+
+    @router.post("/api/v1/resolve/trackinfo", dependencies=user_auth)
+    async def resolve_trackinfo(track: dict[str, Any]) -> dict[str, Any]:
+        import asyncio
+
+        answers = await asyncio.to_thread(state.extensions.call_additive, "trackinfo", track)
+        return {"trackinfo": answers}
+
+    @router.post("/api/v1/extensions/tap", dependencies=user_auth)
+    async def tap_extension_item(payload: dict[str, Any]) -> dict[str, Any]:
+        import asyncio
+
+        ans = await asyncio.to_thread(state.extensions.call_ordered, "tap", payload)
+        return {"handled": ans is not None, "result": ans}
 
     @router.get("/api/v1/cache/stats", dependencies=user_auth)
     async def get_cache_stats() -> dict[str, Any]:
@@ -259,8 +274,28 @@ def build_router(state: Any) -> APIRouter:
 
     @router.get("/api/v1/extensions", dependencies=admin_auth)
     async def list_extensions() -> dict[str, Any]:
+        installed_ids = set(state.extensions.extensions.keys())
+        available: list[dict[str, Any]] = []
+        seen_avail: set[str] = set()
+        for repo_url, repo in state.extensions.repos.items():
+            for item in repo.get("extensions") or []:
+                eid = str(item.get("id") or "").strip()
+                if not eid or eid in installed_ids or eid in seen_avail:
+                    continue
+                seen_avail.add(eid)
+                available.append(
+                    {
+                        "id": eid,
+                        "name": str(item.get("name") or eid),
+                        "version": str(item.get("version") or "1.0.0"),
+                        "author": str(item.get("author") or "Community"),
+                        "repo_url": repo_url,
+                        "description": str(item.get("description") or ""),
+                    }
+                )
         return {
             "extensions": state.extensions.list_extensions_summary(),
+            "available_extensions": available,
             "repos": list(state.extensions.repos.values()),
             "area_priorities": state.extensions.area_priorities,
             "ui_look": state.extensions.active_ui_look(),
@@ -295,6 +330,24 @@ def build_router(state: Any) -> APIRouter:
     async def set_extension_priority(req: PriorityOrderRequest) -> dict[str, Any]:
         ordered = state.extensions.set_area_priority(req.area, req.ordered_ids)
         return {"area": req.area, "ordered_ids": ordered}
+
+    @router.get("/api/v1/extensions/{ext_id}/settings", dependencies=admin_auth)
+    async def get_extension_settings(ext_id: str) -> dict[str, Any]:
+        ext = state.extensions.extensions.get(ext_id)
+        if not ext:
+            raise HTTPException(status_code=404, detail="Extension not found")
+        schema: list[dict[str, Any]] = []
+        manifest_path = ext.directory / "manifest.json"
+        if manifest_path.is_file():
+            try:
+                import json
+
+                raw = json.loads(manifest_path.read_text(encoding="utf-8"))
+                if isinstance(raw.get("settings"), list):
+                    schema = [x for x in raw["settings"] if isinstance(x, dict)]
+            except (OSError, ValueError):
+                pass
+        return {"id": ext_id, "name": ext.manifest.name, "settings": ext.settings, "schema": schema}
 
     @router.post("/api/v1/extensions/{ext_id}/settings", dependencies=admin_auth)
     async def update_extension_settings(ext_id: str, req: ExtensionSettingsRequest) -> dict[str, Any]:

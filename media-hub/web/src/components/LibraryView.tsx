@@ -1,37 +1,44 @@
 import { useState } from "react";
-import { FolderOpen, HardDriveDownload, Play, Store } from "lucide-react";
+import { FolderOpen, HardDriveDownload, Heart, Play, Store, Trash2 } from "lucide-react";
 import { TrackItem } from "../lib/api";
 
 interface LibraryViewProps {
   offlineTracks: TrackItem[];
   localTracks: TrackItem[];
   recentTracks: TrackItem[];
+  likedTracks: TrackItem[];
   onPlayTrack: (track: TrackItem) => void;
+  onDeleteOffline: (name: string) => Promise<void>;
   onPickLocalFolder: (files: FileList | null) => void;
   onOpenStore: () => void;
 }
 
-const TABS = ["All", "Offline", "Local Files", "Recent"] as const;
+const TABS = ["All", "Liked", "Offline", "Local Files", "Recent"] as const;
 
 export function LibraryView({
   offlineTracks,
   localTracks,
   recentTracks,
+  likedTracks,
   onPlayTrack,
+  onDeleteOffline,
   onPickLocalFolder,
   onOpenStore,
 }: LibraryViewProps) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("All");
 
-  const rows: { label: string; items: TrackItem[] }[] = [];
+  const rows: { label: string; kind: "liked" | "offline" | "local" | "recent"; items: TrackItem[] }[] = [];
+  if (tab === "All" || tab === "Liked") {
+    rows.push({ label: `Liked Songs (${likedTracks.length})`, kind: "liked", items: likedTracks });
+  }
   if (tab === "All" || tab === "Offline") {
-    rows.push({ label: `Offline Downloads (${offlineTracks.length})`, items: offlineTracks });
+    rows.push({ label: `Offline Downloads (${offlineTracks.length})`, kind: "offline", items: offlineTracks });
   }
   if (tab === "All" || tab === "Local Files") {
-    rows.push({ label: `Local Device Audio (${localTracks.length})`, items: localTracks });
+    rows.push({ label: `Local Device Audio (${localTracks.length})`, kind: "local", items: localTracks });
   }
   if (tab === "All" || tab === "Recent") {
-    rows.push({ label: `Recently Played (${recentTracks.length})`, items: recentTracks });
+    rows.push({ label: `Recently Played (${recentTracks.length})`, kind: "recent", items: recentTracks });
   }
 
   return (
@@ -85,26 +92,50 @@ export function LibraryView({
             ) : (
               <div className="space-y-1.5">
                 {section.items.map((item, idx) => (
-                  <button
+                  <div
                     key={`${section.label}-${idx}`}
-                    onClick={() => onPlayTrack(item)}
-                    className="revera-spring flex w-full items-center justify-between gap-3 rounded-2xl bg-white/[0.04] px-3 py-2.5 text-left hover:bg-white/[0.09] active:scale-[0.99]"
+                    className="revera-spring flex w-full items-center justify-between gap-3 rounded-2xl bg-white/[0.04] px-3 py-2.5 hover:bg-white/[0.09]"
                   >
-                    <div className="flex min-w-0 items-center gap-3">
+                    <button
+                      onClick={() => onPlayTrack(item)}
+                      className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                    >
                       {item.artwork ? (
                         <img src={item.artwork} alt="" className="h-11 w-11 shrink-0 rounded-xl object-cover" />
                       ) : (
                         <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/[0.08]">
-                          <HardDriveDownload className="h-4 w-4 text-white/55" />
+                          {section.kind === "liked" ? (
+                            <Heart className="h-4 w-4 text-[#f43f72]" />
+                          ) : (
+                            <HardDriveDownload className="h-4 w-4 text-white/55" />
+                          )}
                         </div>
                       )}
                       <div className="min-w-0">
                         <div className="truncate text-sm font-semibold text-white">{item.title}</div>
                         <div className="truncate text-xs text-white/55">{item.artist}</div>
                       </div>
+                    </button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {section.kind === "offline" && (
+                        <button
+                          type="button"
+                          aria-label="Delete offline track"
+                          onClick={() => void onDeleteOffline(item.title)}
+                          className="rounded-full p-2 text-white/45 hover:bg-white/10 hover:text-red-300"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onPlayTrack(item)}
+                        className="rounded-full p-2 text-white/60 hover:text-white"
+                      >
+                        <Play className="h-4 w-4" />
+                      </button>
                     </div>
-                    <Play className="h-4 w-4 shrink-0 text-white/60" />
-                  </button>
+                  </div>
                 ))}
               </div>
             )}

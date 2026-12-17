@@ -30,12 +30,16 @@ import { SettingsModal } from "./components/SettingsModal";
 import { ProfileSheet, StorePanel } from "./components/StoreAndProfile";
 import { TvView } from "./components/TvView";
 import {
+  AvailableExtension,
   BASE,
   ExtensionSummary,
   HomeShelf,
+  TrackInfoEntry,
   TrackItem,
+  UiLook,
   UiPrefs,
   apiFetch,
+  deleteOpfsTrack,
   extractDominantColors,
   listOpfsTracks,
   saveTrackOpfs,
@@ -71,9 +75,12 @@ export function App() {
   const [homeLoading, setHomeLoading] = useState(true);
   const [shelves, setShelves] = useState<HomeShelf[]>([]);
   const [recentTracks, setRecentTracks] = useState<TrackItem[]>([]);
+  const [likedTracks, setLikedTracks] = useState<TrackItem[]>([]);
   const [extensions, setExtensions] = useState<ExtensionSummary[]>([]);
+  const [availableExtensions, setAvailableExtensions] = useState<AvailableExtension[]>([]);
   const [repos, setRepos] = useState<string[]>([]);
   const [capabilities, setCapabilities] = useState<Record<string, unknown>>({});
+  const [uiLook, setUiLook] = useState<UiLook | null>(null);
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<TrackItem[]>([]);
@@ -92,6 +99,9 @@ export function App() {
   const [prefs, setPrefs] = useState<UiPrefs>(DEFAULT_PREFS);
   const [colors, setColors] = useState<[string, string, string]>(["#1ed760", "#4f46e5", "#0ea5e9"]);
   const [lyrics, setLyrics] = useState<string[]>([]);
+  const [romanization, setRomanization] = useState<string[]>([]);
+  const [trackInfo, setTrackInfo] = useState<TrackInfoEntry[]>([]);
+  const [drillCollection, setDrillCollection] = useState<{ title: string; items: TrackItem[] } | null>(null);
   const [offlineTracks, setOfflineTracks] = useState<TrackItem[]>([]);
   const [localTracks, setLocalTracks] = useState<TrackItem[]>([]);
   const [sessionUrl, setSessionUrl] = useState("");
@@ -119,19 +129,30 @@ export function App() {
       setLoginModalOpen(false);
       const [statusRes, homeRes, extRes, histRes, setRes] = await Promise.all([
         apiFetch<{ capabilities: Record<string, unknown> }>("/api/v1/status"),
-        apiFetch<{ shelves: HomeShelf[] }>("/api/v1/library/home"),
-        apiFetch<{ extensions: ExtensionSummary[]; repos: string[] }>("/api/v1/extensions").catch(() => ({
+        apiFetch<{ shelves: HomeShelf[]; ui_look?: UiLook }>("/api/v1/library/home"),
+        apiFetch<{
+          extensions: ExtensionSummary[];
+          available_extensions?: AvailableExtension[];
+          repos: string[];
+        }>("/api/v1/extensions").catch(() => ({
           extensions: [],
+          available_extensions: [],
           repos: [],
         })),
-        apiFetch<{ items?: TrackItem[] }>("/api/v1/history/recent").catch(() => ({ items: [] })),
+        apiFetch<{ items?: TrackItem[]; liked?: TrackItem[] }>("/api/v1/history/recent").catch(() => ({
+          items: [],
+          liked: [],
+        })),
         apiFetch<{ prefs?: UiPrefs }>("/api/v1/settings").catch(() => ({ prefs: DEFAULT_PREFS })),
       ]);
       setCapabilities(statusRes.capabilities || {});
       setShelves(homeRes.shelves || []);
+      if (homeRes.ui_look) setUiLook(homeRes.ui_look);
       setExtensions(extRes.extensions || []);
+      setAvailableExtensions(extRes.available_extensions || []);
       setRepos(extRes.repos || []);
       setRecentTracks(histRes.items || []);
+      setLikedTracks(histRes.liked || []);
       if (setRes.prefs) setPrefs(setRes.prefs);
       const opfs = await listOpfsTracks();
       setOfflineTracks(opfs.map((f) => ({ title: f.name, artist: "Offline OPFS" })));
@@ -167,6 +188,24 @@ export function App() {
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume;
   }, [volume]);
+
+  useEffect(() => {
+    if (uiLook?.colors?.accent) {
+      document.documentElement.style.setProperty("--revera-accent", uiLook.colors.accent);
+    }
+  }, [uiLook]);
+
+  useEffect(() => {
+    if (!auth?.authenticated || queue.length === 0) return;
+    const t = window.setTimeout(() => {
+      void apiFetch("/api/v1/user/queue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(queue),
+      }).catch(() => {});
+    }, 600);
+    return () => window.clearTimeout(t);
+  }, [queue, auth?.authenticated]);
 
   const playTrack = async (track: TrackItem) => {
     setCurrentTrack(track);
@@ -208,16 +247,53 @@ export function App() {
           artwork: track.artwork ? [{ src: track.artwork }] : [],
         });
       }
-      const lyr = await apiFetch<{ lyrics?: { result?: { lines?: string[] } }[] }>("/api/v1/resolve/lyrics", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: track.title, artist: track.artist }),
-      }).catch(() => ({ lyrics: [] }));
+      const [lyr, ti] = await Promise.all([
+        apiFetch<{
+          lyrics?: { result?: { lines?: string[] } }[];
+          romanization?: { result?: { lines?: string[] } }[];
+        }>("/api/v1/resolve/lyrics", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: track.title, artist: track.artist }),
+        }).catch(() => ({ lyrics: [], romanization: [] })),
+        apiFetch<{ trackinfo?: TrackInfoEntry[] }>("/api/v1/resolve/trackinfo", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: track.title, artist: track.artist, uri: track.uri }),
+        }).catch(() => ({ trackinfo: [] })),
+      ]);
       const firstLines = lyr.lyrics?.find((x) => Array.isArray(x.result?.lines))?.result?.lines || [];
+      const romLines = lyr.romanization?.find((x) => Array.isArray(x.result?.lines))?.result?.lines || [];
       setLyrics(firstLines);
+      setRomanization(romLines);
+      setTrackInfo(ti.trackinfo || []);
     } catch (e) {
       notify((e as Error).message);
     }
+  };
+
+  const handleHomeItemClick = async (item: TrackItem) => {
+    const uri = String(item.uri || "");
+    if (uri && (uri.includes(":album:") || uri.includes(":playlist:") || uri.includes(":artist:"))) {
+      try {
+        const tapRes = await apiFetch<{
+          handled: boolean;
+          result?: { result?: { title?: string; items?: TrackItem[]; tracks?: TrackItem[] } };
+        }>("/api/v1/extensions/tap", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(item),
+        });
+        const list = tapRes.result?.result?.items || tapRes.result?.result?.tracks;
+        if (tapRes.handled && Array.isArray(list) && list.length > 0) {
+          setDrillCollection({ title: tapRes.result?.result?.title || item.title, items: list });
+          return;
+        }
+      } catch {
+        // fall through to playTrack
+      }
+    }
+    await playTrack(item);
   };
 
   const togglePlay = () => {
@@ -496,7 +572,7 @@ export function App() {
                   shelves={shelves}
                   recentTracks={recentTracks}
                   offlineTracks={offlineTracks}
-                  onPlayTrack={playTrack}
+                  onPlayTrack={(t) => void handleHomeItemClick(t)}
                   onOpenStore={() => setTab("store")}
                   onOpenSearch={() => setTab("search")}
                 />
@@ -572,7 +648,13 @@ export function App() {
                   offlineTracks={offlineTracks}
                   localTracks={localTracks}
                   recentTracks={recentTracks}
+                  likedTracks={likedTracks}
                   onPlayTrack={playTrack}
+                  onDeleteOffline={async (name) => {
+                    await deleteOpfsTrack(name);
+                    notify("Deleted offline track");
+                    await refreshAll();
+                  }}
                   onPickLocalFolder={(files) => {
                     if (!files) return;
                     setLocalTracks(
@@ -588,6 +670,7 @@ export function App() {
               {tab === "store" && (
                 <StorePanel
                   extensions={extensions}
+                  availableExtensions={availableExtensions}
                   repos={repos}
                   onRefresh={() => void refreshAll()}
                   onAddRepo={async (url) => {
@@ -602,6 +685,15 @@ export function App() {
                     const fd = new FormData();
                     fd.append("file", file);
                     await fetch(`${BASE}/api/v1/extensions/upload`, { method: "POST", body: fd });
+                    await refreshAll();
+                  }}
+                  onInstallExtension={async (id) => {
+                    await apiFetch("/api/v1/extensions/install", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ id }),
+                    });
+                    notify(`Installed ${id}`);
                     await refreshAll();
                   }}
                   onToggleExtension={async (id, enabled) => {
@@ -788,6 +880,31 @@ export function App() {
         onNotify={notify}
       />
 
+      <ModalSheet
+        open={Boolean(drillCollection)}
+        onClose={() => setDrillCollection(null)}
+        title={drillCollection?.title || "Collection"}
+      >
+        <div className="space-y-2">
+          {(drillCollection?.items || []).map((item, idx) => (
+            <button
+              key={`${item.title}-${idx}`}
+              onClick={() => {
+                setDrillCollection(null);
+                void playTrack(item);
+              }}
+              className="flex w-full items-center gap-3 rounded-2xl bg-white/[0.05] px-3 py-2.5 text-left hover:bg-white/10"
+            >
+              <img src={item.artwork || `${BASE}/icon.png`} alt="" className="h-10 w-10 rounded-xl object-cover" />
+              <div className="min-w-0">
+                <div className="truncate text-sm font-semibold">{item.title}</div>
+                <div className="truncate text-xs text-white/55">{item.artist}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </ModalSheet>
+
       <ImmersivePlayer
         open={immersive}
         onClose={() => setImmersive(false)}
@@ -815,6 +932,8 @@ export function App() {
         onSelectTrack={playTrack}
         onRemoveQueueItem={(idx) => setQueue((q) => q.filter((_, i) => i !== idx))}
         lyricsLines={lyrics}
+        romanizationLines={romanization}
+        trackInfo={trackInfo}
       />
     </div>
   );

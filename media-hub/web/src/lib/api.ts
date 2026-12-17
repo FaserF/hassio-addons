@@ -29,6 +29,27 @@ export interface CastDevice {
   kind?: "chromecast" | "home_assistant" | string;
 }
 
+export interface AvailableExtension {
+  id: string;
+  name: string;
+  version: string;
+  author: string;
+  repo_url: string;
+  description?: string;
+}
+
+export interface TrackInfoEntry {
+  extension_id?: string;
+  extension_name?: string;
+  result?: Record<string, unknown>;
+}
+
+export interface UiLook {
+  colors?: { accent?: string; background?: string; surface?: string };
+  hide?: string[];
+  wallpapers?: { title: string; url: string }[];
+}
+
 export interface HomeShelf {
   id: string;
   title: string;
@@ -173,4 +194,11 @@ export async function listOpfsTracks(): Promise<{ name: string; getFile: () => P
     }
   }
   return out;
+}
+
+export async function deleteOpfsTrack(name: string): Promise<void> {
+  if (!navigator.storage?.getDirectory) return;
+  const root = await navigator.storage.getDirectory();
+  const dir = await root.getDirectoryHandle("revera_offline", { create: true });
+  await dir.removeEntry(name);
 }

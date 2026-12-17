@@ -24,6 +24,7 @@ from .cdp_host import CdpBridge, MdnsAdvertiser
 from .db import DatabaseManager
 from .extensions import normalize_home_shelves
 from .group_sessions import GroupSessionManager
+from .integration_installer import ensure_ha_revera_integration
 from .pass_receiver import PassReceiver
 from .routes import build_router
 from .routes_public import build_public_router
@@ -274,6 +275,12 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
     )
     asyncio.create_task(state.extensions.bootstrap_from_options(state.options))
     asyncio.create_task(state.warm_extensions())
+    asyncio.create_task(
+        ensure_ha_revera_integration(
+            enabled=bool(state.options.get("auto_install_integration", True)),
+            github_token=state.github_token,
+        )
+    )
     asyncio.create_task(state.cdp.ensure_connected())
     state._bg_sync_task = asyncio.create_task(state._adaptive_sync_loop())
     state.mdns.start()

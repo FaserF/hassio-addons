@@ -1,9 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, Reorder } from "framer-motion";
 import {
   Cast,
   ChevronDown,
   Heart,
+  Info,
   ListMusic,
   Pause,
   Play,
@@ -15,7 +16,7 @@ import {
   Trash2,
   Volume2,
 } from "lucide-react";
-import { BASE, type TrackItem } from "../lib/api";
+import { BASE, type TrackInfoEntry, type TrackItem } from "../lib/api";
 import { MeshBackdrop } from "./MeshBackdrop";
 
 interface Props {
@@ -45,6 +46,8 @@ interface Props {
   onSelectTrack: (t: TrackItem) => void;
   onRemoveQueueItem?: (idx: number) => void;
   lyricsLines: string[];
+  romanizationLines?: string[];
+  trackInfo?: TrackInfoEntry[];
 }
 
 const SPRING = { type: "spring" as const, stiffness: 320, damping: 32, mass: 0.9 };
@@ -83,10 +86,15 @@ export function ImmersivePlayer({
   onSelectTrack,
   onRemoveQueueItem,
   lyricsLines,
+  romanizationLines = [],
+  trackInfo = [],
 }: Props) {
+  const [showRomanized, setShowRomanized] = useState(false);
+  const [showInfo, setShowInfo] = useState(false);
   const activeLyricRef = useRef<HTMLParagraphElement | null>(null);
-  const activeIdx = lyricsLines.length
-    ? Math.min(lyricsLines.length - 1, Math.floor((duration > 0 ? (currentTime / duration) * lyricsLines.length : currentTime / 4)))
+  const displayLyrics = showRomanized && romanizationLines.length ? romanizationLines : lyricsLines;
+  const activeIdx = displayLyrics.length
+    ? Math.min(displayLyrics.length - 1, Math.floor((duration > 0 ? (currentTime / duration) * displayLyrics.length : currentTime / 4)))
     : 0;
 
   useEffect(() => {
@@ -130,6 +138,15 @@ export function ImmersivePlayer({
                 <span className="hidden rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[11px] font-semibold text-white/75 sm:inline-flex">
                   {track.provider}
                 </span>
+              )}
+              {trackInfo.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowInfo((v) => !v)}
+                  className="glass-panel flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/10"
+                >
+                  <Info className="h-3.5 w-3.5 text-sky-400" /> Track Info
+                </button>
               )}
               <button
                 onClick={onCast}
@@ -268,13 +285,39 @@ export function ImmersivePlayer({
             </div>
 
             <div className="flex flex-col gap-5">
-              <div className="glass-panel no-scrollbar max-h-64 overflow-y-auto rounded-3xl p-5">
-                <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1ed760]">
-                  <Sparkles className="h-3.5 w-3.5" /> Synced Lyrics
+              {showInfo && trackInfo.length > 0 && (
+                <div className="glass-panel space-y-2 rounded-3xl p-4 text-xs">
+                  <div className="font-bold uppercase tracking-wider text-sky-400">Audio &amp; Metadata Info</div>
+                  {trackInfo.map((ti, idx) => (
+                    <div key={idx} className="rounded-xl bg-white/5 p-2.5 text-white/80">
+                      <div className="font-semibold text-white">{ti.extension_name || ti.extension_id}</div>
+                      <div className="mt-1 break-words text-[11px] text-white/60">
+                        {JSON.stringify(ti.result || {})}
+                      </div>
+                    </div>
+                  ))}
                 </div>
-                {lyricsLines.length ? (
+              )}
+              <div className="glass-panel no-scrollbar max-h-64 overflow-y-auto rounded-3xl p-5">
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1ed760]">
+                    <Sparkles className="h-3.5 w-3.5" /> Synced Lyrics
+                  </div>
+                  {romanizationLines.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowRomanized((r) => !r)}
+                      className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                        showRomanized ? "bg-[#1ed760] text-black" : "bg-white/10 text-white/75"
+                      }`}
+                    >
+                      Romanize
+                    </button>
+                  )}
+                </div>
+                {displayLyrics.length ? (
                   <div className="space-y-3">
-                    {lyricsLines.map((line, i) => {
+                    {displayLyrics.map((line, i) => {
                       const active = i === activeIdx;
                       return (
                         <motion.p

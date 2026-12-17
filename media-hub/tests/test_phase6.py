@@ -255,3 +255,45 @@ def test_repo_resolver_url_patterns() -> None:
     assert feed["error"] is None
     assert feed["extensions"][0]["id"] == "dev.solidsnake.ytm"
     assert feed["extensions"][0]["versionCode"] == 3
+
+
+def test_search_normalizer_and_integration_installer_disabled() -> None:
+    import asyncio
+
+    from app.integration_installer import ensure_ha_revera_integration
+    from app.search_normalizer import normalize_search_entries
+
+    raw = [
+        {
+            "extension_id": "io.github.tscadden.scadify.soundcloud",
+            "extension_name": "SoundCloud",
+            "result": [
+                {
+                    "type": "tracks",
+                    "title": "SoundCloud",
+                    "items": [
+                        {
+                            "uri": "deezer:track:1",
+                            "title": "One More Time",
+                            "subtitle": "Daft Punk",
+                            "image": "https://img.example.com/1.jpg",
+                        },
+                        {
+                            "uri": "deezer:track:1",
+                            "title": "One More Time",
+                            "subtitle": "Daft Punk",
+                        },
+                    ],
+                }
+            ],
+        }
+    ]
+    items = normalize_search_entries(raw)
+    assert len(items) == 1
+    assert items[0]["title"] == "One More Time"
+    assert items[0]["artist"] == "Daft Punk"
+    assert items[0]["artwork"] == "https://img.example.com/1.jpg"
+    assert items[0]["provider"] == "SoundCloud"
+
+    res = asyncio.run(ensure_ha_revera_integration(enabled=False))
+    assert res == {"status": "disabled"}

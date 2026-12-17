@@ -7,22 +7,36 @@ import {
   Copy,
   Download,
   LogOut,
+  Plus,
   QrCode,
   RefreshCw,
+  Settings2,
   Sliders,
   Store,
   Tv,
   Users,
   X,
 } from "lucide-react";
-import { ExtensionSummary } from "../lib/api";
+import { AvailableExtension, ExtensionSummary, apiFetch } from "../lib/api";
+import { ModalSheet } from "../shared/addon_ui";
+
+const RECOMMENDED_REPOS = [
+  { label: "orpheon-fresh-home", url: "https://github.com/VanshBhardwaj24/orpheon-fresh-home" },
+  { label: "scadify-soundcloud", url: "https://github.com/TScadden/scadify-soundcloud" },
+  { label: "youtubemusic-myspoti", url: "https://gitlab.com/solidsnakeater/youtubemusic-myspoti" },
+  { label: "lossless-flac-myspoti", url: "https://gitlab.com/solidsnakeater/lossless-flac-myspoti" },
+  { label: "solid-source-myspoti", url: "https://gitlab.com/solidsnakeater/solid-source-myspoti" },
+  { label: "ha-revera", url: "https://raw.githubusercontent.com/FaserF/ha-revera/main/revera_extensions/index.json" },
+];
 
 interface StorePanelProps {
   extensions: ExtensionSummary[];
+  availableExtensions?: AvailableExtension[];
   repos: string[];
   onRefresh: () => void;
   onAddRepo: (url: string) => Promise<void>;
   onUploadZip: (file: File) => Promise<void>;
+  onInstallExtension?: (id: string) => Promise<void>;
   onToggleExtension: (id: string, enabled: boolean) => Promise<void>;
   onApproveUpdate: (id: string) => Promise<void>;
   onMoveExtension?: (id: string, delta: -1 | 1) => Promise<void>;
@@ -30,15 +44,48 @@ interface StorePanelProps {
 
 export function StorePanel({
   extensions,
+  availableExtensions = [],
   repos,
   onRefresh,
   onAddRepo,
   onUploadZip,
+  onInstallExtension,
   onToggleExtension,
   onApproveUpdate,
   onMoveExtension,
 }: StorePanelProps) {
   const [repoInput, setRepoInput] = useState("");
+  const [extSettingsModal, setExtSettingsModal] = useState<{
+    id: string;
+    name: string;
+    settings: Record<string, unknown>;
+    schema: { key?: string; name?: string; title?: string; type?: string; default?: unknown }[];
+  } | null>(null);
+
+  const openExtSettings = async (ext: ExtensionSummary) => {
+    try {
+      const res = await apiFetch<{
+        id: string;
+        name: string;
+        settings: Record<string, unknown>;
+        schema: { key?: string; name?: string; title?: string; type?: string; default?: unknown }[];
+      }>(`/api/v1/extensions/${ext.id}/settings`);
+      setExtSettingsModal(res);
+    } catch {
+      setExtSettingsModal({ id: ext.id, name: ext.name, settings: {}, schema: [] });
+    }
+  };
+
+  const saveExtSettings = async () => {
+    if (!extSettingsModal) return;
+    await apiFetch(`/api/v1/extensions/${extSettingsModal.id}/settings`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ settings: extSettingsModal.settings }),
+    });
+    setExtSettingsModal(null);
+    onRefresh();
+  };
 
   return (
     <div className="space-y-4">
@@ -84,6 +131,18 @@ export function StorePanel({
             />
           </label>
         </div>
+        <div className="flex flex-wrap gap-1.5">
+          {RECOMMENDED_REPOS.filter((r) => !repos.includes(r.url)).map((rec) => (
+            <button
+              key={rec.url}
+              type="button"
+              onClick={() => void onAddRepo(rec.url)}
+              className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] text-white/75 hover:bg-white/10"
+            >
+              <Plus className="h-2.5 w-2.5 text-[#1ed760]" /> {rec.label}
+            </button>
+          ))}
+        </div>
         {repos.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {repos.map((r) => (
@@ -94,6 +153,34 @@ export function StorePanel({
           </div>
         )}
       </div>
+
+      {availableExtensions.length > 0 && onInstallExtension && (
+        <div className="space-y-2">
+          <div className="px-1 text-xs font-bold uppercase tracking-wider text-white/55">
+            Available from Repos ({availableExtensions.length})
+          </div>
+          {availableExtensions.map((item) => (
+            <div key={item.id} className="glass-panel flex items-center justify-between gap-3 rounded-2xl p-3.5">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  <span className="truncate">{item.name}</span>
+                  <span className="text-[11px] text-white/45">v{item.version}</span>
+                </div>
+                <div className="truncate text-xs text-white/50">
+                  by {item.author} {item.description ? `· ${item.description}` : ""}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void onInstallExtension(item.id)}
+                className="shrink-0 rounded-full bg-[#1ed760] px-4 py-1.5 text-xs font-bold text-black hover:brightness-105"
+              >
+                Install
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="space-y-2.5">
         {extensions.map((ext, idx) => (
@@ -114,6 +201,14 @@ export function StorePanel({
               )}
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                aria-label="Extension settings"
+                onClick={() => void openExtSettings(ext)}
+                className="rounded-full bg-white/[0.08] p-1.5 text-white/70 hover:bg-white/15"
+              >
+                <Settings2 className="h-3.5 w-3.5" />
+              </button>
               {onMoveExtension && (
                 <>
                   <button
@@ -156,6 +251,48 @@ export function StorePanel({
           </div>
         ))}
       </div>
+      <ModalSheet
+        open={Boolean(extSettingsModal)}
+        onClose={() => setExtSettingsModal(null)}
+        title={extSettingsModal ? `${extSettingsModal.name} Settings` : "Extension Settings"}
+      >
+        {extSettingsModal && (
+          <div className="space-y-4">
+            {extSettingsModal.schema.length === 0 ? (
+              <p className="text-xs text-white/60">
+                This extension does not declare configurable schema fields.
+              </p>
+            ) : (
+              extSettingsModal.schema.map((field, i) => {
+                const k = String(field.key || field.name || `opt_${i}`);
+                const label = String(field.title || field.name || k);
+                const val = extSettingsModal.settings[k] ?? field.default ?? "";
+                return (
+                  <div key={k} className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-white/80">{label}</label>
+                    <input
+                      value={String(val)}
+                      onChange={(e) =>
+                        setExtSettingsModal((prev) =>
+                          prev ? { ...prev, settings: { ...prev.settings, [k]: e.target.value } } : prev
+                        )
+                      }
+                      className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white outline-none focus:border-[#1ed760]"
+                    />
+                  </div>
+                );
+              })
+            )}
+            <button
+              type="button"
+              onClick={() => void saveExtSettings()}
+              className="w-full rounded-full bg-[#1ed760] py-2.5 text-xs font-bold text-black"
+            >
+              Save Extension Settings
+            </button>
+          </div>
+        )}
+      </ModalSheet>
     </div>
   );
 }
