@@ -75,6 +75,8 @@ oidc_issuer_url: ''
 oidc_provider_name: SSO via OIDC
 oidc_redirect_uri: ''
 oidc_seamless_sso: true
+omniroute_api_key: ''
+omniroute_url: ''
 paseo_api_key: ''
 paseo_url: ''
 quotanap_auto_git_wip: true
