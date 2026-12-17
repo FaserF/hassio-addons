@@ -354,6 +354,7 @@ async def _run_ha_integration_e2e(ha_repo: Path, addon_url: str, standalone_url:
     """Boot real Home Assistant Core with agy_headless wired to live Docker containers."""
     sys.path.insert(0, str(ha_repo))
     from homeassistant import loader  # type: ignore[import-not-found]
+    from homeassistant.setup import async_setup_component  # type: ignore[import-not-found]
     from pytest_homeassistant_custom_component.common import (  # type: ignore[import-not-found]
         MockConfigEntry,
         async_test_home_assistant,
@@ -364,6 +365,7 @@ async def _run_ha_integration_e2e(ha_repo: Path, addon_url: str, standalone_url:
         async with async_test_home_assistant(config_dir=tmp_dir) as hass:
             hass.data.pop(loader.DATA_CUSTOM_COMPONENTS, None)
             hass.config.internal_url = "http://127.0.0.1:8123"
+            await async_setup_component(hass, "network", {})
             hass.config.components.add("http")
             hass.config.components.add("frontend")
             hass.config.components.add("panel_custom")
