@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3 (2026-12-17)
+
+### 📚 Documentation
+
+- **nginx:** Center README/DOCS on universal webserver and document optional features ([6e2e643fb](https://github.com/FaserF/hassio-addons/commit/6e2e643fb))
+
 ## 0.5.2 (2026-12-17)
 
 ### ✨ New Features
