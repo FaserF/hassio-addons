@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.3 (2026-12-17)
+
+### 🔧 Maintenance
+
+- ⬆️ Replace dependency framer-motion with motion ^15.0.0 ([#1564](https://github.com/FaserF/hassio-addons/issues/1564)) ([553be54f2](https://github.com/FaserF/hassio-addons/commit/553be54f2))
+
+## 1.1.2 (2026-12-17)
+
+### 🔄 CI / CD
+
+- ⬆️ Update dependency lucide-react to v1 ([#1565](https://github.com/FaserF/hassio-addons/issues/1565)) ([7ab81f25d](https://github.com/FaserF/hassio-addons/commit/7ab81f25d))
+
 ## 1.1.1 (2026-12-17)
 
 ### 🔧 Maintenance

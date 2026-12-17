@@ -4,10 +4,10 @@
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_nginx)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-0.4.21-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-nginx)
+[![Docker Image](https://img.shields.io/badge/docker-0.5.1-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-nginx)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
-> High-performance NGINX App with PHP 8.5, MariaDB client, and optional Media Stream Gateway & Live Transcoder.
+> High-performance NGINX App with PHP 8.5, MariaDB client, optional Media Stream Gateway, and opt-in encrypted Rclone Cloud Mount.
 
 📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/nginx/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/nginx/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
@@ -51,6 +51,20 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 
 ```yaml
 certfile: fullchain.pem
+cloud_mount:
+  dir_cache_time: 60s
+  enabled: false
+  mount_point: /mnt/cloud_mount
+  rclone_config: /share/rclone/rclone.conf
+  rclone_remote: ''
+  smb_enabled: false
+  smb_password: ''
+  smb_share_name: cloud_mount
+  smb_username: rclone
+  vfs_cache_max_age: 24h
+  vfs_cache_max_size: 4G
+  vfs_cache_mode: full
+  vfs_write_back: 5s
 default_conf: default
 default_ssl_conf: default
 document_root: /share/htdocs
@@ -85,15 +99,6 @@ stream_gateway:
   vfs_read_ahead: 64M
   vfs_read_chunk_size: 8M
   vfs_read_chunk_size_limit: 64M
-cloud_mount:
-  enabled: false
-  rclone_config: /share/rclone/rclone.conf
-  rclone_remote: ''
-  mount_point: /mnt/cloud_mount
-  vfs_cache_mode: full
-  vfs_cache_max_size: 4G
-  smb_enabled: false
-  smb_share_name: cloud_mount
 website_name: web.local
 ```
 
