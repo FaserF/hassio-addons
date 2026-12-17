@@ -512,6 +512,7 @@ export function App() {
       <ProviderLoginModal
         open={loginModalOpen}
         guestEnabled={Boolean(auth?.public_guest_mode_enabled)}
+        isAuthenticated={Boolean(auth?.authenticated)}
         oidc={auth?.oidc}
         onClose={auth?.authenticated ? () => setLoginModalOpen(false) : undefined}
         onAuthenticated={refreshAll}

@@ -12,6 +12,7 @@ export interface OidcConfig {
 interface ProviderLoginModalProps {
   open: boolean;
   guestEnabled: boolean;
+  isAuthenticated?: boolean;
   oidc?: OidcConfig;
   onClose?: () => void;
   onAuthenticated: () => Promise<void> | void;
@@ -21,6 +22,7 @@ interface ProviderLoginModalProps {
 export function ProviderLoginModal({
   open,
   guestEnabled,
+  isAuthenticated = false,
   oidc,
   onClose,
   onAuthenticated,
@@ -33,7 +35,7 @@ export function ProviderLoginModal({
   const [busyProvider, setBusyProvider] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!open || !oidc?.enabled || !oidc.force_sso) return;
+    if (!open || isAuthenticated || !oidc?.enabled || !oidc.force_sso) return;
     if (sessionStorage.getItem("revera_oidc_auto_tried")) return;
     sessionStorage.setItem("revera_oidc_auto_tried", "1");
     void apiFetch<{ url?: string }>("/api/v1/auth/oidc/login")

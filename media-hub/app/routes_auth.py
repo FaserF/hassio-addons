@@ -257,13 +257,13 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
 
         asyncio.create_task(_nav())
         ticket = state.auth.sign_payload({"purpose": "provider_login", "provider": norm_prov}, ttl_seconds=600)
-        response.set_cookie("revera_login_ticket", ticket, httponly=True, samesite="lax", max_age=600)
+        response.set_cookie("revera_login_ticket", ticket, httponly=True, samesite="lax", path="/", max_age=600)
         return {
             "ok": True,
             "provider": norm_prov,
             "cdp_connected": state.cdp.connected,
             "novnc_enabled": state.novnc_enabled,
-            "novnc_url": "novnc/vnc.html?autoconnect=1&resize=scale&path=novnc/websockify",
+            "novnc_url": "novnc/vnc.html?autoconnect=1&resize=scale&path=websockify",
         }
 
     @router.get("/api/v1/auth/provider-login/poll")
