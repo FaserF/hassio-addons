@@ -199,8 +199,12 @@ def _probe_account_payload(oauth_data: dict[str, Any], email: str, *, force: boo
         "email": email,
         "gemini_rem": g_rem,
         "gemini_weekly_rem": g_wk,
-        "claude_rem": 0.0 if isinstance(buckets.get("claude_rem"), (int, float)) and float(buckets["claude_rem"]) <= 0.01 else buckets.get("claude_rem"),
-        "claude_weekly_rem": 0.0 if isinstance(buckets.get("claude_weekly_rem"), (int, float)) and float(buckets["claude_weekly_rem"]) <= 0.01 else buckets.get("claude_weekly_rem"),
+        "claude_rem": 0.0
+        if isinstance(buckets.get("claude_rem"), (int, float)) and float(buckets["claude_rem"]) <= 0.01
+        else buckets.get("claude_rem"),
+        "claude_weekly_rem": 0.0
+        if isinstance(buckets.get("claude_weekly_rem"), (int, float)) and float(buckets["claude_weekly_rem"]) <= 0.01
+        else buckets.get("claude_weekly_rem"),
         "gemini_reset": buckets.get("gemini_reset"),
         "claude_reset": buckets.get("claude_reset"),
         "gemini_weekly_reset": buckets.get("gemini_weekly_reset"),
