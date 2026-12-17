@@ -42,7 +42,9 @@
         </div>
       </div>`;
     document.body.appendChild(modalEl);
-    modalEl.querySelector('#qn-close').addEventListener('click', () => modalEl.classList.add('hidden'));
+    modalEl
+      .querySelector('#qn-close')
+      .addEventListener('click', () => modalEl.classList.add('hidden'));
     modalEl.addEventListener('click', (e) => {
       if (e.target === modalEl) modalEl.classList.add('hidden');
     });
@@ -65,7 +67,9 @@
   function renderModal() {
     const body = ensureModal().querySelector('#qn-body');
     const d = latest || {};
-    const handoff = d.handoff ? JSON.stringify(d.handoff, null, 2) : 'No active .quotanap/handoff.json';
+    const handoff = d.handoff
+      ? JSON.stringify(d.handoff, null, 2)
+      : 'No active .quotanap/handoff.json';
     body.innerHTML = `
       <div class="qn-modal-grid">
         <div class="qn-stat"><div class="qn-stat-k">State</div><div class="qn-stat-v">${(d.traffic_light || 'green').toUpperCase()}</div></div>

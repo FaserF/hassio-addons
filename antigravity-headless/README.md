@@ -77,6 +77,12 @@ oidc_redirect_uri: ''
 oidc_seamless_sso: true
 paseo_api_key: ''
 paseo_url: ''
+quotanap_auto_git_wip: true
+quotanap_carbon_burn_rate_pct_hr: 45
+quotanap_enabled: true
+quotanap_max_burn_rate_pct_hr: 75
+quotanap_max_session_weekly_pct: 15
+quotanap_max_turn_pct: 8
 working_directory: /homeassistant
 ```
 
@@ -86,7 +92,3 @@ working_directory: /homeassistant
 
 This project is open-source and available under the MIT License.
 Maintained by **FaserF**.
-
-- **Chat UI & ACP Mobile UX**: Incorporates architecture and UX patterns from [BarYamin/antigravity-mobile-addon](https://github.com/BarYamin/antigravity-mobile-addon) (MIT License, incl. contributors such as `@domgrimm`).
-- **QuotaNap Guardrails & Handoff**: Native Python engine schema-compatible with [oranmcclintock/quotanap](https://github.com/oranmcclintock/quotanap) (MIT License).
-- See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for full notices.

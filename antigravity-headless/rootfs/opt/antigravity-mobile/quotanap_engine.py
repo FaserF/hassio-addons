@@ -221,8 +221,10 @@ class QuotaNapEngine:
             return self.state
 
         rem5 = max(0.0, min(100.0, float(remaining_5h_pct)))
-        remw = max(0.0, min(100.0, float(remaining_weekly_pct))) if remaining_weekly_pct is not None else (
-            self.state.remaining_weekly_pct if self.state.remaining_weekly_pct is not None else 100.0
+        remw = (
+            max(0.0, min(100.0, float(remaining_weekly_pct)))
+            if remaining_weekly_pct is not None
+            else (self.state.remaining_weekly_pct if self.state.remaining_weekly_pct is not None else 100.0)
         )
 
         # Detect quota reset (jump upwards >= 15%) -> reset rolling burn state
@@ -250,9 +252,7 @@ class QuotaNapEngine:
         if len(self.state.samples) > 120:
             self.state.samples = self.state.samples[-120:]
 
-        self.state.burn_rate_pct_per_hr = compute_ols_burn_rate(
-            self.state.samples, self.cfg.min_velocity_window_secs
-        )
+        self.state.burn_rate_pct_per_hr = compute_ols_burn_rate(self.state.samples, self.cfg.min_velocity_window_secs)
         self.state.dynamic_red_floor_pct = round(
             max(self.cfg.static_red_pct, self.state.last_turn_delta_pct * self.cfg.spike_runway_multiplier),
             2,
@@ -280,9 +280,7 @@ class QuotaNapEngine:
         if rem5 is None:
             return
         vel_cap = (
-            self.cfg.carbon_burn_rate_pct_per_hr
-            if self.state.is_carbon_model
-            else self.cfg.max_burn_rate_pct_per_hr
+            self.cfg.carbon_burn_rate_pct_per_hr if self.state.is_carbon_model else self.cfg.max_burn_rate_pct_per_hr
         )
         reasons: list[str] = []
         if self.state.checkpoint_armed:
@@ -290,7 +288,9 @@ class QuotaNapEngine:
         if rem5 <= self.state.dynamic_red_floor_pct:
             reasons.append(f"5h_floor({rem5:.1f}%<={self.state.dynamic_red_floor_pct:.1f}%)")
         if self.state.session_weekly_burned_pct >= self.cfg.max_session_weekly_pct:
-            reasons.append(f"weekly_cap({self.state.session_weekly_burned_pct:.1f}%>={self.cfg.max_session_weekly_pct:.1f}%)")
+            reasons.append(
+                f"weekly_cap({self.state.session_weekly_burned_pct:.1f}%>={self.cfg.max_session_weekly_pct:.1f}%)"
+            )
         if self.state.burn_rate_pct_per_hr >= vel_cap:
             reasons.append(f"burn_velocity({self.state.burn_rate_pct_per_hr:.1f}%/hr>={vel_cap:.1f}%/hr)")
         if self.state.last_turn_delta_pct >= self.cfg.max_turn_pct:
@@ -384,7 +384,9 @@ class QuotaNapEngine:
     def _commit_wip_branch(self, task_id: str, reason: str) -> str:
         branch = f"wip/quotanap-{task_id}"
         try:
-            subprocess.run(["git", "checkout", "-B", branch], cwd=str(self.workspace), check=False, capture_output=True, timeout=8)
+            subprocess.run(
+                ["git", "checkout", "-B", branch], cwd=str(self.workspace), check=False, capture_output=True, timeout=8
+            )
             subprocess.run(["git", "add", "-A"], cwd=str(self.workspace), check=False, capture_output=True, timeout=8)
             subprocess.run(
                 ["git", "commit", "-m", f"chore(quotanap): wip checkpoint ({reason})", "--no-verify"],

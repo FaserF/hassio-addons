@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-17T17:24:17.437161",
+  "timestamp": "2026-12-17T17:48:17.945538",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -959,6 +959,7 @@
       "DOCS.md",
       "Dockerfile",
       "README.md",
+      "THIRD_PARTY_NOTICES.md",
       "build.yaml",
       "config.yaml"
     ],
@@ -991,6 +992,7 @@
     "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-diagnostics/scripts": [
       "ha_health_report.sh"
     ],
+    "antigravity-headless/rootfs/opt/ha-agy-harness/skills/quotanap": ["SKILL.md"],
     "antigravity-headless/rootfs/opt/ha-agy-harness/hooks": [
       "post_edit_check.sh",
       "pre_edit_backup.sh",
@@ -1011,6 +1013,7 @@
     ],
     "antigravity-headless/rootfs/opt/antigravity-api/routers": [
       "__init__.py",
+      "quotanap.py",
       "runtime.py",
       "scrum.py",
       "status.py",
@@ -1020,6 +1023,7 @@
     "antigravity-headless/rootfs/opt/antigravity-mobile": [
       "accounts_quota.py",
       "acp_client.py",
+      "app_integrations.py",
       "artifacts.py",
       "cli_capabilities.py",
       "git_ops.py",
@@ -1028,6 +1032,7 @@
       "proactive_engine.py",
       "prompt_prefilter.py",
       "quota_recovery.py",
+      "quotanap_engine.py",
       "repo_discovery.py",
       "runtime_api.py",
       "runtime_store.py",
@@ -1036,6 +1041,7 @@
       "scrum_store.py",
       "server.py",
       "settings_manager.py",
+      "test_quotanap.py",
       "test_scrum_suite.py"
     ],
     "antigravity-headless/rootfs/opt/antigravity-mobile/static": [
@@ -1046,7 +1052,9 @@
     "antigravity-headless/rootfs/opt/antigravity-mobile/static/js": [
       "accounts.js",
       "artifacts.js",
+      "btw.js",
       "markdown.js",
+      "quotanap.js",
       "scrum.js",
       "settings.js",
       "themes.js",
@@ -1056,6 +1064,9 @@
     "antigravity-headless/rootfs/opt/antigravity-mobile/static/fonts": ["OFL.txt"],
     "antigravity-headless/rootfs/opt/antigravity-mobile/static/css": [
       "accounts.css",
+      "faserf-themes.css",
+      "faserf-tokens.css",
+      "quotanap.css",
       "scrum.css",
       "settings.css",
       "themes.css",

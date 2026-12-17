@@ -209,10 +209,7 @@ def _is_internal_addon_url(url: str) -> bool:
     host = (parts.hostname or "").lower()
     if parts.scheme != "http" or not _SAFE_HOSTNAME_RE.match(host) or host in ("localhost", "supervisor"):
         return False
-    return (
-        parts.path in GENERIC_MCP_PATHS
-        or bool(_PRIVATE_PATH_RE.fullmatch(parts.path))
-    )
+    return parts.path in GENERIC_MCP_PATHS or bool(_PRIVATE_PATH_RE.fullmatch(parts.path))
 
 
 def _has_custom_mcp_fields(entry: dict[str, Any]) -> bool:
@@ -326,9 +323,7 @@ class AppIntegrationManager:
         if not isinstance(managed, dict):
             return True, {}
         return True, {
-            str(k): str(v)
-            for k, v in managed.items()
-            if isinstance(k, str) and isinstance(v, str) and v.strip()
+            str(k): str(v) for k, v in managed.items() if isinstance(k, str) and isinstance(v, str) and v.strip()
         }
 
     def _save_managed_mcp(self, managed: dict[str, str]) -> None:
@@ -558,9 +553,7 @@ class AppIntegrationManager:
                     "mcpSupported": True,
                     "status": "no_secret_in_logs",
                     "changed": False,
-                    "detail": (
-                        f"{label} is running, but no /private_... endpoint was found in its logs yet."
-                    ),
+                    "detail": (f"{label} is running, but no /private_... endpoint was found in its logs yet."),
                 }
             ports = self._collect_ports(info, profile.default_ports)
             candidates = [f"http://{hostname}:{port}{p}" for p in secret_paths for port in ports]

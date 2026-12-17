@@ -20,16 +20,60 @@ ARTIFACT_IMAGE_TYPES: dict[str, str] = {
 }
 
 ARTIFACT_TEXT_EXTS: set[str] = {
-    ".md", ".markdown", ".txt", ".json", ".jsonl", ".yaml", ".yml", ".log", ".csv",
-    ".py", ".js", ".ts", ".sh", ".css", ".html", ".xml", ".toml", ".ini",
-    ".sql", ".ics", ".vcf", ".diff", ".patch",
+    ".md",
+    ".markdown",
+    ".txt",
+    ".json",
+    ".jsonl",
+    ".yaml",
+    ".yml",
+    ".log",
+    ".csv",
+    ".py",
+    ".js",
+    ".ts",
+    ".sh",
+    ".css",
+    ".html",
+    ".xml",
+    ".toml",
+    ".ini",
+    ".sql",
+    ".ics",
+    ".vcf",
+    ".diff",
+    ".patch",
 }
 
 ARTIFACT_BINARY_EXTS: set[str] = {
-    ".pdf", ".zip", ".tar", ".gz", ".tgz", ".svg",
-    ".xlsx", ".xls", ".docx", ".pptx", ".odt", ".ods", ".epub",
-    ".mp3", ".wav", ".ogg", ".m4a", ".mp4", ".webm", ".mov",
-    ".ico", ".woff2", ".ttf", ".otf", ".parquet", ".sqlite", ".db", ".bin",
+    ".pdf",
+    ".zip",
+    ".tar",
+    ".gz",
+    ".tgz",
+    ".svg",
+    ".xlsx",
+    ".xls",
+    ".docx",
+    ".pptx",
+    ".odt",
+    ".ods",
+    ".epub",
+    ".mp3",
+    ".wav",
+    ".ogg",
+    ".m4a",
+    ".mp4",
+    ".webm",
+    ".mov",
+    ".ico",
+    ".woff2",
+    ".ttf",
+    ".otf",
+    ".parquet",
+    ".sqlite",
+    ".db",
+    ".bin",
 }
 
 MAX_ARTIFACT_TEXT_BYTES = 256 * 1024
@@ -78,7 +122,7 @@ def safe_artifact_path(
     clean_name = (name or "").strip()
     if clean_name.startswith("scratch/"):
         scope = "scratch"
-        leaf = clean_name[len("scratch/"):]
+        leaf = clean_name[len("scratch/") :]
     else:
         scope = "artifact"
         leaf = clean_name

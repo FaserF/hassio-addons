@@ -796,6 +796,7 @@ def create_app(
         get_http_client=lambda: app.get(HTTP_CLIENT_KEY),
         acp_client=client,
     )
+
     async def handle_quotanap_status(_request: web.Request) -> web.Response:
         from quotanap_engine import QuotaNapEngine
 
