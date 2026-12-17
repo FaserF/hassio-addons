@@ -50,7 +50,11 @@ export function getOidcPublicConfig(cfg = {}) {
     enabled,
     force_sso: Boolean(enabled && (cfg.forceSso ?? OIDC_FORCE_SSO)),
     provider_name: cfg.providerName ?? OIDC_PROVIDER_NAME,
-    issuer_url: enabled ? String(cfg.issuerUrl ?? OIDC_ISSUER_URL).trim().replace(/\/+$/, '') : '',
+    issuer_url: enabled
+      ? String(cfg.issuerUrl ?? OIDC_ISSUER_URL)
+          .trim()
+          .replace(/\/+$/, '')
+      : '',
   };
 }
 
@@ -115,16 +119,13 @@ export function verifyIdToken(token, jwks, { issuer, audience, nonce = null, now
 
   const expectedKty = alg === 'RS256' ? 'RSA' : 'EC';
   const keys = Array.isArray(jwks?.keys) ? jwks.keys : [];
-  const key = keys.find(
-    (k) => k?.kty === expectedKty && (!hdr.kid || !k.kid || k.kid === hdr.kid)
-  );
+  const key = keys.find((k) => k?.kty === expectedKty && (!hdr.kid || !k.kid || k.kid === hdr.kid));
   if (!key) return null;
 
   try {
     const publicKey = crypto.createPublicKey({ key, format: 'jwk' });
     const signingInput = Buffer.from(`${parts[0]}.${parts[1]}`, 'ascii');
-    const verifyOpts =
-      alg === 'ES256' ? { key: publicKey, dsaEncoding: 'ieee-p1363' } : publicKey;
+    const verifyOpts = alg === 'ES256' ? { key: publicKey, dsaEncoding: 'ieee-p1363' } : publicKey;
     if (!crypto.verify('sha256', signingInput, verifyOpts, sig)) {
       return null;
     }
@@ -163,9 +164,7 @@ export function evaluateOidcClaims(
   const emails = [...new Set(rawEmails)];
 
   const rawGroups = Array.isArray(claims?.groups) ? claims.groups : [];
-  const groups = [
-    ...new Set(rawGroups.map((g) => String(g).trim().toLowerCase()).filter(Boolean)),
-  ];
+  const groups = [...new Set(rawGroups.map((g) => String(g).trim().toLowerCase()).filter(Boolean))];
 
   if (allowedEmails.length > 0 && !emails.some((e) => allowedEmails.includes(e))) {
     return { allowed: false, reason: 'unauthorized_email', emails, groups, isSuperAdmin: false };
@@ -284,7 +283,9 @@ export async function handleOidcCallback(req, fetchImpl = fetch) {
     ok: true,
     sub: String(claims.sub || ''),
     email: evalResult.emails[0] || '',
-    name: String(claims.name || claims.preferred_username || evalResult.emails[0] || claims.sub || ''),
+    name: String(
+      claims.name || claims.preferred_username || evalResult.emails[0] || claims.sub || ''
+    ),
     groups: evalResult.groups,
     isSuperAdmin: evalResult.isSuperAdmin,
   };

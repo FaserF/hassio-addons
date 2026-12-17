@@ -120,7 +120,10 @@ router.get('/oidc/callback', async (req, res) => {
       path: '/',
       maxAge: 24 * 60 * 60 * 1000,
     });
-    logger.info({ email: result.email, role: result.isSuperAdmin ? 'superadmin' : 'user' }, 'OIDC login succeeded');
+    logger.info(
+      { email: result.email, role: result.isSuperAdmin ? 'superadmin' : 'user' },
+      'OIDC login succeeded'
+    );
     return res.redirect('/');
   } catch (err) {
     logger.error({ error: err.message }, 'OIDC callback error');
