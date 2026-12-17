@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 (2026-12-17)
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency framer-motion to v15 ([#1563](https://github.com/FaserF/hassio-addons/issues/1563)) ([4fefb6e68](https://github.com/FaserF/hassio-addons/commit/4fefb6e68))
+
 ## 1.1.0 (2026-12-17)
 
 ### 🐛 Bug Fixes
