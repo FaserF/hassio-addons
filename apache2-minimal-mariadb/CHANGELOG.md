@@ -3,7 +3,6 @@
 ## 3.5.0 (2026-12-17)
 
 - Manual release via Orchestrator
-
 ## 3.4.15 (2026-12-09)
 
 ### 📚 Documentation
