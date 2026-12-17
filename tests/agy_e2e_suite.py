@@ -453,7 +453,10 @@ async def _run_ha_integration_e2e(ha_repo: Path, addon_url: str, standalone_url:
                 opts = hass.states.get(sel_id).attributes.get("options", [])
                 if "ci-alpha@example.com" in opts:
                     await hass.services.async_call(
-                        "select", "select_option", {"entity_id": sel_id, "option": "ci-alpha@example.com"}, blocking=True
+                        "select",
+                        "select_option",
+                        {"entity_id": sel_id, "option": "ci-alpha@example.com"},
+                        blocking=True,
                     )
 
             # Verify switch + button entities
