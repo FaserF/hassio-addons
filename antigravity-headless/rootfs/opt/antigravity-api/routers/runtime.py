@@ -18,16 +18,26 @@ logger = logging.getLogger("antigravity.routers.runtime")
 router = APIRouter(tags=["runtime"])
 
 
+def _norm_runtime_path(path: str) -> str:
+    return path if path.startswith("/api/") else f"/api{path}"
+
+
+@router.get("/threads")
+@router.get("/routines")
+@router.get("/checkpoints")
 @router.get("/api/threads")
 @router.get("/api/routines")
 @router.get("/api/checkpoints")
 @router.get("/api/diagnostics/latest")
 async def runtime_get(request: Request) -> JSONResponse:
     store = request.app.state.runtime_store
-    status_code, payload = handle_runtime_get(store, request.url.path, dict(request.query_params))
+    status_code, payload = handle_runtime_get(store, _norm_runtime_path(request.url.path), dict(request.query_params))
     return JSONResponse(payload, status_code=status_code)
 
 
+@router.post("/threads")
+@router.post("/routines")
+@router.post("/checkpoints")
 @router.post("/api/threads")
 @router.post("/api/routines")
 @router.post("/api/checkpoints")
@@ -42,7 +52,7 @@ async def runtime_post(request: Request) -> JSONResponse:
         body = {}
     status_code, payload = await handle_runtime_post(
         store,
-        request.url.path,
+        _norm_runtime_path(request.url.path),
         body if isinstance(body, dict) else {},
         engine=engine,
         default_session_id=acp.active_session_id,

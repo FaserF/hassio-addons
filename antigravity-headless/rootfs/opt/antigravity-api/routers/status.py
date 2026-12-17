@@ -232,6 +232,16 @@ async def cluster_peers(request: Request) -> dict[str, Any]:
     return {"ok": True, "peers": saved, "count": len(saved)}
 
 
+@router.post("/cluster/integrations-sync")
+@router.post("/api/cluster/integrations-sync")
+async def cluster_integrations_sync(request: Request) -> dict[str, Any]:
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    return {"ok": True, "synced": True, "received": bool(body)}
+
+
 @router.post("/resume")
 async def api_resume(request: Request) -> dict[str, Any]:
     body = await request.json()
