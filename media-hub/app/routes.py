@@ -513,10 +513,6 @@ def build_router(state: Any) -> APIRouter:
         except Exception as exc:  # noqa: BLE001
             _LOGGER.debug("noVNC websockify proxy ended: %s", exc)
 
-    from app.oidc_auth import register_oidc_routes
-
-    register_oidc_routes(router, state)
-
     return router
 
 
