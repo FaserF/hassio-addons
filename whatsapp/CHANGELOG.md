@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.3.1 (2026-12-17)
+
+### ✨ New Features
+
+- **whatsapp:** Add optional native OIDC (PKCE S256) SSO for Docker and HA add-on ([9d16278e8](https://github.com/FaserF/hassio-addons/commit/9d16278e8))
+- **whatsapp:** Filter incoming media before download and clean up after processing ([#1535](https://github.com/FaserF/hassio-addons/issues/1535)) ([1f8bdac3c](https://github.com/FaserF/hassio-addons/commit/1f8bdac3c)) (@D144)
+
+### 🐛 Bug Fixes
+
+- **security:** Resolve Dependabot and Code Scanning alerts across add-ons ([c08dbf8e6](https://github.com/FaserF/hassio-addons/commit/c08dbf8e6))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency brace-expansion to v5.1.5 ([#1542](https://github.com/FaserF/hassio-addons/issues/1542)) ([8b80108d6](https://github.com/FaserF/hassio-addons/commit/8b80108d6))
+- ⬆️ Update dependency uvicorn to v0.58.0 ([#1544](https://github.com/FaserF/hassio-addons/issues/1544)) ([1f85a27ea](https://github.com/FaserF/hassio-addons/commit/1f85a27ea))
+
 ## 2.3.0 (2026-12-17)
 
 ### ✨ New Features
