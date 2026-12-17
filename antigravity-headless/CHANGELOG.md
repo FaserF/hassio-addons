@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.2.0 (2026-12-17)
+
+### ✨ New Features
+
+- **antigravity-headless:** Replace AGY-Context-Plugin with usage-monitor and add antigravity-api ([325e56874](https://github.com/FaserF/hassio-addons/commit/325e56874))
+- **addons:** Centralize discovery/OIDC/terminal bootstrap and retire googlehome addon ([56ea84fd5](https://github.com/FaserF/hassio-addons/commit/56ea84fd5))
+- **antigravity-headless:** Add 24/7 Scrum dashboard, MariaDB/SQLite store, quota recovery & OmniRoute pre-filter ([4cb6c2f36](https://github.com/FaserF/hassio-addons/commit/4cb6c2f36))
+
+### 🐛 Bug Fixes
+
+- **security:** Resolve Dependabot and Code Scanning alerts across add-ons ([c08dbf8e6](https://github.com/FaserF/hassio-addons/commit/c08dbf8e6))
+- **addons:** Move nginx to services, extend dbf heartbeat, use app_config ([6c7803d05](https://github.com/FaserF/hassio-addons/commit/6c7803d05))
+- **antigravity-headless:** Fix UP035 imports and CLUSTER_BOOT_TASK_KEY mypy type ([2322bddbe](https://github.com/FaserF/hassio-addons/commit/2322bddbe))
+- **antigravity-headless:** Allow HA Core access to Scrum API and retry cluster discovery ([1eeeba897](https://github.com/FaserF/hassio-addons/commit/1eeeba897))
+- **antigravity-headless:** Clamp weekly/ToS quotas, auto-discover cluster peers & sync OAuth accounts ([ef7cfa5b2](https://github.com/FaserF/hassio-addons/commit/ef7cfa5b2))
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency antigravity-cli to v1.5.32 ([#1521](https://github.com/FaserF/hassio-addons/issues/1521)) ([57e7e6760](https://github.com/FaserF/hassio-addons/commit/57e7e6760))
+
 ## 1.1.8 (2026-12-16)
 
 ### 🐛 Bug Fixes
