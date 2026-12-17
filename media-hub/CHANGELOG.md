@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.4 (2026-12-17)
+
+### 🐛 Bug Fixes
+
+- Fix noVNC websockify path, cookie scope, and Force SSO profile modal hijack ([3eefda2ab](https://github.com/FaserF/hassio-addons/commit/3eefda2ab))
+- Centralize OIDC via `ha_addon_base` and remove duplicate `oidc_auth` mount ([bfd8db2dc](https://github.com/FaserF/hassio-addons/commit/bfd8db2dc))
+
+### 🔧 Maintenance
+
+- Sync centralized `addon_auth` from `repo-template` ([684597187](https://github.com/FaserF/hassio-addons/commit/684597187))
+
 ## 1.1.3 (2026-12-17)
 
 ### 🔧 Maintenance
