@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import json
 import logging
 from pathlib import Path
@@ -60,31 +59,31 @@ async def runtime_delete_routine(request: Request, routine_id: str) -> JSONRespo
 
 @router.get("/api/git/status")
 async def api_git_status(request: Request) -> dict[str, Any]:
-    cwd = request.query_params.get("cwd") or request.app.state.acp_client.cwd
-    return await asyncio.to_thread(git_status, cwd)
+    cwd = Path(str(request.query_params.get("cwd") or request.app.state.acp_client.cwd))
+    return await git_status(cwd)
 
 
 @router.get("/api/git/diff")
 async def api_git_diff(request: Request) -> dict[str, Any]:
-    cwd = request.query_params.get("cwd") or request.app.state.acp_client.cwd
+    cwd = Path(str(request.query_params.get("cwd") or request.app.state.acp_client.cwd))
     path = request.query_params.get("path") or ""
-    return await asyncio.to_thread(git_diff, cwd, path)
+    return await git_diff(cwd, path)
 
 
 @router.post("/api/git/stage")
 async def api_git_stage(request: Request) -> dict[str, Any]:
     body = await request.json()
-    cwd = (body or {}).get("cwd") or request.app.state.acp_client.cwd
+    cwd = Path(str((body or {}).get("cwd") or request.app.state.acp_client.cwd))
     path = str((body or {}).get("path") or "")
-    return await asyncio.to_thread(git_stage, cwd, path)
+    return await git_stage(cwd, path)
 
 
 @router.post("/api/git/discard")
 async def api_git_discard(request: Request) -> dict[str, Any]:
     body = await request.json()
-    cwd = (body or {}).get("cwd") or request.app.state.acp_client.cwd
+    cwd = Path(str((body or {}).get("cwd") or request.app.state.acp_client.cwd))
     path = str((body or {}).get("path") or "")
-    return await asyncio.to_thread(git_discard, cwd, path)
+    return await git_discard(cwd, path)
 
 
 @router.get("/api/artifact-file", response_model=None)
