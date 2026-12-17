@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 (2026-12-17)
+
+### ✨ New Features
+
+- **addons:** Centralize discovery/OIDC/terminal bootstrap and retire googlehome addon ([56ea84fd5](https://github.com/FaserF/hassio-addons/commit/56ea84fd5))
+
+### 🐛 Bug Fixes
+
+- **security:** Resolve Dependabot and Code Scanning alerts across add-ons ([c08dbf8e6](https://github.com/FaserF/hassio-addons/commit/c08dbf8e6))
+
 ## 0.4.21 (2026-12-16)
 
 ### ✨ New Features
