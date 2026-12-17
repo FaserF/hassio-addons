@@ -439,7 +439,7 @@ class QuotaNapEngine:
                 resp = self.evaluate_hook(event, req.get("payload"))
                 writer.write((json.dumps(resp) + "\n").encode("utf-8"))
                 await writer.drain()
-            except (OSError, ValueError, asyncio.TimeoutError):
+            except (TimeoutError, OSError, ValueError):
                 writer.write(b"{}\n")
             finally:
                 writer.close()

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from quotanap_engine import QuotaNapEngine, read_handoff
+from quotanap_engine import QuotaNapEngine, read_handoff  # noqa: E402
 
 
 def test_quotanap_traffic_light_and_breakers(tmp_path: Path) -> None:
