@@ -5,7 +5,6 @@
 ### 🔧 Maintenance
 
 - ⬆️ Replace dependency framer-motion with motion ^15.0.0 ([#1564](https://github.com/FaserF/hassio-addons/issues/1564)) ([553be54f2](https://github.com/FaserF/hassio-addons/commit/553be54f2))
-
 ## 1.1.2 (2026-12-17)
 
 ### 🔄 CI / CD
