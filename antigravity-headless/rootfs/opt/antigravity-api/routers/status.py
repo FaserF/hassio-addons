@@ -198,7 +198,12 @@ async def cluster_sync(request: Request) -> dict[str, Any]:
 @router.post("/cluster/select")
 async def cluster_select() -> dict[str, Any]:
     state = await asyncio.to_thread(probe_all_accounts_quota)
-    return await asyncio.to_thread(select_best_account, state)
+    return await asyncio.to_thread(
+        select_best_account,
+        list(state.get("accounts") or []),
+        dict(state.get("account_quotas") or {}),
+        state.get("active_account"),
+    )
 
 
 @router.post("/cluster/accounts-sync")
