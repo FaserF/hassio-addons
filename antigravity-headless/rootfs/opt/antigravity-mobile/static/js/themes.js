@@ -77,6 +77,23 @@
     rootStyle.setProperty('--safe-top', '0px');
   }
 
+  function syncFaserfThemeParam() {
+    try {
+      const q = new URLSearchParams(window.location.search).get('theme');
+      if (q === 'glass' || q === 'oled' || q === 'minimal') {
+        document.documentElement.setAttribute('data-faserf-theme', q);
+      }
+      window.addEventListener('message', (ev) => {
+        if (ev.data && ev.data.type === 'faserf-theme' && typeof ev.data.theme === 'string') {
+          document.documentElement.setAttribute('data-faserf-theme', ev.data.theme);
+        }
+      });
+    } catch (_) {
+      // Ignore cross-origin URL search errors
+    }
+  }
+  syncFaserfThemeParam();
+
   function initSafeArea() {
     syncIframeSafeArea();
     window.addEventListener('resize', syncIframeSafeArea);

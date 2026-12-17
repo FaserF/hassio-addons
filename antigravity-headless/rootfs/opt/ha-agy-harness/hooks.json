@@ -14,6 +14,11 @@
         "type": "command",
         "command": "/root/.gemini/config/hooks/user_prompt_router.sh",
         "timeout": 10
+      },
+      {
+        "type": "command",
+        "command": "/usr/local/bin/quotanap-hook PreInvocation",
+        "timeout": 3
       }
     ]
   },
@@ -42,6 +47,32 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/local/bin/quotanap-hook PostToolUse",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  },
+  "quotanap-lifecycle": {
+    "PostInvocation": [
+      {
+        "type": "command",
+        "command": "/usr/local/bin/quotanap-hook PostInvocation",
+        "timeout": 3
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "/usr/local/bin/quotanap-hook Stop",
+        "timeout": 3
       }
     ]
   }

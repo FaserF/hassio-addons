@@ -24,6 +24,8 @@ from fastapi.staticfiles import StaticFiles
 from login_manager import LoginManager
 from proactive_engine import ProactiveEngine
 from quota_service import probe_all_accounts_quota
+from quotanap_engine import QuotaNapEngine
+from routers.quotanap import router as quotanap_router
 from routers.runtime import router as runtime_router
 from routers.scrum import router as scrum_router
 from routers.status import router as status_router
@@ -122,6 +124,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         tick_seconds=30.0,
         scrum_tick_cb=scrum_orchestrator.tick,
     )
+    quotanap_engine = QuotaNapEngine(work_dir)
+    await quotanap_engine.start_ipc_server()
 
     app.state.http_client = http_client
     app.state.ws_clients = ws_clients
@@ -132,6 +136,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.login_manager = login_manager
     app.state.scrum_orchestrator = scrum_orchestrator
     app.state.proactive_engine = proactive_engine
+    app.state.quotanap_engine = quotanap_engine
 
     async def _watchdog_tick() -> None:
         if await asyncio.to_thread(is_auto_resume_enabled):
@@ -169,6 +174,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         for t in tasks:
             t.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
+        await quotanap_engine.stop_ipc_server()
         await acp_client.stop()
         await http_client.close()
 
@@ -201,6 +207,7 @@ def create_app() -> FastAPI:
     app.include_router(scrum_router)
     app.include_router(runtime_router)
     app.include_router(usage_router)
+    app.include_router(quotanap_router)
     app.include_router(ttyd_router)
 
     if STATIC_DIR.is_dir():

@@ -1,0 +1,119 @@
+/* Framework-agnostic 120+Hz FaserF Design Tokens (HA 2026.12+ Adaptive + OLED + Minimal) */
+:root {
+  --faserf-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --faserf-spring-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --faserf-spring-slow: 320ms cubic-bezier(0.19, 1, 0.22, 1);
+
+  --faserf-surface-1: var(--ha-panel-background, var(--primary-background-color, #0f1116));
+  --faserf-surface-2: var(--ha-card-background, var(--card-background-color, #14171f));
+  --faserf-surface-3: var(--secondary-background-color, rgba(127, 127, 127, 0.08));
+
+  --faserf-glass-bg: color-mix(in srgb, var(--faserf-surface-2) 76%, transparent);
+  --faserf-glass-elevated: color-mix(in srgb, var(--faserf-surface-2) 88%, transparent);
+  --faserf-glass-border: color-mix(in srgb, var(--primary-text-color, #ffffff) 11%, transparent);
+  --faserf-glass-highlight: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color, #ffffff) 9%, transparent);
+  --faserf-glass-blur: blur(28px) saturate(170%);
+
+  --faserf-radius-sm: 10px;
+  --faserf-radius-md: var(--ha-card-border-radius, 14px);
+  --faserf-radius-lg: 18px;
+  --faserf-radius-pill: 999px;
+
+  --faserf-focus-ring: 0 0 0 2px color-mix(in srgb, var(--primary-color, #03a9f4) 45%, transparent);
+  --faserf-shadow-soft: 0 8px 28px rgba(0, 0, 0, 0.16);
+  --faserf-shadow-float: 0 14px 36px rgba(0, 0, 0, 0.42);
+
+  /* HA 2026.12+ list spacing defaults */
+  --ha-list-padding: 8px 0;
+  --ha-list-gap: 4px;
+}
+
+[data-theme="oled"] {
+  --faserf-glass-bg: rgba(255, 255, 255, 0.055);
+  --faserf-glass-elevated: rgba(26, 26, 32, 0.78);
+  --faserf-glass-border: rgba(255, 255, 255, 0.12);
+  --faserf-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* 120+Hz ProMotion GPU Compositing & Containment */
+.faserf-gpu-layer {
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  contain: layout style;
+}
+
+.faserf-virtual-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+}
+
+.faserf-touch-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: manipulation;
+}
+
+.faserf-spring {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--faserf-spring-slow),
+    opacity 220ms var(--faserf-spring),
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+@keyframes faserf-shimmer {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+/* Zero-paint GPU shimmer using ::after transform rather than background-position */
+.faserf-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.faserf-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.11) 50%,
+    transparent 100%
+  );
+  animation: faserf-shimmer 1.35s var(--faserf-spring) infinite;
+  will-change: transform;
+}
+
+@keyframes faserf-tab-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.faserf-tab-enter {
+  animation: faserf-tab-enter 240ms var(--faserf-spring) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faserf-spring,
+  .faserf-skeleton::after,
+  .faserf-tab-enter {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -796,6 +796,37 @@ def create_app(
         get_http_client=lambda: app.get(HTTP_CLIENT_KEY),
         acp_client=client,
     )
+    async def handle_quotanap_status(_request: web.Request) -> web.Response:
+        from quotanap_engine import QuotaNapEngine
+
+        eng = app.get("quotanap_engine")
+        if eng is None:
+            eng = QuotaNapEngine(work_dir)
+            app["quotanap_engine"] = eng
+        return web.json_response({"ok": True, **eng.to_status_dict()})
+
+    async def handle_quotanap_checkpoint(request: web.Request) -> web.Response:
+        from quotanap_engine import QuotaNapEngine
+
+        eng = app.get("quotanap_engine") or QuotaNapEngine(work_dir)
+        app["quotanap_engine"] = eng
+        body = await request.json() if request.can_read_body else {}
+        res = eng.trigger_checkpoint(
+            goal=body.get("goal") if isinstance(body, dict) else None,
+            reason=str(body.get("reason") or "manual") if isinstance(body, dict) else "manual",
+        )
+        return web.json_response({"ok": True, **res, "status": eng.to_status_dict()})
+
+    async def handle_quotanap_poll(_request: web.Request) -> web.Response:
+        from quotanap_engine import QuotaNapEngine
+
+        eng = app.get("quotanap_engine") or QuotaNapEngine(work_dir)
+        app["quotanap_engine"] = eng
+        return web.json_response({"ok": True, "status": eng.to_status_dict()})
+
+    app.router.add_get("/api/quotanap/status", handle_quotanap_status)
+    app.router.add_post("/api/quotanap/checkpoint", handle_quotanap_checkpoint)
+    app.router.add_post("/api/quotanap/poll", handle_quotanap_poll)
     app.router.add_get("/api/artifact-file", handle_artifact_file)
     app.router.add_get("/ws", handle_ws)
     app.router.add_static("/static", STATIC_DIR, show_index=False)

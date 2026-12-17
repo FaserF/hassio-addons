@@ -86,3 +86,7 @@ working_directory: /homeassistant
 
 This project is open-source and available under the MIT License.
 Maintained by **FaserF**.
+
+- **Chat UI & ACP Mobile UX**: Incorporates architecture and UX patterns from [BarYamin/antigravity-mobile-addon](https://github.com/BarYamin/antigravity-mobile-addon) (MIT License, incl. contributors such as `@domgrimm`).
+- **QuotaNap Guardrails & Handoff**: Native Python engine schema-compatible with [oranmcclintock/quotanap](https://github.com/oranmcclintock/quotanap) (MIT License).
+- See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for full notices.

@@ -40,3 +40,7 @@ permissions:
 
 pages:
   enabled: true
+
+frontend:
+  enabled: true
+  mode: addon-ui

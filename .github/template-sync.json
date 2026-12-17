@@ -1,13 +1,16 @@
 {
   "scripts": {
+    "ai_context_helpers.py": "2.0.0",
+    "ai_critic_gate.py": "2.0.0",
+    "ai_release_verify.py": "2.0.0",
+    "ai_solver.py": "2.0.0",
     "changelog_lib.py": "1.5.0",
     "check_encoding.py": "1.5.0",
     "check_private_data.py": "1.5.0",
     "check_template_drift.py": "1.5.0",
     "generate_changelog.py": "1.5.0",
-    "openhands_critic_gate.py": "1.5.0",
-    "openhands_resolver.py": "1.3.5",
-    "openhands_resolver_helpers.py": "1.5.0",
+    "ha_config_flow_sync.py": "1.0.0",
+    "pr_reviewer.py": "2.0.0",
     "release_details.py": "1.5.0",
     "release_sync.py": "1.5.0",
     "render_readme.py": "1.5.0",
@@ -18,6 +21,6 @@
     "workflow_error_reporter.py": "1.5.0"
   },
   "sync_tool_version": "1.5.0",
-  "template_ref": "v1.5.3",
+  "template_ref": "v1",
   "template_repo": "FaserF/repo-template"
 }

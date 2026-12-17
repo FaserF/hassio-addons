@@ -1,0 +1,48 @@
+/* QuotaNap Live Guardrail HUD & Modal Styles */
+.qn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--faserf-glass-border, var(--border));
+  background: var(--faserf-glass-bg, var(--surface-2));
+  color: var(--text);
+  cursor: pointer;
+}
+.qn-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+}
+.qn-pill.yellow .qn-dot { background: #f59e0b; }
+.qn-pill.red .qn-dot { background: #ef4444; }
+.qn-pill.poll_err .qn-dot { background: #94a3b8; }
+
+.qn-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.qn-stat {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.qn-stat-k { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; }
+.qn-stat-v { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+.qn-handoff-pre {
+  max-height: 220px;
+  overflow: auto;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+}

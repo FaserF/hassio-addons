@@ -79,6 +79,12 @@ options:
   mariadb_password: ""
   mariadb_database: "antigravity_headless"
   cluster_peers: ""
+  quotanap_enabled: true
+  quotanap_max_session_weekly_pct: 15
+  quotanap_max_burn_rate_pct_hr: 75
+  quotanap_carbon_burn_rate_pct_hr: 45
+  quotanap_max_turn_pct: 8
+  quotanap_auto_git_wip: true
 schema:
   auto_start_remote_control: "bool"
   auto_resume_tasks: "bool"
@@ -126,4 +132,10 @@ schema:
   mariadb_password: "password?"
   mariadb_database: "str?"
   cluster_peers: "str?"
+  quotanap_enabled: "bool?"
+  quotanap_max_session_weekly_pct: "int(1,100)?"
+  quotanap_max_burn_rate_pct_hr: "int(5,500)?"
+  quotanap_carbon_burn_rate_pct_hr: "int(5,500)?"
+  quotanap_max_turn_pct: "int(1,100)?"
+  quotanap_auto_git_wip: "bool?"
 image: "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}"
