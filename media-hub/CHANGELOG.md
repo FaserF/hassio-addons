@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 (2026-12-17)
+
+### 🐛 Bug Fixes
+
+- **security:** Resolve Dependabot and Code Scanning alerts across add-ons ([c08dbf8e6](https://github.com/FaserF/hassio-addons/commit/c08dbf8e6))
+
 ## 1.0.11 (2026-12-16)
 
 ### 🔧 Maintenance
