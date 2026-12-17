@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.5.0 (2026-12-17)
+
+### ✨ New Features
+
+- **addons:** Centralize discovery/OIDC/terminal bootstrap and retire googlehome addon ([56ea84fd5](https://github.com/FaserF/hassio-addons/commit/56ea84fd5))
+- **auth,oidc:** Add optional OIDC SSO, MCP metadata proxy, oauth2-proxy toggles, and remove wealth_ui ([cbf640457](https://github.com/FaserF/hassio-addons/commit/cbf640457))
+
+### 🐛 Bug Fixes
+
+- **apache2:** Unpin APACHE2_VERSION to match Alpine 3.23 packages ([2cffce1e0](https://github.com/FaserF/hassio-addons/commit/2cffce1e0))
+
 ## 3.4.15 (2026-12-09)
 
 ### 📚 Documentation
