@@ -353,13 +353,16 @@ async def _run_playwright_ui_e2e(base_url: str) -> str:
 async def _run_ha_integration_e2e(ha_repo: Path, addon_url: str, standalone_url: str) -> str:
     """Boot real Home Assistant Core with agy_headless wired to live Docker containers."""
     sys.path.insert(0, str(ha_repo))
+    from homeassistant import loader  # type: ignore[import-not-found]
     from pytest_homeassistant_custom_component.common import (  # type: ignore[import-not-found]
         MockConfigEntry,
         async_test_home_assistant,
     )
 
     with tempfile.TemporaryDirectory(prefix="ha_agy_e2e_") as tmp_dir:
+        (Path(tmp_dir) / "custom_components").symlink_to(ha_repo / "custom_components", target_is_directory=True)
         async with async_test_home_assistant(config_dir=tmp_dir) as hass:
+            hass.data.pop(loader.DATA_CUSTOM_COMPONENTS, None)
             hass.config.internal_url = "http://127.0.0.1:8123"
             hass.config.components.add("http")
             hass.config.components.add("frontend")
