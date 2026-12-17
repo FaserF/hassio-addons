@@ -9,10 +9,10 @@ SMB_SVC_DIR="/etc/services.d/rclone-smb"
 HEALTH_SNIPPET="/etc/nginx/snippets/cloud_mount_health.conf"
 
 if ! bashio::config.true 'cloud_mount.enabled'; then
-    rm -rf "${MOUNT_SVC_DIR}" "${SMB_SVC_DIR}"
-    mkdir -p /etc/nginx/snippets
-    : > "${HEALTH_SNIPPET}"
-    exit 0
+	rm -rf "${MOUNT_SVC_DIR}" "${SMB_SVC_DIR}"
+	mkdir -p /etc/nginx/snippets
+	: >"${HEALTH_SNIPPET}"
+	exit 0
 fi
 
 mode=$(bashio::config 'cloud_mount.mode')
@@ -39,22 +39,22 @@ nfs_cache_type=$(bashio::config 'cloud_mount.nfs_cache_type')
 : "${nfs_cache_type:=disk}"
 
 if [ -z "${rclone_remote}" ]; then
-    bashio::exit.nok "cloud_mount.enabled is true, but cloud_mount.rclone_remote is empty!"
+	bashio::exit.nok "cloud_mount.enabled is true, but cloud_mount.rclone_remote is empty!"
 fi
 
 if [ "${mode}" = "auto" ]; then
-    if [ -e /dev/fuse ]; then
-        effective_mode="fuse_smb"
-    else
-        effective_mode="nfs"
-        bashio::log.info "/dev/fuse unavailable; cloud_mount.mode=auto selected userspace NFSv3 server."
-    fi
+	if [ -e /dev/fuse ]; then
+		effective_mode="fuse_smb"
+	else
+		effective_mode="nfs"
+		bashio::log.info "/dev/fuse unavailable; cloud_mount.mode=auto selected userspace NFSv3 server."
+	fi
 else
-    effective_mode="${mode}"
+	effective_mode="${mode}"
 fi
 
 mkdir -p /etc/nginx/snippets
-cat > "${HEALTH_SNIPPET}" <<'EOF'
+cat >"${HEALTH_SNIPPET}" <<'EOF'
 location = /mount-health {
     proxy_pass http://127.0.0.1:5576/vfs/stats;
     proxy_method POST;
@@ -66,9 +66,9 @@ EOF
 mkdir -p "${MOUNT_SVC_DIR}" /data/rclone_vfs_cache
 
 if [ "${effective_mode}" = "nfs" ]; then
-    rm -rf "${SMB_SVC_DIR}"
-    mkdir -p /data/rclone_nfs_cache
-    cat > "${MOUNT_SVC_DIR}/run" <<EOF
+	rm -rf "${SMB_SVC_DIR}"
+	mkdir -p /data/rclone_nfs_cache
+	cat >"${MOUNT_SVC_DIR}/run" <<EOF
 #!/usr/bin/with-contenv bashio
 set -euo pipefail
 
@@ -102,28 +102,28 @@ exec rclone serve nfs "${rclone_remote}" \\
     --rc-no-auth \\
     --log-level=INFO
 EOF
-    rm -f "${MOUNT_SVC_DIR}/finish"
-    chmod +x "${MOUNT_SVC_DIR}/run"
-    bashio::log.info "Configured optional cloud_mount (NFSv3) for ${rclone_remote} on port ${nfs_port}"
-    exit 0
+	rm -f "${MOUNT_SVC_DIR}/finish"
+	chmod +x "${MOUNT_SVC_DIR}/run"
+	bashio::log.info "Configured optional cloud_mount (NFSv3) for ${rclone_remote} on port ${nfs_port}"
+	exit 0
 fi
 
 case "${mount_point}" in
-    /mnt/*|/data/*|/share/*) ;;
-    *)
-        bashio::exit.nok "cloud_mount.mount_point must be under /mnt/, /data/, or /share/ (got: ${mount_point})"
-        ;;
+/mnt/* | /data/* | /share/*) ;;
+*)
+	bashio::exit.nok "cloud_mount.mount_point must be under /mnt/, /data/, or /share/ (got: ${mount_point})"
+	;;
 esac
 
 if [ ! -e /dev/fuse ]; then
-    bashio::exit.nok "cloud_mount.mode is fuse_smb, but /dev/fuse device is unavailable! Switch cloud_mount.mode to 'auto' or 'nfs'."
+	bashio::exit.nok "cloud_mount.mode is fuse_smb, but /dev/fuse device is unavailable! Switch cloud_mount.mode to 'auto' or 'nfs'."
 fi
 
 fusermount3 -uz "${mount_point}" 2>/dev/null || umount -l "${mount_point}" 2>/dev/null || true
 mkdir -p "${mount_point}"
 chmod 000 "${mount_point}"
 
-cat > "${MOUNT_SVC_DIR}/run" <<EOF
+cat >"${MOUNT_SVC_DIR}/run" <<EOF
 #!/usr/bin/with-contenv bashio
 set -euo pipefail
 
@@ -156,28 +156,28 @@ exec rclone mount "${rclone_remote}" "${mount_point}" \\
     --log-level=INFO
 EOF
 
-cat > "${MOUNT_SVC_DIR}/finish" <<EOF
+cat >"${MOUNT_SVC_DIR}/finish" <<EOF
 #!/usr/bin/env bash
 fusermount3 -uz "${mount_point}" 2>/dev/null || umount -l "${mount_point}" 2>/dev/null || true
 EOF
 chmod +x "${MOUNT_SVC_DIR}/run" "${MOUNT_SVC_DIR}/finish"
 
 if bashio::config.true 'cloud_mount.smb_enabled'; then
-    smb_share_name=$(bashio::config 'cloud_mount.smb_share_name')
-    smb_username=$(bashio::config 'cloud_mount.smb_username')
-    smb_password=$(bashio::config 'cloud_mount.smb_password')
-    : "${smb_share_name:=cloud_mount}"
-    : "${smb_username:=rclone}"
+	smb_share_name=$(bashio::config 'cloud_mount.smb_share_name')
+	smb_username=$(bashio::config 'cloud_mount.smb_username')
+	smb_password=$(bashio::config 'cloud_mount.smb_password')
+	: "${smb_share_name:=cloud_mount}"
+	: "${smb_username:=rclone}"
 
-    if [ -z "${smb_password}" ]; then
-        bashio::exit.nok "cloud_mount.smb_enabled is true, but cloud_mount.smb_password is empty!"
-    fi
+	if [ -z "${smb_password}" ]; then
+		bashio::exit.nok "cloud_mount.smb_enabled is true, but cloud_mount.smb_password is empty!"
+	fi
 
-    adduser -D -H -s /sbin/nologin "${smb_username}" 2>/dev/null || true
-    printf '%s\n%s\n' "${smb_password}" "${smb_password}" | smbpasswd -s -a "${smb_username}" >/dev/null
+	adduser -D -H -s /sbin/nologin "${smb_username}" 2>/dev/null || true
+	printf '%s\n%s\n' "${smb_password}" "${smb_password}" | smbpasswd -s -a "${smb_username}" >/dev/null
 
-    mkdir -p /etc/samba /var/lib/samba/private /var/log/samba /run/samba
-    cat > /etc/samba/smb.conf <<EOF
+	mkdir -p /etc/samba /var/lib/samba/private /var/log/samba /run/samba
+	cat >/etc/samba/smb.conf <<EOF
 [global]
    workgroup = WORKGROUP
    server string = NGINX Rclone Cloud Mount
@@ -204,8 +204,8 @@ if bashio::config.true 'cloud_mount.smb_enabled'; then
    directory mask = 0775
 EOF
 
-    mkdir -p "${SMB_SVC_DIR}"
-    cat > "${SMB_SVC_DIR}/run" <<EOF
+	mkdir -p "${SMB_SVC_DIR}"
+	cat >"${SMB_SVC_DIR}/run" <<EOF
 #!/usr/bin/with-contenv bashio
 set -euo pipefail
 
@@ -220,9 +220,9 @@ done
 bashio::log.error "Timed out waiting for ${mount_point} FUSE mount before starting smbd."
 exit 1
 EOF
-    chmod +x "${SMB_SVC_DIR}/run"
+	chmod +x "${SMB_SVC_DIR}/run"
 else
-    rm -rf "${SMB_SVC_DIR}"
+	rm -rf "${SMB_SVC_DIR}"
 fi
 
 bashio::log.info "Configured optional cloud_mount (FUSE3) for ${rclone_remote} -> ${mount_point}"

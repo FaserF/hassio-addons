@@ -3,6 +3,7 @@
 ## 0.5.0 (2026-12-17)
 
 - Manual release via Orchestrator
+
 ## 0.4.9 (2026-12-09)
 
 ### 🎨 UI / Translations

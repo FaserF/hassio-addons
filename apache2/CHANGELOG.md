@@ -10,6 +10,7 @@
 ### 🐛 Bug Fixes
 
 - **apache2:** Unpin APACHE2_VERSION to match Alpine 3.23 packages ([2cffce1e0](https://github.com/FaserF/hassio-addons/commit/2cffce1e0))
+
 ## 3.4.15 (2026-12-09)
 
 ### 📚 Documentation

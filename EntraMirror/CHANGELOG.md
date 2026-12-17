@@ -6,6 +6,7 @@
 
 - ⬆️ Update dependency sqlmodel to v0.0.51 ([#1552](https://github.com/FaserF/hassio-addons/issues/1552)) ([751cdde13](https://github.com/FaserF/hassio-addons/commit/751cdde13))
 - ⬆️ Update dependency uvicorn to v0.58.0 ([#1544](https://github.com/FaserF/hassio-addons/issues/1544)) ([1f85a27ea](https://github.com/FaserF/hassio-addons/commit/1f85a27ea))
+
 ## 0.2.4 (2026-12-16)
 
 ### ✨ New Features

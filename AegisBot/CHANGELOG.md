@@ -11,6 +11,7 @@
 - ⬆️ Update dependency uvicorn to v0.58.0 ([#1544](https://github.com/FaserF/hassio-addons/issues/1544)) ([1f85a27ea](https://github.com/FaserF/hassio-addons/commit/1f85a27ea))
 - ⬆️ Update dependency google-genai to v3.10.0 ([#1540](https://github.com/FaserF/hassio-addons/issues/1540)) ([955ae4e49](https://github.com/FaserF/hassio-addons/commit/955ae4e49))
 - ⬆️ Update dependency openai to v3.71.0 ([#1541](https://github.com/FaserF/hassio-addons/issues/1541)) ([f1d8c21fd](https://github.com/FaserF/hassio-addons/commit/f1d8c21fd))
+
 ## 0.7.8 (2026-12-16)
 
 ### ✨ New Features

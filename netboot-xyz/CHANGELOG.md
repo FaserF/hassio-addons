@@ -3,6 +3,7 @@
 ## 2.5.0 (2026-12-17)
 
 - Manual release via Orchestrator
+
 ## 2.4.10 (2026-12-09)
 
 ### 📚 Documentation

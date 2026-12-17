@@ -5,6 +5,7 @@
 ### ✨ New Features
 
 - **addons:** Centralize discovery/OIDC/terminal bootstrap and retire googlehome addon ([56ea84fd5](https://github.com/FaserF/hassio-addons/commit/56ea84fd5))
+
 ## 0.3.6 (2026-12-15)
 
 ### ✨ New Features

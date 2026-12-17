@@ -17,6 +17,7 @@
 ### 🐛 Bug Fixes
 
 - **security:** Resolve Dependabot and Code Scanning alerts across add-ons ([c08dbf8e6](https://github.com/FaserF/hassio-addons/commit/c08dbf8e6))
+
 ## 0.5.0 (2026-12-17)
 
 ### ✨ New Features

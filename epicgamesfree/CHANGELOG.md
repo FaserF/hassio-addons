@@ -10,6 +10,7 @@
 ### 📚 Documentation
 
 - **docs:** Strip duplicate DEPRECATION_NOTICE and Unsupported blocks in standardize_readmes.py ([f9140eced](https://github.com/FaserF/hassio-addons/commit/f9140eced))
+
 ## 1.0.1 (2026-12-14)
 
 > [!CAUTION]

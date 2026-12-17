@@ -9,6 +9,7 @@
 ### 🎨 UI / Translations
 
 - **ui:** Align googlehome, ShieldDNS, and traderepublic add-on UIs with faserf-tokens glassmorphism ([d3db74b42](https://github.com/FaserF/hassio-addons/commit/d3db74b42))
+
 ## 2.5.25 (2026-12-09)
 
 ### 🔧 Maintenance
