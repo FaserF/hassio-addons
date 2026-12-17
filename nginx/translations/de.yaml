@@ -104,7 +104,10 @@ configuration:
     fields:
       enabled:
         name: "Cloud-Mount aktivieren"
-        description: "Opt-In-Schalter zum Einbinden des konfigurierten rclone_remote via FUSE."
+        description: "Opt-In-Schalter zum Bereitstellen des konfigurierten rclone_remote."
+      mode:
+        name: "Mount-Modus"
+        description: "auto (FUSE3+SMB3 wenn /dev/fuse vorhanden, sonst Userspace-NFSv3), fuse_smb oder nfs."
       rclone_config:
         name: "Pfad zur rclone.conf"
         description: "Pfad zur rclone.conf im Container (z. B. /share/rclone/rclone.conf)."
@@ -129,6 +132,12 @@ configuration:
       dir_cache_time:
         name: "Verzeichnis-Cache-Zeit"
         description: "Zwischenspeicherzeit für Verzeichnislisten im RAM (z. B. 60s)."
+      nfs_port:
+        name: "NFSv3-Server-Port"
+        description: "TCP-Port für den Userspace-NFSv3-Server (Standard: 2049)."
+      nfs_cache_type:
+        name: "NFS-Handle-Cache-Typ"
+        description: "Speicherort für NFSv3-Filehandles ('disk' für persistente Handles empfohlen, oder 'memory')."
       smb_enabled:
         name: "Interne SMB3-Freigabe aktivieren"
         description: "Stellt den Mount per internem SMB3-Server bereit (nur Container-Port 445, kein Host-Port)."

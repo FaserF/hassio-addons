@@ -104,7 +104,10 @@ configuration:
     fields:
       enabled:
         name: "Enable Cloud Mount"
-        description: "Opt-in toggle to mount the configured rclone_remote via FUSE inside the add-on."
+        description: "Opt-in toggle to expose the configured rclone_remote inside the add-on."
+      mode:
+        name: "Mount Mode"
+        description: "auto (uses FUSE3+SMB3 if /dev/fuse exists, otherwise userspace NFSv3), fuse_smb, or nfs."
       rclone_config:
         name: "Rclone Config Path"
         description: "Path to rclone.conf inside the container (e.g. /share/rclone/rclone.conf)."
@@ -129,6 +132,12 @@ configuration:
       dir_cache_time:
         name: "Directory Cache Time"
         description: "How long directory listings remain cached in memory (e.g. 60s)."
+      nfs_port:
+        name: "NFSv3 Server Port"
+        description: "TCP port for userspace rclone serve nfs (default: 2049)."
+      nfs_cache_type:
+        name: "NFS Handle Cache Type"
+        description: "Handle cache backend for NFSv3 (disk recommended for restarts, or memory)."
       smb_enabled:
         name: "Enable Internal SMB3 Share"
         description: "Export the mounted directory via an internal SMB3 server (container port 445, not exposed on host)."

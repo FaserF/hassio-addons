@@ -151,7 +151,7 @@ stream_gateway:
 
 ## ☁️ Optional Encrypted Rclone Cloud Mount (`cloud_mount`, Opt-In)
 
-When `cloud_mount.enabled` is set to `true` (default `false`), the add-on mounts any configured `rclone` remote (including `crypt` remotes) via FUSE3 (`--vfs-cache-mode=full`, bounded by `vfs_cache_max_size`) and can optionally export it over an internal SMB3-only share (`smb_enabled: true`, container port `445` on the Supervisor Docker network — not bound on the host).
+When `cloud_mount.enabled` is set to `true` (default `false`), the add-on exposes any configured `rclone` remote (including `crypt` remotes) with a bounded VFS write-back cache (`vfs_cache_max_size`). Under `mode: auto` (default), it uses FUSE3 + optional internal SMB3 (`smb_enabled: true`, container port `445`) when `/dev/fuse` is available, or automatically falls back to userspace NFSv3 (`rclone serve nfs` on `nfs_port: 2049`) on hosts without `/dev/fuse` (e.g. LXC containers).
 
 - **Universal & App-Agnostic**: Works with any `rclone` backend (`crypt`, `drive`, `s3`, `webdav`, `union`) configured in `rclone_config`.
 - **Health Endpoint**: When `stream_gateway.enabled` is active, `/mount-health` on port `8097` returns live Rclone VFS cache and upload queue telemetry (`127.0.0.1:5576/vfs/stats`).
