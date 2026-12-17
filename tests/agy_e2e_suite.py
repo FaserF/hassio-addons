@@ -352,140 +352,141 @@ async def _run_playwright_ui_e2e(base_url: str) -> str:
 
 async def _run_ha_integration_e2e(ha_repo: Path, addon_url: str, standalone_url: str) -> str:
     """Boot real Home Assistant Core with agy_headless wired to live Docker containers."""
+    import contextlib
+
     sys.path.insert(0, str(ha_repo))
-    from homeassistant.core import HomeAssistant  # type: ignore[import-not-found]
-    from homeassistant.setup import async_setup_component  # type: ignore[import-not-found]
-    from pytest_homeassistant_custom_component.common import MockConfigEntry  # type: ignore[import-not-found]
+    from pytest_homeassistant_custom_component.common import (  # type: ignore[import-not-found]
+        MockConfigEntry,
+        async_test_home_assistant,
+    )
 
     with tempfile.TemporaryDirectory(prefix="ha_agy_e2e_") as tmp_dir:
-        hass = HomeAssistant(tmp_dir)
-        hass.config.internal_url = "http://127.0.0.1:8123"
-        hass.config.components.add("http")
-        hass.config.components.add("frontend")
-        hass.config.components.add("panel_custom")
-        await async_setup_component(hass, "homeassistant", {})
+        async with contextlib.asynccontextmanager(async_test_home_assistant)(config_dir=tmp_dir) as hass:
+            hass.config.internal_url = "http://127.0.0.1:8123"
+            hass.config.components.add("http")
+            hass.config.components.add("frontend")
+            hass.config.components.add("panel_custom")
 
-        entry_addon = MockConfigEntry(
-            domain="agy_headless",
-            title="CI Addon Docker",
-            data={
-                "instance_type": "remote",
-                "status_url": f"{addon_url.rstrip('/')}/status",
-                "api_token": "",
-                "enable_quota_probe": True,
-                "auto_switch": True,
-                "auto_resume": True,
-            },
-            unique_id="ci-addon-docker",
-        )
-        entry_standalone = MockConfigEntry(
-            domain="agy_headless",
-            title="CI Standalone Docker",
-            data={
-                "instance_type": "remote",
-                "status_url": f"{standalone_url.rstrip('/')}/status",
-                "api_token": "",
-                "enable_quota_probe": True,
-                "auto_switch": True,
-                "auto_resume": True,
-            },
-            unique_id="ci-standalone-docker",
-        )
-        entry_addon.add_to_hass(hass)
-        entry_standalone.add_to_hass(hass)
+            entry_addon = MockConfigEntry(
+                domain="agy_headless",
+                title="CI Addon Docker",
+                data={
+                    "instance_type": "remote",
+                    "status_url": f"{addon_url.rstrip('/')}/status",
+                    "api_token": "",
+                    "enable_quota_probe": True,
+                    "auto_switch": True,
+                    "auto_resume": True,
+                },
+                unique_id="ci-addon-docker",
+            )
+            entry_standalone = MockConfigEntry(
+                domain="agy_headless",
+                title="CI Standalone Docker",
+                data={
+                    "instance_type": "remote",
+                    "status_url": f"{standalone_url.rstrip('/')}/status",
+                    "api_token": "",
+                    "enable_quota_probe": True,
+                    "auto_switch": True,
+                    "auto_resume": True,
+                },
+                unique_id="ci-standalone-docker",
+            )
+            entry_addon.add_to_hass(hass)
+            entry_standalone.add_to_hass(hass)
 
-        assert await hass.config_entries.async_setup(entry_addon.entry_id), "Addon entry setup failed"
-        assert await hass.config_entries.async_setup(entry_standalone.entry_id), "Standalone entry setup failed"
-        await hass.async_block_till_done()
+            assert await hass.config_entries.async_setup(entry_addon.entry_id), "Addon entry setup failed"
+            assert await hass.config_entries.async_setup(entry_standalone.entry_id), "Standalone entry setup failed"
+            await hass.async_block_till_done()
 
-        for svc in (
-            "refresh_quota",
-            "dispatch_thread",
-            "resume_task",
-            "checkpoint_context",
-            "schedule_routine",
-            "create_scrum_task",
-            "add_scrum_subtask",
-            "handoff_to_paseo",
-        ):
-            assert hass.services.has_service("agy_headless", svc), f"Missing service agy_headless.{svc}"
+            for svc in (
+                "refresh_quota",
+                "dispatch_thread",
+                "resume_task",
+                "checkpoint_context",
+                "schedule_routine",
+                "create_scrum_task",
+                "add_scrum_subtask",
+                "handoff_to_paseo",
+            ):
+                assert hass.services.has_service("agy_headless", svc), f"Missing service agy_headless.{svc}"
 
-        await hass.services.async_call(
-            "agy_headless", "refresh_quota", {"entry_id": entry_addon.entry_id, "force": True}, blocking=True
-        )
-        await hass.services.async_call(
-            "agy_headless",
-            "dispatch_thread",
-            {"entry_id": entry_addon.entry_id, "title": "HA E2E Thread", "prompt": "verify"},
-            blocking=True,
-        )
-        await hass.services.async_call(
-            "agy_headless",
-            "checkpoint_context",
-            {"entry_id": entry_addon.entry_id, "session_id": "ha-e2e", "summary": "HA integration checkpoint"},
-            blocking=True,
-        )
-        await hass.services.async_call(
-            "agy_headless",
-            "create_scrum_task",
-            {"entry_id": entry_addon.entry_id, "title": "HA Scrum E2E", "prompt": "Verify", "status": "backlog"},
-            blocking=True,
-        )
-        await hass.services.async_call(
-            "agy_headless",
-            "resume_task",
-            {"entry_id": entry_addon.entry_id, "prompt": "continue"},
-            blocking=True,
-        )
-        await hass.services.async_call(
-            "agy_headless",
-            "handoff_to_paseo",
-            {"entry_id": entry_addon.entry_id, "reason": "ci_e2e_test", "target_node": "dell"},
-            blocking=True,
-        )
+            await hass.services.async_call(
+                "agy_headless", "refresh_quota", {"entry_id": entry_addon.entry_id, "force": True}, blocking=True
+            )
+            await hass.services.async_call(
+                "agy_headless",
+                "dispatch_thread",
+                {"entry_id": entry_addon.entry_id, "title": "HA E2E Thread", "prompt": "verify"},
+                blocking=True,
+            )
+            await hass.services.async_call(
+                "agy_headless",
+                "checkpoint_context",
+                {"entry_id": entry_addon.entry_id, "session_id": "ha-e2e", "summary": "HA integration checkpoint"},
+                blocking=True,
+            )
+            await hass.services.async_call(
+                "agy_headless",
+                "create_scrum_task",
+                {"entry_id": entry_addon.entry_id, "title": "HA Scrum E2E", "prompt": "Verify", "status": "backlog"},
+                blocking=True,
+            )
+            await hass.services.async_call(
+                "agy_headless",
+                "resume_task",
+                {"entry_id": entry_addon.entry_id, "prompt": "continue"},
+                blocking=True,
+            )
+            await hass.services.async_call(
+                "agy_headless",
+                "handoff_to_paseo",
+                {"entry_id": entry_addon.entry_id, "reason": "ci_e2e_test", "target_node": "dell"},
+                blocking=True,
+            )
 
-        # Verify select entity account switch against live addon container
-        select_entities = [s.entity_id for s in hass.states.async_all("select") if "account" in s.entity_id]
-        if select_entities:
-            sel_id = select_entities[0]
-            opts = hass.states.get(sel_id).attributes.get("options", [])
-            if "ci-alpha@example.com" in opts:
-                await hass.services.async_call(
-                    "select", "select_option", {"entity_id": sel_id, "option": "ci-alpha@example.com"}, blocking=True
-                )
+            # Verify select entity account switch against live addon container
+            select_entities = [s.entity_id for s in hass.states.async_all("select") if "account" in s.entity_id]
+            if select_entities:
+                sel_id = select_entities[0]
+                opts = hass.states.get(sel_id).attributes.get("options", [])
+                if "ci-alpha@example.com" in opts:
+                    await hass.services.async_call(
+                        "select", "select_option", {"entity_id": sel_id, "option": "ci-alpha@example.com"}, blocking=True
+                    )
 
-        # Verify switch + button entities
-        switch_entities = [s.entity_id for s in hass.states.async_all("switch")]
-        if switch_entities:
-            await hass.services.async_call("switch", "turn_on", {"entity_id": switch_entities[0]}, blocking=True)
-        btn_entities = [s.entity_id for s in hass.states.async_all("button") if "refresh" in s.entity_id]
-        if btn_entities:
-            await hass.services.async_call("button", "press", {"entity_id": btn_entities[0]}, blocking=True)
+            # Verify switch + button entities
+            switch_entities = [s.entity_id for s in hass.states.async_all("switch")]
+            if switch_entities:
+                await hass.services.async_call("switch", "turn_on", {"entity_id": switch_entities[0]}, blocking=True)
+            btn_entities = [s.entity_id for s in hass.states.async_all("button") if "refresh" in s.entity_id]
+            if btn_entities:
+                await hass.services.async_call("button", "press", {"entity_id": btn_entities[0]}, blocking=True)
 
-        await hass.async_block_till_done()
+            await hass.async_block_till_done()
 
-        # Verify HA 2026.12+ panel registration & WS snapshot payload
-        panels = hass.data.get("frontend_panels", {})
-        if "agy-headless" in panels:
-            p_cfg = panels["agy-headless"].config or {}
-            assert p_cfg.get("config_panel_domain") == "agy_headless" or hasattr(panels["agy-headless"], "config")
-        panel_js = ha_repo / "custom_components" / "agy_headless" / "static" / "panel" / "agy-headless-panel.js"
-        assert panel_js.is_file() and panel_js.stat().st_size > 1000, "Missing built agy-headless-panel.js"
+            # Verify HA 2026.12+ panel registration & WS snapshot payload
+            panels = hass.data.get("frontend_panels", {})
+            if "agy-headless" in panels:
+                p_cfg = panels["agy-headless"].config or {}
+                assert p_cfg.get("config_panel_domain") == "agy_headless" or hasattr(panels["agy-headless"], "config")
+            panel_js = ha_repo / "custom_components" / "agy_headless" / "static" / "panel" / "agy-headless-panel.js"
+            assert panel_js.is_file() and panel_js.stat().st_size > 1000, "Missing built agy-headless-panel.js"
 
-        from custom_components.agy_headless.ws_api import ws_snapshot  # type: ignore[import-not-found]
+            from custom_components.agy_headless.ws_api import ws_snapshot  # type: ignore[import-not-found]
 
-        ws_results: list[dict[str, Any]] = []
+            ws_results: list[dict[str, Any]] = []
 
-        class _FakeConn:
-            def send_result(self, _msg_id: int, payload: dict[str, Any]) -> None:
-                ws_results.append(payload)
+            class _FakeConn:
+                def send_result(self, _msg_id: int, payload: dict[str, Any]) -> None:
+                    ws_results.append(payload)
 
-        ws_snapshot(hass, _FakeConn(), {"id": 1, "type": "agy_headless/snapshot"})  # type: ignore[arg-type]
-        assert ws_results and len(ws_results[0].get("instances", [])) == 2, f"Bad WS snapshot: {ws_results}"
+            ws_snapshot(hass, _FakeConn(), {"id": 1, "type": "agy_headless/snapshot"})  # type: ignore[arg-type]
+            assert ws_results and len(ws_results[0].get("instances", [])) == 2, f"Bad WS snapshot: {ws_results}"
 
-        entity_count = len(hass.states.async_all())
-        await hass.async_stop()
-        return f"entities={entity_count} ws_instances=2 services_verified=8"
+            entity_count = len(hass.states.async_all())
+            return f"entities={entity_count} ws_instances=2 services_verified=8"
 
 
 def _docker_cmd(*args: str) -> str:
