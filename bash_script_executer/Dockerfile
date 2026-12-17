@@ -13,7 +13,7 @@ ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 ENV APP_UNSUPPORTED="false"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="2.5.9"
+ENV APP_VERSION="2.6.0"
 ENV APP_NAME="Bash Script Executer"
 ENV APP_SLUG="bashscriptexecuter"
 ENV APP_UNSUPPORTED="false"

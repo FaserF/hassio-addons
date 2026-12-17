@@ -16,6 +16,7 @@
 - ⬆️ Update dependency uvicorn to v0.58.0 ([#1544](https://github.com/FaserF/hassio-addons/issues/1544)) ([1f85a27ea](https://github.com/FaserF/hassio-addons/commit/1f85a27ea))
 
 ### 📌 Release Note
+
 - Synchronized release with FaserF/ha-whatsapp v2.3.0
 
 ## 2.2.7 (2026-12-16)

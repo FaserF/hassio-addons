@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-16T23:22:03.635188",
+  "timestamp": "2026-12-17T10:13:15.749239",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -708,7 +708,7 @@
     },
     "whatsapp": {
       "name": "WhatsApp Gateway",
-      "version": "2.2.7",
+      "version": "2.3.0",
       "description": "Home Assistant WhatsApp App (Baileys/Node.js).",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-whatsapp-{arch}",

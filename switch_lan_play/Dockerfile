@@ -14,7 +14,7 @@ ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 ENV APP_UNSUPPORTED="false"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="2.4.9"
+ENV APP_VERSION="2.5.0"
 ENV APP_NAME="Switch LAN Play Client"
 ENV APP_SLUG="switch-lan-play"
 ENV APP_UNSUPPORTED="false"

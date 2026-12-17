@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-16T23:22:02.327037",
+  "timestamp": "2026-12-17T10:13:14.969065",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -462,7 +462,7 @@
       "slug": "whatsapp",
       "rel_path": "whatsapp",
       "name": "WhatsApp Gateway",
-      "version": "2.2.7",
+      "version": "2.3.0",
       "description": "Home Assistant WhatsApp App (Baileys/Node.js).",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-whatsapp-{arch}",

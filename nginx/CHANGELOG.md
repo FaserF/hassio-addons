@@ -1,10 +1,20 @@
 # Changelog
 
-## 0.5.0 (2026-12-17)
+## 0.5.1 (2026-12-17)
 
 ### ✨ New Features
 
 - **cloud_mount:** Add strictly opt-in, universal FUSE3 `rclone mount` (`cloud_mount.enabled: false` by default) with bounded VFS write-back cache, internal SMB3-only share option, `/mount-health` telemetry endpoint, and scoped `apparmor.txt`.
+
+## 0.5.0 (2026-12-17)
+
+### ✨ New Features
+
+- **addons:** Centralize discovery/OIDC/terminal bootstrap and retire googlehome addon ([56ea84fd5](https://github.com/FaserF/hassio-addons/commit/56ea84fd5))
+
+### 🐛 Bug Fixes
+
+- **security:** Resolve Dependabot and Code Scanning alerts across add-ons ([c08dbf8e6](https://github.com/FaserF/hassio-addons/commit/c08dbf8e6))
 
 ## 0.4.21 (2026-12-16)
 
