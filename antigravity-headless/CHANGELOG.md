@@ -19,7 +19,6 @@
 ### 🔧 Maintenance
 
 - ⬆️ Update dependency antigravity-cli to v1.5.32 ([#1521](https://github.com/FaserF/hassio-addons/issues/1521)) ([57e7e6760](https://github.com/FaserF/hassio-addons/commit/57e7e6760))
-
 ## 1.1.8 (2026-12-16)
 
 ### 🐛 Bug Fixes
