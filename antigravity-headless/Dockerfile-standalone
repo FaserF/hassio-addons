@@ -44,15 +44,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ARG ANTIGRAVITY_VERSION="1.5.30"
 RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr/local/bin \
     && ([ -f /usr/local/bin/agy ] || mv /root/.local/bin/agy /usr/local/bin/agy) \
-    && chmod +x /usr/local/bin/agy \
+    && mv /usr/local/bin/agy /usr/local/bin/agy-bin \
+    && chmod +x /usr/local/bin/agy-bin \
     && ln -sf /usr/bin/fdfind /usr/local/bin/fd \
     && (curl -fsSL https://herdr.dev/install.sh | sh || true) \
     && (curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh || true)
 
-# Install Node.js 26 (runtime for antigravity-usage-monitor)
+# Install Node.js 26 (runtime for antigravity-usage-monitor & free-antigravity-cli)
 RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && npm install -g free-antigravity-cli \
+    && npm cache clean --force
 
 # Pre-install yuhuan-dev/antigravity-usage-monitor (unmodified upstream clone for easy updates)
 ARG USAGE_MONITOR_REF="main"
@@ -75,6 +78,7 @@ COPY rootfs/opt/antigravity-api /opt/antigravity-api
 COPY rootfs/opt/antigravity-mobile /opt/antigravity-mobile
 COPY rootfs/opt/ha-agy-harness /opt/ha-agy-harness
 COPY rootfs/usr/share/ttyd/link-fix.js /usr/share/ttyd/link-fix.js
+COPY rootfs/usr/local/bin/agy /usr/local/bin/agy
 COPY rootfs/usr/local/bin/agy-attach /usr/local/bin/agy-attach
 COPY rootfs/usr/local/bin/agy_generate_api.py /usr/local/bin/agy_generate_api.py
 COPY rootfs/usr/local/bin/agy_quota_probe.py /usr/local/bin/agy_quota_probe.py
@@ -89,7 +93,7 @@ COPY rootfs/usr/local/bin/terminal-entrypoint /usr/local/bin/terminal-entrypoint
 COPY rootfs/usr/local/bin/setup-ha-harness.sh /usr/local/bin/setup-ha-harness.sh
 COPY rootfs/etc/cron.d/antigravity-token-guard /etc/cron.d/antigravity-token-guard
 
-RUN chmod +x /usr/local/bin/agy-attach /usr/local/bin/agy_watchdog.py /usr/local/bin/atg /usr/local/bin/entrypoint-standalone.sh /usr/local/bin/host-exec /usr/local/bin/ha-api /usr/local/bin/prepare-ttyd-ui /usr/local/bin/terminal-entrypoint /usr/local/bin/setup-ha-harness.sh /opt/ha-agy-harness/hooks/*.sh \
+RUN chmod +x /usr/local/bin/agy /usr/local/bin/agy-attach /usr/local/bin/agy_watchdog.py /usr/local/bin/atg /usr/local/bin/entrypoint-standalone.sh /usr/local/bin/host-exec /usr/local/bin/ha-api /usr/local/bin/prepare-ttyd-ui /usr/local/bin/terminal-entrypoint /usr/local/bin/setup-ha-harness.sh /opt/ha-agy-harness/hooks/*.sh \
     && chmod 0644 /etc/cron.d/antigravity-token-guard \
     && /usr/local/bin/prepare-ttyd-ui || true
 

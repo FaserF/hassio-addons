@@ -48,8 +48,8 @@ jobs:
     uses: FaserF/repo-template/.github/workflows/reusable-agy-e2e.yml@main
     with:
       mode: ${{ inputs.mode || 'ci' }}
-      build_addon_docker: ${{ inputs.build_addon_docker ?? true }}
-      build_standalone_docker: ${{ inputs.build_standalone_docker ?? true }}
-      cluster_test: ${{ inputs.cluster_test ?? true }}
-      ha_integration_test: ${{ inputs.ha_integration_test ?? true }}
+      build_addon_docker: ${{ github.event_name != 'workflow_dispatch' || inputs.build_addon_docker }}
+      build_standalone_docker: ${{ github.event_name != 'workflow_dispatch' || inputs.build_standalone_docker }}
+      cluster_test: ${{ github.event_name != 'workflow_dispatch' || inputs.cluster_test }}
+      ha_integration_test: ${{ github.event_name != 'workflow_dispatch' || inputs.ha_integration_test }}
     secrets: inherit

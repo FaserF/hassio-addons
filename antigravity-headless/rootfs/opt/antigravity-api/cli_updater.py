@@ -51,8 +51,8 @@ def install_latest_cli() -> dict[str, object]:
             ]
             if not candidates:
                 return {"ok": False, "error": "CLI binary not found in archive", "version": get_cli_version()}
-            existing = shutil.which("agy")
-            target = Path(existing) if existing else Path("/usr/local/bin/agy")
+            existing = shutil.which("agy-bin") or os.environ.get("AGY_BIN") or shutil.which("agy")
+            target = Path(existing) if existing else Path("/usr/local/bin/agy-bin")
             target.parent.mkdir(parents=True, exist_ok=True)
             staged = target.with_name(f"{target.name}.tmp")
             shutil.copy2(candidates[0], staged)

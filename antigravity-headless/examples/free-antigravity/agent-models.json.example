@@ -1,0 +1,22 @@
+{
+  "research": "OmniRoute Fast",
+  "explorer": "OmniRoute Fast",
+  "researcher": "OmniRoute Fast",
+  "searcher": "OmniRoute Fast",
+  "flash": "OmniRoute Fast",
+  "flash_lite": "OmniRoute Fast",
+  "coder": "OmniRoute Coding",
+  "tester": "OmniRoute Coding",
+  "browser-qa": "OmniRoute Coding",
+  "reviewer": {
+    "model": "OmniRoute Smart",
+    "contextReserve": 64000
+  },
+  "security-auditor": {
+    "model": "OmniRoute Smart",
+    "contextReserve": 64000
+  },
+  "pro": "OmniRoute Smart",
+  "gemini-4-hydrogen-tiered-high": "OmniRoute Smart",
+  "default": "OmniRoute Fast"
+}

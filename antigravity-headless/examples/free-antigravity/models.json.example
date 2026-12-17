@@ -1,0 +1,76 @@
+{
+  "models": [
+    {
+      "name": "models/omniroute-smart",
+      "displayName": "OmniRoute Smart",
+      "provider": "custom",
+      "apiKey": "${OMNIROUTE_API_KEY}",
+      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+      "externalModelName": "smart"
+    },
+    {
+      "name": "models/omniroute-coding",
+      "displayName": "OmniRoute Coding",
+      "provider": "custom",
+      "apiKey": "${OMNIROUTE_API_KEY}",
+      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+      "externalModelName": "coding"
+    },
+    {
+      "name": "models/omniroute-fast",
+      "displayName": "OmniRoute Fast",
+      "provider": "custom",
+      "apiKey": "${OMNIROUTE_API_KEY}",
+      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+      "externalModelName": "fast"
+    },
+    {
+      "name": "models/omniroute-auto-smart",
+      "displayName": "OmniRoute Auto Smart",
+      "provider": "custom",
+      "apiKey": "${OMNIROUTE_API_KEY}",
+      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+      "externalModelName": "auto/smart"
+    },
+    {
+      "name": "models/omniroute-auto-coding",
+      "displayName": "OmniRoute Auto Coding",
+      "provider": "custom",
+      "apiKey": "${OMNIROUTE_API_KEY}",
+      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+      "externalModelName": "auto/coding"
+    },
+    {
+      "name": "models/omniroute-auto-fast",
+      "displayName": "OmniRoute Auto Fast",
+      "provider": "custom",
+      "apiKey": "${OMNIROUTE_API_KEY}",
+      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+      "externalModelName": "auto/fast"
+    },
+    {
+      "name": "models/gweb-gemini",
+      "displayName": "Gemini Web (gweb)",
+      "provider": "custom",
+      "apiKey": "${OMNIROUTE_API_KEY}",
+      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+      "externalModelName": "gweb"
+    },
+    {
+      "name": "models/copilot-m365-web",
+      "displayName": "Copilot M365 Web (E5 Dev)",
+      "provider": "custom",
+      "apiKey": "${OMNIROUTE_API_KEY}",
+      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+      "externalModelName": "copilot-m365-web"
+    },
+    {
+      "name": "models/copilot-web",
+      "displayName": "Copilot Web (Personal)",
+      "provider": "custom",
+      "apiKey": "${OMNIROUTE_API_KEY}",
+      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+      "externalModelName": "copilot-web"
+    }
+  ]
+}

@@ -66,6 +66,8 @@ if [ -f "${OPTIONS_FILE}" ]; then
 	MCPHUB_API_KEY_OPT="$(jq -r '.mcphub_api_key // ""' "${OPTIONS_FILE}")"
 	PASEO_URL_OPT="$(jq -r '.paseo_url // ""' "${OPTIONS_FILE}")"
 	PASEO_API_KEY_OPT="$(jq -r '.paseo_api_key // ""' "${OPTIONS_FILE}")"
+	OMNIROUTE_URL_OPT="$(jq -r '.omniroute_url // ""' "${OPTIONS_FILE}")"
+	OMNIROUTE_API_KEY_OPT="$(jq -r '.omniroute_api_key // ""' "${OPTIONS_FILE}")"
 	GITHUB_TOKEN_OPT="$(jq -r '.github_token // ""' "${OPTIONS_FILE}")"
 	ENABLE_TERMINAL_OPT="$(jq -r '.enable_terminal_tab // true' "${OPTIONS_FILE}")"
 	GEMINI_API_KEY_OPT="$(jq -r '.gemini_api_key // ""' "${OPTIONS_FILE}")"
@@ -216,6 +218,8 @@ export MCPHUB_URL="${MCPHUB_URL_OPT:-}"
 export MCPHUB_API_KEY="${MCPHUB_API_KEY_OPT:-}"
 export PASEO_URL="${PASEO_URL_OPT:-}"
 export PASEO_API_KEY="${PASEO_API_KEY_OPT:-}"
+export OMNIROUTE_URL="${OMNIROUTE_URL_OPT:-${OMNIROUTE_URL:-https://omniroute.tailnet.fabiseitz.de/v1}}"
+export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY_OPT:-${OMNIROUTE_API_KEY:-}}"
 if [ -n "${GITHUB_TOKEN_OPT:-}" ] && [ "${GITHUB_TOKEN_OPT}" != "null" ]; then
 	if curl -fsS -m 5 -H "Authorization: Bearer ${GITHUB_TOKEN_OPT}" https://api.github.com/user >/dev/null 2>&1; then
 		export GH_TOKEN="${GITHUB_TOKEN_OPT}"
@@ -239,6 +243,9 @@ export AGY_ACCOUNTS_DIR="${GEMINI_DIR}/antigravity-cli/accounts"
 export AGY_CLI_DATA_DIR="${GEMINI_DIR}/antigravity-cli"
 export AGY_USAGE_MONITOR_DIR="/usr/local/share/antigravity/usage-monitor"
 export AGY_USAGE_MONITOR_URL="http://127.0.0.1:7683"
+export AGY_BIN="/usr/local/bin/agy-bin"
+export OMNIROUTE_URL="${OMNIROUTE_URL}"
+export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY}"
 if [ -f "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" ] && command -v node >/dev/null 2>&1; then
 	(
 		while true; do
@@ -269,6 +276,9 @@ export AGY_ACCOUNTS_DIR="${GEMINI_DIR}/antigravity-cli/accounts"
 export AGY_CLI_DATA_DIR="${GEMINI_DIR}/antigravity-cli"
 export AGY_USAGE_MONITOR_DIR="/usr/local/share/antigravity/usage-monitor"
 export AGY_USAGE_MONITOR_URL="http://127.0.0.1:7683"
+export AGY_BIN="/usr/local/bin/agy-bin"
+export OMNIROUTE_URL="${OMNIROUTE_URL}"
+export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY}"
 if [ -f "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" ] && command -v node >/dev/null 2>&1; then
 	(
 		while true; do

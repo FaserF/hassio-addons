@@ -61,6 +61,9 @@ cron || true
 export AGY_WORK_DIR="${AGY_WORK_DIR:-/root/workspaces}"
 export AGY_ENABLE_TERMINAL="${AGY_ENABLE_TERMINAL:-true}"
 export AGY_GEMINI_DIR="/root/.gemini"
+export AGY_BIN="/usr/local/bin/agy-bin"
+export OMNIROUTE_URL="${OMNIROUTE_URL:-https://omniroute.tailnet.fabiseitz.de/v1}"
+export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY:-}"
 
 if [ -x /usr/local/bin/setup-ha-harness.sh ]; then
 	/usr/local/bin/setup-ha-harness.sh || echo "[entrypoint] Warning: setup-ha-harness.sh failed"

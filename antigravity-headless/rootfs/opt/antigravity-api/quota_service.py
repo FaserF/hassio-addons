@@ -92,7 +92,7 @@ def export_accounts_map() -> dict[str, dict[str, Any]]:
 
 def _run_agy_usage_json(oauth_data: dict[str, Any]) -> dict[str, Any] | None:
     """Run `agy usage --json` in an isolated temporary HOME for the given OAuth payload."""
-    agy_bin = shutil.which("agy")
+    agy_bin = shutil.which("agy-bin") or shutil.which("agy")
     if not agy_bin:
         return None
     try:
@@ -125,7 +125,7 @@ def _probe_tos_via_cli(oauth_data: dict[str, Any], email: str, *, force: bool = 
     cached = _TOS_CACHE.get(email)
     if not force and cached and (now - cached[0]) < _TOS_PROBE_TTL:
         return cached[1]
-    agy_bin = shutil.which("agy")
+    agy_bin = shutil.which("agy-bin") or shutil.which("agy")
     if not agy_bin:
         return True, "ok"
     try:

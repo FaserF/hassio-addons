@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+AGY_REAL_BIN="/usr/local/bin/agy-bin"
+if [ ! -x "${AGY_REAL_BIN}" ]; then
+	echo "[agy-wrapper] Missing ${AGY_REAL_BIN}" >&2
+	exit 127
+fi
+
+if [ "${AGY_DIRECT:-0}" = "1" ]; then
+	exec "${AGY_REAL_BIN}" "$@"
+fi
+
+resolve_free_agy_dir() {
+	local candidates=()
+	if [ -n "${FREE_ANTIGRAVITY_HOME:-}" ]; then
+		candidates+=("${FREE_ANTIGRAVITY_HOME}")
+	fi
+	candidates+=("/config/free-antigravity" "/data/free-antigravity" "/root/.free-antigravity")
+	local dir
+	for dir in "${candidates[@]}"; do
+		if [ -s "${dir}/models.json" ] && jq -e '(.models | type == "array") and (.models | length > 0)' "${dir}/models.json" >/dev/null 2>&1; then
+			echo "${dir}"
+			return 0
+		fi
+	done
+	return 1
+}
+
+CONFIG_DIR=""
+if CONFIG_DIR="$(resolve_free_agy_dir)" && command -v antigravity >/dev/null 2>&1; then
+	RUNTIME_DIR="/tmp/.free-antigravity-runtime"
+	if grep -qE '\$\{OMNIROUTE_(API_KEY|URL)\}' "${CONFIG_DIR}/models.json" 2>/dev/null; then
+		mkdir -p "${RUNTIME_DIR}"
+		chmod 700 "${RUNTIME_DIR}"
+		OMNI_URL="${OMNIROUTE_URL:-https://omniroute.tailnet.fabiseitz.de/v1}"
+		OMNI_URL="${OMNI_URL%/}"
+		OMNI_KEY="${OMNIROUTE_API_KEY:-}"
+		sed -e "s|\${OMNIROUTE_URL}|${OMNI_URL}|g" -e "s|\${OMNIROUTE_API_KEY}|${OMNI_KEY}|g" "${CONFIG_DIR}/models.json" >"${RUNTIME_DIR}/models.json"
+		chmod 600 "${RUNTIME_DIR}/models.json"
+		[ -f "${CONFIG_DIR}/agent-models.json" ] && cp -f "${CONFIG_DIR}/agent-models.json" "${RUNTIME_DIR}/agent-models.json" && chmod 600 "${RUNTIME_DIR}/agent-models.json"
+		[ -f "${CONFIG_DIR}/.credentials-key" ] && cp -f "${CONFIG_DIR}/.credentials-key" "${RUNTIME_DIR}/.credentials-key" && chmod 600 "${RUNTIME_DIR}/.credentials-key"
+		export FREE_ANTIGRAVITY_HOME="${RUNTIME_DIR}"
+	else
+		export FREE_ANTIGRAVITY_HOME="${CONFIG_DIR}"
+	fi
+	export AGY_BIN="${AGY_REAL_BIN}"
+	exec antigravity "$@"
+fi
+
+exec "${AGY_REAL_BIN}" "$@"

@@ -102,17 +102,19 @@ RUN ARCH="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" \
     && mkdir -p /tmp/agy_ext \
     && tar -xzf /tmp/agy.tar.gz -C /tmp/agy_ext \
     && AGY_BIN="$(find /tmp/agy_ext -type f \( -name 'agy' -o -name 'cli*' -o -name 'antigravity*' \) | head -n 1)" \
-    && mv "${AGY_BIN}" /usr/local/bin/agy \
+    && mv "${AGY_BIN}" /usr/local/bin/agy-bin \
     && rm -rf /tmp/agy.tar.gz /tmp/agy_ext \
-    && chmod +x /usr/local/bin/agy \
+    && chmod +x /usr/local/bin/agy-bin \
     && ln -sf /usr/bin/fdfind /usr/local/bin/fd \
     && (curl -fsSL https://herdr.dev/install.sh | sh || true) \
     && (curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh || true)
 
-# Install Node.js 26 (runtime for antigravity-usage-monitor)
+# Install Node.js 26 (runtime for antigravity-usage-monitor & free-antigravity-cli)
 RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && npm install -g free-antigravity-cli \
+    && npm cache clean --force
 
 # Pre-install yuhuan-dev/antigravity-usage-monitor (unmodified upstream clone for easy updates)
 ARG USAGE_MONITOR_REF="main"
