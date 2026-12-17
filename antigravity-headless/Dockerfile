@@ -80,6 +80,10 @@ RUN python3 -m venv "${HA_DEV_VENV}" \
         pyyaml \
         aiohttp \
         voluptuous \
+        fastapi \
+        "uvicorn[standard]" \
+        pydantic \
+    && ("${HA_DEV_VENV}/bin/pip" install --no-cache-dir google-antigravity || true) \
     && ln -sf "${HA_DEV_VENV}/bin/ruff" /usr/local/bin/ruff \
     && ln -sf "${HA_DEV_VENV}/bin/mypy" /usr/local/bin/mypy \
     && ln -sf "${HA_DEV_VENV}/bin/pytest" /usr/local/bin/pytest
