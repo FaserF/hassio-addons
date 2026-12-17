@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 (2026-12-17)
+
+- Manual release via Orchestrator
+
 ## 0.4.10 (2026-12-09)
 
 ### 📚 Documentation

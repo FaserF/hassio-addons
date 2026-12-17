@@ -106,7 +106,7 @@ _show_app_banner() {
     # Status indicator
     if [ "$UNSUPPORTED" = "true" ]; then
         bashio::log.error "🚨 STATUS: UNSUPPORTED"
-        bashio::log.error "   This App is no longer maintained!"
+        bashio::log.error "   This App is no longer maintained!" 
     elif [[ "$VERSION" == *"-dev"* ]]; then
         bashio::log.warning "🚧 STATUS: DEVELOPMENT"
         bashio::log.warning "   This is a development build!"
