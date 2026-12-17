@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.0 (2026-12-17)
+
+- Manual release via Orchestrator
+
 ## 2.5.9 (2026-12-09)
 
 ### 🐛 Bug Fixes
