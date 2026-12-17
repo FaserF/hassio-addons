@@ -4,7 +4,7 @@
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_nginx)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-0.5.1-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-nginx)
+[![Docker Image](https://img.shields.io/badge/docker-0.5.2-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-nginx)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
 > High-performance NGINX App with PHP 8.5, MariaDB client, optional Media Stream Gateway, and opt-in encrypted Rclone Cloud Mount.
@@ -54,7 +54,10 @@ certfile: fullchain.pem
 cloud_mount:
   dir_cache_time: 60s
   enabled: false
+  mode: auto
   mount_point: /mnt/cloud_mount
+  nfs_cache_type: disk
+  nfs_port: 2049
   rclone_config: /share/rclone/rclone.conf
   rclone_remote: ''
   smb_enabled: false
