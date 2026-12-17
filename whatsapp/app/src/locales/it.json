@@ -23,7 +23,9 @@
     "otp_label": "Codice di accesso a 6 cifre",
     "otp_hint": "Abbiamo inviato un codice a 6 cifre al tuo numero WhatsApp.",
     "submit": "Accedi",
-    "use_different_number": "Usa un altro numero di telefono"
+    "use_different_number": "Usa un altro numero di telefono",
+    "or_divider": "o",
+    "sso_button": "SSO via OIDC"
   },
   "events": {
     "event_label": "Evento",

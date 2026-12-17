@@ -122,6 +122,39 @@ if ! UI_AUTH_PASSWORD=$(bashio::config 'ui_auth_password') || [ "$UI_AUTH_PASSWO
 fi
 export UI_AUTH_PASSWORD
 
+# Native OIDC Single Sign-On
+if bashio::config.true 'oidc_enabled'; then
+	export OIDC_ENABLED="true"
+else
+	export OIDC_ENABLED="false"
+fi
+if bashio::config.true 'oidc_force_sso'; then
+	export OIDC_FORCE_SSO="true"
+else
+	export OIDC_FORCE_SSO="false"
+fi
+OIDC_PROVIDER_NAME=$(bashio::config 'oidc_provider_name' 'SSO via OIDC')
+[ "$OIDC_PROVIDER_NAME" = "null" ] && OIDC_PROVIDER_NAME="SSO via OIDC"
+OIDC_ISSUER_URL=$(bashio::config 'oidc_issuer_url' '')
+[ "$OIDC_ISSUER_URL" = "null" ] && OIDC_ISSUER_URL=""
+OIDC_CLIENT_ID=$(bashio::config 'oidc_client_id' '')
+[ "$OIDC_CLIENT_ID" = "null" ] && OIDC_CLIENT_ID=""
+OIDC_CLIENT_SECRET=$(bashio::config 'oidc_client_secret' '')
+[ "$OIDC_CLIENT_SECRET" = "null" ] && OIDC_CLIENT_SECRET=""
+OIDC_REDIRECT_URI=$(bashio::config 'oidc_redirect_uri' '')
+[ "$OIDC_REDIRECT_URI" = "null" ] && OIDC_REDIRECT_URI=""
+OIDC_SCOPES=$(bashio::config 'oidc_scopes' 'openid profile email groups')
+[ "$OIDC_SCOPES" = "null" ] && OIDC_SCOPES="openid profile email groups"
+OIDC_ALLOWED_EMAILS=$(bashio::config 'oidc_allowed_emails' | tr '\n' ',' | sed 's/,$//')
+[ "$OIDC_ALLOWED_EMAILS" = "null" ] && OIDC_ALLOWED_EMAILS=""
+OIDC_ALLOWED_GROUPS=$(bashio::config 'oidc_allowed_groups' | tr '\n' ',' | sed 's/,$//')
+[ "$OIDC_ALLOWED_GROUPS" = "null" ] && OIDC_ALLOWED_GROUPS=""
+OIDC_ADMIN_GROUPS=$(bashio::config 'oidc_admin_groups' | tr '\n' ',' | sed 's/,$//')
+if [ -z "$OIDC_ADMIN_GROUPS" ] || [ "$OIDC_ADMIN_GROUPS" = "null" ]; then
+	OIDC_ADMIN_GROUPS="owner,admin"
+fi
+export OIDC_PROVIDER_NAME OIDC_ISSUER_URL OIDC_CLIENT_ID OIDC_CLIENT_SECRET OIDC_REDIRECT_URI OIDC_SCOPES OIDC_ALLOWED_EMAILS OIDC_ALLOWED_GROUPS OIDC_ADMIN_GROUPS
+
 # Mark Online (Default false)
 if bashio::config.true 'mark_online'; then
 	export MARK_ONLINE="true"

@@ -77,5 +77,41 @@ configuration:
   github_token:
     name: "GitHub Token (Optional)"
     description: "Personal Access Token to increase GitHub API rate limits during update checks."
+  oauth2_proxy_bypass_paths:
+    name: OAuth2 Proxy Bypass Paths
+    description: Comma-separated paths bypassed by OAuth2 Proxy.
+  oidc_enabled:
+    name: Enable OIDC SSO
+    description: Enable native OpenID Connect (PKCE) Single Sign-On for the Web UI.
+  oidc_force_sso:
+    name: Force OIDC SSO
+    description: Automatically redirect unauthenticated Web UI users to the OIDC provider (use ?local=1 for break-glass OTP/password login).
+  oidc_provider_name:
+    name: OIDC Provider Name
+    description: Display label on the SSO login button.
+  oidc_issuer_url:
+    name: OIDC Issuer URL
+    description: Base issuer URL of your OIDC provider (e.g., https://ha.example.com/oidc).
+  oidc_client_id:
+    name: OIDC Client ID
+    description: Client ID registered in your OIDC provider.
+  oidc_client_secret:
+    name: OIDC Client Secret
+    description: Optional confidential client secret (leave empty for public PKCE clients).
+  oidc_redirect_uri:
+    name: OIDC Redirect URI Override
+    description: Optional explicit callback URL (defaults to <origin>/api/auth/oidc/callback).
+  oidc_scopes:
+    name: OIDC Scopes
+    description: Space-separated OIDC scopes (default openid profile email groups).
+  oidc_allowed_emails:
+    name: OIDC Allowed Emails
+    description: Optional list of allowed user email addresses (empty allows all authenticated users).
+  oidc_allowed_groups:
+    name: OIDC Allowed Groups
+    description: Optional list of allowed OIDC groups (empty allows all authenticated users).
+  oidc_admin_groups:
+    name: OIDC Superadmin Groups
+    description: OIDC groups granted Super Admin permissions (default owner, admin; empty grants all OIDC users).
 network:
   8066/tcp: Internal API port the integration connects to.

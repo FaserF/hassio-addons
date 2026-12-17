@@ -31,8 +31,16 @@ function parseEnvBool(key, defaultValue = false) {
 }
 
 /**
- * Parses an integer environment variable case-insensitively.
+ * Parses a comma-separated environment variable into a trimmed lowercase array.
  */
+function parseEnvList(key, defaultValue = []) {
+  const val = getEnv(key);
+  if (val === undefined || val === '' || val === null) return defaultValue;
+  return String(val)
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+}
 function parseEnvInt(key, defaultValue) {
   const val = getEnv(key);
   if (val === undefined || val === '' || val === null) return defaultValue;
@@ -95,6 +103,18 @@ export const MEDIA_RETENTION_DAYS = parseEnvInt('MEDIA_RETENTION_DAYS', 7);
 
 export const UI_AUTH_ENABLED = parseEnvBool('UI_AUTH_ENABLED', false);
 export const UI_AUTH_PASSWORD = getEnv('UI_AUTH_PASSWORD', '');
+export const OIDC_ENABLED = parseEnvBool('OIDC_ENABLED', false);
+export const OIDC_FORCE_SSO = parseEnvBool('OIDC_FORCE_SSO', false);
+export const OIDC_PROVIDER_NAME = getEnv('OIDC_PROVIDER_NAME', 'SSO via OIDC') || 'SSO via OIDC';
+export const OIDC_ISSUER_URL = getEnv('OIDC_ISSUER_URL', '').trim().replace(/\/+$/, '');
+export const OIDC_CLIENT_ID = getEnv('OIDC_CLIENT_ID', '').trim();
+export const OIDC_CLIENT_SECRET = getEnv('OIDC_CLIENT_SECRET', '').trim();
+export const OIDC_REDIRECT_URI = getEnv('OIDC_REDIRECT_URI', '').trim();
+export const OIDC_SCOPES =
+  getEnv('OIDC_SCOPES', 'openid profile email groups').trim() || 'openid profile email groups';
+export const OIDC_ALLOWED_EMAILS = parseEnvList('OIDC_ALLOWED_EMAILS', []);
+export const OIDC_ALLOWED_GROUPS = parseEnvList('OIDC_ALLOWED_GROUPS', []);
+export const OIDC_ADMIN_GROUPS = parseEnvList('OIDC_ADMIN_GROUPS', ['owner', 'admin']);
 export const MARK_ONLINE = parseEnvBool('MARK_ONLINE', false);
 export const SYNC_FULL_HISTORY = parseEnvBool('SYNC_FULL_HISTORY', false);
 export const SHOULD_RESET = parseEnvBool('RESET_SESSION', false);

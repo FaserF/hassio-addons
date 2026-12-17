@@ -165,6 +165,18 @@ export default function loginView() {
 
     <div id="alert-msg" class="alert"></div>
 
+    <!-- Optional OIDC SSO -->
+    <div id="oidc-section" style="display: none; margin-bottom: 20px;">
+      <a id="btn-oidc-login" href="/api/auth/oidc/login" class="btn-login" style="text-decoration: none; background: #3b82f6; color: #fff;">
+        <i class="fas fa-shield-alt"></i> <span id="oidc-provider-label" data-i18n="login.sso_button">SSO via OIDC</span>
+      </a>
+      <div style="display: flex; align-items: center; gap: 10px; margin: 18px 0 4px 0; color: var(--text-muted, #94a3b8); font-size: 12px;">
+        <span style="flex: 1; height: 1px; background: var(--border-color, #334155);"></span>
+        <span data-i18n="login.or_divider">oder</span>
+        <span style="flex: 1; height: 1px; background: var(--border-color, #334155);"></span>
+      </div>
+    </div>
+
     <!-- Step 1: Request OTP Code -->
     <div id="step-1">
       <form id="request-form" onsubmit="requestOtp(event)">
@@ -315,6 +327,29 @@ export default function loginView() {
       document.getElementById('step-1').style.display = 'block';
       otpDigits.forEach(d => d.value = '');
     }
+
+    (async function initOidc() {
+      const params = new URLSearchParams(window.location.search);
+      const oidcError = params.get('oidc_error');
+      if (oidcError) {
+        showAlert('SSO Anmeldung fehlgeschlagen: ' + oidcError);
+      }
+      try {
+        const res = await fetch('/api/auth/oidc/config');
+        if (!res.ok) return;
+        const cfg = await res.json();
+        if (!cfg.enabled) return;
+        if (cfg.force_sso && !params.has('local') && !oidcError) {
+          window.location.href = '/api/auth/oidc/login';
+          return;
+        }
+        const labelEl = document.getElementById('oidc-provider-label');
+        if (labelEl && cfg.provider_name) labelEl.textContent = cfg.provider_name;
+        document.getElementById('oidc-section').style.display = 'block';
+      } catch (_err) {
+        // Ignore OIDC config errors and keep local login available
+      }
+    })();
   </script>
 </body>
 </html>`;

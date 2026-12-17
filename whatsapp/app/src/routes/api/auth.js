@@ -2,11 +2,18 @@ import express from 'express';
 import {
   requestOtpCode,
   verifyOtpCode,
+  createOidcSessionToken,
   destroySessionToken,
   getSessionTokenFromReq,
   loadRbacConfig,
   saveRbacConfig,
 } from '../../rbac.js';
+import {
+  buildAuthorizeUrl,
+  getOidcPublicConfig,
+  handleOidcCallback,
+  isOidcConfigured,
+} from '../../oidc.js';
 import { getSession } from '../../session.js';
 import { logger } from '../../logger.js';
 import { authLimiter } from '../../middleware.js';
@@ -70,12 +77,64 @@ router.post('/verify-otp', authLimiter, (req, res) => {
   return res.json(result);
 });
 
+// OIDC Public Config
+router.get('/oidc/config', (_req, res) => {
+  return res.json(getOidcPublicConfig());
+});
+
+// OIDC Login Redirect
+router.get('/oidc/login', async (req, res) => {
+  if (!isOidcConfigured()) {
+    return res.status(404).json({ error: 'OIDC SSO is not configured' });
+  }
+  try {
+    const url = await buildAuthorizeUrl(req);
+    return res.redirect(url);
+  } catch (err) {
+    logger.error({ error: err.message }, 'Failed to initiate OIDC login');
+    return res.redirect('/login?oidc_error=oidc_discovery_failed');
+  }
+});
+
+// OIDC Callback
+router.get('/oidc/callback', async (req, res) => {
+  if (!isOidcConfigured()) {
+    return res.status(404).json({ error: 'OIDC SSO is not configured' });
+  }
+  try {
+    const result = await handleOidcCallback(req);
+    if (!result.ok) {
+      logger.warn({ error: result.error }, 'OIDC login rejected');
+      return res.redirect(`/login?oidc_error=${encodeURIComponent(result.error)}`);
+    }
+    const token = createOidcSessionToken(result);
+    const isHttps =
+      req.secure ||
+      String(req.headers['x-forwarded-proto'] || '')
+        .split(',')[0]
+        .trim() === 'https';
+    res.cookie('wa_session', token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: isHttps,
+      path: '/',
+      maxAge: 24 * 60 * 60 * 1000,
+    });
+    logger.info({ email: result.email, role: result.isSuperAdmin ? 'superadmin' : 'user' }, 'OIDC login succeeded');
+    return res.redirect('/');
+  } catch (err) {
+    logger.error({ error: err.message }, 'OIDC callback error');
+    return res.redirect('/login?oidc_error=oidc_callback_error');
+  }
+});
+
 // Logout
 router.post('/logout', (req, res) => {
   const token = getSessionTokenFromReq(req);
   if (token) {
     destroySessionToken(token);
   }
+  res.clearCookie('wa_session', { path: '/' });
   return res.json({ success: true, message: 'Erfolgreich abgemeldet.' });
 });
 
