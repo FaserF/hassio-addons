@@ -155,7 +155,15 @@ class MediaHubState:
         return defaults
 
     def save_ui_prefs(self, updates: dict[str, Any]) -> dict[str, Any]:
-        allowed = {"audio_format", "audio_bitrate", "crossfade_s", "amoled_mode", "accent_color", "builtin_fallback", "normalize_volume"}
+        allowed = {
+            "audio_format",
+            "audio_bitrate",
+            "crossfade_s",
+            "amoled_mode",
+            "accent_color",
+            "builtin_fallback",
+            "normalize_volume",
+        }
         for k, v in updates.items():
             if k in allowed:
                 self.ui_prefs[k] = v
