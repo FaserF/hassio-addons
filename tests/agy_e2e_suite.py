@@ -107,32 +107,32 @@ class SuiteRunner:
         def _quota_and_usage() -> str:
             c1, q = _http_json(f"{base}/api/accounts/quotas")
             assert c1 == 200 and isinstance(q, dict), f"quotas failed: {q}"
-            c2, us = _http_json(f"{base}/usage/summary")
+            c2, us = _http_json(f"{base}/api/usage/summary")
             assert c2 == 200 and isinstance(us, dict), f"usage/summary failed: {us}"
-            c3, sess = _http_json(f"{base}/usage/sessions")
+            c3, sess = _http_json(f"{base}/api/usage/sessions")
             assert c3 == 200 and isinstance(sess, dict), f"usage/sessions failed: {sess}"
-            c4, hm = _http_json(f"{base}/usage/heatmap")
+            c4, hm = _http_json(f"{base}/api/usage/heatmap")
             assert c4 == 200 and isinstance(hm, dict), f"usage/heatmap failed: {hm}"
-            c5, exp = _http_json(f"{base}/usage/export")
+            c5, _exp = _http_json(f"{base}/api/usage/export")
             assert c5 == 200, f"usage/export failed: {c5}"
             return f"accounts={q.get('total_accounts', 0)}"
 
         self.check(f"{label}:quota_and_usage", _quota_and_usage)
 
         def _quotanap() -> str:
-            c1, st = _http_json(f"{base}/quotanap/status")
+            c1, st = _http_json(f"{base}/api/quotanap/status")
             assert c1 == 200 and isinstance(st, dict), f"quotanap/status failed: {st}"
             c2, cp = _http_json(
-                f"{base}/quotanap/checkpoint",
+                f"{base}/api/quotanap/checkpoint",
                 method="POST",
-                payload={"reason": "ci_e2e_test", "notes": "automated checkpoint"},
+                payload={"reason": "ci_e2e_test", "current_phase": "e2e"},
             )
             assert c2 == 200 and cp.get("ok") is not False, f"quotanap/checkpoint failed: {cp}"
-            c3, hf = _http_json(f"{base}/quotanap/handoff")
+            c3, hf = _http_json(f"{base}/api/quotanap/handoff")
             assert c3 == 200 and isinstance(hf, dict), f"quotanap/handoff failed: {hf}"
-            c4, rs = _http_json(f"{base}/quotanap/resume", method="POST", payload={})
+            c4, rs = _http_json(f"{base}/api/quotanap/resume", method="POST", payload={})
             assert c4 == 200, f"quotanap/resume failed: {rs}"
-            return f"zone={st.get('zone', 'unknown')}"
+            return f"light={st.get('traffic_light', 'unknown')}"
 
         self.check(f"{label}:quotanap_lifecycle", _quotanap)
 
