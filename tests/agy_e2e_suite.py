@@ -368,7 +368,7 @@ async def _run_ha_integration_e2e(ha_repo: Path, addon_url: str, standalone_url:
             frame.async_setup(hass)
             hass.config.internal_url = "http://127.0.0.1:8123"
             await async_setup_component(hass, "network", {})
-            await async_setup_component(hass, "http", {"http": {"server_port": 0}})
+            await async_setup_component(hass, "http", {"http": {"server_port": 18123}})
             await async_setup_component(hass, "frontend", {})
             await async_setup_component(hass, "panel_custom", {})
 
