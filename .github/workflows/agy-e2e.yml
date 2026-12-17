@@ -1,0 +1,55 @@
+name: Antigravity Docker & HA E2E
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "antigravity-headless/**"
+      - "tests/agy_e2e_suite.py"
+      - ".github/workflows/agy-e2e.yml"
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "antigravity-headless/**"
+      - "tests/agy_e2e_suite.py"
+      - ".github/workflows/agy-e2e.yml"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Test mode (ci or live)"
+        type: string
+        default: "ci"
+      build_addon_docker:
+        description: "Build & test Dockerfile (add-on)"
+        type: boolean
+        default: true
+      build_standalone_docker:
+        description: "Build & test Dockerfile-standalone"
+        type: boolean
+        default: true
+      cluster_test:
+        description: "Test 2-node cluster sync/select"
+        type: boolean
+        default: true
+      ha_integration_test:
+        description: "Test agy_headless HA custom integration against live containers"
+        type: boolean
+        default: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    uses: FaserF/repo-template/.github/workflows/reusable-agy-e2e.yml@main
+    with:
+      mode: ${{ inputs.mode || 'ci' }}
+      build_addon_docker: ${{ inputs.build_addon_docker ?? true }}
+      build_standalone_docker: ${{ inputs.build_standalone_docker ?? true }}
+      cluster_test: ${{ inputs.cluster_test ?? true }}
+      ha_integration_test: ${{ inputs.ha_integration_test ?? true }}
+    secrets: inherit
