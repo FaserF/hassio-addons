@@ -85,6 +85,15 @@ stream_gateway:
   vfs_read_ahead: 64M
   vfs_read_chunk_size: 8M
   vfs_read_chunk_size_limit: 64M
+cloud_mount:
+  enabled: false
+  rclone_config: /share/rclone/rclone.conf
+  rclone_remote: ''
+  mount_point: /mnt/cloud_mount
+  vfs_cache_mode: full
+  vfs_cache_max_size: 4G
+  smb_enabled: false
+  smb_share_name: cloud_mount
 website_name: web.local
 ```
 

@@ -13,7 +13,7 @@ SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 ARG PHP_VERSION="8.5"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="0.4.21"
+ENV APP_VERSION="0.5.0"
 ENV APP_NAME="NGINX"
 ENV APP_SLUG="nginx"
 ENV APP_UNSUPPORTED="false"
@@ -32,6 +32,8 @@ RUN mkdir -p /run/nginx /var/log/nginx /var/lib/nginx \
     curl \
     jq \
     rclone \
+    fuse3 \
+    samba \
     && PHP_V=$(echo "${PHP_VERSION}" | awk -F. '{print $1$2}') \
     && apk add --no-cache \
     "php${PHP_V}-fpm" \
@@ -99,7 +101,9 @@ RUN sed -i 's|access_log /var/log/nginx/access.log;|access_log /dev/stdout;|g' /
 COPY rootfs /
 COPY index.html /
 
-RUN chmod +x /etc/cont-init.d/nginx.sh /etc/services.d/*/run /usr/bin/webserver_app_integration.sh
+RUN grep -qxF "user_allow_other" /etc/fuse.conf 2>/dev/null || echo "user_allow_other" >> /etc/fuse.conf && \
+    mkdir -p /var/lib/samba/private /var/log/samba /run/samba && \
+    chmod +x /etc/cont-init.d/nginx.sh /etc/services.d/*/run /usr/bin/webserver_app_integration.sh /usr/local/bin/setup_cloud_mount.sh
 
 # Health check
 HEALTHCHECK --interval=60s --timeout=15s --retries=3 CMD ["/bin/sh", "-c", "curl --fail http://127.0.0.1:80 || exit 1"]

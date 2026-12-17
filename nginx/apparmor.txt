@@ -1,0 +1,50 @@
+#include <tunables/global>
+
+profile nginx flags=(attach_disconnected,mediate_delegation) {
+  #include <abstractions/base>
+
+  # Capabilities required for NGINX, PHP-FPM, Samba, and FUSE rclone mount
+  capability net_bind_service,
+  capability setuid,
+  capability setgid,
+  capability chown,
+  capability dac_override,
+  capability dac_read_search,
+  capability fowner,
+  capability fsetid,
+  capability sys_admin,
+  capability sys_chroot,
+  capability kill,
+
+  mount,
+  umount,
+  remount,
+  network,
+  signal,
+
+  # Devices (FUSE for optional cloud_mount)
+  /dev/fuse rw,
+  /dev/null rw,
+  /dev/urandom r,
+  /dev/random r,
+  /dev/zero r,
+
+  # Mount points, persistent storage, and HA shared directories
+  /mnt/** rw,
+  /data/** rwk,
+  /share/** rw,
+  /ssl/** rwk,
+  /config/** rwk,
+  /run/** mrwkl,
+  /tmp/** mrwkl,
+  /var/** mrwkl,
+
+  # Binaries, libraries, and configuration
+  /usr/** mrwix,
+  /bin/** mrwix,
+  /sbin/** mrwix,
+  /lib/** mr,
+  /etc/** rwk,
+  /proc/** r,
+  /sys/** r,
+}

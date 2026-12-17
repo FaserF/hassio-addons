@@ -98,6 +98,49 @@ configuration:
     transcode_port:
       name: "Internal Transcoder Port"
       description: "Internal loopback port for the Python/FFmpeg live transcoding service."
+  cloud_mount:
+    name: "Encrypted Rclone Cloud Mount (Opt-In)"
+    description: "Optional FUSE mount for any configured rclone remote (including crypt remotes) with an internal SMB3 share for other add-ons and HA Network Storage."
+    fields:
+      enabled:
+        name: "Enable Cloud Mount"
+        description: "Opt-in toggle to mount the configured rclone_remote via FUSE inside the add-on."
+      rclone_config:
+        name: "Rclone Config Path"
+        description: "Path to rclone.conf inside the container (e.g. /share/rclone/rclone.conf)."
+      rclone_remote:
+        name: "Rclone Remote"
+        description: "Target rclone remote or subpath to mount (e.g. my_crypt_remote: or my_remote:folder)."
+      mount_point:
+        name: "Container Mount Point"
+        description: "Mount directory inside /mnt/, /data/, or /share/ (default: /mnt/cloud_mount)."
+      vfs_cache_mode:
+        name: "VFS Cache Mode"
+        description: "Rclone VFS cache mode (full recommended for read/write apps)."
+      vfs_cache_max_size:
+        name: "VFS Cache Max Size"
+        description: "Maximum local disk space for the VFS write-back cache (e.g. 4G)."
+      vfs_cache_max_age:
+        name: "VFS Cache Max Age"
+        description: "How long unused cached chunks stay on disk (e.g. 24h)."
+      vfs_write_back:
+        name: "VFS Write-Back Delay"
+        description: "Delay before modified files are flushed to the cloud remote (e.g. 5s)."
+      dir_cache_time:
+        name: "Directory Cache Time"
+        description: "How long directory listings remain cached in memory (e.g. 60s)."
+      smb_enabled:
+        name: "Enable Internal SMB3 Share"
+        description: "Export the mounted directory via an internal SMB3 server (container port 445, not exposed on host)."
+      smb_share_name:
+        name: "SMB Share Name"
+        description: "Name of the exported SMB3 share."
+      smb_username:
+        name: "SMB Username"
+        description: "Username required to authenticate against the SMB3 share."
+      smb_password:
+        name: "SMB Password"
+        description: "Required password for the SMB3 share when smb_enabled is true."
 network:
   80/tcp: HTTP web interface
   443/tcp: HTTPS SSL web interface

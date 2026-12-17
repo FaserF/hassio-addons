@@ -520,6 +520,7 @@ if bashio::config.true 'stream_gateway.enabled'; then
 		    }
 
 		${tc_location}
+		    include /etc/nginx/snippets/cloud_mount_health.conf;
 		}
 	EOF
 	bashio::log.info "Stream Gateway listening on port ${sg_port}"
@@ -570,6 +571,8 @@ EOF
 else
 	rm -f /etc/nginx/snippets/oauth2_proxy.conf
 fi
+
+/usr/local/bin/setup_cloud_mount.sh
 
 echo "Here is your web file architecture."
 ls -l "$webrootdocker"

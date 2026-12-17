@@ -150,6 +150,16 @@ stream_gateway:
 
 ---
 
+## ☁️ Optional Encrypted Rclone Cloud Mount (`cloud_mount`, Opt-In)
+
+When `cloud_mount.enabled` is set to `true` (default `false`), the add-on mounts any configured `rclone` remote (including `crypt` remotes) via FUSE3 (`--vfs-cache-mode=full`, bounded by `vfs_cache_max_size`) and can optionally export it over an internal SMB3-only share (`smb_enabled: true`, container port `445` on the Supervisor Docker network — not bound on the host).
+
+- **Universal & App-Agnostic**: Works with any `rclone` backend (`crypt`, `drive`, `s3`, `webdav`, `union`) configured in `rclone_config`.
+- **Health Endpoint**: When `stream_gateway.enabled` is active, `/mount-health` on port `8097` returns live Rclone VFS cache and upload queue telemetry (`127.0.0.1:5576/vfs/stats`).
+- **HA Network Storage & App `storage_mounts`**: Other add-ons or Home Assistant Network Storage can mount the internal SMB3 share using the add-on's internal Docker hostname (e.g. `<addon_slug>.local.hass.io`) or Supervisor bridge IP, `smb_share_name`, `smb_username`, and `smb_password`.
+
+---
+
 ## 💬 Support & Links
 
 - 📖 [App Overview (`README.md`)](https://github.com/FaserF/hassio-addons/blob/master/nginx/README.md)

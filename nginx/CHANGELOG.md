@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 (2026-12-17)
+
+### ✨ New Features
+
+- **cloud_mount:** Add strictly opt-in, universal FUSE3 `rclone mount` (`cloud_mount.enabled: false` by default) with bounded VFS write-back cache, internal SMB3-only share option, `/mount-health` telemetry endpoint, and scoped `apparmor.txt`.
+
 ## 0.4.21 (2026-12-16)
 
 ### ✨ New Features
