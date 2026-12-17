@@ -71,7 +71,20 @@ fi
 # shellcheck disable=SC1091
 [ -f /etc/profile.d/antigravity-ha.sh ] && source /etc/profile.d/antigravity-ha.sh
 
+AGY_REMOTE_NAME="${AGY_REMOTE_NAME:-}"
+if [ -z "${AGY_REMOTE_NAME}" ]; then
+	_host_short="$(hostname -s 2>/dev/null || hostname 2>/dev/null || echo 'antigravity')"
+	_host_clean="$(printf '%s' "${_host_short}" | sed -E 's/^[0-9a-f]{8}-//')"
+	if [ -n "${AGY_NODE:-}" ] && [ "${AGY_NODE}" != "standalone" ]; then
+		AGY_REMOTE_NAME="${_host_clean}"
+	else
+		AGY_REMOTE_NAME="${_host_clean}"
+	fi
+fi
+export AGY_REMOTE_NAME
+
 if [ "${AUTO_START_REMOTE_CONTROL:-false}" = "true" ]; then
+	agy remote-control start --name "${AGY_REMOTE_NAME}" >/dev/null 2>&1 || true
 	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
 fi
 

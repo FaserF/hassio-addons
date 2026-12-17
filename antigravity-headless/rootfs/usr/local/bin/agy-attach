@@ -35,6 +35,7 @@ EOF
 	fi
 	if tmux has-session -t agy 2>/dev/null; then
 		if [ "${AUTO_RC}" = "true" ]; then
+			[ -n "${AGY_REMOTE_NAME:-}" ] && agy remote-control start --name "${AGY_REMOTE_NAME}" >/dev/null 2>&1 || true
 			tmux respawn-pane -k -t agy "agy --remote-control" || true
 		fi
 	fi
@@ -42,6 +43,7 @@ fi
 
 if ! tmux has-session -t agy 2>/dev/null; then
 	if [ "${AUTO_RC}" = "true" ]; then
+		[ -n "${AGY_REMOTE_NAME:-}" ] && agy remote-control start --name "${AGY_REMOTE_NAME}" >/dev/null 2>&1 || true
 		tmux new-session -d -s agy "agy --remote-control"
 	else
 		tmux new-session -d -s agy "bash"
