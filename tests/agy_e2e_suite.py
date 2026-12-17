@@ -323,7 +323,9 @@ async def _run_playwright_ui_e2e(base_url: str) -> str:
         page.on("console", lambda msg: errors.append(f"console:{msg.text}") if msg.type == "error" else None)
         page.on(
             "response",
-            lambda r: failed_reqs.append(f"{r.status}:{r.url}") if r.status >= 400 and "/favicon" not in r.url else None,
+            lambda r: (
+                failed_reqs.append(f"{r.status}:{r.url}") if r.status >= 400 and "/favicon" not in r.url else None
+            ),
         )
         await page.goto(base_url.rstrip("/") + "/", wait_until="networkidle", timeout=30000)
         title = await page.title()
@@ -332,7 +334,9 @@ async def _run_playwright_ui_e2e(base_url: str) -> str:
 
         # Exercise theme switcher if present and verify data-theme updates
         for theme_id in ("glass", "oled", "minimal"):
-            await page.evaluate(f"localStorage.setItem('faserf_theme', '{theme_id}'); document.documentElement.setAttribute('data-theme', '{theme_id}')")
+            await page.evaluate(
+                f"localStorage.setItem('faserf_theme', '{theme_id}'); document.documentElement.setAttribute('data-theme', '{theme_id}')"
+            )
             cur_theme = await page.evaluate("document.documentElement.getAttribute('data-theme')")
             assert cur_theme == theme_id, f"Theme switch failed for {theme_id}"
 
