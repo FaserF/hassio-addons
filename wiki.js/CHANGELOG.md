@@ -5,7 +5,6 @@
 ### 🐛 Bug Fixes
 
 - **addons:** Move nginx to services, extend dbf heartbeat, use app_config ([6c7803d05](https://github.com/FaserF/hassio-addons/commit/6c7803d05))
-
 ## 3.5.15 (2026-12-09)
 
 ### 🐛 Bug Fixes
