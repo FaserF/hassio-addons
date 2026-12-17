@@ -143,7 +143,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             unfinished = await asyncio.to_thread(inspect_unfinished_tasks, CLI_DATA_DIR)
             sid = unfinished.get("unfinished_task_id") if isinstance(unfinished, dict) else None
             if sid and not acp_client.is_running:
-                await asyncio.to_thread(resume_conversation, CLI_DATA_DIR, str(sid))
+                await asyncio.to_thread(resume_conversation, conv_id=str(sid), trigger="watchdog")
 
     local_cluster_state = {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT}
 

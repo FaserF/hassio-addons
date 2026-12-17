@@ -226,15 +226,17 @@ async def cluster_peers(request: Request) -> dict[str, Any]:
 @router.post("/resume")
 async def api_resume(request: Request) -> dict[str, Any]:
     body = await request.json()
-    sid = str((body or {}).get("session_id") or "").strip() or None
-    return await asyncio.to_thread(resume_conversation, CLI_DATA_DIR, sid)
+    conv_id = str((body or {}).get("conversation_id") or (body or {}).get("session_id") or "").strip() or None
+    prompt = str((body or {}).get("prompt") or "").strip() or None
+    return await asyncio.to_thread(resume_conversation, conv_id=conv_id, prompt=prompt, trigger="api")
 
 
 @router.post("/config/auto-resume")
 async def api_auto_resume(request: Request) -> dict[str, Any]:
     body = await request.json()
     enabled = bool((body or {}).get("enabled", True))
-    return await asyncio.to_thread(set_auto_resume_enabled, enabled)
+    res = await asyncio.to_thread(set_auto_resume_enabled, enabled)
+    return {"ok": True, "auto_resume": bool(res)}
 
 
 @router.post("/api/generate")
