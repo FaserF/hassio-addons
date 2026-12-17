@@ -1,6 +1,6 @@
 ---
 name: AegisBot
-version: "0.7.8"
+version: "0.8.0"
 slug: aegisbot
 image: ghcr.io/faserf/hassio-addons-aegisbot-{arch}
 description: Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.

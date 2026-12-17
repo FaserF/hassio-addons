@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0 (2026-12-17)
+
+### 🔧 Maintenance
+
+- ⬆️ Update dependency qrcode to v8.3.1 ([#1554](https://github.com/FaserF/hassio-addons/issues/1554)) ([a98207662](https://github.com/FaserF/hassio-addons/commit/a98207662))
+- ⬆️ Update dependency openai to v3.72.0 ([#1555](https://github.com/FaserF/hassio-addons/issues/1555)) ([e05aec06a](https://github.com/FaserF/hassio-addons/commit/e05aec06a))
+- ⬆️ Update dependency google-genai to v3.11.0 ([#1551](https://github.com/FaserF/hassio-addons/issues/1551)) ([454274b94](https://github.com/FaserF/hassio-addons/commit/454274b94))
+- ⬆️ Update dependency qrcode to v8.3 ([#1543](https://github.com/FaserF/hassio-addons/issues/1543)) ([b715bf1be](https://github.com/FaserF/hassio-addons/commit/b715bf1be))
+- ⬆️ Update dependency uvicorn to v0.58.0 ([#1544](https://github.com/FaserF/hassio-addons/issues/1544)) ([1f85a27ea](https://github.com/FaserF/hassio-addons/commit/1f85a27ea))
+- ⬆️ Update dependency google-genai to v3.10.0 ([#1540](https://github.com/FaserF/hassio-addons/issues/1540)) ([955ae4e49](https://github.com/FaserF/hassio-addons/commit/955ae4e49))
+- ⬆️ Update dependency openai to v3.71.0 ([#1541](https://github.com/FaserF/hassio-addons/issues/1541)) ([f1d8c21fd](https://github.com/FaserF/hassio-addons/commit/f1d8c21fd))
+
 ## 0.7.8 (2026-12-16)
 
 ### ✨ New Features
