@@ -23,7 +23,9 @@
     "otp_label": "6-stelliger Anmeldecode",
     "otp_hint": "Wir haben einen 6-stelligen Code an deine WhatsApp Nummer geschickt.",
     "submit": "Anmelden",
-    "use_different_number": "Andere Nummer verwenden"
+    "use_different_number": "Andere Nummer verwenden",
+    "or_divider": "oder",
+    "sso_button": "SSO via OIDC"
   },
   "events": {
     "event_label": "Termin / Event",

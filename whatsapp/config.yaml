@@ -1,5 +1,5 @@
 name: "WhatsApp Gateway"
-version: "2.3.0"
+version: "2.3.1"
 slug: "whatsapp"
 image: ghcr.io/faserf/hassio-addons-whatsapp-{arch}
 description: "Home Assistant WhatsApp App (Baileys/Node.js)."
@@ -47,6 +47,19 @@ options:
   oauth2_proxy_enabled: false
   oauth2_proxy_url: "http://127.0.0.1:4180"
   oauth2_proxy_bypass_paths: "/api/webhook,/webhook,/health"
+  oidc_enabled: false
+  oidc_force_sso: false
+  oidc_provider_name: "SSO via OIDC"
+  oidc_issuer_url: ""
+  oidc_client_id: ""
+  oidc_client_secret: ""
+  oidc_redirect_uri: ""
+  oidc_scopes: "openid profile email groups"
+  oidc_allowed_emails: []
+  oidc_allowed_groups: []
+  oidc_admin_groups:
+    - "owner"
+    - "admin"
 
 schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
@@ -78,6 +91,20 @@ schema:
   oauth2_proxy_enabled: bool?
   oauth2_proxy_url: url?
   oauth2_proxy_bypass_paths: str?
+  oidc_enabled: bool?
+  oidc_force_sso: bool?
+  oidc_provider_name: str?
+  oidc_issuer_url: str?
+  oidc_client_id: str?
+  oidc_client_secret: password?
+  oidc_redirect_uri: str?
+  oidc_scopes: str?
+  oidc_allowed_emails:
+    - str
+  oidc_allowed_groups:
+    - str
+  oidc_admin_groups:
+    - str
 
 ports:
   8066/tcp: 8066

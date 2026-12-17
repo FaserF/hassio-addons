@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { logger } from './logger.js';
-import { DATA_DIR, UI_AUTH_PASSWORD, UI_AUTH_ENABLED } from './config.js';
+import { DATA_DIR, UI_AUTH_PASSWORD, UI_AUTH_ENABLED, OIDC_ENABLED } from './config.js';
 import { t } from './locales/loader.js';
 
 const RBAC_FILE = path.join(DATA_DIR, 'rbac.json');
@@ -94,8 +94,8 @@ export function determineUserRole(req) {
   }
 
   // 2. Local network / IP access
-  // Auto Super Admin UNLESS UI_AUTH_PASSWORD is set in Addon Settings
-  const hasPasswordConfigured = Boolean(UI_AUTH_ENABLED || UI_AUTH_PASSWORD);
+  // Auto Super Admin UNLESS UI_AUTH_PASSWORD or OIDC_ENABLED is set in Addon Settings
+  const hasPasswordConfigured = Boolean(UI_AUTH_ENABLED || UI_AUTH_PASSWORD || OIDC_ENABLED);
   if (isPrivate && !hasPasswordConfigured) {
     return {
       role: 'superadmin',
@@ -113,6 +113,19 @@ export function determineUserRole(req) {
     // 24 hour session expiration
     if (Date.now() - session.createdAt < 24 * 60 * 60 * 1000) {
       session.lastSeen = Date.now();
+      if (session.authMethod === 'oidc') {
+        return {
+          role: session.isSuperAdmin ? 'superadmin' : 'user',
+          isSuperAdmin: Boolean(session.isSuperAdmin),
+          isIngress: false,
+          authMethod: 'oidc',
+          phone: null,
+          email: session.email || null,
+          name: session.name || null,
+          groups: session.groups || [],
+          sessionToken,
+        };
+      }
       // Re-verify if phone is still mapped to superadmin in latest rbac config
       const rbacConfig = loadRbacConfig();
       const isMappedSuperAdmin =
@@ -158,6 +171,30 @@ export function createSessionToken(phone, isSuperAdmin = false) {
     token,
     phone,
     isSuperAdmin,
+    createdAt: Date.now(),
+    lastSeen: Date.now(),
+  };
+  sessionStore.set(token, session);
+  return token;
+}
+
+export function createOidcSessionToken({
+  sub = '',
+  email = '',
+  name = '',
+  groups = [],
+  isSuperAdmin = false,
+}) {
+  const token = crypto.randomBytes(32).toString('hex');
+  const session = {
+    token,
+    phone: null,
+    authMethod: 'oidc',
+    sub,
+    email,
+    name,
+    groups,
+    isSuperAdmin: Boolean(isSuperAdmin),
     createdAt: Date.now(),
     lastSeen: Date.now(),
   };

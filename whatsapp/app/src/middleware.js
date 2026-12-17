@@ -1,6 +1,7 @@
 import { rateLimit } from 'express-rate-limit';
 import { logger } from './logger.js';
-import { UI_AUTH_ENABLED, UI_AUTH_PASSWORD, API_TOKEN } from './config.js';
+import { UI_AUTH_ENABLED, UI_AUTH_PASSWORD, API_TOKEN, OIDC_FORCE_SSO } from './config.js';
+import { isOidcConfigured } from './oidc.js';
 import { getSession, addLog } from './session.js';
 import { SYSTEM_STATE, saveSystemState } from './state.js';
 
@@ -19,8 +20,8 @@ export const ipFilterMiddleware = (req, res, next) => {
   // Always allow Ingress
   if (userRole.isIngress) return next();
 
-  // If UI Auth password is specified, allow request to proceed to Basic Auth / 2FA check
-  if (UI_AUTH_ENABLED || UI_AUTH_PASSWORD) return next();
+  // If UI Auth password or OIDC is specified, allow request to proceed to auth middleware
+  if (UI_AUTH_ENABLED || UI_AUTH_PASSWORD || isOidcConfigured()) return next();
 
   // Local private IP is allowed auto superadmin when no password set
   if (userRole.authMethod === 'local_trusted') return next();
@@ -129,9 +130,12 @@ export const uiAuthMiddleware = (req, res, next) => {
     }
   }
 
-  // Not authenticated -> Redirect to WhatsApp Login UI page or return 401
+  // Not authenticated -> Force OIDC SSO if enabled, else WhatsApp Login UI page or 401
   if (req.originalUrl.startsWith('/api/')) {
     return res.status(401).json({ error: 'Unauthorized', redirect: '/login' });
+  }
+  if (isOidcConfigured() && OIDC_FORCE_SSO && !req.query?.local && !req.query?.oidc_error) {
+    return res.redirect('/api/auth/oidc/login');
   }
   return res.redirect('/login');
 };

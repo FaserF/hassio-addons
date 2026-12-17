@@ -23,7 +23,9 @@
     "otp_label": "6-Digit Login Code",
     "otp_hint": "We sent a 6-digit code to your WhatsApp number.",
     "submit": "Sign In",
-    "use_different_number": "Use different phone number"
+    "use_different_number": "Use different phone number",
+    "or_divider": "or",
+    "sso_button": "SSO via OIDC"
   },
   "events": {
     "event_label": "Event",

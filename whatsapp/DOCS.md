@@ -33,11 +33,11 @@ If you plan to use **Webhooks** or the **Rocket.Chat integration**, you may need
 >
 > You **MUST** enable **UI Authentication** if you expose this port!
 
-To enable password protection for the Web UI:
+To enable password protection or native OIDC SSO for the Web UI:
 
-1. Set `ui_auth_enabled` to `true`.
-2. Set a strong password in `ui_auth_password`.
-3. When accessing the Web UI, use username: `admin` and your chosen password.
+1. Set `ui_auth_enabled` to `true` and set a strong `ui_auth_password` (username: `admin`), **or** enable native OIDC SSO (`oidc_enabled: true`).
+2. When using Home Assistant as your identity provider via **[Home Assistant OIDC Provider (`hass-oidc-server`)](https://github.com/ganhammar/hass-oidc-server)** (or **[FaserF/hass-oidc-server](https://github.com/FaserF/hass-oidc-server)**), register `<your-url>/api/auth/oidc/callback` as redirect URI and set `oidc_issuer_url` to `https://<your-ha-domain>/oidc`.
+3. Set `oidc_force_sso: true` to automatically redirect unauthenticated browsers to your OIDC provider (use `/login?local=1` for break-glass OTP/password login). API requests (`X-Auth-Token`), webhooks, and Home Assistant Ingress remain unaffected.
 
 ## 🚀 Getting Started with Automations
 
@@ -224,6 +224,19 @@ webhook_url: ''
 webhook_token: ''
 ui_auth_enabled: false
 ui_auth_password: ''
+oidc_enabled: false
+oidc_force_sso: false
+oidc_provider_name: 'SSO via OIDC'
+oidc_issuer_url: ''
+oidc_client_id: ''
+oidc_client_secret: ''
+oidc_redirect_uri: ''
+oidc_scopes: 'openid profile email groups'
+oidc_allowed_emails: []
+oidc_allowed_groups: []
+oidc_admin_groups:
+  - owner
+  - admin
 mark_online: false
 media_folder: null
 admin_numbers: ''
@@ -251,6 +264,15 @@ github_token: ''
 - `webhook_token`: (Optional) A secret token sent in the `X-Webhook-Token` header.
 - `ui_auth_enabled`: Enables Basic Authentication for the Web UI (not the API).
 - `ui_auth_password`: The password for the Web UI (Username is always `admin`).
+- `oidc_enabled`: (Default: `false`) Enables native OpenID Connect (Authorization Code + PKCE S256) SSO for the Web UI. Compatible with **[hass-oidc-server](https://github.com/ganhammar/hass-oidc-server)** ([FaserF fork](https://github.com/FaserF/hass-oidc-server)), Authentik, Keycloak, etc.
+- `oidc_force_sso`: (Default: `false`) Automatically redirects unauthenticated browser requests to `/api/auth/oidc/login`. Append `?local=1` on `/login` for break-glass OTP/password access.
+- `oidc_provider_name`: Display label on the SSO button (default: `SSO via OIDC`).
+- `oidc_issuer_url`: Base OIDC issuer URL (e.g. `https://ha.example.com/oidc`).
+- `oidc_client_id` / `oidc_client_secret`: Client credentials (`oidc_client_secret` is optional for public PKCE clients).
+- `oidc_redirect_uri`: Optional explicit callback override (defaults to `<origin>/api/auth/oidc/callback`).
+- `oidc_scopes`: Space-separated scopes (default: `openid profile email groups`).
+- `oidc_allowed_emails` / `oidc_allowed_groups`: Optional allowlists (matches `email`, `emails[]`, and `groups[]`).
+- `oidc_admin_groups`: OIDC groups mapped to `superadmin` (default: `["owner", "admin"]`).
 - `mark_online`: (Default: `false`) If set to `true`, the app will mark your account as "Online" as long as it's running. Using `false` is recommended to avoid silencing notifications on your mobile phone.
 - `media_folder`: (for example: `/media/whatsapp`) Path to a folder where received media (Images, Videos, Voice) should be saved. If set, files will **NOT** be automatically deleted. If cleared (`null` in the YAML config), files are stored internally and deleted after 24h.
 - `admin_numbers`: Comma-separated list of phone numbers (e.g. `49176123456, 49176987654`) that are allowed to use `ha-app-*` admin commands.

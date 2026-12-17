@@ -73,8 +73,11 @@ async function run() {
     console.log('\n--- 14/15 Testing Release Channel & Baileys Patches ---');
     await import('./test-version-channel.js');
 
-    console.log('\n--- 15/15 Testing Poll Vote Hex Hash Resolution ---');
+    console.log('\n--- 15/16 Testing Poll Vote Hex Hash Resolution ---');
     await import('./test-poll-votes.js');
+
+    console.log('\n--- 16/16 Testing Native OIDC SSO ---');
+    await import('./test-oidc-auth.js');
 
     const duration = ((performance.now() - startTime) / 1000).toFixed(2);
     console.log(`\n🎉 ALL TEST SUITES PASSED IN ${duration}s!`);

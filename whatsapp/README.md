@@ -108,6 +108,19 @@ message_send_interval: 1000
 oauth2_proxy_bypass_paths: /api/webhook,/webhook,/health
 oauth2_proxy_enabled: false
 oauth2_proxy_url: http://127.0.0.1:4180
+oidc_admin_groups:
+  - owner
+  - admin
+oidc_allowed_emails: []
+oidc_allowed_groups: []
+oidc_client_id: ''
+oidc_client_secret: ''
+oidc_enabled: false
+oidc_force_sso: false
+oidc_issuer_url: ''
+oidc_provider_name: SSO via OIDC
+oidc_redirect_uri: ''
+oidc_scopes: openid profile email groups
 reject_unauthorized: true
 reset_session: false
 send_message_timeout: 25000
