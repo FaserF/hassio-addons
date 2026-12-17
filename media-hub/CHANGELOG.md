@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2 (2026-12-17)
+
+### 🔄 CI / CD
+
+- ⬆️ Update dependency lucide-react to v1 ([#1565](https://github.com/FaserF/hassio-addons/issues/1565)) ([7ab81f25d](https://github.com/FaserF/hassio-addons/commit/7ab81f25d))
+
 ## 1.1.1 (2026-12-17)
 
 ### 🔧 Maintenance
