@@ -233,6 +233,7 @@ class SuiteRunner:
         if mode == "ci":
             self.check(f"{label}:sessions_scrum_routines", _sessions_scrum_routines)
         else:
+
             def _live_readonly() -> str:
                 c1, st = _http_json(f"{base}/api/scrum/state")
                 assert c1 == 200 and st.get("ok") is True, f"scrum/state failed: {st}"
@@ -244,7 +245,9 @@ class SuiteRunner:
 
             self.check(f"{label}:live_readonly_runtime", _live_readonly)
 
-    def verify_cluster(self, primary_url: str, peer_url: str, peer_internal_url: str, primary_internal_url: str) -> None:
+    def verify_cluster(
+        self, primary_url: str, peer_url: str, peer_internal_url: str, primary_internal_url: str
+    ) -> None:
         def _run() -> str:
             c1, _ = _http_json(
                 f"{primary_url.rstrip('/')}/cluster/peers",
