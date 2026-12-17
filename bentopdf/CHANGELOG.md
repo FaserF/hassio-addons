@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 (2026-12-17)
+
+- Manual release via Orchestrator
+
 ## 1.3.10 (2026-12-09)
 
 ### 📚 Documentation
