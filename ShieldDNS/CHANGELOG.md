@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.6.0 (2026-12-17)
+
+### ✨ New Features
+
+- **shielddns:** Add persistent credential vault key option and data dir env ([5dfa90fca](https://github.com/FaserF/hassio-addons/commit/5dfa90fca))
+
+### 🎨 UI / Translations
+
+- **ui:** Align googlehome, ShieldDNS, and traderepublic add-on UIs with faserf-tokens glassmorphism ([d3db74b42](https://github.com/FaserF/hassio-addons/commit/d3db74b42))
+
 ## 2.5.25 (2026-12-09)
 
 ### 🔧 Maintenance
