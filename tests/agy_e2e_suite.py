@@ -401,8 +401,12 @@ async def _run_ha_integration_e2e(ha_repo: Path, addon_url: str, standalone_url:
             entry_addon.add_to_hass(hass)
             entry_standalone.add_to_hass(hass)
 
-            assert await hass.config_entries.async_setup(entry_addon.entry_id), "Addon entry setup failed"
-            assert await hass.config_entries.async_setup(entry_standalone.entry_id), "Standalone entry setup failed"
+            assert await hass.config_entries.async_setup(entry_addon.entry_id), (
+                f"Addon entry setup failed: state={entry_addon.state} reason={entry_addon.reason}"
+            )
+            assert await hass.config_entries.async_setup(entry_standalone.entry_id), (
+                f"Standalone entry setup failed: state={entry_standalone.state} reason={entry_standalone.reason}"
+            )
             await hass.async_block_till_done()
 
             for svc in (
