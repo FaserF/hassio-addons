@@ -45,6 +45,17 @@ def load_addon_options(options_path: str = "/data/options.json") -> dict[str, An
         return {}
 
 
+def _parse_str_tuple(raw: Any) -> tuple[str, ...]:
+    """Normalize a list, tuple, or comma-separated string into a stripped tuple."""
+    if not raw:
+        return ()
+    if isinstance(raw, str):
+        return tuple(p.strip() for p in raw.split(",") if p.strip())
+    if isinstance(raw, (list, tuple, set)):
+        return tuple(str(p).strip() for p in raw if str(p).strip())
+    return ()
+
+
 @dataclass(slots=True)
 class AddonAuthConfig:
     """Configuration for add-on OIDC, Ingress, and local break-glass auth."""
@@ -61,8 +72,13 @@ class AddonAuthConfig:
     oidc_client_id: str = ""
     oidc_client_secret: str = ""
     oidc_redirect_uri: str = ""
+    oidc_scopes: str = "openid profile email groups"
+    oidc_allowed_emails: tuple[str, ...] = ()
+    oidc_allowed_groups: tuple[str, ...] = ()
     local_admin_password: str = ""
-    allowed_ingress_peers: frozenset[str] = field(default_factory=lambda: INGRESS_ALLOWED_PEERS)
+    allowed_ingress_peers: frozenset[str] = field(
+        default_factory=lambda: INGRESS_ALLOWED_PEERS
+    )
 
     @classmethod
     def from_env_and_options(
@@ -104,6 +120,14 @@ class AddonAuthConfig:
             oidc_client_id=str(_get("oidc_client_id", "")),
             oidc_client_secret=str(_get("oidc_client_secret", "")),
             oidc_redirect_uri=str(_get("oidc_redirect_uri", "")),
+            oidc_scopes=str(_get("oidc_scopes", "openid profile email groups")).strip()
+            or "openid profile email groups",
+            oidc_allowed_emails=tuple(
+                e.lower() for e in _parse_str_tuple(_get("oidc_allowed_emails", ()))
+            ),
+            oidc_allowed_groups=tuple(
+                g.lower() for g in _parse_str_tuple(_get("oidc_allowed_groups", ()))
+            ),
             local_admin_password=str(_get("local_admin_password", "")),
         )
 
@@ -113,14 +137,18 @@ class AddonAuthManager:
 
     def __init__(self, config: AddonAuthConfig) -> None:
         self.config = config
-        self._states: dict[str, tuple[float, str, str]] = {}
+        self._states: dict[str, tuple[float, str, str, str, str]] = {}
         self._disco_cache: dict[str, tuple[float, dict[str, Any]]] = {}
+        self._jwks_cache: dict[str, tuple[float, dict[str, Any]]] = {}
         self._secret_cache: bytes | None = None
 
     def _session_secret(self) -> bytes:
         if self._secret_cache is not None:
             return self._secret_cache
-        env_sec = os.environ.get("ADDON_SESSION_SECRET", "").strip() or os.environ.get("AGY_SESSION_SECRET", "").strip()
+        env_sec = (
+            os.environ.get("ADDON_SESSION_SECRET", "").strip()
+            or os.environ.get("AGY_SESSION_SECRET", "").strip()
+        )
         if env_sec:
             self._secret_cache = env_sec.encode("utf-8")
             return self._secret_cache
@@ -143,9 +171,13 @@ class AddonAuthManager:
             return False
         return remote_ip.strip() in self.config.allowed_ingress_peers
 
-    def is_auth_required(self, remote_ip: str | None, *, has_ingress_header: bool = False) -> bool:
+    def is_auth_required(
+        self, remote_ip: str | None, *, has_ingress_header: bool = False
+    ) -> bool:
         """Determine whether an incoming request requires user authentication."""
-        if self.is_ingress_peer(remote_ip) and (has_ingress_header or not self.config.oidc_force_sso):
+        if self.is_ingress_peer(remote_ip) and (
+            has_ingress_header or not self.config.oidc_force_sso
+        ):
             return False
         return bool(self.config.oidc_enabled or self.config.local_admin_password)
 
@@ -156,7 +188,9 @@ class AddonAuthManager:
             separators=(",", ":"),
         ).encode("utf-8")
         b64 = base64.urlsafe_b64encode(payload).decode("ascii").rstrip("=")
-        sig = hmac.new(self._session_secret(), b64.encode("ascii"), hashlib.sha256).hexdigest()
+        sig = hmac.new(
+            self._session_secret(), b64.encode("ascii"), hashlib.sha256
+        ).hexdigest()
         return f"{b64}.{sig}"
 
     def verify_session(self, token: str | None) -> dict[str, Any] | None:
@@ -164,7 +198,9 @@ class AddonAuthManager:
         if not token or "." not in token:
             return None
         b64, sig = token.rsplit(".", 1)
-        expected = hmac.new(self._session_secret(), b64.encode("ascii"), hashlib.sha256).hexdigest()
+        expected = hmac.new(
+            self._session_secret(), b64.encode("ascii"), hashlib.sha256
+        ).hexdigest()
         if not hmac.compare_digest(sig, expected):
             return None
         padded = b64 + "=" * (-len(b64) % 4)
@@ -172,7 +208,9 @@ class AddonAuthManager:
             payload = json.loads(base64.urlsafe_b64decode(padded).decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
             return None
-        if not isinstance(payload, dict) or int(payload.get("exp", 0)) < int(time.time()):
+        if not isinstance(payload, dict) or int(payload.get("exp", 0)) < int(
+            time.time()
+        ):
             return None
         return payload
 
@@ -199,15 +237,113 @@ class AddonAuthManager:
         self._disco_cache[issuer] = (now, data)
         return dict(data)
 
-    def create_oidc_state(self, redirect_after: str = "/") -> tuple[str, str]:
-        """Generate (state, nonce) pair for OIDC authorization code flow."""
+    def oidc_config_summary(self) -> dict[str, Any]:
+        """Return public OIDC configuration summary for frontend login gates."""
+        issuer = self.config.oidc_issuer_url.strip().rstrip("/")
+        enabled = bool(self.config.oidc_enabled and issuer and self.config.oidc_client_id)
+        return {
+            "enabled": enabled,
+            "force_sso": bool(enabled and self.config.oidc_force_sso),
+            "seamless_sso": bool(enabled and self.config.oidc_seamless_sso),
+            "provider_name": self.config.oidc_provider_name or "SSO via OIDC",
+            "issuer_url": issuer if enabled else "",
+        }
+
+    async def get_jwks(self, session: aiohttp.ClientSession, jwks_uri: str) -> dict[str, Any]:
+        """Fetch and cache OIDC JWKS metadata."""
         now = time.time()
-        expired = [k for k, (ts, _, _) in self._states.items() if now - ts > 600]
+        cached = self._jwks_cache.get(jwks_uri)
+        if cached and now - cached[0] < 300:
+            return cached[1]
+        async with session.get(jwks_uri, timeout=aiohttp.ClientTimeout(total=10)) as resp:
+            resp.raise_for_status()
+            data = await resp.json()
+        self._jwks_cache[jwks_uri] = (now, data)
+        return dict(data)
+
+    @staticmethod
+    def _b64u_decode(segment: str) -> bytes:
+        return base64.urlsafe_b64decode(segment + "=" * (-len(segment) % 4))
+
+    def verify_rs256_id_token(
+        self, token: str, jwks: dict[str, Any], *, nonce: str | None = None
+    ) -> dict[str, Any] | None:
+        """Verify an RS256 OIDC ID token using JWKS (iss, aud, exp, optional nonce)."""
+        parts = token.split(".")
+        if len(parts) != 3:
+            return None
+        try:
+            hdr = json.loads(self._b64u_decode(parts[0]).decode("utf-8"))
+            claims = json.loads(self._b64u_decode(parts[1]).decode("utf-8"))
+            sig = self._b64u_decode(parts[2])
+        except (ValueError, UnicodeDecodeError):
+            return None
+        if hdr.get("alg") != "RS256":
+            return None
+        kid = hdr.get("kid")
+        key = next(
+            (
+                k
+                for k in jwks.get("keys", [])
+                if k.get("kty") == "RSA" and (not kid or k.get("kid") == kid)
+            ),
+            None,
+        )
+        if not key:
+            return None
+        n = int.from_bytes(self._b64u_decode(key["n"]), "big")
+        e = int.from_bytes(self._b64u_decode(key["e"]), "big")
+        k_len = (n.bit_length() + 7) // 8
+        em = pow(int.from_bytes(sig, "big"), e, n).to_bytes(k_len, "big")
+        digest_info = (
+            bytes.fromhex("3031300d060960864801650304020105000420")
+            + hashlib.sha256(f"{parts[0]}.{parts[1]}".encode("ascii")).digest()
+        )
+        ps_len = k_len - len(digest_info) - 3
+        if ps_len < 8 or em != b"\x00\x01" + (b"\xff" * ps_len) + b"\x00" + digest_info:
+            return None
+        if int(claims.get("exp") or 0) + 30 < int(time.time()):
+            return None
+        if str(claims.get("iss") or "").rstrip("/") != self.config.oidc_issuer_url.rstrip("/"):
+            return None
+        aud = claims.get("aud")
+        client_id = self.config.oidc_client_id
+        if not (aud == client_id or (isinstance(aud, list) and client_id in aud)):
+            return None
+        if nonce is not None and claims.get("nonce") != nonce:
+            return None
+        return claims
+
+    def is_claims_allowed(self, claims: dict[str, Any]) -> bool:
+        """Check verified ID token claims against optional email and group allowlists."""
+        if self.config.oidc_allowed_emails:
+            raw_emails: list[str] = []
+            if claims.get("email"):
+                raw_emails.append(str(claims["email"]).strip().lower())
+            if isinstance(claims.get("emails"), list):
+                raw_emails.extend(str(e).strip().lower() for e in claims["emails"] if e)
+            if not any(e in self.config.oidc_allowed_emails for e in raw_emails):
+                return False
+        if self.config.oidc_allowed_groups:
+            raw_groups = claims.get("groups") or []
+            groups = {str(g).strip().lower() for g in raw_groups} if isinstance(raw_groups, list) else set()
+            if not any(g in self.config.oidc_allowed_groups for g in groups):
+                return False
+        return True
+
+    def create_oidc_state(
+        self, redirect_after: str = "/", *, redirect_uri: str | None = None
+    ) -> tuple[str, str]:
+        """Generate (state, nonce) pair with PKCE S256 verifier for OIDC flow."""
+        now = time.time()
+        expired = [k for k, (ts, *_) in self._states.items() if now - ts > 600]
         for k in expired:
             del self._states[k]
         state = secrets.token_urlsafe(24)
         nonce = secrets.token_urlsafe(16)
-        self._states[state] = (now, nonce, redirect_after)
+        verifier = secrets.token_urlsafe(32)
+        redir = (redirect_uri or self.config.oidc_redirect_uri or "").strip()
+        self._states[state] = (now, nonce, redirect_after, verifier, redir)
         return state, nonce
 
     def pop_oidc_state(self, state: str) -> tuple[str, str] | None:
@@ -217,20 +353,72 @@ class AddonAuthManager:
             return None
         return entry[1], entry[2]
 
-    def build_authorize_url(self, authorization_endpoint: str, state: str, nonce: str) -> str:
-        """Build OIDC authorization redirect URL."""
-        params = urlencode(
-            {
-                "response_type": "code",
-                "client_id": self.config.oidc_client_id,
-                "redirect_uri": self.config.oidc_redirect_uri,
-                "scope": "openid profile email",
-                "state": state,
-                "nonce": nonce,
-            }
-        )
+    def pop_oidc_pkce_state(self, state: str) -> tuple[str, str, str, str] | None:
+        """Validate and consume an OIDC state token, returning (nonce, redirect_after, verifier, redirect_uri)."""
+        entry = self._states.pop(state, None)
+        if not entry or time.time() - entry[0] > 600:
+            return None
+        return entry[1], entry[2], entry[3], entry[4]
+
+    def build_authorize_url(
+        self, authorization_endpoint: str, state: str, nonce: str
+    ) -> str:
+        """Build OIDC authorization redirect URL with PKCE S256."""
+        entry = self._states.get(state)
+        verifier = entry[3] if entry else ""
+        redir = (entry[4] if entry and entry[4] else self.config.oidc_redirect_uri) or ""
+        query: dict[str, str] = {
+            "response_type": "code",
+            "client_id": self.config.oidc_client_id,
+            "redirect_uri": redir,
+            "scope": self.config.oidc_scopes or "openid profile email groups",
+            "state": state,
+            "nonce": nonce,
+        }
+        if verifier:
+            challenge = (
+                base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("ascii")).digest())
+                .rstrip(b"=")
+                .decode("ascii")
+            )
+            query["code_challenge"] = challenge
+            query["code_challenge_method"] = "S256"
+        params = urlencode(query)
         sep = "&" if "?" in authorization_endpoint else "?"
         return f"{authorization_endpoint}{sep}{params}"
+
+    async def exchange_code(
+        self, session: aiohttp.ClientSession, code: str, state: str
+    ) -> dict[str, Any] | None:
+        """Exchange authorization code with PKCE verifier and verify ID token."""
+        popped = self.pop_oidc_pkce_state(state)
+        if not popped or not code:
+            return None
+        nonce, _, verifier, redir = popped
+        disco = await self.discover_oidc(session)
+        form: dict[str, str] = {
+            "grant_type": "authorization_code",
+            "code": code,
+            "redirect_uri": redir or self.config.oidc_redirect_uri,
+            "client_id": self.config.oidc_client_id,
+            "code_verifier": verifier,
+        }
+        if self.config.oidc_client_secret:
+            form["client_secret"] = self.config.oidc_client_secret
+        async with session.post(
+            disco["token_endpoint"], data=form, timeout=aiohttp.ClientTimeout(total=10)
+        ) as resp:
+            if resp.status != 200:
+                return None
+            tok_data = await resp.json()
+        id_tok = tok_data.get("id_token", "")
+        if not id_tok:
+            return None
+        jwks = await self.get_jwks(session, disco["jwks_uri"])
+        claims = self.verify_rs256_id_token(id_tok, jwks, nonce=nonce)
+        if not claims or not self.is_claims_allowed(claims):
+            return None
+        return claims
 
 
 class SupervisorOidcAutoConfigurator:
@@ -245,7 +433,11 @@ class SupervisorOidcAutoConfigurator:
         self._token = supervisor_token
 
     def _get_token(self) -> str:
-        return (self._token if self._token is not None else os.environ.get("SUPERVISOR_TOKEN", "")).strip()
+        return (
+            self._token
+            if self._token is not None
+            else os.environ.get("SUPERVISOR_TOKEN", "")
+        ).strip()
 
     def _headers(self) -> dict[str, str]:
         return {
@@ -266,7 +458,10 @@ class SupervisorOidcAutoConfigurator:
                 if resp.status != 200:
                     return False
                 services = await resp.json()
-                return any(isinstance(d, dict) and d.get("domain") == "oidc_provider" for d in services)
+                return any(
+                    isinstance(d, dict) and d.get("domain") == "oidc_provider"
+                    for d in services
+                )
         except (aiohttp.ClientError, TimeoutError, ValueError):
             return False
 
@@ -281,7 +476,11 @@ class SupervisorOidcAutoConfigurator:
     ) -> dict[str, str] | None:
         """Return cached or newly registered OIDC client credentials from oidc_provider."""
         cached = load_addon_options(cache_file)
-        if cached.get("oidc_client_id") and cached.get("oidc_client_secret") and cached.get("oidc_issuer_url"):
+        if (
+            cached.get("oidc_client_id")
+            and cached.get("oidc_client_secret")
+            and cached.get("oidc_issuer_url")
+        ):
             return {k: str(v) for k, v in cached.items()}
 
         if not await self.detect_oidc_provider(session):
@@ -305,10 +504,16 @@ class SupervisorOidcAutoConfigurator:
         except (aiohttp.ClientError, TimeoutError, ValueError):
             return None
 
-        service_resp = data.get("service_response", data) if isinstance(data, dict) else {}
+        service_resp = (
+            data.get("service_response", data) if isinstance(data, dict) else {}
+        )
         client_id = str(service_resp.get("client_id") or "").strip()
         client_secret = str(service_resp.get("client_secret") or "").strip()
-        issuer_url = str(service_resp.get("issuer_url") or service_resp.get("issuer") or "").strip().rstrip("/")
+        issuer_url = (
+            str(service_resp.get("issuer_url") or service_resp.get("issuer") or "")
+            .strip()
+            .rstrip("/")
+        )
         if not client_id or not client_secret:
             return None
 
@@ -321,9 +526,13 @@ class SupervisorOidcAutoConfigurator:
         }
         path = Path(cache_file)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(creds, indent=2), encoding="utf-8")
+        payload = json.dumps(creds, indent=2)
         if os.name != "nt":
-            path.chmod(0o600)
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.write(payload)
+        else:
+            path.write_text(payload, encoding="utf-8")
         return creds
 
     @staticmethod
@@ -332,9 +541,15 @@ class SupervisorOidcAutoConfigurator:
         *,
         upstream_url: str = "http://127.0.0.1:80",
         bypass_paths: str = "/api,/webhook,/mcp,/ws,/health",
+        cookie_name: str = "_jarvis_sso",
+        cookie_refresh: str = "0",
+        scope: str = "openid profile email groups",
+        oidc_groups_claim: str = "groups",
+        redis_connection_url: str = "",
+        allowed_groups: tuple[str, ...] | list[str] = (),
     ) -> dict[str, str]:
         """Generate OAuth2-Proxy environment variables for nginx/apache2 add-ons."""
-        return {
+        env = {
             "OAUTH2_PROXY_PROVIDER": "oidc",
             "OAUTH2_PROXY_OIDC_ISSUER_URL": creds.get("oidc_issuer_url", ""),
             "OAUTH2_PROXY_CLIENT_ID": creds.get("oidc_client_id", ""),
@@ -342,4 +557,15 @@ class SupervisorOidcAutoConfigurator:
             "OAUTH2_PROXY_REDIRECT_URL": creds.get("oidc_redirect_uri", ""),
             "OAUTH2_PROXY_UPSTREAMS": upstream_url,
             "OAUTH2_PROXY_SKIP_AUTH_ROUTES": bypass_paths,
+            "OAUTH2_PROXY_COOKIE_NAME": cookie_name,
+            "OAUTH2_PROXY_COOKIE_REFRESH": cookie_refresh,
+            "OAUTH2_PROXY_SCOPE": scope,
+            "OAUTH2_PROXY_OIDC_GROUPS_CLAIM": oidc_groups_claim,
+            "OAUTH2_PROXY_CODE_CHALLENGE_METHOD": "S256",
         }
+        if redis_connection_url:
+            env["OAUTH2_PROXY_SESSION_STORE_TYPE"] = "redis"
+            env["OAUTH2_PROXY_REDIS_CONNECTION_URL"] = redis_connection_url
+        if allowed_groups:
+            env["OAUTH2_PROXY_ALLOWED_GROUPS"] = ",".join(allowed_groups)
+        return env
