@@ -156,7 +156,7 @@ async def api_login_account(request: Request) -> JSONResponse:
 
 @router.get("/api/capabilities")
 async def capabilities() -> dict[str, Any]:
-    return await asyncio.to_thread(build_capabilities_snapshot)
+    return await build_capabilities_snapshot()
 
 
 @router.get("/api/servers")
