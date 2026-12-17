@@ -126,6 +126,8 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           EVENT_NAME: ${{ github.event_name }}
           HEAD_COMMIT_MSG: ${{ github.event.head_commit.message }}
+          EVENT_BEFORE: ${{ github.event.before }}
+          EVENT_SHA: ${{ github.sha }}
         run: |
           set -e
           AppS=""
@@ -613,8 +615,13 @@ jobs:
                IS_ALL="false"
                # Original logic: Detect manual version bumps
                # NOTE: .unsupported Apps are excluded - they are built locally from unsupported branch
-               # Get list of changed files
-               CHANGED_FILES=$(git diff --name-only HEAD^ HEAD)
+               # Get list of changed files across the entire push range (not just HEAD^ HEAD)
+               if [ -n "${EVENT_BEFORE:-}" ] && [ "${EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${EVENT_BEFORE}^{commit}" 2>/dev/null; then
+                 DIFF_BASE="${EVENT_BEFORE}"
+               else
+                 DIFF_BASE="HEAD^"
+               fi
+               CHANGED_FILES=$(git diff --name-only "${DIFF_BASE}" "${EVENT_SHA:-HEAD}")
 
                for file in $CHANGED_FILES; do
                  # Skip .unsupported Apps - they are built locally from unsupported branch
@@ -629,8 +636,8 @@ jobs:
 
                    # Check if version changed
                    # Get old version (handle new file case)
-                   if git rev-parse --verify HEAD^:"$file" >/dev/null 2>&1; then
-                       OLD_VERSION=$(git show HEAD^:"$file" | grep "^version:" | head -n 1 | awk '{print $2}' | tr -d '"' | tr -d "'")
+                   if git rev-parse --verify "${DIFF_BASE}:${file}" >/dev/null 2>&1; then
+                       OLD_VERSION=$(git show "${DIFF_BASE}:${file}" | grep "^version:" | head -n 1 | awk '{print $2}' | tr -d '"' | tr -d "'")
                    else
                        OLD_VERSION=""
                        echo "  ℹ️ New file detected (no old version)"
@@ -645,6 +652,26 @@ jobs:
                       IS_MANUAL_BUMP="true"
                       TARGET_VERSION="$NEW_VERSION"
                       VERSION_TYPE="patch" # Dummy value
+                   fi
+                 fi
+               done
+
+               # Retroactive self-heal: if any regular App has a config.yaml version missing from CHANGELOG.md,
+               # queue it for --changelog-only generation so changelogs never stay out of sync.
+               for item in */; do
+                 item_name="${item%/}"
+                 [[ "$item_name" == .* ]] || [[ "$item_name" == _* ]] && continue
+                 [ -f "${item_name}/config.yaml" ] && [ -f "${item_name}/CHANGELOG.md" ] || continue
+                 CUR_VER=$(grep "^version:" "${item_name}/config.yaml" | head -n 1 | awk '{print $2}' | tr -d '"' | tr -d "'")
+                 [ -z "$CUR_VER" ] && continue
+                 if ! grep -qE "^## \[?v?${CUR_VER//./\\.}(\]| |\$)" "${item_name}/CHANGELOG.md"; then
+                   if [[ ! ",$AppS," =~ ,"$item_name", ]]; then
+                     echo "🩹 Retroactive changelog fix queued for $item_name (missing $CUR_VER in CHANGELOG.md)"
+                     [ -z "$AppS" ] && AppS="$item_name" || AppS="$AppS,$item_name"
+                     SHOULD_RELEASE="true"
+                     IS_MANUAL_BUMP="true"
+                     [ -z "$TARGET_VERSION" ] && TARGET_VERSION="$CUR_VER"
+                     VERSION_TYPE="patch"
                    fi
                  fi
                done
