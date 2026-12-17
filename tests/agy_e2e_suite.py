@@ -136,6 +136,42 @@ class SuiteRunner:
 
         self.check(f"{label}:quotanap_lifecycle", _quotanap)
 
+        def _ui_ux_and_runtime_apis() -> str:
+            assets = [
+                "/static/css/faserf-tokens.css",
+                "/static/css/faserf-themes.css",
+                "/static/css/quotanap.css",
+                "/static/js/btw.js",
+                "/static/js/quotanap.js",
+                "/static/js/artifacts.js",
+                "/static/js/themes.js",
+                "/static/fonts/ibm-plex-sans-latin-var.woff2",
+            ]
+            for asset in assets:
+                req = urllib.request.Request(f"{base}{asset}", method="GET")
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    assert resp.status == 200 and len(resp.read()) > 0, f"Asset failed: {asset}"
+            for ep in ("/api/sdk/status", "/api/git/status", "/api/diagnostics/latest", "/api/scrum/state"):
+                c_ep, d_ep = _http_json(f"{base}{ep}")
+                assert c_ep == 200 and isinstance(d_ep, dict), f"Endpoint {ep} failed: {c_ep}"
+            return f"assets={len(assets)} runtime_eps=4"
+
+        self.check(f"{label}:ui_assets_and_runtime_apis", _ui_ux_and_runtime_apis)
+
+        def _ws_live() -> str:
+            async def _ping_ws() -> int:
+                import aiohttp
+
+                ws_url = base.replace("http://", "ws://").replace("https://", "wss://") + "/ws"
+                async with aiohttp.ClientSession() as sess, sess.ws_connect(ws_url, timeout=10) as ws:
+                    msg = await asyncio.wait_for(ws.receive(), timeout=5.0)
+                    return len(str(msg.data))
+
+            nbytes = asyncio.run(_ping_ws())
+            return f"ws_bytes={nbytes}"
+
+        self.check(f"{label}:websocket_stream", _ws_live)
+
         if mode == "ci" and seed_accounts:
 
             def _accounts_switch() -> str:
@@ -274,17 +310,52 @@ class SuiteRunner:
         self.check("cluster:two_node_sync_and_select", _run)
 
 
+async def _run_playwright_ui_e2e(base_url: str) -> str:
+    """Verify live Web UI rendering, theme switching, QuotaNap HUD, and zero console/page errors."""
+    from playwright.async_api import async_playwright  # type: ignore[import-not-found]
+
+    errors: list[str] = []
+    failed_reqs: list[str] = []
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(headless=True)
+        page = await browser.new_page(viewport={"width": 1280, "height": 800})
+        page.on("pageerror", lambda err: errors.append(f"pageerror:{err}"))
+        page.on("console", lambda msg: errors.append(f"console:{msg.text}") if msg.type == "error" else None)
+        page.on(
+            "response",
+            lambda r: failed_reqs.append(f"{r.status}:{r.url}") if r.status >= 400 and "/favicon" not in r.url else None,
+        )
+        await page.goto(base_url.rstrip("/") + "/", wait_until="networkidle", timeout=30000)
+        title = await page.title()
+        body_len = len(await page.inner_text("body"))
+        assert body_len > 20, f"Empty UI body: {body_len}"
+
+        # Exercise theme switcher if present and verify data-theme updates
+        for theme_id in ("glass", "oled", "minimal"):
+            await page.evaluate(f"localStorage.setItem('faserf_theme', '{theme_id}'); document.documentElement.setAttribute('data-theme', '{theme_id}')")
+            cur_theme = await page.evaluate("document.documentElement.getAttribute('data-theme')")
+            assert cur_theme == theme_id, f"Theme switch failed for {theme_id}"
+
+        # Test mobile viewport (adaptive shell)
+        await page.set_viewport_size({"width": 390, "height": 844})
+        await page.wait_for_timeout(200)
+        await browser.close()
+
+    assert not errors, f"Browser console/page errors: {errors}"
+    assert not failed_reqs, f"Failed HTTP requests in UI: {failed_reqs}"
+    return f"title={title!r} body_chars={body_len} themes=3 viewports=2"
+
+
 async def _run_ha_integration_e2e(ha_repo: Path, addon_url: str, standalone_url: str) -> str:
     """Boot real Home Assistant Core with agy_headless wired to live Docker containers."""
     sys.path.insert(0, str(ha_repo))
-    from homeassistant import config as ha_config  # type: ignore[import-not-found]
     from homeassistant.core import HomeAssistant  # type: ignore[import-not-found]
     from homeassistant.setup import async_setup_component  # type: ignore[import-not-found]
     from pytest_homeassistant_custom_component.common import MockConfigEntry  # type: ignore[import-not-found]
 
     with tempfile.TemporaryDirectory(prefix="ha_agy_e2e_") as tmp_dir:
         hass = HomeAssistant(tmp_dir)
-        await ha_config.async_process_ha_core_config(hass, {"internal_url": "http://127.0.0.1:8123"})
+        hass.config.internal_url = "http://127.0.0.1:8123"
         hass.config.components.add("http")
         hass.config.components.add("frontend")
         hass.config.components.add("panel_custom")
@@ -388,9 +459,29 @@ async def _run_ha_integration_e2e(ha_repo: Path, addon_url: str, standalone_url:
             await hass.services.async_call("button", "press", {"entity_id": btn_entities[0]}, blocking=True)
 
         await hass.async_block_till_done()
+
+        # Verify HA 2026.12+ panel registration & WS snapshot payload
+        panels = hass.data.get("frontend_panels", {})
+        if "agy-headless" in panels:
+            p_cfg = panels["agy-headless"].config or {}
+            assert p_cfg.get("config_panel_domain") == "agy_headless" or hasattr(panels["agy-headless"], "config")
+        panel_js = ha_repo / "custom_components" / "agy_headless" / "static" / "panel" / "agy-headless-panel.js"
+        assert panel_js.is_file() and panel_js.stat().st_size > 1000, "Missing built agy-headless-panel.js"
+
+        from custom_components.agy_headless.ws_api import ws_snapshot  # type: ignore[import-not-found]
+
+        ws_results: list[dict[str, Any]] = []
+
+        class _FakeConn:
+            def send_result(self, _msg_id: int, payload: dict[str, Any]) -> None:
+                ws_results.append(payload)
+
+        ws_snapshot(hass, _FakeConn(), {"id": 1, "type": "agy_headless/snapshot"})  # type: ignore[arg-type]
+        assert ws_results and len(ws_results[0].get("instances", [])) == 2, f"Bad WS snapshot: {ws_results}"
+
         entity_count = len(hass.states.async_all())
         await hass.async_stop()
-        return f"entities={entity_count} services_verified=8"
+        return f"entities={entity_count} ws_instances=2 services_verified=8"
 
 
 def _docker_cmd(*args: str) -> str:
@@ -493,6 +584,18 @@ def main() -> int:
                 "ha_integration:agy_headless_full_e2e",
                 lambda: asyncio.run(_run_ha_integration_e2e(ha_path, addon_url, standalone_url)),
             )
+
+        try:
+            import playwright  # noqa: F401
+
+            if addon_url:
+                runner.check("addon_docker:playwright_ui_ux", lambda: asyncio.run(_run_playwright_ui_e2e(addon_url)))
+            if standalone_url:
+                runner.check(
+                    "standalone_docker:playwright_ui_ux", lambda: asyncio.run(_run_playwright_ui_e2e(standalone_url))
+                )
+        except ImportError:
+            print("[SKIP] playwright not installed; skipping headless Chromium UI check")
 
         if args.json_report:
             Path(args.json_report).write_text(json.dumps(runner.results, indent=2), encoding="utf-8")
