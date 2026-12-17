@@ -1,5 +1,20 @@
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, Copy, Download, LogOut, QrCode, RefreshCw, Store, Tv, Users, X } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowDown,
+  ArrowUp,
+  CheckCircle2,
+  Copy,
+  Download,
+  LogOut,
+  QrCode,
+  RefreshCw,
+  Sliders,
+  Store,
+  Tv,
+  Users,
+  X,
+} from "lucide-react";
 import { ExtensionSummary } from "../lib/api";
 
 interface StorePanelProps {
@@ -10,6 +25,7 @@ interface StorePanelProps {
   onUploadZip: (file: File) => Promise<void>;
   onToggleExtension: (id: string, enabled: boolean) => Promise<void>;
   onApproveUpdate: (id: string) => Promise<void>;
+  onMoveExtension?: (id: string, delta: -1 | 1) => Promise<void>;
 }
 
 export function StorePanel({
@@ -20,6 +36,7 @@ export function StorePanel({
   onUploadZip,
   onToggleExtension,
   onApproveUpdate,
+  onMoveExtension,
 }: StorePanelProps) {
   const [repoInput, setRepoInput] = useState("");
 
@@ -79,10 +96,10 @@ export function StorePanel({
       </div>
 
       <div className="space-y-2.5">
-        {extensions.map((ext) => (
+        {extensions.map((ext, idx) => (
           <div key={ext.id} className="glass-panel flex items-center justify-between gap-3 rounded-2xl p-3.5">
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-sm font-semibold">
+              <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                 <span className="truncate">{ext.name}</span>
                 <span className="text-[11px] text-white/45">v{ext.version}</span>
                 {ext.private && (
@@ -96,7 +113,29 @@ export function StorePanel({
                 </div>
               )}
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5">
+              {onMoveExtension && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Move priority up"
+                    disabled={idx === 0}
+                    onClick={() => void onMoveExtension(ext.id, -1)}
+                    className="rounded-full bg-white/[0.08] p-1.5 text-white/70 hover:bg-white/15 disabled:opacity-25"
+                  >
+                    <ArrowUp className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Move priority down"
+                    disabled={idx === extensions.length - 1}
+                    onClick={() => void onMoveExtension(ext.id, 1)}
+                    className="rounded-full bg-white/[0.08] p-1.5 text-white/70 hover:bg-white/15 disabled:opacity-25"
+                  >
+                    <ArrowDown className="h-3.5 w-3.5" />
+                  </button>
+                </>
+              )}
               {ext.pending_update && (
                 <button
                   onClick={() => void onApproveUpdate(ext.id)}
@@ -124,16 +163,23 @@ export function StorePanel({
 interface ProfileSheetProps {
   open: boolean;
   user: { authenticated?: boolean; display_name?: string; provider?: string; role?: string } | null;
-  capabilities: Record<string, string>;
+  capabilities: Record<string, unknown>;
   sessionUrl: string;
   onClose: () => void;
   onOpenLogin: () => void;
   onOpenStore: () => void;
+  onOpenSettings: () => void;
   onOpenTv: () => void;
   onOpenPassQr: () => void;
   onCreateSession: () => Promise<void>;
   onLogout: () => Promise<void>;
 }
+
+const CAPABILITY_LABELS: Record<string, string> = {
+  spotify_cdp: "Spotify Bridge",
+  ad_mute: "Ad-Mute",
+  connect_control: "Connect Control",
+};
 
 export function ProfileSheet({
   open,
@@ -143,6 +189,7 @@ export function ProfileSheet({
   onClose,
   onOpenLogin,
   onOpenStore,
+  onOpenSettings,
   onOpenTv,
   onOpenPassQr,
   onCreateSession,
@@ -150,9 +197,24 @@ export function ProfileSheet({
 }: ProfileSheetProps) {
   if (!open) return null;
 
+  const capPills = Object.entries(CAPABILITY_LABELS).map(([key, label]) => {
+    const active = capabilities[key] === "available";
+    return { key, label, active };
+  });
+
+  const privatePlugins = Array.isArray(capabilities.private_plugins_loaded)
+    ? (capabilities.private_plugins_loaded as string[])
+    : [];
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-xl sm:items-center sm:p-4">
-      <div className="glass-panel gpu-layer w-full max-w-md space-y-4 rounded-t-3xl p-5 sm:rounded-3xl">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-xl sm:items-center sm:p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="glass-panel gpu-layer w-full max-w-md space-y-4 rounded-t-3xl p-5 sm:rounded-3xl"
+      >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="grid h-11 w-11 place-items-center rounded-full bg-[#f43f72] text-base font-bold text-white">
@@ -161,7 +223,7 @@ export function ProfileSheet({
             <div>
               <div className="text-base font-bold">{user?.display_name || "Revera Listener"}</div>
               <div className="text-xs text-white/55">
-                {user?.provider || "local"} · {user?.role || "owner"}
+                {user?.provider === "oidc" ? "Home Assistant SSO" : user?.provider || "local"} · {user?.role || "owner"}
               </div>
             </div>
           </div>
@@ -192,11 +254,11 @@ export function ProfileSheet({
           <button
             onClick={() => {
               onClose();
-              void onCreateSession();
+              onOpenSettings();
             }}
             className="flex items-center justify-center gap-2 rounded-2xl bg-white/[0.08] px-3 py-3 text-xs font-semibold hover:bg-white/[0.14]"
           >
-            <Users className="h-4 w-4 text-sky-400" /> Group Session
+            <Sliders className="h-4 w-4 text-amber-400" /> Settings
           </button>
           <button
             onClick={() => {
@@ -210,11 +272,20 @@ export function ProfileSheet({
           <button
             onClick={() => {
               onClose();
+              void onCreateSession();
+            }}
+            className="flex items-center justify-center gap-2 rounded-2xl bg-white/[0.08] px-3 py-2.5 text-xs font-semibold hover:bg-white/[0.14]"
+          >
+            <Users className="h-4 w-4 text-sky-400" /> Group Session
+          </button>
+          <button
+            onClick={() => {
+              onClose();
               onOpenPassQr();
             }}
-            className="col-span-2 flex items-center justify-center gap-2 rounded-2xl bg-white/[0.08] px-3 py-2.5 text-xs font-semibold hover:bg-white/[0.14]"
+            className="flex items-center justify-center gap-2 rounded-2xl bg-white/[0.08] px-3 py-2.5 text-xs font-semibold hover:bg-white/[0.14]"
           >
-            <QrCode className="h-4 w-4 text-white/75" /> Revera PassSender QR Sync
+            <QrCode className="h-4 w-4 text-white/75" /> PassSender QR
           </button>
         </div>
 
@@ -231,16 +302,21 @@ export function ProfileSheet({
         )}
 
         <div className="flex flex-wrap gap-1.5">
-          {Object.entries(capabilities).map(([k, v]) => (
+          {capPills.map((cap) => (
             <span
-              key={k}
+              key={cap.key}
               className={`rounded-full px-2.5 py-1 text-[10px] font-medium ${
-                v === "available" ? "bg-[#1ed760]/15 text-[#1ed760]" : "bg-white/[0.07] text-white/50"
+                cap.active ? "bg-[#1ed760]/15 text-[#1ed760]" : "bg-white/[0.07] text-white/45"
               }`}
             >
-              {k}: {v}
+              {cap.label}: {cap.active ? "Ready" : "Off"}
             </span>
           ))}
+          {privatePlugins.length > 0 && (
+            <span className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[10px] font-medium text-white/70">
+              Bridge Plugin Active
+            </span>
+          )}
         </div>
 
         <button

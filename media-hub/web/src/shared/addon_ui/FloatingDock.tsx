@@ -21,6 +21,8 @@ export interface FloatingDockProps<T extends string = string> {
   className?: string;
 }
 
+const DOCK_SPRING = { type: "spring" as const, stiffness: 420, damping: 34 };
+
 export function FloatingDock<T extends string>({
   tabs,
   activeTab,
@@ -33,44 +35,48 @@ export function FloatingDock<T extends string>({
       className={`fixed inset-x-3 bottom-3 z-30 mx-auto flex max-w-lg items-center gap-2.5 sm:bottom-5 ${className}`}
       aria-label="Primary navigation"
     >
-      <div className="glass-pill flex flex-1 items-center justify-around rounded-full p-1.5">
+      <div className="glass-pill relative flex flex-1 items-center justify-around rounded-full p-1.5">
         {tabs.map((tab) => {
           const isActive = tab.activeMatch ?? activeTab === tab.id;
           return (
-            <button
+            <motion.button
               key={tab.id}
               type="button"
+              whileTap={{ scale: 0.94 }}
+              transition={DOCK_SPRING}
               onClick={() => onSelect(tab.id)}
               aria-current={isActive ? "page" : undefined}
-              className={`faserf-spring relative flex flex-1 flex-col items-center justify-center rounded-full py-2 text-[11px] font-semibold ${
+              className={`relative z-10 flex flex-1 flex-col items-center justify-center rounded-full py-2 text-[11px] font-semibold transition-colors ${
                 isActive ? "text-[#f43f72]" : "text-white/75 hover:text-white"
               }`}
             >
               {isActive && (
                 <motion.span
-                  layoutId="mobile-nav-pill"
-                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-full bg-white/[0.12]"
+                  layoutId="faserf-dock-pill"
+                  transition={DOCK_SPRING}
+                  className="absolute inset-0 -z-10 rounded-full bg-white/[0.12]"
                 />
               )}
-              <span className="relative z-10 mb-0.5 flex h-5 w-5 items-center justify-center">{tab.icon}</span>
-              <span className="relative z-10">{tab.label}</span>
-            </button>
+              <span className="mb-0.5 flex h-5 w-5 items-center justify-center">{tab.icon}</span>
+              {tab.label}
+            </motion.button>
           );
         })}
       </div>
 
       {actionButton && (
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.92 }}
+          transition={DOCK_SPRING}
           onClick={actionButton.onClick}
           aria-label={actionButton.ariaLabel}
-          className={`glass-pill faserf-spring grid h-[58px] w-[58px] shrink-0 place-items-center rounded-full active:scale-95 ${
+          className={`glass-pill grid h-[58px] w-[58px] shrink-0 place-items-center rounded-full transition-colors ${
             actionButton.active ? "text-[#f43f72]" : "text-white/85 hover:text-white"
           }`}
         >
           {actionButton.icon}
-        </button>
+        </motion.button>
       )}
     </nav>
   );

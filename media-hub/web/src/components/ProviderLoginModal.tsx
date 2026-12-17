@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { CheckCircle2, KeyRound, Loader2, QrCode, ShieldCheck, UserCheck, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { CheckCircle2, Cookie, KeyRound, Loader2, Monitor, QrCode, ShieldCheck, UserCheck, X } from "lucide-react";
 import { BASE, apiFetch } from "../lib/api";
 
 export interface OidcConfig {
@@ -29,10 +30,16 @@ export function ProviderLoginModal({
   onShowPassQr,
 }: ProviderLoginModalProps) {
   const [activeProvider, setActiveProvider] = useState<"spotify" | "youtube_music" | null>(null);
+  const [loginMode, setLoginMode] = useState<"stream" | "cookie" | "novnc">("stream");
   const [novncUrl, setNovncUrl] = useState("");
+  const [frameSrc, setFrameSrc] = useState("");
+  const [frameSize, setFrameSize] = useState<{ w: number; h: number }>({ w: 980, h: 720 });
+  const [cookieInput, setCookieInput] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [busyProvider, setBusyProvider] = useState<string | null>(null);
+  const wsRef = useRef<WebSocket | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
     if (!open || isAuthenticated || !oidc?.enabled || !oidc.force_sso) return;
@@ -43,7 +50,7 @@ export function ProviderLoginModal({
         if (res.url) window.location.href = res.url;
       })
       .catch(() => {});
-  }, [open, oidc]);
+  }, [open, isAuthenticated, oidc]);
 
   useEffect(() => {
     if (!open || !activeProvider) return;
@@ -72,7 +79,49 @@ export function ProviderLoginModal({
     };
   }, [open, activeProvider, onAuthenticated]);
 
+  useEffect(() => {
+    if (!open || !activeProvider || loginMode !== "stream") {
+      wsRef.current?.close();
+      wsRef.current = null;
+      return;
+    }
+    const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const ws = new WebSocket(`${wsProto}//${window.location.host}${BASE}/api/v1/auth/provider-login/stream`);
+    wsRef.current = ws;
+    ws.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(ev.data) as { type?: string; data?: string; width?: number; height?: number };
+        if (msg.type === "frame" && msg.data) {
+          setFrameSrc(`data:image/jpeg;base64,${msg.data}`);
+          if (msg.width && msg.height) setFrameSize({ w: msg.width, h: msg.height });
+        }
+      } catch {
+        // ignore malformed frame
+      }
+    };
+    return () => {
+      ws.close();
+      wsRef.current = null;
+    };
+  }, [open, activeProvider, loginMode]);
+
   if (!open) return null;
+
+  const sendStreamEvent = (payload: Record<string, unknown>) => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify(payload));
+    }
+  };
+
+  const mapCoords = (clientX: number, clientY: number) => {
+    const el = imgRef.current;
+    if (!el) return { x: 0, y: 0 };
+    const rect = el.getBoundingClientRect();
+    return {
+      x: Math.round(((clientX - rect.left) / Math.max(rect.width, 1)) * frameSize.w),
+      y: Math.round(((clientY - rect.top) / Math.max(rect.height, 1)) * frameSize.h),
+    };
+  };
 
   const startProviderLogin = async (provider: "spotify" | "youtube_music") => {
     setBusyProvider(provider);
@@ -87,11 +136,37 @@ export function ProviderLoginModal({
           body: JSON.stringify({ provider }),
         }
       );
-      if (!res.novnc_enabled) {
-        throw new Error("Interactive browser login (noVNC) is disabled in add-on config.");
-      }
-      setNovncUrl(`${BASE}/${res.novnc_url}`);
+      setNovncUrl(res.novnc_enabled ? `${BASE}/${res.novnc_url}` : "");
+      setLoginMode("stream");
       setActiveProvider(provider);
+    } catch (e) {
+      setErrorMsg((e as Error).message);
+    } finally {
+      setBusyProvider(null);
+    }
+  };
+
+  const submitCookieLogin = async () => {
+    if (!activeProvider || !cookieInput.trim()) return;
+    setBusyProvider("cookie");
+    setErrorMsg("");
+    try {
+      const res = await apiFetch<{ authenticated: boolean; display_name?: string }>(
+        "/api/v1/auth/provider-login/cookies",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider: activeProvider, cookie_value: cookieInput.trim() }),
+        }
+      );
+      if (res.authenticated) {
+        setStatusMsg(`Signed in as ${res.display_name || activeProvider}`);
+        setActiveProvider(null);
+        setCookieInput("");
+        await onAuthenticated();
+      } else {
+        setErrorMsg("Cookie accepted, but profile detection failed. Verify cookie value.");
+      }
     } catch (e) {
       setErrorMsg((e as Error).message);
     } finally {
@@ -126,15 +201,18 @@ export function ProviderLoginModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-3 backdrop-blur-2xl md:p-6">
-      <div
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/88 p-3 backdrop-blur-2xl md:p-6">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.97, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ type: "spring", stiffness: 360, damping: 30 }}
         className={`glass-panel gpu-layer relative flex flex-col overflow-hidden rounded-3xl ${
           activeProvider ? "h-[88vh] w-full max-w-4xl" : "w-full max-w-md p-6"
         }`}
       >
         {activeProvider ? (
           <>
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
               <div className="flex items-center gap-2.5">
                 <Loader2 className="h-4 w-4 animate-spin text-[#1ed760]" />
                 <div>
@@ -142,22 +220,152 @@ export function ProviderLoginModal({
                     Sign in with {activeProvider === "spotify" ? "Spotify" : "YouTube Music"}
                   </div>
                   <div className="text-[11px] text-white/55">
-                    Complete sign-in below — Revera detects your session automatically.
+                    Direct browser stream — Revera detects your session automatically.
                   </div>
                 </div>
               </div>
-              <button
-                onClick={() => setActiveProvider(null)}
-                className="rounded-full bg-white/10 p-2 text-white/75 hover:bg-white/20 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setLoginMode("stream")}
+                  className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
+                    loginMode === "stream" ? "bg-[#1ed760] text-black" : "bg-white/10 text-white/75"
+                  }`}
+                >
+                  <Monitor className="h-3 w-3" /> Browser Stream
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLoginMode("cookie")}
+                  className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
+                    loginMode === "cookie" ? "bg-[#1ed760] text-black" : "bg-white/10 text-white/75"
+                  }`}
+                >
+                  <Cookie className="h-3 w-3" /> Quick Cookie
+                </button>
+                {novncUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setLoginMode("novnc")}
+                    className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${
+                      loginMode === "novnc" ? "bg-white text-black" : "bg-white/10 text-white/75"
+                    }`}
+                  >
+                    noVNC
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setActiveProvider(null)}
+                  className="ml-1 rounded-full bg-white/10 p-2 text-white/75 hover:bg-white/20 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
-            <iframe
-              src={novncUrl}
-              title="Interactive Provider Login"
-              className="h-full w-full flex-1 border-0 bg-black"
-            />
+
+            {errorMsg && (
+              <div className="mx-4 mt-3 rounded-xl border border-red-500/35 bg-red-500/15 px-3 py-2 text-xs text-red-200">
+                {errorMsg}
+              </div>
+            )}
+
+            {loginMode === "stream" ? (
+              <div
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+                    e.preventDefault();
+                    sendStreamEvent({ type: "text", text: e.key });
+                  } else {
+                    if (e.key === "Backspace" || e.key === "Enter" || e.key === "Tab") e.preventDefault();
+                    sendStreamEvent({
+                      type: "key",
+                      action: "keyDown",
+                      key: e.key,
+                      code: e.code,
+                      keyCode: e.keyCode,
+                    });
+                  }
+                }}
+                onPaste={(e) => {
+                  const text = e.clipboardData.getData("text");
+                  if (text) {
+                    e.preventDefault();
+                    sendStreamEvent({ type: "text", text });
+                  }
+                }}
+                className="relative flex flex-1 items-center justify-center overflow-hidden bg-black outline-none"
+              >
+                {frameSrc ? (
+                  <img
+                    ref={imgRef}
+                    src={frameSrc}
+                    alt="Browser Login Stream"
+                    draggable={false}
+                    onMouseDown={(e) => {
+                      const pt = mapCoords(e.clientX, e.clientY);
+                      sendStreamEvent({ type: "mouse", action: "mousePressed", ...pt, button: "left", clickCount: 1 });
+                    }}
+                    onMouseUp={(e) => {
+                      const pt = mapCoords(e.clientX, e.clientY);
+                      sendStreamEvent({ type: "mouse", action: "mouseReleased", ...pt, button: "left", clickCount: 1 });
+                    }}
+                    onWheel={(e) => {
+                      const pt = mapCoords(e.clientX, e.clientY);
+                      sendStreamEvent({
+                        type: "mouse",
+                        action: "mouseWheel",
+                        ...pt,
+                        deltaX: e.deltaX,
+                        deltaY: e.deltaY,
+                      });
+                    }}
+                    className="max-h-full max-w-full cursor-pointer object-contain select-none"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center gap-3 text-xs text-white/60">
+                    <Loader2 className="h-6 w-6 animate-spin text-[#1ed760]" />
+                    <span>Connecting lightweight CDP browser stream...</span>
+                  </div>
+                )}
+              </div>
+            ) : loginMode === "cookie" ? (
+              <div className="flex flex-1 flex-col justify-center gap-4 p-6">
+                <div className="mx-auto w-full max-w-md space-y-3">
+                  <h3 className="text-base font-bold text-white">
+                    Instant {activeProvider === "spotify" ? "Spotify (sp_dc)" : "YouTube Music (SAPISID)"} Cookie Login
+                  </h3>
+                  <p className="text-xs text-white/60">
+                    Paste your{" "}
+                    <code className="rounded bg-white/10 px-1.5 py-0.5 text-[#1ed760]">
+                      {activeProvider === "spotify" ? "sp_dc" : "SAPISID"}
+                    </code>{" "}
+                    cookie from your browser DevTools (Application → Cookies).
+                  </p>
+                  <input
+                    value={cookieInput}
+                    onChange={(e) => setCookieInput(e.target.value)}
+                    placeholder={activeProvider === "spotify" ? "AQB..." : "Paste SAPISID value..."}
+                    className="w-full rounded-2xl border border-white/15 bg-black/50 px-4 py-3 text-sm text-white outline-none focus:border-[#1ed760]"
+                  />
+                  <button
+                    type="button"
+                    disabled={busyProvider === "cookie" || !cookieInput.trim()}
+                    onClick={() => void submitCookieLogin()}
+                    className="w-full rounded-full bg-[#1ed760] py-3 text-sm font-bold text-black disabled:opacity-50"
+                  >
+                    {busyProvider === "cookie" ? "Verifying..." : "Sign In Instantly"}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <iframe
+                src={novncUrl}
+                title="Interactive Provider Login"
+                className="h-full w-full flex-1 border-0 bg-black"
+              />
+            )}
           </>
         ) : (
           <>
@@ -246,7 +454,7 @@ export function ProviderLoginModal({
             </div>
           </>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 }

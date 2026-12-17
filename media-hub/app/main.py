@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import json
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -56,6 +57,8 @@ class MediaHubState:
         self.allowed_spotify_accounts = list(self.options.get("allowed_spotify_accounts") or [])
         self.allowed_youtube_accounts = list(self.options.get("allowed_youtube_accounts") or [])
         self.public_guest_mode_enabled = bool(self.options.get("public_guest_mode_enabled", False))
+        self._ui_prefs_path = DATA_DIR / "ui_settings.json"
+        self.ui_prefs: dict[str, Any] = self._load_ui_prefs()
 
         self.db = DatabaseManager(
             DATA_DIR / "media_hub.db",
@@ -132,17 +135,61 @@ class MediaHubState:
             "active_group_sessions": len(self.group_sessions.sessions),
         }
 
+    def _load_ui_prefs(self) -> dict[str, Any]:
+        defaults: dict[str, Any] = {
+            "audio_format": str(self.options.get("audio_format") or "flac"),
+            "audio_bitrate": str(self.options.get("audio_bitrate") or "320k"),
+            "crossfade_s": 4,
+            "amoled_mode": False,
+            "accent_color": "#1ed760",
+            "builtin_fallback": True,
+            "normalize_volume": True,
+        }
+        if self._ui_prefs_path.is_file():
+            try:
+                saved = json.loads(self._ui_prefs_path.read_text(encoding="utf-8"))
+                if isinstance(saved, dict):
+                    defaults.update(saved)
+            except (OSError, ValueError):
+                pass
+        return defaults
+
+    def save_ui_prefs(self, updates: dict[str, Any]) -> dict[str, Any]:
+        allowed = {"audio_format", "audio_bitrate", "crossfade_s", "amoled_mode", "accent_color", "builtin_fallback", "normalize_volume"}
+        for k, v in updates.items():
+            if k in allowed:
+                self.ui_prefs[k] = v
+        try:
+            self._ui_prefs_path.parent.mkdir(parents=True, exist_ok=True)
+            self._ui_prefs_path.write_text(json.dumps(self.ui_prefs, indent=2), encoding="utf-8")
+        except OSError as exc:
+            _LOGGER.warning("Could not persist UI settings: %s", exc)
+        return dict(self.ui_prefs)
+
     def home_shelves(self) -> list[dict[str, Any]]:
         raw = self.extensions.call_additive("home", {})
         return normalize_home_shelves(raw)
 
+    async def warm_extensions(self) -> None:
+        """Emit 'online' event & warm 'status' hooks so freshhome/soundcloud populate immediately."""
+        try:
+            await asyncio.to_thread(self.extensions.call_additive, "status", {})
+            await asyncio.to_thread(self.extensions.emit_event, "online", {})
+            await self.ws_bus.broadcast("extensions_updated", {"reason": "warmed"})
+        except Exception as exc:  # noqa: BLE001
+            _LOGGER.debug("Extension warmup error: %s", exc)
+
     async def _adaptive_sync_loop(self) -> None:
         last_ext_check = 0.0
+        last_online_emit = asyncio.get_running_loop().time()
         while True:
             try:
                 await self.group_sessions.cleanup_inactive_sessions()
                 await self.db.prune_expired_cache(self.cache.max_mb)
                 now = asyncio.get_running_loop().time()
+                if (now - last_online_emit) >= 1800.0:
+                    last_online_emit = now
+                    await asyncio.to_thread(self.extensions.emit_event, "online", {})
                 if self.options.get("auto_update_plugins") and (now - last_ext_check) >= 21600.0:
                     last_ext_check = now
                     gh_tok = str(self.options.get("github_token") or "")
@@ -218,6 +265,7 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
         )
     )
     asyncio.create_task(state.extensions.bootstrap_from_options(state.options))
+    asyncio.create_task(state.warm_extensions())
     asyncio.create_task(state.cdp.ensure_connected())
     state._bg_sync_task = asyncio.create_task(state._adaptive_sync_loop())
     state.mdns.start()

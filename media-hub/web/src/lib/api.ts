@@ -4,9 +4,29 @@ export interface TrackItem {
   subtitle?: string;
   artwork?: string;
   uri?: string;
+  provider?: string;
+  album?: string;
   duration_s?: number;
   isrc?: string;
   objectUrl?: string;
+  streamUrl?: string;
+}
+
+export interface UiPrefs {
+  audio_format: string;
+  audio_bitrate: string;
+  crossfade_s: number;
+  amoled_mode: boolean;
+  accent_color: string;
+  builtin_fallback: boolean;
+  normalize_volume: boolean;
+}
+
+export interface CastDevice {
+  id: string;
+  name: string;
+  model?: string;
+  kind?: "chromecast" | "home_assistant" | string;
 }
 
 export interface HomeShelf {

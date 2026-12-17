@@ -13,6 +13,7 @@ from pydantic import BaseModel
 
 from .audio_pipeline import MIME_TYPES
 from .auth import AuthPrincipal, require_principal
+from .search_normalizer import normalize_search_entries
 from .store_models import build_custom_extension_ai_guide
 
 _LOGGER = logging.getLogger("media_hub.routes")
@@ -130,16 +131,23 @@ def build_router(state: Any) -> APIRouter:
     ) -> dict[str, Any]:
         import asyncio
 
-        ext_hits = await asyncio.to_thread(state.extensions.call_additive, "search", {"query": q, "limit": limit})
-        bridge_hits = (
-            None
+        if not q.strip():
+            return {"query": q, "items": [], "results": [], "bridge": None, "extensions": []}
+
+        ext_task = asyncio.to_thread(state.extensions.call_additive, "search", {"query": q, "limit": limit})
+        bridge_task = (
+            asyncio.sleep(0, result=None)
             if principal.role == "guest"
-            else await state.query_private_bridge("search", {"query": q, "limit": limit})
+            else state.query_private_bridge("search", {"query": q, "limit": limit})
         )
-        results = list(ext_hits)
-        if bridge_hits:
-            results.insert(0, {"extension_id": "private.spotify.cdp.bridge", "result": bridge_hits})
-        return {"query": q, "bridge": bridge_hits, "extensions": ext_hits, "results": results}
+        ext_hits, bridge_hits = await asyncio.gather(ext_task, bridge_task, return_exceptions=True)
+        ext_list = ext_hits if isinstance(ext_hits, list) else []
+        bridge_val = None if isinstance(bridge_hits, Exception) else bridge_hits
+        results = list(ext_list)
+        if bridge_val:
+            results.insert(0, {"extension_id": "private.spotify.cdp.bridge", "result": bridge_val})
+        items = normalize_search_entries(results)
+        return {"query": q, "items": items, "bridge": bridge_val, "extensions": ext_list, "results": results}
 
     @router.get("/api/v1/library", dependencies=user_auth)
     async def get_library(
@@ -156,8 +164,14 @@ def build_router(state: Any) -> APIRouter:
     @router.get("/api/v1/home", dependencies=user_auth)
     @router.get("/api/v1/library/home", dependencies=user_auth)
     async def get_home_shelves() -> dict[str, Any]:
+        import asyncio
+
+        shelves = await asyncio.to_thread(state.home_shelves)
+        if not shelves:
+            await state.warm_extensions()
+            shelves = await asyncio.to_thread(state.home_shelves)
         return {
-            "shelves": state.home_shelves(),
+            "shelves": shelves,
             "ui_look": state.extensions.active_ui_look(),
         }
 
@@ -341,8 +355,13 @@ def build_router(state: Any) -> APIRouter:
 
     @router.get("/api/v1/pass/qr", dependencies=admin_auth)
     async def create_pass_qr(request: Request) -> dict[str, Any]:
-        host_header = (request.headers.get("host") or "").split(":")[0]
-        host_override = host_header if host_header.startswith(("10.", "192.168.", "172.")) else None
+        from urllib.parse import urlparse
+
+        fwd_host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(":")[0].strip()
+        pub_host = urlparse(state.public_url).hostname or "" if state.public_url else ""
+        host_override = pub_host or (
+            fwd_host if fwd_host and not fwd_host.startswith(("127.", "172.30.", "localhost")) else None
+        )
         sess = state.pass_receiver.create_session(host_override=host_override)
         return {
             "invite_uri": sess.invite_uri(),
@@ -370,11 +389,94 @@ def build_router(state: Any) -> APIRouter:
             media_type=MIME_TYPES[chosen],
         )
 
+    @router.get("/api/v1/settings", dependencies=user_auth)
+    async def get_settings() -> dict[str, Any]:
+        return {
+            "prefs": dict(state.ui_prefs),
+            "public_guest_mode_enabled": state.public_guest_mode_enabled,
+            "novnc_enabled": state.novnc_enabled,
+            "public_url": state.public_url,
+            "db_backend": state.db.backend,
+        }
+
+    @router.post("/api/v1/settings", dependencies=user_auth)
+    async def update_settings(payload: dict[str, Any]) -> dict[str, Any]:
+        updated = state.save_ui_prefs(payload)
+        return {"ok": True, "prefs": updated}
+
+    @router.post("/api/v1/cache/clear", dependencies=admin_auth)
+    async def clear_cache() -> dict[str, Any]:
+        await state.db.prune_expired_cache(0)
+        return {"ok": True}
+
     @router.get("/api/v1/cast/devices", dependencies=user_auth)
     async def list_cast_devices() -> dict[str, Any]:
-        return {
-            "devices": state.audio.discover_chromecasts(),
-        }
+        devices: list[dict[str, Any]] = []
+        for cc in state.audio.discover_chromecasts():
+            devices.append({**cc, "kind": "chromecast"})
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        if sup_tok:
+            try:
+                async with httpx.AsyncClient(timeout=3.0) as client:
+                    resp = await client.get(
+                        "http://supervisor/core/api/states",
+                        headers={"Authorization": f"Bearer {sup_tok}"},
+                    )
+                    if resp.status_code == 200:
+                        for st in resp.json():
+                            eid = str(st.get("entity_id") or "")
+                            if eid.startswith("media_player.") and st.get("state") != "unavailable":
+                                attrs = st.get("attributes") or {}
+                                devices.append(
+                                    {
+                                        "id": eid,
+                                        "name": str(attrs.get("friendly_name") or eid),
+                                        "model": str(st.get("state") or "ready"),
+                                        "kind": "home_assistant",
+                                    }
+                                )
+            except Exception as exc:  # noqa: BLE001
+                _LOGGER.debug("HA media_player discovery skipped: %s", exc)
+        return {"devices": devices}
+
+    @router.post("/api/v1/cast/ha-play", dependencies=user_auth)
+    async def cast_to_ha_player(
+        payload: dict[str, Any],
+        request: Request,
+        principal: AuthPrincipal = Depends(_get_user),
+    ) -> dict[str, Any]:
+        entity_id = str(payload.get("entity_id") or "")
+        track_url = str(payload.get("track_url") or "")
+        title = str(payload.get("title") or "Revera Media Hub")
+        if not entity_id.startswith("media_player."):
+            raise HTTPException(status_code=400, detail="Invalid media_player entity_id")
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        if not sup_tok:
+            raise HTTPException(status_code=503, detail="Home Assistant Supervisor API unavailable")
+        proto = request.headers.get("X-Forwarded-Proto") or request.url.scheme or "http"
+        host = request.headers.get("X-Forwarded-Host") or request.headers.get("Host") or f"127.0.0.1:{state.port}"
+        media_url = track_url
+        if track_url:
+            signed = state.cast.create_signed_stream_url(
+                user_id=principal.user_id,
+                track_url=track_url,
+                base_url=f"{proto}://{host}",
+            )
+            media_url = signed["stream_url"]
+        async with httpx.AsyncClient(timeout=6.0) as client:
+            resp = await client.post(
+                "http://supervisor/core/api/services/media_player/play_media",
+                headers={"Authorization": f"Bearer {sup_tok}", "Content-Type": "application/json"},
+                json={
+                    "entity_id": entity_id,
+                    "media_content_id": media_url,
+                    "media_content_type": "music",
+                    "extra": {"title": title},
+                },
+            )
+            if resp.status_code >= 400:
+                raise HTTPException(status_code=502, detail=f"HA cast failed ({resp.status_code})")
+        return {"ok": True, "entity_id": entity_id, "stream_url": media_url}
 
     @router.get("/api/v1/debug/diagnostics", dependencies=admin_auth)
     async def debug_diagnostics() -> dict[str, Any]:

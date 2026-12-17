@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import uuid
 from typing import TYPE_CHECKING, Any
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
@@ -27,6 +28,11 @@ class LoginRequest(BaseModel):
 
 class ProviderLoginStartRequest(BaseModel):
     provider: str = "spotify"
+
+
+class ProviderCookieLoginRequest(BaseModel):
+    provider: str = "spotify"
+    cookie_value: str
 
 
 def _normalize_provider(raw: str) -> str:
@@ -262,9 +268,144 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             "ok": True,
             "provider": norm_prov,
             "cdp_connected": state.cdp.connected,
+            "stream_ws": "api/v1/auth/provider-login/stream",
             "novnc_enabled": state.novnc_enabled,
             "novnc_url": "novnc/vnc.html?autoconnect=1&resize=scale&path=websockify",
         }
+
+    @router.post("/api/v1/auth/provider-login/cookies")
+    async def provider_login_cookies(req: ProviderCookieLoginRequest, response: Response) -> dict[str, Any]:
+        """Instant cookie import (e.g., sp_dc for Spotify) without VNC."""
+        norm_prov = _normalize_provider(req.provider)
+        val = req.cookie_value.strip()
+        if not val:
+            raise HTTPException(status_code=400, detail="Cookie value cannot be empty")
+        if not await state.cdp.ensure_connected():
+            raise HTTPException(status_code=503, detail="Chromium CDP is not connected")
+        if norm_prov == "spotify":
+            clean_val = val.split("sp_dc=", 1)[1].split(";", 1)[0].strip() if "sp_dc=" in val else val
+            await state.cdp.send(
+                "Network.setCookie",
+                {
+                    "name": "sp_dc",
+                    "value": clean_val,
+                    "domain": ".spotify.com",
+                    "path": "/",
+                    "secure": True,
+                    "httpOnly": True,
+                },
+            )
+            await state.cdp.send("Page.navigate", {"url": "https://open.spotify.com"}, timeout_s=5.0)
+        else:
+            clean_val = val.split("SAPISID=", 1)[1].split(";", 1)[0].strip() if "SAPISID=" in val else val
+            await state.cdp.send(
+                "Network.setCookie",
+                {
+                    "name": "SAPISID",
+                    "value": clean_val,
+                    "domain": ".youtube.com",
+                    "path": "/",
+                    "secure": True,
+                },
+            )
+            await state.cdp.send("Page.navigate", {"url": "https://music.youtube.com"}, timeout_s=5.0)
+        await asyncio.sleep(1.5)
+        return await provider_login_poll(response=response, provider=norm_prov)
+
+    @router.websocket("/api/v1/auth/provider-login/stream")
+    async def provider_login_stream(websocket: WebSocket) -> None:
+        """Lightweight CDP Screencast + Input WebSocket replacing clunky full-desktop noVNC."""
+        ticket = websocket.cookies.get("revera_login_ticket", "")
+        ticket_data = state.auth.verify_token(ticket)
+        allowed = bool(ticket_data and ticket_data.get("purpose") == "provider_login")
+        if not allowed:
+            sess = websocket.cookies.get("revera_session", "")
+            allowed = bool(state.auth.verify_token(sess))
+        if not allowed and websocket.headers.get("X-Ingress-Path"):
+            allowed = True
+        if not allowed:
+            await websocket.close(code=1008)
+            return
+
+        if not await state.cdp.ensure_connected():
+            await websocket.close(code=1013)
+            return
+
+        await websocket.accept()
+        await state.cdp.send(
+            "Emulation.setDeviceMetricsOverride",
+            {"width": 980, "height": 720, "deviceScaleFactor": 1, "mobile": False},
+        )
+
+        async def _on_frame(params: dict[str, Any]) -> None:
+            data = params.get("data")
+            sid = params.get("sessionId")
+            meta = params.get("metadata") or {}
+            if data:
+                try:
+                    await websocket.send_json(
+                        {
+                            "type": "frame",
+                            "data": data,
+                            "width": meta.get("deviceWidth", 980),
+                            "height": meta.get("deviceHeight", 720),
+                        }
+                    )
+                except Exception:  # noqa: BLE001
+                    return
+            if sid is not None:
+                try:
+                    await state.cdp.send("Page.screencastFrameAck", {"sessionId": sid}, timeout_s=2.0)
+                except Exception:  # noqa: BLE001
+                    pass
+
+        state.cdp.add_event_listener("Page.screencastFrame", _on_frame)
+        try:
+            await state.cdp.send(
+                "Page.startScreencast",
+                {"format": "jpeg", "quality": 78, "maxWidth": 980, "maxHeight": 720, "everyNthFrame": 1},
+            )
+            while True:
+                raw = await websocket.receive_text()
+                ev = json.loads(raw)
+                kind = ev.get("type")
+                if kind == "mouse":
+                    await state.cdp.send(
+                        "Input.dispatchMouseEvent",
+                        {
+                            "type": str(ev.get("action") or "mouseMoved"),
+                            "x": float(ev.get("x") or 0),
+                            "y": float(ev.get("y") or 0),
+                            "button": str(ev.get("button") or "left"),
+                            "clickCount": int(ev.get("clickCount") or 1),
+                            "deltaX": float(ev.get("deltaX") or 0),
+                            "deltaY": float(ev.get("deltaY") or 0),
+                        },
+                        timeout_s=2.0,
+                    )
+                elif kind == "text":
+                    await state.cdp.send("Input.insertText", {"text": str(ev.get("text") or "")}, timeout_s=2.0)
+                elif kind == "key":
+                    await state.cdp.send(
+                        "Input.dispatchKeyEvent",
+                        {
+                            "type": str(ev.get("action") or "keyDown"),
+                            "key": str(ev.get("key") or ""),
+                            "code": str(ev.get("code") or ""),
+                            "windowsVirtualKeyCode": int(ev.get("keyCode") or 0),
+                        },
+                        timeout_s=2.0,
+                    )
+        except WebSocketDisconnect:
+            pass
+        except Exception:  # noqa: BLE001
+            pass
+        finally:
+            state.cdp.remove_event_listener("Page.screencastFrame", _on_frame)
+            try:
+                await state.cdp.send("Page.stopScreencast", {}, timeout_s=2.0)
+            except Exception:  # noqa: BLE001
+                pass
 
     @router.get("/api/v1/auth/provider-login/poll")
     async def provider_login_poll(response: Response, provider: str = "spotify") -> dict[str, Any]:

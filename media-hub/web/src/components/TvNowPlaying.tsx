@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -13,58 +13,86 @@ import {
   SkipBack,
   SkipForward,
 } from "lucide-react";
-import { BASE, TrackItem, apiFetch } from "../lib/api";
+import { BASE, CastDevice, TrackItem, apiFetch } from "../lib/api";
 import { MeshBackdrop } from "./MeshBackdrop";
 
 interface TvNowPlayingProps {
   track: TrackItem | null;
   isPlaying: boolean;
   colors: [string, string, string];
+  currentTime: number;
+  duration: number;
+  shuffle: boolean;
+  repeat: boolean;
+  liked: boolean;
   lyrics: string[];
   queue: TrackItem[];
   onBack: () => void;
   onTogglePlay: () => void;
   onPrev: () => void;
   onNext: () => void;
+  onSeek: (s: number) => void;
+  onToggleShuffle: () => void;
+  onToggleRepeat: () => void;
+  onToggleLike: () => void;
   onSelectTrack: (track: TrackItem) => void;
 }
 
 type SideTab = "lyrics" | "queue" | "devices";
 
+function fmtTime(sec: number): string {
+  if (!Number.isFinite(sec) || sec <= 0) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
 export function TvNowPlaying({
   track,
   isPlaying,
   colors,
+  currentTime,
+  duration,
+  shuffle,
+  repeat,
+  liked,
   lyrics,
   queue,
   onBack,
   onTogglePlay,
   onPrev,
   onNext,
+  onSeek,
+  onToggleShuffle,
+  onToggleRepeat,
+  onToggleLike,
   onSelectTrack,
 }: TvNowPlayingProps) {
   const [sideTab, setSideTab] = useState<SideTab>("lyrics");
-  const [shuffle, setShuffle] = useState(false);
-  const [repeat, setRepeat] = useState(false);
-  const [liked, setLiked] = useState(false);
-  const [devices, setDevices] = useState<{ id: string; name: string }[]>([]);
-  const [progress, setProgress] = useState(18);
+  const [devices, setDevices] = useState<CastDevice[]>([]);
+  const activeLyricRef = useRef<HTMLParagraphElement | null>(null);
+
+  const activeIdx = lyrics.length
+    ? Math.min(lyrics.length - 1, Math.floor(duration > 0 ? (currentTime / duration) * lyrics.length : currentTime / 4))
+    : 0;
 
   useEffect(() => {
-    if (!isPlaying) return;
-    const t = window.setInterval(() => setProgress((p) => (p >= 100 ? 0 : p + 0.5)), 500);
-    return () => window.clearInterval(t);
-  }, [isPlaying]);
+    if (sideTab === "lyrics" && activeLyricRef.current) {
+      activeLyricRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [sideTab, activeIdx]);
 
   useEffect(() => {
     if (sideTab !== "devices") return;
-    void apiFetch<{ devices?: { id: string; name: string }[] }>("/api/v1/cast/devices")
+    void apiFetch<{ devices?: CastDevice[] }>("/api/v1/cast/devices")
       .then((res) => setDevices(res.devices || []))
       .catch(() => setDevices([]));
   }, [sideTab]);
 
+  const pct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+
   return (
-    <div className="relative flex min-h-[82vh] flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-black/70 p-8">
+    <div className="relative flex min-h-[82vh] flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-black/75 p-8">
       <MeshBackdrop colors={colors} amoled={false} />
 
       <div className="relative z-10 flex items-center justify-between">
@@ -99,13 +127,21 @@ export function TvNowPlaying({
 
       <div className="relative z-10 my-6 grid flex-1 grid-cols-1 items-center gap-10 lg:grid-cols-12">
         <div className="flex flex-col items-center text-center lg:col-span-6">
-          <motion.img
-            src={track?.artwork || `${BASE}/icon.png`}
-            alt={track?.title || "Artwork"}
-            animate={{ scale: isPlaying ? 1 : 0.94 }}
-            transition={{ type: "spring", stiffness: 280, damping: 28 }}
-            className="aspect-square w-64 rounded-3xl object-cover shadow-[0_28px_80px_rgba(0,0,0,0.75)] xl:w-80"
-          />
+          <div className="relative">
+            <div
+              className={`pointer-events-none absolute -inset-4 rounded-[2rem] opacity-60 blur-2xl ${
+                isPlaying ? "faserf-ambient-glow" : "opacity-25"
+              }`}
+              style={{ background: `radial-gradient(circle, ${colors[0]}, ${colors[1]} 60%, transparent)` }}
+            />
+            <motion.img
+              src={track?.artwork || `${BASE}/icon.png`}
+              alt={track?.title || "Artwork"}
+              animate={{ scale: isPlaying ? 1 : 0.93 }}
+              transition={{ type: "spring", stiffness: 280, damping: 28 }}
+              className="relative aspect-square w-64 rounded-3xl object-cover shadow-[0_28px_80px_rgba(0,0,0,0.75)] xl:w-80"
+            />
+          </div>
           <h2 className="mt-6 max-w-md truncate text-3xl font-bold tracking-tight">
             {track?.title || "Ready to Play"}
           </h2>
@@ -113,14 +149,32 @@ export function TvNowPlaying({
             {track?.artist || "Pick a track from Home, Search, or Library"}
           </p>
 
-          <div className="mt-5 h-1.5 w-full max-w-md overflow-hidden rounded-full bg-white/15">
-            <div className="h-full rounded-full bg-[#1ed760] transition-all" style={{ width: `${progress}%` }} />
+          <div className="mt-5 w-full max-w-md space-y-1.5">
+            <div className="relative flex items-center">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+                <div className="h-full rounded-full bg-[#1ed760] transition-[width] duration-150" style={{ width: `${pct}%` }} />
+              </div>
+              <input
+                type="range"
+                aria-label="Seek"
+                min={0}
+                max={Math.max(duration, 1)}
+                step={1}
+                value={Math.min(currentTime, Math.max(duration, 1))}
+                onChange={(e) => onSeek(Number(e.target.value))}
+                className="absolute inset-0 h-5 w-full cursor-pointer opacity-0"
+              />
+            </div>
+            <div className="flex justify-between text-xs font-medium tabular-nums text-white/50">
+              <span>{fmtTime(currentTime)}</span>
+              <span>{fmtTime(duration)}</span>
+            </div>
           </div>
 
-          <div className="mt-6 flex items-center gap-3">
+          <div className="mt-5 flex items-center gap-3">
             <button
               data-tv-focusable="true"
-              onClick={() => setShuffle((s) => !s)}
+              onClick={onToggleShuffle}
               className={`tv-focus rounded-full p-3 ${shuffle ? "text-[#1ed760]" : "text-white/60"}`}
             >
               <Shuffle className="h-5 w-5" />
@@ -148,14 +202,14 @@ export function TvNowPlaying({
             </button>
             <button
               data-tv-focusable="true"
-              onClick={() => setRepeat((r) => !r)}
+              onClick={onToggleRepeat}
               className={`tv-focus rounded-full p-3 ${repeat ? "text-[#1ed760]" : "text-white/60"}`}
             >
               <Repeat className="h-5 w-5" />
             </button>
             <button
               data-tv-focusable="true"
-              onClick={() => setLiked((l) => !l)}
+              onClick={onToggleLike}
               className={`tv-focus rounded-full p-3 ${liked ? "text-[#f43f72]" : "text-white/60"}`}
             >
               <Heart className={`h-5 w-5 ${liked ? "fill-current" : ""}`} />
@@ -163,17 +217,26 @@ export function TvNowPlaying({
           </div>
         </div>
 
-        <div className="glass-panel h-[420px] overflow-y-auto rounded-3xl p-6 lg:col-span-6">
+        <div className="glass-panel no-scrollbar h-[420px] overflow-y-auto rounded-3xl p-6 lg:col-span-6">
           {sideTab === "lyrics" && (
             <div className="space-y-3">
               {lyrics.length === 0 ? (
                 <p className="text-sm text-white/50">Synced lyrics will appear here once a track plays.</p>
               ) : (
-                lyrics.map((line, i) => (
-                  <p key={i} className="text-lg font-semibold leading-relaxed text-white/85">
-                    {line}
-                  </p>
-                ))
+                lyrics.map((line, i) => {
+                  const active = i === activeIdx;
+                  return (
+                    <p
+                      key={i}
+                      ref={active ? activeLyricRef : null}
+                      className={`text-lg font-semibold leading-relaxed transition-opacity ${
+                        active ? "text-white" : "text-white/40"
+                      }`}
+                    >
+                      {line}
+                    </p>
+                  );
+                })
               )}
             </div>
           )}
@@ -202,19 +265,31 @@ export function TvNowPlaying({
           {sideTab === "devices" && (
             <div className="space-y-2">
               {devices.length === 0 ? (
-                <p className="text-sm text-white/50">No LAN Chromecast or Connect devices discovered yet.</p>
+                <p className="text-sm text-white/50">No LAN Chromecast or HA speakers discovered yet.</p>
               ) : (
                 devices.map((dev) => (
                   <button
                     key={dev.id}
                     data-tv-focusable="true"
-                    onClick={() =>
-                      void apiFetch("/api/v1/cast/play", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ device_id: dev.id, title: track?.title || "Revera Media Hub" }),
-                      })
-                    }
+                    onClick={() => {
+                      if (dev.kind === "home_assistant") {
+                        void apiFetch("/api/v1/cast/ha-play", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            entity_id: dev.id,
+                            track_url: track?.streamUrl || "",
+                            title: track?.title || "Revera Media Hub",
+                          }),
+                        });
+                      } else {
+                        void apiFetch("/api/v1/cast/play", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ device_id: dev.id, title: track?.title || "Revera Media Hub" }),
+                        });
+                      }
+                    }}
                     className="tv-focus flex w-full items-center justify-between rounded-2xl bg-white/[0.06] px-4 py-3 text-sm font-semibold hover:bg-white/[0.12]"
                   >
                     <span>{dev.name}</span>

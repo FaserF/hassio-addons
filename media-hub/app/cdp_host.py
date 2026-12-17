@@ -26,6 +26,7 @@ class CdpBridge:
         self._ws_url: str = ""
         self._msg_id = 0
         self._pending: dict[int, asyncio.Future[dict[str, Any]]] = {}
+        self._event_listeners: dict[str, list[Any]] = {}
         self._inbound_messages: list[str] = []
         self._msg_lock = threading.Lock()
         self._reader_task: asyncio.Task[None] | None = None
@@ -78,6 +79,14 @@ class CdpBridge:
             _LOGGER.debug("CDP not ready yet: %s", exc)
             return False
 
+    def add_event_listener(self, method: str, callback: Any) -> None:
+        self._event_listeners.setdefault(method, []).append(callback)
+
+    def remove_event_listener(self, method: str, callback: Any) -> None:
+        listeners = self._event_listeners.get(method)
+        if listeners and callback in listeners:
+            listeners.remove(callback)
+
     async def _read_loop(self) -> None:
         try:
             async for raw in self._ws:
@@ -95,6 +104,15 @@ class CdpBridge:
                         with self._msg_lock:
                             self._inbound_messages.append(str(params.get("payload") or ""))
                             self._inbound_messages = self._inbound_messages[-256:]
+                elif msg.get("method"):
+                    m = str(msg["method"])
+                    for cb in list(self._event_listeners.get(m) or []):
+                        try:
+                            res = cb(msg.get("params") or {})
+                            if asyncio.iscoroutine(res):
+                                asyncio.create_task(res)
+                        except Exception:  # noqa: BLE001
+                            pass
         except Exception as exc:  # noqa: BLE001
             _LOGGER.debug("CDP read loop closed: %s", exc)
         finally:

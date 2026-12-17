@@ -3,26 +3,30 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Bell,
   Cast,
+  Copy,
   Home,
   Library,
+  Loader2,
   Maximize2,
   Pause,
   Play,
+  Plus,
   QrCode,
   Search,
   SkipBack,
   SkipForward,
+  Sliders,
   Store,
   Tv,
   Users,
-  X,
 } from "lucide-react";
-import { ImmersivePlayer } from "./components/ImmersivePlayer";
-import { MeshBackdrop } from "./components/MeshBackdrop";
-import { FloatingDock } from "./shared/addon_ui";
+import { CastModal } from "./components/CastModal";
 import { HomeView } from "./components/HomeView";
+import { ImmersivePlayer } from "./components/ImmersivePlayer";
 import { LibraryView } from "./components/LibraryView";
+import { MeshBackdrop } from "./components/MeshBackdrop";
 import { OidcConfig, ProviderLoginModal } from "./components/ProviderLoginModal";
+import { SettingsModal } from "./components/SettingsModal";
 import { ProfileSheet, StorePanel } from "./components/StoreAndProfile";
 import { TvView } from "./components/TvView";
 import {
@@ -30,11 +34,13 @@ import {
   ExtensionSummary,
   HomeShelf,
   TrackItem,
+  UiPrefs,
   apiFetch,
   extractDominantColors,
   listOpfsTracks,
   saveTrackOpfs,
 } from "./lib/api";
+import { FloatingDock, ModalSheet, ToastBar } from "./shared/addon_ui";
 
 type Tab = "home" | "search" | "library" | "store";
 
@@ -48,6 +54,16 @@ interface AuthInfo {
   oidc?: OidcConfig;
 }
 
+const DEFAULT_PREFS: UiPrefs = {
+  audio_format: "flac",
+  audio_bitrate: "320k",
+  crossfade_s: 4,
+  amoled_mode: false,
+  accent_color: "#1ed760",
+  builtin_fallback: true,
+  normalize_volume: true,
+};
+
 export function App() {
   const isTvRoute = window.location.pathname.endsWith("/tv") || window.location.pathname.endsWith("/cast-receiver");
   const [tvMode, setTvMode] = useState(isTvRoute);
@@ -57,13 +73,23 @@ export function App() {
   const [recentTracks, setRecentTracks] = useState<TrackItem[]>([]);
   const [extensions, setExtensions] = useState<ExtensionSummary[]>([]);
   const [repos, setRepos] = useState<string[]>([]);
-  const [capabilities, setCapabilities] = useState<Record<string, string>>({});
+  const [capabilities, setCapabilities] = useState<Record<string, unknown>>({});
   const [query, setQuery] = useState("");
+  const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<TrackItem[]>([]);
   const [queue, setQueue] = useState<TrackItem[]>([]);
   const [currentTrack, setCurrentTrack] = useState<TrackItem | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(1);
+  const [shuffle, setShuffle] = useState(false);
+  const [repeat, setRepeat] = useState(false);
+  const [liked, setLiked] = useState(false);
   const [immersive, setImmersive] = useState(false);
+  const [castOpen, setCastOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [prefs, setPrefs] = useState<UiPrefs>(DEFAULT_PREFS);
   const [colors, setColors] = useState<[string, string, string]>(["#1ed760", "#4f46e5", "#0ea5e9"]);
   const [lyrics, setLyrics] = useState<string[]>([]);
   const [offlineTracks, setOfflineTracks] = useState<TrackItem[]>([]);
@@ -72,14 +98,14 @@ export function App() {
   const [auth, setAuth] = useState<AuthInfo | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [passQr, setPassQr] = useState<{ payload?: string; qr_url?: string } | null>(null);
+  const [passQr, setPassQr] = useState<{ invite_uri?: string; qr_png_base64?: string } | null>(null);
   const [toast, setToast] = useState("");
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const notify = (msg: string) => {
+  const notify = useCallback((msg: string) => {
     setToast(msg);
     window.setTimeout(() => setToast(""), 3200);
-  };
+  }, []);
 
   const refreshAll = useCallback(async () => {
     try {
@@ -91,17 +117,22 @@ export function App() {
         return;
       }
       setLoginModalOpen(false);
-      const [statusRes, homeRes, extRes, histRes] = await Promise.all([
-        apiFetch<{ capabilities: Record<string, string> }>("/api/v1/status"),
+      const [statusRes, homeRes, extRes, histRes, setRes] = await Promise.all([
+        apiFetch<{ capabilities: Record<string, unknown> }>("/api/v1/status"),
         apiFetch<{ shelves: HomeShelf[] }>("/api/v1/library/home"),
-        apiFetch<{ extensions: ExtensionSummary[]; repos: string[] }>("/api/v1/extensions"),
-        apiFetch<{ items?: TrackItem[]; recent?: TrackItem[] }>("/api/v1/history/recent").catch(() => ({ items: [] })),
+        apiFetch<{ extensions: ExtensionSummary[]; repos: string[] }>("/api/v1/extensions").catch(() => ({
+          extensions: [],
+          repos: [],
+        })),
+        apiFetch<{ items?: TrackItem[] }>("/api/v1/history/recent").catch(() => ({ items: [] })),
+        apiFetch<{ prefs?: UiPrefs }>("/api/v1/settings").catch(() => ({ prefs: DEFAULT_PREFS })),
       ]);
       setCapabilities(statusRes.capabilities || {});
       setShelves(homeRes.shelves || []);
       setExtensions(extRes.extensions || []);
       setRepos(extRes.repos || []);
       setRecentTracks(histRes.items || []);
+      if (setRes.prefs) setPrefs(setRes.prefs);
       const opfs = await listOpfsTracks();
       setOfflineTracks(opfs.map((f) => ({ title: f.name, artist: "Offline OPFS" })));
     } catch {
@@ -118,7 +149,9 @@ export function App() {
     ws.onmessage = (ev) => {
       try {
         const msg = JSON.parse(ev.data) as { event?: string };
-        if (msg.event === "extensions_changed" || msg.event === "pass_received") void refreshAll();
+        if (msg.event === "extensions_changed" || msg.event === "extensions_updated" || msg.event === "pass_received") {
+          void refreshAll();
+        }
       } catch {
         // ignore
       }
@@ -131,25 +164,42 @@ export function App() {
     void extractDominantColors(currentTrack.artwork).then(setColors);
   }, [currentTrack]);
 
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume;
+  }, [volume]);
+
   const playTrack = async (track: TrackItem) => {
     setCurrentTrack(track);
+    setCurrentTime(0);
+    setDuration(track.duration_s || 0);
+    setLiked(false);
     if (!queue.some((t) => t.title === track.title && t.artist === track.artist)) {
       setQueue((q) => [...q, track]);
     }
     try {
       let src = track.objectUrl || "";
       if (!src) {
-        const resolved = await apiFetch<{ source?: { result?: { url?: string } } }>("/api/v1/resolve/audio", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title: track.title, artist: track.artist, uri: track.uri }),
-        });
+        const resolved = await apiFetch<{ source?: { extension_name?: string; result?: { url?: string } } }>(
+          "/api/v1/resolve/audio",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: track.title, artist: track.artist, uri: track.uri }),
+          }
+        );
         src = resolved.source?.result?.url || "";
+        if (src) {
+          setCurrentTrack((prev) =>
+            prev ? { ...prev, streamUrl: src, provider: prev.provider || resolved.source?.extension_name } : prev
+          );
+        }
       }
       if (src && audioRef.current) {
         audioRef.current.src = src;
         await audioRef.current.play();
         setPlaying(true);
+      } else if (!src) {
+        notify("No audio-source plugin resolved this track");
       }
       if ("mediaSession" in navigator) {
         navigator.mediaSession.metadata = new MediaMetadata({
@@ -181,15 +231,43 @@ export function App() {
     }
   };
 
+  const seekTo = (sec: number) => {
+    if (!audioRef.current) return;
+    audioRef.current.currentTime = sec;
+    setCurrentTime(sec);
+  };
+
+  const stepQueue = (delta: number) => {
+    if (!queue.length) return;
+    if (shuffle && queue.length > 1) {
+      const randIdx = Math.floor(Math.random() * queue.length);
+      void playTrack(queue[randIdx]);
+      return;
+    }
+    const idx = currentTrack
+      ? queue.findIndex((t) => t.title === currentTrack.title && t.artist === currentTrack.artist)
+      : -1;
+    const nextIdx = (idx + delta + queue.length) % queue.length;
+    void playTrack(queue[nextIdx]);
+  };
+
   const handleSearch = async () => {
     if (!query.trim()) return;
+    setSearching(true);
     try {
-      const res = await apiFetch<{ results?: { result?: TrackItem[] }[] }>(
+      const res = await apiFetch<{ items?: TrackItem[]; results?: { result?: TrackItem[] }[] }>(
         `/api/v1/search?q=${encodeURIComponent(query)}`
       );
-      setSearchResults((res.results || []).flatMap((r) => (Array.isArray(r.result) ? r.result : [])));
+      const flat =
+        Array.isArray(res.items) && res.items.length
+          ? res.items
+          : (res.results || []).flatMap((r) => (Array.isArray(r.result) ? r.result : []));
+      setSearchResults(flat);
+      if (flat.length === 0) notify("No results from active search plugins");
     } catch (e) {
       notify((e as Error).message);
+    } finally {
+      setSearching(false);
     }
   };
 
@@ -207,32 +285,90 @@ export function App() {
     }
   };
 
-  const stepQueue = (delta: number) => {
-    if (!queue.length) return;
-    const idx = currentTrack
-      ? queue.findIndex((t) => t.title === currentTrack.title && t.artist === currentTrack.artist)
-      : -1;
-    const nextIdx = (idx + delta + queue.length) % queue.length;
-    void playTrack(queue[nextIdx]);
+  const updatePrefs = async (patch: Partial<UiPrefs>) => {
+    const next = { ...prefs, ...patch };
+    setPrefs(next);
+    try {
+      await apiFetch("/api/v1/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      notify("Settings saved");
+    } catch (e) {
+      notify((e as Error).message);
+    }
   };
+
+  const toggleLike = async () => {
+    const next = !liked;
+    setLiked(next);
+    if (currentTrack) {
+      await apiFetch(`/api/v1/user/like?liked=${next}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(currentTrack),
+      }).catch(() => {});
+    }
+  };
+
+  const audioEl = (
+    <audio
+      ref={audioRef}
+      x-webkit-airplay="allow"
+      onTimeUpdate={() => setCurrentTime(audioRef.current?.currentTime || 0)}
+      onLoadedMetadata={() => setDuration(audioRef.current?.duration || currentTrack?.duration_s || 0)}
+      onEnded={() => {
+        if (repeat && audioRef.current) {
+          audioRef.current.currentTime = 0;
+          void audioRef.current.play();
+        } else if (queue.length > 1) {
+          stepQueue(1);
+        } else {
+          setPlaying(false);
+        }
+      }}
+    />
+  );
 
   if (tvMode) {
     return (
-      <TvView
-        shelves={shelves}
-        recentTracks={recentTracks}
-        offlineTracks={offlineTracks}
-        track={currentTrack}
-        isPlaying={playing}
-        colors={colors}
-        lyrics={lyrics}
-        queue={queue}
-        onPlayTrack={playTrack}
-        onTogglePlay={togglePlay}
-        onPrev={() => stepQueue(-1)}
-        onNext={() => stepQueue(1)}
-        onExitTv={() => setTvMode(false)}
-      />
+      <>
+        {audioEl}
+        <ToastBar message={toast} />
+        <TvView
+          shelves={shelves}
+          recentTracks={recentTracks}
+          offlineTracks={offlineTracks}
+          track={currentTrack}
+          isPlaying={playing}
+          colors={colors}
+          currentTime={currentTime}
+          duration={duration}
+          shuffle={shuffle}
+          repeat={repeat}
+          liked={liked}
+          lyrics={lyrics}
+          queue={queue}
+          onPlayTrack={playTrack}
+          onTogglePlay={togglePlay}
+          onPrev={() => stepQueue(-1)}
+          onNext={() => stepQueue(1)}
+          onSeek={seekTo}
+          onToggleShuffle={() => setShuffle((s) => !s)}
+          onToggleRepeat={() => setRepeat((r) => !r)}
+          onToggleLike={() => void toggleLike()}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onExitTv={() => setTvMode(false)}
+        />
+        <SettingsModal
+          open={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+          prefs={prefs}
+          onUpdatePrefs={updatePrefs}
+          onNotify={notify}
+        />
+      </>
     );
   }
 
@@ -246,12 +382,12 @@ export function App() {
           : "Extension Store";
 
   return (
-    <div className="relative min-h-screen bg-[#07070b] text-white">
-      <MeshBackdrop colors={colors} amoled={false} />
-      <audio ref={audioRef} x-webkit-airplay="allow" onEnded={() => setPlaying(false)} />
+    <div className={`relative min-h-screen text-white ${prefs.amoled_mode ? "bg-black" : "bg-[#07070b]"}`}>
+      <MeshBackdrop colors={colors} amoled={prefs.amoled_mode} />
+      {audioEl}
+      <ToastBar message={toast} />
 
       <div className="relative z-10 mx-auto flex max-w-7xl">
-        {/* Desktop / HA Ingress Left Sidebar */}
         <aside className="hidden w-60 shrink-0 flex-col gap-2 border-r border-white/[0.08] p-4 md:sticky md:top-0 md:flex md:h-screen">
           <div className="mb-4 flex items-center gap-3 px-2">
             <img src={`${BASE}/icon.png`} alt="Revera" className="h-9 w-9 rounded-xl object-cover" />
@@ -280,6 +416,18 @@ export function App() {
           ))}
           <div className="mt-auto space-y-1.5 border-t border-white/[0.08] pt-3">
             <button
+              onClick={() => setSettingsOpen(true)}
+              className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2 text-xs font-medium text-white/70 hover:bg-white/[0.08] hover:text-white"
+            >
+              <Sliders className="h-4 w-4" /> Settings
+            </button>
+            <button
+              onClick={() => setCastOpen(true)}
+              className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2 text-xs font-medium text-white/70 hover:bg-white/[0.08] hover:text-white"
+            >
+              <Cast className="h-4 w-4" /> Cast / AirPlay
+            </button>
+            <button
               onClick={() => void createGroupSession()}
               className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2 text-xs font-medium text-white/70 hover:bg-white/[0.08] hover:text-white"
             >
@@ -294,17 +442,23 @@ export function App() {
           </div>
         </aside>
 
-        {/* Main Content Canvas */}
         <main className="min-h-screen flex-1 px-4 pt-4 pb-40 md:px-8 md:pt-6 md:pb-28">
           <header className="mb-4 flex items-center justify-between">
             <h1 className="text-[26px] font-bold tracking-tight">{headerTitle}</h1>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => void createGroupSession()}
-                title="Group Session"
+                onClick={() => setCastOpen(true)}
+                title="Cast / AirPlay"
                 className="grid h-9 w-9 place-items-center rounded-full text-white/85 hover:bg-white/10"
               >
-                <Users className="h-5 w-5" />
+                <Cast className="h-5 w-5" />
+              </button>
+              <button
+                onClick={() => setSettingsOpen(true)}
+                title="Settings"
+                className="grid h-9 w-9 place-items-center rounded-full text-white/85 hover:bg-white/10"
+              >
+                <Sliders className="h-5 w-5" />
               </button>
               <button
                 onClick={() => setProfileOpen(true)}
@@ -328,12 +482,6 @@ export function App() {
             </div>
           </header>
 
-          {toast && (
-            <div className="mb-4 rounded-2xl border border-[#1ed760]/30 bg-[#1ed760]/15 px-4 py-2 text-xs text-[#1ed760]">
-              {toast}
-            </div>
-          )}
-
           <AnimatePresence mode="wait">
             <motion.div
               key={tab}
@@ -350,105 +498,147 @@ export function App() {
                   offlineTracks={offlineTracks}
                   onPlayTrack={playTrack}
                   onOpenStore={() => setTab("store")}
+                  onOpenSearch={() => setTab("search")}
                 />
               )}
 
               {tab === "search" && (
-            <div className="space-y-4">
-              <div className="flex gap-2">
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && void handleSearch()}
-                  placeholder="Songs, artists, podcasts..."
-                  className="flex-1 rounded-full border border-white/10 bg-white/[0.08] px-5 py-3 text-sm text-white outline-none placeholder:text-white/45"
-                />
-                <button
-                  onClick={() => void handleSearch()}
-                  className="rounded-full bg-[#1ed760] px-5 py-3 text-sm font-bold text-black"
-                >
-                  Search
-                </button>
-              </div>
-              <div className="space-y-2">
-                {searchResults.map((track, idx) => (
-                  <div
-                    key={`${track.title}-${idx}`}
-                    className="flex items-center justify-between gap-3 rounded-2xl bg-white/[0.05] px-3.5 py-2.5"
-                  >
-                    <button onClick={() => void playTrack(track)} className="min-w-0 flex-1 text-left">
-                      <div className="truncate text-sm font-semibold">{track.title}</div>
-                      <div className="truncate text-xs text-white/55">{track.artist}</div>
-                    </button>
+                <div className="space-y-4">
+                  <div className="flex gap-2">
+                    <input
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && void handleSearch()}
+                      placeholder="Songs, artists, podcasts..."
+                      className="flex-1 rounded-full border border-white/10 bg-white/[0.08] px-5 py-3 text-sm text-white outline-none placeholder:text-white/45 focus:border-[#1ed760]"
+                    />
                     <button
-                      onClick={() => void saveTrackOpfs(track).then(() => void refreshAll())}
-                      className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium hover:bg-white/15"
+                      onClick={() => void handleSearch()}
+                      disabled={searching}
+                      className="flex items-center gap-2 rounded-full bg-[#1ed760] px-5 py-3 text-sm font-bold text-black disabled:opacity-60"
                     >
-                      Save Offline
+                      {searching && <Loader2 className="h-4 w-4 animate-spin" />} Search
                     </button>
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
+                  <div className="space-y-2">
+                    {searchResults.map((track, idx) => (
+                      <div
+                        key={`${track.title}-${idx}`}
+                        className="flex items-center justify-between gap-3 rounded-2xl bg-white/[0.05] px-3.5 py-2.5 transition hover:bg-white/[0.09]"
+                      >
+                        <button
+                          onClick={() => void playTrack(track)}
+                          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                        >
+                          <img
+                            src={track.artwork || `${BASE}/icon.png`}
+                            alt=""
+                            className="h-11 w-11 shrink-0 rounded-xl object-cover"
+                          />
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-semibold">{track.title}</div>
+                            <div className="truncate text-xs text-white/55">
+                              {track.artist}
+                              {track.provider ? ` · ${track.provider}` : ""}
+                            </div>
+                          </div>
+                        </button>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            onClick={() => {
+                              setQueue((q) => [...q, track]);
+                              notify("Added to queue");
+                            }}
+                            title="Add to Queue"
+                            className="rounded-full bg-white/10 p-2 text-white/80 hover:bg-white/15"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            onClick={() => void saveTrackOpfs(track).then(() => void refreshAll())}
+                            className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium hover:bg-white/15"
+                          >
+                            Save Offline
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-          {tab === "library" && (
-            <LibraryView
-              offlineTracks={offlineTracks}
-              localTracks={localTracks}
-              recentTracks={recentTracks}
-              onPlayTrack={playTrack}
-              onPickLocalFolder={(files) => {
-                if (!files) return;
-                setLocalTracks(
-                  Array.from(files)
-                    .filter((f) => f.type.startsWith("audio/"))
-                    .map((f) => ({ title: f.name, artist: "Local File", objectUrl: URL.createObjectURL(f) }))
-                );
-              }}
-              onOpenStore={() => setTab("store")}
-            />
-          )}
+              {tab === "library" && (
+                <LibraryView
+                  offlineTracks={offlineTracks}
+                  localTracks={localTracks}
+                  recentTracks={recentTracks}
+                  onPlayTrack={playTrack}
+                  onPickLocalFolder={(files) => {
+                    if (!files) return;
+                    setLocalTracks(
+                      Array.from(files)
+                        .filter((f) => f.type.startsWith("audio/"))
+                        .map((f) => ({ title: f.name, artist: "Local File", objectUrl: URL.createObjectURL(f) }))
+                    );
+                  }}
+                  onOpenStore={() => setTab("store")}
+                />
+              )}
 
-          {tab === "store" && (
-            <StorePanel
-              extensions={extensions}
-              repos={repos}
-              onRefresh={() => void refreshAll()}
-              onAddRepo={async (url) => {
-                await apiFetch("/api/v1/extensions/repos", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ url }),
-                });
-                await refreshAll();
-              }}
-              onUploadZip={async (file) => {
-                const fd = new FormData();
-                fd.append("file", file);
-                await fetch(`${BASE}/api/v1/extensions/upload`, { method: "POST", body: fd });
-                await refreshAll();
-              }}
-              onToggleExtension={async (id, enabled) => {
-                await apiFetch(`/api/v1/extensions/${id}/toggle`, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ enabled }),
-                });
-                await refreshAll();
-              }}
-              onApproveUpdate={async (id) => {
-                await apiFetch(`/api/v1/extensions/${id}/approve-update`, { method: "POST" });
-                await refreshAll();
-              }}
-            />
-          )}
+              {tab === "store" && (
+                <StorePanel
+                  extensions={extensions}
+                  repos={repos}
+                  onRefresh={() => void refreshAll()}
+                  onAddRepo={async (url) => {
+                    await apiFetch("/api/v1/extensions/repos", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ url }),
+                    });
+                    await refreshAll();
+                  }}
+                  onUploadZip={async (file) => {
+                    const fd = new FormData();
+                    fd.append("file", file);
+                    await fetch(`${BASE}/api/v1/extensions/upload`, { method: "POST", body: fd });
+                    await refreshAll();
+                  }}
+                  onToggleExtension={async (id, enabled) => {
+                    await apiFetch(`/api/v1/extensions/${id}/toggle?enabled=${enabled}`, {
+                      method: "POST",
+                    });
+                    await refreshAll();
+                  }}
+                  onApproveUpdate={async (id) => {
+                    await apiFetch(`/api/v1/extensions/${id}/approve-update`, { method: "POST" });
+                    await refreshAll();
+                  }}
+                  onMoveExtension={async (id, delta) => {
+                    const idx = extensions.findIndex((e) => e.id === id);
+                    const nextIdx = idx + delta;
+                    if (idx < 0 || nextIdx < 0 || nextIdx >= extensions.length) return;
+                    const reordered = [...extensions];
+                    const [moved] = reordered.splice(idx, 1);
+                    reordered.splice(nextIdx, 0, moved);
+                    setExtensions(reordered);
+                    await apiFetch("/api/v1/extensions/priority", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        area: "audio-source",
+                        ordered_ids: reordered.map((e) => e.id),
+                      }),
+                    });
+                    notify("Extension priority updated");
+                  }}
+                />
+              )}
             </motion.div>
           </AnimatePresence>
         </main>
       </div>
 
-      {/* Floating Mini-Player (docked cleanly above bottom nav pill when active) */}
       {currentTrack && (
         <div
           className="fixed inset-x-3 z-30 md:right-6 md:bottom-5 md:left-auto md:w-96"
@@ -476,7 +666,7 @@ export function App() {
               <button onClick={() => stepQueue(1)} className="p-2 text-white/65 hover:text-white">
                 <SkipForward className="h-4 w-4" />
               </button>
-              <button onClick={() => setImmersive(true)} className="hidden p-2 text-white/65 hover:text-white sm:block">
+              <button onClick={() => setCastOpen(true)} className="hidden p-2 text-white/65 hover:text-white sm:block">
                 <Cast className="h-4 w-4" />
               </button>
               <button onClick={() => setImmersive(true)} className="p-2 text-white/65 hover:text-white">
@@ -487,7 +677,6 @@ export function App() {
         </div>
       )}
 
-      {/* Official Revera Mobile Floating Glass Bottom Navigation */}
       <FloatingDock
         className="md:hidden"
         tabs={[
@@ -517,7 +706,7 @@ export function App() {
         onClose={auth?.authenticated ? () => setLoginModalOpen(false) : undefined}
         onAuthenticated={refreshAll}
         onShowPassQr={async () => {
-          const qr = await apiFetch<{ payload?: string; qr_url?: string }>("/api/v1/pass/qr");
+          const qr = await apiFetch<{ invite_uri?: string; qr_png_base64?: string }>("/api/v1/pass/qr");
           setPassQr(qr);
         }}
       />
@@ -530,9 +719,10 @@ export function App() {
         onClose={() => setProfileOpen(false)}
         onOpenLogin={() => setLoginModalOpen(true)}
         onOpenStore={() => setTab("store")}
+        onOpenSettings={() => setSettingsOpen(true)}
         onOpenTv={() => setTvMode(true)}
         onOpenPassQr={async () => {
-          const qr = await apiFetch<{ payload?: string; qr_url?: string }>("/api/v1/pass/qr");
+          const qr = await apiFetch<{ invite_uri?: string; qr_png_base64?: string }>("/api/v1/pass/qr");
           setPassQr(qr);
         }}
         onCreateSession={createGroupSession}
@@ -543,39 +733,88 @@ export function App() {
         }}
       />
 
-      {passQr && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-xl">
-          <div className="glass-panel w-full max-w-sm space-y-3 rounded-3xl p-5 text-center">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-sm font-bold">
-                <QrCode className="h-4 w-4 text-[#1ed760]" /> Revera PassSender
-              </span>
-              <button onClick={() => setPassQr(null)} className="rounded-full bg-white/10 p-1.5">
-                <X className="h-4 w-4" />
-              </button>
+      <ModalSheet
+        open={Boolean(passQr)}
+        onClose={() => setPassQr(null)}
+        title={
+          <span className="flex items-center gap-2">
+            <QrCode className="h-4 w-4 text-[#1ed760]" /> Revera PassSender
+          </span>
+        }
+        subtitle="Scan in the Revera Android app to transfer cookies & extensions"
+        maxWidthClass="max-w-sm"
+      >
+        <div className="space-y-4 text-center">
+          {passQr?.qr_png_base64 ? (
+            <div className="mx-auto inline-block rounded-2xl bg-white p-3 shadow-xl">
+              <img
+                src={`data:image/png;base64,${passQr.qr_png_base64}`}
+                alt="Revera PassSender QR Code"
+                className="h-52 w-52 object-contain"
+              />
             </div>
-            <p className="text-xs text-white/60">Scan in the Revera Android app to transfer cookies &amp; extensions.</p>
-            <code className="block break-all rounded-2xl bg-black/60 p-3 text-[10px] text-[#1ed760]">
-              {passQr.payload || passQr.qr_url}
-            </code>
-          </div>
+          ) : (
+            <div className="rounded-2xl bg-white/5 py-10 text-xs text-white/55">QR generation unavailable</div>
+          )}
+          {passQr?.invite_uri && (
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard.writeText(passQr.invite_uri || "");
+                notify("PassSender URI copied");
+              }}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-white/10 py-2.5 text-xs font-semibold text-white hover:bg-white/15"
+            >
+              <Copy className="h-3.5 w-3.5" /> Copy Pairing URI
+            </button>
+          )}
         </div>
-      )}
+      </ModalSheet>
+
+      <CastModal
+        open={castOpen}
+        onClose={() => setCastOpen(false)}
+        currentTrack={currentTrack}
+        audioElement={audioRef.current}
+        onOpenTv={() => setTvMode(true)}
+        onNotify={notify}
+      />
+
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        prefs={prefs}
+        onUpdatePrefs={updatePrefs}
+        onNotify={notify}
+      />
 
       <ImmersivePlayer
         open={immersive}
         onClose={() => setImmersive(false)}
         track={currentTrack}
         isPlaying={playing}
+        colors={colors}
+        amoled={prefs.amoled_mode}
+        currentTime={currentTime}
+        duration={duration}
+        volume={volume}
+        shuffle={shuffle}
+        repeat={repeat}
+        liked={liked}
         onTogglePlay={togglePlay}
         onPrev={() => stepQueue(-1)}
         onNext={() => stepQueue(1)}
-        onCast={() => notify("Use Cast button or TV mode to cast playback")}
+        onSeek={seekTo}
+        onVolumeChange={setVolume}
+        onToggleShuffle={() => setShuffle((s) => !s)}
+        onToggleRepeat={() => setRepeat((r) => !r)}
+        onToggleLike={() => void toggleLike()}
+        onCast={() => setCastOpen(true)}
         queue={queue}
         onReorderQueue={setQueue}
         onSelectTrack={playTrack}
+        onRemoveQueueItem={(idx) => setQueue((q) => q.filter((_, i) => i !== idx))}
         lyricsLines={lyrics}
-        currentTime={0}
       />
     </div>
   );
