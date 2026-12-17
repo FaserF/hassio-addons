@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.16 (2026-12-17)
+
+### ✨ New Features
+
+- **dbf:** Expose worker_accepts, worker_clients, and worker_spare in addon options ([eb4d49301](https://github.com/FaserF/hassio-addons/commit/eb4d49301))
+
+### 🐛 Bug Fixes
+
+- **addons:** Move nginx to services, extend dbf heartbeat, use app_config ([6c7803d05](https://github.com/FaserF/hassio-addons/commit/6c7803d05))
+- **dbf:** Prevent Cache::File corruption and bound cache size ([9e7377305](https://github.com/FaserF/hassio-addons/commit/9e7377305))
+- **dbf:** Lower Hypnotoad accepts to 250 and clean stale /tmp/mojo.tmp files ([#1465](https://github.com/FaserF/hassio-addons/issues/1465)) ([6a8c49d40](https://github.com/FaserF/hassio-addons/commit/6a8c49d40))
+
+### 🔧 Maintenance
+
+- ⬆️ Update Add-on base images ([#1427](https://github.com/FaserF/hassio-addons/issues/1427)) ([9b4466750](https://github.com/FaserF/hassio-addons/commit/9b4466750))
+
 ## 1.1.15 (2026-12-09)
 
 ### ✨ New Features
