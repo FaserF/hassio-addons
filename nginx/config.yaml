@@ -2,7 +2,7 @@
 name: NGINX
 version: 0.5.2
 slug: nginx
-description: High-performance NGINX App with PHP 8.5, MariaDB client, optional Media Stream Gateway, and opt-in encrypted Rclone Cloud Mount.
+description: Open Source Webserver with PHP and MariaDB (with optional OIDC SSO, Rclone Cloud Mount, and Media Stream Gateway).
 url: https://github.com/FaserF/hassio-addons/tree/master/nginx
 arch:
   - aarch64

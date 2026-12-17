@@ -1,16 +1,16 @@
 # NGINX App Documentation
 
-High-performance **NGINX** web server, reverse proxy, and optional **Media Stream Gateway & Live Transcoder** for Home Assistant OS, powered by PHP 8.5, MariaDB client, `rclone`, and `ffmpeg`.
+General-purpose, high-performance **NGINX** web server and reverse proxy for Home Assistant OS with PHP 8.5 and MariaDB client support. Optional add-on modules (**OIDC / OAuth2 Proxy SSO**, **Rclone Cloud Mount**, and **Media Stream Gateway & Live Transcoder**) can be enabled individually as needed.
 
 ---
 
 ## 🌐 Network Ports
 
-| Container Port | Default Host Port | Protocol | Purpose                                                     |
-| :------------- | :---------------- | :------- | :---------------------------------------------------------- |
-| `80/tcp`       | `80`              | HTTP     | Primary web server & Ingress backend                        |
-| `443/tcp`      | `8324`            | HTTPS    | TLS web server (avoids host port `443` conflicts)           |
-| `8097/tcp`     | `8097`            | HTTP     | Media Stream Gateway (`/stream/`, `/transcode/`, `/health`) |
+| Container Port | Default Host Port | Protocol | Purpose                                                                 |
+| :------------- | :---------------- | :------- | :---------------------------------------------------------------------- |
+| `80/tcp`       | `80`              | HTTP     | Primary web server & Ingress backend                                    |
+| `443/tcp`      | `8324`            | HTTPS    | TLS web server (avoids host port `443` conflicts)                       |
+| `8097/tcp`     | `8097`            | HTTP     | *(Optional)* Media Stream Gateway (`/stream/`, `/transcode/`, `/health`) |
 
 ---
 
@@ -39,7 +39,17 @@ High-performance **NGINX** web server, reverse proxy, and optional **Media Strea
 
 ---
 
-## 🎬 Media Stream Gateway & Live Transcoder
+## 🔐 Optional OIDC / OAuth2 Proxy SSO (`oauth2_proxy`, Opt-In)
+
+When `oauth2_proxy.enabled: true` is configured, NGINX injects an `auth_request` snippet for external domain access while keeping Home Assistant Ingress unaffected:
+
+- **`oidc_auto_configure: true`:** Automatically registers/syncs an OIDC client via `hass-oidc-server` and writes `/data/oauth2_proxy.env`.
+- **`proxy_url`:** Upstream `oauth2-proxy` endpoint (default `http://127.0.0.1:4180`).
+- **`bypass_paths`:** Comma-separated path prefixes excluded from authentication (default `/api,/webhook,/mcp,/ws,/health`).
+
+---
+
+## 🎬 Optional Media Stream Gateway & Live Transcoder (`stream_gateway`, Opt-In)
 
 When `stream_gateway.enabled: true` is set, NGINX runs an optimized high-throughput streaming proxy on port `8097` (and TLS `:8324`):
 
@@ -82,6 +92,28 @@ stream_gateway:
   transcode_enabled: false
   transcode_hwaccel: 'auto'
   transcode_port: 8099
+oauth2_proxy:
+  enabled: false
+  oidc_auto_configure: true
+  proxy_url: 'http://127.0.0.1:4180'
+  bypass_paths: '/api,/webhook,/mcp,/ws,/health'
+cloud_mount:
+  enabled: false
+  mode: 'auto'
+  rclone_config: '/share/rclone/rclone.conf'
+  rclone_remote: ''
+  mount_point: '/mnt/cloud_mount'
+  vfs_cache_mode: 'full'
+  vfs_cache_max_size: '4G'
+  vfs_cache_max_age: '24h'
+  vfs_write_back: '5s'
+  dir_cache_time: '60s'
+  nfs_port: 2049
+  nfs_cache_type: 'disk'
+  smb_enabled: false
+  smb_share_name: 'cloud_mount'
+  smb_username: 'rclone'
+  smb_password: ''
 ```
 
 ---
