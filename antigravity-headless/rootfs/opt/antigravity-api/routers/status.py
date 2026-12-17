@@ -219,8 +219,14 @@ async def cluster_accounts_sync(request: Request) -> dict[str, Any]:
 @router.post("/cluster/peers")
 async def cluster_peers(request: Request) -> dict[str, Any]:
     body = await request.json()
-    peers = body.get("peers", []) if isinstance(body, dict) else []
-    return await asyncio.to_thread(save_peers, peers)
+    raw_peers = body.get("peers", []) if isinstance(body, dict) else []
+    norm_peers = [
+        {"url": p.strip()} if isinstance(p, str) and p.strip() else p
+        for p in raw_peers
+        if isinstance(p, (str, dict))
+    ]
+    saved = await asyncio.to_thread(save_peers, norm_peers)
+    return {"ok": True, "peers": saved, "count": len(saved)}
 
 
 @router.post("/resume")
