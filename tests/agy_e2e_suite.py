@@ -352,6 +352,9 @@ async def _run_playwright_ui_e2e(base_url: str) -> str:
 
 async def _run_ha_integration_e2e(ha_repo: Path, addon_url: str, standalone_url: str) -> str:
     """Boot real Home Assistant Core with agy_headless wired to live Docker containers."""
+    import logging
+
+    logging.basicConfig(level=logging.ERROR)
     sys.path.insert(0, str(ha_repo))
     from homeassistant import loader  # type: ignore[import-not-found]
     from homeassistant.helpers import frame  # type: ignore[import-not-found]
