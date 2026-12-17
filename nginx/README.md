@@ -7,30 +7,30 @@
 [![Docker Image](https://img.shields.io/badge/docker-0.5.2-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-nginx)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
-> Open Source Webserver with PHP 8.5 and MariaDB Client — with optional OIDC SSO, Rclone Cloud Mount, and Media Stream Gateway.
+> Open Source Webserver with PHP and MariaDB (with optional OIDC SSO, Rclone Cloud Mount, and Media Stream Gateway).
 
 📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/nginx/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/nginx/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 
+> [!CAUTION]
+> **Experimental / Beta Status**
+>
+> This App is still in development and/or primarily developed for personal use.
+> It is not extensively tested yet, but is expected to work fundamentally.
+
+---
+
 ## 📖 About
 
-**NGINX** is a high-performance, general-purpose open-source web server and reverse proxy. Similar to the **Apache2** app, its primary focus is providing a reliable, universal web server environment for hosting static websites, custom dashboards, PHP 8.5 applications, and reverse-proxy setups directly within Home Assistant.
+NGINX is a high-performance HTTP server and reverse proxy renowned for its stability, rich feature set, and low resource consumption. This Home Assistant App provides NGINX with PHP-FPM 8.5, MariaDB client support, and an optional **Media Stream Gateway** with Rclone VFS proxy and hardware-accelerated (`VAAPI`) / `libx264` live transcoding.
 
-Out of the box, it runs cleanly as a standard web server. Advanced capabilities—such as **OIDC / OAuth2 Proxy SSO**, **Encrypted Rclone Cloud Mount**, and the **Media Stream Gateway**—are completely **optional** and disabled by default.
+### ✨ Key Features
 
-### ✨ Core Webserver Features
-
-- **⚡ Universal Webserver**: NGINX 1.30 on HTTP (`80`) and optional HTTPS (`8324`), with Home Assistant Ingress support.
-- **🐘 Full PHP 8.5 & MariaDB Client**: Ready for dynamic PHP applications, CMS setups, and database-backed dashboards.
-- **🛠️ Fully Customizable**: Bring your own `nginx.conf` / SSL vhost configs (`default_conf`, `default_ssl_conf`), custom `php.ini`, and startup `init_commands`.
-- **🏠 Webserver App Integration**: Automatic Home Assistant discovery and status/configuration sync via [ha-webserver](https://github.com/FaserF/ha-webserver).
-
-### 🧩 Optional Add-On Features (Opt-In, Disabled by Default)
-
-- **🔐 OIDC / OAuth2 Proxy SSO (`oauth2_proxy`)**: Protect externally exposed sites with Single Sign-On (`hass-oidc-server` auto-configuration supported), while leaving Home Assistant Ingress unaffected.
-- **☁️ Rclone Cloud Mount (`cloud_mount`)**: Mount encrypted or remote `rclone` storage (`mode: auto` selects FUSE3 + optional SMB3, or userspace NFSv3 fallback when `/dev/fuse` is unavailable).
-- **🎬 Media Stream Gateway & Live Transcoder (`stream_gateway`)**: Optional high-throughput proxy on port `8097` with Rclone VFS disk caching and on-the-fly FFmpeg `VAAPI`/`libx264` transcoding.
+- **⚡ High-Performance Webserver**: NGINX 1.30 with HTTP/HTTPS (`80`/`8324`), Home Assistant Ingress, and full PHP 8.5 + MariaDB client support.
+- **🎬 Media Stream Gateway (`stream_gateway`)**: Optional high-throughput proxy on port `8097` with disk chunk caching and Rclone VFS cloud remote streaming.
+- **🔄 Live On-the-Fly Transcoder**: Built-in `/transcode/` FFmpeg H.264 + AAC transcoding endpoint (`VAAPI` hardware acceleration with automatic `libx264` CPU fallback).
+- **🏠 Webserver App Integration**: Automatic Home Assistant discovery and configuration sync.
 
 ---
 
@@ -47,69 +47,62 @@ For more information and configuration details, please refer to the [Integration
 
 Configure the app via the **Configuration** tab in the Home Assistant App page.
 
-### Core Webserver Options
+### Options
 
 ```yaml
-document_root: /share/htdocs
-website_name: web.local
-ssl: false
 certfile: fullchain.pem
-keyfile: privkey.pem
+cloud_mount:
+  dir_cache_time: 60s
+  enabled: false
+  mode: auto
+  mount_point: /mnt/cloud_mount
+  nfs_cache_type: disk
+  nfs_port: 2049
+  rclone_config: /share/rclone/rclone.conf
+  rclone_remote: ''
+  smb_enabled: false
+  smb_password: ''
+  smb_share_name: cloud_mount
+  smb_username: rclone
+  vfs_cache_max_age: 24h
+  vfs_cache_max_size: 4G
+  vfs_cache_mode: full
+  vfs_write_back: 5s
 default_conf: default
 default_ssl_conf: default
-php_ini: default
-log_level: notice
+document_root: /share/htdocs
 init_commands: []
-```
-
-### Optional Features (All Disabled by Default)
-
-```yaml
+keyfile: privkey.pem
+log_level: notice
 oauth2_proxy:
+  bypass_paths: /api,/webhook,/mcp,/ws,/health
   enabled: false
   oidc_auto_configure: true
   proxy_url: http://127.0.0.1:4180
-  bypass_paths: /api,/webhook,/mcp,/ws,/health
-
-cloud_mount:
-  enabled: false
-  mode: auto
-  rclone_config: /share/rclone/rclone.conf
-  rclone_remote: ''
-  mount_point: /mnt/cloud_mount
-  vfs_cache_mode: full
-  vfs_cache_max_size: 4G
-  vfs_cache_max_age: 24h
-  vfs_write_back: 5s
-  dir_cache_time: 60s
-  nfs_port: 2049
-  nfs_cache_type: disk
-  smb_enabled: false
-  smb_share_name: cloud_mount
-  smb_username: rclone
-  smb_password: ''
-
+php_ini: default
+ssl: false
 stream_gateway:
-  enabled: false
-  port: 8097
-  rclone_enabled: false
-  rclone_config: /share/rclone/rclone.conf
-  rclone_remote: 'cloud_pool_crypt:'
+  buffer_size: 32M
+  cache_dir: /data/rclone_cache
   cache_enabled: true
   cache_path: /share/nginx/stream_cache
   cache_size: 10g
-  upstream_url: ''
-  vfs_cache_mode: full
-  cache_dir: /data/rclone_cache
-  vfs_cache_max_size: 10G
-  vfs_cache_max_age: 24h
-  vfs_read_chunk_size: 8M
-  vfs_read_chunk_size_limit: 64M
-  buffer_size: 32M
-  vfs_read_ahead: 64M
+  enabled: false
+  port: 8097
+  rclone_config: /share/rclone/rclone.conf
+  rclone_enabled: false
+  rclone_remote: 'cloud_pool_crypt:'
   transcode_enabled: false
   transcode_hwaccel: auto
   transcode_port: 8099
+  upstream_url: ''
+  vfs_cache_max_age: 24h
+  vfs_cache_max_size: 10G
+  vfs_cache_mode: full
+  vfs_read_ahead: 64M
+  vfs_read_chunk_size: 8M
+  vfs_read_chunk_size_limit: 64M
+website_name: web.local
 ```
 
 ---

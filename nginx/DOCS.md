@@ -6,11 +6,11 @@ General-purpose, high-performance **NGINX** web server and reverse proxy for Hom
 
 ## 🌐 Network Ports
 
-| Container Port | Default Host Port | Protocol | Purpose                                                                 |
-| :------------- | :---------------- | :------- | :---------------------------------------------------------------------- |
-| `80/tcp`       | `80`              | HTTP     | Primary web server & Ingress backend                                    |
-| `443/tcp`      | `8324`            | HTTPS    | TLS web server (avoids host port `443` conflicts)                       |
-| `8097/tcp`     | `8097`            | HTTP     | *(Optional)* Media Stream Gateway (`/stream/`, `/transcode/`, `/health`) |
+| Container Port | Default Host Port | Protocol | Purpose                                                                  |
+| :------------- | :---------------- | :------- | :----------------------------------------------------------------------- |
+| `80/tcp`       | `80`              | HTTP     | Primary web server & Ingress backend                                     |
+| `443/tcp`      | `8324`            | HTTPS    | TLS web server (avoids host port `443` conflicts)                        |
+| `8097/tcp`     | `8097`            | HTTP     | _(Optional)_ Media Stream Gateway (`/stream/`, `/transcode/`, `/health`) |
 
 ---
 
