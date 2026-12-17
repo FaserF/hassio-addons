@@ -174,6 +174,8 @@ def _pick_bucket_window(buckets: list[dict[str, Any]]) -> tuple[float | None, fl
         if rem is None:
             continue
         rem_f = 0.0 if b.get("disabled") else (float(rem) / 100.0 if float(rem) > 1.0 else float(rem))
+        if rem_f <= 0.01:
+            rem_f = 0.0
         rst = parse_iso_ts(str(b.get("resetTime") or b.get("reset_time") or ""))
         win = str(b.get("window") or b.get("id") or b.get("name") or "").lower()
         if any(w in win for w in ("7d", "week", "weekly")):
@@ -306,22 +308,29 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
 
     g_wk = out.get("gemini_weekly_rem")
     g_rem = out.get("gemini_rem")
-    if isinstance(g_wk, (int, float)) and float(g_wk) <= 0.0:
+    if isinstance(g_wk, (int, float)) and float(g_wk) <= 0.01:
+        out["gemini_weekly_rem"] = 0.0
         out["gemini_rem"] = 0.0
         g_rem = 0.0
     elif isinstance(g_wk, (int, float)) and isinstance(g_rem, (int, float)):
-        out["gemini_rem"] = min(float(g_rem), float(g_wk))
+        out["gemini_rem"] = 0.0 if min(float(g_rem), float(g_wk)) <= 0.01 else min(float(g_rem), float(g_wk))
         g_rem = out["gemini_rem"]
     elif isinstance(g_wk, (int, float)) and g_rem is None:
-        out["gemini_rem"] = float(g_wk)
+        out["gemini_rem"] = 0.0 if float(g_wk) <= 0.01 else float(g_wk)
         g_rem = out["gemini_rem"]
+    elif isinstance(g_rem, (int, float)) and float(g_rem) <= 0.01:
+        out["gemini_rem"] = 0.0
+        g_rem = 0.0
     c_wk = out.get("claude_weekly_rem")
     c_rem = out.get("claude_rem")
-    if isinstance(c_wk, (int, float)) and float(c_wk) <= 0.0:
+    if isinstance(c_wk, (int, float)) and float(c_wk) <= 0.01:
+        out["claude_weekly_rem"] = 0.0
         out["claude_rem"] = 0.0
     elif isinstance(c_wk, (int, float)) and isinstance(c_rem, (int, float)):
-        out["claude_rem"] = min(float(c_rem), float(c_wk))
-    if (isinstance(g_rem, (int, float)) and g_rem <= 0.05) or (isinstance(g_wk, (int, float)) and g_wk <= 0.05):
+        out["claude_rem"] = 0.0 if min(float(c_rem), float(c_wk)) <= 0.01 else min(float(c_rem), float(c_wk))
+    elif isinstance(c_rem, (int, float)) and float(c_rem) <= 0.01:
+        out["claude_rem"] = 0.0
+    if (isinstance(g_rem, (int, float)) and g_rem <= 0.01) or (isinstance(g_wk, (int, float)) and float(g_wk) <= 0.01):
         out["quota_exhausted"] = True
         out["eligible"] = False
     return out
