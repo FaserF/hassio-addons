@@ -69,7 +69,6 @@ mcphub_api_key: ''
 mcphub_url: ''
 oidc_client_id: ''
 oidc_client_secret: ''
-oidc_enabled: false
 oidc_force_sso: false
 oidc_issuer_url: ''
 oidc_provider_name: SSO via OIDC
@@ -85,6 +84,7 @@ quotanap_enabled: true
 quotanap_max_burn_rate_pct_hr: 75
 quotanap_max_session_weekly_pct: 15
 quotanap_max_turn_pct: 8
+ui_auth_mode: oidc
 working_directory: /homeassistant
 ```
 
