@@ -222,7 +222,14 @@ def _probe_account_payload(oauth_data: dict[str, Any], email: str, *, force: boo
 
 
 TOS_BAD_STATUSES = frozenset(
-    {"tos_violation", "verification_required", "validation_required", "http_403", "account_ineligible", "family_tos_ban"}
+    {
+        "tos_violation",
+        "verification_required",
+        "validation_required",
+        "http_403",
+        "account_ineligible",
+        "family_tos_ban",
+    }
 )
 
 
