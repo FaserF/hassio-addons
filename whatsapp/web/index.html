@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WhatsApp Gateway - Home Assistant</title>
+  <script>
+    (function () {
+      var p = window.location.pathname;
+      if (!p.endsWith('/')) p += '/';
+      var b = document.createElement('base');
+      b.href = p;
+      document.head.appendChild(b);
+    })();
+  </script>
+  <meta name="theme-color" content="#00a884" />
+  <link rel="icon" type="image/png" sizes="32x32" href="ui-assets/icon-32.png" />
+  <link rel="apple-touch-icon" href="ui-assets/icon-180.png" />
+  <link rel="manifest" href="ui-assets/manifest.webmanifest" />
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

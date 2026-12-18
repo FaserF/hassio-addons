@@ -15,6 +15,8 @@ import moderationView from './views/moderation.html.js';
 import telegramView from './views/telegram.html.js';
 
 const uiDir = path.dirname(fileURLToPath(import.meta.url));
+const distUiDir = path.resolve(uiDir, '../../../dist-ui');
+const distUiIndex = path.join(distUiDir, 'index.html');
 
 /**
  * Returns the best available local IPv4 address.
@@ -51,8 +53,15 @@ import loginView from './views/login.html.js';
 export function registerUIRoutes(app) {
   app.get('/login', (req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    if (fs.existsSync(distUiIndex)) {
+      return res.sendFile(distUiIndex);
+    }
     res.send(loginView());
   });
+
+  if (fs.existsSync(path.join(distUiDir, 'assets'))) {
+    app.use('/assets', express.static(path.join(distUiDir, 'assets'), { maxAge: '7d' }));
+  }
 
   // Serve static assets for the UI with no-cache headers to prevent browser caching stale JS/CSS
   app.use(
@@ -113,6 +122,9 @@ export function registerUIRoutes(app) {
       // Non-fatal: page still renders, connection attempt is best-effort
     }
 
+    if (fs.existsSync(distUiIndex)) {
+      return res.sendFile(distUiIndex);
+    }
     res.send(renderDashboard(sessionId));
   });
 }

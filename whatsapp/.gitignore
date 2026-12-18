@@ -1,4 +1,6 @@
 node_modules/
+web/node_modules/
+app/dist-ui/
 auth_info_baileys/
 .DS_Store
 *.log

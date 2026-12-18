@@ -2,6 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
+  { ignores: ['dist-ui/**'] },
   js.configs.recommended,
   {
     languageOptions: {

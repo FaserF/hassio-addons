@@ -1,0 +1,66 @@
+@import "tailwindcss";
+@import "@shared/faserf-tokens.css";
+@import "@shared/faserf-themes.css";
+
+@source "../../../../.shared/addon_ui";
+
+:root,
+[data-theme="dark"] {
+  --faserf-accent: #00a884;
+  --faserf-accent-strong: #25d366;
+  --primary-color: #00a884;
+  --primary-background-color: #0b141a;
+  --ha-panel-background: #0b141a;
+  --card-background-color: #111b21;
+  --ha-card-background: #111b21;
+  --secondary-background-color: #1e2a32;
+  --primary-text-color: #e9edef;
+  --secondary-text-color: #8696a0;
+  --divider-color: rgba(255, 255, 255, 0.08);
+  --faserf-surface-1: #0b141a;
+  --faserf-surface-2: #111b21;
+  --faserf-surface-3: #1e2a32;
+}
+
+[data-theme="light"] {
+  --faserf-accent: #008069;
+  --faserf-accent-strong: #00a884;
+  --primary-color: #008069;
+  --primary-background-color: #f0f2f5;
+  --ha-panel-background: #f0f2f5;
+  --card-background-color: #ffffff;
+  --ha-card-background: #ffffff;
+  --secondary-background-color: #f5f7f9;
+  --primary-text-color: #111b21;
+  --secondary-text-color: #54656f;
+  --divider-color: rgba(17, 27, 33, 0.1);
+  --faserf-surface-1: #f0f2f5;
+  --faserf-surface-2: #ffffff;
+  --faserf-surface-3: #f5f7f9;
+  --faserf-glass-bg: rgba(255, 255, 255, 0.86);
+  --faserf-glass-elevated: rgba(255, 255, 255, 0.96);
+  --faserf-glass-border: rgba(17, 27, 33, 0.1);
+}
+
+.glass-pill {
+  background: var(--faserf-glass-elevated);
+  border: 1px solid var(--faserf-glass-border);
+  box-shadow: var(--faserf-shadow-float);
+  backdrop-filter: var(--faserf-glass-blur);
+  -webkit-backdrop-filter: var(--faserf-glass-blur);
+}
+
+[data-theme="light"] .glass-pill {
+  color: #111b21;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  background: var(--faserf-surface-1);
+  color: var(--primary-text-color);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}

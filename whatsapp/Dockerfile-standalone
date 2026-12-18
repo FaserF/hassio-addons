@@ -16,12 +16,14 @@ RUN mkdir -p /data /opt/whatsapp && \
 
 WORKDIR /opt/whatsapp
 
-# Copy ONLY the node application code and readme (bypasses rootfs/bashio completely)
+# Copy ONLY the node application code, web UI, and readme (bypasses rootfs/bashio completely)
 COPY --chown=node:node app/ ./
+COPY --chown=node:node web/ ./web/
 COPY --chown=node:node README.md ./
 
-# Install npm dependencies (including @whiskeysockets/baileys from package.json)
-RUN rm -rf package-lock.json node_modules && \
+# Build React Add-on UI and install npm dependencies
+RUN cd web && npm install --no-audit --no-fund && npm run build && cd .. && \
+    rm -rf web package-lock.json node_modules && \
     npm install --no-audit --no-fund --legacy-peer-deps
 
 EXPOSE 8066

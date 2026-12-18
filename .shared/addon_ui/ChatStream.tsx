@@ -45,9 +45,14 @@ export function ChatStream({ messages, placeholder = "Send message...", sending 
             >
               <div className="mb-1 flex items-center justify-between gap-3 text-[11px] text-white/50">
                 <span>{m.author ?? m.role}</span>
-                {m.timestamp && <span>{m.timestamp}</span>}
+                {m.status && m.status !== "sent" && (
+                  <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px]">{m.status}</span>
+                )}
               </div>
               <div className="whitespace-pre-wrap break-words leading-relaxed">{m.text}</div>
+              {m.timestamp && (
+                <div className="mt-1 text-right text-[10px] text-white/40">{m.timestamp}</div>
+              )}
             </div>
           ))
         )}
