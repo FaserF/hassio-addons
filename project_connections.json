@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-18T10:36:09.888872",
+  "timestamp": "2026-12-18T10:47:27.114127",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -94,7 +94,7 @@
     },
     "antigravity-headless": {
       "name": "Antigravity Headless",
-      "version": "1.2.4",
+      "version": "1.3.0",
       "description": "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}",
@@ -117,6 +117,7 @@
           "antigravity-headless/rootfs/opt/antigravity-api/quota_service.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/__init__.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/blackice.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/routers/hub_proxy.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/quotanap.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/runtime.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/scrum.py",
@@ -158,6 +159,7 @@
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/css/themes.css",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/css/usage.css",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/fonts/OFL.txt",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/ha-shell.html",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/index.html",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/js/accounts.js",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/js/artifacts.js",
@@ -199,6 +201,7 @@
           "antigravity-headless/rootfs/usr/local/bin/entrypoint.sh",
           "antigravity-headless/rootfs/usr/local/bin/install-integration.sh",
           "antigravity-headless/rootfs/usr/local/bin/register-discovery.sh",
+          "antigravity-headless/rootfs/usr/local/bin/setup-agy-governance.sh",
           "antigravity-headless/rootfs/usr/local/bin/setup-ha-harness.sh",
           "antigravity-headless/rootfs/usr/local/bin/sync_omniroute_models.py",
           "antigravity-headless/rootfs/usr/share/ttyd/link-fix.js"
