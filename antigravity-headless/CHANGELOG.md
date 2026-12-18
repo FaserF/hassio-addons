@@ -2,8 +2,9 @@
 
 ## 1.2.3 (2026-12-18)
 
-- Manual release via Orchestrator
+### 🐛 Bug Fixes
 
+- **antigravity-headless:** Bundle ha_addon_base and remove duplicate profile.d sidecar loop ([97dcb7465](https://github.com/FaserF/hassio-addons/commit/97dcb7465))
 ## 1.2.2 (2026-12-18)
 
 ### ✨ New Features
