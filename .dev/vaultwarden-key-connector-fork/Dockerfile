@@ -1,0 +1,83 @@
+ARG BUILD_FROM=ghcr.io/hassio-addons/debian-base:9.5.2
+################################################################################
+# Get prebuilt container from acul021/vaultwarden (PR #7419 Key Connector fork)
+################################################################################
+FROM "ghcr.io/acul021/vaultwarden:testing" AS vaultwarden
+
+################################################################################
+# Build the actual app.
+################################################################################
+# hadolint ignore=DL3006
+FROM ${BUILD_FROM}
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+# Addon metadata (injected by CI)
+ENV APP_VERSION="0.1.0-dev"
+ENV APP_NAME="Vaultwarden (Key Connector Fork)"
+ENV APP_SLUG="vaultwarden-key-connector-fork"
+ENV APP_UNSUPPORTED="false"
+ENV LOG_LEVEL="info"
+
+# Get Vaultwarden binary and web-vault from acul021 fork
+COPY --from=vaultwarden /vaultwarden /opt/vaultwarden
+COPY --from=vaultwarden /web-vault /opt/web-vault
+
+# Install runtime dependencies & Nginx
+# hadolint ignore=DL3008
+RUN \
+    apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        dos2unix \
+        libmariadb-dev-compat \
+        libpq5 \
+        nginx \
+        openssl \
+        sqlite3 \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* /etc/nginx \
+    && mkdir -p /var/log/nginx \
+    && touch /var/log/nginx/error.log
+
+# Copy root filesystem
+COPY rootfs /
+
+# Set executable permissions and fix line endings for S6 structure
+RUN find /etc/s6-overlay/s6-rc.d -type f -exec dos2unix {} + \
+    && find /etc/s6-overlay/s6-rc.d -type f \( -name "run" -o -name "up" -o -name "down" \) -exec chmod +x {} + \
+    && if [ -d "/etc/cont-init.d" ]; then \
+        find /etc/cont-init.d -type f -exec dos2unix {} + \
+        && find /etc/cont-init.d -type f -exec chmod +x {} +; \
+    fi
+
+HEALTHCHECK --interval=30s --timeout=30s --start-period=10s --retries=3 \
+    CMD curl --fail --silent http://127.0.0.1:80/alive || exit 1
+
+ARG BUILD_ARCH
+ARG BUILD_DATE
+ARG BUILD_DESCRIPTION
+ARG BUILD_NAME
+ARG BUILD_REF
+ARG BUILD_REPOSITORY
+ARG BUILD_VERSION
+
+LABEL \
+    io.hass.name="${BUILD_NAME}" \
+    io.hass.description="${BUILD_DESCRIPTION}" \
+    io.hass.arch="${BUILD_ARCH}" \
+    io.hass.type="addon" \
+    io.hass.version=${BUILD_VERSION} \
+    maintainer="FaserF" \
+    org.opencontainers.image.title="${BUILD_NAME}" \
+    org.opencontainers.image.description="${BUILD_DESCRIPTION}" \
+    org.opencontainers.image.vendor="FaserF's Home Assistant Apps" \
+    org.opencontainers.image.authors="FaserF" \
+    org.opencontainers.image.licenses="MIT" \
+    org.opencontainers.image.url="https://github.com/FaserF/hassio-addons" \
+    org.opencontainers.image.source="https://github.com/${BUILD_REPOSITORY}" \
+    org.opencontainers.image.documentation="https://github.com/${BUILD_REPOSITORY}/blob/edge/vaultwarden-key-connector-fork/DOCS.md" \
+    org.opencontainers.image.created=${BUILD_DATE} \
+    org.opencontainers.image.revision=${BUILD_REF} \
+    org.opencontainers.image.version=${BUILD_VERSION}

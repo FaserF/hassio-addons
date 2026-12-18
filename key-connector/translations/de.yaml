@@ -1,0 +1,44 @@
+---
+configuration:
+  log_level:
+    name: Protokollebene
+    description: >-
+      Steuert die Detailtiefe der App-Protokolle.
+  identity_authority:
+    name: Identity Authority URL
+    description: >-
+      Vaultwarden Identity-Endpunkt für OIDC-Discovery (z. B. https://vault.example.com/identity).
+  cors_allowed_origins:
+    name: Erlaubte CORS-Origins
+    description: >-
+      Kommagetrennte Browser-Origins, die den Key Connector aufrufen dürfen (z. B. https://vault.example.com).
+  encryption_key:
+    name: Verschlüsselungsschlüssel (Base64)
+    description: >-
+      Optionaler Base64-kodierter 32-Byte-Schlüssel für die Verschlüsselung der Benutzerschlüssel. Leer lassen für automatische Generierung unter /data/encryption.key.
+  database_url:
+    name: Datenbank-URL
+    description: >-
+      Optionale PostgreSQL-Verbindungs-URL. Leer lassen für lokales SQLite unter /data/keyconnector.db.
+  identity_public_key_pem:
+    name: Identity Public Key (PEM)
+    description: >-
+      Optionaler statischer RSA Public Key (PEM), falls kein OIDC-Discovery verwendet wird (benötigt jwt_issuer).
+  jwt_issuer:
+    name: JWT Issuer
+    description: >-
+      Optionaler statischer JWT-Issuer (z. B. https://vault.example.com|login) bei Verwendung von identity_public_key_pem.
+  ssl:
+    name: SSL
+    description: >-
+      Aktiviert/Deaktiviert direktes SSL (HTTPS) auf Port 8081. Bei Verwendung eines Reverse Proxys deaktiviert lassen.
+  certfile:
+    name: Zertifikatsdatei
+    description: >-
+      Die zu verwendende SSL-Zertifikatsdatei im Ordner /ssl/.
+  keyfile:
+    name: Private-Key-Datei
+    description: >-
+      Die zu verwendende SSL-Schlüsseldatei im Ordner /ssl/.
+network:
+  8081/tcp: Key Connector API (HTTP/HTTPS)

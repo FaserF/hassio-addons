@@ -1,0 +1,44 @@
+---
+configuration:
+  log_level:
+    name: Log level
+    description: >-
+      Controls the level of log details the app provides.
+  identity_authority:
+    name: Identity Authority URL
+    description: >-
+      Vaultwarden identity endpoint for OIDC discovery (e.g., https://vault.example.com/identity).
+  cors_allowed_origins:
+    name: CORS Allowed Origins
+    description: >-
+      Comma-separated browser origins allowed to call the Key Connector (e.g., https://vault.example.com).
+  encryption_key:
+    name: Encryption Key (Base64)
+    description: >-
+      Optional base64-encoded 32-byte key for encrypting stored user keys at rest. Leave empty to auto-generate and persist in /data/encryption.key.
+  database_url:
+    name: Database URL
+    description: >-
+      Optional PostgreSQL connection URL. Leave empty to use local SQLite at /data/keyconnector.db.
+  identity_public_key_pem:
+    name: Identity Public Key (PEM)
+    description: >-
+      Optional static RSA public key PEM if not using OIDC discovery (requires jwt_issuer).
+  jwt_issuer:
+    name: JWT Issuer
+    description: >-
+      Optional static JWT issuer (e.g., https://vault.example.com|login) when using identity_public_key_pem.
+  ssl:
+    name: SSL
+    description: >-
+      Enables/Disables direct SSL (HTTPS) on port 8081. Keep disabled when using a reverse proxy.
+  certfile:
+    name: Certificate file
+    description: >-
+      The certificate file to use for SSL in /ssl/.
+  keyfile:
+    name: Private key file
+    description: >-
+      The private key file to use for SSL in /ssl/.
+network:
+  8081/tcp: Key Connector API (HTTP/HTTPS)

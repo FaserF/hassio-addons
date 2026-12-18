@@ -1,0 +1,37 @@
+---
+name: "Vaultwarden (Key Connector Fork)"
+version: "0.1.0-dev"
+slug: "vaultwarden-key-connector-fork"
+description: "Temporary edge/dev Vaultwarden fork (PR #7419) with Key Connector SSO support"
+url: "https://github.com/FaserF/hassio-addons/tree/edge/vaultwarden-key-connector-fork"
+stage: experimental
+init: false
+arch:
+  - amd64
+ports:
+  7278/tcp: 7278
+ports_description:
+  7278/tcp: Vaultwarden (Key Connector Fork) Web interface
+map:
+  - ssl
+options:
+  log_level: info
+  ssl: true
+  certfile: fullchain.pem
+  keyfile: privkey.pem
+  request_size_limit: 10485760
+  key_connector_enabled: false
+  key_connector_url: ""
+  key_connector_org_name: ""
+  env_vars: []
+schema:
+  log_level: list(trace|debug|info|notice|warning|error|fatal)?
+  ssl: bool
+  certfile: str
+  keyfile: str
+  request_size_limit: int?
+  key_connector_enabled: bool?
+  key_connector_url: str?
+  key_connector_org_name: str?
+  env_vars:
+    - str?

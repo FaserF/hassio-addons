@@ -1,0 +1,40 @@
+---
+configuration:
+  log_level:
+    name: Log level
+    description: >-
+      Controls the level of log details the app provides.
+  ssl:
+    name: SSL
+    description: >-
+      Enables/Disables SSL (HTTPS) on the web interface.
+  certfile:
+    name: Certificate file
+    description: >-
+      The certificate file to use for SSL. Note that this file must exist in the /ssl/ folder.
+  keyfile:
+    name: Private key file
+    description: >-
+      The private key file to use for SSL. Note that this file must exist in the /ssl/ folder.
+  request_size_limit:
+    name: Size limit of HTTP requests
+    description: >-
+      Optionally set the size limit of HTTP requests on the API of Vaultwarden.
+  key_connector_enabled:
+    name: Enable Key Connector
+    description: >-
+      Enables Bitwarden Key Connector support for master-passwordless SSO login (PR #7419).
+  key_connector_url:
+    name: Key Connector URL
+    description: >-
+      Public HTTPS URL of your Vaultwarden Key Connector instance (e.g., https://keyconnector.example.com).
+  key_connector_org_name:
+    name: Key Connector Organization Name
+    description: >-
+      Organization name shown on the Key Connector enrollment confirmation screen in Bitwarden clients.
+  env_vars:
+    name: Extra Environment Variables
+    description: >-
+      Optional list of KEY=VALUE environment variables passed to Vaultwarden.
+network:
+  7278/tcp: Web interface

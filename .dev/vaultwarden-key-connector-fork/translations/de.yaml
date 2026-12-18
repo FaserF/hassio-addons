@@ -1,0 +1,40 @@
+---
+configuration:
+  log_level:
+    name: Protokollebene
+    description: >-
+      Steuert die Detailtiefe der App-Protokolle.
+  ssl:
+    name: SSL
+    description: >-
+      Aktiviert/Deaktiviert SSL (HTTPS) für die Weboberfläche.
+  certfile:
+    name: Zertifikatsdatei
+    description: >-
+      Die zu verwendende SSL-Zertifikatsdatei im Ordner /ssl/.
+  keyfile:
+    name: Private-Key-Datei
+    description: >-
+      Die zu verwendende SSL-Schlüsseldatei im Ordner /ssl/.
+  request_size_limit:
+    name: Größenlimit für HTTP-Anfragen
+    description: >-
+      Optionales Größenlimit für HTTP-Anfragen an die Vaultwarden-API.
+  key_connector_enabled:
+    name: Key Connector aktivieren
+    description: >-
+      Aktiviert die Bitwarden Key Connector-Unterstützung für SSO-Login ohne Master-Passwort (PR #7419).
+  key_connector_url:
+    name: Key Connector URL
+    description: >-
+      Öffentliche HTTPS-URL deiner Vaultwarden Key Connector-Instanz (z. B. https://keyconnector.example.com).
+  key_connector_org_name:
+    name: Key Connector Organisationsname
+    description: >-
+      Organisationsname, der auf dem Bestätigungsbildschirm in Bitwarden-Clients angezeigt wird.
+  env_vars:
+    name: Zusätzliche Umgebungsvariablen
+    description: >-
+      Optionale Liste von KEY=VALUE Umgebungsvariablen für Vaultwarden.
+network:
+  7278/tcp: Weboberfläche
