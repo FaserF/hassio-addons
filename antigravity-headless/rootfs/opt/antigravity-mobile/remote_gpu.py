@@ -125,11 +125,7 @@ def validate_settings(patch: dict[str, Any], current: dict[str, Any] | None = No
         raise ValueError(f"Invalid GPU '{nxt['gpu']}'; choose one of {sorted(valid_gpus)}")
     if not isinstance(nxt["model_repo"], str) or not _REPO_RE.match(nxt["model_repo"]):
         raise ValueError("model_repo must be HuggingFace 'owner/name'")
-    if (
-        not isinstance(nxt["model_file"], str)
-        or not _FILE_RE.match(nxt["model_file"])
-        or ".." in nxt["model_file"]
-    ):
+    if not isinstance(nxt["model_file"], str) or not _FILE_RE.match(nxt["model_file"]) or ".." in nxt["model_file"]:
         raise ValueError("model_file must be a valid .gguf path without '..'")
     if _ANY_SPLIT_RE.search(nxt["model_file"]) and not _SPLIT_RE.search(nxt["model_file"]):
         raise ValueError("For split models, specify the first part (-00001-of-...)")
