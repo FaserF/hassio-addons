@@ -5,6 +5,12 @@ ARG BUILD_FROM=ghcr.io/hassio-addons/debian-base:9.5.2
 FROM --platform=$BUILDPLATFORM rust:1-bookworm AS builder
 ARG TARGETARCH
 
+# App metadata (injected by CI)
+ENV APP_VERSION="0.1.0"
+ENV APP_NAME="Vaultwarden Key Connector"
+ENV APP_SLUG="key-connector"
+ENV APP_UNSUPPORTED="false"
+
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         ca-certificates \
@@ -42,12 +48,6 @@ RUN case "${TARGETARCH}" in \
 FROM ${BUILD_FROM}
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
-
-# Addon metadata (injected by CI)
-ENV APP_VERSION="0.1.0"
-ENV APP_NAME="Vaultwarden Key Connector"
-ENV APP_SLUG="key-connector"
-ENV APP_UNSUPPORTED="false"
 ENV LOG_LEVEL="info"
 
 COPY --from=builder /tmp/key-connector /usr/local/bin/key-connector
