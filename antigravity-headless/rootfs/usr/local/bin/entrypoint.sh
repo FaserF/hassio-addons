@@ -246,6 +246,7 @@ export AGY_USAGE_MONITOR_URL="http://127.0.0.1:7683"
 export AGY_BIN="/usr/local/bin/agy-bin"
 export OMNIROUTE_URL="${OMNIROUTE_URL}"
 export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY}"
+export FREE_ANTIGRAVITY_HOME="${FREE_ANTIGRAVITY_HOME:-}"
 if [ -f "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" ] && command -v node >/dev/null 2>&1; then
 	(
 		while true; do
@@ -279,6 +280,7 @@ export AGY_USAGE_MONITOR_URL="http://127.0.0.1:7683"
 export AGY_BIN="/usr/local/bin/agy-bin"
 export OMNIROUTE_URL="${OMNIROUTE_URL}"
 export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY}"
+export FREE_ANTIGRAVITY_HOME="${FREE_ANTIGRAVITY_HOME:-}"
 if [ -f "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" ] && command -v node >/dev/null 2>&1; then
 	(
 		while true; do
@@ -300,6 +302,29 @@ fi
 EOF
 # shellcheck disable=SC1091
 [ -f /etc/profile.d/antigravity-ha.sh ] && source /etc/profile.d/antigravity-ha.sh
+
+if command -v python3 >/dev/null 2>&1 && [ -x /usr/local/bin/sync_omniroute_models.py ]; then
+	python3 /usr/local/bin/sync_omniroute_models.py >/dev/null 2>&1 || true
+fi
+if [ -x /usr/local/bin/free-antigravity-proxy.mjs ] && command -v node >/dev/null 2>&1; then
+	_fac_home=""
+	for _cand in "/tmp/.free-antigravity-runtime" "${FREE_ANTIGRAVITY_HOME:-}" "/config/free-antigravity" "/data/free-antigravity" "/root/.free-antigravity"; do
+		if [ -n "${_cand}" ] && [ -s "${_cand}/models.json" ] && jq -e '(.models | type == "array") and (.models | length > 0)' "${_cand}/models.json" >/dev/null 2>&1; then
+			_fac_home="${_cand}"
+			break
+		fi
+	done
+	if [ -n "${_fac_home}" ]; then
+		export FREE_ANTIGRAVITY_HOME="${_fac_home}"
+		(
+			while true; do
+				FREE_ANTIGRAVITY_HOME="${_fac_home}" AGY_BIN="/usr/local/bin/agy-bin" /usr/local/bin/free-antigravity-proxy.mjs --serve >/tmp/free-antigravity-proxy.log 2>&1 || true
+				sleep 2
+			done
+		) &
+		sleep 0.5
+	fi
+fi
 
 AGY_REMOTE_NAME="${AGY_REMOTE_NAME:-}"
 if [ -z "${AGY_REMOTE_NAME}" ]; then

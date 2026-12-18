@@ -66,6 +66,26 @@ def install_latest_cli() -> dict[str, object]:
             shutil.copy2(candidates[0], staged)
             os.chmod(staged, 0o755)
             os.replace(staged, target)
+        _reapply_free_antigravity_patch(target)
         return {"ok": True, "version": get_cli_version()}
     except Exception as exc:
         return {"ok": False, "error": str(exc), "version": get_cli_version()}
+
+
+def _reapply_free_antigravity_patch(target: Path) -> None:
+    """Re-apply free-antigravity-cli binary patch after CLI update when models.json is active."""
+    helper = Path("/usr/local/bin/free-antigravity-proxy.mjs")
+    if not helper.is_file() or not shutil.which("node"):
+        return
+    candidates = [
+        Path(os.environ.get("FREE_ANTIGRAVITY_HOME", "")) if os.environ.get("FREE_ANTIGRAVITY_HOME") else None,
+        Path("/tmp/.free-antigravity-runtime"),
+        Path("/config/free-antigravity"),
+        Path("/data/free-antigravity"),
+        Path("/root/.free-antigravity"),
+    ]
+    if not any(c is not None and (c / "models.json").is_file() for c in candidates):
+        return
+    env = os.environ.copy()
+    env["AGY_BIN"] = str(target)
+    subprocess.run([str(helper), "--ensure-patch"], env=env, capture_output=True, timeout=30, check=False)

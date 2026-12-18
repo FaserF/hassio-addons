@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 (2026-12-18)
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Fix OmniRoute custom providers in Web UI (`agy acp`) and Remote Control via singleton `127.0.0.1:50998` proxy, auto-provision `models.json` from `omniroute_url`/`omniroute_api_key` + `/v1/models`, re-patch `agy-bin` after CLI updates, and add `POST /api/omniroute/sync-models`.
+
 ## 1.2.0 (2026-12-17)
 
 ### ✨ New Features

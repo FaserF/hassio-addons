@@ -17,7 +17,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # hadolint ignore=DL3008
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.2.0"
+ENV APP_VERSION="1.2.1"
 ENV APP_NAME="Antigravity Headless"
 ENV APP_SLUG="antigravity-headless"
 ENV APP_UNSUPPORTED="false"
@@ -136,6 +136,7 @@ HA_DEV_HELPER=/usr/local/bin/ha-dev
 POLICY=ALL_INSTALLS_AND_SYSTEM_CRITICAL_CHANGES_MUST_STAY_INSIDE_DOCKER
 EOF
 
+COPY examples/free-antigravity /usr/local/share/antigravity/free-antigravity
 COPY rootfs /
 RUN chmod a+x /usr/local/bin/* /opt/ha-agy-harness/hooks/*.sh /opt/ha-agy-harness/skills/ha-diagnostics/scripts/*.sh || true
 RUN chmod 0644 /etc/cron.d/antigravity-token-guard || true

@@ -129,6 +129,30 @@ async def api_sdk_run(request: Request) -> JSONResponse:
     return JSONResponse(res, status_code=200 if res.get("ok") else 503)
 
 
+@router.post("/api/omniroute/sync-models")
+async def api_omniroute_sync_models(request: Request) -> JSONResponse:
+    """Sync OmniRoute custom models into models.json and optionally restart ACP."""
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    force = bool((body or {}).get("force", False))
+    restart_acp = bool((body or {}).get("restart_acp", True))
+    from sync_omniroute_models import sync_omniroute_models
+
+    res = await asyncio.to_thread(sync_omniroute_models, force=force)
+    if res.get("ok") and restart_acp:
+        acp = request.app.state.acp_client
+        try:
+            await acp.restart()
+            await acp.new_session()
+            res["acpRestarted"] = True
+        except Exception as exc:
+            logger.warning("ACP restart after OmniRoute model sync failed: %s", exc)
+            res["acpRestarted"] = False
+    return JSONResponse(res, status_code=200 if res.get("ok") or res.get("skipped") else 500)
+
+
 @router.websocket("/ws")
 async def websocket_endpoint(ws: WebSocket) -> None:
     await ws.accept()

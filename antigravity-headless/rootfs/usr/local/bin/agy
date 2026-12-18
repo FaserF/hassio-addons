@@ -2,6 +2,9 @@
 set -euo pipefail
 
 AGY_REAL_BIN="/usr/local/bin/agy-bin"
+PROXY_HELPER="/usr/local/bin/free-antigravity-proxy.mjs"
+PROXY_PORT="${FREE_ANTIGRAVITY_PORT:-50998}"
+
 if [ ! -x "${AGY_REAL_BIN}" ]; then
 	echo "[agy-wrapper] Missing ${AGY_REAL_BIN}" >&2
 	exit 127
@@ -27,8 +30,12 @@ resolve_free_agy_dir() {
 	return 1
 }
 
+proxy_is_ready() {
+	(echo >/dev/tcp/127.0.0.1/"${PROXY_PORT}") >/dev/null 2>&1
+}
+
 CONFIG_DIR=""
-if CONFIG_DIR="$(resolve_free_agy_dir)" && command -v antigravity >/dev/null 2>&1; then
+if CONFIG_DIR="$(resolve_free_agy_dir)" && command -v node >/dev/null 2>&1 && [ -x "${PROXY_HELPER}" ]; then
 	RUNTIME_DIR="/tmp/.free-antigravity-runtime"
 	if grep -qE '\$\{OMNIROUTE_(API_KEY|URL)\}' "${CONFIG_DIR}/models.json" 2>/dev/null; then
 		mkdir -p "${RUNTIME_DIR}"
@@ -36,7 +43,9 @@ if CONFIG_DIR="$(resolve_free_agy_dir)" && command -v antigravity >/dev/null 2>&
 		OMNI_URL="${OMNIROUTE_URL:-https://omniroute.tailnet.fabiseitz.de/v1}"
 		OMNI_URL="${OMNI_URL%/}"
 		OMNI_KEY="${OMNIROUTE_API_KEY:-}"
-		sed -e "s|\${OMNIROUTE_URL}|${OMNI_URL}|g" -e "s|\${OMNIROUTE_API_KEY}|${OMNI_KEY}|g" "${CONFIG_DIR}/models.json" >"${RUNTIME_DIR}/models.json"
+		jq --arg url "${OMNI_URL}" --arg key "${OMNI_KEY}" \
+			'walk(if type == "string" then gsub("\\$\\{OMNIROUTE_URL\\}"; $url) | gsub("\\$\\{OMNIROUTE_API_KEY\\}"; $key) else . end)' \
+			"${CONFIG_DIR}/models.json" >"${RUNTIME_DIR}/models.json"
 		chmod 600 "${RUNTIME_DIR}/models.json"
 		[ -f "${CONFIG_DIR}/agent-models.json" ] && cp -f "${CONFIG_DIR}/agent-models.json" "${RUNTIME_DIR}/agent-models.json" && chmod 600 "${RUNTIME_DIR}/agent-models.json"
 		[ -f "${CONFIG_DIR}/.credentials-key" ] && cp -f "${CONFIG_DIR}/.credentials-key" "${RUNTIME_DIR}/.credentials-key" && chmod 600 "${RUNTIME_DIR}/.credentials-key"
@@ -45,7 +54,20 @@ if CONFIG_DIR="$(resolve_free_agy_dir)" && command -v antigravity >/dev/null 2>&
 		export FREE_ANTIGRAVITY_HOME="${CONFIG_DIR}"
 	fi
 	export AGY_BIN="${AGY_REAL_BIN}"
-	exec antigravity "$@"
+	if "${PROXY_HELPER}" --ensure-patch >&2; then
+		if ! proxy_is_ready; then
+			nohup "${PROXY_HELPER}" --serve >/tmp/free-antigravity-proxy.log 2>&1 &
+			for _ in $(seq 1 30); do
+				if proxy_is_ready; then
+					break
+				fi
+				sleep 0.1
+			done
+		fi
+		exec "${AGY_REAL_BIN}" "$@"
+	fi
+elif [ -x "${PROXY_HELPER}" ] && command -v node >/dev/null 2>&1; then
+	AGY_BIN="${AGY_REAL_BIN}" "${PROXY_HELPER}" --restore >/dev/null 2>&1 || true
 fi
 
 exec "${AGY_REAL_BIN}" "$@"

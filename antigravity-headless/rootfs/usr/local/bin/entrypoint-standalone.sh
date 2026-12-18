@@ -64,6 +64,28 @@ export AGY_GEMINI_DIR="/root/.gemini"
 export AGY_BIN="/usr/local/bin/agy-bin"
 export OMNIROUTE_URL="${OMNIROUTE_URL:-https://omniroute.tailnet.fabiseitz.de/v1}"
 export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY:-}"
+if command -v python3 >/dev/null 2>&1 && [ -x /usr/local/bin/sync_omniroute_models.py ]; then
+	python3 /usr/local/bin/sync_omniroute_models.py >/dev/null 2>&1 || true
+fi
+if [ -x /usr/local/bin/free-antigravity-proxy.mjs ] && command -v node >/dev/null 2>&1; then
+	_fac_home=""
+	for _cand in "/tmp/.free-antigravity-runtime" "${FREE_ANTIGRAVITY_HOME:-}" "/config/free-antigravity" "/data/free-antigravity" "/root/.free-antigravity"; do
+		if [ -n "${_cand}" ] && [ -s "${_cand}/models.json" ] && jq -e '(.models | type == "array") and (.models | length > 0)' "${_cand}/models.json" >/dev/null 2>&1; then
+			_fac_home="${_cand}"
+			break
+		fi
+	done
+	if [ -n "${_fac_home}" ]; then
+		export FREE_ANTIGRAVITY_HOME="${_fac_home}"
+		(
+			while true; do
+				FREE_ANTIGRAVITY_HOME="${_fac_home}" AGY_BIN="/usr/local/bin/agy-bin" /usr/local/bin/free-antigravity-proxy.mjs --serve >/tmp/free-antigravity-proxy.log 2>&1 || true
+				sleep 2
+			done
+		) &
+		sleep 0.5
+	fi
+fi
 
 if [ -x /usr/local/bin/setup-ha-harness.sh ]; then
 	/usr/local/bin/setup-ha-harness.sh || echo "[entrypoint] Warning: setup-ha-harness.sh failed"
