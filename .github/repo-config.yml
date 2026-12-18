@@ -44,3 +44,6 @@ pages:
 frontend:
   enabled: true
   mode: addon-ui
+
+readme:
+  has_releases: false
