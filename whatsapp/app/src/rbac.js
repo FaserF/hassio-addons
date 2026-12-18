@@ -104,7 +104,7 @@ export function determineUserRole(req) {
   // Auto Super Admin UNLESS UI password auth or OIDC is actively configured
   const hasPasswordConfigured = Boolean(
     (UI_AUTH_PASSWORD_ENABLED && UI_AUTH_PASSWORD) ||
-      (OIDC_ENABLED && OIDC_ISSUER_URL && OIDC_CLIENT_ID)
+    (OIDC_ENABLED && OIDC_ISSUER_URL && OIDC_CLIENT_ID)
   );
   if (isPrivate && !hasPasswordConfigured) {
     return {

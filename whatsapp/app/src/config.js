@@ -124,8 +124,7 @@ export function resolveUiAuthMode(env = process.env) {
 
 export const UI_AUTH_MODE = resolveUiAuthMode();
 export const UI_AUTH_PASSWORD = getEnv('UI_AUTH_PASSWORD', '');
-export const UI_AUTH_PASSWORD_ENABLED =
-  UI_AUTH_MODE === 'password' || UI_AUTH_MODE === 'both';
+export const UI_AUTH_PASSWORD_ENABLED = UI_AUTH_MODE === 'password' || UI_AUTH_MODE === 'both';
 export const UI_AUTH_ENABLED = UI_AUTH_MODE !== 'disabled';
 export const OIDC_ENABLED = UI_AUTH_MODE === 'oidc' || UI_AUTH_MODE === 'both';
 export const OIDC_FORCE_SSO = parseEnvBool('OIDC_FORCE_SSO', false);

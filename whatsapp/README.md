@@ -115,7 +115,6 @@ oidc_allowed_emails: []
 oidc_allowed_groups: []
 oidc_client_id: ''
 oidc_client_secret: ''
-oidc_enabled: false
 oidc_force_sso: false
 oidc_issuer_url: ''
 oidc_provider_name: SSO via OIDC
@@ -125,7 +124,7 @@ reject_unauthorized: true
 reset_session: false
 send_message_timeout: 25000
 sync_full_history: false
-ui_auth_enabled: false
+ui_auth_mode: oidc
 ui_auth_password: ''
 webhook_enabled: false
 webhook_token: ''

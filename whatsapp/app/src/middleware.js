@@ -1,11 +1,6 @@
 import { rateLimit } from 'express-rate-limit';
 import { logger } from './logger.js';
-import {
-  UI_AUTH_PASSWORD,
-  UI_AUTH_PASSWORD_ENABLED,
-  API_TOKEN,
-  OIDC_FORCE_SSO,
-} from './config.js';
+import { UI_AUTH_PASSWORD, UI_AUTH_PASSWORD_ENABLED, API_TOKEN, OIDC_FORCE_SSO } from './config.js';
 import { isOidcConfigured } from './oidc.js';
 import { getSession, addLog } from './session.js';
 import { SYSTEM_STATE, saveSystemState } from './state.js';
