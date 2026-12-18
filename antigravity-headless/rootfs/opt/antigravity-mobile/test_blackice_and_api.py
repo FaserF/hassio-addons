@@ -7,7 +7,8 @@ from pathlib import Path
 
 MOBILE_DIR = Path(__file__).resolve().parent
 API_DIR = MOBILE_DIR.parent / "antigravity-api"
-for p in (str(MOBILE_DIR), str(API_DIR)):
+BIN_DIR = MOBILE_DIR.parent.parent / "usr" / "local" / "bin"
+for p in (str(MOBILE_DIR), str(API_DIR), str(BIN_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
@@ -46,3 +47,13 @@ def test_goal_manager_and_audit_log(tmp_path: Path) -> None:
     gm.start("Finish integration tests", done_when=["pytest passes"], turn_limit=2)
     assert gm.record_turn("ran 1")["goal"]["status"] == "running"
     assert gm.record_turn("ran 2")["goal"]["status"] == "limit_reached"
+
+
+def test_quota_reset_times_are_iso_and_available_at() -> None:
+    from quota_service import _present_account
+
+    out = _present_account(
+        {"gemini_rem": 0.0, "gemini_weekly_rem": 0.0, "gemini_reset": None, "gemini_weekly_reset": 1797817861.0}
+    )
+    assert out["gemini_weekly_reset"].endswith("Z")
+    assert out["gemini_reset"] == out["gemini_weekly_reset"] == out["available_at"]

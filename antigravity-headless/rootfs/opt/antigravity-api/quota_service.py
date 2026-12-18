@@ -221,6 +221,44 @@ def _probe_account_payload(oauth_data: dict[str, Any], email: str, *, force: boo
     return info
 
 
+def _iso_reset(val: Any) -> str | None:
+    """Normalize epoch seconds/ms or ISO strings to UTC ISO-8601 (what the Web UI Date.parse expects)."""
+    if val in (None, "", 0):
+        return None
+    ts: float | None = None
+    if isinstance(val, (int, float)):
+        f = float(val)
+        ts = f / 1000.0 if f > 1e12 else f
+    elif isinstance(val, str):
+        s = val.strip()
+        try:
+            f = float(s)
+            ts = f / 1000.0 if f > 1e12 else f
+        except ValueError:
+            return s or None
+    if not ts or ts <= 0:
+        return None
+    return datetime.fromtimestamp(ts, UTC).isoformat().replace("+00:00", "Z")
+
+
+def _present_account(info: dict[str, Any]) -> dict[str, Any]:
+    """Return an API/UI-friendly copy: ISO reset times plus `available_at` (when quota is usable again)."""
+    out = dict(info)
+    for key in ("gemini_reset", "claude_reset", "gemini_weekly_reset", "claude_weekly_reset"):
+        out[key] = _iso_reset(info.get(key))
+    g5, gw = info.get("gemini_rem"), info.get("gemini_weekly_rem")
+    if out["gemini_reset"] is None and isinstance(g5, (int, float)) and float(g5) <= 0.01:
+        # 5h window not reported while the weekly window is exhausted: weekly reset is the real availability.
+        out["gemini_reset"] = out["gemini_weekly_reset"]
+    exhausted_resets = []
+    if isinstance(g5, (int, float)) and float(g5) <= 0.01 and out["gemini_reset"]:
+        exhausted_resets.append(out["gemini_reset"])
+    if isinstance(gw, (int, float)) and float(gw) <= 0.01 and out["gemini_weekly_reset"]:
+        exhausted_resets.append(out["gemini_weekly_reset"])
+    out["available_at"] = max(exhausted_resets) if exhausted_resets else None
+    return out
+
+
 def probe_all_accounts_quota(*, force: bool = False) -> dict[str, Any]:
     """Probe active account + all ACCOUNTS_DIR/*.json accounts and reconcile family groups."""
     sync_current_oauth_to_accounts()
@@ -249,6 +287,7 @@ def probe_all_accounts_quota(*, force: bool = False) -> dict[str, Any]:
             account_quotas[em] = info
 
     family_groups = reconcile_family_accounts(account_quotas)
+    account_quotas = {em: _present_account(info) for em, info in account_quotas.items()}
     active_info = account_quotas.get(active_email, {}) if active_email else {}
     healthy_count = sum(1 for v in account_quotas.values() if v.get("eligible"))
 
