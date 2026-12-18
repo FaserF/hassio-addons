@@ -4,8 +4,7 @@
 
 ### ✨ New Features
 
-- **antigravity-headless:** Upgrade Antigravity CLI base to `1.6.0`, unify sessions on shared `agy server`, embed native `agy --hub` (`:4400`) behind a Thin HA Shell on `:7681` (removing duplicate chat UI), add MDM governance (`/etc/antigravity/managed_settings.json`), and seed FaserF custom themes.
-
+- **antigravity-headless:** Upgrade to CLI 1.6.0 with --hub, shared agy server, MDM governance, and custom themes ([062e48204](https://github.com/FaserF/hassio-addons/commit/062e48204))
 ## 1.2.4 (2026-12-18)
 
 - Manual release via Orchestrator
