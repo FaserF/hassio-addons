@@ -9,13 +9,13 @@
 
 ## Configuration
 
-| Option | Description |
-|---|---|
-| `log_level` | Vaultwarden log verbosity. |
-| `ssl` | Enable/disable direct SSL (HTTPS) via Nginx. |
-| `certfile` / `keyfile` | SSL certificate and key filenames in `/ssl/`. |
-| `request_size_limit` | HTTP request size limit in bytes (default `10485760`). |
-| `key_connector_enabled` | Enable Key Connector support (`KEY_CONNECTOR_ENABLED=true`). |
-| `key_connector_url` | Public HTTPS URL of your **Vaultwarden Key Connector** app. |
+| Option                   | Description                                                              |
+| ------------------------ | ------------------------------------------------------------------------ |
+| `log_level`              | Vaultwarden log verbosity.                                               |
+| `ssl`                    | Enable/disable direct SSL (HTTPS) via Nginx.                             |
+| `certfile` / `keyfile`   | SSL certificate and key filenames in `/ssl/`.                            |
+| `request_size_limit`     | HTTP request size limit in bytes (default `10485760`).                   |
+| `key_connector_enabled`  | Enable Key Connector support (`KEY_CONNECTOR_ENABLED=true`).             |
+| `key_connector_url`      | Public HTTPS URL of your **Vaultwarden Key Connector** app.              |
 | `key_connector_org_name` | Organization name shown on the client Key Connector confirmation screen. |
-| `env_vars` | Optional list of `KEY=VALUE` environment variables. |
+| `env_vars`               | Optional list of `KEY=VALUE` environment variables.                      |

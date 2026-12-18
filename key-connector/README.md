@@ -13,6 +13,42 @@
 
 ---
 
-## About
+> [!CAUTION]
+> **Experimental / Beta Status**
+>
+> This App is still in development and/or primarily developed for personal use.
+> It is not extensively tested yet, but is expected to work fundamentally.
 
-**Vaultwarden Key Connector** packages [`acul021/key-connector`](https://github.com/acul021/key-connector) as a Home Assistant App with automatic AES-256-GCM encryption key generation, SQLite/PostgreSQL support, and optional Nginx SSL termination.
+---
+
+## 📖 About
+
+Bitwarden-compatible Key Connector for master-passwordless SSO with Vaultwarden
+
+---
+
+## ⚙️ Configuration
+
+Configure the app via the **Configuration** tab in the Home Assistant App page.
+
+### Options
+
+```yaml
+certfile: fullchain.pem
+cors_allowed_origins: ''
+database_url: ''
+encryption_key: ''
+identity_authority: ''
+identity_public_key_pem: ''
+jwt_issuer: ''
+keyfile: privkey.pem
+log_level: info
+ssl: false
+```
+
+---
+
+## 👨‍💻 Credits & License
+
+This project is open-source and available under the MIT License.
+Maintained by **FaserF**.

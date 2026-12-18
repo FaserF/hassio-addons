@@ -12,17 +12,17 @@ Bitwarden-compatible Key Connector service for Vaultwarden (based on [`acul021/k
 
 ## Configuration
 
-| Option | Description |
-|---|---|
-| `log_level` | Log verbosity (`trace`, `debug`, `info`, `notice`, `warning`, `error`, `fatal`). |
-| `identity_authority` | Vaultwarden identity URL for OIDC discovery (`https://<vault-domain>/identity`). |
-| `cors_allowed_origins` | Comma-separated allowed browser origins (`https://<vault-domain>`). |
-| `encryption_key` | Optional Base64-encoded 32-byte AES-256-GCM key. Auto-generated at `/data/encryption.key` if empty. |
-| `database_url` | Optional PostgreSQL URL. Defaults to local SQLite (`/data/keyconnector.db`). |
-| `identity_public_key_pem` | Optional static RSA public key PEM instead of OIDC discovery. |
-| `jwt_issuer` | Optional static JWT issuer when using `identity_public_key_pem`. |
-| `ssl` | Enable direct HTTPS termination in Nginx (`false` recommended behind reverse proxy). |
-| `certfile` / `keyfile` | SSL certificate and key filenames inside `/ssl/`. |
+| Option                    | Description                                                                                         |
+| ------------------------- | --------------------------------------------------------------------------------------------------- |
+| `log_level`               | Log verbosity (`trace`, `debug`, `info`, `notice`, `warning`, `error`, `fatal`).                    |
+| `identity_authority`      | Vaultwarden identity URL for OIDC discovery (`https://<vault-domain>/identity`).                    |
+| `cors_allowed_origins`    | Comma-separated allowed browser origins (`https://<vault-domain>`).                                 |
+| `encryption_key`          | Optional Base64-encoded 32-byte AES-256-GCM key. Auto-generated at `/data/encryption.key` if empty. |
+| `database_url`            | Optional PostgreSQL URL. Defaults to local SQLite (`/data/keyconnector.db`).                        |
+| `identity_public_key_pem` | Optional static RSA public key PEM instead of OIDC discovery.                                       |
+| `jwt_issuer`              | Optional static JWT issuer when using `identity_public_key_pem`.                                    |
+| `ssl`                     | Enable direct HTTPS termination in Nginx (`false` recommended behind reverse proxy).                |
+| `certfile` / `keyfile`    | SSL certificate and key filenames inside `/ssl/`.                                                   |
 
 ## Backup Warning
 

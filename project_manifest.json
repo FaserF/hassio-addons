@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-18T09:59:13.483525",
+  "timestamp": "2026-12-18T10:02:13.177690",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -235,6 +235,22 @@
       "has_changelog": true
     },
     {
+      "slug": "key-connector",
+      "rel_path": "key-connector",
+      "name": "Vaultwarden Key Connector",
+      "version": "0.1.0",
+      "description": "Bitwarden-compatible Key Connector for master-passwordless SSO with Vaultwarden",
+      "arch": ["aarch64", "amd64"],
+      "image": "ghcr.io/faserf/hassio-addons-key-connector-{arch}",
+      "has_dockerfile": true,
+      "has_run_sh": false,
+      "has_rootfs": true,
+      "has_translations": true,
+      "has_www": false,
+      "has_admin": false,
+      "has_changelog": true
+    },
+    {
       "slug": "komodo",
       "rel_path": "komodo",
       "name": "Komodo",
@@ -254,7 +270,7 @@
       "slug": "media-hub",
       "rel_path": "media-hub",
       "name": "Revera Media Hub",
-      "version": "1.1.4",
+      "version": "1.1.5",
       "description": "Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-media-hub-{arch}",
@@ -555,6 +571,22 @@
       "has_changelog": true
     },
     {
+      "slug": "vaultwarden-key-connector-fork",
+      "rel_path": ".dev/vaultwarden-key-connector-fork",
+      "name": "Vaultwarden (Key Connector Fork)",
+      "version": "0.1.0-dev",
+      "description": "Temporary edge/dev Vaultwarden fork (PR #7419) with Key Connector SSO support",
+      "arch": ["amd64"],
+      "image": "",
+      "has_dockerfile": true,
+      "has_run_sh": false,
+      "has_rootfs": true,
+      "has_translations": true,
+      "has_www": false,
+      "has_admin": false,
+      "has_changelog": true
+    },
+    {
       "slug": "wiki.js3",
       "rel_path": ".dev/wiki.js3",
       "name": "Wiki.JS (Version 3 - Alpha)",
@@ -571,7 +603,7 @@
       "has_changelog": true
     }
   ],
-  "addon_count": 35,
+  "addon_count": 37,
   "ai_instructions": {
     "navigation": [
       "Each addon lives in its own top-level directory named by its slug.",
@@ -767,6 +799,7 @@
       "pyproject.toml"
     ],
     "media-hub/app": [
+      "addon_auth.py",
       "audio_pipeline.py",
       "auth.py",
       "cache.py",
@@ -860,6 +893,22 @@
     ],
     "EntraMirror/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
     "EntraMirror/translations": ["de.yaml", "en.yaml"],
+    "key-connector": [
+      "CHANGELOG.md",
+      "DOCS.md",
+      "Dockerfile",
+      "README.md",
+      "build.yaml",
+      "config.yaml"
+    ],
+    "key-connector/rootfs/etc/nginx": ["nginx.conf"],
+    "key-connector/rootfs/etc/nginx/includes": [
+      "proxy_params.conf",
+      "server_params.conf",
+      "ssl_params.conf"
+    ],
+    "key-connector/rootfs/etc/cont-init.d": ["00-env.sh"],
+    "key-connector/translations": ["de.yaml", "en.yaml"],
     "bash_script_executer": [
       "CHANGELOG.md",
       "DOCS.md",
