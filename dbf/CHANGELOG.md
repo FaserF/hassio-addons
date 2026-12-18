@@ -4,8 +4,9 @@
 
 ### 🐛 Bug Fixes
 
-- **dbf:** Guard Mojolicious controller response methods against destroyed transactions (`Transaction already destroyed` unhandled promise rejections), remove blocking `->wait` in DBRIS lookup, and raise default Hypnotoad `worker_clients` (100), `worker_accepts` (1000), `workers` (2), and `worker_spare` (1) to prevent listen-queue starvation
-
+- **dbf:** Guard destroyed Mojolicious transactions and raise Hypnotoad worker capacity ([562859059](https://github.com/FaserF/hassio-addons/commit/562859059))
+- **addons:** Move nginx to services, extend dbf heartbeat, use app_config ([6c7803d05](https://github.com/FaserF/hassio-addons/commit/6c7803d05))
+- **dbf:** Prevent Cache::File corruption and bound cache size ([9e7377305](https://github.com/FaserF/hassio-addons/commit/9e7377305))
 ## 1.1.16 (2026-12-17)
 
 ### ✨ New Features
