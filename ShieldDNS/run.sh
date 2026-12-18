@@ -594,6 +594,31 @@ export INGRESS_PORT=8099
 export DNS_PORT
 export DOT_PORT
 
+# UI Authentication & Native OIDC Single Sign-On
+UI_AUTH_MODE=$(bashio::config 'ui_auth_mode' 'oidc')
+[ "$UI_AUTH_MODE" = "null" ] || [ -z "$UI_AUTH_MODE" ] && UI_AUTH_MODE="oidc"
+if [ "$UI_AUTH_MODE" = "oidc" ] || [ "$UI_AUTH_MODE" = "both" ]; then
+	export OIDC_ENABLED="true"
+else
+	export OIDC_ENABLED="false"
+fi
+if bashio::config.true 'oidc_force_sso'; then
+	export OIDC_FORCE_SSO="true"
+else
+	export OIDC_FORCE_SSO="false"
+fi
+OIDC_PROVIDER_NAME=$(bashio::config 'oidc_provider_name' 'SSO via OIDC')
+[ "$OIDC_PROVIDER_NAME" = "null" ] && OIDC_PROVIDER_NAME="SSO via OIDC"
+OIDC_ISSUER_URL=$(bashio::config 'oidc_issuer_url' '')
+[ "$OIDC_ISSUER_URL" = "null" ] && OIDC_ISSUER_URL=""
+OIDC_CLIENT_ID=$(bashio::config 'oidc_client_id' '')
+[ "$OIDC_CLIENT_ID" = "null" ] && OIDC_CLIENT_ID=""
+OIDC_CLIENT_SECRET=$(bashio::config 'oidc_client_secret' '')
+[ "$OIDC_CLIENT_SECRET" = "null" ] && OIDC_CLIENT_SECRET=""
+OIDC_REDIRECT_URI=$(bashio::config 'oidc_redirect_uri' '')
+[ "$OIDC_REDIRECT_URI" = "null" ] && OIDC_REDIRECT_URI=""
+export OIDC_PROVIDER_NAME OIDC_ISSUER_URL OIDC_CLIENT_ID OIDC_CLIENT_SECRET OIDC_REDIRECT_URI
+
 # Run integration manager while bootstrap DNS (if active) is still resolving GitHub API
 /usr/bin/shielddns_integration.sh || true
 

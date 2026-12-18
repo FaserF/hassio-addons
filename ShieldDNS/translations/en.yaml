@@ -8,6 +8,27 @@ configuration:
   log_level:
     name: Log Level
     description: "Controls the verbosity of the app logs."
+  ui_auth_mode:
+    name: UI Authentication Mode
+    description: "Select how the Admin UI is protected: OIDC SSO (default), Password only, Both, or Disabled."
+  oidc_force_sso:
+    name: Force OIDC SSO
+    description: "Automatically redirect unauthenticated users to the OIDC provider."
+  oidc_provider_name:
+    name: OIDC Provider Name
+    description: "Display label on the SSO login button."
+  oidc_issuer_url:
+    name: OIDC Issuer URL
+    description: "Base issuer URL of your OIDC provider (e.g., https://ha.example.com/oidc)."
+  oidc_client_id:
+    name: OIDC Client ID
+    description: "Client ID registered in your OIDC provider."
+  oidc_client_secret:
+    name: OIDC Client Secret
+    description: "Optional confidential client secret (leave empty for public PKCE clients)."
+  oidc_redirect_uri:
+    name: OIDC Redirect URI Override
+    description: "Optional explicit callback URL (defaults to <origin>/api/auth/oidc/callback)."
   dot_port:
     name: DoT Port
     description: "Port to listen on for DNS-over-TLS (Default: 853 - required for native Android Private DNS)."
