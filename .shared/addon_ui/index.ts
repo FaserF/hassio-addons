@@ -18,5 +18,6 @@ export {
   type SettingToggleProps,
 } from "./SettingsPanel";
 export { SkeletonBlock, type SkeletonBlockProps } from "./SkeletonBlock";
+export { ADDON_THEME_STORAGE_KEY, useFaserfTheme, type AddonThemeMode } from "./theme";
 export { ToastBar, type ToastBarProps } from "./ToastBar";
 export { TvShell, type TvNavItem } from "./TvShell";

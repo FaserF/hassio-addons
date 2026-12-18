@@ -11,13 +11,13 @@ export function SettingsSection({ title, description, icon, children }: Settings
   return (
     <section className="space-y-2.5">
       <div className="px-1">
-        <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/60">
+        <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--secondary-text-color)]">
           {icon}
           <span>{title}</span>
         </h3>
-        {description && <p className="mt-0.5 text-[11px] text-white/45">{description}</p>}
+        {description && <p className="mt-0.5 text-[11px] text-[var(--secondary-text-color)] opacity-80">{description}</p>}
       </div>
-      <div className="divide-y divide-white/[0.07] overflow-hidden rounded-2xl border border-white/[0.09] bg-white/[0.045] backdrop-blur-xl">
+      <div className="divide-y divide-[var(--faserf-glass-border)] overflow-hidden rounded-2xl border border-[var(--faserf-glass-border)] bg-[var(--faserf-glass-bg)] backdrop-blur-xl">
         {children}
       </div>
     </section>
@@ -34,8 +34,8 @@ export function SettingRow({ title, subtitle, right }: SettingRowProps) {
   return (
     <div className="flex items-center justify-between gap-4 px-4 py-3">
       <div className="min-w-0 flex-1">
-        <div className="text-sm font-semibold text-white">{title}</div>
-        {subtitle && <div className="text-xs text-white/50">{subtitle}</div>}
+        <div className="text-sm font-semibold text-[var(--primary-text-color)]">{title}</div>
+        {subtitle && <div className="text-xs text-[var(--secondary-text-color)]">{subtitle}</div>}
       </div>
       <div className="shrink-0">{right}</div>
     </div>
@@ -59,7 +59,7 @@ export function SettingToggle({ checked, onChange, ariaLabel, disabled = false }
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 disabled:opacity-45 ${
-        checked ? "bg-[#1ed760]" : "bg-white/15"
+        checked ? "bg-[var(--faserf-accent,#03a9f4)]" : "bg-[var(--faserf-surface-3,rgba(127,127,127,0.22))]"
       }`}
     >
       <span
@@ -84,10 +84,10 @@ export function SettingSelect({ value, options, onChange, ariaLabel }: SettingSe
       aria-label={ariaLabel}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="rounded-xl border border-white/15 bg-black/50 px-3 py-1.5 text-xs font-semibold text-white outline-none focus:border-[#1ed760]"
+      className="rounded-xl border border-[var(--faserf-glass-border)] bg-[var(--faserf-surface-2)] px-3 py-1.5 text-xs font-semibold text-[var(--primary-text-color)] outline-none focus:border-[var(--faserf-accent,#03a9f4)]"
     >
       {options.map((opt) => (
-        <option key={opt.value} value={opt.value} className="bg-[#111218] text-white">
+        <option key={opt.value} value={opt.value} className="bg-[var(--faserf-surface-2)] text-[var(--primary-text-color)]">
           {opt.label}
         </option>
       ))}

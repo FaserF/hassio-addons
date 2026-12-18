@@ -1,0 +1,97 @@
+import type { ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { FloatingDock, type DockTabItem } from "./FloatingDock";
+
+export interface AddonShellProps<T extends string = string> {
+  title: string;
+  subtitle?: string;
+  brandIcon?: ReactNode;
+  headerActions?: ReactNode;
+  banners?: ReactNode;
+  tabs: ReadonlyArray<DockTabItem<T>>;
+  activeTab: T;
+  onSelectTab: (id: T) => void;
+  dockActionButton?: {
+    ariaLabel: string;
+    icon: ReactNode;
+    active?: boolean;
+    onClick: () => void;
+  };
+  footer?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}
+
+/**
+ * Standardized mobile-first & desktop-friendly HA Add-on shell:
+ * sticky glassmorphic TopHeader + fluid main content + bottom FloatingDock.
+ */
+export function AddonShell<T extends string>({
+  title,
+  subtitle,
+  brandIcon,
+  headerActions,
+  banners,
+  tabs,
+  activeTab,
+  onSelectTab,
+  dockActionButton,
+  footer,
+  children,
+  className = "",
+}: AddonShellProps<T>) {
+  return (
+    <div className={`relative flex min-h-dvh w-full flex-col overflow-x-clip bg-[var(--faserf-surface-1)] text-[var(--primary-text-color)] ${className}`}>
+      <header className="sticky top-0 z-20 border-b border-[var(--faserf-glass-border)] bg-[color-mix(in_srgb,var(--faserf-surface-2)_82%,transparent)] backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {brandIcon && (
+              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--faserf-accent,#00a884)_18%,transparent)] text-[var(--faserf-accent,#00a884)]">
+                {brandIcon}
+              </div>
+            )}
+            <div className="min-w-0">
+              <h1 className="truncate text-sm font-bold tracking-tight sm:text-base">{title}</h1>
+              {subtitle && (
+                <p className="truncate text-[11px] text-[var(--secondary-text-color)]">{subtitle}</p>
+              )}
+            </div>
+          </div>
+          {headerActions && (
+            <div className="flex max-w-full flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+              {headerActions}
+            </div>
+          )}
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-3 pt-4 pb-28 sm:px-5 sm:pb-32">
+        {banners && <div className="mb-4 space-y-2.5">{banners}</div>}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="min-w-0"
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
+        {footer && (
+          <footer className="mt-8 border-t border-[var(--faserf-glass-border)] pt-4 text-center text-xs text-[var(--secondary-text-color)]">
+            {footer}
+          </footer>
+        )}
+      </main>
+
+      <FloatingDock
+        tabs={tabs}
+        activeTab={activeTab}
+        onSelect={onSelectTab}
+        actionButton={dockActionButton}
+      />
+    </div>
+  );
+}

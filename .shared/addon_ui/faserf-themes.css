@@ -27,6 +27,52 @@
   --faserf-theme-name: "FaserF Glass";
 }
 
+[data-faserf-theme="light"],
+[data-theme="light"] {
+  --faserf-theme-name: "Light";
+  color-scheme: light;
+  --primary-background-color: #f4f6fb;
+  --ha-panel-background: #f4f6fb;
+  --ha-panel-toolbar-background: rgba(255, 255, 255, 0.84);
+  --card-background-color: #ffffff;
+  --ha-card-background: #ffffff;
+  --secondary-background-color: rgba(15, 23, 42, 0.05);
+  --primary-text-color: #0f172a;
+  --secondary-text-color: #475569;
+  --divider-color: rgba(15, 23, 42, 0.12);
+  --faserf-surface-1: #f4f6fb;
+  --faserf-surface-2: #ffffff;
+  --faserf-surface-3: rgba(15, 23, 42, 0.05);
+  --faserf-glass-bg: rgba(255, 255, 255, 0.78);
+  --faserf-glass-elevated: rgba(255, 255, 255, 0.92);
+  --faserf-glass-border: rgba(15, 23, 42, 0.12);
+  --faserf-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --faserf-shadow-soft: 0 8px 28px rgba(15, 23, 42, 0.08);
+  --faserf-shadow-float: 0 14px 36px rgba(15, 23, 42, 0.14);
+}
+
+[data-faserf-theme="dark"],
+[data-theme="dark"] {
+  --faserf-theme-name: "Dark";
+  color-scheme: dark;
+  --primary-background-color: #0f1116;
+  --ha-panel-background: #0f1116;
+  --ha-panel-toolbar-background: rgba(20, 23, 31, 0.86);
+  --card-background-color: #14171f;
+  --ha-card-background: #14171f;
+  --secondary-background-color: rgba(255, 255, 255, 0.06);
+  --primary-text-color: #f3f4f6;
+  --secondary-text-color: #9ca3af;
+  --divider-color: rgba(255, 255, 255, 0.12);
+  --faserf-surface-1: #0f1116;
+  --faserf-surface-2: #14171f;
+  --faserf-surface-3: rgba(255, 255, 255, 0.06);
+  --faserf-glass-bg: rgba(20, 23, 31, 0.76);
+  --faserf-glass-elevated: rgba(20, 23, 31, 0.88);
+  --faserf-glass-border: rgba(255, 255, 255, 0.11);
+  --faserf-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
 [data-faserf-theme="oled"],
 [data-theme="oled"] {
   --faserf-theme-name: "OLED Dark";

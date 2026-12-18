@@ -46,19 +46,21 @@ export function FloatingDock<T extends string>({
               transition={DOCK_SPRING}
               onClick={() => onSelect(tab.id)}
               aria-current={isActive ? "page" : undefined}
-              className={`relative z-10 flex flex-1 flex-col items-center justify-center rounded-full py-2 text-[11px] font-semibold transition-colors ${
-                isActive ? "text-[#f43f72]" : "text-white/75 hover:text-white"
+              className={`relative z-10 flex min-w-0 flex-1 flex-col items-center justify-center rounded-full px-1 py-2 text-[11px] font-semibold transition-colors ${
+                isActive
+                  ? "text-[var(--faserf-accent,#03a9f4)]"
+                  : "text-[var(--secondary-text-color)] hover:text-[var(--primary-text-color)]"
               }`}
             >
               {isActive && (
                 <motion.span
                   layoutId="faserf-dock-pill"
                   transition={DOCK_SPRING}
-                  className="absolute inset-0 -z-10 rounded-full bg-white/[0.12]"
+                  className="absolute inset-0 -z-10 rounded-full bg-[color-mix(in_srgb,var(--faserf-accent,#03a9f4)_16%,var(--faserf-surface-3,rgba(127,127,127,0.12)))]"
                 />
               )}
-              <span className="mb-0.5 flex h-5 w-5 items-center justify-center">{tab.icon}</span>
-              {tab.label}
+              <span className="mb-0.5 flex h-5 w-5 shrink-0 items-center justify-center">{tab.icon}</span>
+              <span className="max-w-full truncate">{tab.label}</span>
             </motion.button>
           );
         })}
@@ -72,7 +74,9 @@ export function FloatingDock<T extends string>({
           onClick={actionButton.onClick}
           aria-label={actionButton.ariaLabel}
           className={`glass-pill grid h-[58px] w-[58px] shrink-0 place-items-center rounded-full transition-colors ${
-            actionButton.active ? "text-[#f43f72]" : "text-white/85 hover:text-white"
+            actionButton.active
+              ? "text-[var(--faserf-accent,#03a9f4)]"
+              : "text-[var(--primary-text-color)] opacity-85 hover:opacity-100"
           }`}
         >
           {actionButton.icon}

@@ -42,24 +42,27 @@ export function ModalSheet({
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/78 p-0 backdrop-blur-xl sm:items-center sm:p-4"
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={typeof title === "string" ? title : "Dialog"}
             initial={{ opacity: 0, y: 36, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 28, scale: 0.98 }}
             transition={SHEET_SPRING}
             onClick={(e) => e.stopPropagation()}
-            className={`glass-panel faserf-gpu-layer flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-3xl border border-white/12 bg-[#101219]/92 sm:rounded-3xl ${maxWidthClass}`}
+            className={`glass-panel faserf-gpu-layer flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-3xl border border-[var(--faserf-glass-border)] bg-[var(--faserf-glass-elevated)] text-[var(--primary-text-color)] shadow-[var(--faserf-shadow-float)] sm:rounded-3xl ${maxWidthClass}`}
           >
             {(title || subtitle) && (
-              <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
+              <div className="flex items-center justify-between border-b border-[var(--faserf-glass-border)] px-5 py-4">
                 <div className="min-w-0">
-                  {title && <div className="truncate text-base font-bold text-white">{title}</div>}
-                  {subtitle && <div className="truncate text-xs text-white/55">{subtitle}</div>}
+                  {title && <div className="truncate text-base font-bold text-[var(--primary-text-color)]">{title}</div>}
+                  {subtitle && <div className="truncate text-xs text-[var(--secondary-text-color)]">{subtitle}</div>}
                 </div>
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label="Close"
-                  className="rounded-full bg-white/10 p-2 text-white/75 transition hover:bg-white/20 hover:text-white"
+                  className="rounded-full bg-[var(--faserf-surface-3,rgba(127,127,127,0.16))] p-2 text-[var(--secondary-text-color)] transition hover:text-[var(--primary-text-color)]"
                 >
                   <X className="h-4 w-4" />
                 </button>
