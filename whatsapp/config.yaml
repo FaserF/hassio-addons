@@ -19,6 +19,23 @@ panel_icon: mdi:whatsapp
 panel_title: "WhatsApp Gateway"
 options:
   log_level: "info"
+  ui_auth_mode: "oidc"
+  ui_auth_password: ""
+  oidc_force_sso: false
+  oidc_provider_name: "SSO via OIDC"
+  oidc_issuer_url: ""
+  oidc_client_id: ""
+  oidc_client_secret: ""
+  oidc_redirect_uri: ""
+  oidc_scopes: "openid profile email groups"
+  oidc_allowed_emails: []
+  oidc_allowed_groups: []
+  oidc_admin_groups:
+    - "owner"
+    - "admin"
+  oauth2_proxy_enabled: false
+  oauth2_proxy_url: "http://127.0.0.1:4180"
+  oauth2_proxy_bypass_paths: "/api/webhook,/webhook,/health"
   reset_session: false
   send_message_timeout: 25000
   keep_alive_interval: 30000
@@ -26,8 +43,6 @@ options:
   webhook_enabled: false
   webhook_url: ""
   webhook_token: ""
-  ui_auth_enabled: false
-  ui_auth_password: ""
   mark_online: false
   media_folder: ""
   incoming_media_chats: ""
@@ -44,25 +59,27 @@ options:
   reject_unauthorized: true
   auto_install_integration: true
   github_token: ""
-  oauth2_proxy_enabled: false
-  oauth2_proxy_url: "http://127.0.0.1:4180"
-  oauth2_proxy_bypass_paths: "/api/webhook,/webhook,/health"
-  oidc_enabled: false
-  oidc_force_sso: false
-  oidc_provider_name: "SSO via OIDC"
-  oidc_issuer_url: ""
-  oidc_client_id: ""
-  oidc_client_secret: ""
-  oidc_redirect_uri: ""
-  oidc_scopes: "openid profile email groups"
-  oidc_allowed_emails: []
-  oidc_allowed_groups: []
-  oidc_admin_groups:
-    - "owner"
-    - "admin"
 
 schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
+  ui_auth_mode: list(disabled|oidc|password|both)
+  ui_auth_password: password?
+  oidc_force_sso: bool?
+  oidc_provider_name: str?
+  oidc_issuer_url: str?
+  oidc_client_id: str?
+  oidc_client_secret: password?
+  oidc_redirect_uri: str?
+  oidc_scopes: str?
+  oidc_allowed_emails:
+    - str
+  oidc_allowed_groups:
+    - str
+  oidc_admin_groups:
+    - str
+  oauth2_proxy_enabled: bool?
+  oauth2_proxy_url: url?
+  oauth2_proxy_bypass_paths: str?
   reset_session: bool
   send_message_timeout: int
   keep_alive_interval: int
@@ -70,8 +87,6 @@ schema:
   webhook_enabled: bool
   webhook_url: str?
   webhook_token: str?
-  ui_auth_enabled: bool
-  ui_auth_password: str?
   mark_online: bool
   sync_full_history: bool
   media_folder: str?
@@ -88,23 +103,6 @@ schema:
   reject_unauthorized: bool
   auto_install_integration: bool
   github_token: str?
-  oauth2_proxy_enabled: bool?
-  oauth2_proxy_url: url?
-  oauth2_proxy_bypass_paths: str?
-  oidc_enabled: bool?
-  oidc_force_sso: bool?
-  oidc_provider_name: str?
-  oidc_issuer_url: str?
-  oidc_client_id: str?
-  oidc_client_secret: password?
-  oidc_redirect_uri: str?
-  oidc_scopes: str?
-  oidc_allowed_emails:
-    - str
-  oidc_allowed_groups:
-    - str
-  oidc_admin_groups:
-    - str
 
 ports:
   8066/tcp: 8066

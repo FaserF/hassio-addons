@@ -110,24 +110,51 @@ if ! WEBHOOK_TOKEN=$(bashio::config 'webhook_token') || [ "$WEBHOOK_TOKEN" = "nu
 fi
 export WEBHOOK_TOKEN
 
-# UI Authentication
-if bashio::config.true 'ui_auth_enabled'; then
-	export UI_AUTH_ENABLED="true"
-else
-	export UI_AUTH_ENABLED="false"
+# UI Authentication & Native OIDC Single Sign-On
+UI_AUTH_MODE=$(bashio::config 'ui_auth_mode' '')
+if [ -z "$UI_AUTH_MODE" ] || [ "$UI_AUTH_MODE" = "null" ]; then
+	# Legacy migration fallback from ui_auth_enabled / oidc_enabled
+	LEGACY_PW=false
+	LEGACY_OIDC=false
+	bashio::config.true 'ui_auth_enabled' && LEGACY_PW=true
+	bashio::config.true 'oidc_enabled' && LEGACY_OIDC=true
+	if [ "$LEGACY_PW" = "true" ] && [ "$LEGACY_OIDC" = "true" ]; then
+		UI_AUTH_MODE="both"
+	elif [ "$LEGACY_OIDC" = "true" ]; then
+		UI_AUTH_MODE="oidc"
+	elif [ "$LEGACY_PW" = "true" ]; then
+		UI_AUTH_MODE="password"
+	else
+		UI_AUTH_MODE="oidc"
+	fi
 fi
+export UI_AUTH_MODE
+
+case "$UI_AUTH_MODE" in
+oidc)
+	export UI_AUTH_ENABLED="false"
+	export OIDC_ENABLED="true"
+	;;
+password)
+	export UI_AUTH_ENABLED="true"
+	export OIDC_ENABLED="false"
+	;;
+both)
+	export UI_AUTH_ENABLED="true"
+	export OIDC_ENABLED="true"
+	;;
+*)
+	export UI_AUTH_MODE="disabled"
+	export UI_AUTH_ENABLED="false"
+	export OIDC_ENABLED="false"
+	;;
+esac
 
 if ! UI_AUTH_PASSWORD=$(bashio::config 'ui_auth_password') || [ "$UI_AUTH_PASSWORD" = "null" ] || [ -z "$UI_AUTH_PASSWORD" ]; then
 	UI_AUTH_PASSWORD=""
 fi
 export UI_AUTH_PASSWORD
 
-# Native OIDC Single Sign-On
-if bashio::config.true 'oidc_enabled'; then
-	export OIDC_ENABLED="true"
-else
-	export OIDC_ENABLED="false"
-fi
 if bashio::config.true 'oidc_force_sso'; then
 	export OIDC_FORCE_SSO="true"
 else

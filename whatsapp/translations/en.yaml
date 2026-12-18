@@ -23,12 +23,12 @@ configuration:
   webhook_token:
     name: "Webhook Token"
     description: "A secret token sent with the webhook request (X-Webhook-Token header) to secure the communication."
-  ui_auth_enabled:
-    name: "UI Authentication"
-    description: "Enables Basic Authentication for the Web UI (Port 8066). Recommeded if exposed to the internet."
+  ui_auth_mode:
+    name: "UI Authentication Mode"
+    description: "Select how the Web UI is protected: OIDC SSO only (default), Password only, Both (OIDC + Password), or Disabled."
   ui_auth_password:
     name: "UI Password"
-    description: "The password for the Web UI (Username is always 'admin')."
+    description: "The password for the Web UI when UI Authentication Mode is set to 'password' or 'both' (Username is always 'admin')."
   incoming_media_chats:
     name: "Incoming media chats"
     description: "Exact chat IDs, comma-separated. Empty allows all chats."
@@ -80,9 +80,6 @@ configuration:
   oauth2_proxy_bypass_paths:
     name: OAuth2 Proxy Bypass Paths
     description: Comma-separated paths bypassed by OAuth2 Proxy.
-  oidc_enabled:
-    name: Enable OIDC SSO
-    description: Enable native OpenID Connect (PKCE) Single Sign-On for the Web UI.
   oidc_force_sso:
     name: Force OIDC SSO
     description: Automatically redirect unauthenticated Web UI users to the OIDC provider (use ?local=1 for break-glass OTP/password login).

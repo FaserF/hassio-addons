@@ -101,9 +101,33 @@ export const GROUP_FETCH_COOLDOWN_ON_RATE_LIMIT = parseEnvInt(
 export const MESSAGE_SEND_INTERVAL = parseEnvInt('MESSAGE_SEND_INTERVAL', 1000);
 export const MEDIA_RETENTION_DAYS = parseEnvInt('MEDIA_RETENTION_DAYS', 7);
 
-export const UI_AUTH_ENABLED = parseEnvBool('UI_AUTH_ENABLED', false);
+export function resolveUiAuthMode(env = process.env) {
+  const rawMode = String(env.UI_AUTH_MODE ?? '')
+    .trim()
+    .toLowerCase();
+  if (['disabled', 'oidc', 'password', 'both'].includes(rawMode)) {
+    return rawMode;
+  }
+  const legacyPw =
+    String(env.UI_AUTH_ENABLED ?? '')
+      .trim()
+      .toLowerCase() === 'true' || Boolean(env.UI_AUTH_PASSWORD);
+  const legacyOidc =
+    String(env.OIDC_ENABLED ?? '')
+      .trim()
+      .toLowerCase() === 'true';
+  if (legacyPw && legacyOidc) return 'both';
+  if (legacyOidc) return 'oidc';
+  if (legacyPw) return 'password';
+  return 'disabled';
+}
+
+export const UI_AUTH_MODE = resolveUiAuthMode();
 export const UI_AUTH_PASSWORD = getEnv('UI_AUTH_PASSWORD', '');
-export const OIDC_ENABLED = parseEnvBool('OIDC_ENABLED', false);
+export const UI_AUTH_PASSWORD_ENABLED =
+  UI_AUTH_MODE === 'password' || UI_AUTH_MODE === 'both';
+export const UI_AUTH_ENABLED = UI_AUTH_MODE !== 'disabled';
+export const OIDC_ENABLED = UI_AUTH_MODE === 'oidc' || UI_AUTH_MODE === 'both';
 export const OIDC_FORCE_SSO = parseEnvBool('OIDC_FORCE_SSO', false);
 export const OIDC_PROVIDER_NAME = getEnv('OIDC_PROVIDER_NAME', 'SSO via OIDC') || 'SSO via OIDC';
 export const OIDC_ISSUER_URL = getEnv('OIDC_ISSUER_URL', '').trim().replace(/\/+$/, '');

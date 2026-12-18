@@ -23,12 +23,12 @@ configuration:
   webhook_token:
     name: "Webhook-Token"
     description: "Ein geheimer Token, der mit der Webhook-Anfrage gesendet wird (X-Webhook-Token Header), um die Kommunikation abzusichern."
-  ui_auth_enabled:
-    name: "UI Authentifizierung"
-    description: "Aktiviert die Basis-Authentifizierung für die Web-Oberfläche (Port 8066). Empfohlen, wenn die Homeassistant App im Internet freigegeben ist."
+  ui_auth_mode:
+    name: "UI Authentifizierungsmodus"
+    description: "Wähle den Schutz für die Web-UI: Nur OIDC SSO (Standard), Nur Passwort, Beides (OIDC + Passwort) oder Deaktiviert."
   ui_auth_password:
     name: "UI Passwort"
-    description: "Das Passwort für die Web-Oberfläche (Benutzername ist immer 'admin')."
+    description: "Das Passwort für die Web-Oberfläche, wenn der Modus auf 'password' oder 'both' steht (Benutzername ist immer 'admin')."
   incoming_media_chats:
     name: "Chats für eingehende Medien"
     description: "Exakte Chat-IDs, kommagetrennt. Leer erlaubt alle Chats."
@@ -77,9 +77,6 @@ configuration:
   github_token:
     name: "GitHub Token (Optional)"
     description: "Personal Access Token zur Erhöhung des GitHub API-Rate-Limits bei automatischen Update-Prüfungen."
-  oidc_enabled:
-    name: OIDC SSO aktivieren
-    description: Natives OpenID Connect (PKCE) Single Sign-On für die Web-UI aktivieren.
   oidc_force_sso:
     name: OIDC SSO erzwingen
     description: Nicht angemeldete Web-UI-Nutzer automatisch zum OIDC-Provider weiterleiten (?local=1 für Notfall-Login).
