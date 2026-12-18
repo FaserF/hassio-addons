@@ -20,7 +20,6 @@ ENV APP_VERSION="0.1.0-dev"
 ENV APP_NAME="Vaultwarden (Dev / Custom)"
 ENV APP_SLUG="vaultwarden-dev"
 ENV APP_UNSUPPORTED="false"
-ENV LOG_LEVEL="info"
 
 # Get Vaultwarden binary and web-vault from upstream/fork image
 COPY --from=vaultwarden /vaultwarden /opt/vaultwarden

@@ -48,7 +48,6 @@ RUN case "${TARGETARCH}" in \
 FROM ${BUILD_FROM}
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
-ENV LOG_LEVEL="info"
 
 COPY --from=builder /tmp/key-connector /usr/local/bin/key-connector
 
