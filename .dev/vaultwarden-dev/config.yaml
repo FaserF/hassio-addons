@@ -1,9 +1,9 @@
 ---
-name: "Vaultwarden (Key Connector Fork)"
+name: "Vaultwarden (Dev / Custom)"
 version: "0.1.0-dev"
-slug: "vaultwarden-key-connector-fork"
-description: "Temporary edge/dev Vaultwarden fork (PR #7419) with Key Connector SSO support"
-url: "https://github.com/FaserF/hassio-addons/tree/edge/vaultwarden-key-connector-fork"
+slug: "vaultwarden-dev"
+description: "Generic edge/dev Vaultwarden app for testing custom forks and upstream PRs"
+url: "https://github.com/FaserF/hassio-addons/tree/edge/vaultwarden-dev"
 stage: experimental
 init: false
 arch:
@@ -11,7 +11,7 @@ arch:
 ports:
   7278/tcp: 7278
 ports_description:
-  7278/tcp: Vaultwarden (Key Connector Fork) Web interface
+  7278/tcp: Vaultwarden (Dev / Custom) Web interface
 map:
   - ssl
 options:

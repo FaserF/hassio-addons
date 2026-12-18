@@ -1,8 +1,10 @@
 ARG BUILD_FROM=ghcr.io/hassio-addons/debian-base:9.5.2
+ARG VAULTWARDEN_IMAGE="ghcr.io/acul021/vaultwarden:testing"
 ################################################################################
-# Get prebuilt container from acul021/vaultwarden (PR #7419 Key Connector fork)
+# Get prebuilt Vaultwarden container (configurable via build.yaml args)
 ################################################################################
-FROM "ghcr.io/acul021/vaultwarden:testing" AS vaultwarden
+# hadolint ignore=DL3006
+FROM ${VAULTWARDEN_IMAGE} AS vaultwarden
 
 ################################################################################
 # Build the actual app.
@@ -14,12 +16,12 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # Addon metadata (injected by CI)
 ENV APP_VERSION="0.1.0-dev"
-ENV APP_NAME="Vaultwarden (Key Connector Fork)"
-ENV APP_SLUG="vaultwarden-key-connector-fork"
+ENV APP_NAME="Vaultwarden (Dev / Custom)"
+ENV APP_SLUG="vaultwarden-dev"
 ENV APP_UNSUPPORTED="false"
 ENV LOG_LEVEL="info"
 
-# Get Vaultwarden binary and web-vault from acul021 fork
+# Get Vaultwarden binary and web-vault from upstream/fork image
 COPY --from=vaultwarden /vaultwarden /opt/vaultwarden
 COPY --from=vaultwarden /web-vault /opt/web-vault
 
@@ -77,7 +79,7 @@ LABEL \
     org.opencontainers.image.licenses="MIT" \
     org.opencontainers.image.url="https://github.com/FaserF/hassio-addons" \
     org.opencontainers.image.source="https://github.com/${BUILD_REPOSITORY}" \
-    org.opencontainers.image.documentation="https://github.com/${BUILD_REPOSITORY}/blob/edge/vaultwarden-key-connector-fork/DOCS.md" \
+    org.opencontainers.image.documentation="https://github.com/${BUILD_REPOSITORY}/blob/edge/vaultwarden-dev/DOCS.md" \
     org.opencontainers.image.created=${BUILD_DATE} \
     org.opencontainers.image.revision=${BUILD_REF} \
     org.opencontainers.image.version=${BUILD_VERSION}

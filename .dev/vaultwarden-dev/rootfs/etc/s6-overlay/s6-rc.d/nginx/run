@@ -1,7 +1,7 @@
 #!/command/with-contenv bashio
 # shellcheck shell=bash
 # ==============================================================================
-# Home Assistant App: Vaultwarden (Key Connector Fork)
+# Home Assistant App: Vaultwarden (Dev / Custom)
 # Configures and runs Nginx
 # ==============================================================================
 declare certfile
