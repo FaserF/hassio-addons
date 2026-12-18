@@ -71,6 +71,7 @@ env:
     Alivro
     wiki.js3
     switchcraft
+    vaultwarden-dev
 
   # Labels that indicate safe auto-release
   SAFE_LABELS: dependencies automerge
