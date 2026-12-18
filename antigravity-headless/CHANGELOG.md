@@ -5,6 +5,7 @@
 ### ✨ New Features
 
 - **antigravity-headless:** Upgrade to CLI 1.6.0 with --hub, shared agy server, MDM governance, and custom themes ([062e48204](https://github.com/FaserF/hassio-addons/commit/062e48204))
+
 ## 1.2.4 (2026-12-18)
 
 - Manual release via Orchestrator
