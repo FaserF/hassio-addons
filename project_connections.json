@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-18T10:17:23.220069",
+  "timestamp": "2026-12-18T10:36:09.888872",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -94,7 +94,7 @@
     },
     "antigravity-headless": {
       "name": "Antigravity Headless",
-      "version": "1.2.3",
+      "version": "1.2.4",
       "description": "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}",
@@ -334,7 +334,7 @@
     },
     "dbf": {
       "name": "DBF (DB-Infoscreen)",
-      "version": "1.1.17",
+      "version": "1.1.18",
       "description": "Railway departure display (formerly db-fakescreen) as a Home Assistant App.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-dbf-{arch}",
@@ -432,7 +432,6 @@
           "key-connector/DOCS.md"
         ],
         "rootfs": [
-          "key-connector/rootfs/etc/cont-init.d/00-env.sh",
           "key-connector/rootfs/etc/nginx/includes/proxy_params.conf",
           "key-connector/rootfs/etc/nginx/includes/server_params.conf",
           "key-connector/rootfs/etc/nginx/includes/ssl_params.conf",
@@ -913,7 +912,6 @@
           ".dev/vaultwarden-dev/DOCS.md"
         ],
         "rootfs": [
-          ".dev/vaultwarden-dev/rootfs/etc/cont-init.d/00-env.sh",
           ".dev/vaultwarden-dev/rootfs/etc/nginx/includes/proxy_params.conf",
           ".dev/vaultwarden-dev/rootfs/etc/nginx/includes/server_params.conf",
           ".dev/vaultwarden-dev/rootfs/etc/nginx/includes/ssl_params.conf",
