@@ -1,5 +1,5 @@
 name: "DBF (DB-Infoscreen)"
-version: "1.1.16"
+version: "1.1.17"
 slug: "dbf"
 description: "Railway departure display (formerly db-fakescreen) as a Home Assistant App."
 url: "https://github.com/FaserF/ha-db_infoscreen"
@@ -24,9 +24,9 @@ ports_description:
 options:
   log_level: info
   workers: 0
-  worker_accepts: 50
-  worker_clients: 10
-  worker_spare: 0
+  worker_accepts: 1000
+  worker_clients: 100
+  worker_spare: 1
   lookahead: 180
   imprint_name: ""
   imprint_address: ""
@@ -36,7 +36,7 @@ schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
   workers: int?
   worker_accepts: int(50,100000)?
-  worker_clients: int(1,200)?
+  worker_clients: int(1,500)?
   worker_spare: int(0,10)?
   lookahead: int(60,1440)?
   imprint_name: str?

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.17 (2026-12-18)
+
+### 🐛 Bug Fixes
+
+- **dbf:** Guard Mojolicious controller response methods against destroyed transactions (`Transaction already destroyed` unhandled promise rejections), remove blocking `->wait` in DBRIS lookup, and raise default Hypnotoad `worker_clients` (100), `worker_accepts` (1000), `workers` (2), and `worker_spare` (1) to prevent listen-queue starvation
+
 ## 1.1.16 (2026-12-17)
 
 ### ✨ New Features
