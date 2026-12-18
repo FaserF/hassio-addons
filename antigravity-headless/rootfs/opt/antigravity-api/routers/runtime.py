@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 from pathlib import Path
@@ -11,6 +12,7 @@ from artifacts import resolve_artifact_image
 from fastapi import APIRouter, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse, Response
 from git_ops import git_diff, git_discard, git_stage, git_status
+from quota_service import probe_all_accounts_quota
 from runtime_api import handle_runtime_delete, handle_runtime_get, handle_runtime_post
 
 logger = logging.getLogger("antigravity.routers.runtime")
@@ -148,6 +150,11 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                 "scrumTasks": scrum_store.list_tasks(),
             }
         )
+        try:
+            quotas = await asyncio.to_thread(probe_all_accounts_quota)
+            await ws.send_json({"type": "accounts_quota", "data": quotas})
+        except Exception as exc:
+            logger.debug("Initial WS quota push failed: %s", exc)
         while True:
             raw = await ws.receive_text()
             try:

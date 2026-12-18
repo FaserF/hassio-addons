@@ -21,10 +21,13 @@ from config import ACCOUNTS_DIR, CLI_DATA_DIR, PORT, STATIC_DIR
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
+from goal_manager import AuditLog, GoalManager
 from login_manager import LoginManager
 from proactive_engine import ProactiveEngine
 from quota_service import probe_all_accounts_quota
 from quotanap_engine import QuotaNapEngine
+from remote_gpu import RemoteGpuManager
+from routers.blackice import router as blackice_router
 from routers.quotanap import router as quotanap_router
 from routers.runtime import router as runtime_router
 from routers.scrum import router as scrum_router
@@ -126,9 +129,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     )
     quotanap_engine = QuotaNapEngine(work_dir)
     await quotanap_engine.start_ipc_server()
+    remote_gpu = RemoteGpuManager()
+    goal_manager = GoalManager()
+    audit_log = AuditLog()
 
     app.state.http_client = http_client
     app.state.ws_clients = ws_clients
+    app.state.broadcast = broadcast
     app.state.acp_client = acp_client
     app.state.sdk_runner = sdk_runner
     app.state.scrum_store = scrum_store
@@ -137,6 +144,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.scrum_orchestrator = scrum_orchestrator
     app.state.proactive_engine = proactive_engine
     app.state.quotanap_engine = quotanap_engine
+    app.state.remote_gpu = remote_gpu
+    app.state.goal_manager = goal_manager
+    app.state.audit_log = audit_log
 
     async def _watchdog_tick() -> None:
         if await asyncio.to_thread(is_auto_resume_enabled):
@@ -152,12 +162,23 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await asyncio.to_thread(sync_with_peers, {**local_cluster_state, **state})
         await asyncio.to_thread(sync_accounts_from_peers, ACCOUNTS_DIR)
 
+    async def _quota_probe_tick() -> None:
+        state = await asyncio.to_thread(probe_all_accounts_quota)
+        await broadcast({"type": "accounts_quota", "data": state})
+
+    async def _blackice_guard_tick() -> None:
+        stop_reason = await asyncio.to_thread(remote_gpu.check_auto_stop)
+        if stop_reason:
+            audit_log.record("remote_gpu_autostop", "ok", {"reason": stop_reason})
+        if goal_manager.is_deadline_expired() and goal_manager.status()["goal"].get("enabled"):
+            goal_manager.pause(reason="deadline_reached")
+            audit_log.record("goal_deadline", "ok")
+
     tasks = [
         asyncio.create_task(_supervised_loop("scrum_tick", 15.0, scrum_orchestrator.tick, stop_event)),
         asyncio.create_task(_supervised_loop("proactive_tick", 30.0, proactive_engine.run_due_routines, stop_event)),
-        asyncio.create_task(
-            _supervised_loop("quota_probe", 120.0, lambda: asyncio.to_thread(probe_all_accounts_quota), stop_event)
-        ),
+        asyncio.create_task(_supervised_loop("quota_probe", 120.0, _quota_probe_tick, stop_event)),
+        asyncio.create_task(_supervised_loop("blackice_guard", 30.0, _blackice_guard_tick, stop_event)),
         asyncio.create_task(_supervised_loop("watchdog_tick", 60.0, _watchdog_tick, stop_event)),
         asyncio.create_task(
             _supervised_loop(
@@ -208,6 +229,7 @@ def create_app() -> FastAPI:
     app.include_router(runtime_router)
     app.include_router(usage_router)
     app.include_router(quotanap_router)
+    app.include_router(blackice_router)
     app.include_router(ttyd_router)
 
     if STATIC_DIR.is_dir():

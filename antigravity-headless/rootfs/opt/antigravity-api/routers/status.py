@@ -59,6 +59,7 @@ async def _collect_status_payload(request: Request) -> dict[str, Any]:
         "reachable": True,
         "node": os.environ.get("AGY_NODE", platform.node()),
         "runtime": os.environ.get("AGY_RUNTIME", "antigravity-headless"),
+        "arch": "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64",
         "version": os.environ.get("APP_VERSION", "2.0.0"),
         "cli_version": cli_ver,
         "uptime_seconds": int(time.time() - _START_TS),
@@ -100,8 +101,12 @@ async def status(request: Request) -> dict[str, Any]:
 
 @router.get("/accounts/quotas")
 @router.get("/api/accounts/quotas")
-async def accounts_quotas(force: int = 0) -> dict[str, Any]:
-    return await asyncio.to_thread(probe_all_accounts_quota, force=bool(force))
+async def accounts_quotas(request: Request, force: int = 0) -> dict[str, Any]:
+    data = await asyncio.to_thread(probe_all_accounts_quota, force=bool(force))
+    broadcast = getattr(request.app.state, "broadcast", None)
+    if callable(broadcast) and force:
+        await broadcast({"type": "accounts_quota", "data": data})
+    return data
 
 
 @router.post("/switch")
@@ -116,6 +121,13 @@ async def api_switch_account(request: Request) -> JSONResponse:
         acp = request.app.state.acp_client
         if getattr(acp, "connected", False):
             await acp.restart()
+        data = await asyncio.to_thread(probe_all_accounts_quota)
+        broadcast = getattr(request.app.state, "broadcast", None)
+        if callable(broadcast):
+            await broadcast({"type": "accounts_quota", "data": data})
+        audit = getattr(request.app.state, "audit_log", None)
+        if audit is not None:
+            audit.record("account_switch", "ok", {"account": email})
     return JSONResponse(res, status_code=200 if res.get("ok") else 400)
 
 
@@ -125,6 +137,14 @@ async def api_logout_account(request: Request) -> JSONResponse:
     body = await request.json()
     email = str((body or {}).get("account") or (body or {}).get("email") or "").strip()
     res = await asyncio.to_thread(logout_active_account, email)
+    if res.get("ok"):
+        data = await asyncio.to_thread(probe_all_accounts_quota)
+        broadcast = getattr(request.app.state, "broadcast", None)
+        if callable(broadcast):
+            await broadcast({"type": "accounts_quota", "data": data})
+        audit = getattr(request.app.state, "audit_log", None)
+        if audit is not None:
+            audit.record("account_logout", "ok", {"account": email or "active"})
     return JSONResponse(res, status_code=200 if res.get("ok") else 400)
 
 
@@ -285,8 +305,13 @@ async def api_cleanup_orphans() -> dict[str, Any]:
 @router.post("/update")
 @router.post("/update-cli")
 @router.post("/api/update-cli")
-async def api_update_cli() -> JSONResponse:
+async def api_update_cli(request: Request) -> JSONResponse:
     res = await asyncio.to_thread(install_latest_cli)
+    if res.get("ok"):
+        res["cli_version"] = res.get("version")
+        audit = getattr(request.app.state, "audit_log", None)
+        if audit is not None:
+            audit.record("cli_update", "ok", {"version": res.get("version")})
     return JSONResponse(res, status_code=200 if res.get("ok") else 500)
 
 

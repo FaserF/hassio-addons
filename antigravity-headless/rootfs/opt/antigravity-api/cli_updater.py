@@ -15,10 +15,18 @@ from pathlib import Path
 from agy_quota_probe import parse_cli_version
 
 
+def _native_agy_bin() -> str | None:
+    """Resolve the underlying native agy binary (bypassing wrapper scripts)."""
+    return shutil.which("agy-bin") or os.environ.get("AGY_BIN") or shutil.which("agy")
+
+
 def get_cli_version() -> str | None:
     """Run `agy --version` and parse the installed CLI version."""
+    agy_bin = _native_agy_bin()
+    if not agy_bin:
+        return None
     try:
-        proc = subprocess.run(["agy", "--version"], capture_output=True, text=True, timeout=5, check=False)
+        proc = subprocess.run([agy_bin, "--version"], capture_output=True, text=True, timeout=10, check=False)
         return parse_cli_version((proc.stdout or "") + "\n" + (proc.stderr or ""))
     except Exception:
         return None

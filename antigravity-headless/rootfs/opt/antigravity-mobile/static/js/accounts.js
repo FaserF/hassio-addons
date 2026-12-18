@@ -6,6 +6,8 @@
     data: null,
     loading: false,
     switching: null,
+    lastError: null,
+    modalTimer: null,
   };
 
   function $(id) {
@@ -268,6 +270,8 @@
 
   async function refresh(force) {
     state.loading = true;
+    const refreshBtn = $('btn-refresh-accounts');
+    if (refreshBtn) refreshBtn.disabled = true;
     renderModal();
     try {
       const resp = await fetch(apiUrl(`api/accounts/quotas${force ? '?force=1' : ''}`), {
@@ -275,11 +279,15 @@
       });
       if (resp.ok) {
         state.data = await resp.json();
+        state.lastError = state.data && state.data.ok === false ? state.data.error || 'Quota probe failed' : null;
+      } else {
+        state.lastError = `HTTP ${resp.status}`;
       }
-    } catch (_) {
-      // Ignore transient network errors
+    } catch (err) {
+      state.lastError = err && err.message ? err.message : 'Network error';
     } finally {
       state.loading = false;
+      if (refreshBtn) refreshBtn.disabled = false;
       renderTopbarPill();
       renderModal();
     }
@@ -324,11 +332,14 @@
     if (!modal) return;
     modal.classList.remove('hidden');
     refresh(false);
-    setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        refresh(false);
-      }
-    }, 60000);
+    if (!state.modalTimer) {
+      state.modalTimer = setInterval(() => {
+        const m = $('accounts-modal');
+        if (document.visibilityState === 'visible' && m && !m.classList.contains('hidden')) {
+          refresh(false);
+        }
+      }, 60000);
+    }
   }
 
   function closeModal() {
