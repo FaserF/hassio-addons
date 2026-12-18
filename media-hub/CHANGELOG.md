@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.5 (2026-12-18)
+
+### ✨ New Features
+
+- **media-hub:** Complete ha-revera installer, tap/trackinfo/romanization hooks & store catalog ([57cf0583b](https://github.com/FaserF/hassio-addons/commit/57cf0583b))
+- **media-hub:** Overhaul UI/UX, CDP stream login, search, QR, Cast/AirPlay & settings ([6b3766b4e](https://github.com/FaserF/hassio-addons/commit/6b3766b4e))
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Fix noVNC websockify path, cookie scope, and Force SSO profile modal hijack ([3eefda2ab](https://github.com/FaserF/hassio-addons/commit/3eefda2ab))
+- **media-hub:** Centralize OIDC via ha_addon_base and remove duplicate oidc_auth mount ([bfd8db2dc](https://github.com/FaserF/hassio-addons/commit/bfd8db2dc))
+
+### 🔧 Maintenance
+
+- **media-hub:** Sync centralized addon_auth from repo-template ([684597187](https://github.com/FaserF/hassio-addons/commit/684597187))
+
 ## 1.1.4 (2026-12-17)
 
 ### 🐛 Bug Fixes
