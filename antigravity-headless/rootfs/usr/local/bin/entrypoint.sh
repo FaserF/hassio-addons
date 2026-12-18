@@ -280,6 +280,9 @@ fi
 if [ -x /usr/local/bin/setup-ha-harness.sh ]; then
 	/usr/local/bin/setup-ha-harness.sh || log_warn "setup-ha-harness.sh failed"
 fi
+if [ -x /usr/local/bin/setup-agy-governance.sh ]; then
+	/usr/local/bin/setup-agy-governance.sh || log_warn "setup-agy-governance.sh failed"
+fi
 cat >>/etc/profile.d/antigravity-ha.sh <<EOF
 export HOME="/root"
 export AGY_GEMINI_DIR="${GEMINI_DIR}"
@@ -337,6 +340,19 @@ if [ "${AUTO_RC}" = "true" ]; then
 	agy remote-control start --name "${AGY_REMOTE_NAME}" >/dev/null 2>&1 || true
 	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
 fi
+
+# Start shared Antigravity 1.6.0 local CLI server and native --hub Web UI (:4400)
+agy --add-dir "${AGY_WORK_DIR}" server start >/tmp/agy-server.log 2>&1 || true
+(
+	_hub_args=(--hub --hub-port 4400 --server --add-dir "${AGY_WORK_DIR}")
+	if [ "${ALLOW_TURBO_OPT}" = "true" ]; then
+		_hub_args+=(--dangerously-skip-permissions)
+	fi
+	while true; do
+		agy "${_hub_args[@]}" >/tmp/agy-hub.log 2>&1 || true
+		sleep 3
+	done
+) &
 
 python3_bin="${HA_DEV_VENV:-/opt/ha-dev-venv}/bin/python"
 [ -x "${python3_bin}" ] || python3_bin="python3"

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 (2026-12-18)
+
+### ✨ New Features
+
+- **antigravity-headless:** Upgrade Antigravity CLI base to `1.6.0`, unify sessions on shared `agy server`, embed native `agy --hub` (`:4400`) behind a Thin HA Shell on `:7681` (removing duplicate chat UI), add MDM governance (`/etc/antigravity/managed_settings.json`), and seed FaserF custom themes.
+
 ## 1.2.4 (2026-12-18)
 
 - Manual release via Orchestrator

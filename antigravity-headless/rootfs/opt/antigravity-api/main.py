@@ -28,6 +28,7 @@ from quota_service import probe_all_accounts_quota
 from quotanap_engine import QuotaNapEngine
 from remote_gpu import RemoteGpuManager
 from routers.blackice import router as blackice_router
+from routers.hub_proxy import router as hub_proxy_router
 from routers.quotanap import router as quotanap_router
 from routers.runtime import router as runtime_router
 from routers.scrum import router as scrum_router
@@ -231,12 +232,26 @@ def create_app() -> FastAPI:
     app.include_router(quotanap_router)
     app.include_router(blackice_router)
     app.include_router(ttyd_router)
+    app.include_router(hub_proxy_router)
 
     if STATIC_DIR.is_dir():
         app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
     @app.get("/", response_class=HTMLResponse)
     async def index() -> Response:
+        shell_file = STATIC_DIR / "ha-shell.html"
+        if shell_file.is_file():
+            return HTMLResponse(shell_file.read_text(encoding="utf-8"))
+        index_file = STATIC_DIR / "index.html"
+        if not index_file.is_file():
+            return HTMLResponse("<h1>Antigravity Headless FastAPI</h1><p>OpenAPI: <a href='/docs'>/docs</a></p>")
+        ver = _compute_asset_version()
+        html = index_file.read_text(encoding="utf-8")
+        html = _STATIC_ASSET_ATTR_RE.sub(rf"\1?v={ver}\2", html)
+        return HTMLResponse(html)
+
+    @app.get("/legacy", response_class=HTMLResponse)
+    async def legacy_index() -> Response:
         index_file = STATIC_DIR / "index.html"
         if not index_file.is_file():
             return HTMLResponse("<h1>Antigravity Headless FastAPI</h1><p>OpenAPI: <a href='/docs'>/docs</a></p>")

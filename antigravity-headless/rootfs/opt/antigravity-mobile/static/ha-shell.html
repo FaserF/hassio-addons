@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Antigravity Headless — Hub &amp; HA Fleet</title>
+    <style>
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --border: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --ok: #22c55e;
+        --warn: #f59e0b;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
+      .shell { display: flex; flex-direction: column; height: 100%; }
+      .topbar {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        height: 44px; padding: 0 12px; background: var(--surface); border-bottom: 1px solid var(--border);
+        flex-shrink: 0; font-size: 13px;
+      }
+      .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+      .pill {
+        display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+        background: rgba(56, 189, 248, 0.12); color: var(--accent); font-size: 12px;
+      }
+      .actions { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
+      .btn {
+        background: #1e293b; color: var(--text); border: 1px solid #334155; border-radius: 6px;
+        padding: 5px 10px; font-size: 12px; cursor: pointer; white-space: nowrap; text-decoration: none;
+      }
+      .btn:hover { border-color: var(--accent); color: var(--accent); }
+      .btn.active { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); color: var(--accent); }
+      .workspace { position: relative; flex: 1; min-height: 0; }
+      iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+      .drawer {
+        position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100%);
+        background: var(--surface); border-left: 1px solid var(--border); padding: 14px;
+        overflow-y: auto; display: none; z-index: 20; box-shadow: -8px 0 24px rgba(0, 0, 0, 0.45);
+      }
+      .drawer.open { display: block; }
+      .card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+      .card h3 { margin: 0 0 8px; font-size: 13px; color: var(--accent); }
+      .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; font-size: 12px; }
+      .muted { color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <span>Antigravity Hub</span>
+          <span class="pill" id="cli-ver">CLI …</span>
+        </div>
+        <div class="actions">
+          <button class="btn active" id="btn-hub" type="button">Hub UI</button>
+          <button class="btn" id="btn-term" type="button">Terminal / Agent View</button>
+          <button class="btn" id="btn-omni" type="button">Sync OmniRoute</button>
+          <button class="btn" id="btn-drawer" type="button">HA Fleet</button>
+        </div>
+      </header>
+      <main class="workspace">
+        <iframe id="frame-hub" src="./hub/" title="Antigravity Hub"></iframe>
+        <iframe id="frame-term" src="about:blank" title="Antigravity Terminal" style="display: none;"></iframe>
+        <aside class="drawer" id="ha-drawer">
+          <div class="row" style="margin-bottom: 8px;">
+            <strong>HA Fleet &amp; Multi-Account</strong>
+            <button class="btn" id="btn-close-drawer" type="button">Close</button>
+          </div>
+          <div class="card">
+            <h3>Multi-Account Quota &amp; Switch</h3>
+            <div id="accounts-box" class="muted">Loading…</div>
+          </div>
+          <div class="card">
+            <h3>QuotaNap &amp; Scrum 24/7</h3>
+            <div id="fleet-box" class="muted">Loading…</div>
+          </div>
+          <div class="card">
+            <h3>Quick Links</h3>
+            <div class="row"><span class="muted">Legacy Mobile UI</span><a class="btn" href="./legacy">Open</a></div>
+            <div class="row"><span class="muted">OpenAPI Docs</span><a class="btn" href="./docs" target="_blank">Open</a></div>
+          </div>
+        </aside>
+      </main>
+    </div>
+    <script>
+      const frameHub = document.getElementById('frame-hub');
+      const frameTerm = document.getElementById('frame-term');
+      const btnHub = document.getElementById('btn-hub');
+      const btnTerm = document.getElementById('btn-term');
+      const btnOmni = document.getElementById('btn-omni');
+      const btnDrawer = document.getElementById('btn-drawer');
+      const drawer = document.getElementById('ha-drawer');
+
+      btnHub.onclick = () => {
+        frameHub.style.display = 'block';
+        frameTerm.style.display = 'none';
+        btnHub.classList.add('active');
+        btnTerm.classList.remove('active');
+      };
+      btnTerm.onclick = () => {
+        if (frameTerm.src === 'about:blank') frameTerm.src = './terminal/';
+        frameHub.style.display = 'none';
+        frameTerm.style.display = 'block';
+        btnTerm.classList.add('active');
+        btnHub.classList.remove('active');
+      };
+      btnOmni.onclick = async () => {
+        btnOmni.textContent = 'Syncing…';
+        try {
+          const r = await fetch('./api/omniroute/sync-models', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ force: true, restart_acp: false })
+          });
+          const d = await r.json();
+          btnOmni.textContent = d.ok ? `Synced (${d.count || 0})` : 'Skipped';
+        } catch {
+          btnOmni.textContent = 'Error';
+        }
+        setTimeout(() => { btnOmni.textContent = 'Sync OmniRoute'; }, 3000);
+      };
+
+      async function loadFleet() {
+        try {
+          const h = await (await fetch('./api/health')).json();
+          document.getElementById('cli-ver').textContent = `CLI ${h.cli_version || '1.6.0'}`;
+        } catch {}
+        try {
+          const acc = await (await fetch('./api/accounts/quota')).json();
+          const list = acc.accounts || [];
+          document.getElementById('accounts-box').innerHTML = list.length
+            ? list.map((a) => `<div class="row"><span>${a.email || a.name || 'Account'}</span><span>${a.active ? 'Active' : `<button class="btn" onclick="switchAcc('${a.name || a.email}')">Switch</button>`}</span></div>`).join('')
+            : 'No accounts configured.';
+        } catch {
+          document.getElementById('accounts-box').textContent = 'Unavailable.';
+        }
+        try {
+          const [sc, qn] = await Promise.all([
+            fetch('./api/scrum').then((r) => r.json()).catch(() => ({})),
+            fetch('./api/quotanap/status').then((r) => r.json()).catch(() => ({}))
+          ]);
+          document.getElementById('fleet-box').innerHTML =
+            `<div class="row"><span>Scrum Tasks</span><span>${(sc.tasks || []).length}</span></div>` +
+            `<div class="row"><span>QuotaNap</span><span>${qn.enabled ? (qn.paused ? 'Paused' : 'Active') : 'Off'}</span></div>`;
+        } catch {}
+      }
+
+      window.switchAcc = async (account) => {
+        await fetch('./api/accounts/switch', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ account })
+        });
+        loadFleet();
+      };
+
+      btnDrawer.onclick = () => {
+        drawer.classList.toggle('open');
+        if (drawer.classList.contains('open')) loadFleet();
+      };
+      document.getElementById('btn-close-drawer').onclick = () => drawer.classList.remove('open');
+      loadFleet();
+    </script>
+  </body>
+</html>

@@ -90,6 +90,9 @@ fi
 if [ -x /usr/local/bin/setup-ha-harness.sh ]; then
 	/usr/local/bin/setup-ha-harness.sh || echo "[entrypoint] Warning: setup-ha-harness.sh failed"
 fi
+if [ -x /usr/local/bin/setup-agy-governance.sh ]; then
+	/usr/local/bin/setup-agy-governance.sh || echo "[entrypoint] Warning: setup-agy-governance.sh failed"
+fi
 # shellcheck disable=SC1091
 [ -f /etc/profile.d/antigravity-ha.sh ] && source /etc/profile.d/antigravity-ha.sh
 
@@ -109,6 +112,18 @@ if [ "${AUTO_START_REMOTE_CONTROL:-false}" = "true" ]; then
 	agy remote-control start --name "${AGY_REMOTE_NAME}" >/dev/null 2>&1 || true
 	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
 fi
+
+agy --add-dir "${AGY_WORK_DIR}" server start >/tmp/agy-server.log 2>&1 || true
+(
+	_hub_args=(--hub --hub-port 4400 --server --add-dir "${AGY_WORK_DIR}")
+	if [ "${AGY_ALLOW_TURBO:-false}" = "true" ]; then
+		_hub_args+=(--dangerously-skip-permissions)
+	fi
+	while true; do
+		agy "${_hub_args[@]}" >/tmp/agy-hub.log 2>&1 || true
+		sleep 3
+	done
+) &
 
 if [ "${AGY_ENABLE_TERMINAL}" = "true" ]; then
 	(
