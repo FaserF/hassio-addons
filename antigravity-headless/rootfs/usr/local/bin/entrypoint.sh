@@ -116,6 +116,13 @@ info | notice) TTYD_LOG_LEVEL="3" ;;
 *) TTYD_LOG_LEVEL="1" ;;
 esac
 
+case "${LOG_LEVEL}" in
+notice) UVICORN_LOG_LEVEL="info" ;;
+fatal) UVICORN_LOG_LEVEL="critical" ;;
+trace | debug | info | warning | error) UVICORN_LOG_LEVEL="${LOG_LEVEL}" ;;
+*) UVICORN_LOG_LEVEL="info" ;;
+esac
+
 export AGY_LOG_LEVEL="${LOG_LEVEL}"
 export AUTO_START_REMOTE_CONTROL="${AUTO_RC}"
 export AGY_AUTO_RESUME="${AUTO_RESUME}"
@@ -364,7 +371,7 @@ export PORT=7681
 export PYTHONPATH="/opt/antigravity-api:/opt/antigravity-mobile:/usr/local/bin"
 cd /opt/antigravity-api
 while true; do
-	"${python3_bin}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${LOG_LEVEL}" || true
+	"${python3_bin}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${UVICORN_LOG_LEVEL}" || true
 	log_warn "FastAPI uvicorn exited; restarting in 2s..."
 	sleep 2
 done
