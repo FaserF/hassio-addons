@@ -344,10 +344,7 @@ fi
 # Start shared Antigravity 1.6.0 local CLI server and native --hub Web UI (:4400)
 agy --add-dir "${AGY_WORK_DIR}" server start >/tmp/agy-server.log 2>&1 || true
 (
-	_hub_args=(--hub --hub-port 4400 --server --add-dir "${AGY_WORK_DIR}")
-	if [ "${ALLOW_TURBO_OPT}" = "true" ]; then
-		_hub_args+=(--dangerously-skip-permissions)
-	fi
+	_hub_args=(--hub --hub-port 4400 --add-dir "${AGY_WORK_DIR}")
 	while true; do
 		agy "${_hub_args[@]}" >/tmp/agy-hub.log 2>&1 || true
 		sleep 3

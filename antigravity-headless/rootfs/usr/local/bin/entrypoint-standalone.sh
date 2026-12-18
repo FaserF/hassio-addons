@@ -115,10 +115,7 @@ fi
 
 agy --add-dir "${AGY_WORK_DIR}" server start >/tmp/agy-server.log 2>&1 || true
 (
-	_hub_args=(--hub --hub-port 4400 --server --add-dir "${AGY_WORK_DIR}")
-	if [ "${AGY_ALLOW_TURBO:-false}" = "true" ]; then
-		_hub_args+=(--dangerously-skip-permissions)
-	fi
+	_hub_args=(--hub --hub-port 4400 --add-dir "${AGY_WORK_DIR}")
 	while true; do
 		agy "${_hub_args[@]}" >/tmp/agy-hub.log 2>&1 || true
 		sleep 3
