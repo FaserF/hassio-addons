@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-18T10:02:13.177690",
+  "timestamp": "2026-12-18T10:06:12.206507",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -571,11 +571,11 @@
       "has_changelog": true
     },
     {
-      "slug": "vaultwarden-key-connector-fork",
-      "rel_path": ".dev/vaultwarden-key-connector-fork",
-      "name": "Vaultwarden (Key Connector Fork)",
+      "slug": "vaultwarden-dev",
+      "rel_path": ".dev/vaultwarden-dev",
+      "name": "Vaultwarden (Dev / Custom)",
       "version": "0.1.0-dev",
-      "description": "Temporary edge/dev Vaultwarden fork (PR #7419) with Key Connector SSO support",
+      "description": "Generic edge/dev Vaultwarden app for testing custom forks and upstream PRs",
       "arch": ["amd64"],
       "image": "",
       "has_dockerfile": true,

@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-18T10:02:19.327316",
+  "timestamp": "2026-12-18T10:06:12.915349",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -897,31 +897,31 @@
         ]
       }
     },
-    "vaultwarden-key-connector-fork": {
-      "name": "Vaultwarden (Key Connector Fork)",
+    "vaultwarden-dev": {
+      "name": "Vaultwarden (Dev / Custom)",
       "version": "0.1.0-dev",
-      "description": "Temporary edge/dev Vaultwarden fork (PR #7419) with Key Connector SSO support",
+      "description": "Generic edge/dev Vaultwarden app for testing custom forks and upstream PRs",
       "arch": ["amd64"],
       "image": "",
       "files": {
         "core": [
-          ".dev/vaultwarden-key-connector-fork/config.yaml",
-          ".dev/vaultwarden-key-connector-fork/Dockerfile",
-          ".dev/vaultwarden-key-connector-fork/build.yaml",
-          ".dev/vaultwarden-key-connector-fork/CHANGELOG.md",
-          ".dev/vaultwarden-key-connector-fork/README.md",
-          ".dev/vaultwarden-key-connector-fork/DOCS.md"
+          ".dev/vaultwarden-dev/config.yaml",
+          ".dev/vaultwarden-dev/Dockerfile",
+          ".dev/vaultwarden-dev/build.yaml",
+          ".dev/vaultwarden-dev/CHANGELOG.md",
+          ".dev/vaultwarden-dev/README.md",
+          ".dev/vaultwarden-dev/DOCS.md"
         ],
         "rootfs": [
-          ".dev/vaultwarden-key-connector-fork/rootfs/etc/cont-init.d/00-env.sh",
-          ".dev/vaultwarden-key-connector-fork/rootfs/etc/nginx/includes/proxy_params.conf",
-          ".dev/vaultwarden-key-connector-fork/rootfs/etc/nginx/includes/server_params.conf",
-          ".dev/vaultwarden-key-connector-fork/rootfs/etc/nginx/includes/ssl_params.conf",
-          ".dev/vaultwarden-key-connector-fork/rootfs/etc/nginx/nginx.conf"
+          ".dev/vaultwarden-dev/rootfs/etc/cont-init.d/00-env.sh",
+          ".dev/vaultwarden-dev/rootfs/etc/nginx/includes/proxy_params.conf",
+          ".dev/vaultwarden-dev/rootfs/etc/nginx/includes/server_params.conf",
+          ".dev/vaultwarden-dev/rootfs/etc/nginx/includes/ssl_params.conf",
+          ".dev/vaultwarden-dev/rootfs/etc/nginx/nginx.conf"
         ],
         "translations": [
-          ".dev/vaultwarden-key-connector-fork/translations/de.yaml",
-          ".dev/vaultwarden-key-connector-fork/translations/en.yaml"
+          ".dev/vaultwarden-dev/translations/de.yaml",
+          ".dev/vaultwarden-dev/translations/en.yaml"
         ]
       }
     },
