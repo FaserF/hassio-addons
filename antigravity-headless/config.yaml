@@ -1,6 +1,6 @@
 ---
 name: "Antigravity Headless"
-version: "1.2.3"
+version: "1.2.4"
 slug: "antigravity-headless"
 description: "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress."
 url: "https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless"
