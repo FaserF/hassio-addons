@@ -61,8 +61,10 @@ RUN apt-get update \
         openssl \
         sqlite3 \
     && apt-get clean \
+    && cp /etc/nginx/mime.types /tmp/mime.types \
     && rm -rf /var/lib/apt/lists/* /etc/nginx \
-    && mkdir -p /var/log/nginx /data \
+    && mkdir -p /etc/nginx/includes /var/log/nginx /data \
+    && mv /tmp/mime.types /etc/nginx/includes/mime.types \
     && touch /var/log/nginx/error.log \
     && chmod +x /usr/local/bin/key-connector
 
