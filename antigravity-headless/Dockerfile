@@ -17,7 +17,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # hadolint ignore=DL3008
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.2.1"
+ENV APP_VERSION="1.2.2"
 ENV APP_NAME="Antigravity Headless"
 ENV APP_SLUG="antigravity-headless"
 ENV APP_UNSUPPORTED="false"
@@ -162,7 +162,7 @@ LABEL \
     org.opencontainers.image.version="${BUILD_VERSION}"
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=45s --retries=3 \
-    CMD ["sh", "-c", "curl -fsS http://127.0.0.1:7681/api/health >/dev/null && curl -fsS http://127.0.0.1:8091/health >/dev/null || exit 1"]
+    CMD ["sh", "-c", "curl -fsS http://127.0.0.1:7681/api/health >/dev/null || exit 1"]
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 

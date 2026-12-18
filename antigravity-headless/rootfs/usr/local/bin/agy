@@ -54,6 +54,9 @@ if CONFIG_DIR="$(resolve_free_agy_dir)" && command -v node >/dev/null 2>&1 && [ 
 		export FREE_ANTIGRAVITY_HOME="${CONFIG_DIR}"
 	fi
 	export AGY_BIN="${AGY_REAL_BIN}"
+	if proxy_is_ready && [ -f /tmp/.agy-bin-patched.sig ]; then
+		exec "${AGY_REAL_BIN}" "$@"
+	fi
 	if "${PROXY_HELPER}" --ensure-patch >&2; then
 		if ! proxy_is_ready; then
 			nohup "${PROXY_HELPER}" --serve >/tmp/free-antigravity-proxy.log 2>&1 &

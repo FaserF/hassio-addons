@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2 (2026-12-18)
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Cache `agy-bin` patch signature to prevent Node OOM on concurrent `agy` calls and remove retired `:8091/health` from Docker `HEALTHCHECK` (preventing Supervisor watchdog restarts).
+
 ## 1.2.1 (2026-12-18)
 
 ### ✨ New Features
