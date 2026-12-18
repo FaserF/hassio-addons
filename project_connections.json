@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-18T09:44:30.601678",
+  "timestamp": "2026-12-18T09:55:34.011677",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -334,7 +334,7 @@
     },
     "dbf": {
       "name": "DBF (DB-Infoscreen)",
-      "version": "1.1.16",
+      "version": "1.1.17",
       "description": "Railway departure display (formerly db-fakescreen) as a Home Assistant App.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-dbf-{arch}",

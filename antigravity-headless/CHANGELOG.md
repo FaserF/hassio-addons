@@ -22,6 +22,7 @@
 - **antigravity-api:** Fix /config/auto-resume dict response and resume_conversation args ([5a0e98ff2](https://github.com/FaserF/hassio-addons/commit/5a0e98ff2))
 - **antigravity-api:** Await async build_capabilities_snapshot directly ([6c42d5778](https://github.com/FaserF/hassio-addons/commit/6c42d5778))
 - **antigravity-headless:** Install fastapi, uvicorn, and pydantic in HA_DEV_VENV ([8188e6f6e](https://github.com/FaserF/hassio-addons/commit/8188e6f6e))
+
 ## 1.2.1 (2026-12-18)
 
 ### ✨ New Features
