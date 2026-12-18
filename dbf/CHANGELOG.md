@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.18 (2026-12-18)
+
+- Manual release via Orchestrator
+
 ## 1.1.17 (2026-12-18)
 
 ### 🐛 Bug Fixes
