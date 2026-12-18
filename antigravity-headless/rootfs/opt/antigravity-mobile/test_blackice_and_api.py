@@ -56,4 +56,14 @@ def test_quota_reset_times_are_iso_and_available_at() -> None:
         {"gemini_rem": 0.0, "gemini_weekly_rem": 0.0, "gemini_reset": None, "gemini_weekly_reset": 1797817861.0}
     )
     assert out["gemini_weekly_reset"].endswith("Z")
-    assert out["gemini_reset"] == out["gemini_weekly_reset"] == out["available_at"]
+    assert out["gemini_reset"] is None  # no 7d quota -> no 5h quota/reset shown
+    assert out["available_at"] == out["gemini_weekly_reset"]
+    assert out["status"] == "quota_exhausted"
+    assert out["eligible"] is False
+
+    tos = _present_account(
+        {"gemini_rem": 1.0, "gemini_weekly_rem": 1.0, "tos_healthy": False, "tos_status": "tos_violation"}
+    )
+    assert tos["gemini_rem"] == tos["gemini_weekly_rem"] == 0.0
+    assert tos["status"] == "tos_violation"
+    assert tos["available_at"] is None

@@ -221,6 +221,11 @@ def _probe_account_payload(oauth_data: dict[str, Any], email: str, *, force: boo
     return info
 
 
+TOS_BAD_STATUSES = frozenset(
+    {"tos_violation", "verification_required", "validation_required", "http_403", "account_ineligible", "family_tos_ban"}
+)
+
+
 def _iso_reset(val: Any) -> str | None:
     """Normalize epoch seconds/ms or ISO strings to UTC ISO-8601 (what the Web UI Date.parse expects)."""
     if val in (None, "", 0):
@@ -246,16 +251,41 @@ def _present_account(info: dict[str, Any]) -> dict[str, Any]:
     out = dict(info)
     for key in ("gemini_reset", "claude_reset", "gemini_weekly_reset", "claude_weekly_reset"):
         out[key] = _iso_reset(info.get(key))
-    g5, gw = info.get("gemini_rem"), info.get("gemini_weekly_rem")
-    if out["gemini_reset"] is None and isinstance(g5, (int, float)) and float(g5) <= 0.01:
-        # 5h window not reported while the weekly window is exhausted: weekly reset is the real availability.
-        out["gemini_reset"] = out["gemini_weekly_reset"]
+
+    def _empty(val: Any) -> bool:
+        return isinstance(val, (int, float)) and float(val) <= 0.01
+
+    # ToS violation / ban: account is unusable -> treat every quota as 0%.
+    tos_bad = info.get("tos_healthy") is False or str(info.get("tos_status") or "ok") in TOS_BAD_STATUSES
+    if tos_bad:
+        out["tos_healthy"] = False
+        for key in ("gemini_rem", "gemini_weekly_rem", "claude_rem", "claude_weekly_rem"):
+            out[key] = 0.0
+
+    # No weekly (7d) quota -> there is no usable 5h quota either, and no 5h reset to show.
+    for fam in ("gemini", "claude"):
+        if _empty(out.get(f"{fam}_weekly_rem")):
+            out[f"{fam}_rem"] = 0.0 if out.get(f"{fam}_rem") is not None or fam == "gemini" else None
+            out[f"{fam}_reset"] = None
+
+    g5, gw = out.get("gemini_rem"), out.get("gemini_weekly_rem")
     exhausted_resets = []
-    if isinstance(g5, (int, float)) and float(g5) <= 0.01 and out["gemini_reset"]:
+    if _empty(g5) and out["gemini_reset"]:
         exhausted_resets.append(out["gemini_reset"])
-    if isinstance(gw, (int, float)) and float(gw) <= 0.01 and out["gemini_weekly_reset"]:
+    if _empty(gw) and out["gemini_weekly_reset"]:
         exhausted_resets.append(out["gemini_weekly_reset"])
-    out["available_at"] = max(exhausted_resets) if exhausted_resets else None
+    out["available_at"] = max(exhausted_resets) if exhausted_resets and not tos_bad else None
+
+    exhausted = _empty(g5) or _empty(gw) or bool(info.get("quota_exhausted"))
+    out["quota_exhausted"] = exhausted or tos_bad
+    out["eligible"] = not (exhausted or tos_bad)
+    # Effective status (the raw `tos_status` only describes ToS, so "ok" there is misleading).
+    if tos_bad:
+        out["status"] = "tos_violation"
+    elif out["quota_exhausted"]:
+        out["status"] = "quota_exhausted"
+    else:
+        out["status"] = "ok"
     return out
 
 
