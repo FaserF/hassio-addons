@@ -137,6 +137,7 @@ POLICY=ALL_INSTALLS_AND_SYSTEM_CRITICAL_CHANGES_MUST_STAY_INSIDE_DOCKER
 EOF
 
 COPY examples/free-antigravity /usr/local/share/antigravity/free-antigravity
+COPY ha_addon_base /usr/lib/python3/dist-packages/ha_addon_base
 COPY rootfs /
 RUN chmod a+x /usr/local/bin/* /opt/ha-agy-harness/hooks/*.sh /opt/ha-agy-harness/skills/ha-diagnostics/scripts/*.sh || true
 RUN chmod 0644 /etc/cron.d/antigravity-token-guard || true

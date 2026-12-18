@@ -65,7 +65,8 @@ options:
   max_memory_mb: 0
   cpu_priority: "low"
   log_level: "info"
-  oidc_enabled: false
+  ui_auth_mode: "oidc"
+  local_admin_password: ""
   oidc_force_sso: false
   oidc_seamless_sso: true
   oidc_provider_name: "SSO via OIDC"
@@ -73,7 +74,6 @@ options:
   oidc_client_id: ""
   oidc_client_secret: ""
   oidc_redirect_uri: ""
-  local_admin_password: ""
   db_backend: "auto"
   mariadb_host: ""
   mariadb_port: 3306
@@ -120,7 +120,8 @@ schema:
   max_memory_mb: "int?"
   cpu_priority: "list(normal|low|idle)?"
   log_level: "list(trace|debug|info|notice|warning|error|fatal)?"
-  oidc_enabled: "bool?"
+  ui_auth_mode: "list(disabled|oidc|password|both)"
+  local_admin_password: "password?"
   oidc_force_sso: "bool?"
   oidc_seamless_sso: "bool?"
   oidc_provider_name: "str?"
@@ -128,7 +129,6 @@ schema:
   oidc_client_id: "str?"
   oidc_client_secret: "password?"
   oidc_redirect_uri: "url?"
-  local_admin_password: "password?"
   db_backend: "list(auto|sqlite|mariadb)?"
   mariadb_host: "str?"
   mariadb_port: "port?"

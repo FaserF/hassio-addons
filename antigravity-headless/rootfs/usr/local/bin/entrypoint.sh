@@ -156,11 +156,15 @@ fi
 # Sync optional external config_sync_repo
 if [ -n "${CONFIG_SYNC_REPO}" ]; then
 	SYNC_DIR="/data/config-sync-repo"
+	_SYNC_CLONE_URL="${CONFIG_SYNC_REPO}"
+	if [ -n "${GITHUB_TOKEN:-}" ] && printf '%s' "${_SYNC_CLONE_URL}" | grep -qi '^https://github\.com/'; then
+		_SYNC_CLONE_URL="$(printf '%s' "${_SYNC_CLONE_URL}" | sed -E "s|^https://github\.com/|https://x-access-token:${GITHUB_TOKEN}@github.com/|I")"
+	fi
 	if [ -d "${SYNC_DIR}/.git" ]; then
-		git -C "${SYNC_DIR}" pull --ff-only >/dev/null 2>&1 || log_warn "config_sync_repo pull failed (${CONFIG_SYNC_REPO})"
+		git -C "${SYNC_DIR}" pull --ff-only >/dev/null 2>&1 || log_debug "config_sync_repo pull skipped (${CONFIG_SYNC_REPO})"
 	else
 		rm -rf "${SYNC_DIR}"
-		git clone --depth 1 "${CONFIG_SYNC_REPO}" "${SYNC_DIR}" >/dev/null 2>&1 || log_warn "config_sync_repo clone failed (${CONFIG_SYNC_REPO})"
+		git clone --depth 1 "${_SYNC_CLONE_URL}" "${SYNC_DIR}" >/dev/null 2>&1 || log_debug "config_sync_repo clone skipped (${CONFIG_SYNC_REPO})"
 	fi
 	SRC_DIR="${SYNC_DIR}"
 	if [ -n "${CONFIG_SYNC_SUBPATH}" ] && [ -d "${SYNC_DIR}/${CONFIG_SYNC_SUBPATH}" ]; then
@@ -288,24 +292,6 @@ export AGY_BIN="/usr/local/bin/agy-bin"
 export OMNIROUTE_URL="${OMNIROUTE_URL}"
 export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY}"
 export FREE_ANTIGRAVITY_HOME="${FREE_ANTIGRAVITY_HOME:-}"
-if [ -f "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" ] && command -v node >/dev/null 2>&1; then
-	(
-		while true; do
-			node "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" --host 127.0.0.1 --port 7683 >/dev/null 2>&1 || true
-			sleep 3
-		done
-	) &
-fi
-
-# Auto-discover companions (oidc_provider, mcphub, paseo, ssh/vscode terminals) via ha_addon_base
-if command -v python3 >/dev/null 2>&1; then
-	python3 -m ha_addon_base.companion_bootstrap \
-		--addon-slug "antigravity-headless" \
-		--service-name "agy_headless" \
-		--port 7681 \
-		--mcp-config "${GEMINI_DIR}/mcp_config.json" \
-		--out-file "/data/discovered_companions.json" || true
-fi
 EOF
 # shellcheck disable=SC1091
 [ -f /etc/profile.d/antigravity-ha.sh ] && source /etc/profile.d/antigravity-ha.sh
