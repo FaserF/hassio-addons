@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-18T05:21:45.389361",
+  "timestamp": "2026-12-18T06:23:51.109501",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -1307,6 +1307,8 @@
     ],
     "whatsapp/app/src/whatsapp/telegram/outbound": ["events.js", "messages.js", "mutations.js"],
     "whatsapp/app/src/whatsapp/telegram/inbound": ["polling.js", "processor.js"],
+    "whatsapp/web": ["index.html", "package.json", "tsconfig.json"],
+    "whatsapp/web/src/styles": ["whatsapp-theme.css"],
     "whatsapp/rocketchat-app": ["app.json"],
     "whatsapp/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
     "whatsapp/rootfs/etc/s6-overlay/s6-rc.d/whatsapp/scripts": [
