@@ -279,7 +279,8 @@
       });
       if (resp.ok) {
         state.data = await resp.json();
-        state.lastError = state.data && state.data.ok === false ? state.data.error || 'Quota probe failed' : null;
+        state.lastError =
+          state.data && state.data.ok === false ? state.data.error || 'Quota probe failed' : null;
       } else {
         state.lastError = `HTTP ${resp.status}`;
       }
