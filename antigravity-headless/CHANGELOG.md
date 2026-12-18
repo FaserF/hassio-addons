@@ -2,10 +2,24 @@
 
 ## 1.2.1 (2026-12-18)
 
+### ✨ New Features
+
+- **antigravity-headless:** Add BLACKICE Colab GPU/Goal/Audit APIs, fix WebUI WS quota refresh, and fix CLI version detection ([9468427da](https://github.com/FaserF/hassio-addons/commit/9468427da))
+- **antigravity-headless:** Set deterministic OS/node name for agy remote-control ([62504dfc2](https://github.com/FaserF/hassio-addons/commit/62504dfc2))
+- **antigravity-headless:** Add optional free-antigravity-cli + OmniRoute cascades & fix CI ([892b17e69](https://github.com/FaserF/hassio-addons/commit/892b17e69))
+- **antigravity-headless:** Add native QuotaNap engine, BarYamin v1.8 UX modules, centralized FaserF Glass/OLED/Minimal themes, and credits ([177946cb6](https://github.com/FaserF/hassio-addons/commit/177946cb6))
+
 ### 🐛 Bug Fixes
 
-- **antigravity-headless:** Fix OmniRoute custom providers in Web UI (`agy acp`) and Remote Control via singleton `127.0.0.1:50998` proxy, auto-provision `models.json` from `omniroute_url`/`omniroute_api_key` + `/v1/models`, re-patch `agy-bin` after CLI updates, and add `POST /api/omniroute/sync-models`.
-
+- **antigravity-headless:** Enable OmniRoute custom providers via singleton proxy and auto-sync ([6da013441](https://github.com/FaserF/hassio-addons/commit/6da013441))
+- **antigravity-api:** Add root runtime aliases and /cluster/integrations-sync for HA integration ([30d921224](https://github.com/FaserF/hassio-addons/commit/30d921224))
+- **antigravity-headless:** Resolve ruff UP035/UP041/E402 lint errors ([e5d16d435](https://github.com/FaserF/hassio-addons/commit/e5d16d435))
+- **antigravity-api:** Await async git_ops functions with Path(cwd) ([bce22414a](https://github.com/FaserF/hassio-addons/commit/bce22414a))
+- **antigravity-api:** Pass local_accounts, account_quotas, current_account to select_best_account ([e02a40f00](https://github.com/FaserF/hassio-addons/commit/e02a40f00))
+- **antigravity-api:** Normalize and wrap /cluster/peers response dict ([03f79777c](https://github.com/FaserF/hassio-addons/commit/03f79777c))
+- **antigravity-api:** Fix /config/auto-resume dict response and resume_conversation args ([5a0e98ff2](https://github.com/FaserF/hassio-addons/commit/5a0e98ff2))
+- **antigravity-api:** Await async build_capabilities_snapshot directly ([6c42d5778](https://github.com/FaserF/hassio-addons/commit/6c42d5778))
+- **antigravity-headless:** Install fastapi, uvicorn, and pydantic in HA_DEV_VENV ([8188e6f6e](https://github.com/FaserF/hassio-addons/commit/8188e6f6e))
 ## 1.2.0 (2026-12-17)
 
 ### ✨ New Features
