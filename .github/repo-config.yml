@@ -56,7 +56,7 @@ readme:
   repo_name: hassio-addons
   title: "FaserF Home Assistant Apps (Add-ons)"
   tagline: "Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & add-ons at fabiseitz.de/ha."
-  docs_url: "https://fabiseitz.de/ha"
+  docs_url: "https://github.com/apps/faserf-hermes-agent"
   has_releases: false
   banner:
     mode: capsule

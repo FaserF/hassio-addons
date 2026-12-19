@@ -13,7 +13,7 @@
     "pr_reviewer.py": "2.0.0",
     "release_details.py": "1.5.0",
     "release_sync.py": "1.5.0",
-    "render_readme.py": "1.5.0",
+    "render_readme.py": "2.0.0",
     "scaffold_lib.py": "1.5.0",
     "smart_beta.py": "1.5.0",
     "update_templates.py": "1.5.0",
