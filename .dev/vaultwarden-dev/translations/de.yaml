@@ -20,6 +20,22 @@ configuration:
     name: Größenlimit für HTTP-Anfragen
     description: >-
       Optionales Größenlimit für HTTP-Anfragen an die Vaultwarden-API.
+  vaultwarden_version:
+    name: Basis Vaultwarden Release
+    description: >-
+      Gewünschter Upstream-Release-Tag von Vaultwarden (Standard: latest). Wird beim Image-Build über build.yaml angewendet.
+  use_key_connector_fork:
+    name: Key Connector Fork Preset nutzen
+    description: >-
+      Aktiviert die Preset-Kennung für ghcr.io/acul021/vaultwarden:testing (PR #7419 SSO Key Connector).
+  custom_fork_image:
+    name: Eigenes Fork-Image
+    description: >-
+      Optionale Container-Image-URL eines Vaultwarden-Forks für Tests (z. B. ghcr.io/user/vaultwarden:tag). Wird beim Rebuild über build.yaml angewendet.
+  database_url:
+    name: Externe Datenbank-URL
+    description: >-
+      Optionale PostgreSQL- oder MariaDB/MySQL-Verbindungs-URL (wird als DATABASE_URL exportiert). Leer lassen für SQLite in /data/db.sqlite3.
   key_connector_enabled:
     name: Key Connector aktivieren
     description: >-
@@ -27,11 +43,15 @@ configuration:
   key_connector_url:
     name: Key Connector URL
     description: >-
-      Öffentliche HTTPS-URL deiner Vaultwarden Key Connector-Instanz (z. B. https://keyconnector.example.com).
+      Öffentliche HTTPS-URL deiner Vaultwarden Key Connector-Instanz (z. B. https://dev.kc.tailnet.fabiseitz.de).
   key_connector_org_name:
     name: Key Connector Organisationsname
     description: >-
       Organisationsname, der auf dem Bestätigungsbildschirm in Bitwarden-Clients angezeigt wird.
+  key_connector_exempt_admins:
+    name: Admins von Key Connector ausnehmen
+    description: >-
+      Wenn aktiviert (Upstream-Standard), behalten Organisations-Owner/Admins ihr Master-Passwort. Deaktivieren, um Key Connector auch für Admins zu testen.
   env_vars:
     name: Zusätzliche Umgebungsvariablen
     description: >-

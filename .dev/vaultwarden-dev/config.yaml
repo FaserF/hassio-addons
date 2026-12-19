@@ -2,7 +2,7 @@
 name: "Vaultwarden (Dev / Custom)"
 version: "0.1.0-dev"
 slug: "vaultwarden-dev"
-description: "Generic edge/dev Vaultwarden app for testing custom forks and upstream PRs"
+description: "Flexible edge/dev Vaultwarden app for testing custom forks, upstream PRs, Key Connector SSO, and external DBs"
 url: "https://github.com/FaserF/hassio-addons/tree/edge/vaultwarden-dev"
 stage: experimental
 init: false
@@ -20,9 +20,14 @@ options:
   certfile: fullchain.pem
   keyfile: privkey.pem
   request_size_limit: 10485760
+  vaultwarden_version: "latest"
+  use_key_connector_fork: false
+  custom_fork_image: ""
+  database_url: ""
   key_connector_enabled: false
   key_connector_url: ""
   key_connector_org_name: ""
+  key_connector_exempt_admins: true
   env_vars: []
 schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
@@ -30,8 +35,13 @@ schema:
   certfile: str
   keyfile: str
   request_size_limit: int?
+  vaultwarden_version: str?
+  use_key_connector_fork: bool?
+  custom_fork_image: str?
+  database_url: password?
   key_connector_enabled: bool?
   key_connector_url: str?
   key_connector_org_name: str?
+  key_connector_exempt_admins: bool?
   env_vars:
     - str?

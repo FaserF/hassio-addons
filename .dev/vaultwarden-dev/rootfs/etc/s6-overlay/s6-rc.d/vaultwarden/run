@@ -2,19 +2,33 @@
 # shellcheck shell=bash
 # ==============================================================================
 # Home Assistant App: Vaultwarden (Dev / Custom)
-# Runs the Vaultwarden server
+# Runs the Vaultwarden server with flexible fork, DB, and Key Connector options
 # ==============================================================================
 declare admin_token
+declare custom_fork_image
+declare database_url
 declare key_connector_org_name
 declare key_connector_url
 declare log_level
 declare request_size_limit
 declare secret_key
+declare vaultwarden_version
 
 # Set defaults
 export DATA_FOLDER=/data
 export ROCKET_PORT=80
 export ROCKET_WORKERS=2
+
+# Log active image/version selection metadata for developers & testers
+vaultwarden_version=$(bashio::config 'vaultwarden_version' 'latest')
+custom_fork_image=$(bashio::config 'custom_fork_image' '')
+if bashio::config.true 'use_key_connector_fork'; then
+    bashio::log.info "Preset active: Key Connector fork (ghcr.io/acul021/vaultwarden:testing, PR #7419)."
+elif [ -n "${custom_fork_image}" ]; then
+    bashio::log.info "Configured custom_fork_image: ${custom_fork_image} (effective on next image build via build.yaml)."
+else
+    bashio::log.info "Configured base vaultwarden_version: ${vaultwarden_version} (effective on next image build via build.yaml)."
+fi
 
 # Set a random secret, to remove confusing warning from logs.
 secret_key=$(openssl rand -base64 32)
@@ -47,6 +61,13 @@ if bashio::config.has_value 'log_level'; then
     esac
 
     export LOG_LEVEL="${log_level}"
+fi
+
+# Optional external database URL (PostgreSQL or MariaDB/MySQL)
+if bashio::config.has_value 'database_url'; then
+    database_url=$(bashio::config 'database_url')
+    export DATABASE_URL="${database_url}"
+    bashio::log.info "Using custom external DATABASE_URL."
 fi
 
 # Show admin token in the log, if config does not exist.
@@ -84,6 +105,11 @@ if bashio::config.true 'key_connector_enabled'; then
         key_connector_org_name=$(bashio::config 'key_connector_org_name')
         export KEY_CONNECTOR_ORG_NAME="${key_connector_org_name}"
     fi
+    if bashio::config.false 'key_connector_exempt_admins'; then
+        export KEY_CONNECTOR_EXEMPT_ADMINS="false"
+    else
+        export KEY_CONNECTOR_EXEMPT_ADMINS="true"
+    fi
 fi
 
 # Optional extra environment variables
@@ -96,6 +122,6 @@ if bashio::config.has_value 'env_vars'; then
 fi
 
 # Run the Vaultwarden server
-bashio::log.info 'Starting the Vaultwarden (Key Connector Fork) server...'
+bashio::log.info 'Starting the Vaultwarden (Dev / Custom) server...'
 cd /opt || bashio::exit.nok
 exec ./vaultwarden
