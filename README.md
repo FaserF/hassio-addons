@@ -30,7 +30,7 @@ This repository contains a collection of custom **Home Assistant Apps** (formerl
 maintained by FaserF.
 
 > [!IMPORTANT]
-> **Detailed documentation for all apps can be found here:** [hassio-addons.fabiseitz.de](https://hassio-addons.fabiseitz.de/)
+> **Detailed documentation for all apps can be found here:** [fabiseitz.de/ha](https://fabiseitz.de/ha)
 
 > [!NOTE]
 > These apps are primarily intended for my own private use. I strive to fix bugs or implement feature requests, but I cannot guarantee it. Apps that I no longer use myself receive poorer support from me.
@@ -100,7 +100,7 @@ The table below shows **all apps** in this repository, including unsupported one
 | **[Bash Script Executer](bash_script_executer)**                | Execute bash scripts in HA OS                                                    | ✅     | 2023-05 |
 | **[BT MQTT Gateway](.unsupported/bt-mqtt-gateway)**             | Bluetooth MQTT Gateway (Unsupported)                                             | ❌     | 2023-05 |
 | **[Freenom DNS Updater](.unsupported/freenom-dns-updater)**     | Dynamic DNS Updater (Unsupported)                                                | ❌     | 2023-05 |
-| **[Google Auth Hub](googlehome)**                               | Unified Google Auth, Master Token & Find My E2EE Hub                             | ❌     | 2026-08 |
+| **[Google Auth Hub](https://github.com/FaserF/ha-googlehome)**                               | Unified Google Auth, Master Token & Find My E2EE Hub                             | ❌     | 2026-08 |
 | **[Home Assistant Test Instance](homeassistant-test-instance)** | Nested Home Assistant for Testing                                                | ⚠️     | 2026-01 |
 | **[Imapsync](imapsync)**                                        | Sync IMAP accounts easily and reliably.                                          | ⚠️     | 2026-02 |
 | **[Komodo](komodo)**                                            | Build and deploy software on many servers                                        | ⚠️     | 2026-01 |
@@ -142,25 +142,6 @@ The table below shows **all apps** in this repository, including unsupported one
 <!-- markdownlint-enable MD028 -->
 
 ---
-
-## ❤️ Support This Project
-
-> I maintain all these add-ons in my **free time alongside a regular job**. Test devices cost money, and every donation helps me stay independent and invest more time into open-source work.
->
-> Donations are completely voluntary — but the more support I receive, the less I depend on other income and the more time I can dedicate to these projects.
-
-<div align="center">
-
-</div>
-
----
-
-Found a bug? [Open an issue](https://github.com/FaserF/hassio-addons/issues).
-Tested on **amd64** architecture.
-
----
-
-<!-- START_HA_INTEGRATIONS -->
 
 ## 🧩 Other Home Assistant Integrations
 
@@ -284,28 +265,6 @@ To test apps locally and mirror the GitHub Actions CI pipeline, we provide a ded
 This script performs full validation, linting, Docker builds, and runs the container to ensure the app functions identically to the automated CI checks.
 
 ---
-
-## 📄 License
-
-This project is licensed under the MIT License (c) 2019–2026 FaserF.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 <!-- readme:custom-end -->
 
 <!-- readme:install-start -->
