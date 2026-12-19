@@ -108,12 +108,14 @@ dot_port: 853
 github_token: ''
 keyfile: privkey.pem
 log_level: info
+oidc_allowed_users: Fabian
 oidc_client_id: ''
 oidc_client_secret: ''
-oidc_force_sso: false
+oidc_force_sso: true
 oidc_issuer_url: ''
-oidc_provider_name: SSO via OIDC
+oidc_provider_name: Home Assistant SSO
 oidc_redirect_uri: ''
+oidc_user_mapping: fabian=Fabian
 ui_auth_mode: oidc
 vault_key: ''
 ```
