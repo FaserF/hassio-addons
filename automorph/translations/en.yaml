@@ -1,0 +1,54 @@
+configuration:
+  log_level:
+    name: Log Level
+    description: Controls verbosity of add-on and Nginx logs.
+  architecture:
+    name: Target CPU Architecture
+    description: Android ABI architecture to keep when patching APKs.
+  striplibs:
+    name: Strip Unused Libraries
+    description: Remove unused native architectures to reduce patched APK size.
+  low_spec_mode:
+    name: Low Spec Mode
+    description: Reduce memory and CPU footprint during Morphe patching runs.
+  java_max_heap_mb:
+    name: Java Max Heap (MB)
+    description: Maximum heap memory allocated to Morphe Desktop via _JAVA_OPTIONS (-Xmx).
+  schedule_time:
+    name: Daily Schedule Time
+    description: Daily HH:MM time (24h) for automated patch runs.
+  run_on_startup:
+    name: Run On Startup
+    description: Trigger a patch run automatically whenever the add-on starts.
+  timezone:
+    name: Timezone
+    description: IANA timezone used by the scheduler (e.g. Europe/Berlin).
+  max_logs:
+    name: Max Retained Logs
+    description: Maximum number of historical build logs to keep.
+  max_original_packages:
+    name: Max Original Packages
+    description: Maximum cached base APK versions per app.
+  max_patched_packages:
+    name: Max Patched Packages
+    description: Maximum retained patched APK versions per app.
+  public_base_url:
+    name: Public Base URL
+    description: External base URL used in generated Obtainium and F-Droid links.
+  preferred_endpoint:
+    name: Preferred Endpoint Mode
+    description: Endpoint mode used when constructing repository URLs.
+  github_token:
+    name: GitHub Token
+    description: Optional GitHub token to avoid API rate limits when checking patch repositories.
+  goopdl_account_email:
+    name: Google Play Account Email
+    description: Optional disposable account email for Google Play APK downloads via goopdl.
+  goopdl_aas_token:
+    name: Google Play AAS Token
+    description: Optional AAS token paired with the disposable Google Play account.
+  email_enabled:
+    name: Enable Email Notifications
+    description: Disabled by default; use Home Assistant + ha-revera Telegram automations instead.
+network:
+  8080/tcp: AutoMorph Web UI, REST API & F-Droid/Obtainium Repo

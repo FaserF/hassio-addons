@@ -1,0 +1,54 @@
+configuration:
+  log_level:
+    name: Log-Level
+    description: Steuert die Ausführlichkeit der Add-on- und Nginx-Logs.
+  architecture:
+    name: Ziel-CPU-Architektur
+    description: Android-ABI-Architektur für gepatchte APKs.
+  striplibs:
+    name: Unbenutzte Bibliotheken entfernen
+    description: Entfernt nicht benötigte native Architekturen zur Größenreduktion.
+  low_spec_mode:
+    name: Ressourcenschonender Modus
+    description: Reduziert Speicher- und CPU-Last während Morphe-Patchläufen.
+  java_max_heap_mb:
+    name: Java Max Heap (MB)
+    description: Maximaler Heap-Speicher für Morphe Desktop via _JAVA_OPTIONS (-Xmx).
+  schedule_time:
+    name: Tägliche Ausführungszeit
+    description: Tägliche Uhrzeit (HH:MM, 24h) für automatische Patchläufe.
+  run_on_startup:
+    name: Beim Start ausführen
+    description: Startet beim Add-on-Start automatisch einen Patchlauf.
+  timezone:
+    name: Zeitzone
+    description: IANA-Zeitzone für den Zeitplan (z.B. Europe/Berlin).
+  max_logs:
+    name: Maximale Log-Anzahl
+    description: Maximale Anzahl gespeicherter Build-Logs.
+  max_original_packages:
+    name: Max. Original-Pakete
+    description: Maximale Anzahl gecachter Basis-APKs pro App.
+  max_patched_packages:
+    name: Max. gepatchte Pakete
+    description: Maximale Anzahl gespeicherter gepatchter APKs pro App.
+  public_base_url:
+    name: Öffentliche Basis-URL
+    description: Externe Basis-URL für Obtainium- und F-Droid-Repository-Links.
+  preferred_endpoint:
+    name: Bevorzugter Endpunkt
+    description: Modus zur Erzeugung der Repository-URLs.
+  github_token:
+    name: GitHub Token
+    description: Optionales GitHub-Token zur Vermeidung von API-Rate-Limits.
+  goopdl_account_email:
+    name: Google Play E-Mail
+    description: Optionale Wegwerf-E-Mail für Google Play APK-Downloads via goopdl.
+  goopdl_aas_token:
+    name: Google Play AAS-Token
+    description: Optionales AAS-Token für das Google Play Konto.
+  email_enabled:
+    name: E-Mail-Benachrichtigungen aktivieren
+    description: Standardmäßig deaktiviert; nutze stattdessen Home Assistant + ha-revera Telegram-Automationen.
+network:
+  8080/tcp: AutoMorph Web UI, REST API & F-Droid/Obtainium Repo

@@ -1,0 +1,20 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck shell=bash
+
+LOG_LEVEL="$(bashio::config 'log_level' 'info')"
+case "${LOG_LEVEL}" in
+    trace|debug) NGINX_LOG_LEVEL="debug" ;;
+    info)        NGINX_LOG_LEVEL="info" ;;
+    notice)      NGINX_LOG_LEVEL="notice" ;;
+    warning)     NGINX_LOG_LEVEL="warn" ;;
+    error)       NGINX_LOG_LEVEL="error" ;;
+    fatal)       NGINX_LOG_LEVEL="crit" ;;
+    *)           NGINX_LOG_LEVEL="warn" ;;
+esac
+
+sed -i -E "s|error_log .*;|error_log /dev/stderr ${NGINX_LOG_LEVEL};|g" /etc/nginx/nginx.conf
+mkdir -p /var/lib/nginx/tmp/client_body /var/lib/nginx/tmp/proxy /var/lib/nginx/tmp/fastcgi /var/lib/nginx/tmp/uwsgi /var/lib/nginx/tmp/scgi
+chown -R nginx:nginx /var/lib/nginx
+
+bashio::log.info "Starting Nginx Ingress proxy on :8099..."
+exec nginx -g 'daemon off;'

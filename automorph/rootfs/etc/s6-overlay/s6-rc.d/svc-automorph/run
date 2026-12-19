@@ -1,0 +1,18 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck shell=bash
+
+AUTOMORPH_ROOT="${AUTOMORPH_ROOT:-/opt/automorph}"
+JAVA_HEAP_MB="$(bashio::config 'java_max_heap_mb' '1024')"
+TZ_VALUE="$(bashio::config 'timezone' 'Europe/Berlin')"
+
+export AUTOMORPH_ROOT
+export TZ="${TZ_VALUE}"
+export _JAVA_OPTIONS="-Xmx${JAVA_HEAP_MB}m"
+
+cd "${AUTOMORPH_ROOT}" || exit 1
+bashio::log.info "Starting AutoMorph Web UI & Scheduler on :8080 (Java heap=${JAVA_HEAP_MB}m, TZ=${TZ_VALUE})..."
+exec /opt/automorph-venv/bin/python -m uvicorn web.backend.main:app \
+    --host 0.0.0.0 \
+    --port 8080 \
+    --proxy-headers \
+    --forwarded-allow-ips='*'

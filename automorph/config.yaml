@@ -1,0 +1,58 @@
+name: "AutoMorph"
+version: "1.0.0"
+slug: "automorph"
+image: ghcr.io/faserf/hassio-addons-automorph-{arch}
+description: "Automated Android APK patching and distribution powered by Morphe Desktop, with Ingress UI, F-Droid & Obtainium repository."
+url: "https://github.com/FaserF/hassio-addons/tree/master/automorph"
+arch:
+  - aarch64
+  - amd64
+init: false
+ingress: true
+ingress_port: 8099
+ingress_entry: "/"
+panel_icon: mdi:android-studio
+panel_title: "AutoMorph"
+discovery:
+  - automorph
+hassio_api: true
+ports:
+  8080/tcp: 8080
+ports_description:
+  8080/tcp: "AutoMorph Web UI, REST API & F-Droid/Obtainium Repo"
+options:
+  log_level: "info"
+  architecture: "arm64-v8a"
+  striplibs: true
+  low_spec_mode: true
+  java_max_heap_mb: 1024
+  schedule_time: "03:00"
+  run_on_startup: false
+  timezone: "Europe/Berlin"
+  max_logs: 5
+  max_original_packages: 2
+  max_patched_packages: 2
+  public_base_url: ""
+  preferred_endpoint: "custom"
+  github_token: ""
+  goopdl_account_email: ""
+  goopdl_aas_token: ""
+  email_enabled: false
+schema:
+  log_level: list(trace|debug|info|notice|warning|error|fatal)?
+  architecture: list(arm64-v8a|armeabi-v7a|x86_64|universal)
+  striplibs: bool
+  low_spec_mode: bool
+  java_max_heap_mb: int(256,8192)
+  schedule_time: str
+  run_on_startup: bool
+  timezone: str
+  max_logs: int(1,100)?
+  max_original_packages: int(1,50)?
+  max_patched_packages: int(1,50)?
+  public_base_url: str?
+  preferred_endpoint: list(custom|local|tailscale|cloudflare|pangolin)
+  github_token: password?
+  goopdl_account_email: str?
+  goopdl_aas_token: password?
+  email_enabled: bool
