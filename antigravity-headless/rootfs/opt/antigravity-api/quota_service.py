@@ -90,9 +90,25 @@ def export_accounts_map() -> dict[str, dict[str, Any]]:
     return out
 
 
+def _resolve_unpatched_agy_bin() -> str | None:
+    """Resolve an unpatched native agy binary so quota/ToS probes never hit a stopped local proxy."""
+    native = shutil.which("agy-native")
+    if native:
+        return native
+    bin_path = shutil.which("agy-bin")
+    if bin_path:
+        parent = Path(bin_path).parent
+        backups = sorted(parent.glob("agy-bin.bak-*"), key=lambda p: p.stat().st_mtime, reverse=True)
+        for bak in backups:
+            if bak.is_file() and os.access(bak, os.X_OK):
+                return str(bak)
+        return bin_path
+    return shutil.which("agy")
+
+
 def _run_agy_usage_json(oauth_data: dict[str, Any]) -> dict[str, Any] | None:
     """Run `agy usage --json` in an isolated temporary HOME for the given OAuth payload."""
-    agy_bin = shutil.which("agy-bin") or shutil.which("agy")
+    agy_bin = _resolve_unpatched_agy_bin()
     if not agy_bin:
         return None
     try:
@@ -125,7 +141,7 @@ def _probe_tos_via_cli(oauth_data: dict[str, Any], email: str, *, force: bool = 
     cached = _TOS_CACHE.get(email)
     if not force and cached and (now - cached[0]) < _TOS_PROBE_TTL:
         return cached[1]
-    agy_bin = shutil.which("agy-bin") or shutil.which("agy")
+    agy_bin = _resolve_unpatched_agy_bin()
     if not agy_bin:
         return True, "ok"
     try:
@@ -276,6 +292,7 @@ def _present_account(info: dict[str, Any]) -> dict[str, Any]:
             out[f"{fam}_reset"] = None
 
     g5, gw = out.get("gemini_rem"), out.get("gemini_weekly_rem")
+    no_data = g5 is None and gw is None
     exhausted_resets = []
     if _empty(g5) and out["gemini_reset"]:
         exhausted_resets.append(out["gemini_reset"])
@@ -285,12 +302,14 @@ def _present_account(info: dict[str, Any]) -> dict[str, Any]:
 
     exhausted = _empty(g5) or _empty(gw) or bool(info.get("quota_exhausted"))
     out["quota_exhausted"] = exhausted or tos_bad
-    out["eligible"] = not (exhausted or tos_bad)
+    out["eligible"] = not (exhausted or tos_bad or no_data)
     # Effective status (the raw `tos_status` only describes ToS, so "ok" there is misleading).
     if tos_bad:
         out["status"] = "tos_violation"
     elif out["quota_exhausted"]:
         out["status"] = "quota_exhausted"
+    elif no_data:
+        out["status"] = "unknown"
     else:
         out["status"] = "ok"
     return out

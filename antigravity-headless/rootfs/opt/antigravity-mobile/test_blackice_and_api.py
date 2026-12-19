@@ -67,3 +67,7 @@ def test_quota_reset_times_are_iso_and_available_at() -> None:
     assert tos["gemini_rem"] == tos["gemini_weekly_rem"] == 0.0
     assert tos["status"] == "tos_violation"
     assert tos["available_at"] is None
+
+    unknown = _present_account({"gemini_rem": None, "gemini_weekly_rem": None, "tos_healthy": True, "tos_status": "ok"})
+    assert unknown["status"] == "unknown"
+    assert unknown["eligible"] is False

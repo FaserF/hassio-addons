@@ -68,3 +68,35 @@ Leave `config_sync_repo` empty (`""`) to disable external config syncing.
 ## Optional OIDC SSO
 
 HA Ingress remains authenticated by Supervisor. For external subdomain exposure, set `oidc_enabled: true`, `oidc_force_sso: false`, `oidc_seamless_sso: true`, `oidc_issuer_url`, `oidc_client_id`, `oidc_client_secret`, and optionally `local_admin_password` for break-glass access (`/login?local=1`).
+
+## Home Assistant Automation Example: First Account Quota Recovered (> 6h Outage)
+
+```yaml
+alias: "Antigravity: First Account Quota Recovered (> 6h Outage)"
+description: "Notify via Telegram when the first account regains Gemini quota after > 6 hours with zero healthy accounts."
+mode: single
+max_exceeded: silent
+trigger:
+  - platform: numeric_state
+    entity_id: sensor.antigravity_headless_healthy_accounts
+    above: 0
+condition:
+  - condition: template
+    value_template: >
+      {% set prev = trigger.from_state %}
+      {{ prev is not none and (prev.state | int(-1) == 0) and (now() - prev.last_changed).total_seconds() >= 21600 }}
+  - condition: template
+    value_template: >
+      {{ (now() - (state_attr(this.entity_id, 'last_triggered') | default(as_datetime(0), true))).total_seconds() > 900 }}
+action:
+  - service: telegram_bot.send_message
+    data:
+      chat_id: !secret telegram_chat_id
+      parse_mode: html
+      title: "🟢 Antigravity Quota Back Online"
+      message: |
+        {% set outage_h = ((now() - trigger.from_state.last_changed).total_seconds() / 3600) | round(1) %}
+        ✅ First account has Gemini quota again after <b>{{ outage_h }} h</b> outage!
+        👤 Active: {{ states('sensor.antigravity_headless_active_account') }} ({{ states('sensor.antigravity_headless_gemini_quota') }}%)
+        📊 Healthy Pool: {{ states('sensor.antigravity_headless_healthy_accounts') }}
+```
