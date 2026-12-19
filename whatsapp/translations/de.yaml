@@ -25,10 +25,46 @@ configuration:
     description: "Ein geheimer Token, der mit der Webhook-Anfrage gesendet wird (X-Webhook-Token Header), um die Kommunikation abzusichern."
   ui_auth_mode:
     name: "UI Authentifizierungsmodus"
-    description: "Wähle den Schutz für die Web-UI: Nur OIDC SSO (Standard), Nur Passwort, Beides (OIDC + Passwort) oder Deaktiviert."
+    description: "Wähle genau eine Schutzmethode für die Web-UI: oidc (Standard, natives SSO), password (admin + UI Passwort), oauth2_proxy (externe Proxy-Header), both (OIDC + Passwort) oder disabled."
   ui_auth_password:
     name: "UI Passwort"
-    description: "Das Passwort für die Web-Oberfläche, wenn der Modus auf 'password' oder 'both' steht (Benutzername ist immer 'admin')."
+    description: "Passwort für die Web-Oberfläche, wenn der Modus auf 'password' oder 'both' steht (Benutzername ist immer 'admin')."
+  oidc_force_sso:
+    name: "OIDC: SSO erzwingen"
+    description: "Aktiv bei Modus 'oidc' oder 'both'. Nicht angemeldete Nutzer direkt zum OIDC-Provider weiterleiten (?local=1 für Notfall-Login)."
+  oidc_provider_name:
+    name: "OIDC: Provider-Name"
+    description: "Anzeigename auf dem SSO-Login-Button."
+  oidc_issuer_url:
+    name: "OIDC: Issuer URL"
+    description: "Basis-Issuer-URL deines OIDC-Providers (z. B. https://ha.example.com/oidc)."
+  oidc_client_id:
+    name: "OIDC: Client ID"
+    description: "Im OIDC-Provider registrierte Client-ID."
+  oidc_client_secret:
+    name: "OIDC: Client Secret"
+    description: "Optionales Client Secret für vertrauliche Clients (leer lassen für Public PKCE)."
+  oidc_redirect_uri:
+    name: "OIDC: Redirect URI (Optional)"
+    description: "Optionale explizite Callback-URL (Standard ist <origin>/api/auth/oidc/callback)."
+  oidc_scopes:
+    name: "OIDC: Scopes"
+    description: "Leerzeichen-getrennte OIDC-Scopes (Standard openid profile email groups)."
+  oidc_allowed_emails:
+    name: "OIDC: Erlaubte E-Mails"
+    description: "Optionale Liste erlaubter E-Mail-Adressen (leer erlaubt alle authentifizierten Nutzer)."
+  oidc_allowed_groups:
+    name: "OIDC: Erlaubte Gruppen"
+    description: "Optionale Liste erlaubter OIDC-Gruppen (leer erlaubt alle authentifizierten Nutzer)."
+  oidc_admin_groups:
+    name: "OIDC: Superadmin-Gruppen"
+    description: "OIDC-Gruppen mit Superadmin-Rechten (Standard owner, admin)."
+  oauth2_proxy_url:
+    name: "OAuth2 Proxy: URL"
+    description: "Interne URL der OAuth2-Proxy-Instanz (nur bei Modus 'oauth2_proxy')."
+  oauth2_proxy_bypass_paths:
+    name: "OAuth2 Proxy: Bypass-Pfade"
+    description: "Kommagetrennte Pfade, die vom OAuth2 Proxy umgangen werden (nur bei Modus 'oauth2_proxy')."
   incoming_media_chats:
     name: "Chats für eingehende Medien"
     description: "Exakte Chat-IDs, kommagetrennt. Leer erlaubt alle Chats."
@@ -77,35 +113,5 @@ configuration:
   github_token:
     name: "GitHub Token (Optional)"
     description: "Personal Access Token zur Erhöhung des GitHub API-Rate-Limits bei automatischen Update-Prüfungen."
-  oidc_force_sso:
-    name: OIDC SSO erzwingen
-    description: Nicht angemeldete Web-UI-Nutzer automatisch zum OIDC-Provider weiterleiten (?local=1 für Notfall-Login).
-  oidc_provider_name:
-    name: OIDC Provider-Name
-    description: Anzeigename auf dem SSO-Login-Button.
-  oidc_issuer_url:
-    name: OIDC Issuer URL
-    description: Basis-Issuer-URL deines OIDC-Providers (z. B. https://ha.example.com/oidc).
-  oidc_client_id:
-    name: OIDC Client ID
-    description: Im OIDC-Provider registrierte Client-ID.
-  oidc_client_secret:
-    name: OIDC Client Secret
-    description: Optionales Client Secret für vertrauliche Clients (leer lassen für Public PKCE).
-  oidc_redirect_uri:
-    name: OIDC Redirect URI (Optional)
-    description: Optionale explizite Callback-URL (Standard ist <origin>/api/auth/oidc/callback).
-  oidc_scopes:
-    name: OIDC Scopes
-    description: Leerzeichen-getrennte OIDC-Scopes (Standard openid profile email groups).
-  oidc_allowed_emails:
-    name: Erlaubte OIDC E-Mails
-    description: Optionale Liste erlaubter E-Mail-Adressen (leer erlaubt alle authentifizierten Nutzer).
-  oidc_allowed_groups:
-    name: Erlaubte OIDC Gruppen
-    description: Optionale Liste erlaubter OIDC-Gruppen (leer erlaubt alle authentifizierten Nutzer).
-  oidc_admin_groups:
-    name: OIDC Superadmin-Gruppen
-    description: OIDC-Gruppen mit Superadmin-Rechten (Standard owner, admin).
 network:
   8066/tcp: Interner API-Port, über den sich die Integration verbindet.

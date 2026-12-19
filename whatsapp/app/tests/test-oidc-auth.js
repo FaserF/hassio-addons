@@ -205,8 +205,10 @@ describe('WhatsApp Native OIDC SSO Tests', () => {
   it('Resolves ui_auth_mode with explicit mode and legacy env fallback', () => {
     assert.strictEqual(resolveUiAuthMode({ UI_AUTH_MODE: 'oidc' }), 'oidc');
     assert.strictEqual(resolveUiAuthMode({ UI_AUTH_MODE: 'password' }), 'password');
+    assert.strictEqual(resolveUiAuthMode({ UI_AUTH_MODE: 'oauth2_proxy' }), 'oauth2_proxy');
     assert.strictEqual(resolveUiAuthMode({ UI_AUTH_MODE: 'both' }), 'both');
     assert.strictEqual(resolveUiAuthMode({ UI_AUTH_MODE: 'disabled' }), 'disabled');
+    assert.strictEqual(resolveUiAuthMode({ OAUTH2_PROXY_ENABLED: 'true' }), 'oauth2_proxy');
     assert.strictEqual(
       resolveUiAuthMode({ UI_AUTH_ENABLED: 'true', OIDC_ENABLED: 'true' }),
       'both'

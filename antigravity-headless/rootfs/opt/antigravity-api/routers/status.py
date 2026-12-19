@@ -39,18 +39,41 @@ logger = logging.getLogger("antigravity.routers.status")
 
 router = APIRouter(tags=["status"])
 _START_TS = time.time()
+_LAST_QUOTAS: dict[str, Any] = {}
+_LAST_USAGE: dict[str, Any] = {}
 
 
 async def _collect_status_payload(request: Request) -> dict[str, Any]:
     """Assemble full node status, quota, CLI version, watchdog, and SDK availability."""
+    global _LAST_QUOTAS, _LAST_USAGE
     acp = request.app.state.acp_client
     sdk = request.app.state.sdk_runner
     hc = request.app.state.http_client
-    quotas = await asyncio.to_thread(probe_all_accounts_quota)
+    try:
+        quotas = await asyncio.wait_for(asyncio.to_thread(probe_all_accounts_quota), timeout=8.0)
+        if isinstance(quotas, dict):
+            _LAST_QUOTAS = quotas
+    except Exception as exc:
+        logger.warning("Status quota probe timed out or failed, using cached snapshot: %s", exc)
+        quotas = _LAST_QUOTAS or {"ok": True, "accounts": [], "account_quotas": {}}
     cli_ver = await asyncio.to_thread(get_cli_version)
-    unfinished = await asyncio.to_thread(inspect_unfinished_tasks, CLI_DATA_DIR)
-    resume_state = await asyncio.to_thread(get_resume_state)
-    usage = await collect_usage_summary(hc)
+    try:
+        unfinished = await asyncio.wait_for(asyncio.to_thread(inspect_unfinished_tasks, CLI_DATA_DIR), timeout=2.0)
+    except Exception as exc:
+        logger.debug("inspect_unfinished_tasks timed out or failed: %s", exc)
+        unfinished = {}
+    try:
+        resume_state = await asyncio.wait_for(asyncio.to_thread(get_resume_state), timeout=2.0)
+    except Exception as exc:
+        logger.debug("get_resume_state timed out or failed: %s", exc)
+        resume_state = {}
+    try:
+        usage = await asyncio.wait_for(collect_usage_summary(hc), timeout=3.0)
+        if isinstance(usage, dict):
+            _LAST_USAGE = usage
+    except Exception as exc:
+        logger.debug("collect_usage_summary timed out or failed: %s", exc)
+        usage = _LAST_USAGE or {"available": False}
 
     return {
         "ok": True,
@@ -82,10 +105,19 @@ async def _collect_status_payload(request: Request) -> dict[str, Any]:
 async def health(request: Request) -> dict[str, Any]:
     acp = request.app.state.acp_client
     sdk = request.app.state.sdk_runner
+    cli_ver = await asyncio.to_thread(get_cli_version)
+    running = bool(getattr(acp, "is_running", False))
     return {
         "ok": True,
         "status": "healthy",
+        "state": "running" if running else "idle",
+        "running": running,
+        "reachable": True,
         "node": os.environ.get("AGY_NODE", platform.node()),
+        "runtime": os.environ.get("AGY_RUNTIME", "antigravity-headless"),
+        "arch": "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64",
+        "version": os.environ.get("APP_VERSION", "2.0.0"),
+        "cli_version": cli_ver,
         "port": 7681,
         "acp_connected": bool(getattr(acp, "connected", False)),
         "sdk_available": sdk.is_available(),
@@ -307,11 +339,15 @@ async def api_cleanup_orphans() -> dict[str, Any]:
 @router.post("/api/update-cli")
 async def api_update_cli(request: Request) -> JSONResponse:
     res = await asyncio.to_thread(install_latest_cli)
+    audit = getattr(request.app.state, "audit_log", None)
     if res.get("ok"):
         res["cli_version"] = res.get("version")
-        audit = getattr(request.app.state, "audit_log", None)
         if audit is not None:
             audit.record("cli_update", "ok", {"version": res.get("version")})
+    else:
+        logger.warning("CLI update failed: %s", res.get("error") or "unknown error")
+        if audit is not None:
+            audit.record("cli_update", "error", {"error": str(res.get("error") or "unknown")})
     return JSONResponse(res, status_code=200 if res.get("ok") else 500)
 
 

@@ -33,7 +33,6 @@ options:
   oidc_admin_groups:
     - "owner"
     - "admin"
-  oauth2_proxy_enabled: false
   oauth2_proxy_url: "http://127.0.0.1:4180"
   oauth2_proxy_bypass_paths: "/api/webhook,/webhook,/health"
   reset_session: false
@@ -62,7 +61,7 @@ options:
 
 schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
-  ui_auth_mode: list(disabled|oidc|password|both)
+  ui_auth_mode: list(disabled|password|oidc|oauth2_proxy|both)
   ui_auth_password: password?
   oidc_force_sso: bool?
   oidc_provider_name: str?
@@ -77,7 +76,6 @@ schema:
     - str
   oidc_admin_groups:
     - str
-  oauth2_proxy_enabled: bool?
   oauth2_proxy_url: url?
   oauth2_proxy_bypass_paths: str?
   reset_session: bool

@@ -25,6 +25,10 @@ def test_health_and_sdk_status() -> None:
         data = r.json()
         assert data["ok"] is True
         assert data["port"] == 7681
+        assert "cli_version" in data
+        assert "arch" in data
+        assert "running" in data
+        assert "reachable" in data
 
         r_legacy = client.get("/health")
         assert r_legacy.status_code == 200

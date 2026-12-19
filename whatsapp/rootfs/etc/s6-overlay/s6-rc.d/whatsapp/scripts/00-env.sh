@@ -110,15 +110,19 @@ if ! WEBHOOK_TOKEN=$(bashio::config 'webhook_token') || [ "$WEBHOOK_TOKEN" = "nu
 fi
 export WEBHOOK_TOKEN
 
-# UI Authentication & Native OIDC Single Sign-On
+# UI Authentication (Password / Native OIDC SSO / OAuth2 Proxy)
 UI_AUTH_MODE=$(bashio::config 'ui_auth_mode' '')
 if [ -z "$UI_AUTH_MODE" ] || [ "$UI_AUTH_MODE" = "null" ]; then
-	# Legacy migration fallback from ui_auth_enabled / oidc_enabled
+	# Legacy migration fallback from ui_auth_enabled / oidc_enabled / oauth2_proxy_enabled
 	LEGACY_PW=false
 	LEGACY_OIDC=false
+	LEGACY_OAUTH2=false
 	bashio::config.true 'ui_auth_enabled' && LEGACY_PW=true
 	bashio::config.true 'oidc_enabled' && LEGACY_OIDC=true
-	if [ "$LEGACY_PW" = "true" ] && [ "$LEGACY_OIDC" = "true" ]; then
+	bashio::config.true 'oauth2_proxy_enabled' && LEGACY_OAUTH2=true
+	if [ "$LEGACY_OAUTH2" = "true" ]; then
+		UI_AUTH_MODE="oauth2_proxy"
+	elif [ "$LEGACY_PW" = "true" ] && [ "$LEGACY_OIDC" = "true" ]; then
 		UI_AUTH_MODE="both"
 	elif [ "$LEGACY_OIDC" = "true" ]; then
 		UI_AUTH_MODE="oidc"
@@ -134,21 +138,36 @@ case "$UI_AUTH_MODE" in
 oidc)
 	export UI_AUTH_ENABLED="false"
 	export OIDC_ENABLED="true"
+	export OAUTH2_PROXY_ENABLED="false"
 	;;
 password)
 	export UI_AUTH_ENABLED="true"
 	export OIDC_ENABLED="false"
+	export OAUTH2_PROXY_ENABLED="false"
+	;;
+oauth2_proxy)
+	export UI_AUTH_ENABLED="false"
+	export OIDC_ENABLED="false"
+	export OAUTH2_PROXY_ENABLED="true"
 	;;
 both)
 	export UI_AUTH_ENABLED="true"
 	export OIDC_ENABLED="true"
+	export OAUTH2_PROXY_ENABLED="false"
 	;;
 *)
 	export UI_AUTH_MODE="disabled"
 	export UI_AUTH_ENABLED="false"
 	export OIDC_ENABLED="false"
+	export OAUTH2_PROXY_ENABLED="false"
 	;;
 esac
+
+OAUTH2_PROXY_URL=$(bashio::config 'oauth2_proxy_url' 'http://127.0.0.1:4180')
+[ "$OAUTH2_PROXY_URL" = "null" ] && OAUTH2_PROXY_URL="http://127.0.0.1:4180"
+OAUTH2_PROXY_BYPASS_PATHS=$(bashio::config 'oauth2_proxy_bypass_paths' '/api/webhook,/webhook,/health')
+[ "$OAUTH2_PROXY_BYPASS_PATHS" = "null" ] && OAUTH2_PROXY_BYPASS_PATHS="/api/webhook,/webhook,/health"
+export OAUTH2_PROXY_URL OAUTH2_PROXY_BYPASS_PATHS
 
 if ! UI_AUTH_PASSWORD=$(bashio::config 'ui_auth_password') || [ "$UI_AUTH_PASSWORD" = "null" ] || [ -z "$UI_AUTH_PASSWORD" ]; then
 	UI_AUTH_PASSWORD=""

@@ -105,9 +105,14 @@ export function resolveUiAuthMode(env = process.env) {
   const rawMode = String(env.UI_AUTH_MODE ?? '')
     .trim()
     .toLowerCase();
-  if (['disabled', 'oidc', 'password', 'both'].includes(rawMode)) {
+  if (['disabled', 'oidc', 'password', 'oauth2_proxy', 'both'].includes(rawMode)) {
     return rawMode;
   }
+  const legacyOauth2 =
+    String(env.OAUTH2_PROXY_ENABLED ?? '')
+      .trim()
+      .toLowerCase() === 'true';
+  if (legacyOauth2) return 'oauth2_proxy';
   const legacyPw =
     String(env.UI_AUTH_ENABLED ?? '')
       .trim()
@@ -127,6 +132,13 @@ export const UI_AUTH_PASSWORD = getEnv('UI_AUTH_PASSWORD', '');
 export const UI_AUTH_PASSWORD_ENABLED = UI_AUTH_MODE === 'password' || UI_AUTH_MODE === 'both';
 export const UI_AUTH_ENABLED = UI_AUTH_MODE !== 'disabled';
 export const OIDC_ENABLED = UI_AUTH_MODE === 'oidc' || UI_AUTH_MODE === 'both';
+export const OAUTH2_PROXY_ENABLED = UI_AUTH_MODE === 'oauth2_proxy';
+export const OAUTH2_PROXY_URL = getEnv('OAUTH2_PROXY_URL', 'http://127.0.0.1:4180').trim();
+export const OAUTH2_PROXY_BYPASS_PATHS = parseEnvList('OAUTH2_PROXY_BYPASS_PATHS', [
+  '/api/webhook',
+  '/webhook',
+  '/health',
+]);
 export const OIDC_FORCE_SSO = parseEnvBool('OIDC_FORCE_SSO', false);
 export const OIDC_PROVIDER_NAME = getEnv('OIDC_PROVIDER_NAME', 'SSO via OIDC') || 'SSO via OIDC';
 export const OIDC_ISSUER_URL = getEnv('OIDC_ISSUER_URL', '').trim().replace(/\/+$/, '');
