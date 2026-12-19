@@ -24,12 +24,14 @@ options:
   keyfile: privkey.pem
   log_level: "info"
   ui_auth_mode: "oidc"
-  oidc_force_sso: false
-  oidc_provider_name: "SSO via OIDC"
+  oidc_force_sso: true
+  oidc_provider_name: "Home Assistant SSO"
   oidc_issuer_url: ""
   oidc_client_id: ""
   oidc_client_secret: ""
   oidc_redirect_uri: ""
+  oidc_allowed_users: "Fabian"
+  oidc_user_mapping: "fabian=Fabian"
   # DoT Port (Required for Android "Private DNS" Native Setting, standard 853)
   dot_port: 853
   # DoH Port (Standard HTTPS 443 for DNS-over-HTTPS)
@@ -50,6 +52,8 @@ schema:
   oidc_client_id: str?
   oidc_client_secret: password?
   oidc_redirect_uri: str?
+  oidc_allowed_users: str?
+  oidc_user_mapping: str?
   dot_port: port?
   doh_port: port?
   database_type: list(sqlite|mariadb|external)?

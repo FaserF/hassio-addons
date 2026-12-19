@@ -617,7 +617,11 @@ OIDC_CLIENT_SECRET=$(bashio::config 'oidc_client_secret' '')
 [ "$OIDC_CLIENT_SECRET" = "null" ] && OIDC_CLIENT_SECRET=""
 OIDC_REDIRECT_URI=$(bashio::config 'oidc_redirect_uri' '')
 [ "$OIDC_REDIRECT_URI" = "null" ] && OIDC_REDIRECT_URI=""
-export OIDC_PROVIDER_NAME OIDC_ISSUER_URL OIDC_CLIENT_ID OIDC_CLIENT_SECRET OIDC_REDIRECT_URI
+OIDC_ALLOWED_USERS=$(bashio::config 'oidc_allowed_users' '')
+[ "$OIDC_ALLOWED_USERS" = "null" ] && OIDC_ALLOWED_USERS=""
+OIDC_USER_MAPPING=$(bashio::config 'oidc_user_mapping' '')
+[ "$OIDC_USER_MAPPING" = "null" ] && OIDC_USER_MAPPING=""
+export OIDC_PROVIDER_NAME OIDC_ISSUER_URL OIDC_CLIENT_ID OIDC_CLIENT_SECRET OIDC_REDIRECT_URI OIDC_ALLOWED_USERS OIDC_USER_MAPPING
 
 # Run integration manager while bootstrap DNS (if active) is still resolving GitHub API
 /usr/bin/shielddns_integration.sh || true

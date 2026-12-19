@@ -29,6 +29,12 @@ configuration:
   oidc_redirect_uri:
     name: OIDC Redirect URI (Optional)
     description: "Optionale explizite Callback-URL (Standard ist <origin>/api/auth/oidc/callback)."
+  oidc_allowed_users:
+    name: Erlaubte OIDC-Benutzer
+    description: "Kommagetrennte Liste erlaubter Benutzernamen/Subjects (z. B. Fabian). Leer lassen, um alle authentifizierten OIDC-Nutzer zuzulassen."
+  oidc_user_mapping:
+    name: OIDC-Benutzerzuordnung
+    description: "Kommagetrennte Zuordnung vom OIDC-Claim zum lokalen ShieldDNS-Benutzer (z. B. fabian=Fabian)."
   dot_port:
     name: DoT Port
     description: "Port für DNS-over-TLS (Standard: 853 - erforderlich für Android Privates DNS)."
