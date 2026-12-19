@@ -35,49 +35,6 @@ maintained by FaserF.
 > [!NOTE]
 > These apps are primarily intended for my own private use. I strive to fix bugs or implement feature requests, but I cannot guarantee it. Apps that I no longer use myself receive poorer support from me.
 
-## Installation 🚀
-
-### 📦 Stable Channel (Recommended)
-
-Pre-built Docker images from official releases. Best for general use.
-_Note: In-development Apps are excluded from the stable channel._
-
-1. Click to add the stable repository:
-
-2. Or manually add in Home Assistant (**Settings** → **Apps** → **App Store** → **⋮** → **Repositories**):
-
-   ```text
-   https://github.com/FaserF/hassio-addons
-   ```
-
-### 🚧 Edge Channel (Development & Bleeding-Edge)
-
-Required for **in-development Apps** (such as Alivro, Solumati, SwitchCraft, Wiki.js V3) and bleeding-edge builds.
-
-1. Click to add the Edge repository:
-
-2. Or manually add in Home Assistant:
-   - Navigate to **Settings** → **Apps** → **App Store** → **⋮** → **Repositories**
-   - Enter repository URL:
-
-     ```text
-     https://github.com/FaserF/hassio-addons#edge
-     ```
-
-   - Click **Add** and refresh the App Store (**⋮** → **Check for updates**).
-   - Find the App under **FaserF's Home Assistant Apps (Edge)** and click **Install**.
-
-> [!WARNING]
-> **Edge builds are built locally on your device** directly from the Dockerfile source code.
-> This takes longer and uses more resources than pre-built images.
-> In-development Apps may contain experimental features or undergo rapid changes.
-
-| Channel         | Included Apps                  | Pre-built Images    | Update Speed | Stability |
-| --------------- | ------------------------------ | ------------------- | ------------ | --------- |
-| **Stable**      | Stable Releases only           | ✅ Yes              | Fast         | 🟢 High   |
-| **Edge**        | **All Apps** (Stable + In-Dev) | ❌ No (local build) | Slow         | 🟡 Medium |
-| **Unsupported** | Archived & Deprecated only     | ❌ No (local build) | N/A          | 🔴 None   |
-
 ## Apps List 📦
 
 The table below shows **all apps** in this repository, including unsupported ones.
