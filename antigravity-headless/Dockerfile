@@ -17,7 +17,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # hadolint ignore=DL3008
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.3.0"
+ENV APP_VERSION="1.3.1"
 ENV APP_NAME="Antigravity Headless"
 ENV APP_SLUG="antigravity-headless"
 ENV APP_UNSUPPORTED="false"
@@ -92,7 +92,7 @@ RUN python3 -m venv "${HA_DEV_VENV}" \
 RUN echo 'Dpkg::Options { "--force-confdef"; "--force-confold"; };' > /etc/apt/apt.conf.d/99noninteractive
 
 # Install Google Antigravity CLI (agy) pinned/verified via official manifest + optional Herdr
-ARG ANTIGRAVITY_VERSION="1.6.0"
+ARG ANTIGRAVITY_VERSION="1.6.1"
 RUN ARCH="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" \
     && MANIFEST="$(curl -fsSL "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_${ARCH}.json")" \
     && M_VER="$(echo "${MANIFEST}" | jq -r '.version')" \

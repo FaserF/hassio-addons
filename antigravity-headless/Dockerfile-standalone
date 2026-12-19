@@ -4,6 +4,7 @@ FROM debian:trixie-slim
 ENV DEBIAN_FRONTEND=noninteractive \
     IN_DOCKER=1 \
     AGY_RUNTIME=antigravity-headless \
+    APP_VERSION="1.3.1" \
     TERM=xterm-256color
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -41,7 +42,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Pin version for Renovate custom.antigravity-cli tracking
 # renovate: datasource=github-releases depName=google-antigravity/antigravity-cli
-ARG ANTIGRAVITY_VERSION="1.6.0"
+ARG ANTIGRAVITY_VERSION="1.6.1"
 RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr/local/bin \
     && ([ -f /usr/local/bin/agy ] || mv /root/.local/bin/agy /usr/local/bin/agy) \
     && mv /usr/local/bin/agy /usr/local/bin/agy-bin \

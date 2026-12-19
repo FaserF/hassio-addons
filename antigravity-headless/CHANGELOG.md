@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.1 (2026-12-19)
+
+### ✨ New Features
+
+- **antigravity-headless:** Improve OIDC and HA SSO support ([652a6f8a7](https://github.com/FaserF/hassio-addons/commit/652a6f8a7))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Remove unsupported `--server`/`--dangerously-skip-permissions` flags from `agy --hub` ([e65cdc9a4](https://github.com/FaserF/hassio-addons/commit/e65cdc9a4))
+- **antigravity-headless:** Return ISO reset times and `available_at` from accounts quota API ([4f6b13009](https://github.com/FaserF/hassio-addons/commit/4f6b13009))
+- **antigravity-headless:** Treat ToS violation as 0% quota, hide 5h when 7d empty, and add effective status ([66254832d](https://github.com/FaserF/hassio-addons/commit/66254832d))
+- **antigravity-headless:** Use unpatched `agy` binary for quota probes, expose `cli_version` in `/health`, and invalidate CLI version cache after updates ([e045dfafb](https://github.com/FaserF/hassio-addons/commit/e045dfafb))
+- **antigravity-headless:** Add `APP_VERSION` and `uvicorn` log-level mapping to standalone Docker image, defaulting `OMNIROUTE_URL` to `https://omniroute.fabiseitz.de/v1`
+
 ## 1.3.0 (2026-12-18)
 
 ### ✨ New Features

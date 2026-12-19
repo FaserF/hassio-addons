@@ -7,6 +7,12 @@ trace | debug) TTYD_LOG_LEVEL="7" ;;
 info | notice) TTYD_LOG_LEVEL="3" ;;
 *) TTYD_LOG_LEVEL="1" ;;
 esac
+case "${LOG_LEVEL}" in
+notice) UVICORN_LOG_LEVEL="info" ;;
+fatal) UVICORN_LOG_LEVEL="critical" ;;
+trace | debug | info | warning | error) UVICORN_LOG_LEVEL="${LOG_LEVEL}" ;;
+*) UVICORN_LOG_LEVEL="info" ;;
+esac
 export AGY_LOG_LEVEL="${LOG_LEVEL}"
 export AGY_AUTO_RESUME="${AGY_AUTO_RESUME:-true}"
 
@@ -62,7 +68,7 @@ export AGY_WORK_DIR="${AGY_WORK_DIR:-/root/workspaces}"
 export AGY_ENABLE_TERMINAL="${AGY_ENABLE_TERMINAL:-true}"
 export AGY_GEMINI_DIR="/root/.gemini"
 export AGY_BIN="/usr/local/bin/agy-bin"
-export OMNIROUTE_URL="${OMNIROUTE_URL:-https://omniroute.tailnet.fabiseitz.de/v1}"
+export OMNIROUTE_URL="${OMNIROUTE_URL:-https://omniroute.fabiseitz.de/v1}"
 export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY:-}"
 if command -v python3 >/dev/null 2>&1 && [ -x /usr/local/bin/sync_omniroute_models.py ]; then
 	python3 /usr/local/bin/sync_omniroute_models.py >/dev/null 2>&1 || true
@@ -149,7 +155,7 @@ PY_BIN="${AGY_API_VENV:-/opt/agy-api-venv}/bin/python"
 [ -x "${PY_BIN}" ] || PY_BIN="python3"
 cd /opt/antigravity-api
 while true; do
-	"${PY_BIN}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${LOG_LEVEL}" || true
+	"${PY_BIN}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${UVICORN_LOG_LEVEL}" || true
 	echo "[antigravity-headless] FastAPI uvicorn exited; restarting in 2s..."
 	sleep 2
 done
