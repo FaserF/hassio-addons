@@ -72,8 +72,8 @@ HA Ingress remains authenticated by Supervisor. For external subdomain exposure,
 ## Home Assistant Automation Example: First Account Quota Recovered (> 6h Outage)
 
 ```yaml
-alias: "Antigravity: First Account Quota Recovered (> 6h Outage)"
-description: "Notify via Telegram when the first account regains Gemini quota after > 6 hours with zero healthy accounts."
+alias: 'Antigravity: First Account Quota Recovered (> 6h Outage)'
+description: 'Notify via Telegram when the first account regains Gemini quota after > 6 hours with zero healthy accounts.'
 mode: single
 max_exceeded: silent
 trigger:
@@ -93,7 +93,7 @@ action:
     data:
       chat_id: !secret telegram_chat_id
       parse_mode: html
-      title: "🟢 Antigravity Quota Back Online"
+      title: '🟢 Antigravity Quota Back Online'
       message: |
         {% set outage_h = ((now() - trigger.from_state.last_changed).total_seconds() / 3600) | round(1) %}
         ✅ First account has Gemini quota again after <b>{{ outage_h }} h</b> outage!
