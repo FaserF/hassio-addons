@@ -121,6 +121,20 @@ if bashio::config.has_value 'env_vars'; then
     done
 fi
 
+# Optional database reset or sync-from-official guardrails (safety confirmed)
+if bashio::config.true 'reset_database'; then
+    if bashio::config.true 'reset_database_confirm'; then
+        if bashio::config.true 'overwrite_from_official_app'; then
+            bashio::log.warning "overwrite_from_official_app requested: cross-app /data copy requires host/SSH migration (e.g. sqlite3 .backup from a0d7b954_bitwarden)."
+        else
+            bashio::log.warning "Resetting /data SQLite database (reset_database=true + reset_database_confirm=true)..."
+            rm -f /data/db.sqlite3 /data/db.sqlite3-wal /data/db.sqlite3-shm
+        fi
+    else
+        bashio::log.warning "reset_database is enabled, but reset_database_confirm is false. Skipping database reset."
+    fi
+fi
+
 # Run the Vaultwarden server
 bashio::log.info 'Starting the Vaultwarden (Dev / Custom) server...'
 cd /opt || bashio::exit.nok

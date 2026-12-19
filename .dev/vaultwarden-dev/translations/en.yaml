@@ -52,6 +52,18 @@ configuration:
     name: Exempt Admins from Key Connector
     description: >-
       If enabled (upstream default), org owners and admins keep master passwords instead of using Key Connector. Disable to test passwordless Key Connector for admins.
+  reset_database:
+    name: Reset Database
+    description: >-
+      Deletes the local SQLite database in /data on next start (requires reset_database_confirm: true).
+  reset_database_confirm:
+    name: Confirm Database Reset
+    description: >-
+      Safety confirmation required when reset_database is enabled.
+  overwrite_from_official_app:
+    name: Overwrite Data from Official Vaultwarden App
+    description: >-
+      Intent flag to replace dev /data with a backup from the stable official Vaultwarden app (a0d7b954_bitwarden) instead of starting empty. Note: HA Supervisor isolates /data between apps, so copy via host/SSH migration script.
   env_vars:
     name: Extra Environment Variables
     description: >-

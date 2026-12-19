@@ -52,6 +52,18 @@ configuration:
     name: Admins von Key Connector ausnehmen
     description: >-
       Wenn aktiviert (Upstream-Standard), behalten Organisations-Owner/Admins ihr Master-Passwort. Deaktivieren, um Key Connector auch für Admins zu testen.
+  reset_database:
+    name: Datenbank zurücksetzen
+    description: >-
+      Löscht die lokale SQLite-Datenbank in /data beim nächsten Start (benötigt reset_database_confirm: true).
+  reset_database_confirm:
+    name: Datenbank-Reset bestätigen
+    description: >-
+      Sicherheitsbestätigung für reset_database.
+  overwrite_from_official_app:
+    name: Daten vom offiziellen Vaultwarden-Addon übernehmen
+    description: >-
+      Kennzeichnet, dass /data mit einem Backup der stabilen offiziellen Vaultwarden-App (a0d7b954_bitwarden) überschrieben werden soll statt leer zu starten. Hinweis: HA Supervisor isoliert /data zwischen Apps (Kopie über Host/SSH-Migrationsskript).
   env_vars:
     name: Zusätzliche Umgebungsvariablen
     description: >-

@@ -28,6 +28,9 @@ options:
   key_connector_url: ""
   key_connector_org_name: ""
   key_connector_exempt_admins: true
+  reset_database: false
+  reset_database_confirm: false
+  overwrite_from_official_app: false
   env_vars: []
 schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
@@ -43,5 +46,8 @@ schema:
   key_connector_url: str?
   key_connector_org_name: str?
   key_connector_exempt_admins: bool?
+  reset_database: bool?
+  reset_database_confirm: bool?
+  overwrite_from_official_app: bool?
   env_vars:
     - str?
