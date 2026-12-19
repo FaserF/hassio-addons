@@ -39,11 +39,27 @@ permissions:
     - pause
 
 pages:
-  enabled: true
+  enabled: false
 
 frontend:
   enabled: true
   mode: addon-ui
 
+sponsors:
+  enabled: true
+  github: FaserF
+  paypal: FaserF
+
 readme:
+  managed: true
+  owner: FaserF
+  repo_name: hassio-addons
+  title: "FaserF Home Assistant Apps (Add-ons)"
+  tagline: "Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & add-ons at fabiseitz.de/ha."
+  docs_url: "https://fabiseitz.de/ha"
   has_releases: false
+  banner:
+    mode: capsule
+  quick_links: true
+  show_support: true
+  show_agent_commands: true
