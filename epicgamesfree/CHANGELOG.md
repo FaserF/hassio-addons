@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.1-dev-20261217-1520-ae44a41 (2026-12-19)
+
+> [!CAUTION]
+> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.
+> **AUTOMATIC MIGRATION:** Updating to this release will **AUTOMATICALLY** install the native replacement integration, migrate your existing configuration/data, register it in **Home Assistant Marketplace**, and stop this add-on.
+> Replacement repository: [https://github.com/FaserF/ha-gamesfree](https://github.com/FaserF/ha-gamesfree)
+
+> 🚀 **Latest Edge Update Trigger:** **Auto-fix (shfmt,ruff,prettier,markdownlint) + update project manifests** ([`d761fe562`](https://github.com/FaserF/hassio-addons/commit/d761fe562))
+
+- Edge development build tracking `master` toward `1.1.1` ([`d761fe562`](https://github.com/FaserF/hassio-addons/commit/d761fe562))
+
 ## 1.1.0 (2026-12-17)
 
 > [!CAUTION]

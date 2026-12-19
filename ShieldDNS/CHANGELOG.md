@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.6.1-dev-20261219-1313-906a4d2 (2026-12-19)
+
+> 🚀 **Latest Edge Update Trigger:** **ShieldDNS: Enable Force SSO and add OIDC user mapping/allowlist options** ([`906a4d2ee`](https://github.com/FaserF/hassio-addons/commit/906a4d2ee))
+
+### ✨ New Features
+
+- **shielddns:** Enable Force SSO and add OIDC user mapping/allowlist options ([906a4d2ee](https://github.com/FaserF/hassio-addons/commit/906a4d2ee))
+- **shielddns:** Expose ui_auth_mode and native OIDC SSO options in standalone addon ([e096f0d96](https://github.com/FaserF/hassio-addons/commit/e096f0d96))
+
 ## 2.6.0 (2026-12-17)
 
 ### ✨ New Features

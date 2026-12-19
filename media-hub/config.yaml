@@ -1,7 +1,6 @@
-name: "Revera Media Hub"
-version: "1.1.5"
+name: "Revera Media Hub (Edge)"
+version: "1.1.6-dev-20261218-1001-d3d6102"
 slug: "media-hub"
-image: ghcr.io/faserf/hassio-addons-media-hub-{arch}
 description: "Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI."
 url: "https://github.com/FaserF/ha-revera"
 arch:
@@ -104,3 +103,4 @@ ports:
   8198/tcp: 8198
 ports_description:
   8198/tcp: "Media Hub REST, WebSocket & Audio Stream API"
+stage: experimental

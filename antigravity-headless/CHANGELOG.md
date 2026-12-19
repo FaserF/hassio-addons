@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.1-dev-20261219-1310-e045dfa (2026-12-19)
+
+> 🚀 **Latest Edge Update Trigger:** **Auto-fix (prettier,markdownlint)** ([`b4a0d2bcc`](https://github.com/FaserF/hassio-addons/commit/b4a0d2bcc))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Use unpatched agy binary for quota probes, mark empty probes unknown, add HA 6h recovery example ([e045dfafb](https://github.com/FaserF/hassio-addons/commit/e045dfafb))
+- **antigravity-headless:** Treat ToS violation as 0% quota, hide 5h when 7d empty, add effective status ([66254832d](https://github.com/FaserF/hassio-addons/commit/66254832d))
+- **antigravity-headless:** Return ISO reset times and available_at from accounts quota API ([4f6b13009](https://github.com/FaserF/hassio-addons/commit/4f6b13009))
+- **antigravity-headless:** Remove unsupported --server/--dangerously-skip-permissions flags from agy --hub ([e65cdc9a4](https://github.com/FaserF/hassio-addons/commit/e65cdc9a4))
+
 ## 1.3.0 (2026-12-18)
 
 ### ✨ New Features

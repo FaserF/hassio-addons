@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.2-dev-20261218-0957-7fabc0a (2026-12-19)
+
+> 🚀 **Latest Edge Update Trigger:** **Auto-fix (prettier,markdownlint)** ([`c261b3bbd`](https://github.com/FaserF/hassio-addons/commit/c261b3bbd))
+
+### ✨ New Features
+
+- **whatsapp:** Update OIDC/RBAC config and translations ([7fabc0ae9](https://github.com/FaserF/hassio-addons/commit/7fabc0ae9))
+- **whatsapp,ui:** Migrate WhatsApp Add-on UI to repo-template React 19 + Tailwind v4 addon-ui ([45ff918a2](https://github.com/FaserF/hassio-addons/commit/45ff918a2))
+
 ## 2.3.1 (2026-12-17)
 
 ### ✨ New Features

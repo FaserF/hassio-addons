@@ -1,6 +1,6 @@
 ---
-name: "Vaultwarden (Dev / Custom)"
-version: "0.1.0-dev"
+name: "Vaultwarden (Dev / Custom) (Edge)"
+version: "0.1.1-dev-20261218-1041-6ef86c3"
 slug: "vaultwarden-dev"
 description: "Generic edge/dev Vaultwarden app for testing custom forks and upstream PRs"
 url: "https://github.com/FaserF/hassio-addons/tree/edge/vaultwarden-dev"
@@ -9,7 +9,7 @@ init: false
 arch:
   - amd64
 ports:
-  7278/tcp: 7278
+  7278/tcp: 17278
 ports_description:
   7278/tcp: Vaultwarden (Dev / Custom) Web interface
 map:

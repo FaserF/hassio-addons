@@ -1,17 +1,16 @@
 ---
-name: "Vaultwarden Key Connector"
-version: "0.1.0"
+name: "Vaultwarden Key Connector (Edge)"
+version: "0.1.1-dev-20261218-1041-6ef86c3"
 slug: "key-connector"
 description: "Bitwarden-compatible Key Connector for master-passwordless SSO with Vaultwarden"
 url: "https://github.com/FaserF/hassio-addons/tree/master/key-connector"
-image: ghcr.io/faserf/hassio-addons-key-connector-{arch}
 arch:
   - aarch64
   - amd64
 init: false
 startup: services
 ports:
-  8081/tcp: 8081
+  8081/tcp: 18081
 ports_description:
   8081/tcp: Key Connector API (HTTP/HTTPS)
 map:

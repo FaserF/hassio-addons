@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.7.3-dev-20261209-1026-9b44667 (2026-12-19)
+
+> 🚀 **Latest Edge Update Trigger:** **antigravity-headless: Family ToS/quota sync, Pro Trial limits, READMEs & workflows** ([`ec6da6a7c`](https://github.com/FaserF/hassio-addons/commit/ec6da6a7c))
+
+### ✨ New Features
+
+- **migration:** Add automated cross-channel data migration helpers for in-dev add-ons ([3fd0f62a0](https://github.com/FaserF/hassio-addons/commit/3fd0f62a0))
+- Move in-development add-ons to .dev/ directory to hide from stable repository in Home Assistant ([2e8049174](https://github.com/FaserF/hassio-addons/commit/2e8049174))
+
+### 🐛 Bug Fixes
+
+- **ci,docs:** Resolve ShellCheck SC2336, markdownlint, broken links, hermes-bot permissions, and Python 3.15/3.14 fallback ([86effcfd2](https://github.com/FaserF/hassio-addons/commit/86effcfd2))
+
+### 📚 Documentation
+
+- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b4](https://github.com/FaserF/hassio-addons/commit/2b4a263b4))
+- Regenerate accurate changelogs for all addons and fix release commit matching in bump_version.py ([b667eef9f](https://github.com/FaserF/hassio-addons/commit/b667eef9f))
+
+### 🔧 Maintenance
+
+- ⬆️ Update Add-on base images ([#1427](https://github.com/FaserF/hassio-addons/issues/1427)) ([9b4466750](https://github.com/FaserF/hassio-addons/commit/9b4466750))
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) ([#1405](https://github.com/FaserF/hassio-addons/issues/1405)) ([2756ef60b](https://github.com/FaserF/hassio-addons/commit/2756ef60b))
+- ⬆️ Update Add-on base images ([126087ce0](https://github.com/FaserF/hassio-addons/commit/126087ce0), [a71a0f24f](https://github.com/FaserF/hassio-addons/commit/a71a0f24f), [835dff8e7](https://github.com/FaserF/hassio-addons/commit/835dff8e7))
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.10](https://github.com/hassio-addons/addon-base/releases/tag/21.0.10) ([#1249](https://github.com/FaserF/hassio-addons/issues/1249)) ([9e8edc584](https://github.com/FaserF/hassio-addons/commit/9e8edc584))
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.8](https://github.com/hassio-addons/addon-base/releases/tag/21.0.8) ([#1143](https://github.com/FaserF/hassio-addons/issues/1143)) ([fb91491d9](https://github.com/FaserF/hassio-addons/commit/fb91491d9))
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.3](https://github.com/hassio-addons/addon-base/releases/tag/21.0.3) ([00265df23](https://github.com/FaserF/hassio-addons/commit/00265df23))
+- Deactivate dev sync workflow, delete local dev branch, and point in-dev notices exclusively to Edge channel ([eb3f45de1](https://github.com/FaserF/hassio-addons/commit/eb3f45de1))
+
+### 📦 Other Changes
+
+- Standardize log_level configuration and handling across all add-ons ([7ddda2065](https://github.com/FaserF/hassio-addons/commit/7ddda2065))
+
 ## 0.7.2 (2026-08-19)
 
 ### ✨ Features
