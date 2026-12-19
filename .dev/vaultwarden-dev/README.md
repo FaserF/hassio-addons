@@ -7,7 +7,7 @@
 [![Docker Image](https://img.shields.io/badge/docker-0.1.0-dev-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-vaultwarden-dev)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
-> Generic edge/dev Vaultwarden app for testing custom forks and upstream PRs
+> Flexible edge/dev Vaultwarden app for testing custom forks, upstream PRs, Key Connector SSO, and external DBs
 
 📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/.dev/vaultwarden-dev/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.dev/vaultwarden-dev/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
@@ -35,14 +35,22 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 
 ```yaml
 certfile: fullchain.pem
+custom_fork_image: ''
+database_url: ''
 env_vars: []
 key_connector_enabled: false
+key_connector_exempt_admins: true
 key_connector_org_name: ''
 key_connector_url: ''
 keyfile: privkey.pem
 log_level: info
+overwrite_from_official_app: false
 request_size_limit: 10485760
+reset_database: false
+reset_database_confirm: false
 ssl: true
+use_key_connector_fork: false
+vaultwarden_version: latest
 ```
 
 ---

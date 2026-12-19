@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-19T22:32:48.489551",
+  "timestamp": "2026-12-19T23:37:43.652632",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -132,6 +132,22 @@
       "image": "ghcr.io/faserf/hassio-addons-apache2-minimal-mariadb-{arch}",
       "has_dockerfile": true,
       "has_run_sh": true,
+      "has_rootfs": true,
+      "has_translations": true,
+      "has_www": false,
+      "has_admin": false,
+      "has_changelog": true
+    },
+    {
+      "slug": "automorph",
+      "rel_path": "automorph",
+      "name": "AutoMorph",
+      "version": "1.0.0",
+      "description": "Automated Android APK patching and distribution powered by Morphe Desktop, with Ingress UI, F-Droid & Obtainium repository.",
+      "arch": ["aarch64", "amd64"],
+      "image": "ghcr.io/faserf/hassio-addons-automorph-{arch}",
+      "has_dockerfile": true,
+      "has_run_sh": false,
       "has_rootfs": true,
       "has_translations": true,
       "has_www": false,
@@ -575,7 +591,7 @@
       "rel_path": ".dev/vaultwarden-dev",
       "name": "Vaultwarden (Dev / Custom)",
       "version": "0.1.0-dev",
-      "description": "Generic edge/dev Vaultwarden app for testing custom forks and upstream PRs",
+      "description": "Flexible edge/dev Vaultwarden app for testing custom forks, upstream PRs, Key Connector SSO, and external DBs",
       "arch": ["amd64"],
       "image": "",
       "has_dockerfile": true,
@@ -603,7 +619,7 @@
       "has_changelog": true
     }
   ],
-  "addon_count": 37,
+  "addon_count": 38,
   "ai_instructions": {
     "navigation": [
       "Each addon lives in its own top-level directory named by its slug.",
@@ -712,6 +728,17 @@
     "komodo": ["CHANGELOG.md", "Dockerfile", "README.md", "build.yaml", "config.yaml"],
     "komodo/rootfs/usr/lib/bashio": ["banner.sh"],
     "komodo/translations": ["de.yaml", "en.yaml"],
+    "automorph": [
+      "CHANGELOG.md",
+      "DOCS.md",
+      "Dockerfile",
+      "README.md",
+      "build.yaml",
+      "config.yaml"
+    ],
+    "automorph/rootfs/usr/local/bin": ["automorph-patch-ingress.py", "automorph-sync-options.py"],
+    "automorph/rootfs/etc/nginx": ["nginx.conf"],
+    "automorph/translations": ["de.yaml", "en.yaml"],
     "wiki.js": [
       "CHANGELOG.md",
       "DOCS.md",
@@ -825,10 +852,16 @@
       "__init__.py",
       "addon_auth.py",
       "app_factory.py",
+      "companion_bootstrap.py",
       "config.py",
       "events.py",
+      "ha_addon_discovery.py",
+      "heartbeat_mutex.py",
       "middleware.py",
-      "supervisor.py"
+      "oidc_bootstrap.py",
+      "release_cache.py",
+      "supervisor.py",
+      "terminal_bridge.py"
     ],
     "media-hub/app/static": ["index.html"],
     "media-hub/app/static/assets": ["index-B-liYj7G.js", "index-CKFWDDLR.css"],
@@ -841,7 +874,7 @@
       "transforms.py",
       "ui_looks.py"
     ],
-    "media-hub/tests": ["test_phase6.py"],
+    "media-hub/tests": ["test_phase6.py", "test_repo_resolver_cache.py"],
     "media-hub/web": ["index.html", "package.json", "tsconfig.json"],
     "media-hub/web/src": ["index.css"],
     "media-hub/web/src/shared/addon_ui": ["faserf-themes.css", "faserf-tokens.css"],

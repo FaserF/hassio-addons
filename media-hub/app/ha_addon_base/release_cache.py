@@ -49,9 +49,7 @@ class ETagReleaseCache:
         try:
             raw = json.loads(self.cache_path.read_text(encoding="utf-8"))
             if isinstance(raw, dict):
-                self._entries = {
-                    str(k): v for k, v in raw.items() if isinstance(v, dict)
-                }
+                self._entries = {str(k): v for k, v in raw.items() if isinstance(v, dict)}
         except (OSError, ValueError) as exc:
             _LOGGER.debug("Failed to load ETag cache %s: %s", self.cache_path, exc)
 
@@ -151,9 +149,7 @@ class ETagReleaseCache:
                 return entry["data"]
             if resp.status_code >= 400:
                 if entry is not None and "data" in entry:
-                    _LOGGER.debug(
-                        "HTTP %d for %s; returning stale cached payload", resp.status_code, url
-                    )
+                    _LOGGER.debug("HTTP %d for %s; returning stale cached payload", resp.status_code, url)
                     return entry["data"]
                 return None
             data = resp.json()

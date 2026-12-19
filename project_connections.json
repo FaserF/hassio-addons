@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-19T22:32:49.416144",
+  "timestamp": "2026-12-19T23:37:44.626808",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -288,6 +288,29 @@
           "apache2-minimal-mariadb/translations/de.yaml",
           "apache2-minimal-mariadb/translations/en.yaml"
         ]
+      }
+    },
+    "automorph": {
+      "name": "AutoMorph",
+      "version": "1.0.0",
+      "description": "Automated Android APK patching and distribution powered by Morphe Desktop, with Ingress UI, F-Droid & Obtainium repository.",
+      "arch": ["aarch64", "amd64"],
+      "image": "ghcr.io/faserf/hassio-addons-automorph-{arch}",
+      "files": {
+        "core": [
+          "automorph/config.yaml",
+          "automorph/Dockerfile",
+          "automorph/build.yaml",
+          "automorph/CHANGELOG.md",
+          "automorph/README.md",
+          "automorph/DOCS.md"
+        ],
+        "rootfs": [
+          "automorph/rootfs/etc/nginx/nginx.conf",
+          "automorph/rootfs/usr/local/bin/automorph-patch-ingress.py",
+          "automorph/rootfs/usr/local/bin/automorph-sync-options.py"
+        ],
+        "translations": ["automorph/translations/de.yaml", "automorph/translations/en.yaml"]
       }
     },
     "bash_script_executer": {
@@ -902,7 +925,7 @@
     "vaultwarden-dev": {
       "name": "Vaultwarden (Dev / Custom)",
       "version": "0.1.0-dev",
-      "description": "Generic edge/dev Vaultwarden app for testing custom forks and upstream PRs",
+      "description": "Flexible edge/dev Vaultwarden app for testing custom forks, upstream PRs, Key Connector SSO, and external DBs",
       "arch": ["amd64"],
       "image": "",
       "files": {
