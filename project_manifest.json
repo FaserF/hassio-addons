@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-18T10:47:26.483163",
+  "timestamp": "2026-12-19T19:16:26.364343",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -1167,8 +1167,6 @@
     ],
     "switch_lan_play/rootfs/usr/lib/bashio": ["banner.sh"],
     "switch_lan_play/translations": ["de.yaml", "en.yaml"],
-    "pages-template": ["generator.html", "styles.css", "template.html"],
-    "pages-template/widgets": ["telegram-auth.js", "telegram-widgets.js"],
     "imapsync": [
       "CHANGELOG.md",
       "DOCS.md",
@@ -1382,7 +1380,7 @@
       "20-diagnostics.sh"
     ],
     "whatsapp/translations": ["de.yaml", "en.yaml", "it.yaml"],
-    "docs": ["index.html", "index.md", "requests.md", "support.md"],
+    "docs": ["index.md", "requests.md", "support.md"],
     "docs/css": ["style.css"],
     "wordpress": ["CHANGELOG.md", "Dockerfile", "README.md", "build.yaml", "config.yaml"],
     "wordpress/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
