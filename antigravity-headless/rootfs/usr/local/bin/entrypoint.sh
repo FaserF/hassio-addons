@@ -229,7 +229,7 @@ export MCPHUB_URL="${MCPHUB_URL_OPT:-}"
 export MCPHUB_API_KEY="${MCPHUB_API_KEY_OPT:-}"
 export PASEO_URL="${PASEO_URL_OPT:-}"
 export PASEO_API_KEY="${PASEO_API_KEY_OPT:-}"
-export OMNIROUTE_URL="${OMNIROUTE_URL_OPT:-${OMNIROUTE_URL:-https://omniroute.tailnet.fabiseitz.de/v1}}"
+export OMNIROUTE_URL="${OMNIROUTE_URL_OPT:-${OMNIROUTE_URL:-}}"
 export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY_OPT:-${OMNIROUTE_API_KEY:-}}"
 if [ -n "${GITHUB_TOKEN_OPT:-}" ] && [ "${GITHUB_TOKEN_OPT}" != "null" ]; then
 	if curl -fsS -m 5 -H "Authorization: Bearer ${GITHUB_TOKEN_OPT}" https://api.github.com/user >/dev/null 2>&1; then

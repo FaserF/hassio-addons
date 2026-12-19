@@ -68,7 +68,7 @@ export AGY_WORK_DIR="${AGY_WORK_DIR:-/root/workspaces}"
 export AGY_ENABLE_TERMINAL="${AGY_ENABLE_TERMINAL:-true}"
 export AGY_GEMINI_DIR="/root/.gemini"
 export AGY_BIN="/usr/local/bin/agy-bin"
-export OMNIROUTE_URL="${OMNIROUTE_URL:-https://omniroute.fabiseitz.de/v1}"
+export OMNIROUTE_URL="${OMNIROUTE_URL:-}"
 export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY:-}"
 if command -v python3 >/dev/null 2>&1 && [ -x /usr/local/bin/sync_omniroute_models.py ]; then
 	python3 /usr/local/bin/sync_omniroute_models.py >/dev/null 2>&1 || true

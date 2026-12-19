@@ -12,7 +12,7 @@
 - **antigravity-headless:** Return ISO reset times and `available_at` from accounts quota API ([4f6b13009](https://github.com/FaserF/hassio-addons/commit/4f6b13009))
 - **antigravity-headless:** Treat ToS violation as 0% quota, hide 5h when 7d empty, and add effective status ([66254832d](https://github.com/FaserF/hassio-addons/commit/66254832d))
 - **antigravity-headless:** Use unpatched `agy` binary for quota probes, expose `cli_version` in `/health`, and invalidate CLI version cache after updates ([e045dfafb](https://github.com/FaserF/hassio-addons/commit/e045dfafb))
-- **antigravity-headless:** Add `APP_VERSION` and `uvicorn` log-level mapping to standalone Docker image, defaulting `OMNIROUTE_URL` to `https://omniroute.fabiseitz.de/v1`
+- **antigravity-headless:** Add `APP_VERSION` and `uvicorn` log-level mapping to standalone Docker image and require explicit `OMNIROUTE_URL` configuration
 
 ## 1.3.0 (2026-12-18)
 

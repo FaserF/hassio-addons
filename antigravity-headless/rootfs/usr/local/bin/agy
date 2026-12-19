@@ -40,7 +40,7 @@ if CONFIG_DIR="$(resolve_free_agy_dir)" && command -v node >/dev/null 2>&1 && [ 
 	if grep -qE '\$\{OMNIROUTE_(API_KEY|URL)\}' "${CONFIG_DIR}/models.json" 2>/dev/null; then
 		mkdir -p "${RUNTIME_DIR}"
 		chmod 700 "${RUNTIME_DIR}"
-		OMNI_URL="${OMNIROUTE_URL:-https://omniroute.tailnet.fabiseitz.de/v1}"
+		OMNI_URL="${OMNIROUTE_URL:-}"
 		OMNI_URL="${OMNI_URL%/}"
 		OMNI_KEY="${OMNIROUTE_API_KEY:-}"
 		jq --arg url "${OMNI_URL}" --arg key "${OMNI_KEY}" \

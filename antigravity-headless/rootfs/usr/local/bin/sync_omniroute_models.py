@@ -15,7 +15,7 @@ from typing import Any
 
 logger = logging.getLogger("antigravity.omniroute_sync")
 
-DEFAULT_OMNIROUTE_URL = "https://omniroute.tailnet.fabiseitz.de/v1"
+DEFAULT_OMNIROUTE_URL = ""
 TEMPLATE_DIR = Path(os.environ.get("FREE_ANTIGRAVITY_TEMPLATE_DIR", "/usr/local/share/antigravity/free-antigravity"))
 RUNTIME_DIR = Path("/tmp/.free-antigravity-runtime")
 
@@ -153,10 +153,11 @@ def sync_omniroute_models(
     target_dir = config_dir or resolve_persistent_dir()
     models_path = target_dir / "models.json"
 
-    if not key:
-        if models_path.is_file():
+    if not key or not url:
+        if models_path.is_file() and url:
             _write_runtime_copy(target_dir, url, key, runtime_dir=runtime_dir)
-        return {"ok": False, "skipped": True, "reason": "OMNIROUTE_API_KEY not configured", "path": str(models_path)}
+        missing = "OMNIROUTE_API_KEY" if not key else "OMNIROUTE_URL"
+        return {"ok": False, "skipped": True, "reason": f"{missing} not configured", "path": str(models_path)}
 
     if models_path.is_file() and not force:
         try:
