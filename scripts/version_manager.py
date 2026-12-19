@@ -346,6 +346,42 @@ def write_version(ver: str, manifest_path: str | None = None) -> None:
                 json.dumps(pkg, indent=2) + "\n", encoding="utf-8"
             )
 
+    for sub_pkg in sorted(
+        list(Path(".").glob("frontend-template/package.json"))
+        + list(Path(".").glob("frontend-template/*/package.json"))
+        + list(Path(".").glob("packages/*/package.json"))
+    ):
+        if not sub_pkg.is_file():
+            continue
+        pkg = json.loads(sub_pkg.read_text(encoding="utf-8"))
+        changed = False
+        if pkg.get("version") != clean:
+            pkg["version"] = clean
+            changed = True
+        for dep_key in ("dependencies", "peerDependencies"):
+            deps = pkg.get(dep_key)
+            if isinstance(deps, dict):
+                for k in list(deps):
+                    if k.startswith("@faserf/") and deps[k] != f"^{clean}":
+                        deps[k] = f"^{clean}"
+                        changed = True
+        if changed:
+            sub_pkg.write_text(json.dumps(pkg, indent=2) + "\n", encoding="utf-8")
+
+    for sub_py in sorted(Path(".").glob("packages/*/pyproject.toml")):
+        if not sub_py.is_file():
+            continue
+        txt = sub_py.read_text(encoding="utf-8")
+        new_txt = re.sub(
+            r'^version\s*=\s*".*?"',
+            f'version = "{clean}"',
+            txt,
+            count=1,
+            flags=re.MULTILINE,
+        )
+        if new_txt != txt:
+            sub_py.write_text(new_txt, encoding="utf-8")
+
     if Path("config.yaml").is_file() and Path("Dockerfile").is_file():
         cfg = Path("config.yaml").read_text(encoding="utf-8")
         new_cfg = re.sub(

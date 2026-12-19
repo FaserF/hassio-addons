@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  packages: write
   pull-requests: write
   issues: write
   actions: read

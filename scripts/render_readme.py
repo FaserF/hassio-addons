@@ -46,18 +46,44 @@ def _extract_custom_block(readme_path: Path) -> str:
     return "\n".join(lines).strip()
 
 
+def _detect_ci_workflow(repo_root: Path | None) -> str | None:
+    if repo_root is None:
+        return "ci.yml"
+    wf_dir = repo_root / ".github" / "workflows"
+    if not wf_dir.is_dir():
+        return None
+    for cand in ("ci.yml", "ci.yaml", "test.yml", "tests.yml", "build.yml", "linter.yml"):
+        if (wf_dir / cand).is_file():
+            return cand
+    return None
+
+
 def _build_badges(
     repo_slug: str,
     repo_type: str,
     domain: str,
     docs_url: str,
     zip_name: str,
+    repo_root: Path | None = None,
+    has_releases: bool = True,
 ) -> list[str]:
-    badges = [
-        f"[![CI](https://github.com/{repo_slug}/actions/workflows/ci.yml/badge.svg)](https://github.com/{repo_slug}/actions/workflows/ci.yml)",
-        f"[![GitHub Release](https://img.shields.io/github/v/release/{repo_slug}?style=flat-square)](https://github.com/{repo_slug}/releases)",
-        f"[![License](https://img.shields.io/github/license/{repo_slug}.svg?style=flat-square)](LICENSE)",
-    ]
+    badges: list[str] = []
+    ci_wf = _detect_ci_workflow(repo_root)
+    if ci_wf:
+        badges.append(
+            f"[![CI](https://github.com/{repo_slug}/actions/workflows/{ci_wf}/badge.svg)](https://github.com/{repo_slug}/actions/workflows/{ci_wf})"
+        )
+    if has_releases:
+        badges.append(
+            f"[![GitHub Release](https://img.shields.io/github/v/release/{repo_slug}?style=flat-square)](https://github.com/{repo_slug}/releases)"
+        )
+    else:
+        badges.append(
+            f"[![Last Commit](https://img.shields.io/github/last-commit/{repo_slug}?style=flat-square)](https://github.com/{repo_slug}/commits)"
+        )
+    badges.append(
+        f"[![License](https://img.shields.io/github/license/{repo_slug}.svg?style=flat-square)](LICENSE)"
+    )
     if repo_type == "ha-integration" and domain:
         if zip_name:
             badges.insert(
@@ -76,7 +102,7 @@ def _build_badges(
         )
     if docs_url:
         badges.append(
-            f"[![Documentation](https://img.shields.io/badge/docs-Material--MkDocs-blue.svg?style=flat-square)]({docs_url})"
+            f"[![Documentation](https://img.shields.io/badge/docs-Astro_Starlight-blue.svg?style=flat-square)]({docs_url})"
         )
     return badges
 
@@ -205,11 +231,15 @@ def _detect_repo_slug(repo_root: Path, repo_name: str, readme_cfg: dict[str, Any
             return m.group(1).removesuffix(".git")
     except (OSError, subprocess.SubprocessError):
         pass
+    explicit_owner = str(readme_cfg.get("owner") or "").strip()
+    explicit_repo = str(readme_cfg.get("repo_name") or "").strip()
+    if explicit_owner:
+        return f"{explicit_owner}/{explicit_repo or repo_name}"
     env_repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
     if env_repo and "/" in env_repo:
         return env_repo
-    owner = str(readme_cfg.get("owner") or os.environ.get("GITHUB_REPOSITORY_OWNER") or "FaserF")
-    return f"{owner}/{repo_name}"
+    owner = str(os.environ.get("GITHUB_REPOSITORY_OWNER") or "FaserF")
+    return f"{owner}/{explicit_repo or repo_name}"
 
 
 def render_readme(repo_root: Path) -> str:
@@ -247,7 +277,8 @@ def render_readme(repo_root: Path) -> str:
             f'<img src="{logo}" alt="{title} Logo" align="right" width="128" height="128">'
         )
 
-    badges = _build_badges(repo_slug, repo_type, domain, docs_url, zip_name)
+    has_releases = bool(readme_cfg.get("has_releases", True))
+    badges = _build_badges(repo_slug, repo_type, domain, docs_url, zip_name, repo_root=repo_root, has_releases=has_releases)
     header_parts.append(
         "<!-- ha-marketplace:exclude-start -->\n"
         + "\n".join(badges)
