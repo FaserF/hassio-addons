@@ -16,10 +16,10 @@ ENV APP_UNSUPPORTED="false"
 # hadolint ignore=DL3018
 
 # App metadata (injected by CI)
-ENV APP_VERSION="3.1.0"
-ENV APP_NAME="Trade Republic Headless Browser (Deprecated)"
+ENV APP_VERSION="3.2.0"
+ENV APP_NAME="Trade Republic Session Keeper (Finance Hub Companion)"
 ENV APP_SLUG="traderepublic"
-ENV APP_UNSUPPORTED="true"
+ENV APP_UNSUPPORTED="false"
 
 RUN \
     ALPINE_VERSION=$(cat /etc/alpine-release 2>/dev/null | cut -d. -f1,2 || echo "3.24") && \

@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.2.0 (2026-12-20)
+
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
+
+### ✨ New Features
+
+- **traderepublic:** Modernize as optional Finance Hub companion keeper (v3.2.0) ([966345cb8](https://github.com/FaserF/hassio-addons/commit/966345cb8))
+
 ## 3.1.0 (2026-12-17)
 
 > [!CAUTION]
