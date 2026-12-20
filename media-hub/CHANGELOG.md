@@ -11,22 +11,27 @@
 
 ### ✨ New Features
 
-- **media-hub:** Full Revera Glass-UI responsive 3-pane PWA (`ResponsiveAppShell` from `repo-template`) with collapsible sidebar, right Queue/Lyrics/TrackInfo drawer, persistent desktop `PlayerBar`, and mobile `FloatingDock` + mini-player
-- **media-hub:** New `SearchView` (debounced multi-plugin search with type/source filters & history), `CollectionView` (album/playlist detail), and single global runtime `SettingsModal` overriding `config.yaml` defaults
-- **media-hub:** Added `Melzo-Extension` to the curated Store catalog so all 6 README community plugins are 1-click installable; added `DELETE /api/v1/extensions/{id}` uninstall endpoint
-- **media-hub:** Range-aware `/api/v1/stream/proxy` with SSRF guard for smooth seeking
-- **media-hub:** Upgraded Android AIO APK `PlaybackKeepAliveService` & `MainActivity` with full `MediaSessionCompat.Callback`, notification actions, WebView command bridge, and OIDC cookie flushing
+- **media-hub:** Overhaul Glass-UI 3-pane PWA, modular backend, tests & Android MediaSession (v1.2.0) ([7b957ac65](https://github.com/FaserF/hassio-addons/commit/7b957ac65))
+- **ui,pwa:** Sync repo-template v3.0.0 and migrate whatsapp + media-hub to PWA ([4a3f420a6](https://github.com/FaserF/hassio-addons/commit/4a3f420a6))
+- **automorph:** Add Alpine HA add-on with Ingress and sync shared ETag/mutex SDK ([6e33dd2f3](https://github.com/FaserF/hassio-addons/commit/6e33dd2f3))
+- **auth:** Unify UI auth + OIDC into ui_auth_mode (disabled|oidc|password|both) ([b38041a00](https://github.com/FaserF/hassio-addons/commit/b38041a00))
+- **media-hub:** Sync shared addon_ui tokens and rebuild web dist ([92d04d5d9](https://github.com/FaserF/hassio-addons/commit/92d04d5d9))
+- **media-hub:** Complete ha-revera installer, tap/trackinfo/romanization hooks & store catalog ([57cf0583b](https://github.com/FaserF/hassio-addons/commit/57cf0583b))
+- **media-hub:** Overhaul UI/UX, CDP stream login, search, QR, Cast/AirPlay & settings ([6b3766b4e](https://github.com/FaserF/hassio-addons/commit/6b3766b4e))
 
-### ♻️ Refactoring
+### 🐛 Bug Fixes
 
-- **media-hub:** Split monolithic `routes.py` into `routes.py`, `routes_playback.py`, `routes_library.py`, `routes_extensions.py`, `routes_settings.py`, and `routes_cast.py`; removed dead duplicate `addon_auth.py` and `oidc_auth.py`
-- **media-hub:** Extracted `AuthContext`, `SettingsContext`, and `PlayerContext` from `App.tsx`; configured Vite `manualChunks` code-splitting
-- **media-hub:** GitLab repo resolver fallback across `HEAD`/`main`/`master`
+- **media-hub:** Fix noVNC websockify path, cookie scope, and Force SSO profile modal hijack ([3eefda2ab](https://github.com/FaserF/hassio-addons/commit/3eefda2ab))
+- **media-hub:** Centralize OIDC via ha_addon_base and remove duplicate oidc_auth mount ([bfd8db2dc](https://github.com/FaserF/hassio-addons/commit/bfd8db2dc))
 
-### ✅ Tests
+### 🎨 UI / Translations
 
-- **media-hub:** Added `test_auth_matrix.py`, `test_routes_api.py`, `test_extensions_runtime.py`, and Vitest component suite (`pwa.test.tsx`); wired `npm test` into CI
+- **ui:** Adopt @faserf/tokens & @faserf/addon-ui ^2.1.0 in web UIs ([8191fbb11](https://github.com/FaserF/hassio-addons/commit/8191fbb11))
+- **ui:** Sync updated addon-ui + co-located fonts and rebuild whatsapp & media-hub UIs ([d26e8290a](https://github.com/FaserF/hassio-addons/commit/d26e8290a))
 
+### 🔧 Maintenance
+
+- **media-hub:** Sync centralized addon_auth from repo-template ([684597187](https://github.com/FaserF/hassio-addons/commit/684597187))
 ## 1.1.5 (2026-12-18)
 
 ### ✨ New Features

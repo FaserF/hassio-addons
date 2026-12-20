@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-20T19:25:53.352792",
+  "timestamp": "2026-12-20T19:30:00.812302",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -154,6 +154,7 @@
           "antigravity-headless/rootfs/opt/antigravity-mobile/settings_manager.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/app.js",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/css/accounts.css",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/static/css/faserf-base.css",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/css/faserf-themes.css",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/css/faserf-tokens.css",
           "antigravity-headless/rootfs/opt/antigravity-mobile/static/css/quotanap.css",
