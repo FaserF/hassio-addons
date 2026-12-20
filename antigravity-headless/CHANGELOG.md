@@ -2,14 +2,18 @@
 
 ## 1.3.2 (2026-12-20)
 
+### ✨ New Features
+
+- Improve OIDC and HA SSO support ([652a6f8a7](https://github.com/FaserF/hassio-addons/commit/652a6f8a7))
+- **antigravity-headless:** Upgrade to CLI 1.6.0 with --hub, shared agy server, MDM governance, and custom themes ([062e48204](https://github.com/FaserF/hassio-addons/commit/062e48204))
+
 ### 🐛 Bug Fixes
 
-- **antigravity-headless:** Restore repo-standard UI (`index.html`, `faserf-tokens.css`, `faserf-themes.css`) at `/` and remove broken `ha-shell.html` wrapper
-- **antigravity-headless:** Integrate CLI 1.6.x `--hub` (`./hub/`) as a native toggleable `CLI Hub` view inside the repo-standard shell
-- **antigravity-headless:** Add missing `GET /api/scrum/tasks` endpoint used by the Scrum dashboard
-- **antigravity-headless:** Normalize `tos_violation` reset timestamps, return `status_counts` from `/api/accounts/quotas`, and polish Accounts & Quota UI (`accounts.js`, `accounts.css`)
-- **antigravity-headless:** Increase `cli_updater.py` CLI version cache TTL to `3600s` with timeout backoff to prevent `/api/health` stalls
-
+- **antigravity-headless:** Restore repo-standard UI, fix scrum/quota UI, release 1.3.2 ([4277d828b](https://github.com/FaserF/hassio-addons/commit/4277d828b))
+- **antigravity-headless:** Use unpatched agy binary for quota probes, mark empty probes unknown, add HA 6h recovery example ([e045dfafb](https://github.com/FaserF/hassio-addons/commit/e045dfafb))
+- **antigravity-headless:** Treat ToS violation as 0% quota, hide 5h when 7d empty, add effective status ([66254832d](https://github.com/FaserF/hassio-addons/commit/66254832d))
+- **antigravity-headless:** Return ISO reset times and available_at from accounts quota API ([4f6b13009](https://github.com/FaserF/hassio-addons/commit/4f6b13009))
+- **antigravity-headless:** Remove unsupported --server/--dangerously-skip-permissions flags from agy --hub ([e65cdc9a4](https://github.com/FaserF/hassio-addons/commit/e65cdc9a4))
 ## 1.3.1 (2026-12-19)
 
 ### ✨ New Features
