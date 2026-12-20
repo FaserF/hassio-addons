@@ -32,6 +32,7 @@
 ### 🔧 Maintenance
 
 - **media-hub:** Sync centralized addon_auth from repo-template ([684597187](https://github.com/FaserF/hassio-addons/commit/684597187))
+
 ## 1.1.5 (2026-12-18)
 
 ### ✨ New Features
