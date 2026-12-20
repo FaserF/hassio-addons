@@ -103,7 +103,8 @@
     const fresh = String(cm.cache_freshness || 'unknown');
     const freshLabel =
       fresh === 'hot' ? 'Hot' : fresh === 'warm' ? 'Warm' : fresh === 'cold' ? 'Cold' : 'Unknown';
-    const ctxPct = cm.context_usage_pct != null ? Math.min(100, Math.max(0, Number(cm.context_usage_pct))) : 0;
+    const ctxPct =
+      cm.context_usage_pct != null ? Math.min(100, Math.max(0, Number(cm.context_usage_pct))) : 0;
     const delta = Number(cm.last_step_delta || 0);
     const deltaStr = `${delta >= 0 ? '+' : ''}${fmtNum(delta)}`;
     const toolRows =
