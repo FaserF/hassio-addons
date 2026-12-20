@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-20T19:25:52.615725",
+  "timestamp": "2026-12-20T19:29:58.569444",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -1042,6 +1042,7 @@
     "antigravity-headless/rootfs/opt/antigravity-mobile/static/fonts": ["OFL.txt"],
     "antigravity-headless/rootfs/opt/antigravity-mobile/static/css": [
       "accounts.css",
+      "faserf-base.css",
       "faserf-themes.css",
       "faserf-tokens.css",
       "quotanap.css",
@@ -1287,7 +1288,12 @@
       "styles.css",
       "sw.js"
     ],
-    "whatsapp/app/src/routes/ui/styles": ["moderation.css"],
+    "whatsapp/app/src/routes/ui/styles": [
+      "faserf-base.css",
+      "faserf-themes.css",
+      "faserf-tokens.css",
+      "moderation.css"
+    ],
     "whatsapp/app/src/routes/ui/views": [
       "chats.html.js",
       "dashboard.html.js",
@@ -1412,7 +1418,7 @@
     ],
     "whatsapp/translations": ["de.yaml", "en.yaml", "it.yaml"],
     "docs": ["index.md", "requests.md", "support.md"],
-    "docs/css": ["style.css"],
+    "docs/css": ["faserf-base.css", "faserf-themes.css", "faserf-tokens.css", "style.css"],
     "wordpress": ["CHANGELOG.md", "Dockerfile", "README.md", "build.yaml", "config.yaml"],
     "wordpress/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
     "wordpress/rootfs/etc/php85/php-fpm.d": ["www.conf"],
