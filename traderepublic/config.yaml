@@ -1,5 +1,5 @@
 name: "Trade Republic Session Keeper (Finance Hub Companion)"
-version: "3.2.0"
+version: "3.2.1"
 slug: "traderepublic"
 image: ghcr.io/faserf/hassio-addons-traderepublic-{arch}
 description: "Optional 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub (survives long HA restarts and handles AWS WAF challenges)."
