@@ -11,7 +11,8 @@ from typing import Any
 
 import aiohttp
 from browser import browser_service
-from fastapi import FastAPI, Request, Security
+from core.constants import get_or_create_device_id
+from fastapi import FastAPI, HTTPException, Request, Security
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -126,7 +127,7 @@ async def register_supervisor_discovery() -> None:
             _LOGGER.debug("Could not notify Supervisor discovery (attempt %s): %s", attempt + 1, exc)
 
 
-app = FastAPI(title="Trade Republic Headless Browser Session Provider", lifespan=lifespan)
+app = FastAPI(title="Trade Republic Session Keeper (Finance Hub Companion)", lifespan=lifespan)
 
 
 @app.middleware("http")
@@ -341,6 +342,53 @@ async def get_status():
         "addon_version": get_addon_version(),
         "integration_version": get_integration_version(),
     }
+
+
+def _verify_companion_auth(request: Request) -> None:
+    """Validate optional API_TOKEN Bearer auth for companion endpoints."""
+    expected = (os.getenv("API_TOKEN") or "").strip()
+    if not expected:
+        return
+    auth_header = request.headers.get("authorization", "")
+    if auth_header == f"Bearer {expected}":
+        return
+    raise HTTPException(status_code=401, detail="Invalid or missing companion API token")
+
+
+@app.get("/api/health")
+async def get_health():
+    """Lightweight liveness endpoint for ha-finance-hub companion checks."""
+    return {
+        "status": "online",
+        "is_logged_in": browser_service.is_logged_in,
+        "has_session": bool(browser_service.session_token),
+        "ws_connected": bool(getattr(browser_service._ws_keeper, "is_authenticated", False)),
+        "version": get_addon_version(),
+    }
+
+
+@app.get("/api/tokens")
+async def get_companion_tokens(request: Request):
+    """Return persistent tokens and stableDeviceId for FaserF/ha-finance-hub."""
+    _verify_companion_auth(request)
+    device_id = get_or_create_device_id()
+    return {
+        "session_token": browser_service.session_token or "",
+        "refresh_token": getattr(browser_service, "refresh_token", "") or "",
+        "device_id": device_id,
+        "last_refresh": browser_service.last_token_update_time,
+        "ws_connected": bool(getattr(browser_service._ws_keeper, "is_authenticated", False)),
+    }
+
+
+@app.get("/api/portfolio")
+async def get_companion_portfolio(request: Request):
+    """Return latest live portfolio payload for FaserF/ha-finance-hub."""
+    _verify_companion_auth(request)
+    data = getattr(browser_service._ws_keeper, "latest_data", {}) or {}
+    if not isinstance(data, dict):
+        return {}
+    return data
 
 
 @app.get("/api/v1/session", dependencies=[Security(require_supervisor_auth)])

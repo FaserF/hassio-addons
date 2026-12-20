@@ -1,8 +1,8 @@
-name: "Trade Republic Headless Browser (Deprecated)"
-version: "3.1.0"
+name: "Trade Republic Session Keeper (Finance Hub Companion)"
+version: "3.2.0"
 slug: "traderepublic"
 image: ghcr.io/faserf/hassio-addons-traderepublic-{arch}
-description: "[DEPRECATED] No longer maintained. Replaced by native Trade Republic support inside FaserF/ha-finance-hub."
+description: "Optional 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub (survives long HA restarts and handles AWS WAF challenges)."
 url: "https://github.com/FaserF/ha-finance-hub"
 arch:
   - aarch64
@@ -19,7 +19,9 @@ options:
   log_level: "info"
   keep_alive_interval: 60
   cache_retention_hours: 12
-  auto_install_integration: true
+  ws_keepalive_enabled: true
+  api_token: ""
+  auto_install_integration: false
   github_token: ""
   webhook_enabled: false
   webhook_url: ""
@@ -29,6 +31,8 @@ schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
   keep_alive_interval: int
   cache_retention_hours: int
+  ws_keepalive_enabled: bool?
+  api_token: password?
   auto_install_integration: bool
   github_token: str?
   webhook_enabled: bool?
