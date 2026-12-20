@@ -66,7 +66,13 @@ export function registerUIRoutes(app) {
   // Serve VitePWA & root static assets (manifest, sw.js, sw-custom.js, icons, workbox-*.js)
   // Enforce no-store on SW and manifest files so updates propagate immediately.
   if (fs.existsSync(distUiDir)) {
-    const noStoreFiles = new Set(['/sw.js', '/sw-custom.js', '/manifest.webmanifest', '/registerSW.js', '/index.html']);
+    const noStoreFiles = new Set([
+      '/sw.js',
+      '/sw-custom.js',
+      '/manifest.webmanifest',
+      '/registerSW.js',
+      '/index.html',
+    ]);
     app.use(
       express.static(distUiDir, {
         index: false,

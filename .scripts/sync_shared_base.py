@@ -63,7 +63,9 @@ def sync_all(*, check_only: bool = False, template_root: Path | None = None) -> 
         if (ft / "shared-tokens").is_dir():
             drifts.extend(_sync_dir(ft / "shared-tokens", SHARED_UI_SRC, check_only, ("*.css", "*.json")))
             if (ft / "shared-tokens" / "fonts").is_dir():
-                drifts.extend(_sync_dir(ft / "shared-tokens" / "fonts", SHARED_UI_SRC / "fonts", check_only, ("*.woff2", "*.txt")))
+                drifts.extend(
+                    _sync_dir(ft / "shared-tokens" / "fonts", SHARED_UI_SRC / "fonts", check_only, ("*.woff2", "*.txt"))
+                )
         if (ft / "pwa-core" / "src").is_dir():
             drifts.extend(_sync_dir(ft / "pwa-core" / "src", SHARED_PWA_SRC, check_only, ("*.ts", "*.js")))
     for target in PYTHON_BASE_TARGETS:
@@ -74,7 +76,9 @@ def sync_all(*, check_only: bool = False, template_root: Path | None = None) -> 
             if target.parents[2].is_dir():
                 drifts.extend(_sync_dir(SHARED_UI_SRC, target, check_only, ("*.ts", "*.tsx", "*.css")))
                 if (SHARED_UI_SRC / "fonts").is_dir():
-                    drifts.extend(_sync_dir(SHARED_UI_SRC / "fonts", target / "fonts", check_only, ("*.woff2", "*.txt")))
+                    drifts.extend(
+                        _sync_dir(SHARED_UI_SRC / "fonts", target / "fonts", check_only, ("*.woff2", "*.txt"))
+                    )
     if SHARED_PWA_SRC.is_dir():
         for target in PWA_CORE_TARGETS:
             if target.parents[2].is_dir():
@@ -88,7 +92,9 @@ def sync_all(*, check_only: bool = False, template_root: Path | None = None) -> 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="Exit non-zero if shared files are out of sync")
-    parser.add_argument("--from-template", type=Path, default=None, help="Path to local FaserF/repo-template clone to update .shared/")
+    parser.add_argument(
+        "--from-template", type=Path, default=None, help="Path to local FaserF/repo-template clone to update .shared/"
+    )
     args = parser.parse_args()
     drifts = sync_all(check_only=args.check, template_root=args.from_template)
     if args.check and drifts:
