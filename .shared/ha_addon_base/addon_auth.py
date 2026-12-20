@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse, urlunparse
 
 import aiohttp
 
@@ -76,7 +76,9 @@ class AddonAuthConfig:
     oidc_allowed_emails: tuple[str, ...] = ()
     oidc_allowed_groups: tuple[str, ...] = ()
     local_admin_password: str = ""
-    allowed_ingress_peers: frozenset[str] = field(default_factory=lambda: INGRESS_ALLOWED_PEERS)
+    allowed_ingress_peers: frozenset[str] = field(
+        default_factory=lambda: INGRESS_ALLOWED_PEERS
+    )
 
     @classmethod
     def from_env_and_options(
@@ -120,8 +122,12 @@ class AddonAuthConfig:
             oidc_redirect_uri=str(_get("oidc_redirect_uri", "")),
             oidc_scopes=str(_get("oidc_scopes", "openid profile email groups")).strip()
             or "openid profile email groups",
-            oidc_allowed_emails=tuple(e.lower() for e in _parse_str_tuple(_get("oidc_allowed_emails", ()))),
-            oidc_allowed_groups=tuple(g.lower() for g in _parse_str_tuple(_get("oidc_allowed_groups", ()))),
+            oidc_allowed_emails=tuple(
+                e.lower() for e in _parse_str_tuple(_get("oidc_allowed_emails", ()))
+            ),
+            oidc_allowed_groups=tuple(
+                g.lower() for g in _parse_str_tuple(_get("oidc_allowed_groups", ()))
+            ),
             local_admin_password=str(_get("local_admin_password", "")),
         )
 
@@ -135,11 +141,53 @@ class AddonAuthManager:
         self._disco_cache: dict[str, tuple[float, dict[str, Any]]] = {}
         self._jwks_cache: dict[str, tuple[float, dict[str, Any]]] = {}
         self._secret_cache: bytes | None = None
+        self._backchannel_base_cache: dict[str, str] = {}
+
+    def _backchannel_urls(self, url: str) -> list[str]:
+        """Return candidate URLs for server-to-server OIDC calls (HA hairpin NAT fallback)."""
+        parsed = urlparse(url)
+        issuer = self.config.oidc_issuer_url.strip().rstrip("/")
+        issuer_parsed = urlparse(issuer) if issuer else None
+        same_origin = bool(
+            issuer_parsed
+            and issuer_parsed.scheme
+            and issuer_parsed.netloc
+            and parsed.scheme == issuer_parsed.scheme
+            and parsed.netloc == issuer_parsed.netloc
+        )
+        is_ha_oidc = same_origin or "/oidc" in parsed.path
+        if not is_ha_oidc or parsed.netloc in ("homeassistant:8123", "127.0.0.1:8123"):
+            return [url]
+        candidates: list[str] = [url]
+        for base in ("http://homeassistant:8123", "http://127.0.0.1:8123"):
+            bp = urlparse(base)
+            alt = urlunparse(parsed._replace(scheme=bp.scheme, netloc=bp.netloc))
+            if alt not in candidates:
+                candidates.append(alt)
+        cached_base = self._backchannel_base_cache.get(issuer)
+        if cached_base:
+            bp = urlparse(cached_base)
+            preferred = urlunparse(parsed._replace(scheme=bp.scheme, netloc=bp.netloc))
+            if preferred in candidates:
+                candidates.remove(preferred)
+                candidates.insert(0, preferred)
+        return candidates
+
+    def _record_backchannel_base(self, original_url: str, working_url: str) -> None:
+        issuer = self.config.oidc_issuer_url.strip().rstrip("/")
+        if not issuer or working_url == original_url:
+            return
+        wp = urlparse(working_url)
+        if wp.scheme and wp.netloc:
+            self._backchannel_base_cache[issuer] = f"{wp.scheme}://{wp.netloc}"
 
     def _session_secret(self) -> bytes:
         if self._secret_cache is not None:
             return self._secret_cache
-        env_sec = os.environ.get("ADDON_SESSION_SECRET", "").strip() or os.environ.get("AGY_SESSION_SECRET", "").strip()
+        env_sec = (
+            os.environ.get("ADDON_SESSION_SECRET", "").strip()
+            or os.environ.get("AGY_SESSION_SECRET", "").strip()
+        )
         if env_sec:
             self._secret_cache = env_sec.encode("utf-8")
             return self._secret_cache
@@ -162,9 +210,13 @@ class AddonAuthManager:
             return False
         return remote_ip.strip() in self.config.allowed_ingress_peers
 
-    def is_auth_required(self, remote_ip: str | None, *, has_ingress_header: bool = False) -> bool:
+    def is_auth_required(
+        self, remote_ip: str | None, *, has_ingress_header: bool = False
+    ) -> bool:
         """Determine whether an incoming request requires user authentication."""
-        if self.is_ingress_peer(remote_ip) and (has_ingress_header or not self.config.oidc_force_sso):
+        if self.is_ingress_peer(remote_ip) and (
+            has_ingress_header or not self.config.oidc_force_sso
+        ):
             return False
         return bool(self.config.oidc_enabled or self.config.local_admin_password)
 
@@ -175,7 +227,9 @@ class AddonAuthManager:
             separators=(",", ":"),
         ).encode("utf-8")
         b64 = base64.urlsafe_b64encode(payload).decode("ascii").rstrip("=")
-        sig = hmac.new(self._session_secret(), b64.encode("ascii"), hashlib.sha256).hexdigest()
+        sig = hmac.new(
+            self._session_secret(), b64.encode("ascii"), hashlib.sha256
+        ).hexdigest()
         return f"{b64}.{sig}"
 
     def verify_session(self, token: str | None) -> dict[str, Any] | None:
@@ -183,7 +237,9 @@ class AddonAuthManager:
         if not token or "." not in token:
             return None
         b64, sig = token.rsplit(".", 1)
-        expected = hmac.new(self._session_secret(), b64.encode("ascii"), hashlib.sha256).hexdigest()
+        expected = hmac.new(
+            self._session_secret(), b64.encode("ascii"), hashlib.sha256
+        ).hexdigest()
         if not hmac.compare_digest(sig, expected):
             return None
         padded = b64 + "=" * (-len(b64) % 4)
@@ -191,7 +247,9 @@ class AddonAuthManager:
             payload = json.loads(base64.urlsafe_b64decode(padded).decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
             return None
-        if not isinstance(payload, dict) or int(payload.get("exp", 0)) < int(time.time()):
+        if not isinstance(payload, dict) or int(payload.get("exp", 0)) < int(
+            time.time()
+        ):
             return None
         return payload
 
@@ -212,11 +270,22 @@ class AddonAuthManager:
         if cached and now - cached[0] < 3600:
             return cached[1]
         url = f"{issuer}/.well-known/openid-configuration"
-        async with session.get(url, timeout=aiohttp.ClientTimeout(total=10)) as resp:
-            resp.raise_for_status()
-            data = await resp.json()
-        self._disco_cache[issuer] = (now, data)
-        return dict(data)
+        candidates = self._backchannel_urls(url)
+        timeout = aiohttp.ClientTimeout(total=4 if len(candidates) > 1 else 10)
+        last_err: Exception | None = None
+        for candidate in candidates:
+            try:
+                async with session.get(candidate, timeout=timeout) as resp:
+                    resp.raise_for_status()
+                    data = await resp.json()
+                self._record_backchannel_base(url, candidate)
+                self._disco_cache[issuer] = (now, data)
+                return dict(data)
+            except (aiohttp.ClientError, TimeoutError) as exc:
+                last_err = exc
+        if last_err is not None:
+            raise last_err
+        raise RuntimeError("No OIDC discovery URL candidates available")
 
     def oidc_config_summary(self) -> dict[str, Any]:
         """Return public OIDC configuration summary for frontend login gates."""
@@ -236,11 +305,22 @@ class AddonAuthManager:
         cached = self._jwks_cache.get(jwks_uri)
         if cached and now - cached[0] < 300:
             return cached[1]
-        async with session.get(jwks_uri, timeout=aiohttp.ClientTimeout(total=10)) as resp:
-            resp.raise_for_status()
-            data = await resp.json()
-        self._jwks_cache[jwks_uri] = (now, data)
-        return dict(data)
+        candidates = self._backchannel_urls(jwks_uri)
+        timeout = aiohttp.ClientTimeout(total=4 if len(candidates) > 1 else 10)
+        last_err: Exception | None = None
+        for candidate in candidates:
+            try:
+                async with session.get(candidate, timeout=timeout) as resp:
+                    resp.raise_for_status()
+                    data = await resp.json()
+                self._record_backchannel_base(jwks_uri, candidate)
+                self._jwks_cache[jwks_uri] = (now, data)
+                return dict(data)
+            except (aiohttp.ClientError, TimeoutError) as exc:
+                last_err = exc
+        if last_err is not None:
+            raise last_err
+        raise RuntimeError("No OIDC JWKS URL candidates available")
 
     @staticmethod
     def _b64u_decode(segment: str) -> bytes:
@@ -263,7 +343,11 @@ class AddonAuthManager:
             return None
         kid = hdr.get("kid")
         key = next(
-            (k for k in jwks.get("keys", []) if k.get("kty") == "RSA" and (not kid or k.get("kid") == kid)),
+            (
+                k
+                for k in jwks.get("keys", [])
+                if k.get("kty") == "RSA" and (not kid or k.get("kid") == kid)
+            ),
             None,
         )
         if not key:
@@ -308,7 +392,9 @@ class AddonAuthManager:
                 return False
         return True
 
-    def create_oidc_state(self, redirect_after: str = "/", *, redirect_uri: str | None = None) -> tuple[str, str]:
+    def create_oidc_state(
+        self, redirect_after: str = "/", *, redirect_uri: str | None = None
+    ) -> tuple[str, str]:
         """Generate (state, nonce) pair with PKCE S256 verifier for OIDC flow."""
         now = time.time()
         expired = [k for k, (ts, *_) in self._states.items() if now - ts > 600]
@@ -335,7 +421,9 @@ class AddonAuthManager:
             return None
         return entry[1], entry[2], entry[3], entry[4]
 
-    def build_authorize_url(self, authorization_endpoint: str, state: str, nonce: str) -> str:
+    def build_authorize_url(
+        self, authorization_endpoint: str, state: str, nonce: str
+    ) -> str:
         """Build OIDC authorization redirect URL with PKCE S256."""
         entry = self._states.get(state)
         verifier = entry[3] if entry else ""
@@ -350,7 +438,9 @@ class AddonAuthManager:
         }
         if verifier:
             challenge = (
-                base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("ascii")).digest()).rstrip(b"=").decode("ascii")
+                base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("ascii")).digest())
+                .rstrip(b"=")
+                .decode("ascii")
             )
             query["code_challenge"] = challenge
             query["code_challenge_method"] = "S256"
@@ -358,12 +448,21 @@ class AddonAuthManager:
         sep = "&" if "?" in authorization_endpoint else "?"
         return f"{authorization_endpoint}{sep}{params}"
 
-    async def exchange_code(self, session: aiohttp.ClientSession, code: str, state: str) -> dict[str, Any] | None:
+    async def exchange_code(
+        self, session: aiohttp.ClientSession, code: str, state: str
+    ) -> dict[str, Any] | None:
         """Exchange authorization code with PKCE verifier and verify ID token."""
+        claims, _ = await self.exchange_code_with_redirect(session, code, state)
+        return claims
+
+    async def exchange_code_with_redirect(
+        self, session: aiohttp.ClientSession, code: str, state: str
+    ) -> tuple[dict[str, Any] | None, str]:
+        """Exchange authorization code with PKCE verifier and return (claims, redirect_after)."""
         popped = self.pop_oidc_pkce_state(state)
         if not popped or not code:
-            return None
-        nonce, _, verifier, redir = popped
+            return None, "/"
+        nonce, redirect_after, verifier, redir = popped
         disco = await self.discover_oidc(session)
         form: dict[str, str] = {
             "grant_type": "authorization_code",
@@ -374,18 +473,33 @@ class AddonAuthManager:
         }
         if self.config.oidc_client_secret:
             form["client_secret"] = self.config.oidc_client_secret
-        async with session.post(disco["token_endpoint"], data=form, timeout=aiohttp.ClientTimeout(total=10)) as resp:
-            if resp.status != 200:
-                return None
-            tok_data = await resp.json()
+        token_url = disco["token_endpoint"]
+        candidates = self._backchannel_urls(token_url)
+        timeout = aiohttp.ClientTimeout(total=4 if len(candidates) > 1 else 10)
+        tok_data: dict[str, Any] | None = None
+        last_err: Exception | None = None
+        for candidate in candidates:
+            try:
+                async with session.post(candidate, data=form, timeout=timeout) as resp:
+                    if resp.status != 200:
+                        return None, redirect_after
+                    tok_data = await resp.json()
+                self._record_backchannel_base(token_url, candidate)
+                break
+            except (aiohttp.ClientError, TimeoutError) as exc:
+                last_err = exc
+        if tok_data is None:
+            if last_err is not None:
+                raise last_err
+            return None, redirect_after
         id_tok = tok_data.get("id_token", "")
         if not id_tok:
-            return None
+            return None, redirect_after
         jwks = await self.get_jwks(session, disco["jwks_uri"])
         claims = self.verify_rs256_id_token(id_tok, jwks, nonce=nonce)
         if not claims or not self.is_claims_allowed(claims):
-            return None
-        return claims
+            return None, redirect_after
+        return claims, redirect_after
 
 
 class SupervisorOidcAutoConfigurator:
@@ -400,7 +514,11 @@ class SupervisorOidcAutoConfigurator:
         self._token = supervisor_token
 
     def _get_token(self) -> str:
-        return (self._token if self._token is not None else os.environ.get("SUPERVISOR_TOKEN", "")).strip()
+        return (
+            self._token
+            if self._token is not None
+            else os.environ.get("SUPERVISOR_TOKEN", "")
+        ).strip()
 
     def _headers(self) -> dict[str, str]:
         return {
@@ -421,7 +539,10 @@ class SupervisorOidcAutoConfigurator:
                 if resp.status != 200:
                     return False
                 services = await resp.json()
-                return any(isinstance(d, dict) and d.get("domain") == "oidc_provider" for d in services)
+                return any(
+                    isinstance(d, dict) and d.get("domain") == "oidc_provider"
+                    for d in services
+                )
         except (aiohttp.ClientError, TimeoutError, ValueError):
             return False
 
@@ -436,7 +557,11 @@ class SupervisorOidcAutoConfigurator:
     ) -> dict[str, str] | None:
         """Return cached or newly registered OIDC client credentials from oidc_provider."""
         cached = load_addon_options(cache_file)
-        if cached.get("oidc_client_id") and cached.get("oidc_client_secret") and cached.get("oidc_issuer_url"):
+        if (
+            cached.get("oidc_client_id")
+            and cached.get("oidc_client_secret")
+            and cached.get("oidc_issuer_url")
+        ):
             return {k: str(v) for k, v in cached.items()}
 
         if not await self.detect_oidc_provider(session):
@@ -460,10 +585,16 @@ class SupervisorOidcAutoConfigurator:
         except (aiohttp.ClientError, TimeoutError, ValueError):
             return None
 
-        service_resp = data.get("service_response", data) if isinstance(data, dict) else {}
+        service_resp = (
+            data.get("service_response", data) if isinstance(data, dict) else {}
+        )
         client_id = str(service_resp.get("client_id") or "").strip()
         client_secret = str(service_resp.get("client_secret") or "").strip()
-        issuer_url = str(service_resp.get("issuer_url") or service_resp.get("issuer") or "").strip().rstrip("/")
+        issuer_url = (
+            str(service_resp.get("issuer_url") or service_resp.get("issuer") or "")
+            .strip()
+            .rstrip("/")
+        )
         if not client_id or not client_secret:
             return None
 

@@ -42,11 +42,23 @@ export function ProviderLoginModal({
   const wsRef = useRef<WebSocket | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
 
+  const buildOidcLoginUrl = () => {
+    const tvPair =
+      new URLSearchParams(window.location.search).get("tv_pair") ||
+      sessionStorage.getItem("revera_tv_pair") ||
+      "";
+    if (tvPair) {
+      sessionStorage.setItem("revera_tv_pair", tvPair);
+      return `/api/v1/auth/oidc/login?redirect_after=${encodeURIComponent(`/?tv_pair=${tvPair}`)}`;
+    }
+    return "/api/v1/auth/oidc/login";
+  };
+
   useEffect(() => {
     if (!open || isAuthenticated || !oidc?.enabled || !oidc.force_sso) return;
     if (sessionStorage.getItem("revera_oidc_auto_tried")) return;
     sessionStorage.setItem("revera_oidc_auto_tried", "1");
-    void apiFetch<{ url?: string }>("/api/v1/auth/oidc/login")
+    void apiFetch<{ url?: string }>(buildOidcLoginUrl())
       .then((res) => {
         if (res.url) window.location.href = res.url;
       })
@@ -179,7 +191,7 @@ export function ProviderLoginModal({
     setBusyProvider("oidc");
     setErrorMsg("");
     try {
-      const res = await apiFetch<{ url?: string }>("/api/v1/auth/oidc/login");
+      const res = await apiFetch<{ url?: string }>(buildOidcLoginUrl());
       if (!res.url) throw new Error("OIDC authorization URL unavailable");
       window.location.href = res.url;
     } catch (e) {
@@ -433,7 +445,7 @@ export function ProviderLoginModal({
                 Continue with YouTube Music
               </button>
 
-              {onShowPassQr && (
+              {isAuthenticated && onShowPassQr && (
                 <button
                   disabled={busyProvider !== null}
                   onClick={onShowPassQr}

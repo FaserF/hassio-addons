@@ -127,3 +127,139 @@ def test_oidc_pkce_state_and_allowlist_claims(tmp_path: Path) -> None:
     )
     assert not mgr.is_claims_allowed({"email": "other@example.com", "groups": ["media-users"]})
     assert not mgr.is_claims_allowed({"email": "admin@example.com", "groups": ["guests"]})
+
+
+def test_oidc_backchannel_fallback_preserves_external_authorize(tmp_path: Path) -> None:
+    import asyncio
+
+    cfg = AddonAuthConfig(
+        secret_file=str(tmp_path / ".secret"),
+        oidc_enabled=True,
+        oidc_issuer_url="https://ha.example.com/oidc",
+        oidc_client_id="media-hub",
+        oidc_redirect_uri="https://music.example.com/api/v1/auth/oidc/callback",
+    )
+    mgr = AddonAuthManager(cfg)
+    urls = mgr._backchannel_urls("https://ha.example.com/oidc/.well-known/openid-configuration")
+    assert urls[0] == "https://ha.example.com/oidc/.well-known/openid-configuration"
+    assert "http://homeassistant:8123/oidc/.well-known/openid-configuration" in urls
+    assert "http://127.0.0.1:8123/oidc/.well-known/openid-configuration" in urls
+
+    called: list[str] = []
+
+    class _FakeResp:
+        def __init__(self, data: dict) -> None:
+            self._data = data
+
+        def raise_for_status(self) -> None:
+            return None
+
+        async def json(self) -> dict:
+            return self._data
+
+        async def __aenter__(self) -> _FakeResp:
+            return self
+
+        async def __aexit__(self, *args: object) -> None:
+            return None
+
+    class _FakeSession:
+        def get(self, url: str, timeout: object = None) -> _FakeResp:
+            called.append(url)
+            if url.startswith("https://ha.example.com"):
+                raise TimeoutError("hairpin timeout")
+            return _FakeResp(
+                {
+                    "issuer": "https://ha.example.com/oidc",
+                    "authorization_endpoint": "https://ha.example.com/oidc/authorize",
+                    "token_endpoint": "https://ha.example.com/oidc/token",
+                    "jwks_uri": "https://ha.example.com/oidc/jwks",
+                }
+            )
+
+    disco = asyncio.run(mgr.discover_oidc(_FakeSession()))  # type: ignore[arg-type]
+    assert disco["authorization_endpoint"] == "https://ha.example.com/oidc/authorize"
+    assert called == [
+        "https://ha.example.com/oidc/.well-known/openid-configuration",
+        "http://homeassistant:8123/oidc/.well-known/openid-configuration",
+    ]
+    # Cached working internal base is now tried FIRST for subsequent JWKS/token calls
+    next_urls = mgr._backchannel_urls("https://ha.example.com/oidc/token")
+    assert next_urls[0] == "http://homeassistant:8123/oidc/token"
+
+
+def test_tv_qr_pairing_lifecycle(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from app.routes_auth import build_auth_router
+
+    auth_mgr = AuthManager(tmp_path)
+    fake_state = SimpleNamespace(
+        auth=auth_mgr,
+        options={},
+        public_url="https://music.example.com",
+        public_guest_mode_enabled=True,
+        allowed_spotify_accounts=[],
+        allowed_youtube_accounts=[],
+    )
+    app = FastAPI()
+    app.include_router(build_auth_router(fake_state))  # type: ignore[arg-type]
+    client = TestClient(app)
+
+    # 1. Unauthenticated TV creates QR code
+    res_create = client.post("/api/v1/auth/tv-qr/create")
+    assert res_create.status_code == 200
+    data = res_create.json()
+    tok = data["token"]
+    assert data["approve_url"] == f"https://music.example.com/?tv_pair={tok}"
+    assert len(data["qr_png_base64"]) > 50
+    assert "-" in data["user_code"]
+
+    # 2. Poll before approval -> pending
+    assert client.get(f"/api/v1/auth/tv-qr/poll?token={tok}").json()["status"] == "pending"
+
+    # 3. Unauthenticated external approve -> 401
+    assert (
+        client.post(
+            "/api/v1/auth/tv-qr/approve",
+            json={"token": tok},
+            headers={"X-Forwarded-Host": "music.example.com"},
+        ).status_code
+        == 401
+    )
+
+    # 4. Guest approve -> 403
+    guest_cookie = auth_mgr.issue_session_cookie(AuthPrincipal(user_id="g1", role="guest", provider="anonymous"))
+    assert (
+        client.post(
+            "/api/v1/auth/tv-qr/approve",
+            json={"token": tok},
+            cookies={SESSION_COOKIE_NAME: guest_cookie},
+        ).status_code
+        == 403
+    )
+
+    # 5. Owner approve -> 200
+    owner_cookie = auth_mgr.issue_session_cookie(
+        AuthPrincipal(user_id="oidc:owner", role="owner", provider="oidc", display_name="Fabian")
+    )
+    res_app = client.post(
+        "/api/v1/auth/tv-qr/approve",
+        json={"token": tok},
+        cookies={SESSION_COOKIE_NAME: owner_cookie},
+    )
+    assert res_app.status_code == 200
+    assert res_app.json()["approved_as"] == "Fabian"
+
+    # 6. TV poll receives approved + sets session cookie
+    res_poll = client.get(f"/api/v1/auth/tv-qr/poll?token={tok}")
+    assert res_poll.status_code == 200
+    assert res_poll.json()["status"] == "approved"
+    assert res_poll.json()["display_name"] == "Fabian"
+    assert SESSION_COOKIE_NAME in res_poll.cookies
+
+    # 7. One-time consumption -> second poll is expired
+    assert client.get(f"/api/v1/auth/tv-qr/poll?token={tok}").json()["status"] == "expired"

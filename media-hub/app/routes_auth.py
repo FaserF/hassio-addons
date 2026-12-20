@@ -8,12 +8,14 @@ import os
 import uuid
 from typing import TYPE_CHECKING, Any
 
+import aiohttp
 from fastapi import APIRouter, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
 from .auth import SESSION_COOKIE_NAME, AuthPrincipal, is_account_allowed
-from .oidc import build_authorize_url, exchange_callback_code, oidc_config_summary
+from .oidc import build_authorize_url, exchange_callback_code_with_redirect, oidc_config_summary
+from .tv_pairing import TvPairingStore
 
 if TYPE_CHECKING:
     from .main import MediaHubState
@@ -33,6 +35,24 @@ class ProviderLoginStartRequest(BaseModel):
 class ProviderCookieLoginRequest(BaseModel):
     provider: str = "spotify"
     cookie_value: str
+
+
+class TvPairApproveRequest(BaseModel):
+    token: str = ""
+    user_code: str = ""
+
+
+def _sanitize_redirect_after(raw: str) -> str:
+    val = (raw or "/").strip()
+    if not val.startswith("/") or val.startswith("//"):
+        return "/"
+    return val
+
+
+def _request_base_url(state: MediaHubState, request: Request) -> str:
+    proto = request.headers.get("X-Forwarded-Proto") or request.url.scheme or "https"
+    host = request.headers.get("X-Forwarded-Host") or request.headers.get("Host") or request.url.netloc
+    return (state.public_url or f"{proto}://{host}").rstrip("/")
 
 
 def _normalize_provider(raw: str) -> str:
@@ -116,6 +136,7 @@ async def _detect_cdp_profile(state: MediaHubState, norm_prov: str) -> dict[str,
 
 def build_auth_router(state: MediaHubState) -> APIRouter:
     router = APIRouter()
+    tv_pairing = TvPairingStore()
 
     @router.get("/api/v1/auth/me")
     async def auth_me(request: Request) -> dict[str, Any]:
@@ -147,20 +168,27 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         return oidc_config_summary(state.options)
 
     @router.get("/api/v1/auth/oidc/login")
-    async def oidc_login(request: Request) -> dict[str, Any]:
+    async def oidc_login(request: Request, redirect_after: str = "/") -> dict[str, Any]:
         cfg = oidc_config_summary(state.options)
         if not cfg["enabled"]:
             raise HTTPException(status_code=404, detail="OIDC SSO is not configured")
-        proto = request.headers.get("X-Forwarded-Proto") or request.url.scheme or "https"
-        host = request.headers.get("X-Forwarded-Host") or request.headers.get("Host") or request.url.netloc
-        base = (state.public_url or f"{proto}://{host}").rstrip("/")
-        url = await build_authorize_url(state.options, f"{base}/api/v1/auth/oidc/callback")
+        base = _request_base_url(state, request)
+        safe_redir = _sanitize_redirect_after(redirect_after)
+        try:
+            url = await build_authorize_url(
+                state.options, f"{base}/api/v1/auth/oidc/callback", redirect_after=safe_redir
+            )
+        except (aiohttp.ClientError, TimeoutError, ValueError) as exc:
+            raise HTTPException(status_code=502, detail=f"OIDC discovery failed: {exc}") from exc
         return {"url": url}
 
     @router.get("/api/v1/auth/oidc/callback")
     async def oidc_callback(code: str = "", state_param: str = "", request: Request = None) -> RedirectResponse:
         state_tok = state_param or (request.query_params.get("state", "") if request else "")
-        claims = await exchange_callback_code(state.options, code, state_tok)
+        try:
+            claims, redirect_after = await exchange_callback_code_with_redirect(state.options, code, state_tok)
+        except (aiohttp.ClientError, TimeoutError, ValueError):
+            return RedirectResponse(url="/?oidc_error=oidc_network_error", status_code=302)
         if not claims:
             return RedirectResponse(url="/?oidc_error=invalid_oidc_response", status_code=302)
         sub = str(claims.get("sub") or claims.get("preferred_username") or "oidc_user")
@@ -169,9 +197,45 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         principal = AuthPrincipal(user_id=user_id, role="owner", provider="oidc", account_handle=sub, display_name=name)
         await state.users.get_state(user_id, role="owner", provider="oidc", account_handle=sub, display_name=name)
         cookie = state.auth.issue_session_cookie(principal)
-        resp = RedirectResponse(url="/", status_code=302)
-        resp.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", max_age=30 * 86400)
+        resp = RedirectResponse(url=_sanitize_redirect_after(redirect_after), status_code=302)
+        resp.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400)
         return resp
+
+    @router.post("/api/v1/auth/tv-qr/create")
+    async def tv_qr_create(request: Request) -> dict[str, Any]:
+        """Public endpoint allowing unauthenticated TVs to display a scannable login QR code."""
+        return tv_pairing.create(_request_base_url(state, request))
+
+    @router.get("/api/v1/auth/tv-qr/poll")
+    async def tv_qr_poll(token: str = "", response: Response = None) -> dict[str, Any]:
+        """Public endpoint polled by the TV; sets the session cookie once approved on mobile."""
+        status, principal = tv_pairing.poll(token)
+        if status != "approved" or principal is None:
+            return {"status": status}
+        cookie = state.auth.issue_session_cookie(principal)
+        if response is not None:
+            response.set_cookie(
+                SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400
+            )
+        return {
+            "status": "approved",
+            "user_id": principal.user_id,
+            "display_name": principal.display_name,
+        }
+
+    @router.post("/api/v1/auth/tv-qr/approve")
+    async def tv_qr_approve(req: TvPairApproveRequest, request: Request) -> dict[str, Any]:
+        """Approve a pending TV QR login session using an already-authenticated browser/phone session."""
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
+        if not principal:
+            raise HTTPException(status_code=401, detail="Authentication required to approve TV sign-in")
+        if not principal.is_admin:
+            raise HTTPException(status_code=403, detail="Only owner or admin accounts can approve TV sign-in")
+        sess = tv_pairing.approve(principal, token=req.token, user_code=req.user_code)
+        if not sess:
+            raise HTTPException(status_code=404, detail="TV pairing code is invalid or expired")
+        return {"ok": True, "approved_as": principal.display_name}
 
     @router.post("/api/v1/auth/login")
     async def auth_login(req: LoginRequest, response: Response) -> dict[str, Any]:
@@ -197,7 +261,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             avatar_url=principal.avatar_url,
         )
         cookie = state.auth.issue_session_cookie(principal)
-        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", max_age=30 * 86400)
+        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400)
         return {"ok": True, "user_id": user_id, "role": principal.role, "display_name": principal.display_name}
 
     @router.post("/api/v1/auth/guest")
@@ -208,7 +272,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         principal = AuthPrincipal(user_id=guest_id, role="guest", provider="anonymous", display_name="Guest Listener")
         await state.users.get_state(guest_id, role="guest", provider="anonymous", display_name="Guest Listener")
         cookie = state.auth.issue_session_cookie(principal)
-        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", max_age=86400)
+        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=86400)
         return {"ok": True, "user_id": guest_id, "role": "guest", "anonymous_only": True}
 
     @router.post("/api/v1/auth/logout")
@@ -245,7 +309,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             avatar_url=principal.avatar_url,
         )
         cookie = state.auth.issue_session_cookie(principal)
-        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", max_age=30 * 86400)
+        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400)
         return {"ok": True, "user_id": user_id, "display_name": principal.display_name}
 
     @router.post("/api/v1/auth/provider-login/start")

@@ -1,18 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  Cast,
-  Copy,
-  Disc3,
-  Home,
-  Library,
-  ListMusic,
-  QrCode,
-  Search,
-  Sliders,
-  Store,
-  Tv,
-  Users,
-} from "lucide-react";
+import { Cast, Copy, Disc3, Home, Library, ListMusic, QrCode, Search, Sliders, Store, Tv, Users } from "lucide-react";
 import { CastModal } from "./components/CastModal";
 import { CollectionView } from "./components/CollectionView";
 import { HomeView } from "./components/HomeView";
@@ -25,6 +12,7 @@ import { RightDrawer } from "./components/RightDrawer";
 import { SearchView } from "./components/SearchView";
 import { SettingsModal } from "./components/SettingsModal";
 import { ProfileSheet, StorePanel } from "./components/StoreAndProfile";
+import { TvLoginGate, TvPairApproveModal } from "./components/TvLoginGate";
 import { TvView } from "./components/TvView";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { PlayerProvider, usePlayer } from "./context/PlayerContext";
@@ -81,6 +69,24 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [sessionUrl, setSessionUrl] = useState("");
   const [passQr, setPassQr] = useState<{ invite_uri?: string; qr_png_base64?: string } | null>(null);
+  const [tvPairToken, setTvPairToken] = useState(() => {
+    const param = new URLSearchParams(window.location.search).get("tv_pair") || "";
+    if (param) {
+      sessionStorage.setItem("revera_tv_pair", param);
+      return param;
+    }
+    return sessionStorage.getItem("revera_tv_pair") || "";
+  });
+
+  const clearTvPairToken = useCallback(() => {
+    setTvPairToken("");
+    sessionStorage.removeItem("revera_tv_pair");
+    const u = new URL(window.location.href);
+    if (u.searchParams.has("tv_pair")) {
+      u.searchParams.delete("tv_pair");
+      window.history.replaceState({}, "", `${u.pathname}${u.search}${u.hash}`);
+    }
+  }, []);
 
   const refreshData = useCallback(async () => {
     if (!auth?.authenticated) {
@@ -194,31 +200,27 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
   };
 
   if (tvMode) {
+    if (auth && !auth.authenticated) {
+      return (
+        <TvLoginGate
+          guestEnabled={Boolean(auth.public_guest_mode_enabled)}
+          onAuthenticated={async () => { await refreshAuth(); await refreshData(); }}
+          onExitTv={() => { setTvMode(false); setLoginModalOpen(true); }}
+        />
+      );
+    }
     return (
       <TvView
-        shelves={shelves}
-        recentTracks={recentTracks}
-        offlineTracks={offlineTracks}
-        track={player.currentTrack}
-        isPlaying={player.playing}
-        colors={player.colors}
-        currentTime={player.currentTime}
-        duration={player.duration}
-        shuffle={player.shuffle}
-        repeat={player.repeat}
-        liked={player.liked}
-        lyrics={player.lyrics}
-        queue={player.queue}
+        shelves={shelves} recentTracks={recentTracks} offlineTracks={offlineTracks}
+        track={player.currentTrack} isPlaying={player.playing} colors={player.colors}
+        currentTime={player.currentTime} duration={player.duration}
+        shuffle={player.shuffle} repeat={player.repeat} liked={player.liked}
+        lyrics={player.lyrics} queue={player.queue}
         onPlayTrack={(t) => void player.playTrack(t)}
-        onTogglePlay={player.togglePlay}
-        onPrev={player.prevTrack}
-        onNext={player.nextTrack}
-        onSeek={player.seek}
-        onToggleShuffle={player.toggleShuffle}
-        onToggleRepeat={player.toggleRepeat}
+        onTogglePlay={player.togglePlay} onPrev={player.prevTrack} onNext={player.nextTrack}
+        onSeek={player.seek} onToggleShuffle={player.toggleShuffle} onToggleRepeat={player.toggleRepeat}
         onToggleLike={() => void player.toggleLike()}
-        onOpenSettings={() => setSettingsOpen(true)}
-        onExitTv={() => setTvMode(false)}
+        onOpenSettings={() => setSettingsOpen(true)} onExitTv={() => setTvMode(false)}
       />
     );
   }
@@ -478,82 +480,41 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
       </ResponsiveAppShell>
 
       <ImmersivePlayer
-        open={immersive}
-        onClose={() => setImmersive(false)}
-        track={player.currentTrack}
-        isPlaying={player.playing}
-        colors={player.colors}
-        amoled={prefs.amoled_mode}
-        currentTime={player.currentTime}
-        duration={player.duration}
-        volume={player.volume}
-        shuffle={player.shuffle}
-        repeat={player.repeat}
-        liked={player.liked}
-        onTogglePlay={player.togglePlay}
-        onPrev={player.prevTrack}
-        onNext={player.nextTrack}
-        onSeek={player.seek}
-        onVolumeChange={player.setVolume}
-        onToggleShuffle={player.toggleShuffle}
-        onToggleRepeat={player.toggleRepeat}
-        onToggleLike={() => void player.toggleLike()}
-        onCast={() => setCastOpen(true)}
-        queue={player.queue}
-        onReorderQueue={player.reorderQueue}
-        onSelectTrack={(t) => void player.playTrack(t)}
-        onRemoveQueueItem={player.removeFromQueue}
-        lyricsLines={player.lyrics}
-        romanizationLines={player.romanization}
-        trackInfo={player.trackInfo}
+        open={immersive} onClose={() => setImmersive(false)}
+        track={player.currentTrack} isPlaying={player.playing} colors={player.colors} amoled={prefs.amoled_mode}
+        currentTime={player.currentTime} duration={player.duration} volume={player.volume}
+        shuffle={player.shuffle} repeat={player.repeat} liked={player.liked}
+        onTogglePlay={player.togglePlay} onPrev={player.prevTrack} onNext={player.nextTrack}
+        onSeek={player.seek} onVolumeChange={player.setVolume}
+        onToggleShuffle={player.toggleShuffle} onToggleRepeat={player.toggleRepeat}
+        onToggleLike={() => void player.toggleLike()} onCast={() => setCastOpen(true)}
+        queue={player.queue} onReorderQueue={player.reorderQueue}
+        onSelectTrack={(t) => void player.playTrack(t)} onRemoveQueueItem={player.removeFromQueue}
+        lyricsLines={player.lyrics} romanizationLines={player.romanization} trackInfo={player.trackInfo}
       />
 
       <CastModal
-        open={castOpen}
-        onClose={() => setCastOpen(false)}
-        currentTrack={player.currentTrack}
-        audioElement={player.audioElement}
-        onOpenTv={() => setTvMode(true)}
-        onNotify={onNotify}
+        open={castOpen} onClose={() => setCastOpen(false)} currentTrack={player.currentTrack}
+        audioElement={player.audioElement} onOpenTv={() => setTvMode(true)} onNotify={onNotify}
       />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} prefs={prefs} onUpdatePrefs={updatePrefs} onNotify={onNotify} />
       <ProviderLoginModal
-        open={loginModalOpen}
-        guestEnabled={Boolean(auth?.public_guest_mode_enabled)}
-        isAuthenticated={Boolean(auth?.authenticated)}
-        oidc={auth?.oidc}
+        open={loginModalOpen} guestEnabled={Boolean(auth?.public_guest_mode_enabled)}
+        isAuthenticated={Boolean(auth?.authenticated)} oidc={auth?.oidc}
         onClose={() => setLoginModalOpen(false)}
-        onAuthenticated={async () => {
-          await refreshAuth();
-          await refreshData();
-        }}
+        onAuthenticated={async () => { await refreshAuth(); await refreshData(); }}
         onShowPassQr={() => void openPassQr()}
       />
       <ProfileSheet
         open={profileOpen}
         user={auth ? { display_name: auth.display_name, provider: auth.provider, role: auth.role } : null}
-        capabilities={capabilities}
-        sessionUrl={sessionUrl}
+        capabilities={capabilities} sessionUrl={sessionUrl}
         onClose={() => setProfileOpen(false)}
-        onOpenLogin={() => {
-          setProfileOpen(false);
-          setLoginModalOpen(true);
-        }}
-        onOpenStore={() => {
-          setProfileOpen(false);
-          setTab("store");
-        }}
-        onOpenSettings={() => {
-          setProfileOpen(false);
-          setSettingsOpen(true);
-        }}
-        onOpenTv={() => {
-          setProfileOpen(false);
-          setTvMode(true);
-        }}
-        onOpenPassQr={() => void openPassQr()}
-        onCreateSession={startGroupSession}
-        onLogout={logout}
+        onOpenLogin={() => { setProfileOpen(false); setLoginModalOpen(true); }}
+        onOpenStore={() => { setProfileOpen(false); setTab("store"); }}
+        onOpenSettings={() => { setProfileOpen(false); setSettingsOpen(true); }}
+        onOpenTv={() => { setProfileOpen(false); setTvMode(true); }}
+        onOpenPassQr={() => void openPassQr()} onCreateSession={startGroupSession} onLogout={logout}
       />
 
       <KeyboardShortcutsModal
@@ -592,6 +553,18 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
           <p className="text-xs text-white/70">Scan with the Revera Android app to transfer session cookies and extensions.</p>
         </div>
       </ModalSheet>
+
+      {auth?.authenticated && tvPairToken && (
+        <TvPairApproveModal
+          token={tvPairToken}
+          displayName={auth.display_name || auth.provider || "Owner"}
+          onApproved={() => {
+            clearTvPairToken();
+            onNotify("TV signed in!");
+          }}
+          onCancel={clearTvPairToken}
+        />
+      )}
     </>
   );
 }

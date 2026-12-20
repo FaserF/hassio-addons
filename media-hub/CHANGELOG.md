@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.3 (2026-12-21)
+
+### 🐛 Bug Fixes
+
+- **oidc:** Add internal Home Assistant Core backchannel fallback (`http://homeassistant:8123` / `http://127.0.0.1:8123`) for server-to-server OIDC discovery, JWKS, and token exchange while keeping external `authorization_endpoint` and `iss` validation (fixes smartphone HA SSO `TimeoutError` behind hairpin NAT)
+- **tv:** Add unauthenticated TV QR Device-Auth pairing flow (`POST /api/v1/auth/tv-qr/create`, `GET /api/v1/auth/tv-qr/poll`, `POST /api/v1/auth/tv-qr/approve`) with dedicated D-pad `TvLoginGate` and mobile `TvPairApproveModal`
+- **auth:** Set explicit `path="/"` on session cookies, preserve `redirect_after` across OIDC SSO callbacks, return HTTP 502 on OIDC discovery errors, and hide admin-only Revera Pass QR button when unauthenticated
+
 ## 1.2.2 (2026-12-21)
 
 ### 🐛 Bug Fixes
