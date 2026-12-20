@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 (2026-12-20)
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Use `node:24-alpine` and `npm ci` with `package-lock.json` in `Dockerfile` (fixes `edgesOut` buildx failure)
+- **ci:** Grant `contents: write` in `release-tv-apk.yaml` for reusable APK workflow and bump `setup-python`/`setup-node` to `@v7` in `media-hub-ci.yaml`
+
 ## 1.2.0 (2026-12-20)
 
 ### ✨ New Features
