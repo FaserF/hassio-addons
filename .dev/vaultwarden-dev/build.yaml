@@ -2,4 +2,4 @@
 build_from:
   amd64: ghcr.io/hassio-addons/debian-base:9.5.2
 args:
-  VAULTWARDEN_IMAGE: "ghcr.io/acul021/vaultwarden:testing"
+  VAULTWARDEN_IMAGE: "vaultwarden/server:1.38.0"

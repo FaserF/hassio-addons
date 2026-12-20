@@ -23,7 +23,11 @@ configuration:
   vaultwarden_version:
     name: Base Vaultwarden Release
     description: >-
-      Desired upstream Vaultwarden release tag (default: latest). Effective when rebuilding the app image via build.yaml.
+      Desired upstream Vaultwarden release tag (default: 1.38.0). Effective when rebuilding the app image via build.yaml.
+  sso_trusted_device_encryption:
+    name: SSO Trusted Device Encryption
+    description: >-
+      Enables native Trusted Device Encryption for SSO (SSO_TRUSTED_DEVICE_ENCRYPTION=true, Vaultwarden 1.38.0+). On trusted devices, logging in with SSO unlocks the vault without a master password.
   use_key_connector_fork:
     name: Use Key Connector Fork Preset
     description: >-

@@ -1,6 +1,6 @@
 ARG BUILD_FROM=ghcr.io/hassio-addons/debian-base:9.5.2
 # renovate: datasource=docker
-ARG VAULTWARDEN_IMAGE="ghcr.io/acul021/vaultwarden:testing"
+ARG VAULTWARDEN_IMAGE="vaultwarden/server:1.38.0"
 ################################################################################
 # Get prebuilt Vaultwarden container (configurable via build.yaml args)
 ################################################################################
