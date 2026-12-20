@@ -13,7 +13,6 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
-from .ha_addon_base import SupervisorClient, WebSocketBus, configure_logging, create_addon_app, load_addon_options
 
 from .audio_pipeline import AudioPipeline
 from .auth import AuthManager
@@ -23,6 +22,7 @@ from .cdp_host import CdpBridge, MdnsAdvertiser
 from .db import DatabaseManager
 from .extensions import normalize_home_shelves
 from .group_sessions import GroupSessionManager
+from .ha_addon_base import SupervisorClient, WebSocketBus, configure_logging, create_addon_app, load_addon_options
 from .integration_installer import ensure_ha_revera_integration
 from .pass_receiver import PassReceiver
 from .routes import build_router

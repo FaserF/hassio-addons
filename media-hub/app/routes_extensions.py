@@ -165,7 +165,9 @@ def build_extensions_router(state: Any, get_admin: Any) -> APIRouter:
 
     @router.delete("/api/v1/extensions/{ext_id}", dependencies=admin_auth)
     async def uninstall_extension(ext_id: str) -> dict[str, Any]:
-        removed = state.extensions.uninstall_extension(ext_id) if hasattr(state.extensions, "uninstall_extension") else False
+        removed = (
+            state.extensions.uninstall_extension(ext_id) if hasattr(state.extensions, "uninstall_extension") else False
+        )
         if not removed:
             raise HTTPException(status_code=404, detail="Extension not found or cannot be removed")
         await state.ws_bus.broadcast("extensions_updated", state.status_payload())

@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-20T19:13:10.722611",
+  "timestamp": "2026-12-20T19:25:52.615725",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -270,7 +270,7 @@
       "slug": "media-hub",
       "rel_path": "media-hub",
       "name": "Revera Media Hub",
-      "version": "1.1.5",
+      "version": "1.2.0",
       "description": "Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-media-hub-{arch}",
@@ -799,7 +799,6 @@
       "pyproject.toml"
     ],
     "media-hub/app": [
-      "addon_auth.py",
       "audio_pipeline.py",
       "auth.py",
       "cache.py",
@@ -810,12 +809,16 @@
       "integration_installer.py",
       "main.py",
       "oidc.py",
-      "oidc_auth.py",
       "pass_receiver.py",
       "repo_resolver.py",
       "routes.py",
       "routes_auth.py",
+      "routes_cast.py",
+      "routes_extensions.py",
+      "routes_library.py",
+      "routes_playback.py",
       "routes_public.py",
+      "routes_settings.py",
       "search_normalizer.py",
       "store.py",
       "store_models.py",
@@ -847,21 +850,32 @@
       "transforms.py",
       "ui_looks.py"
     ],
-    "media-hub/tests": ["test_phase6.py", "test_repo_resolver_cache.py"],
+    "media-hub/tests": [
+      "test_auth_matrix.py",
+      "test_extensions_runtime.py",
+      "test_phase6.py",
+      "test_repo_resolver_cache.py",
+      "test_routes_api.py"
+    ],
     "media-hub/web": ["index.html", "package.json", "tsconfig.json"],
     "media-hub/web/public": ["sw-custom.js"],
     "media-hub/web/src": ["index.css"],
-    "media-hub/web/src/shared/addon_ui": ["faserf-themes.css", "faserf-tokens.css"],
+    "media-hub/web/src/shared/addon_ui": [
+      "faserf-base.css",
+      "faserf-themes.css",
+      "faserf-tokens.css",
+      "tailwind.css"
+    ],
     "media-hub/web/src/shared/addon_ui/fonts": ["OFL.txt"],
     "media-hub/web/src/shared/pwa-core": ["sw-custom.js"],
-    "media-hub/web/dist": [
-      "index.html",
-      "registerSW.js",
-      "sw-custom.js",
-      "sw.js",
-      "workbox-9c191d2f.js"
+    "media-hub/web/dist": ["index.html", "sw-custom.js"],
+    "media-hub/web/dist/assets": [
+      "index-BHxwjoeL.css",
+      "index-CNX5efUP.js",
+      "vendor-icons-CDztQKiO.js",
+      "vendor-motion-DOaUPb5a.js",
+      "vendor-react-CWSZiVd2.js"
     ],
-    "media-hub/web/dist/assets": ["index-D5FK81jX.css", "index-DqETfpvm.js"],
     "media-hub/scripts": ["generate_brand_assets.py"],
     "media-hub/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
     "media-hub/rootfs/etc/s6-overlay/s6-rc.d/media-hub/scripts": ["10-integration.sh"],

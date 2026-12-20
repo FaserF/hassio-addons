@@ -149,11 +149,19 @@ def build_settings_router(state: Any, get_user: Any, get_admin: Any) -> APIRoute
 
     @router.post("/api/v1/settings", dependencies=admin_auth)
     @router.put("/api/v1/settings", dependencies=admin_auth)
-    async def update_settings(payload: dict[str, Any], _req: Request, _p: AuthPrincipal = Depends(get_admin)) -> dict[str, Any]:
+    async def update_settings(
+        payload: dict[str, Any], _req: Request, _p: AuthPrincipal = Depends(get_admin)
+    ) -> dict[str, Any]:
         updated = state.save_ui_prefs(payload)
         return {"ok": True, "prefs": updated, **_payload()}
 
     return router
 
 
-__all__ = ["ALLOWED_RUNTIME_KEYS", "apply_runtime_settings", "build_settings_router", "load_runtime_settings", "require_principal"]
+__all__ = [
+    "ALLOWED_RUNTIME_KEYS",
+    "apply_runtime_settings",
+    "build_settings_router",
+    "load_runtime_settings",
+    "require_principal",
+]

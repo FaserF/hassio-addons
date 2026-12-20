@@ -122,6 +122,8 @@ def test_oidc_pkce_state_and_allowlist_claims(tmp_path: Path) -> None:
     assert popped is not None and popped[0] == nonce and popped[1] == "/home"
     assert mgr.pop_oidc_pkce_state(state) is None  # single-use
 
-    assert mgr.is_claims_allowed({"email": "admin@example.com", "groups": ["media-users"], "exp": int(time.time()) + 60})
+    assert mgr.is_claims_allowed(
+        {"email": "admin@example.com", "groups": ["media-users"], "exp": int(time.time()) + 60}
+    )
     assert not mgr.is_claims_allowed({"email": "other@example.com", "groups": ["media-users"]})
     assert not mgr.is_claims_allowed({"email": "admin@example.com", "groups": ["guests"]})
