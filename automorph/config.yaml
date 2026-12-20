@@ -14,7 +14,7 @@ ingress_entry: "/"
 panel_icon: mdi:android-studio
 panel_title: "AutoMorph"
 discovery:
-  - automorph
+  - revera
 hassio_api: true
 ports:
   8080/tcp: 8080
