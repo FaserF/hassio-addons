@@ -49,9 +49,7 @@ def verify_rs256_id_token(token: str, jwks: dict[str, Any], *, issuer: str, audi
     return mgr.verify_rs256_id_token(token, jwks)
 
 
-async def build_authorize_url(
-    options: dict[str, Any], default_redirect: str, *, redirect_after: str = "/"
-) -> str:
+async def build_authorize_url(options: dict[str, Any], default_redirect: str, *, redirect_after: str = "/") -> str:
     cfg = _build_config(options)
     _MANAGER.config = cfg
     redir = cfg.oidc_redirect_uri or default_redirect
