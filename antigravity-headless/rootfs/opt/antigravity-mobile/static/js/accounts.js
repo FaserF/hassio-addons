@@ -64,7 +64,11 @@
   function fmtRelativeAge(isoOrEpoch) {
     if (!isoOrEpoch) return '';
     const ts =
-      typeof isoOrEpoch === 'number' ? (isoOrEpoch > 1e12 ? isoOrEpoch : isoOrEpoch * 1000) : Date.parse(isoOrEpoch);
+      typeof isoOrEpoch === 'number'
+        ? isoOrEpoch > 1e12
+          ? isoOrEpoch
+          : isoOrEpoch * 1000
+        : Date.parse(isoOrEpoch);
     if (!ts || Number.isNaN(ts)) return '';
     const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
     if (sec < 60) return 'just now';
@@ -111,8 +115,10 @@
         const gb = rawPct(ib.gemini_rem) ?? -1;
         if (ga !== gb) return gb - ga;
       } else if (ra === 2) {
-        const ta = Date.parse(ia.available_at || ia.gemini_weekly_reset || '') || Number.MAX_SAFE_INTEGER;
-        const tb = Date.parse(ib.available_at || ib.gemini_weekly_reset || '') || Number.MAX_SAFE_INTEGER;
+        const ta =
+          Date.parse(ia.available_at || ia.gemini_weekly_reset || '') || Number.MAX_SAFE_INTEGER;
+        const tb =
+          Date.parse(ib.available_at || ib.gemini_weekly_reset || '') || Number.MAX_SAFE_INTEGER;
         if (ta !== tb) return ta - tb;
       }
       return a.localeCompare(b);
@@ -137,7 +143,9 @@
     if (d.tos_healthy === false || activeInfo.status === 'tos_violation') {
       parts.push('ToS Ban');
     } else if (gPct === 0) {
-      const avail = fmtCountdown(activeInfo.available_at || d.gemini_weekly_reset || d.gemini_reset);
+      const avail = fmtCountdown(
+        activeInfo.available_at || d.gemini_weekly_reset || d.gemini_reset
+      );
       parts.push(avail ? `0% (${avail})` : '0%');
     } else {
       parts.push(`G ${fmtPct(d.gemini_rem)}`);

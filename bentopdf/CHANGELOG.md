@@ -5,6 +5,7 @@
 ### 🐛 Bug Fixes
 
 - **bentopdf:** Rewrite root-relative paths for HA Ingress (v1.4.1) ([81f0faafb](https://github.com/FaserF/hassio-addons/commit/81f0faafb))
+
 ## 1.4.0 (2026-12-17)
 
 - Manual release via Orchestrator
