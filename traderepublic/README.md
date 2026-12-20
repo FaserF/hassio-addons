@@ -1,21 +1,13 @@
-# Trade Republic Headless Browser (Deprecated)
-
-<!-- DEPRECATION_NOTICE -->
-> [!CAUTION]
-> **DEPRECATED — NO FURTHER UPDATES**
->
-> This add-on is deprecated and will no longer receive any updates or bug fixes.
-> All functionality has been replaced natively by **[FaserF/ha-finance-hub](https://github.com/FaserF/ha-finance-hub)**.
-<!-- /DEPRECATION_NOTICE -->
+# Trade Republic Session Keeper (Finance Hub Companion)
 
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/traderepublic/logo.png" width="100" alt="Logo" />
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_traderepublic)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-3.1.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-traderepublic)
+[![Docker Image](https://img.shields.io/badge/docker-3.2.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-traderepublic)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
-> [DEPRECATED] No longer maintained. Replaced by native Trade Republic support inside FaserF/ha-finance-hub.
+> Optional 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub (survives long HA restarts and handles AWS WAF challenges).
 
 📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/traderepublic/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/traderepublic/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
@@ -58,7 +50,8 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 ### Options
 
 ```yaml
-auto_install_integration: true
+api_token: ''
+auto_install_integration: false
 cache_retention_hours: 12
 github_token: ''
 keep_alive_interval: 60
@@ -66,6 +59,7 @@ log_level: info
 webhook_enabled: false
 webhook_token: ''
 webhook_url: ''
+ws_keepalive_enabled: true
 ```
 
 ---

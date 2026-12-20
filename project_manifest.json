@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-20T17:51:45.771394",
+  "timestamp": "2026-12-20T18:57:42.893434",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -445,9 +445,9 @@
     {
       "slug": "traderepublic",
       "rel_path": "traderepublic",
-      "name": "Trade Republic Headless Browser (Deprecated)",
-      "version": "3.1.0",
-      "description": "[DEPRECATED] No longer maintained. Replaced by native Trade Republic support inside FaserF/ha-finance-hub.",
+      "name": "Trade Republic Session Keeper (Finance Hub Companion)",
+      "version": "3.2.0",
+      "description": "Optional 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub (survives long HA restarts and handles AWS WAF challenges).",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-traderepublic-{arch}",
       "has_dockerfile": true,
