@@ -8,7 +8,6 @@ import datetime as dt
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -70,9 +69,7 @@ def build_recorder_db_url(
     if mode == "mariadb_addon":
         db_name = (mariadb_database or "homeassistant_dev").strip()
         if not allow_prod_db_name and db_name.lower() in FORBIDDEN_DEV_DBS:
-            raise ValueError(
-                f"Refusing to use database '{db_name}' for dev instance (matches prod DB name)"
-            )
+            raise ValueError(f"Refusing to use database '{db_name}' for dev instance (matches prod DB name)")
         if not mariadb_host or not mariadb_username:
             raise ValueError("mariadb_addon mode requires mariadb_host and mariadb_username")
         user_enc = quote_plus(mariadb_username)
@@ -275,9 +272,7 @@ def snapshot_dev_auth(config_dir: Path, backup_path: Path) -> None:
     if auth_data and isinstance(auth_data.get("data"), dict):
         for tok in auth_data["data"].get("refresh_tokens", []):
             name = str(tok.get("client_name") or "").lower()
-            if tok.get("token_type") == "long_lived_access_token" and any(
-                k in name for k in DEV_TOKEN_KEYWORDS
-            ):
+            if tok.get("token_type") == "long_lived_access_token" and any(k in name for k in DEV_TOKEN_KEYWORDS):
                 dev_tokens.append(tok)
 
     mcp_entries: list[dict[str, Any]] = []

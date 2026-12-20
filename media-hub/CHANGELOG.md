@@ -7,6 +7,7 @@
 - **media-hub:** Fix HA OIDC SSO fallback and add TV QR login flow (v1.2.3) ([93f650dd2](https://github.com/FaserF/hassio-addons/commit/93f650dd2))
 - **media-hub:** Enable freshhome shelves, pin AndroidX deps, pass strict UX compliance (v1.2.2) ([caa26507a](https://github.com/FaserF/hassio-addons/commit/caa26507a))
 - **media-hub:** Migrate android-tv jvmTarget to Kotlin compilerOptions DSL ([4dd985e44](https://github.com/FaserF/hassio-addons/commit/4dd985e44))
+
 ## 1.2.2 (2026-12-20)
 
 ### 🐛 Bug Fixes

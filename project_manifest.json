@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-20T23:33:39.967115",
+  "timestamp": "2026-12-20T23:49:04.442015",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -744,6 +744,7 @@
       "test_extensions_compat.py",
       "test_googlehome_addon.py",
       "test_ha_addon_base.py",
+      "test_ha_dev_sync.py",
       "test_media_hub_quickjs.py",
       "test_pass_protocol.py",
       "test_private_plugin_detection.py",
