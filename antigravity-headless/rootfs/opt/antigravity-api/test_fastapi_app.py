@@ -41,6 +41,27 @@ def test_health_and_sdk_status() -> None:
         assert r_scrum.status_code == 200
         assert r_scrum.json()["ok"] is True
 
+        r_scrum_tasks = client.get("/api/scrum/tasks")
+        assert r_scrum_tasks.status_code == 200
+        assert r_scrum_tasks.json()["ok"] is True
+        assert isinstance(r_scrum_tasks.json()["tasks"], list)
+
+        r_root = client.get("/")
+        assert r_root.status_code == 200
+        html = r_root.text
+        assert "faserf-tokens.css" in html
+        assert "faserf-themes.css" in html
+        assert "accounts.js" in html
+        assert "scrum.js" in html
+        assert "quotanap.js" in html
+        assert "btn-open-hub" in html
+        assert "HA Fleet &amp; Multi-Account" not in html
+        assert 'id="ha-drawer"' not in html
+
+        r_legacy_ui = client.get("/legacy", follow_redirects=False)
+        assert r_legacy_ui.status_code == 302
+        assert r_legacy_ui.headers["location"] == "./"
+
         r_usage = client.get("/api/usage/summary")
         assert r_usage.status_code == 200
         assert r_usage.json()["ok"] is True
@@ -50,8 +71,11 @@ def test_health_and_sdk_status() -> None:
 
         r_quotas = client.get("/api/accounts/quotas")
         assert r_quotas.status_code == 200
-        assert r_quotas.json()["ok"] is True
-        assert "accounts" in r_quotas.json()
+        q_json = r_quotas.json()
+        assert q_json["ok"] is True
+        assert "accounts" in q_json
+        assert "status_counts" in q_json
+        assert set(q_json["status_counts"].keys()) == {"ok", "exhausted", "tos_violation", "unknown"}
 
         r_sync = client.get("/cluster/accounts-sync")
         assert r_sync.status_code == 200
@@ -79,3 +103,58 @@ def test_normalize_usage_summary() -> None:
     assert res["context_usage_pct"] == 34.0
     assert res["active_session_tokens"] == 4096
     assert len(res["top_models"]) == 1
+
+
+def test_present_account_normalization() -> None:
+    from quota_service import _present_account
+
+    tos_acc = _present_account(
+        {
+            "email": "banned@example.com",
+            "tos_healthy": False,
+            "tos_status": "tos_violation",
+            "gemini_rem": 0.5,
+            "gemini_weekly_rem": 0.5,
+            "gemini_reset": "2026-12-21T00:00:00Z",
+            "gemini_weekly_reset": "2026-12-27T00:00:00Z",
+        }
+    )
+    assert tos_acc["status"] == "tos_violation"
+    assert tos_acc["eligible"] is False
+    assert tos_acc["gemini_rem"] == 0.0
+    assert tos_acc["gemini_weekly_rem"] == 0.0
+    assert tos_acc["gemini_reset"] is None
+    assert tos_acc["gemini_weekly_reset"] is None
+    assert tos_acc["available_at"] is None
+
+    exh_acc = _present_account(
+        {
+            "email": "empty@example.com",
+            "tos_healthy": True,
+            "tos_status": "ok",
+            "gemini_rem": 0.0,
+            "gemini_weekly_rem": 0.0,
+            "gemini_reset": "2026-12-20T12:00:00Z",
+            "gemini_weekly_reset": "2026-12-22T12:00:00Z",
+        }
+    )
+    assert exh_acc["status"] == "quota_exhausted"
+    assert exh_acc["eligible"] is False
+    assert exh_acc["gemini_reset"] is None
+    assert exh_acc["available_at"] == "2026-12-22T12:00:00Z"
+
+    ok_acc = _present_account(
+        {
+            "email": "ready@example.com",
+            "tos_healthy": True,
+            "tos_status": "ok",
+            "gemini_rem": 0.68,
+            "gemini_weekly_rem": 0.68,
+            "gemini_reset": "2026-12-20T12:00:00Z",
+            "gemini_weekly_reset": "2026-12-26T12:00:00Z",
+        }
+    )
+    assert ok_acc["status"] == "ok"
+    assert ok_acc["eligible"] is True
+    assert ok_acc["gemini_reset"] == "2026-12-20T12:00:00Z"
+    assert ok_acc["available_at"] is None

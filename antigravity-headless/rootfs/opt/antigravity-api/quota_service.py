@@ -278,12 +278,14 @@ def _present_account(info: dict[str, Any]) -> dict[str, Any]:
     def _empty(val: Any) -> bool:
         return isinstance(val, (int, float)) and float(val) <= 0.01
 
-    # ToS violation / ban: account is unusable -> treat every quota as 0%.
+    # ToS violation / ban: account is unusable -> treat every quota as 0% and clear reset countdowns.
     tos_bad = info.get("tos_healthy") is False or str(info.get("tos_status") or "ok") in TOS_BAD_STATUSES
     if tos_bad:
         out["tos_healthy"] = False
         for key in ("gemini_rem", "gemini_weekly_rem", "claude_rem", "claude_weekly_rem"):
             out[key] = 0.0
+        for key in ("gemini_reset", "gemini_weekly_reset", "claude_reset", "claude_weekly_reset"):
+            out[key] = None
 
     # No weekly (7d) quota -> there is no usable 5h quota either, and no 5h reset to show.
     for fam in ("gemini", "claude"):
@@ -346,6 +348,12 @@ def probe_all_accounts_quota(*, force: bool = False) -> dict[str, Any]:
     account_quotas = {em: _present_account(info) for em, info in account_quotas.items()}
     active_info = account_quotas.get(active_email, {}) if active_email else {}
     healthy_count = sum(1 for v in account_quotas.values() if v.get("eligible"))
+    status_counts = {
+        "ok": sum(1 for v in account_quotas.values() if v.get("status") == "ok"),
+        "exhausted": sum(1 for v in account_quotas.values() if v.get("status") == "quota_exhausted"),
+        "tos_violation": sum(1 for v in account_quotas.values() if v.get("status") == "tos_violation"),
+        "unknown": sum(1 for v in account_quotas.values() if v.get("status") == "unknown"),
+    }
 
     return {
         "ok": True,
@@ -355,6 +363,7 @@ def probe_all_accounts_quota(*, force: bool = False) -> dict[str, Any]:
         "accounts_count": len(accounts),
         "total_accounts": len(accounts),
         "healthy_accounts": healthy_count,
+        "status_counts": status_counts,
         "account_quotas": account_quotas,
         "family_groups": family_groups,
         "gemini_rem": active_info.get("gemini_rem"),

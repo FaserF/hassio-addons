@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.2 (2026-12-20)
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Restore repo-standard UI (`index.html`, `faserf-tokens.css`, `faserf-themes.css`) at `/` and remove broken `ha-shell.html` wrapper
+- **antigravity-headless:** Integrate CLI 1.6.x `--hub` (`./hub/`) as a native toggleable `CLI Hub` view inside the repo-standard shell
+- **antigravity-headless:** Add missing `GET /api/scrum/tasks` endpoint used by the Scrum dashboard
+- **antigravity-headless:** Normalize `tos_violation` reset timestamps, return `status_counts` from `/api/accounts/quotas`, and polish Accounts & Quota UI (`accounts.js`, `accounts.css`)
+- **antigravity-headless:** Increase `cli_updater.py` CLI version cache TTL to `3600s` with timeout backoff to prevent `/api/health` stalls
+
 ## 1.3.1 (2026-12-19)
 
 ### ✨ New Features

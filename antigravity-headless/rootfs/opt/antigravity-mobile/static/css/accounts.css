@@ -155,7 +155,41 @@
   color: #ff7b72;
 }
 
+.acct-error-banner {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  background: rgba(248, 81, 73, 0.14);
+  border: 1px solid var(--danger, #f85149);
+  color: var(--danger, #ff7b72);
+}
+
+.acct-meta {
+  opacity: 0.78;
+}
+
+.acct-status-note {
+  font-size: 0.78rem;
+  color: var(--danger, #ff7b72);
+}
+
+.acct-available {
+  font-size: 0.76rem;
+  color: var(--warn, #e3b341);
+}
+
+.pill-ok {
+  border-color: var(--ok, #3fb950) !important;
+  color: var(--ok, #56d364) !important;
+}
+
+.pill-warn {
+  border-color: var(--warn, #d29922) !important;
+  color: var(--warn, #e3b341) !important;
+}
+
 .pill-crit {
-  border-color: #f85149 !important;
-  color: #ff7b72 !important;
+  border-color: var(--danger, #f85149) !important;
+  color: var(--danger, #ff7b72) !important;
 }

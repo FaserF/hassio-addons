@@ -36,6 +36,7 @@
     sessionSearch: $('session-search'),
     sessionsList: $('sessions-list'),
     agentVersion: $('agent-version'),
+    btnOpenHub: $('btn-open-hub'),
     btnOpenTerminal: $('btn-open-terminal'),
     btnOpenSettings: $('btn-open-settings'),
     settingsRowMeta: $('settings-row-meta'),
@@ -67,6 +68,10 @@
     terminalFrame: $('terminal-frame'),
     btnBackChat: $('btn-back-chat'),
     btnReloadTerminal: $('btn-reload-terminal'),
+    hubView: $('hub-view'),
+    hubFrame: $('hub-frame'),
+    btnBackChatHub: $('btn-back-chat-hub'),
+    btnReloadHub: $('btn-reload-hub'),
     connDot: $('conn-dot'),
     chatTitle: $('chat-title'),
     pillModel: $('pill-model'),
@@ -321,6 +326,7 @@
   function openTerminalView() {
     closeDrawer();
     closeSettingsView({ silent: true });
+    if (els.hubView) els.hubView.classList.add('hidden');
     els.chatView.classList.add('hidden');
     els.terminalView.classList.remove('hidden');
     if (!state.terminalLoaded) {
@@ -334,6 +340,25 @@
     els.chatView.classList.remove('hidden');
   }
 
+  function openHubView() {
+    if (!els.hubView || !els.hubFrame) return;
+    closeDrawer();
+    closeSettingsView({ silent: true });
+    els.terminalView.classList.add('hidden');
+    els.chatView.classList.add('hidden');
+    els.hubView.classList.remove('hidden');
+    if (!state.hubLoaded) {
+      els.hubFrame.src = './hub/';
+      state.hubLoaded = true;
+    }
+  }
+
+  function closeHubView() {
+    if (!els.hubView) return;
+    els.hubView.classList.add('hidden');
+    els.chatView.classList.remove('hidden');
+  }
+
   els.btnOpenTerminal.addEventListener('click', openTerminalView);
   const btnTopTerminal = $('btn-top-terminal');
   if (btnTopTerminal) btnTopTerminal.addEventListener('click', openTerminalView);
@@ -342,6 +367,14 @@
     els.terminalFrame.src = './terminal/?t=' + Date.now();
     state.terminalLoaded = true;
   });
+  if (els.btnOpenHub) els.btnOpenHub.addEventListener('click', openHubView);
+  if (els.btnBackChatHub) els.btnBackChatHub.addEventListener('click', closeHubView);
+  if (els.btnReloadHub && els.hubFrame) {
+    els.btnReloadHub.addEventListener('click', () => {
+      els.hubFrame.src = './hub/?t=' + Date.now();
+      state.hubLoaded = true;
+    });
+  }
 
   // ========================================================================
   // Native Google OAuth Sign-In Modal

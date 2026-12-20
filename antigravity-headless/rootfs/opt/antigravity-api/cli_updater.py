@@ -18,7 +18,7 @@ from agy_quota_probe import parse_cli_version
 
 logger = logging.getLogger("antigravity.cli_updater")
 
-_CLI_VERSION_CACHE_TTL = 60.0
+_CLI_VERSION_CACHE_TTL = 3600.0
 _cli_version_cache: tuple[float, str | None] = (0.0, None)
 
 
@@ -50,6 +50,7 @@ def get_cli_version(*, force: bool = False) -> str | None:
         return ver
     except Exception as exc:
         logger.warning("Failed to detect agy CLI version using %s: %s", agy_bin, exc)
+        _cli_version_cache = (now, _cli_version_cache[1])
         return _cli_version_cache[1]
 
 

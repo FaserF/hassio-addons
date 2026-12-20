@@ -68,6 +68,10 @@
           <span class="drawer-footer-label">Settings</span>
           <span id="settings-row-meta" class="drawer-footer-meta"></span>
         </button>
+        <button id="btn-open-hub" class="drawer-footer-row" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span class="drawer-footer-label">CLI Hub</span>
+        </button>
         <button id="btn-open-terminal" class="drawer-footer-row" type="button">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l4 4-4 4M12 17h7"/></svg>
           <span class="drawer-footer-label">Terminal</span>
@@ -242,6 +246,22 @@
         Run <code>agy</code> here if you need to sign in with Google OAuth, then tap <strong>Back to Chat</strong>.
       </div>
       <iframe id="terminal-frame" class="terminal-frame" title="Antigravity Terminal"></iframe>
+    </section>
+
+    <!-- Toggleable Antigravity CLI Hub View (:4400 proxy via ./hub/) -->
+    <section id="hub-view" class="terminal-view hidden" aria-label="Antigravity CLI Hub">
+      <header class="topbar">
+        <button id="btn-back-chat-hub" class="secondary-btn compact" type="button">
+          ← Back to Chat
+        </button>
+        <div class="topbar-center">
+          <div class="chat-title">CLI Hub</div>
+        </div>
+        <button id="btn-reload-hub" class="icon-btn" type="button" title="Reload CLI Hub" aria-label="Reload CLI Hub">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+      </header>
+      <iframe id="hub-frame" class="terminal-frame" title="Antigravity CLI Hub"></iframe>
     </section>
   </div>
 

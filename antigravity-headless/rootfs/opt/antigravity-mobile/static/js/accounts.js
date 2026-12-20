@@ -61,6 +61,64 @@
     return `./${String(rel || '').replace(/^\.\//, '')}`;
   }
 
+  function fmtRelativeAge(isoOrEpoch) {
+    if (!isoOrEpoch) return '';
+    const ts =
+      typeof isoOrEpoch === 'number' ? (isoOrEpoch > 1e12 ? isoOrEpoch : isoOrEpoch * 1000) : Date.parse(isoOrEpoch);
+    if (!ts || Number.isNaN(ts)) return '';
+    const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (sec < 60) return 'just now';
+    const m = Math.floor(sec / 60);
+    if (m < 60) return `${m}m ago`;
+    const h = Math.floor(m / 60);
+    return `${h}h ago`;
+  }
+
+  function formatTosBadge(info) {
+    const raw = String(info.tos_status || '').trim();
+    if (raw === 'family_tos_ban') {
+      return `Family ToS${info.tos_source_account ? ` (${info.tos_source_account})` : ''}`;
+    }
+    const labels = {
+      tos_violation: 'ToS Ban',
+      verification_required: 'Verify',
+      validation_required: 'Validate',
+      http_403: 'Blocked (403)',
+      account_ineligible: 'Ineligible',
+      auth_expired: 'Re-login',
+    };
+    return labels[raw] || raw || 'ToS Alert';
+  }
+
+  function sortAccounts(list, active, quotas) {
+    function rank(email) {
+      const info = quotas[email] || {};
+      if (email === active) return 0;
+      const tosOk = info.tos_healthy !== false && info.status !== 'tos_violation';
+      if (!tosOk) return 4;
+      if (info.status === 'ok' || info.eligible === true) return 1;
+      if (info.status === 'quota_exhausted' || info.quota_exhausted) return 2;
+      return 3;
+    }
+    return list.slice().sort((a, b) => {
+      const ra = rank(a);
+      const rb = rank(b);
+      if (ra !== rb) return ra - rb;
+      const ia = quotas[a] || {};
+      const ib = quotas[b] || {};
+      if (ra === 1) {
+        const ga = rawPct(ia.gemini_rem) ?? -1;
+        const gb = rawPct(ib.gemini_rem) ?? -1;
+        if (ga !== gb) return gb - ga;
+      } else if (ra === 2) {
+        const ta = Date.parse(ia.available_at || ia.gemini_weekly_reset || '') || Number.MAX_SAFE_INTEGER;
+        const tb = Date.parse(ib.available_at || ib.gemini_weekly_reset || '') || Number.MAX_SAFE_INTEGER;
+        if (ta !== tb) return ta - tb;
+      }
+      return a.localeCompare(b);
+    });
+  }
+
   function renderTopbarPill() {
     const pill = $('pill-accounts');
     if (!pill) return;
@@ -72,11 +130,20 @@
       return;
     }
     const shortEmail = String(d.active_account).split('@')[0];
+    const activeInfo = (d.account_quotas && d.account_quotas[d.active_account]) || {};
     const gPct = rawPct(d.gemini_rem);
     const cPct = rawPct(d.claude_rem);
-    const gStr = fmtPct(d.gemini_rem);
-    const cStr = fmtPct(d.claude_rem);
-    pill.textContent = `${shortEmail} · G ${gStr} · C ${cStr}`;
+    const parts = [shortEmail];
+    if (d.tos_healthy === false || activeInfo.status === 'tos_violation') {
+      parts.push('ToS Ban');
+    } else if (gPct === 0) {
+      const avail = fmtCountdown(activeInfo.available_at || d.gemini_weekly_reset || d.gemini_reset);
+      parts.push(avail ? `0% (${avail})` : '0%');
+    } else {
+      parts.push(`G ${fmtPct(d.gemini_rem)}`);
+      if (cPct !== null) parts.push(`C ${fmtPct(d.claude_rem)}`);
+    }
+    pill.textContent = parts.join(' · ');
     const minPct = Math.min(gPct ?? 100, cPct ?? 100);
     if (d.quota_exhausted || d.tos_healthy === false || minPct <= 15) {
       pill.classList.add('pill-crit');
@@ -123,20 +190,49 @@
       accountList.unshift(active);
     }
 
-    const healthyCount =
-      typeof d.healthy_accounts === 'number'
-        ? d.healthy_accounts
-        : accountList.filter((em) => (quotas[em] ? quotas[em].eligible !== false : true)).length;
+    const counts = d.status_counts || {};
+    const okCount =
+      typeof counts.ok === 'number'
+        ? counts.ok
+        : typeof d.healthy_accounts === 'number'
+          ? d.healthy_accounts
+          : accountList.filter((em) => (quotas[em] ? quotas[em].eligible !== false : true)).length;
+    const exhCount =
+      typeof counts.exhausted === 'number'
+        ? counts.exhausted
+        : accountList.filter((em) => quotas[em] && quotas[em].status === 'quota_exhausted').length;
+    const tosCount =
+      typeof counts.tos_violation === 'number'
+        ? counts.tos_violation
+        : accountList.filter((em) => quotas[em] && quotas[em].status === 'tos_violation').length;
 
     const frag = document.createDocumentFragment();
+
+    if (state.lastError) {
+      frag.appendChild(el('div', 'acct-error-banner', `Refresh error: ${state.lastError}`));
+    }
 
     const summaryBar = el('div', 'acct-summary-bar');
     const stats = el('div', 'acct-summary-stats');
     const s1 = el('span', 'acct-stat');
-    s1.append(el('strong', '', accountList.length), ' accounts');
+    s1.append(el('strong', '', accountList.length), ' total');
     const s2 = el('span', 'acct-stat');
-    s2.append(el('strong', '', healthyCount), ' eligible');
+    s2.append(el('strong', '', okCount), ' ready');
     stats.append(s1, s2);
+    if (exhCount > 0) {
+      const se = el('span', 'acct-stat');
+      se.append(el('strong', '', exhCount), ' exhausted');
+      stats.append(se);
+    }
+    if (tosCount > 0) {
+      const st = el('span', 'acct-stat');
+      st.append(el('strong', '', tosCount), ' ToS');
+      stats.append(st);
+    }
+    const age = fmtRelativeAge(d.last_probe);
+    if (age) {
+      stats.append(el('span', 'acct-stat acct-meta', `Updated ${age}`));
+    }
     if (d.context_usage_pct != null) {
       const s3 = el('span', 'acct-stat');
       s3.append('Ctx: ', el('strong', '', `${d.context_usage_pct}%`));
@@ -167,10 +263,10 @@
       frag.appendChild(empty);
     } else {
       const list = el('div', 'acct-list');
-      accountList.forEach((email) => {
+      sortAccounts(accountList, active, quotas).forEach((email) => {
         const info = quotas[email] || {};
         const isActive = email === active;
-        const tosOk = info.tos_healthy !== false;
+        const tosOk = info.tos_healthy !== false && info.status !== 'tos_violation';
         let gwPct = rawPct(info.gemini_weekly_rem ?? (isActive ? d.gemini_weekly_rem : null));
         let gPct = rawPct(info.gemini_rem ?? (isActive ? d.gemini_rem : null));
         let cPct = rawPct(info.claude_rem ?? (isActive ? d.claude_rem : null));
@@ -187,16 +283,14 @@
           info.gemini_weekly_reset ?? (isActive ? d.gemini_weekly_reset : null)
         );
         const cReset = fmtCountdown(info.claude_reset ?? (isActive ? d.claude_reset : null));
+        const availCountdown = fmtCountdown(info.available_at);
         const exhausted = Boolean(info.quota_exhausted) || gwPct === 0 || gPct === 0;
 
         let badgeClass = 'acct-badge acct-badge-ok';
         let badgeText = 'Ready';
         if (!tosOk) {
           badgeClass = 'acct-badge acct-badge-crit';
-          badgeText =
-            info.tos_status === 'family_tos_ban'
-              ? `Family ToS${info.tos_source_account ? ` (${info.tos_source_account})` : ''}`
-              : info.tos_status || 'ToS Alert';
+          badgeText = formatTosBadge(info);
         } else if (exhausted) {
           badgeClass = 'acct-badge acct-badge-warn';
           badgeText =
@@ -228,12 +322,24 @@
         card.appendChild(top);
 
         const qWrap = el('div', 'acct-quotas');
-        qWrap.appendChild(buildQuotaRow('Gemini 5h', gPct, gReset));
-        if (gwPct !== null || gwReset) {
+        if (!tosOk) {
+          qWrap.appendChild(el('div', 'acct-status-note', 'Unavailable — ToS violation detected.'));
+        } else if (gwPct === 0) {
           qWrap.appendChild(buildQuotaRow('Gemini 7d', gwPct, gwReset));
-        }
-        if (cPct !== null || cReset) {
-          qWrap.appendChild(buildQuotaRow('Claude', cPct, cReset));
+          if (cPct !== null || cReset) {
+            qWrap.appendChild(buildQuotaRow('Claude', cPct, cReset));
+          }
+          if (availCountdown) {
+            qWrap.appendChild(el('div', 'acct-available', `Available in ${availCountdown}`));
+          }
+        } else {
+          qWrap.appendChild(buildQuotaRow('Gemini 5h', gPct, gReset));
+          if (gwPct !== null || gwReset) {
+            qWrap.appendChild(buildQuotaRow('Gemini 7d', gwPct, gwReset));
+          }
+          if (cPct !== null || cReset) {
+            qWrap.appendChild(buildQuotaRow('Claude', cPct, cReset));
+          }
         }
         if (info.probing) {
           qWrap.appendChild(el('span', 'modal-muted', 'Refreshing quota in background…'));
@@ -309,6 +415,13 @@
         if (typeof window.__agyShowToast === 'function') {
           window.__agyShowToast(`Switched account to ${email}`);
         }
+      } else if (typeof window.__agyShowToast === 'function') {
+        const errData = await resp.json().catch(() => ({}));
+        window.__agyShowToast(`Switch failed: ${errData.error || `HTTP ${resp.status}`}`);
+      }
+    } catch (err) {
+      if (typeof window.__agyShowToast === 'function') {
+        window.__agyShowToast(`Switch failed: ${(err && err.message) || 'Network error'}`);
       }
     } finally {
       state.switching = null;
@@ -318,13 +431,22 @@
 
   async function logoutAccount(email) {
     if (!email) return;
-    const resp = await fetch(apiUrl('api/accounts/logout'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ account: email }),
-    });
-    if (resp.ok) {
-      await refresh(false);
+    try {
+      const resp = await fetch(apiUrl('api/accounts/logout'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ account: email }),
+      });
+      if (resp.ok) {
+        await refresh(false);
+      } else if (typeof window.__agyShowToast === 'function') {
+        const errData = await resp.json().catch(() => ({}));
+        window.__agyShowToast(`Remove failed: ${errData.error || `HTTP ${resp.status}`}`);
+      }
+    } catch (err) {
+      if (typeof window.__agyShowToast === 'function') {
+        window.__agyShowToast(`Remove failed: ${(err && err.message) || 'Network error'}`);
+      }
     }
   }
 

@@ -48,6 +48,12 @@ async def scrum_state(request: Request) -> dict[str, Any]:
     }
 
 
+@router.get("/api/scrum/tasks")
+async def list_tasks(request: Request) -> dict[str, Any]:
+    store: ScrumStore = request.app.state.scrum_store
+    return {"ok": True, "tasks": store.list_tasks()}
+
+
 @router.post("/api/scrum/tasks")
 @router.put("/api/scrum/tasks/{task_id}")
 async def upsert_task(request: Request, task_id: str | None = None) -> JSONResponse:
