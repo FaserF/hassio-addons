@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.2 (2026-12-21)
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Remove `download.transform` from advertised `SUPPORTED_FEATURES` so `orpheon-fresh-home` returns live Apple Music & Deezer Home shelves instead of `[]`
+- **media-hub:** Pin AndroidX dependencies (`core-ktx 1.15.0`, `appcompat 1.7.0`, `webkit 1.13.0`, `media 1.7.0`) for `compileSdk 35` / AGP `8.13.2` compatibility
+- **media-hub:** Fix all 5 `repo-template` strict UX compliance checks (`NonLinearLoader`, `TvNowPlaying`) and wire `OfflineStatusBanner`, `KeyboardShortcutsModal`, and `FaserfFooter`
+
 ## 1.2.1 (2026-12-20)
 
 ### ✨ New Features

@@ -29,7 +29,6 @@ SUPPORTED_FEATURES = [
     "audio.quality",
     "audio.ahead",
     "audio.transform",
-    "download.transform",
     "http.all",
     "status",
     "results",

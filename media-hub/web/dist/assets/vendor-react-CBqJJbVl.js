@@ -1,4 +1,4 @@
-import{a as E}from"./vendor-icons-CDztQKiO.js";var o={exports:{}},i={};/**
+import{a as E}from"./vendor-icons-Btu0lCNx.js";var o={exports:{}},i={};/**
  * @license React
  * react-dom.production.js
  *

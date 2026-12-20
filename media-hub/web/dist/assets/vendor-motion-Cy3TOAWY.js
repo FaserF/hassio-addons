@@ -1,4 +1,4 @@
-import{r as P}from"./vendor-icons-CDztQKiO.js";var Yn={exports:{}},Pe={};/**
+import{r as P}from"./vendor-icons-Btu0lCNx.js";var Yn={exports:{}},Pe={};/**
  * @license React
  * react-jsx-runtime.production.js
  *

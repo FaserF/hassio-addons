@@ -12,8 +12,14 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from app.extensions.host_bindings import _host_allowed, _is_private_ip_or_local_host  # noqa: E402
+from app.extensions.host_bindings import SUPPORTED_FEATURES, _host_allowed, _is_private_ip_or_local_host  # noqa: E402
 from app.store import ExtensionManager  # noqa: E402
+
+
+def test_supported_features_enable_freshhome_shelves() -> None:
+    """orpheon-fresh-home returns [] if raw.base64/artwork/download.transform is advertised."""
+    for blocker in ("raw.base64", "artwork", "download.transform"):
+        assert blocker not in SUPPORTED_FEATURES
 
 
 def _make_zip(manifest: dict, js_code: str) -> bytes:

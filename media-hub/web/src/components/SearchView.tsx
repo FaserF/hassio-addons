@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Disc3, Loader2, Play, Plus, Search, X } from "lucide-react";
+import { Disc3, Play, Plus, Search, X } from "lucide-react";
 import { apiFetch, type TrackItem } from "../lib/api";
+import { NonLinearLoader } from "../shared/addon_ui";
 
 const TYPES = ["all", "track", "album", "artist", "playlist"] as const;
 const HISTORY_KEY = "revera_recent_searches";
@@ -77,7 +78,7 @@ export function SearchView({
           aria-label="Search music"
           className="w-full bg-transparent text-sm outline-none placeholder:text-[var(--faserf-text-muted)]"
         />
-        {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[var(--revera-accent)]" />}
+        {loading && <NonLinearLoader size="xs" label="Searching" />}
         {query && (
           <button
             type="button"

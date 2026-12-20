@@ -40,7 +40,14 @@ import {
   type TrackItem,
   type UiLook,
 } from "./lib/api";
-import { ModalSheet, ResponsiveAppShell, ToastBar } from "./shared/addon_ui";
+import {
+  FaserfFooter,
+  KeyboardShortcutsModal,
+  ModalSheet,
+  OfflineStatusBanner,
+  ResponsiveAppShell,
+  ToastBar,
+} from "./shared/addon_ui";
 
 type Tab = "home" | "search" | "library" | "store";
 
@@ -69,6 +76,8 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
   const [immersive, setImmersive] = useState(false);
   const [castOpen, setCastOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [isOnline, setIsOnline] = useState(() => (typeof navigator !== "undefined" ? navigator.onLine : true));
   const [profileOpen, setProfileOpen] = useState(false);
   const [sessionUrl, setSessionUrl] = useState("");
   const [passQr, setPassQr] = useState<{ invite_uri?: string; qr_png_base64?: string } | null>(null);
@@ -128,6 +137,39 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
     };
     return () => ws.close();
   }, [refreshData]);
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    const onKey = (ev: KeyboardEvent) => {
+      const target = ev.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (ev.key === "?") {
+        ev.preventDefault();
+        setShortcutsOpen((v) => !v);
+      } else if (ev.key === " ") {
+        ev.preventDefault();
+        player.togglePlay();
+      } else if (ev.key === "/") {
+        ev.preventDefault();
+        setTab("search");
+      } else if (ev.key === "n") {
+        player.nextTrack();
+      } else if (ev.key === "p") {
+        player.prevTrack();
+      } else if (ev.key === "m") {
+        player.setVolume(player.volume > 0 ? 0 : 1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [player]);
 
   useEffect(() => {
     if (uiLook?.colors?.accent) {
@@ -212,6 +254,17 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
         }}
         density={prefs.density}
         amoled={prefs.amoled_mode}
+        banners={
+          !isOnline ? (
+            <OfflineStatusBanner
+              status="offline"
+              queuedCount={0}
+              secondsToRetry={5}
+              isRetrying={false}
+              onRetryNow={() => void refreshData()}
+            />
+          ) : undefined
+        }
         backdrop={
           prefs.mesh_backdrop && !prefs.amoled_mode ? (
             <MeshBackdrop colors={player.colors} amoled={prefs.amoled_mode} />
@@ -421,6 +474,7 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
             }}
           />
         )}
+        <FaserfFooter repoUrl="https://github.com/FaserF/hassio-addons" />
       </ResponsiveAppShell>
 
       <ImmersivePlayer
@@ -500,6 +554,18 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
         onOpenPassQr={() => void openPassQr()}
         onCreateSession={startGroupSession}
         onLogout={logout}
+      />
+
+      <KeyboardShortcutsModal
+        open={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+        shortcuts={[
+          { keys: ["Space"], description: "Play / Pause", group: "Playback" },
+          { keys: ["N", "P"], description: "Next / Previous Track", group: "Playback" },
+          { keys: ["M"], description: "Mute / Unmute", group: "Playback" },
+          { keys: ["/"], description: "Open Search", group: "Navigation" },
+          { keys: ["?"], description: "Toggle Keyboard Shortcuts", group: "General" },
+        ]}
       />
 
       <ModalSheet open={Boolean(sessionUrl)} onClose={() => setSessionUrl("")} title="Group Session Share Link">

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { CheckCircle2, Cookie, KeyRound, Loader2, Monitor, QrCode, ShieldCheck, UserCheck, X } from "lucide-react";
+import { CheckCircle2, Cookie, KeyRound, Monitor, QrCode, ShieldCheck, UserCheck, X } from "lucide-react";
 import { BASE, apiFetch } from "../lib/api";
+import { NonLinearLoader } from "../shared/addon_ui";
 
 export interface OidcConfig {
   enabled: boolean;
@@ -214,7 +215,7 @@ export function ProviderLoginModal({
           <>
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <Loader2 className="h-4 w-4 animate-spin text-[#1ed760]" />
+                <NonLinearLoader size="xs" label="Loading" />
                 <div>
                   <div className="text-sm font-semibold">
                     Sign in with {activeProvider === "spotify" ? "Spotify" : "YouTube Music"}
@@ -325,7 +326,7 @@ export function ProviderLoginModal({
                   />
                 ) : (
                   <div className="flex flex-col items-center gap-3 text-xs text-white/60">
-                    <Loader2 className="h-6 w-6 animate-spin text-[#1ed760]" />
+                    <NonLinearLoader size="sm" label="Connecting" />
                     <span>Connecting lightweight CDP browser stream...</span>
                   </div>
                 )}
@@ -405,7 +406,7 @@ export function ProviderLoginModal({
                   onClick={startOidcLogin}
                   className="revera-spring flex w-full items-center justify-center gap-2.5 rounded-full bg-sky-400 px-5 py-3.5 text-sm font-bold text-black hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
                 >
-                  {busyProvider === "oidc" ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
+                  {busyProvider === "oidc" ? <NonLinearLoader size="xs" label="Signing in" /> : <KeyRound className="h-4 w-4" />}
                   {oidc.provider_name || "SSO via OIDC"}
                 </button>
               )}
@@ -415,7 +416,7 @@ export function ProviderLoginModal({
                 onClick={() => startProviderLogin("spotify")}
                 className="revera-spring flex w-full items-center justify-center gap-2.5 rounded-full bg-[#1ed760] px-5 py-3.5 text-sm font-bold text-black hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
               >
-                {busyProvider === "spotify" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
+                {busyProvider === "spotify" ? <NonLinearLoader size="xs" label="Connecting" /> : <ShieldCheck className="h-4 w-4" />}
                 Continue with Spotify
               </button>
 
@@ -425,7 +426,7 @@ export function ProviderLoginModal({
                 className="revera-spring flex w-full items-center justify-center gap-2.5 rounded-full bg-white/10 px-5 py-3.5 text-sm font-semibold text-white hover:bg-white/15 active:scale-[0.98] disabled:opacity-60"
               >
                 {busyProvider === "youtube_music" ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <NonLinearLoader size="xs" label="Connecting" />
                 ) : (
                   <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#ff0033]" />
                 )}
