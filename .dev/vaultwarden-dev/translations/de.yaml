@@ -23,7 +23,11 @@ configuration:
   vaultwarden_version:
     name: Basis Vaultwarden Release
     description: >-
-      Gewünschter Upstream-Release-Tag von Vaultwarden (Standard: latest). Wird beim Image-Build über build.yaml angewendet.
+      Gewünschter Upstream-Release-Tag von Vaultwarden (Standard: 1.38.0). Wird beim Image-Build über build.yaml angewendet.
+  sso_trusted_device_encryption:
+    name: SSO Trusted Device Encryption
+    description: >-
+      Aktiviert native Trusted Device Encryption für SSO (SSO_TRUSTED_DEVICE_ENCRYPTION=true, Vaultwarden 1.38.0+). Auf vertrauenswürdigen Geräten entsperrt der SSO-Login den Tresor ohne Master-Passwort.
   use_key_connector_fork:
     name: Key Connector Fork Preset nutzen
     description: >-
