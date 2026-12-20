@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-20T19:40:55.327478",
+  "timestamp": "2026-12-20T23:21:10.830348",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -420,30 +420,6 @@
         ],
         "rootfs": ["imapsync/rootfs/usr/lib/bashio/banner.sh"],
         "translations": ["imapsync/translations/de.yaml", "imapsync/translations/en.yaml"]
-      }
-    },
-    "key-connector": {
-      "name": "Vaultwarden Key Connector",
-      "version": "0.1.0",
-      "description": "Bitwarden-compatible Key Connector for master-passwordless SSO with Vaultwarden",
-      "arch": ["aarch64", "amd64"],
-      "image": "ghcr.io/faserf/hassio-addons-key-connector-{arch}",
-      "files": {
-        "core": [
-          "key-connector/config.yaml",
-          "key-connector/Dockerfile",
-          "key-connector/build.yaml",
-          "key-connector/CHANGELOG.md",
-          "key-connector/README.md",
-          "key-connector/DOCS.md"
-        ],
-        "rootfs": [
-          "key-connector/rootfs/etc/nginx/includes/proxy_params.conf",
-          "key-connector/rootfs/etc/nginx/includes/server_params.conf",
-          "key-connector/rootfs/etc/nginx/includes/ssl_params.conf",
-          "key-connector/rootfs/etc/nginx/nginx.conf"
-        ],
-        "translations": ["key-connector/translations/de.yaml", "key-connector/translations/en.yaml"]
       }
     },
     "komodo": {

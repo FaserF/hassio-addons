@@ -49,8 +49,9 @@ request_size_limit: 10485760
 reset_database: false
 reset_database_confirm: false
 ssl: true
+sso_trusted_device_encryption: false
 use_key_connector_fork: false
-vaultwarden_version: latest
+vaultwarden_version: 1.38.0
 ```
 
 ---
