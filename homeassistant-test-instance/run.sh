@@ -337,7 +337,11 @@ else
 	log INFO "Database mode: ${DATABASE_TYPE}"
 fi
 
-export HA_PROD_CONFIG_DIR="/config"
+if [ -f "/homeassistant/configuration.yaml" ]; then
+	export HA_PROD_CONFIG_DIR="/homeassistant"
+else
+	export HA_PROD_CONFIG_DIR="/config"
+fi
 export HA_DEV_CONFIG_DIR="$CONFIG_DIR"
 export INSTANCE_NAME EXTERNAL_URL INTERNAL_URL TRUSTED_PROXIES
 export DATABASE_TYPE MARIADB_HOST MARIADB_PORT MARIADB_DATABASE MARIADB_USERNAME MARIADB_PASSWORD CUSTOM_DB_URL

@@ -353,7 +353,9 @@ def main(argv: list[str] | None = None) -> int:
             snapshot_dev_auth(target_dir, backup_path)
         print(f"INFO: Syncing {source_dir} -> {target_dir}...", flush=True)
         run_rsync(source_dir, target_dir)
-        rewritten = rewrite_config_symlinks(target_dir, str(source_dir))
+        rewritten = rewrite_config_symlinks(target_dir, "/config") + rewrite_config_symlinks(
+            target_dir, "/homeassistant"
+        )
         if rewritten:
             print(f"INFO: Rewrote {rewritten} symlink(s) in custom_components", flush=True)
         (target_dir.parent / ".last_sync").write_text(
