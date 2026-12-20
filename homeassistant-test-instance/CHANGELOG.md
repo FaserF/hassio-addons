@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.19 (2026-12-20)
+
+### 🔧 Maintenance
+
+- ⬆️ Update ghcr.io/home-assistant/home-assistant Docker tag to v[2026.12.3](https://github.com/home-assistant/core/releases/tag/2026.12.3) ([#1579](https://github.com/FaserF/hassio-addons/issues/1579)) ([6515ca9e8](https://github.com/FaserF/hassio-addons/commit/6515ca9e8))
+
 ## 1.0.18 (2026-12-11)
 
 ### 🔧 Maintenance
