@@ -47,6 +47,7 @@ disable_integrations:
 enable_automations: false
 enable_dev_control_api: false
 external_url: ''
+idle_timeout_minutes: 0
 instance_name: Home Assistant (Dev)
 internal_url: ''
 ip_ban_enabled: true
@@ -57,6 +58,7 @@ mariadb_database: homeassistant_dev
 mariadb_password: ''
 mariadb_username: ''
 preserve_dev_auth: true
+sync_max_age_hours: 24
 sync_mode: 'off'
 sync_schedule: 0 3 * * *
 trusted_proxies:
