@@ -75,6 +75,8 @@ oidc_provider_name: SSO via OIDC
 oidc_redirect_uri: ''
 oidc_seamless_sso: true
 omniroute_api_key: ''
+omniroute_discover_all: false
+omniroute_models: []
 omniroute_url: ''
 paseo_api_key: ''
 paseo_url: ''
