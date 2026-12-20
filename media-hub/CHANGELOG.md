@@ -15,6 +15,7 @@
 ### 🎨 UI / Translations
 
 - **ui:** Adopt @faserf/tokens & @faserf/addon-ui ^2.1.0 in web UIs ([8191fbb11](https://github.com/FaserF/hassio-addons/commit/8191fbb11))
+
 ## 1.2.0 (2026-12-20)
 
 ### ✨ New Features
