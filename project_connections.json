@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-19T23:37:44.626808",
+  "timestamp": "2026-12-20T06:49:52.317613",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -338,7 +338,7 @@
     },
     "bentopdf": {
       "name": "BentoPDF",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "description": "Self-hosted, privacy-first PDF toolkit",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-bentopdf-{arch}",
