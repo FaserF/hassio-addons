@@ -124,7 +124,7 @@ def _run_agy_usage_json(oauth_data: dict[str, Any]) -> dict[str, Any] | None:
                 env=env,
                 capture_output=True,
                 text=True,
-                timeout=20,
+                timeout=35,
                 check=False,
             )
             if proc.returncode == 0 and proc.stdout.strip():
@@ -156,7 +156,7 @@ def _probe_tos_via_cli(oauth_data: dict[str, Any], email: str, *, force: bool = 
                 env={**os.environ, "HOME": tmp_home},
                 capture_output=True,
                 text=True,
-                timeout=20,
+                timeout=35,
                 check=False,
             )
             combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
@@ -233,7 +233,8 @@ def _probe_account_payload(oauth_data: dict[str, Any], email: str, *, force: boo
         "plan_tier": buckets.get("plan_tier"),
         "last_checked": int(now),
     }
-    _QUOTA_CACHE[email] = (now, info)
+    if g_rem is not None or g_wk is not None or not tos_ok:
+        _QUOTA_CACHE[email] = (now, info)
     return info
 
 
