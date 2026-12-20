@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.2.1 (2026-12-20)
+
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
+
+### ✨ New Features
+
+- **traderepublic:** Export api_token/ws_keepalive_enabled & add translations ([350d16abc](https://github.com/FaserF/hassio-addons/commit/350d16abc))
+- **traderepublic:** Modernize as optional Finance Hub companion keeper (v3.2.0) ([966345cb8](https://github.com/FaserF/hassio-addons/commit/966345cb8))
+
+### 🐛 Bug Fixes
+
+- **traderepublic:** Disable deprecated exit banner so companion add-on starts (v3.2.1) ([8571eb0e3](https://github.com/FaserF/hassio-addons/commit/8571eb0e3))
+
 ## 3.2.0 (2026-12-20)
 
 > [!CAUTION]
