@@ -68,6 +68,8 @@ if [ -f "${OPTIONS_FILE}" ]; then
 	PASEO_API_KEY_OPT="$(jq -r '.paseo_api_key // ""' "${OPTIONS_FILE}")"
 	OMNIROUTE_URL_OPT="$(jq -r '.omniroute_url // ""' "${OPTIONS_FILE}")"
 	OMNIROUTE_API_KEY_OPT="$(jq -r '.omniroute_api_key // ""' "${OPTIONS_FILE}")"
+	OMNIROUTE_DISCOVER_ALL_OPT="$(jq -r '.omniroute_discover_all // false' "${OPTIONS_FILE}")"
+	OMNIROUTE_MODELS_OPT="$(jq -c '.omniroute_models // []' "${OPTIONS_FILE}")"
 	GITHUB_TOKEN_OPT="$(jq -r '.github_token // ""' "${OPTIONS_FILE}")"
 	ENABLE_TERMINAL_OPT="$(jq -r '.enable_terminal_tab // true' "${OPTIONS_FILE}")"
 	GEMINI_API_KEY_OPT="$(jq -r '.gemini_api_key // ""' "${OPTIONS_FILE}")"
@@ -231,6 +233,8 @@ export PASEO_URL="${PASEO_URL_OPT:-}"
 export PASEO_API_KEY="${PASEO_API_KEY_OPT:-}"
 export OMNIROUTE_URL="${OMNIROUTE_URL_OPT:-${OMNIROUTE_URL:-}}"
 export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY_OPT:-${OMNIROUTE_API_KEY:-}}"
+export OMNIROUTE_DISCOVER_ALL="${OMNIROUTE_DISCOVER_ALL_OPT:-${OMNIROUTE_DISCOVER_ALL:-false}}"
+export OMNIROUTE_MODELS="${OMNIROUTE_MODELS_OPT:-${OMNIROUTE_MODELS:-}}"
 if [ -n "${GITHUB_TOKEN_OPT:-}" ] && [ "${GITHUB_TOKEN_OPT}" != "null" ]; then
 	if curl -fsS -m 5 -H "Authorization: Bearer ${GITHUB_TOKEN_OPT}" https://api.github.com/user >/dev/null 2>&1; then
 		export GH_TOKEN="${GITHUB_TOKEN_OPT}"

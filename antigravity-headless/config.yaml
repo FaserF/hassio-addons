@@ -52,6 +52,8 @@ options:
   paseo_api_key: ""
   omniroute_url: ""
   omniroute_api_key: ""
+  omniroute_discover_all: false
+  omniroute_models: []
   github_token: ""
   enable_terminal_tab: true
   gemini_api_key: ""
@@ -106,6 +108,9 @@ schema:
   paseo_api_key: "password?"
   omniroute_url: "str?"
   omniroute_api_key: "password?"
+  omniroute_discover_all: "bool?"
+  omniroute_models:
+    - str
   github_token: "password?"
   enable_terminal_tab: "bool"
   gemini_api_key: "password?"

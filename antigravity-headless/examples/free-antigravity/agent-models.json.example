@@ -1,22 +1,22 @@
 {
-  "research": "OmniRoute Fast",
-  "explorer": "OmniRoute Fast",
-  "researcher": "OmniRoute Fast",
-  "searcher": "OmniRoute Fast",
-  "flash": "OmniRoute Fast",
-  "flash_lite": "OmniRoute Fast",
-  "coder": "OmniRoute Coding",
-  "tester": "OmniRoute Coding",
-  "browser-qa": "OmniRoute Coding",
+  "research": "OmniRoute Auto Fast",
+  "explorer": "OmniRoute Auto Fast",
+  "researcher": "OmniRoute Auto Fast",
+  "searcher": "OmniRoute Auto Fast",
+  "flash": "OmniRoute Auto Fast",
+  "flash_lite": "OmniRoute Auto Fast",
+  "coder": "OmniRoute Auto Coding",
+  "tester": "OmniRoute Auto Coding",
+  "browser-qa": "OmniRoute Auto Coding",
   "reviewer": {
-    "model": "OmniRoute Smart",
+    "model": "OmniRoute Auto Smart",
     "contextReserve": 64000
   },
   "security-auditor": {
-    "model": "OmniRoute Smart",
+    "model": "OmniRoute Auto Smart",
     "contextReserve": 64000
   },
-  "pro": "OmniRoute Smart",
-  "gemini-4-hydrogen-tiered-high": "OmniRoute Smart",
-  "default": "OmniRoute Fast"
+  "pro": "OmniRoute Auto Smart",
+  "gemini-4-hydrogen-tiered-high": "OmniRoute Auto Smart",
+  "default": "OmniRoute Auto Fast"
 }

@@ -1,30 +1,6 @@
 {
   "models": [
     {
-      "name": "models/omniroute-smart",
-      "displayName": "OmniRoute Smart",
-      "provider": "custom",
-      "apiKey": "${OMNIROUTE_API_KEY}",
-      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-      "externalModelName": "smart"
-    },
-    {
-      "name": "models/omniroute-coding",
-      "displayName": "OmniRoute Coding",
-      "provider": "custom",
-      "apiKey": "${OMNIROUTE_API_KEY}",
-      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-      "externalModelName": "coding"
-    },
-    {
-      "name": "models/omniroute-fast",
-      "displayName": "OmniRoute Fast",
-      "provider": "custom",
-      "apiKey": "${OMNIROUTE_API_KEY}",
-      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-      "externalModelName": "fast"
-    },
-    {
       "name": "models/omniroute-auto-smart",
       "displayName": "OmniRoute Auto Smart",
       "provider": "custom",
@@ -49,28 +25,20 @@
       "externalModelName": "auto/fast"
     },
     {
+      "name": "models/local-qwen4",
+      "displayName": "Local Qwen4 (local-qwen4-node1/local:src-iq4_xs:3d3efb3ae8a8)",
+      "provider": "custom",
+      "apiKey": "${OMNIROUTE_API_KEY}",
+      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+      "externalModelName": "local/qwen4"
+    },
+    {
       "name": "models/gweb-gemini",
       "displayName": "Gemini Web (gweb)",
       "provider": "custom",
       "apiKey": "${OMNIROUTE_API_KEY}",
       "apiUrl": "${OMNIROUTE_URL}/chat/completions",
       "externalModelName": "gweb"
-    },
-    {
-      "name": "models/copilot-m365-web",
-      "displayName": "Copilot M365 Web (E5 Dev)",
-      "provider": "custom",
-      "apiKey": "${OMNIROUTE_API_KEY}",
-      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-      "externalModelName": "copilot-m365-web"
-    },
-    {
-      "name": "models/copilot-web",
-      "displayName": "Copilot Web (Personal)",
-      "provider": "custom",
-      "apiKey": "${OMNIROUTE_API_KEY}",
-      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-      "externalModelName": "copilot-web"
     }
   ]
 }
