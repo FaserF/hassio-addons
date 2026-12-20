@@ -163,7 +163,8 @@
       return '<div class="usage-section cache-panel"><div class="cache-empty">No conversation transcripts found yet for multi-session insights.</div></div>';
     }
     const t = ins.totals || {};
-    const totalTok = Number(t.input_tokens || 0) + Number(t.cache_read_tokens || 0) + Number(t.output_tokens || 0);
+    const totalTok =
+      Number(t.input_tokens || 0) + Number(t.cache_read_tokens || 0) + Number(t.output_tokens || 0);
     const hours = Array.isArray(ins.hours_utc) ? ins.hours_utc : [];
     const maxH = Math.max(1, ...hours);
     const hourBars = hours
@@ -196,7 +197,11 @@
       ? recents
           .map(
             (s) =>
-              `<tr><td><code>${escHtml(String(s.id || '').slice(0, 8))}</code></td><td>${escHtml(String(s.started_at || '—').slice(0, 16).replace('T', ' '))}</td><td>${fmtDur(s.duration_sec)}</td><td>${fmtNum(s.turns)}</td><td>${fmtNum(s.total_tokens)}</td><td>${Number(s.cache_hit_pct || 0).toFixed(1)}%</td><td>${fmtNum(s.errors)}</td></tr>`
+              `<tr><td><code>${escHtml(String(s.id || '').slice(0, 8))}</code></td><td>${escHtml(
+                String(s.started_at || '—')
+                  .slice(0, 16)
+                  .replace('T', ' ')
+              )}</td><td>${fmtDur(s.duration_sec)}</td><td>${fmtNum(s.turns)}</td><td>${fmtNum(s.total_tokens)}</td><td>${Number(s.cache_hit_pct || 0).toFixed(1)}%</td><td>${fmtNum(s.errors)}</td></tr>`
           )
           .join('')
       : '<tr><td colspan="7" style="opacity:.65">No sessions found.</td></tr>';
@@ -302,9 +307,15 @@
       bodyEl.querySelectorAll('.usage-tab').forEach((btn) => {
         btn.addEventListener('click', () => {
           activeTab = btn.dataset.tab || 'live';
-          bodyEl.querySelectorAll('.usage-tab').forEach((b) => b.classList.toggle('active', b === btn));
-          document.getElementById('usage-tab-live')?.classList.toggle('hidden', activeTab !== 'live');
-          document.getElementById('usage-tab-insights')?.classList.toggle('hidden', activeTab !== 'insights');
+          bodyEl
+            .querySelectorAll('.usage-tab')
+            .forEach((b) => b.classList.toggle('active', b === btn));
+          document
+            .getElementById('usage-tab-live')
+            ?.classList.toggle('hidden', activeTab !== 'live');
+          document
+            .getElementById('usage-tab-insights')
+            ?.classList.toggle('hidden', activeTab !== 'insights');
         });
       });
 

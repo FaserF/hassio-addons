@@ -305,23 +305,31 @@ def render_insights_html(stats: dict[str, Any]) -> str:
     esc = html.escape
     t = stats.get("totals") or {}
     dr = stats.get("date_range") or {}
-    total_tok = int(t.get("input_tokens") or 0) + int(t.get("cache_read_tokens") or 0) + int(t.get("output_tokens") or 0)
+    total_tok = (
+        int(t.get("input_tokens") or 0) + int(t.get("cache_read_tokens") or 0) + int(t.get("output_tokens") or 0)
+    )
 
-    model_rows = "".join(
-        f"<tr><td>{esc(str(m.get('name', 'unknown')))}</td><td>{int(m.get('turns', 0))}</td>"
-        f"<td>{int(m.get('input_tokens', 0)):,}</td><td>{int(m.get('cache_read_tokens', 0)):,}</td>"
-        f"<td>{int(m.get('output_tokens', 0)):,}</td><td>{float(m.get('cache_hit_pct', 0)):.1f}%</td></tr>"
-        for m in (stats.get("models") or [])
-    ) or '<tr><td colspan="6" class="muted">No model usage recorded yet.</td></tr>'
+    model_rows = (
+        "".join(
+            f"<tr><td>{esc(str(m.get('name', 'unknown')))}</td><td>{int(m.get('turns', 0))}</td>"
+            f"<td>{int(m.get('input_tokens', 0)):,}</td><td>{int(m.get('cache_read_tokens', 0)):,}</td>"
+            f"<td>{int(m.get('output_tokens', 0)):,}</td><td>{float(m.get('cache_hit_pct', 0)):.1f}%</td></tr>"
+            for m in (stats.get("models") or [])
+        )
+        or '<tr><td colspan="6" class="muted">No model usage recorded yet.</td></tr>'
+    )
 
     top_tools = stats.get("top_tools") or []
     max_tool = max((int(x.get("count", 0)) for x in top_tools), default=1) or 1
-    tool_bars = "".join(
-        f'<div class="bar-row"><span class="bar-lbl">{esc(str(x.get("name", "")))}</span>'
-        f'<div class="bar-track"><div class="bar-fill" style="width:{round((int(x.get("count", 0)) / max_tool) * 100)}%"></div></div>'
-        f'<span class="bar-val">{int(x.get("count", 0))}</span></div>'
-        for x in top_tools
-    ) or '<p class="muted">No tool calls recorded yet.</p>'
+    tool_bars = (
+        "".join(
+            f'<div class="bar-row"><span class="bar-lbl">{esc(str(x.get("name", "")))}</span>'
+            f'<div class="bar-track"><div class="bar-fill" style="width:{round((int(x.get("count", 0)) / max_tool) * 100)}%"></div></div>'
+            f'<span class="bar-val">{int(x.get("count", 0))}</span></div>'
+            for x in top_tools
+        )
+        or '<p class="muted">No tool calls recorded yet.</p>'
+    )
 
     hours = stats.get("hours_utc") or [0] * 24
     max_h = max(hours, default=1) or 1
@@ -331,14 +339,17 @@ def render_insights_html(stats: dict[str, Any]) -> str:
         for h, c in enumerate(hours)
     )
 
-    session_rows = "".join(
-        f"<tr><td><code>{esc(str(s.get('id', ''))[:8])}</code></td>"
-        f"<td>{esc(str(s.get('started_at') or '—')[:16].replace('T', ' '))}</td>"
-        f"<td>{esc(_fmt_duration(float(s.get('duration_sec') or 0)))}</td>"
-        f"<td>{int(s.get('turns', 0))}</td><td>{int(s.get('total_tokens', 0)):,}</td>"
-        f"<td>{float(s.get('cache_hit_pct', 0)):.1f}%</td><td>{int(s.get('errors', 0))}</td></tr>"
-        for s in (stats.get("recent_sessions") or [])
-    ) or '<tr><td colspan="7" class="muted">No sessions found.</td></tr>'
+    session_rows = (
+        "".join(
+            f"<tr><td><code>{esc(str(s.get('id', ''))[:8])}</code></td>"
+            f"<td>{esc(str(s.get('started_at') or '—')[:16].replace('T', ' '))}</td>"
+            f"<td>{esc(_fmt_duration(float(s.get('duration_sec') or 0)))}</td>"
+            f"<td>{int(s.get('turns', 0))}</td><td>{int(s.get('total_tokens', 0)):,}</td>"
+            f"<td>{float(s.get('cache_hit_pct', 0)):.1f}%</td><td>{int(s.get('errors', 0))}</td></tr>"
+            for s in (stats.get("recent_sessions") or [])
+        )
+        or '<tr><td colspan="7" class="muted">No sessions found.</td></tr>'
+    )
 
     return f"""<!doctype html>
 <html lang="en">
