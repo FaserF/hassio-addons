@@ -2,11 +2,19 @@
 
 ## 1.2.1 (2026-12-20)
 
+### ✨ New Features
+
+- **media-hub:** Overhaul Glass-UI 3-pane PWA, modular backend, tests & Android MediaSession (v1.2.0) ([7b957ac65](https://github.com/FaserF/hassio-addons/commit/7b957ac65))
+- **ui,pwa:** Sync repo-template v3.0.0 and migrate whatsapp + media-hub to PWA ([4a3f420a6](https://github.com/FaserF/hassio-addons/commit/4a3f420a6))
+- **automorph:** Add Alpine HA add-on with Ingress and sync shared ETag/mutex SDK ([6e33dd2f3](https://github.com/FaserF/hassio-addons/commit/6e33dd2f3))
+
 ### 🐛 Bug Fixes
 
-- **media-hub:** Use `node:24-alpine` and `npm ci` with `package-lock.json` in `Dockerfile` (fixes `edgesOut` buildx failure)
-- **ci:** Grant `contents: write` in `release-tv-apk.yaml` for reusable APK workflow and bump `setup-python`/`setup-node` to `@v7` in `media-hub-ci.yaml`
+- **media-hub:** Use node:24 + npm ci in Dockerfile and fix workflow permissions (v1.2.1) ([6a81ecc04](https://github.com/FaserF/hassio-addons/commit/6a81ecc04))
 
+### 🎨 UI / Translations
+
+- **ui:** Adopt @faserf/tokens & @faserf/addon-ui ^2.1.0 in web UIs ([8191fbb11](https://github.com/FaserF/hassio-addons/commit/8191fbb11))
 ## 1.2.0 (2026-12-20)
 
 ### ✨ New Features
