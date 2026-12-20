@@ -239,8 +239,8 @@
       ],
       "matchStringsStrategy": "any",
       "matchStrings": [
-        "ARG HA_VERSION=(?<currentValue>[\\d.]+)",
-        "(aarch64|amd64):\\s*[\"']?ghcr.io/home-assistant/home-assistant:(?<currentValue>[\\d.]+)[\"']?"
+        "ARG HA_VERSION=(?<currentValue>[\\d.b]+)",
+        "(aarch64|amd64):\\s*[\"']?ghcr.io/home-assistant/home-assistant:(?<currentValue>[\\d.b]+)[\"']?"
       ],
       "datasourceTemplate": "docker",
       "depNameTemplate": "ghcr.io/home-assistant/home-assistant"
@@ -569,7 +569,7 @@
       "ignoreTests": false
     },
     {
-      "description": "Home Assistant - auto-update Home Assistant version",
+      "description": "Home Assistant - auto-update Home Assistant beta & stable releases and auto-release as stable",
       "matchDepNames": [
         "ghcr.io/home-assistant/home-assistant"
       ],
@@ -577,7 +577,16 @@
         "homeassistant-test-instance/Dockerfile",
         "homeassistant-test-instance/build.yaml"
       ],
+      "ignoreUnstable": false,
+      "versioning": "pep440",
+      "allowedVersions": "/^\\d{4}\\.\\d+\\.\\d+(b\\d+)?$/",
+      "groupName": "homeassistant-test-instance Home Assistant beta",
       "automerge": true,
+      "automergeType": "pr",
+      "addLabels": [
+        "dependencies",
+        "automerge"
+      ],
       "ignoreTests": false
     },
     {

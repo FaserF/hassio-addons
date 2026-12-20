@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""Lightweight authenticated Dev Control API & cron scheduler for HA Test Instance."""
+
+from __future__ import annotations
+
+import asyncio
+import datetime as dt
+import hmac
+import io
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+from aiohttp import ClientSession, ClientTimeout, web
+
+ALLOWED_REPO_RE = re.compile(r"^FaserF/[A-Za-z0-9._-]+$")
+ALLOWED_DOMAIN_RE = re.compile(r"^[a-z0-9_]+$")
+ALLOWED_REF_RE = re.compile(r"^[A-Za-z0-9._/-]+$")
+
+CONFIG_DIR = Path(os.getenv("HA_DEV_CONFIG_DIR", "/data/homeassistant"))
+SYNC_SCRIPT = Path("/usr/local/lib/ha-dev/sync_from_prod.py")
+HASS_PID_FILE = Path("/run/hass.pid")
+LAST_SYNC_FILE = Path("/data/.last_sync")
+
+
+def _check_auth(request: web.Request, expected_token: str) -> bool:
+    if not expected_token:
+        return False
+    auth = request.headers.get("Authorization", "")
+    if not auth.startswith("Bearer "):
+        return False
+    provided = auth[len("Bearer ") :].strip()
+    return hmac.compare_digest(provided, expected_token)
+
+
+def _restart_hass() -> bool:
+    if not HASS_PID_FILE.is_file():
+        return False
+    try:
+        pid = int(HASS_PID_FILE.read_text(encoding="utf-8").strip())
+        os.kill(pid, signal.SIGTERM)
+        return True
+    except (OSError, ValueError) as exc:
+        print(f"WARNING: Could not signal hass for restart: {exc}", flush=True)
+        return False
+
+
+def _run_sync() -> tuple[int, str]:
+    result = subprocess.run(
+        [sys.executable, str(SYNC_SCRIPT), "--sync"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode == 0:
+        LAST_SYNC_FILE.write_text(
+            dt.datetime.now(dt.UTC).isoformat(),
+            encoding="utf-8",
+        )
+    return result.returncode, (result.stdout + result.stderr).strip()
+
+
+def _cron_field_matches(field: str, value: int) -> bool:
+    if field == "*":
+        return True
+    for part in field.split(","):
+        part = part.strip()
+        if part.startswith("*/"):
+            step = int(part[2:])
+            if step > 0 and value % step == 0:
+                return True
+        elif "-" in part:
+            start_s, end_s = part.split("-", 1)
+            if int(start_s) <= value <= int(end_s):
+                return True
+        elif part.isdigit() and int(part) == value:
+            return True
+    return False
+
+
+def cron_matches(expr: str, now: dt.datetime) -> bool:
+    """Return True if a 5-field cron expression matches the given datetime."""
+    fields = expr.split()
+    if len(fields) != 5:
+        return False
+    minute, hour, day, month, weekday = fields
+    # Python weekday: Mon=0..Sun=6; cron: Sun=0/7, Mon=1..Sat=6
+    cron_dow = (now.weekday() + 1) % 7
+    try:
+        return (
+            _cron_field_matches(minute, now.minute)
+            and _cron_field_matches(hour, now.hour)
+            and _cron_field_matches(day, now.day)
+            and _cron_field_matches(month, now.month)
+            and _cron_field_matches(weekday, cron_dow)
+        )
+    except ValueError:
+        return False
+
+
+def _extract_integration(tar_bytes: bytes, domain: str, dest_dir: Path) -> bool:
+    """Extract custom_components/<domain> from a GitHub tarball into dest_dir."""
+    marker = f"/custom_components/{domain}/"
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_path = Path(tmpdir)
+        with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:gz") as tf:
+            members = [m for m in tf.getmembers() if marker in m.name and ".." not in m.name]
+            if not members:
+                return False
+            for member in members:
+                rel = member.name.split(marker, 1)[1]
+                if not rel:
+                    continue
+                target = (tmp_path / rel).resolve()
+                if not str(target).startswith(str(tmp_path.resolve())):
+                    continue
+                if member.isdir():
+                    target.mkdir(parents=True, exist_ok=True)
+                elif member.isfile():
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    src = tf.extractfile(member)
+                    if src is not None:
+                        target.write_bytes(src.read())
+        dest_dir.parent.mkdir(parents=True, exist_ok=True)
+        if dest_dir.exists():
+            shutil.rmtree(dest_dir)
+        shutil.copytree(tmp_path, dest_dir)
+    return True
+
+
+def create_app(control_token: str | None = None) -> web.Application:
+    token = control_token if control_token is not None else os.getenv("DEV_CONTROL_TOKEN", "")
+    app = web.Application()
+
+    async def health(_: web.Request) -> web.Response:
+        last_sync = LAST_SYNC_FILE.read_text(encoding="utf-8").strip() if LAST_SYNC_FILE.is_file() else ""
+        return web.json_response(
+            {
+                "status": "ok",
+                "ha_version": os.getenv("HA_VERSION", "unknown"),
+                "last_sync": last_sync,
+                "sync_mode": os.getenv("SYNC_MODE", "off"),
+                "database_type": os.getenv("DATABASE_TYPE", "sqlite"),
+            }
+        )
+
+    async def sync_handler(request: web.Request) -> web.Response:
+        if not _check_auth(request, token):
+            return web.json_response({"error": "unauthorized"}, status=401)
+        rc, output = await asyncio.to_thread(_run_sync)
+        restarted = _restart_hass() if rc == 0 else False
+        return web.json_response(
+            {"ok": rc == 0, "returncode": rc, "restarted": restarted, "output": output[-4000:]},
+            status=200 if rc == 0 else 500,
+        )
+
+    async def deploy_integration(request: web.Request) -> web.Response:
+        if not _check_auth(request, token):
+            return web.json_response({"error": "unauthorized"}, status=401)
+        try:
+            body = await request.json()
+        except ValueError:
+            return web.json_response({"error": "invalid json"}, status=400)
+        repo = str(body.get("repo", "")).strip()
+        ref = str(body.get("ref", "main")).strip()
+        domain = str(body.get("domain", "")).strip()
+        if not ALLOWED_REPO_RE.match(repo):
+            return web.json_response({"error": "repo not allowlisted"}, status=400)
+        if not ALLOWED_DOMAIN_RE.match(domain):
+            return web.json_response({"error": "invalid domain"}, status=400)
+        if not ALLOWED_REF_RE.match(ref):
+            return web.json_response({"error": "invalid ref"}, status=400)
+
+        url = f"https://github.com/{repo}/archive/{ref}.tar.gz"
+        timeout = ClientTimeout(total=60)
+        async with ClientSession(timeout=timeout) as session:
+            async with session.get(url) as resp:
+                if resp.status != 200:
+                    return web.json_response(
+                        {"error": f"failed to download tarball ({resp.status})"}, status=502
+                    )
+                tar_bytes = await resp.read()
+
+        dest = CONFIG_DIR / "custom_components" / domain
+        extracted = await asyncio.to_thread(_extract_integration, tar_bytes, domain, dest)
+        if not extracted:
+            return web.json_response(
+                {"error": f"custom_components/{domain} not found in archive"}, status=404
+            )
+        restarted = _restart_hass()
+        return web.json_response(
+            {"ok": True, "repo": repo, "ref": ref, "domain": domain, "restarted": restarted}
+        )
+
+    async def logs_handler(request: web.Request) -> web.Response:
+        if not _check_auth(request, token):
+            return web.json_response({"error": "unauthorized"}, status=401)
+        try:
+            max_lines = max(1, min(1000, int(request.query.get("lines", "150"))))
+        except ValueError:
+            max_lines = 150
+        level = request.query.get("level", "ALL").upper()
+        log_file = CONFIG_DIR / "home-assistant.log"
+        if not log_file.is_file():
+            return web.json_response({"lines": []})
+        raw_lines = log_file.read_text(encoding="utf-8", errors="replace").splitlines()
+        if level in {"ERROR", "WARNING", "CRITICAL"}:
+            raw_lines = [line for line in raw_lines if f" {level} " in line or line.startswith("Traceback")]
+        return web.json_response({"lines": raw_lines[-max_lines:]})
+
+    app.router.add_get("/health", health)
+    app.router.add_post("/sync", sync_handler)
+    app.router.add_post("/deploy-integration", deploy_integration)
+    app.router.add_get("/logs", logs_handler)
+    return app
+
+
+async def _scheduler_loop() -> None:
+    schedule = os.getenv("SYNC_SCHEDULE", "0 3 * * *")
+    last_minute = ""
+    while True:
+        await asyncio.sleep(30)
+        now = dt.datetime.now()
+        key = now.strftime("%Y-%m-%d %H:%M")
+        if key == last_minute:
+            continue
+        if cron_matches(schedule, now):
+            last_minute = key
+            print(f"INFO: Running scheduled prod->dev sync ({schedule})", flush=True)
+            rc, _ = await asyncio.to_thread(_run_sync)
+            if rc == 0:
+                _restart_hass()
+
+
+async def _run_server() -> None:
+    enable_api = os.getenv("ENABLE_DEV_CONTROL_API", "false").lower() == "true"
+    sync_mode = os.getenv("SYNC_MODE", "off").lower()
+    if enable_api:
+        app = create_app()
+        runner = web.AppRunner(app)
+        await runner.setup()
+        port = int(os.getenv("DEV_CONTROL_PORT", "8125"))
+        site = web.TCPSite(runner, "0.0.0.0", port)
+        await site.start()
+        print(f"INFO: Dev Control API listening on port {port}", flush=True)
+    if sync_mode == "scheduled":
+        await _scheduler_loop()
+    else:
+        while True:
+            await asyncio.sleep(3600)
+
+
+if __name__ == "__main__":
+    asyncio.run(_run_server())

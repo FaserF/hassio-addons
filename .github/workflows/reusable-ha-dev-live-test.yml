@@ -1,0 +1,149 @@
+name: Reusable HA Dev Live Test
+
+on:
+  workflow_call:
+    inputs:
+      target_type:
+        description: "Target type to verify: integration or addon"
+        required: true
+        type: string
+      repo_name:
+        description: "Repository in owner/name format (e.g. FaserF/ha-db_infoscreen)"
+        required: true
+        type: string
+      ref:
+        description: "Git ref/tag to deploy and test"
+        required: true
+        type: string
+      integration_domain:
+        description: "Custom integration domain (required when target_type=integration)"
+        required: false
+        default: ""
+        type: string
+      addon_slug:
+        description: "Add-on slug (optional when target_type=addon)"
+        required: false
+        default: ""
+        type: string
+    secrets:
+      HA_DEV_URL:
+        required: false
+      HA_DEV_TOKEN:
+        required: false
+      HA_DEV_CONTROL_TOKEN:
+        required: false
+  workflow_dispatch:
+    inputs:
+      target_type:
+        description: "Target type to verify (integration or addon)"
+        required: true
+        default: "integration"
+        type: choice
+        options:
+          - integration
+          - addon
+      repo_name:
+        description: "Repository in owner/name format"
+        required: true
+        default: "FaserF/ha-db_infoscreen"
+        type: string
+      ref:
+        description: "Git ref/tag to test"
+        required: true
+        default: "main"
+        type: string
+      integration_domain:
+        description: "Custom integration domain"
+        required: false
+        default: "db_infoscreen"
+        type: string
+      addon_slug:
+        description: "Add-on slug"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  live-test:
+    name: "🧪 HA Dev Live Test (${{ inputs.repo_name }})"
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Check HA Dev reachability
+        id: check
+        env:
+          HA_DEV_URL: ${{ secrets.HA_DEV_URL }}
+          HA_DEV_TOKEN: ${{ secrets.HA_DEV_TOKEN }}
+        run: |
+          if [ -z "$HA_DEV_URL" ] || [ -z "$HA_DEV_TOKEN" ]; then
+            echo "::warning::HA_DEV_URL or HA_DEV_TOKEN secret missing — skipping live test."
+            echo "reachable=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          BASE_URL="${HA_DEV_URL%/}"
+          if curl -fsS --max-time 10 -H "Authorization: Bearer $HA_DEV_TOKEN" "$BASE_URL/api/" >/dev/null 2>&1; then
+            echo "reachable=true" >> "$GITHUB_OUTPUT"
+            echo "base_url=$BASE_URL" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::HA Dev instance at $BASE_URL is unreachable — skipping live test."
+            echo "reachable=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy integration to HA Dev & wait for restart
+        if: steps.check.outputs.reachable == 'true' && inputs.target_type == 'integration' && inputs.integration_domain != ''
+        env:
+          BASE_URL: ${{ steps.check.outputs.base_url }}
+          HA_DEV_TOKEN: ${{ secrets.HA_DEV_TOKEN }}
+          HA_DEV_CONTROL_TOKEN: ${{ secrets.HA_DEV_CONTROL_TOKEN }}
+          REPO_NAME: ${{ inputs.repo_name }}
+          REF: ${{ inputs.ref }}
+          DOMAIN: ${{ inputs.integration_domain }}
+        run: |
+          if [ -z "$HA_DEV_CONTROL_TOKEN" ]; then
+            echo "::warning::HA_DEV_CONTROL_TOKEN missing — skipping auto-deploy."
+            exit 0
+          fi
+          echo "Deploying $REPO_NAME@$REF (custom_components/$DOMAIN)..."
+          curl -fsS --max-time 60 \
+            -X POST \
+            -H "Authorization: Bearer $HA_DEV_CONTROL_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"repo\":\"$REPO_NAME\",\"ref\":\"$REF\",\"domain\":\"$DOMAIN\"}" \
+            "$BASE_URL/_dev_control/deploy-integration"
+          echo ""
+          sleep 5
+          for i in $(seq 1 24); do
+            if curl -fsS --max-time 10 -H "Authorization: Bearer $HA_DEV_TOKEN" "$BASE_URL/api/" >/dev/null 2>&1; then
+              echo "HA Dev is back online after ${i}x5s."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::HA Dev did not return within 120s after deploy."
+          exit 1
+
+      - name: Verify HA Dev health and error logs
+        if: steps.check.outputs.reachable == 'true'
+        env:
+          BASE_URL: ${{ steps.check.outputs.base_url }}
+          HA_DEV_TOKEN: ${{ secrets.HA_DEV_TOKEN }}
+          HA_DEV_CONTROL_TOKEN: ${{ secrets.HA_DEV_CONTROL_TOKEN }}
+          DOMAIN: ${{ inputs.integration_domain }}
+        run: |
+          CFG=$(curl -fsS --max-time 15 -H "Authorization: Bearer $HA_DEV_TOKEN" "$BASE_URL/api/config")
+          VERSION=$(echo "$CFG" | jq -r '.version // "unknown"')
+          STATE=$(echo "$CFG" | jq -r '.state // "unknown"')
+          echo "HA Dev version: $VERSION | state: $STATE"
+          test "$STATE" = "RUNNING"
+          if [ -n "$HA_DEV_CONTROL_TOKEN" ] && [ -n "$DOMAIN" ]; then
+            LOGS=$(curl -fsS --max-time 15 -H "Authorization: Bearer $HA_DEV_CONTROL_TOKEN" "$BASE_URL/_dev_control/logs?lines=200&level=ERROR" || echo '{"lines":[]}')
+            BAD=$(echo "$LOGS" | jq -r --arg d "custom_components.$DOMAIN" '.lines[] | select(contains($d))' || true)
+            if [ -n "$BAD" ]; then
+              echo "::warning::Errors mentioning custom_components.$DOMAIN found in HA Dev logs:"
+              echo "$BAD"
+              exit 1
+            fi
+          fi

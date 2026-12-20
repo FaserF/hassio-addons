@@ -1,18 +1,73 @@
 configuration:
   version:
     name: "Version"
-    description: "The version of Home Assistant to run (e.g. 2026.6.0)"
-  copy_host_data:
-    name: "Copy Host Data"
-    description: "Copy configuration data from the host Home Assistant instance."
-  enable_automations:
-    name: "Enable Automations"
-    description: "Enable automations in the test Home Assistant instance."
+    description: "The version of Home Assistant to run (e.g. 2026.12.3 or 2027.1.0b0)."
   log_level:
     name: "Log Level"
     description: "The log level for the addon."
+  instance_name:
+    name: "Instance Name"
+    description: "Friendly location name written to .storage/core.config (e.g. Smart Life (Dev))."
+  external_url:
+    name: "External URL"
+    description: "External HTTPS URL written to .storage/core.config."
+  internal_url:
+    name: "Internal URL"
+    description: "Internal HTTPS URL written to .storage/core.config."
+  trusted_proxies:
+    name: "Trusted Proxies"
+    description: "List of reverse proxy IP addresses/CIDRs written to .storage/http."
+  database_type:
+    name: "Database Type"
+    description: "Recorder database backend: sqlite (default), mariadb_addon (HA MariaDB app), or custom_db_url."
+  mariadb_database:
+    name: "MariaDB Database Name"
+    description: "Isolated database name for dev instance when using mariadb_addon (never use prod DB name)."
+  mariadb_username:
+    name: "MariaDB Username"
+    description: "Optional MariaDB username override. Leave empty to use HA Supervisor mysql service."
+  mariadb_password:
+    name: "MariaDB Password"
+    description: "Optional MariaDB password override. Leave empty to use HA Supervisor mysql service."
+  custom_db_url:
+    name: "Custom Recorder DB URL"
+    description: "Full SQLAlchemy database URL when database_type is set to custom_db_url."
+  copy_host_data:
+    name: "Copy Host Data (Legacy)"
+    description: "Legacy flag to sync host /config on startup (equivalent to sync_mode: on_startup)."
+  sync_mode:
+    name: "Prod-to-Dev Sync Mode"
+    description: "When to sync read-only /config from production: off, on_startup, or scheduled."
+  sync_schedule:
+    name: "Sync Cron Schedule"
+    description: "5-field cron expression used when sync_mode is scheduled (default: 0 3 * * *)."
+  enable_automations:
+    name: "Enable Automations"
+    description: "Keep automations enabled after sync. Disabled by default for safety."
+  isolate_recorder:
+    name: "Isolate Recorder"
+    description: "Rewrite recorder.db_url in configuration.yaml so dev never writes to prod database."
+  disable_integrations:
+    name: "Disable Prod-Colliding Integrations"
+    description: "Integration domains marked disabled_by=user after sync (notifications, backups, bots, etc.)."
+  preserve_dev_auth:
+    name: "Preserve Dev Auth & MCP"
+    description: "Preserve dev Long-Lived Access Tokens and mcp_server config entry across prod-to-dev syncs."
+  enable_dev_control_api:
+    name: "Enable Dev Control API"
+    description: "Run the authenticated Dev Control API on port 8125 for on-demand sync, logs, and integration deploy."
+  dev_control_token:
+    name: "Dev Control API Token"
+    description: "Bearer token required to authenticate calls to the Dev Control API."
+  ip_ban_enabled:
+    name: "IP Ban Enabled"
+    description: "Enable Home Assistant IP banning on failed login attempts."
+  login_attempts_threshold:
+    name: "Login Attempts Threshold"
+    description: "Maximum failed login attempts before IP ban is triggered."
   network:
-    name: Network
+    name: "Network"
     description: "Network configuration."
 network:
-  8123/tcp: Web Interface
+  8123/tcp: "Web Interface"
+  8125/tcp: "Dev Control API (Optional)"

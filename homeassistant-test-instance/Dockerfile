@@ -35,6 +35,7 @@ RUN \
         bash \
         curl \
         jq \
+        rsync \
         sed \
         libssl3 \
         libcrypto3
@@ -59,8 +60,9 @@ ENV \
     ADDON_SLUG="${ADDON_SLUG}" \
     ADDON_UNSUPPORTED="${ADDON_UNSUPPORTED}"
 
+COPY rootfs/usr/local/lib/ha-dev/ /usr/local/lib/ha-dev/
 COPY run.sh /run.sh
-RUN chmod a+x /run.sh
+RUN chmod a+x /run.sh /usr/local/lib/ha-dev/*.py
 
 EXPOSE 8123
 

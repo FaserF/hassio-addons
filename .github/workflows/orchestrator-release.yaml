@@ -1713,3 +1713,19 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.PAT || secrets.GITHUB_TOKEN }} # Needs delete:packages scope
           GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
+
+  # ================================================================================
+  # LIVE TEST: Verify released add-on compatibility against HA Dev (non-blocking)
+  # ================================================================================
+  ha-dev-live-test:
+    name: 🧪 HA Dev Live Test
+    needs: [detect, release]
+    if: always() && needs.release.result == 'success'
+    continue-on-error: true
+    uses: ./.github/workflows/reusable-ha-dev-live-test.yml
+    with:
+      target_type: addon
+      repo_name: ${{ github.repository }}
+      ref: master
+      addon_slug: ${{ needs.detect.outputs.Apps }}
+    secrets: inherit

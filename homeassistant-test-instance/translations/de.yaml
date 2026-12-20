@@ -1,18 +1,73 @@
 configuration:
   version:
     name: "Version"
-    description: "Die auszuführende Home Assistant Version (z.B. 2026.7.0)."
-  copy_host_data:
-    name: "Host-Daten kopieren"
-    description: "Konfigurationsdaten der Host-Home-Assistant-Instanz kopieren."
-  enable_automations:
-    name: "Automatisierungen aktivieren"
-    description: "Automatisierungen in der Test-Home-Assistant-Instanz aktivieren."
+    description: "Die auszuführende Home Assistant Version (z.B. 2026.12.3 oder 2027.1.0b0)."
   log_level:
     name: "Protokoll-Ebene"
     description: "Steuert den Schweregrad der im Protokoll angezeigten Meldungen."
+  instance_name:
+    name: "Instanzname"
+    description: "Anzeigename in .storage/core.config (z.B. Smart Life (Dev))."
+  external_url:
+    name: "Externe URL"
+    description: "Externe HTTPS-URL für .storage/core.config."
+  internal_url:
+    name: "Interne URL"
+    description: "Interne HTTPS-URL für .storage/core.config."
+  trusted_proxies:
+    name: "Vertrauenswürdige Proxies"
+    description: "Liste von Reverse-Proxy-IPs/CIDRs für .storage/http."
+  database_type:
+    name: "Datenbanktyp"
+    description: "Recorder-Datenbank: sqlite (Standard), mariadb_addon (HA MariaDB App) oder custom_db_url."
+  mariadb_database:
+    name: "MariaDB-Datenbankname"
+    description: "Isolierter Datenbankname für die Dev-Instanz (niemals den Prod-Datenbanknamen verwenden)."
+  mariadb_username:
+    name: "MariaDB-Benutzername"
+    description: "Optionaler MariaDB-Benutzername. Leer lassen für automatische HA-Service-Erkennung."
+  mariadb_password:
+    name: "MariaDB-Passwort"
+    description: "Optionales MariaDB-Passwort. Leer lassen für automatische HA-Service-Erkennung."
+  custom_db_url:
+    name: "Benutzerdefinierte Recorder-DB-URL"
+    description: "Vollständige SQLAlchemy-Datenbank-URL bei database_type=custom_db_url."
+  copy_host_data:
+    name: "Host-Daten kopieren (Legacy)"
+    description: "Legacy-Option zum Synchronisieren von /config beim Start."
+  sync_mode:
+    name: "Prod-zu-Dev-Sync-Modus"
+    description: "Wann /config (nur lesend) synchronisiert wird: off, on_startup oder scheduled."
+  sync_schedule:
+    name: "Sync-Cron-Zeitplan"
+    description: "5-teiliger Cron-Ausdruck für sync_mode=scheduled (Standard: 0 3 * * *)."
+  enable_automations:
+    name: "Automatisierungen aktivieren"
+    description: "Automatisierungen nach dem Sync aktiviert lassen (aus Sicherheitsgründen standardmäßig aus)."
+  isolate_recorder:
+    name: "Recorder isolieren"
+    description: "Schreibt recorder.db_url in configuration.yaml um, damit Dev niemals die Prod-DB berührt."
+  disable_integrations:
+    name: "Konflikt-Integrationen deaktivieren"
+    description: "Integrationen, die nach dem Sync mit disabled_by=user deaktiviert werden."
+  preserve_dev_auth:
+    name: "Dev-Auth & MCP behalten"
+    description: "Bewahrt Dev-LLAT-Tokens und den mcp_server-Eintrag über Prod-zu-Dev-Syncs hinweg auf."
+  enable_dev_control_api:
+    name: "Dev Control API aktivieren"
+    description: "Startet die authentifizierte Dev Control API auf Port 8125 (Sync, Logs, Integration-Deploy)."
+  dev_control_token:
+    name: "Dev Control API Token"
+    description: "Bearer-Token zur Authentifizierung gegen die Dev Control API."
+  ip_ban_enabled:
+    name: "IP-Sperre aktivieren"
+    description: "Aktiviert Home Assistant IP-Bans nach fehlgeschlagenen Logins."
+  login_attempts_threshold:
+    name: "Max. Login-Versuche"
+    description: "Maximale fehlgeschlagene Anmeldeversuche vor einer IP-Sperre."
   network:
     name: "Netzwerk"
     description: "Netzwerkkonfiguration."
 network:
   8123/tcp: "Benutzeroberfläche"
+  8125/tcp: "Dev Control API (Optional)"

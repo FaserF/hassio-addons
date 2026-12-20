@@ -1,0 +1,210 @@
+"""Unit tests for homeassistant-test-instance sync/isolation and dev control API."""
+
+from __future__ import annotations
+
+import datetime as dt
+import importlib.util
+import io
+import json
+import os
+import sys
+import tarfile
+from pathlib import Path
+
+import pytest
+from aiohttp.test_utils import TestClient, TestServer
+
+LIB_DIR = (
+    Path(__file__).resolve().parent.parent
+    / "homeassistant-test-instance"
+    / "rootfs"
+    / "usr"
+    / "local"
+    / "lib"
+    / "ha-dev"
+)
+
+
+def _load_module(name: str, filename: str):
+    spec = importlib.util.spec_from_file_location(name, LIB_DIR / filename)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+sync_mod = _load_module("ha_dev_sync", "sync_from_prod.py")
+ctrl_mod = _load_module("ha_dev_ctrl", "dev_control_server.py")
+
+
+def test_build_recorder_db_url_sqlite(tmp_path: Path) -> None:
+    url = sync_mod.build_recorder_db_url("sqlite", tmp_path)
+    assert url.startswith("sqlite:///")
+    assert url.endswith("/home-assistant_v2.db")
+
+
+def test_build_recorder_db_url_mariadb_rejects_prod_db(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="prod DB"):
+        sync_mod.build_recorder_db_url(
+            "mariadb_addon",
+            tmp_path,
+            mariadb_host="core-mariadb",
+            mariadb_database="home",
+            mariadb_username="u",
+            mariadb_password="p",
+        )
+
+
+def test_build_recorder_db_url_mariadb_encodes_password(tmp_path: Path) -> None:
+    url = sync_mod.build_recorder_db_url(
+        "mariadb_addon",
+        tmp_path,
+        mariadb_host="core-mariadb",
+        mariadb_port="3306",
+        mariadb_database="homeassistant_dev",
+        mariadb_username="devuser",
+        mariadb_password="p@ss#word/1",
+    )
+    assert url == "mysql://devuser:p%40ss%23word%2F1@core-mariadb:3306/homeassistant_dev?charset=utf8mb4"
+
+
+def test_patch_recorder_db_url_preserves_secret_tags(tmp_path: Path) -> None:
+    cfg = tmp_path / "configuration.yaml"
+    cfg.write_text(
+        "homeassistant:\n"
+        "  name: Test\n"
+        "recorder:\n"
+        "  db_url: !secret recorder_db_url\n"
+        "  commit_interval: 5\n"
+        "api:\n"
+        "  token: !secret api_tok\n",
+        encoding="utf-8",
+    )
+    ok = sync_mod.patch_recorder_db_url(cfg, "sqlite:////data/homeassistant/home-assistant_v2.db")
+    assert ok is True
+    text = cfg.read_text(encoding="utf-8")
+    assert "sqlite:////data/homeassistant/home-assistant_v2.db" in text
+    assert "!secret recorder_db_url" not in text
+    assert "!secret api_tok" in text
+    assert "commit_interval: 5" in text
+
+
+def test_disable_automations_and_core_config_and_integrations(tmp_path: Path) -> None:
+    (tmp_path / "automations.yaml").write_text(
+        "- id: a1\n  alias: Test\n  trigger: []\n  action: []\n",
+        encoding="utf-8",
+    )
+    storage = tmp_path / ".storage"
+    storage.mkdir()
+    (storage / "core.restore_state").write_text(
+        json.dumps({"data": [{"state": {"entity_id": "automation.test", "state": "on"}}]}),
+        encoding="utf-8",
+    )
+    (storage / "core.config").write_text(
+        json.dumps({"data": {"location_name": "Prod", "external_url": "https://prod.example"}}),
+        encoding="utf-8",
+    )
+    (storage / "core.config_entries").write_text(
+        json.dumps(
+            {
+                "data": {
+                    "entries": [
+                        {"entry_id": "1", "domain": "telegram_bot", "disabled_by": None},
+                        {"entry_id": "2", "domain": "sun", "disabled_by": None},
+                    ]
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    sync_mod.disable_automations(tmp_path)
+    sync_mod.update_core_config(
+        tmp_path,
+        instance_name="Dev HA",
+        external_url="https://dev.example",
+        internal_url="https://dev.local",
+    )
+    sync_mod.update_http_storage(tmp_path, ["127.0.0.1"], True, 5)
+    disabled = sync_mod.disable_integrations(tmp_path, ["telegram_bot"])
+
+    assert disabled == 1
+    assert "initial_state: false" in (tmp_path / "automations.yaml").read_text(encoding="utf-8")
+    restore = json.loads((storage / "core.restore_state").read_text(encoding="utf-8"))
+    assert restore["data"][0]["state"]["state"] == "off"
+    core_cfg = json.loads((storage / "core.config").read_text(encoding="utf-8"))
+    assert core_cfg["data"]["location_name"] == "Dev HA"
+    assert core_cfg["data"]["external_url"] == "https://dev.example"
+    http_cfg = json.loads((storage / "http").read_text(encoding="utf-8"))
+    assert http_cfg["data"]["use_x_forwarded_for"] is True
+    assert http_cfg["data"]["ip_ban_enabled"] is True
+
+
+def test_snapshot_and_restore_dev_auth(tmp_path: Path) -> None:
+    storage = tmp_path / ".storage"
+    storage.mkdir()
+    backup = tmp_path / "dev_auth_backup.json"
+    (storage / "auth").write_text(
+        json.dumps(
+            {
+                "data": {
+                    "refresh_tokens": [
+                        {"id": "dev1", "token_type": "long_lived_access_token", "client_name": "hermes-ci-dev"},
+                        {"id": "prod1", "token_type": "long_lived_access_token", "client_name": "phone"},
+                    ]
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    (storage / "core.config_entries").write_text(
+        json.dumps({"data": {"entries": [{"entry_id": "mcp1", "domain": "mcp_server"}]}}),
+        encoding="utf-8",
+    )
+
+    sync_mod.snapshot_dev_auth(tmp_path, backup)
+    # Simulate prod overwrite
+    (storage / "auth").write_text(json.dumps({"data": {"refresh_tokens": []}}), encoding="utf-8")
+    (storage / "core.config_entries").write_text(json.dumps({"data": {"entries": []}}), encoding="utf-8")
+    sync_mod.restore_dev_auth(tmp_path, backup)
+
+    auth = json.loads((storage / "auth").read_text(encoding="utf-8"))
+    assert [t["id"] for t in auth["data"]["refresh_tokens"]] == ["dev1"]
+    entries = json.loads((storage / "core.config_entries").read_text(encoding="utf-8"))
+    assert [e["entry_id"] for e in entries["data"]["entries"]] == ["mcp1"]
+
+
+def test_cron_matches() -> None:
+    assert ctrl_mod.cron_matches("0 3 * * *", dt.datetime(2026, 12, 21, 3, 0))
+    assert not ctrl_mod.cron_matches("0 3 * * *", dt.datetime(2026, 12, 21, 3, 1))
+
+
+def test_extract_integration(tmp_path: Path) -> None:
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+        payload = b"DOMAIN = 'demo'\n"
+        info = tarfile.TarInfo("repo-main/custom_components/demo/const.py")
+        info.size = len(payload)
+        tf.addfile(info, io.BytesIO(payload))
+    dest = tmp_path / "custom_components" / "demo"
+    assert ctrl_mod._extract_integration(buf.getvalue(), "demo", dest) is True
+    assert (dest / "const.py").read_bytes() == b"DOMAIN = 'demo'\n"
+
+
+@pytest.mark.asyncio
+async def test_dev_control_api_auth_and_allowlist() -> None:
+    app = ctrl_mod.create_app(control_token="secret-token")
+    async with TestClient(TestServer(app)) as client:
+        r_health = await client.get("/health")
+        assert r_health.status == 200
+
+        r_unauth = await client.post("/sync")
+        assert r_unauth.status == 401
+
+        r_bad_repo = await client.post(
+            "/deploy-integration",
+            headers={"Authorization": "Bearer secret-token"},
+            json={"repo": "evil/repo", "ref": "main", "domain": "demo"},
+        )
+        assert r_bad_repo.status == 400
