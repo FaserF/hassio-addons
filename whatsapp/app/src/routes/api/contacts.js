@@ -92,7 +92,11 @@ export function registerContactRoutes(app) {
         };
         if (req.body.participant) {
           key.participant = getJid(req.body.participant);
-        } else if (jid.endsWith('@g.us') && Array.isArray(req.body.participants) && req.body.participants.length > 0) {
+        } else if (
+          jid.endsWith('@g.us') &&
+          Array.isArray(req.body.participants) &&
+          req.body.participants.length > 0
+        ) {
           key.participant = getJid(req.body.participants[0]);
         }
         await session.sock.readMessages([key]);
