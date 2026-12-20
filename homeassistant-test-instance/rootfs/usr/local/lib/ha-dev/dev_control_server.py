@@ -182,21 +182,15 @@ def create_app(control_token: str | None = None) -> web.Application:
         async with ClientSession(timeout=timeout) as session:
             async with session.get(url) as resp:
                 if resp.status != 200:
-                    return web.json_response(
-                        {"error": f"failed to download tarball ({resp.status})"}, status=502
-                    )
+                    return web.json_response({"error": f"failed to download tarball ({resp.status})"}, status=502)
                 tar_bytes = await resp.read()
 
         dest = CONFIG_DIR / "custom_components" / domain
         extracted = await asyncio.to_thread(_extract_integration, tar_bytes, domain, dest)
         if not extracted:
-            return web.json_response(
-                {"error": f"custom_components/{domain} not found in archive"}, status=404
-            )
+            return web.json_response({"error": f"custom_components/{domain} not found in archive"}, status=404)
         restarted = _restart_hass()
-        return web.json_response(
-            {"ok": True, "repo": repo, "ref": ref, "domain": domain, "restarted": restarted}
-        )
+        return web.json_response({"ok": True, "repo": repo, "ref": ref, "domain": domain, "restarted": restarted})
 
     async def logs_handler(request: web.Request) -> web.Response:
         if not _check_auth(request, token):

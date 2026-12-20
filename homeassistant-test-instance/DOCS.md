@@ -7,6 +7,7 @@ A standalone Home Assistant Core instance (beta-ready) for testing integrations,
 Configure the app via the **Configuration** tab in the Home Assistant App page.
 
 Key features:
+
 - **Read-only prod mount (`/config:ro`)**: Never mutates your production Home Assistant directory.
 - **Database options (`database_type`)**:
   - `sqlite` (default): Local SQLite file inside `/data/homeassistant/home-assistant_v2.db`.
