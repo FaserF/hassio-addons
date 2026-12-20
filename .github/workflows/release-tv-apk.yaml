@@ -26,7 +26,7 @@ jobs:
       project_dir: "media-hub/android-tv"
       apk_filename: "revera-media-hub-aio.apk"
       artifact_name: "revera-aio-android-apk"
-      gradle_version: "8.13"
+      gradle_version: "8.14.2"
       gradle_args: "-PBASE_URL=http://homeassistant.local:8198"
       sync_repo: "FaserF/ha-revera"
       sync_tag: ${{ inputs.tag }}
