@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-20T13:08:53.405567",
+  "timestamp": "2026-12-20T13:17:03.060857",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -108,7 +108,6 @@
           "antigravity-headless/DOCS.md"
         ],
         "rootfs": [
-          "antigravity-headless/rootfs/opt/antigravity-api/__init__.py",
           "antigravity-headless/rootfs/opt/antigravity-api/addon_auth.py",
           "antigravity-headless/rootfs/opt/antigravity-api/auth.py",
           "antigravity-headless/rootfs/opt/antigravity-api/cli_updater.py",
