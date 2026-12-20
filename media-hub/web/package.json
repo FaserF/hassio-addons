@@ -9,12 +9,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "motion": "^15.0.0",
     "lucide-react": "^1.0.0",
+    "motion": "^15.0.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "@faserf/tokens": "^2.1.0",
-    "@faserf/addon-ui": "^2.1.0"
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
@@ -22,6 +20,7 @@
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.7.2",
-    "vite": "^6.0.6"
+    "vite": "^6.0.6",
+    "vite-plugin-pwa": "^0.21.2"
   }
 }

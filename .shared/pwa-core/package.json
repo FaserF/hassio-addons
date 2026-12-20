@@ -1,0 +1,52 @@
+{
+  "name": "@faserf/pwa-core",
+  "version": "3.0.0",
+  "description": "Zero-dependency FaserF PWA, Offline Mutation Queue, Network Supervisor, Adaptive Performance Engine & Dynamic Status Favicon",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FaserF/repo-template.git",
+    "directory": "frontend-template/pwa-core"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./offline-queue": {
+      "types": "./dist/offline-queue.d.ts",
+      "import": "./dist/offline-queue.js"
+    },
+    "./network-supervisor": {
+      "types": "./dist/network-supervisor.d.ts",
+      "import": "./dist/network-supervisor.js"
+    },
+    "./performance-engine": {
+      "types": "./dist/performance-engine.d.ts",
+      "import": "./dist/performance-engine.js"
+    },
+    "./favicon-status": {
+      "types": "./dist/favicon-status.d.ts",
+      "import": "./dist/favicon-status.js"
+    },
+    "./vite-pwa-preset": {
+      "types": "./dist/vite-pwa-preset.d.ts",
+      "import": "./dist/vite-pwa-preset.js"
+    },
+    "./sw-custom.js": "./src/sw-custom.js"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.build.json --noEmit",
+    "build": "tsc -p tsconfig.build.json && node ../fix-esm-ext.mjs dist"
+  },
+  "files": [
+    "dist/",
+    "src/sw-custom.js"
+  ]
+}

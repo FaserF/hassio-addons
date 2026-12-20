@@ -59,9 +59,7 @@ export function DashboardView({ data, sessionId, onRefresh, onNotify, onConfirm,
           </h2>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-              connected
-                ? "bg-[#00a884]/15 text-[#25d366]"
-                : "bg-amber-500/15 text-amber-400"
+              connected ? "bg-[#00a884]/15 text-[#25d366]" : "bg-amber-500/15 text-amber-400"
             }`}
           >
             {connected ? <CheckCircle2 className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
@@ -75,17 +73,24 @@ export function DashboardView({ data, sessionId, onRefresh, onNotify, onConfirm,
 
         {data?.deviceInfo && connected && (
           <div className="mb-4 rounded-xl border border-[var(--faserf-glass-border)] bg-white/[0.03] p-3 text-xs">
-            <div className="font-semibold">{data.deviceInfo.name || "WhatsApp Account"}</div>
-            <div className="text-[var(--secondary-text-color)]">
+            <div className="truncate font-semibold">{data.deviceInfo.name || "WhatsApp Account"}</div>
+            <div className="truncate text-[var(--secondary-text-color)]">
               +{data.deviceInfo.number || "—"} {data.deviceInfo.status ? `• ${data.deviceInfo.status}` : ""}
             </div>
           </div>
         )}
 
         {!connected && data?.currentQR && (
-          <div className="mb-4 flex flex-col items-center gap-2 rounded-2xl border border-[var(--faserf-glass-border)] bg-white p-4">
-            <QrCode className="h-4 w-4 text-[#0b141a]" />
-            <img src={data.currentQR} alt="WhatsApp Pairing QR Code" className="h-48 w-48 max-w-full rounded-lg object-contain" />
+          <div className="mb-4 flex flex-col items-center gap-2 rounded-2xl border border-[var(--faserf-glass-border)] bg-white p-4 text-[#0b141a]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold">
+              <QrCode className="h-4 w-4" />
+              <span>{t("dashboard.scan_qr", "Scan QR with WhatsApp")}</span>
+            </div>
+            <img
+              src={data.currentQR}
+              alt="WhatsApp Pairing QR Code"
+              className="aspect-square w-48 max-w-full rounded-lg object-contain sm:w-52"
+            />
           </div>
         )}
 
@@ -134,20 +139,22 @@ export function DashboardView({ data, sessionId, onRefresh, onNotify, onConfirm,
 
         <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-[var(--secondary-text-color)]">
           <span className="inline-flex items-center gap-1">
-            {t("dashboard.uptime", "Uptime")}: <strong className="text-[var(--primary-text-color)]">{formatUptime(data?.uptimeSeconds)}</strong>
+            {t("dashboard.uptime", "Uptime")}:{" "}
+            <strong className="text-[var(--primary-text-color)]">{formatUptime(data?.uptimeSeconds)}</strong>
             <InfoTooltip text={t("dashboard.tooltip_uptime", "Time elapsed since this addon was last started.")} />
           </span>
           <span className="inline-flex items-center gap-1">
-            {t("dashboard.reconnections", "Reconnects")}: <strong className="text-[var(--primary-text-color)]">{stats.reconnects ?? 0}</strong>
+            {t("dashboard.reconnections", "Reconnects")}:{" "}
+            <strong className="text-[var(--primary-text-color)]">{stats.reconnects ?? 0}</strong>
             <InfoTooltip text={t("dashboard.tooltip_reconnections", "Automatic reconnect attempts to WhatsApp servers.")} />
           </span>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <button
             type="button"
             onClick={onRefresh}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--faserf-glass-border)] bg-white/[0.06] px-3 py-2 text-xs font-semibold transition-colors hover:bg-white/[0.12]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--faserf-glass-border)] bg-white/[0.06] px-3 py-2 text-xs font-semibold transition-colors hover:bg-white/[0.12] sm:flex-1"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             {t("common.refresh", "Refresh")}
@@ -168,7 +175,7 @@ export function DashboardView({ data, sessionId, onRefresh, onNotify, onConfirm,
                 },
               )
             }
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--faserf-accent)]/20 px-3 py-2 text-xs font-semibold text-[var(--faserf-accent-strong)] transition-colors hover:bg-[var(--faserf-accent)]/30"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--faserf-accent)]/20 px-3 py-2 text-xs font-semibold text-[var(--faserf-accent-strong)] transition-colors hover:bg-[var(--faserf-accent)]/30 sm:flex-1"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Restart
@@ -217,7 +224,7 @@ export function DashboardView({ data, sessionId, onRefresh, onNotify, onConfirm,
               <SettingToggle
                 ariaLabel={t("autoresponder.master_switch", "Enable Auto Responder")}
                 checked={ar.enabled}
-                onChange={(v) => saveAr({ ...ar, enabled: v })}
+                onChange={(v) => void saveAr({ ...ar, enabled: v })}
               />
             }
           />
@@ -231,7 +238,7 @@ export function DashboardView({ data, sessionId, onRefresh, onNotify, onConfirm,
                   { value: "true", label: t("autoresponder.direct_only", "Direct Messages Only (1:1)") },
                   { value: "false", label: t("autoresponder.all_chats", "Direct Messages & Groups") },
                 ]}
-                onChange={(v) => saveAr({ ...ar, directOnly: v === "true" })}
+                onChange={(v) => void saveAr({ ...ar, directOnly: v === "true" })}
               />
             }
           />
@@ -245,26 +252,28 @@ export function DashboardView({ data, sessionId, onRefresh, onNotify, onConfirm,
                   { value: "true", label: t("autoresponder.once_per_contact", "Once per contact") },
                   { value: "false", label: t("autoresponder.every_message", "Every message") },
                 ]}
-                onChange={(v) => saveAr({ ...ar, oncePerContact: v === "true" })}
+                onChange={(v) => void saveAr({ ...ar, oncePerContact: v === "true" })}
               />
             }
           />
-          <SettingRow
-            title={t("autoresponder.message_label", "Reply Message")}
-            right={
-              <div className="flex w-44 min-w-0 items-center gap-2 sm:w-56">
-                <Umbrella className="hidden h-4 w-4 shrink-0 text-[var(--faserf-accent)] sm:block" />
-                <input
-                  type="text"
-                  value={ar.message || ""}
-                  onChange={(e) => setAr({ ...ar, message: e.target.value })}
-                  onBlur={() => saveAr(ar)}
-                  placeholder="I am currently away..."
-                  className="w-full min-w-0 rounded-lg border border-[var(--faserf-glass-border)] bg-[var(--faserf-surface-3)] px-2.5 py-1.5 text-xs focus:outline-none"
-                />
-              </div>
-            }
-          />
+          <div className="space-y-2 border-t border-[var(--faserf-glass-border)] px-1 pt-3">
+            <label
+              htmlFor="ar-reply-msg"
+              className="flex items-center gap-1.5 text-xs font-semibold text-[var(--primary-text-color)]"
+            >
+              <Umbrella className="h-3.5 w-3.5 shrink-0 text-[var(--faserf-accent)]" />
+              {t("autoresponder.message_label", "Reply Message")}
+            </label>
+            <textarea
+              id="ar-reply-msg"
+              rows={2}
+              value={ar.message || ""}
+              onChange={(e) => setAr({ ...ar, message: e.target.value })}
+              onBlur={() => void saveAr(ar)}
+              placeholder="I am currently away..."
+              className="w-full resize-y rounded-xl border border-[var(--faserf-glass-border)] bg-[var(--faserf-surface-3)] px-3 py-2 text-xs focus:outline-none"
+            />
+          </div>
         </SettingsSection>
       </div>
     </div>

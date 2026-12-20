@@ -1,0 +1,12 @@
+{
+  "profileUrl": "https://github.com/FaserF",
+  "sponsorUrl": "https://fabiseitz.de/sponsor.html",
+  "attributionUrl": "https://github.com/FaserF/repo-template",
+  "attributionLabel": "FaserF/repo-template",
+  "aiNotice": "AI Transparency: Artificial intelligence assists in developing, reviewing, and maintaining FaserF open-source repositories under human oversight.",
+  "themes": ["auto", "dark", "oled", "light", "minimal"],
+  "defaultLanguages": [
+    { "code": "en", "label": "English" },
+    { "code": "de", "label": "Deutsch" }
+  ]
+}

@@ -1,27 +1,92 @@
-/* Framework-agnostic 120+Hz FaserF Design Tokens (HA 2026.12+ Adaptive + OLED + Minimal) */
+/* Framework-agnostic 120+Hz FaserF Design Tokens v3.0.0 (Unified fabiseitz.de + HA 2026.12+ + CUSM Motion/Perf/Resilience) */
 :root {
+  /* Motion & Spring Physics (120+Hz GPU Composited) */
   --faserf-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --faserf-spring-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
-  --faserf-spring-slow: 320ms cubic-bezier(0.19, 1, 0.22, 1);
+  --faserf-spring-slow: 360ms cubic-bezier(0.19, 1, 0.22, 1);
+  --faserf-spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --faserf-ease-nonlinear: cubic-bezier(0.8, 0, 0.2, 1);
+  --faserf-ease-menu: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  --faserf-surface-1: var(--ha-panel-background, var(--primary-background-color, #0f1116));
-  --faserf-surface-2: var(--ha-card-background, var(--card-background-color, #14171f));
-  --faserf-surface-3: var(--secondary-background-color, rgba(127, 127, 127, 0.08));
+  /* Z-Index Scale */
+  --faserf-z-dropdown: 40;
+  --faserf-z-modal: 50;
+  --faserf-z-toast: 100;
 
-  --faserf-glass-bg: color-mix(in srgb, var(--faserf-surface-2) 76%, transparent);
+  /* Unified Cyan/Turquoise Signature Accent (per-project override via --primary-color or --faserf-accent) */
+  --faserf-accent-h: 195;
+  --faserf-accent-s: 85%;
+  --faserf-accent-l: 60%;
+  --faserf-accent: var(--primary-color, #03a9f4);
+  --faserf-accent-dark: color-mix(in srgb, var(--faserf-accent) 84%, #000000);
+  --faserf-accent-light: color-mix(in srgb, var(--faserf-accent) 72%, #ffffff);
+  --faserf-accent-alpha: color-mix(in srgb, var(--faserf-accent) 14%, transparent);
+  --faserf-accent-glow: color-mix(in srgb, var(--faserf-accent) 28%, transparent);
+  --faserf-accent-2: #6366f1;
+  --faserf-ok: #22c55e;
+  --faserf-warn: #f59e0b;
+  --faserf-err: #ef4444;
+
+  /* Spacing Scale (from fabiseitz.de) */
+  --faserf-space-xs: 0.5rem;
+  --faserf-space-sm: 0.75rem;
+  --faserf-space-md: 1rem;
+  --faserf-space-lg: 1.5rem;
+  --faserf-space-xl: 2rem;
+  --faserf-space-2xl: 3rem;
+  --faserf-space-3xl: 4rem;
+  --faserf-space-4xl: 6rem;
+
+  /* Typography Scale (Inter + IBM Plex Sans/Mono) */
+  --faserf-font-sans: "Inter", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --faserf-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --faserf-text-xs: 0.75rem;
+  --faserf-text-sm: 0.875rem;
+  --faserf-text-base: 1rem;
+  --faserf-text-lg: 1.125rem;
+  --faserf-text-xl: 1.25rem;
+  --faserf-text-2xl: 1.5rem;
+  --faserf-text-3xl: clamp(1.75rem, 3vw, 2.15rem);
+  --faserf-text-4xl: clamp(2.1rem, 4vw, 2.65rem);
+  --faserf-text-5xl: clamp(2.45rem, 5vw, 3.25rem);
+  --faserf-text-6xl: clamp(2.75rem, 6vw, 4rem);
+  --faserf-leading-tight: 1.18;
+  --faserf-leading-normal: 1.55;
+  --faserf-leading-relaxed: 1.75;
+
+  /* Layout & Centralized Navigation Chrome Contract (propagate changes via Renovate) */
+  --faserf-container-max: 1200px;
+  --faserf-nav-height: 4.25rem;
+  --faserf-nav-position: top;
+  --faserf-nav-blur: blur(24px) saturate(180%);
+  --faserf-nav-bg: color-mix(in srgb, var(--faserf-surface-2) 78%, transparent);
+  --faserf-footer-bg: color-mix(in srgb, var(--faserf-surface-2) 65%, transparent);
+
+  /* Surfaces & Glassmorphism */
+  --faserf-surface-1: var(--ha-panel-background, var(--primary-background-color, #070a0f));
+  --faserf-surface-2: var(--ha-card-background, var(--card-background-color, #0f141d));
+  --faserf-surface-3: var(--secondary-background-color, rgba(255, 255, 255, 0.06));
+  --faserf-text-primary: var(--primary-text-color, #f3f6fb);
+  --faserf-text-secondary: var(--secondary-text-color, #94a3b8);
+
+  --faserf-glass-bg: color-mix(in srgb, var(--faserf-surface-2) 74%, transparent);
   --faserf-glass-elevated: color-mix(in srgb, var(--faserf-surface-2) 88%, transparent);
-  --faserf-glass-border: color-mix(in srgb, var(--primary-text-color, #ffffff) 11%, transparent);
-  --faserf-glass-highlight: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color, #ffffff) 9%, transparent);
+  --faserf-glass-border: color-mix(in srgb, var(--faserf-text-primary) 11%, transparent);
+  --faserf-glass-highlight: inset 0 1px 0 color-mix(in srgb, var(--faserf-text-primary) 9%, transparent);
   --faserf-glass-blur: blur(28px) saturate(170%);
 
+  /* Radii */
   --faserf-radius-sm: 10px;
   --faserf-radius-md: var(--ha-card-border-radius, 14px);
   --faserf-radius-lg: 18px;
+  --faserf-radius-xl: 24px;
   --faserf-radius-pill: 999px;
 
-  --faserf-focus-ring: 0 0 0 2px color-mix(in srgb, var(--primary-color, #03a9f4) 45%, transparent);
-  --faserf-shadow-soft: 0 8px 28px rgba(0, 0, 0, 0.16);
-  --faserf-shadow-float: 0 14px 36px rgba(0, 0, 0, 0.42);
+  /* Elevation & Focus */
+  --faserf-focus-ring: 0 0 0 2px color-mix(in srgb, var(--faserf-accent) 50%, transparent);
+  --faserf-shadow-soft: 0 8px 28px rgba(0, 0, 0, 0.18);
+  --faserf-shadow-float: 0 18px 44px rgba(0, 0, 0, 0.42);
+  --faserf-shadow-glow: 0 10px 32px var(--faserf-accent-glow);
 
   /* HA 2026.12+ list spacing defaults */
   --ha-list-padding: 8px 0;
@@ -29,9 +94,9 @@
 }
 
 [data-theme="oled"] {
-  --faserf-glass-bg: rgba(255, 255, 255, 0.055);
-  --faserf-glass-elevated: rgba(26, 26, 32, 0.78);
-  --faserf-glass-border: rgba(255, 255, 255, 0.12);
+  --faserf-glass-bg: rgba(14, 14, 18, 0.8);
+  --faserf-glass-elevated: rgba(20, 20, 26, 0.9);
+  --faserf-glass-border: rgba(255, 255, 255, 0.13);
   --faserf-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
@@ -60,20 +125,61 @@
   transition:
     transform var(--faserf-spring-slow),
     opacity 220ms var(--faserf-spring),
-    background-color 160ms ease,
-    border-color 160ms ease;
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 220ms var(--faserf-spring);
 }
+
+/* Modern Glass Surface & Interactive Card */
+.faserf-glass {
+  background: var(--faserf-glass-bg);
+  border: 1px solid var(--faserf-glass-border);
+  box-shadow: var(--faserf-glass-highlight), var(--faserf-shadow-soft);
+  backdrop-filter: var(--faserf-glass-blur);
+  -webkit-backdrop-filter: var(--faserf-glass-blur);
+}
+
+.faserf-card-interactive {
+  transition:
+    transform 280ms var(--faserf-spring),
+    border-color 200ms ease,
+    box-shadow 280ms var(--faserf-spring),
+    background-color 200ms ease;
+}
+
+.faserf-card-interactive:hover {
+  transform: translate3d(0, -3px, 0);
+  border-color: color-mix(in srgb, var(--faserf-accent) 45%, var(--faserf-glass-border));
+  box-shadow: var(--faserf-glass-highlight), var(--faserf-shadow-float), 0 0 24px var(--faserf-accent-alpha);
+}
+
+/* Scroll-Reveal Animation System (hooked via IntersectionObserver) */
+.faserf-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.985);
+  transition:
+    opacity 540ms var(--faserf-spring),
+    transform 540ms var(--faserf-spring);
+  will-change: transform, opacity;
+}
+
+.faserf-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.faserf-stagger > *:nth-child(1) { transition-delay: 0ms; }
+.faserf-stagger > *:nth-child(2) { transition-delay: 60ms; }
+.faserf-stagger > *:nth-child(3) { transition-delay: 120ms; }
+.faserf-stagger > *:nth-child(4) { transition-delay: 180ms; }
+.faserf-stagger > *:nth-child(5) { transition-delay: 240ms; }
+.faserf-stagger > *:nth-child(6) { transition-delay: 300ms; }
 
 @keyframes faserf-shimmer {
-  0% {
-    transform: translate3d(-100%, 0, 0);
-  }
-  100% {
-    transform: translate3d(100%, 0, 0);
-  }
+  0% { transform: translate3d(-100%, 0, 0); }
+  100% { transform: translate3d(100%, 0, 0); }
 }
 
-/* Zero-paint GPU shimmer using ::after transform rather than background-position */
 .faserf-skeleton {
   position: relative;
   overflow: hidden;
@@ -84,12 +190,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.11) 50%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.11) 50%, transparent 100%);
   animation: faserf-shimmer 1.35s var(--faserf-spring) infinite;
   will-change: transform;
 }
@@ -106,12 +207,11 @@
 }
 
 .faserf-tab-enter {
-  animation: faserf-tab-enter 240ms var(--faserf-spring) both;
+  animation: faserf-tab-enter 260ms var(--faserf-spring) both;
 }
 
 @keyframes faserf-ambient-glow {
-  0%,
-  100% {
+  0%, 100% {
     opacity: 0.55;
     transform: scale(1) translate3d(0, 0, 0);
   }
@@ -122,17 +222,13 @@
 }
 
 .faserf-ambient-glow {
-  animation: faserf-ambient-glow 8s ease-in-out infinite;
+  animation: faserf-ambient-glow 9s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
 @keyframes faserf-vinyl-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .faserf-vinyl-spin {
@@ -140,13 +236,227 @@
   will-change: transform;
 }
 
+/* ── v3.0 Non-Linear Motion, Feedback & Menu Animations (ported from CUSM) ── */
+@keyframes faserf-nonlinear-spin {
+  0% { transform: rotate(0deg); }
+  50% { transform: rotate(270deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes faserf-nonlinear-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.985); }
+  50% { opacity: 0.95; transform: scale(1.015); }
+}
+
+@keyframes faserf-menu-in {
+  from { opacity: 0; transform: translate3d(-4px, 0, 0) scale(0.98); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes faserf-menu-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.95); }
+}
+
+@keyframes faserf-scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes faserf-slide-up {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes faserf-slide-down {
+  from { opacity: 0; transform: translate3d(0, -12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes faserf-shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+  40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+@keyframes faserf-skeleton-glow {
+  0%, 100% {
+    box-shadow: 0 0 6px 0 var(--faserf-accent-alpha), inset 0 0 3px 0 var(--faserf-accent-alpha);
+    border-color: var(--faserf-glass-border);
+  }
+  50% {
+    box-shadow: 0 0 16px 4px var(--faserf-accent-alpha), inset 0 0 8px 2px var(--faserf-accent-alpha);
+    border-color: var(--faserf-accent);
+  }
+}
+
+.faserf-nonlinear-spin {
+  animation: faserf-nonlinear-spin 1.4s var(--faserf-ease-nonlinear) infinite;
+  will-change: transform;
+}
+
+.faserf-nonlinear-pulse {
+  animation: faserf-nonlinear-pulse 1.8s var(--faserf-ease-menu) infinite;
+  will-change: transform, opacity;
+}
+
+.faserf-menu-in { animation: faserf-menu-in 280ms var(--faserf-ease-menu) both; }
+.faserf-menu-out { animation: faserf-menu-out 180ms cubic-bezier(0.4, 0, 1, 1) both; }
+.faserf-scale-in { animation: faserf-scale-in 280ms var(--faserf-spring) both; }
+.faserf-slide-up { animation: faserf-slide-up 420ms var(--faserf-spring) both; }
+.faserf-slide-down { animation: faserf-slide-down 360ms var(--faserf-spring) both; }
+.faserf-shake { animation: faserf-shake 400ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+.faserf-skeleton-glow { animation: faserf-skeleton-glow 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+
+/* ── Opt-In Neon Aura (anchored to --faserf-accent) ── */
+.faserf-neon-aura .faserf-glass,
+.faserf-neon-aura .faserf-card-interactive {
+  border-color: color-mix(in srgb, var(--faserf-accent) 55%, transparent);
+  box-shadow:
+    0 0 16px color-mix(in srgb, var(--faserf-accent) 32%, transparent),
+    0 0 34px color-mix(in srgb, var(--faserf-accent) 16%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--faserf-accent) 10%, transparent);
+}
+
+.faserf-neon-aura .faserf-card-interactive:hover {
+  border-color: color-mix(in srgb, var(--faserf-accent) 85%, transparent);
+  box-shadow:
+    0 0 24px color-mix(in srgb, var(--faserf-accent) 48%, transparent),
+    0 0 52px color-mix(in srgb, var(--faserf-accent) 26%, transparent),
+    inset 0 0 14px color-mix(in srgb, var(--faserf-accent) 18%, transparent);
+}
+
+/* ── Horizontal Table Scroll Indicator Arrows ── */
+.faserf-scroll-arrow-left,
+.faserf-scroll-arrow-right {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%) scale(0.9);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--faserf-radius-pill);
+  background: var(--faserf-glass-elevated);
+  border: 1px solid var(--faserf-glass-border);
+  color: var(--faserf-accent);
+  box-shadow: var(--faserf-shadow-soft);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  transition: opacity 220ms var(--faserf-spring), transform 220ms var(--faserf-spring), border-color 180ms ease;
+}
+
+.faserf-scroll-arrow-left.visible,
+.faserf-scroll-arrow-right.visible {
+  opacity: 0.95;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
+.faserf-scroll-arrow-left:hover,
+.faserf-scroll-arrow-right:hover {
+  border-color: var(--faserf-accent);
+  transform: translateY(-50%) scale(1.06);
+}
+
+/* ── Accessible Focus, Select Legibility & Thin Scrollbars ── */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--faserf-accent);
+  outline-offset: 2px;
+}
+
+select option {
+  background-color: var(--faserf-surface-2);
+  color: var(--faserf-text-primary);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--faserf-text-secondary) 35%, transparent);
+  border-radius: var(--faserf-radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--faserf-text-secondary) 60%, transparent);
+}
+
+/* ── Adaptive Low Performance Mode (.faserf-low-perf & .low-perf alias) ── */
+.faserf-low-perf,
+.faserf-low-perf *,
+.low-perf,
+.low-perf * {
+  transition: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation: none !important;
+  animation-name: none !important;
+  animation-duration: 0s !important;
+  animation-iteration-count: 0 !important;
+}
+
+.faserf-low-perf,
+.low-perf {
+  --faserf-glass-bg: var(--faserf-surface-2) !important;
+  --faserf-glass-elevated: var(--faserf-surface-2) !important;
+  --faserf-accent-glow: transparent !important;
+}
+
+.faserf-low-perf .faserf-glass,
+.faserf-low-perf [class*="backdrop-blur"],
+.low-perf .faserf-glass,
+.low-perf [class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: var(--faserf-surface-2) !important;
+}
+
+.faserf-low-perf .faserf-ambient-glow,
+.faserf-low-perf .faserf-aurora,
+.low-perf .faserf-ambient-glow,
+.low-perf .faserf-aurora {
+  display: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .faserf-spring,
+  .faserf-card-interactive,
+  .faserf-reveal,
   .faserf-skeleton::after,
   .faserf-tab-enter,
   .faserf-ambient-glow,
-  .faserf-vinyl-spin {
+  .faserf-vinyl-spin,
+  .faserf-nonlinear-spin,
+  .faserf-nonlinear-pulse,
+  .faserf-menu-in,
+  .faserf-menu-out,
+  .faserf-scale-in,
+  .faserf-slide-up,
+  .faserf-slide-down,
+  .faserf-shake,
+  .faserf-skeleton-glow,
+  .faserf-scroll-arrow-left,
+  .faserf-scroll-arrow-right {
     animation: none !important;
     transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .faserf-glass {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 }

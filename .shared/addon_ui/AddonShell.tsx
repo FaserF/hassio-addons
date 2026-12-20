@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FloatingDock, type DockTabItem } from "./FloatingDock";
+import { FaserfFooter } from "./FaserfFooter";
 
 export interface AddonShellProps<T extends string = string> {
   title: string;
@@ -17,6 +18,9 @@ export interface AddonShellProps<T extends string = string> {
     active?: boolean;
     onClick: () => void;
   };
+  repoUrl?: string;
+  sponsorUrl?: string;
+  showAiNotice?: boolean;
   footer?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -36,17 +40,20 @@ export function AddonShell<T extends string>({
   activeTab,
   onSelectTab,
   dockActionButton,
+  repoUrl,
+  sponsorUrl,
+  showAiNotice = true,
   footer,
   children,
   className = "",
 }: AddonShellProps<T>) {
   return (
     <div className={`relative flex min-h-dvh w-full flex-col overflow-x-clip bg-[var(--faserf-surface-1)] text-[var(--primary-text-color)] ${className}`}>
-      <header className="sticky top-0 z-20 border-b border-[var(--faserf-glass-border)] bg-[color-mix(in_srgb,var(--faserf-surface-2)_82%,transparent)] backdrop-blur-xl">
+      <header className="sticky top-0 z-20 border-b border-[var(--faserf-glass-border)] bg-[var(--faserf-nav-bg,color-mix(in_srgb,var(--faserf-surface-2)_82%,transparent))] backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
             {brandIcon && (
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--faserf-accent,#00a884)_18%,transparent)] text-[var(--faserf-accent,#00a884)]">
+              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--faserf-accent,#03a9f4)_18%,transparent)] text-[var(--faserf-accent,#03a9f4)]">
                 {brandIcon}
               </div>
             )}
@@ -79,11 +86,9 @@ export function AddonShell<T extends string>({
             {children}
           </motion.div>
         </AnimatePresence>
-        {footer && (
-          <footer className="mt-8 border-t border-[var(--faserf-glass-border)] pt-4 text-center text-xs text-[var(--secondary-text-color)]">
-            {footer}
-          </footer>
-        )}
+        <FaserfFooter repoUrl={repoUrl} sponsorUrl={sponsorUrl} showAiNotice={showAiNotice}>
+          {footer}
+        </FaserfFooter>
       </main>
 
       <FloatingDock

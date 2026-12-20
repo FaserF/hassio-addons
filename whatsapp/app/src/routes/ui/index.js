@@ -63,6 +63,26 @@ export function registerUIRoutes(app) {
     app.use('/assets', express.static(path.join(distUiDir, 'assets'), { maxAge: '7d' }));
   }
 
+  // Serve VitePWA & root static assets (manifest, sw.js, sw-custom.js, icons, workbox-*.js)
+  // Enforce no-store on SW and manifest files so updates propagate immediately.
+  if (fs.existsSync(distUiDir)) {
+    const noStoreFiles = new Set(['/sw.js', '/sw-custom.js', '/manifest.webmanifest', '/registerSW.js', '/index.html']);
+    app.use(
+      express.static(distUiDir, {
+        index: false,
+        maxAge: '7d',
+        setHeaders(res, filePath) {
+          const base = '/' + path.basename(filePath);
+          if (noStoreFiles.has(base) || /^\/workbox-.*\.js$/.test(base)) {
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('Expires', '0');
+          }
+        },
+      })
+    );
+  }
+
   // Serve static assets for the UI with no-cache headers to prevent browser caching stale JS/CSS
   app.use(
     '/ui-assets',
