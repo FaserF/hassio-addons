@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-20T13:27:16.538202",
+  "timestamp": "2026-12-20T17:35:37.464085",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -132,22 +132,6 @@
       "image": "ghcr.io/faserf/hassio-addons-apache2-minimal-mariadb-{arch}",
       "has_dockerfile": true,
       "has_run_sh": true,
-      "has_rootfs": true,
-      "has_translations": true,
-      "has_www": false,
-      "has_admin": false,
-      "has_changelog": true
-    },
-    {
-      "slug": "automorph",
-      "rel_path": "automorph",
-      "name": "AutoMorph",
-      "version": "1.0.0",
-      "description": "Automated Android APK patching and distribution powered by Morphe Desktop, with Ingress UI, F-Droid & Obtainium repository.",
-      "arch": ["aarch64", "amd64"],
-      "image": "ghcr.io/faserf/hassio-addons-automorph-{arch}",
-      "has_dockerfile": true,
-      "has_run_sh": false,
       "has_rootfs": true,
       "has_translations": true,
       "has_www": false,
@@ -619,7 +603,7 @@
       "has_changelog": true
     }
   ],
-  "addon_count": 38,
+  "addon_count": 37,
   "ai_instructions": {
     "navigation": [
       "Each addon lives in its own top-level directory named by its slug.",
@@ -728,17 +712,6 @@
     "komodo": ["CHANGELOG.md", "Dockerfile", "README.md", "build.yaml", "config.yaml"],
     "komodo/rootfs/usr/lib/bashio": ["banner.sh"],
     "komodo/translations": ["de.yaml", "en.yaml"],
-    "automorph": [
-      "CHANGELOG.md",
-      "DOCS.md",
-      "Dockerfile",
-      "README.md",
-      "build.yaml",
-      "config.yaml"
-    ],
-    "automorph/rootfs/usr/local/bin": ["automorph-patch-ingress.py", "automorph-sync-options.py"],
-    "automorph/rootfs/etc/nginx": ["nginx.conf"],
-    "automorph/translations": ["de.yaml", "en.yaml"],
     "wiki.js": [
       "CHANGELOG.md",
       "DOCS.md",
