@@ -191,10 +191,9 @@ def test_oidc_backchannel_fallback_preserves_external_authorize(tmp_path: Path) 
 def test_tv_qr_pairing_lifecycle(tmp_path: Path) -> None:
     from types import SimpleNamespace
 
+    from app.routes_auth import build_auth_router
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
-
-    from app.routes_auth import build_auth_router
 
     auth_mgr = AuthManager(tmp_path)
     fake_state = SimpleNamespace(

@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-20T23:23:31.750468",
+  "timestamp": "2026-12-20T23:33:39.967115",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -254,7 +254,7 @@
       "slug": "media-hub",
       "rel_path": "media-hub",
       "name": "Revera Media Hub",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "description": "Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-media-hub-{arch}",
@@ -806,6 +806,7 @@
       "search_normalizer.py",
       "store.py",
       "store_models.py",
+      "tv_pairing.py",
       "users.py"
     ],
     "media-hub/app/ha_addon_base": [

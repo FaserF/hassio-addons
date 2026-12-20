@@ -15,6 +15,7 @@
 - **media-hub:** Enable freshhome shelves, pin AndroidX deps, pass strict UX compliance (v1.2.2) ([caa26507a](https://github.com/FaserF/hassio-addons/commit/caa26507a))
 - **media-hub:** Migrate android-tv jvmTarget to Kotlin compilerOptions DSL ([4dd985e44](https://github.com/FaserF/hassio-addons/commit/4dd985e44))
 - **media-hub:** Use node:24 + npm ci in Dockerfile and fix workflow permissions (v1.2.1) ([6a81ecc04](https://github.com/FaserF/hassio-addons/commit/6a81ecc04))
+
 ## 1.2.1 (2026-12-20)
 
 ### ✨ New Features
