@@ -356,9 +356,7 @@ def main(argv: list[str] | None = None) -> int:
         rewritten = rewrite_config_symlinks(target_dir, str(source_dir))
         if rewritten:
             print(f"INFO: Rewrote {rewritten} symlink(s) in custom_components", flush=True)
-        (target_dir.parent / ".last_sync").write_text(
-            dt.datetime.now(dt.UTC).isoformat(), encoding="utf-8"
-        )
+        (target_dir.parent / ".last_sync").write_text(dt.datetime.now(dt.UTC).isoformat(), encoding="utf-8")
 
     if os.getenv("ISOLATE_RECORDER", "true").lower() == "true":
         db_url = build_recorder_db_url(
