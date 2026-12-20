@@ -32,6 +32,8 @@ export default defineConfig({
   resolve: {
     alias: {
       "@faserf/pwa-core": path.resolve(__dirname, "src/shared/pwa-core"),
+      "@faserf/ui-core/theme": path.resolve(__dirname, "src/lib/ui-core-shim.ts"),
+      "@faserf/ui-core": path.resolve(__dirname, "src/lib/ui-core-shim.ts"),
       "@shared": path.resolve(__dirname, "src/shared/addon_ui"),
     },
   },
@@ -39,5 +41,14 @@ export default defineConfig({
     outDir: "dist",
     assetsDir: "assets",
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-react": ["react", "react-dom"],
+          "vendor-motion": ["framer-motion"],
+          "vendor-icons": ["lucide-react"],
+        },
+      },
+    },
   },
 });

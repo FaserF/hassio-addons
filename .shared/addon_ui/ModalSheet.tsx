@@ -1,5 +1,4 @@
-import { useEffect, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 
 export interface ModalSheetProps {
@@ -11,8 +10,6 @@ export interface ModalSheetProps {
   children: ReactNode;
 }
 
-const SHEET_SPRING = { type: "spring" as const, stiffness: 360, damping: 32, mass: 0.85 };
-
 export function ModalSheet({
   open,
   onClose,
@@ -21,57 +18,60 @@ export function ModalSheet({
   maxWidthClass = "max-w-lg",
   children,
 }: ModalSheetProps) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const lastFocusRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+    const dlg = dialogRef.current;
+    if (!dlg) return;
+    if (open) {
+      lastFocusRef.current = document.activeElement as HTMLElement | null;
+      if (!dlg.open) {
+        if (typeof dlg.showModal === "function") dlg.showModal();
+        else dlg.setAttribute("open", "");
+      }
+    } else if (dlg.open) {
+      if (typeof dlg.close === "function") dlg.close();
+      else dlg.removeAttribute("open");
+      lastFocusRef.current?.focus?.();
+      lastFocusRef.current = null;
+    }
+  }, [open]);
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          onClick={onClose}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/78 p-0 backdrop-blur-xl sm:items-center sm:p-4"
-        >
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={typeof title === "string" ? title : "Dialog"}
-            initial={{ opacity: 0, y: 36, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 28, scale: 0.98 }}
-            transition={SHEET_SPRING}
-            onClick={(e) => e.stopPropagation()}
-            className={`glass-panel faserf-gpu-layer flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-3xl border border-[var(--faserf-glass-border)] bg-[var(--faserf-glass-elevated)] text-[var(--primary-text-color)] shadow-[var(--faserf-shadow-float)] sm:rounded-3xl ${maxWidthClass}`}
-          >
-            {(title || subtitle) && (
-              <div className="flex items-center justify-between border-b border-[var(--faserf-glass-border)] px-5 py-4">
-                <div className="min-w-0">
-                  {title && <div className="truncate text-base font-bold text-[var(--primary-text-color)]">{title}</div>}
-                  {subtitle && <div className="truncate text-xs text-[var(--secondary-text-color)]">{subtitle}</div>}
-                </div>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Close"
-                  className="rounded-full bg-[var(--faserf-surface-3,rgba(127,127,127,0.16))] p-2 text-[var(--secondary-text-color)] transition hover:text-[var(--primary-text-color)]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
+    <dialog
+      ref={dialogRef}
+      aria-label={typeof title === "string" ? title : "Dialog"}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) onClose();
+      }}
+      className={`faserf-dialog m-auto flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-[var(--faserf-border)] bg-[var(--faserf-surface)] p-0 text-[var(--faserf-text)] shadow-[var(--faserf-shadow-4)] backdrop:bg-black/65 backdrop:backdrop-blur-md sm:rounded-3xl ${maxWidthClass}`}
+    >
+      {(title || subtitle) && (
+        <div className="flex items-center justify-between border-b border-[var(--faserf-border)] px-5 py-3">
+          <div className="min-w-0">
+            {title && (
+              <div className="truncate text-base font-bold text-[var(--faserf-text)]">{title}</div>
             )}
-            <div className="faserf-touch-scroll flex-1 overflow-y-auto p-5">{children}</div>
-          </motion.div>
-        </motion.div>
+            {subtitle && (
+              <div className="truncate text-xs text-[var(--faserf-text-muted)]">{subtitle}</div>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="inline-flex min-h-[var(--faserf-tap-min,44px)] min-w-[var(--faserf-tap-min,44px)] items-center justify-center rounded-full bg-[var(--faserf-surface-3)] text-[var(--faserf-text-muted)] transition hover:text-[var(--faserf-text)] focus-visible:outline-2 focus-visible:outline-[var(--faserf-focus-ring)] focus-visible:outline-offset-2"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
       )}
-    </AnimatePresence>
+      <div className="flex-1 overflow-y-auto p-5">{children}</div>
+    </dialog>
   );
 }

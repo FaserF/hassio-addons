@@ -6,6 +6,7 @@ export interface TrackItem {
   uri?: string;
   provider?: string;
   album?: string;
+  type?: string;
   duration_s?: number;
   isrc?: string;
   objectUrl?: string;
@@ -18,8 +19,24 @@ export interface UiPrefs {
   crossfade_s: number;
   amoled_mode: boolean;
   accent_color: string;
+  glass_blur: number;
+  mesh_backdrop: boolean;
+  density: "comfortable" | "compact";
+  default_tab: "home" | "search" | "library" | "store";
+  language: "en" | "de";
+  gapless_preload: boolean;
   builtin_fallback: boolean;
   normalize_volume: boolean;
+  auto_update_plugins: boolean;
+  cache_max_mb: number;
+  cache_ttl_days: number;
+  public_guest_mode_enabled: boolean;
+  novnc_enabled: boolean;
+  default_deduplication_enabled: boolean;
+  allowed_spotify_accounts: string[];
+  allowed_youtube_accounts: string[];
+  local_cli_bridge_enabled: boolean;
+  allowed_cli_commands: string[];
 }
 
 export interface CastDevice {

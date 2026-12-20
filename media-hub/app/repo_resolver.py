@@ -138,31 +138,32 @@ async def _resolve_gitlab_repo(
     cache: ETagReleaseCache | None = None,
     force: bool = False,
 ) -> dict[str, Any] | None:
-    idx = await _fetch_json(
-        client,
-        f"https://gitlab.com/{owner}/{repo}/-/raw/HEAD/index.json",
-        headers,
-        cache=cache,
-        force=force,
-    )
-    if idx and isinstance(idx.get("extensions"), list):
-        return {
-            "url": repo_url,
-            "name": str(idx.get("name") or repo_url),
-            "extensions": list(idx["extensions"]),
-            "error": None,
-        }
-    manifest = await _fetch_json(
-        client,
-        f"https://gitlab.com/{owner}/{repo}/-/raw/HEAD/manifest.json",
-        headers,
-        cache=cache,
-        force=force,
-    )
-    if not manifest or not manifest.get("id"):
-        return None
-    zip_url = f"https://gitlab.com/{owner}/{repo}/-/archive/HEAD/{repo}-HEAD.zip"
-    return _synthesized_feed(repo_url, owner, manifest, zip_url)
+    for branch in ("HEAD", "main", "master"):
+        idx = await _fetch_json(
+            client,
+            f"https://gitlab.com/{owner}/{repo}/-/raw/{branch}/index.json",
+            headers,
+            cache=cache,
+            force=force,
+        )
+        if idx and isinstance(idx.get("extensions"), list):
+            return {
+                "url": repo_url,
+                "name": str(idx.get("name") or repo_url),
+                "extensions": list(idx["extensions"]),
+                "error": None,
+            }
+        manifest = await _fetch_json(
+            client,
+            f"https://gitlab.com/{owner}/{repo}/-/raw/{branch}/manifest.json",
+            headers,
+            cache=cache,
+            force=force,
+        )
+        if manifest and manifest.get("id"):
+            zip_url = f"https://gitlab.com/{owner}/{repo}/-/archive/{branch}/{repo}-{branch}.zip"
+            return _synthesized_feed(repo_url, owner, manifest, zip_url)
+    return None
 
 
 async def fetch_repo_feed(

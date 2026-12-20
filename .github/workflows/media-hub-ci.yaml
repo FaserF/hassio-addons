@@ -43,8 +43,9 @@ jobs:
           node-version: "26"
           cache: "npm"
           cache-dependency-path: media-hub/web/package-lock.json
-      - name: Typecheck & build 120Hz React 19 PWA
+      - name: Typecheck, test & build 120Hz React 19 PWA
         working-directory: media-hub/web
         run: |
           npm ci --no-audit --no-fund
+          npm test
           npm run build

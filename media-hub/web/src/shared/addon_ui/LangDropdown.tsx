@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Globe } from "lucide-react";
 
 export interface LangOption {
@@ -18,75 +18,111 @@ const DEFAULT_LANGUAGES: ReadonlyArray<LangOption> = [
   { code: "de", label: "Deutsch" },
 ];
 
-/**
- * Dynamic multi-language glass dropdown matching @faserf/astro-ui Navbar.astro.
- */
 export function LangDropdown({
   value,
   onChange,
   languages = DEFAULT_LANGUAGES,
   className = "",
 }: LangDropdownProps) {
+  const menuId = useId();
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    const onDocClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onDocClick);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDocClick);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, []);
+  const focusItem = (index: number) => {
+    const items = menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]');
+    if (!items || !items.length) return;
+    const bounded = ((index % items.length) + items.length) % items.length;
+    items[bounded]?.focus();
+  };
+
+  const onMenuKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const items = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
+    const idx = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      focusItem(idx + 1);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      focusItem(idx - 1);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      focusItem(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      focusItem(items.length - 1);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      menuRef.current?.hidePopover?.();
+      setOpen(false);
+      triggerRef.current?.focus();
+    }
+  };
 
   return (
-    <div ref={ref} className={`relative ${className}`}>
+    <div className={`relative ${className}`}>
       <button
+        ref={triggerRef}
         type="button"
-        aria-haspopup="listbox"
+        popoverTarget={menuId}
+        aria-haspopup="menu"
         aria-expanded={open}
+        aria-controls={menuId}
         aria-label="Select language"
+        style={{ anchorName: "--faserf-lang-anchor" } as React.CSSProperties}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--faserf-glass-border)] bg-[var(--faserf-surface-3,rgba(127,127,127,0.1))] px-2.5 text-xs font-bold uppercase text-[var(--primary-text-color)] transition-colors hover:border-[var(--faserf-accent,#03a9f4)]"
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            menuRef.current?.showPopover?.();
+            setOpen(true);
+            requestAnimationFrame(() => focusItem(0));
+          }
+        }}
+        className="inline-flex min-h-[var(--faserf-tap-min,44px)] min-w-[var(--faserf-tap-min,44px)] items-center justify-center gap-1.5 rounded-full border border-[var(--faserf-border)] bg-[var(--faserf-surface-2)] px-3 text-xs font-bold uppercase text-[var(--faserf-text)] transition-colors hover:border-[var(--faserf-accent)] focus-visible:outline-2 focus-visible:outline-[var(--faserf-focus-ring)] focus-visible:outline-offset-2"
       >
         <Globe className="h-3.5 w-3.5" aria-hidden="true" />
         <span>{value.toUpperCase()}</span>
       </button>
-      {open && (
-        <ul
-          role="listbox"
-          className="absolute right-0 z-50 mt-1.5 min-w-[148px] rounded-xl border border-[var(--faserf-glass-border)] bg-[var(--faserf-glass-elevated)] p-1 shadow-[var(--faserf-shadow-float)] backdrop-blur-xl"
-        >
-          {languages.map((lang) => {
-            const active = lang.code === value;
-            return (
-              <li key={lang.code} role="option" aria-selected={active}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onChange(lang.code);
-                    setOpen(false);
-                  }}
-                  className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
-                    active
-                      ? "bg-[color-mix(in_srgb,var(--faserf-accent,#03a9f4)_16%,transparent)] font-semibold text-[var(--faserf-accent,#03a9f4)]"
-                      : "text-[var(--primary-text-color)] hover:bg-[var(--faserf-surface-3,rgba(127,127,127,0.1))]"
-                  }`}
-                >
-                  <span className="font-mono text-[11px] font-bold opacity-80">{lang.code.toUpperCase()}</span>
-                  <span>{lang.label}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <div
+        ref={menuRef}
+        id={menuId}
+        popover="auto"
+        role="menu"
+        aria-label="Available languages"
+        onKeyDown={onMenuKeyDown}
+        onToggle={(e) => {
+          const next = (e.nativeEvent as Event & { newState?: string }).newState;
+          if (next) setOpen(next === "open");
+        }}
+        className="faserf-popover-menu z-50 min-w-[160px] rounded-xl border border-[var(--faserf-border)] bg-[var(--faserf-surface-2)] p-1 shadow-[var(--faserf-shadow-3)]"
+      >
+        {languages.map((lang) => {
+          const active = lang.code === value;
+          return (
+            <button
+              key={lang.code}
+              type="button"
+              role="menuitem"
+              aria-current={active ? "true" : undefined}
+              onClick={() => {
+                onChange(lang.code);
+                menuRef.current?.hidePopover?.();
+                setOpen(false);
+                triggerRef.current?.focus();
+              }}
+              className={`flex min-h-[var(--faserf-tap-min,44px)] w-full items-center gap-2 rounded-lg px-3 text-left text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[var(--faserf-focus-ring)] ${
+                active
+                  ? "bg-[var(--faserf-accent-soft)] font-semibold text-[var(--faserf-accent-text)]"
+                  : "text-[var(--faserf-text)] hover:bg-[var(--faserf-surface-3)]"
+              }`}
+            >
+              <span className="font-mono text-[11px] font-bold opacity-80">{lang.code.toUpperCase()}</span>
+              <span>{lang.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

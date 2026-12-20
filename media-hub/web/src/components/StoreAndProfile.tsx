@@ -21,11 +21,12 @@ import { AvailableExtension, ExtensionSummary, apiFetch } from "../lib/api";
 import { ModalSheet } from "../shared/addon_ui";
 
 const RECOMMENDED_REPOS = [
-  { label: "orpheon-fresh-home", url: "https://github.com/VanshBhardwaj24/orpheon-fresh-home" },
+  { label: "Melzo-Extension", url: "https://github.com/prakha194/Melzo-Extension" },
   { label: "scadify-soundcloud", url: "https://github.com/TScadden/scadify-soundcloud" },
-  { label: "youtubemusic-myspoti", url: "https://gitlab.com/solidsnakeater/youtubemusic-myspoti" },
-  { label: "lossless-flac-myspoti", url: "https://gitlab.com/solidsnakeater/lossless-flac-myspoti" },
   { label: "solid-source-myspoti", url: "https://gitlab.com/solidsnakeater/solid-source-myspoti" },
+  { label: "lossless-flac-myspoti", url: "https://gitlab.com/solidsnakeater/lossless-flac-myspoti" },
+  { label: "youtubemusic-myspoti", url: "https://gitlab.com/solidsnakeater/youtubemusic-myspoti" },
+  { label: "orpheon-fresh-home", url: "https://github.com/VanshBhardwaj24/orpheon-fresh-home" },
   { label: "ha-revera", url: "https://raw.githubusercontent.com/FaserF/ha-revera/main/revera_extensions/index.json" },
 ];
 

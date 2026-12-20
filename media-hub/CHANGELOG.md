@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.2.0 (2026-12-20)
+
+### ✨ New Features
+
+- **media-hub:** Full Revera Glass-UI responsive 3-pane PWA (`ResponsiveAppShell` from `repo-template`) with collapsible sidebar, right Queue/Lyrics/TrackInfo drawer, persistent desktop `PlayerBar`, and mobile `FloatingDock` + mini-player
+- **media-hub:** New `SearchView` (debounced multi-plugin search with type/source filters & history), `CollectionView` (album/playlist detail), and single global runtime `SettingsModal` overriding `config.yaml` defaults
+- **media-hub:** Added `Melzo-Extension` to the curated Store catalog so all 6 README community plugins are 1-click installable; added `DELETE /api/v1/extensions/{id}` uninstall endpoint
+- **media-hub:** Range-aware `/api/v1/stream/proxy` with SSRF guard for smooth seeking
+- **media-hub:** Upgraded Android AIO APK `PlaybackKeepAliveService` & `MainActivity` with full `MediaSessionCompat.Callback`, notification actions, WebView command bridge, and OIDC cookie flushing
+
+### ♻️ Refactoring
+
+- **media-hub:** Split monolithic `routes.py` into `routes.py`, `routes_playback.py`, `routes_library.py`, `routes_extensions.py`, `routes_settings.py`, and `routes_cast.py`; removed dead duplicate `addon_auth.py` and `oidc_auth.py`
+- **media-hub:** Extracted `AuthContext`, `SettingsContext`, and `PlayerContext` from `App.tsx`; configured Vite `manualChunks` code-splitting
+- **media-hub:** GitLab repo resolver fallback across `HEAD`/`main`/`master`
+
+### ✅ Tests
+
+- **media-hub:** Added `test_auth_matrix.py`, `test_routes_api.py`, `test_extensions_runtime.py`, and Vitest component suite (`pwa.test.tsx`); wired `npm test` into CI
+
 ## 1.1.5 (2026-12-18)
 
 ### ✨ New Features

@@ -4,6 +4,8 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Dialog
 import android.app.UiModeManager
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
@@ -55,6 +57,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var errorDetailsView: TextView
     private lateinit var debugHudView: TextView
     private lateinit var debugReceiver: AdbDebugReceiver
+    private lateinit var mediaCmdReceiver: BroadcastReceiver
     private var isTv = false
     private var tvOverride: Boolean? = null
     private var debugOverlayEnabled = false
@@ -136,6 +139,7 @@ class MainActivity : AppCompatActivity() {
                     if (errorOverlay.visibility != View.VISIBLE) {
                         webView.visibility = View.VISIBLE
                     }
+                    runCatching { CookieManager.getInstance().flush() }
                 }
 
                 override fun onReceivedError(
@@ -234,6 +238,21 @@ class MainActivity : AppCompatActivity() {
             registerReceiver(debugReceiver, filter)
         }
 
+        mediaCmdReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, cmdIntent: Intent?) {
+                val cmd = cmdIntent?.getStringExtra(PlaybackKeepAliveService.EXTRA_CMD) ?: return
+                val safeCmd = cmd.replace("'", "")
+                runOnUiThread {
+                    webView.evaluateJavascript(
+                        "window.__reveraMediaCommand && window.__reveraMediaCommand('$safeCmd')",
+                        null
+                    )
+                }
+            }
+        }
+        val mediaFilter = IntentFilter(PlaybackKeepAliveService.ACTION_MEDIA_CMD)
+        ContextCompat.registerReceiver(this, mediaCmdReceiver, mediaFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
+
         handleIntentExtras(intent)
         val savedUrl = prefs.getString("server_url", null)
         if (savedUrl.isNullOrBlank()) {
@@ -251,6 +270,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(debugReceiver) }
+        runCatching { unregisterReceiver(mediaCmdReceiver) }
         super.onDestroy()
     }
 

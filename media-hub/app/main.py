@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import base64
-import json
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -14,7 +13,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
-from ha_addon_base import SupervisorClient, WebSocketBus, configure_logging, create_addon_app, load_addon_options
+from .ha_addon_base import SupervisorClient, WebSocketBus, configure_logging, create_addon_app, load_addon_options
 
 from .audio_pipeline import AudioPipeline
 from .auth import AuthManager
@@ -28,6 +27,7 @@ from .integration_installer import ensure_ha_revera_integration
 from .pass_receiver import PassReceiver
 from .routes import build_router
 from .routes_public import build_public_router
+from .routes_settings import apply_runtime_settings, load_runtime_settings
 from .store import ExtensionManager
 from .users import UserStateManager
 
@@ -58,7 +58,7 @@ class MediaHubState:
         self.allowed_spotify_accounts = list(self.options.get("allowed_spotify_accounts") or [])
         self.allowed_youtube_accounts = list(self.options.get("allowed_youtube_accounts") or [])
         self.public_guest_mode_enabled = bool(self.options.get("public_guest_mode_enabled", False))
-        self._ui_prefs_path = DATA_DIR / "ui_settings.json"
+        self._ui_prefs_path = DATA_DIR / "runtime_settings.json"
         self.ui_prefs: dict[str, Any] = self._load_ui_prefs()
 
         self.db = DatabaseManager(
@@ -137,43 +137,10 @@ class MediaHubState:
         }
 
     def _load_ui_prefs(self) -> dict[str, Any]:
-        defaults: dict[str, Any] = {
-            "audio_format": str(self.options.get("audio_format") or "flac"),
-            "audio_bitrate": str(self.options.get("audio_bitrate") or "320k"),
-            "crossfade_s": 4,
-            "amoled_mode": False,
-            "accent_color": "#1ed760",
-            "builtin_fallback": True,
-            "normalize_volume": True,
-        }
-        if self._ui_prefs_path.is_file():
-            try:
-                saved = json.loads(self._ui_prefs_path.read_text(encoding="utf-8"))
-                if isinstance(saved, dict):
-                    defaults.update(saved)
-            except (OSError, ValueError):
-                pass
-        return defaults
+        return load_runtime_settings(DATA_DIR, self.options)
 
     def save_ui_prefs(self, updates: dict[str, Any]) -> dict[str, Any]:
-        allowed = {
-            "audio_format",
-            "audio_bitrate",
-            "crossfade_s",
-            "amoled_mode",
-            "accent_color",
-            "builtin_fallback",
-            "normalize_volume",
-        }
-        for k, v in updates.items():
-            if k in allowed:
-                self.ui_prefs[k] = v
-        try:
-            self._ui_prefs_path.parent.mkdir(parents=True, exist_ok=True)
-            self._ui_prefs_path.write_text(json.dumps(self.ui_prefs, indent=2), encoding="utf-8")
-        except OSError as exc:
-            _LOGGER.warning("Could not persist UI settings: %s", exc)
-        return dict(self.ui_prefs)
+        return apply_runtime_settings(self, updates, DATA_DIR)
 
     def home_shelves(self) -> list[dict[str, Any]]:
         raw = self.extensions.call_additive("home", {})

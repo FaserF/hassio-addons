@@ -27,22 +27,64 @@ export { NonLinearLoader, type NonLinearLoaderProps } from "./NonLinearLoader";
 export { OfflineStatusBanner, type OfflineStatusBannerProps } from "./OfflineStatusBanner";
 export { OpenIssuesList, type AddonGitHubIssue, type OpenIssuesListProps } from "./OpenIssuesList";
 export {
+  ResponsiveAppShell,
+  type ResponsiveAppShellProps,
+  type SidebarNavItem,
+} from "./ResponsiveAppShell";
+export {
+  SettingColorPicker,
+  SettingPriorityList,
   SettingRow,
   SettingSelect,
+  SettingSlider,
   SettingsSection,
   SettingToggle,
+  type SettingColorPickerProps,
+  type SettingPriorityItem,
+  type SettingPriorityListProps,
   type SettingRowProps,
   type SettingSelectProps,
+  type SettingSliderProps,
   type SettingsSectionProps,
   type SettingToggleProps,
 } from "./SettingsPanel";
 export { SkeletonBlock, type SkeletonBlockProps } from "./SkeletonBlock";
 export {
   ADDON_ACCENT_STORAGE_KEY,
+  ADDON_OLED_STORAGE_KEY,
   ADDON_THEME_STORAGE_KEY,
+  FASERF_ECO_ATTR,
+  FASERF_OLED_STORAGE_KEY,
+  FASERF_THEME_STORAGE_KEY,
   useFaserfTheme,
   type AddonThemeMode,
   type FaserfAccentPreset,
+  type FaserfEco,
+  type FaserfResolvedTheme,
+  type FaserfThemePreference,
 } from "./theme";
+export {
+  Card,
+  CoreToast,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  Skeleton,
+  Stat,
+  StatusBanner,
+  ThemeSwitch,
+  type CardProps,
+  type CoreToastProps,
+  type DataTableProps,
+  type EmptyStateProps,
+  type ErrorStateProps,
+  type SkeletonProps,
+  type StatProps,
+  type StatusBannerProps,
+  type ThemeSwitchProps,
+} from "./UiCoreWrappers";
+export { BentoKpiCard, type BentoKpiCardProps } from "./BentoKpiCard";
+export { CommandPalette, type AddonCommandItem, type CommandPaletteProps } from "./CommandPalette";
+export { PrivacyValue, type PrivacyValueProps } from "./PrivacyValue";
 export { ToastBar, type ToastBarProps } from "./ToastBar";
 export { TvShell, type TvNavItem } from "./TvShell";

@@ -353,6 +353,24 @@ class ExtensionManager:
         self._notify_change("toggled")
         return ext
 
+    def uninstall_extension(self, ext_id: str) -> bool:
+        ext = self.extensions.get(ext_id)
+        if not ext or ext.is_private:
+            return False
+        if ext.runtime is not None:
+            ext.runtime.close()
+        self.extensions.pop(ext_id, None)
+        if ext_id in self.order:
+            self.order.remove(ext_id)
+        for area, ids in list(self.area_priorities.items()):
+            if ext_id in ids:
+                self.area_priorities[area] = [x for x in ids if x != ext_id]
+        if ext.directory.is_dir():
+            shutil.rmtree(ext.directory, ignore_errors=True)
+        self._save_state()
+        self._notify_change("uninstalled")
+        return True
+
     def update_settings(self, ext_id: str, settings: dict[str, Any]) -> InstalledExtension | None:
         ext = self.extensions.get(ext_id)
         if not ext:

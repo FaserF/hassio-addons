@@ -1,0 +1,36 @@
+{
+  "name": "@faserf/tokens",
+  "version": "5.0.0",
+  "type": "module",
+  "description": "Centralized FaserF v5 W3C DTCG design tokens (OKLCH, light-dark(), cascade layers), themes, base reset, metadata SSoT, fonts, Flutter and Compose tokens",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FaserF/repo-template.git",
+    "directory": "frontend-template/shared-tokens"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "exports": {
+    "./tokens.json": "./faserf-tokens.json",
+    "./tokens.css": "./faserf-tokens.css",
+    "./themes.css": "./faserf-themes.css",
+    "./base.css": "./faserf-base.css",
+    "./meta": "./faserf-meta.json",
+    "./fonts/*": "./fonts/*",
+    "./dart": "./faserf_tokens.dart",
+    "./kotlin": "./faserf_tokens.kt"
+  },
+  "files": [
+    "faserf-tokens.json",
+    "faserf-tokens.css",
+    "faserf-themes.css",
+    "faserf-base.css",
+    "faserf-meta.json",
+    "faserf_tokens.dart",
+    "faserf_tokens.kt",
+    "README.md",
+    "fonts/"
+  ]
+}

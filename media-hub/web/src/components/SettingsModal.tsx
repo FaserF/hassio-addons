@@ -1,12 +1,16 @@
-import { Database, Palette, Sliders, Sparkles, Trash2, Volume2 } from "lucide-react";
-import { UiPrefs, apiFetch } from "../lib/api";
+import { Palette, Shield, Sliders, Trash2, Volume2 } from "lucide-react";
+import { apiFetch, type UiPrefs } from "../lib/api";
 import {
   ModalSheet,
+  SettingColorPicker,
   SettingRow,
   SettingSelect,
-  SettingsSection,
+  SettingSlider,
   SettingToggle,
+  SettingsSection,
 } from "../shared/addon_ui";
+
+const ACCENT_PRESETS = ["#1ed760", "#4f46e5", "#f43f72", "#0ea5e9", "#f59e0b", "#a855f7"];
 
 interface SettingsModalProps {
   open: boolean;
@@ -17,124 +21,201 @@ interface SettingsModalProps {
 }
 
 export function SettingsModal({ open, onClose, prefs, onUpdatePrefs, onNotify }: SettingsModalProps) {
+  const save = (patch: Partial<UiPrefs>) => {
+    void onUpdatePrefs(patch)
+      .then(() => onNotify("Global setting saved"))
+      .catch((err) => onNotify(`Save failed: ${(err as Error).message}`));
+  };
+
+  const clearCache = async () => {
+    await apiFetch("/api/v1/cache/clear", { method: "POST" });
+    onNotify("Server stream cache cleared");
+  };
+
   return (
-    <ModalSheet
-      open={open}
-      onClose={onClose}
-      title={
-        <span className="flex items-center gap-2">
-          <Sliders className="h-4 w-4 text-[#1ed760]" /> Media Hub Settings
-        </span>
-      }
-      subtitle="Audio pipeline, visual theme, fallback providers & cache"
-    >
+    <ModalSheet open={open} onClose={onClose} title="Global Runtime Settings">
       <div className="space-y-5">
-        <SettingsSection title="Audio & Playback" icon={<Volume2 className="h-3.5 w-3.5 text-[#1ed760]" />}>
+        <SettingsSection title="Appearance & Glass" icon={<Palette className="h-3.5 w-3.5" />}>
           <SettingRow
-            title="Preferred Stream Format"
-            subtitle="Used by server audio pipeline & offline downloads"
+            title="Accent Color"
+            subtitle="Applies instance-wide across the PWA"
+            right={
+              <SettingColorPicker
+                value={prefs.accent_color}
+                presets={ACCENT_PRESETS}
+                onChange={(accent_color) => save({ accent_color })}
+                ariaLabel="Accent color"
+              />
+            }
+          />
+          <SettingRow
+            title="AMOLED Pure Black"
+            subtitle="True #000000 surfaces for OLED displays"
+            right={
+              <SettingToggle
+                checked={prefs.amoled_mode}
+                onChange={(amoled_mode) => save({ amoled_mode })}
+                ariaLabel="AMOLED mode"
+              />
+            }
+          />
+          <SettingRow
+            title="Glass Blur"
+            subtitle="Frosted backdrop intensity"
+            right={
+              <SettingSlider
+                value={prefs.glass_blur}
+                min={0}
+                max={48}
+                step={2}
+                formatValue={(v) => `${v}px`}
+                onChange={(glass_blur) => save({ glass_blur })}
+                ariaLabel="Glass blur"
+              />
+            }
+          />
+          <SettingRow
+            title="Ambient Mesh Backdrop"
+            subtitle="Dynamic colors extracted from album artwork"
+            right={
+              <SettingToggle
+                checked={prefs.mesh_backdrop}
+                onChange={(mesh_backdrop) => save({ mesh_backdrop })}
+                ariaLabel="Ambient mesh backdrop"
+              />
+            }
+          />
+          <SettingRow
+            title="Layout Density"
             right={
               <SettingSelect
-                ariaLabel="Audio format"
+                value={prefs.density}
+                options={[
+                  { value: "comfortable", label: "Comfortable" },
+                  { value: "compact", label: "Compact" },
+                ]}
+                onChange={(v) => save({ density: v as "comfortable" | "compact" })}
+                ariaLabel="Layout density"
+              />
+            }
+          />
+          <SettingRow
+            title="Language"
+            right={
+              <SettingSelect
+                value={prefs.language}
+                options={[
+                  { value: "en", label: "English" },
+                  { value: "de", label: "Deutsch" },
+                ]}
+                onChange={(v) => save({ language: v as "en" | "de" })}
+                ariaLabel="Language"
+              />
+            }
+          />
+        </SettingsSection>
+
+        <SettingsSection title="Playback & Audio" icon={<Volume2 className="h-3.5 w-3.5" />}>
+          <SettingRow
+            title="Stream Format"
+            right={
+              <SettingSelect
                 value={prefs.audio_format}
                 options={[
                   { value: "flac", label: "FLAC (Lossless)" },
-                  { value: "opus", label: "Opus (High Efficiency)" },
-                  { value: "aac", label: "AAC" },
                   { value: "mp3", label: "MP3" },
+                  { value: "pcm", label: "PCM" },
                 ]}
-                onChange={(v) => void onUpdatePrefs({ audio_format: v })}
+                onChange={(audio_format) => save({ audio_format })}
+                ariaLabel="Audio format"
               />
             }
           />
           <SettingRow
-            title="Target Bitrate"
-            subtitle="Applies to lossy transcoding & casting"
+            title="Bitrate"
             right={
               <SettingSelect
-                ariaLabel="Audio bitrate"
                 value={prefs.audio_bitrate}
                 options={[
-                  { value: "320k", label: "320 kbps" },
-                  { value: "256k", label: "256 kbps" },
-                  { value: "192k", label: "192 kbps" },
                   { value: "128k", label: "128 kbps" },
+                  { value: "192k", label: "192 kbps" },
+                  { value: "256k", label: "256 kbps" },
+                  { value: "320k", label: "320 kbps" },
                 ]}
-                onChange={(v) => void onUpdatePrefs({ audio_bitrate: v })}
+                onChange={(audio_bitrate) => save({ audio_bitrate })}
+                ariaLabel="Audio bitrate"
               />
             }
           />
           <SettingRow
-            title="Automix Crossfade"
-            subtitle="Smooth overlap transition between queued tracks"
+            title="Crossfade"
             right={
-              <SettingSelect
-                ariaLabel="Crossfade duration"
-                value={String(prefs.crossfade_s)}
-                options={[
-                  { value: "0", label: "Off" },
-                  { value: "2", label: "2s" },
-                  { value: "4", label: "4s" },
-                  { value: "8", label: "8s" },
-                ]}
-                onChange={(v) => void onUpdatePrefs({ crossfade_s: Number(v) })}
+              <SettingSlider
+                value={prefs.crossfade_s}
+                min={0}
+                max={12}
+                formatValue={(v) => `${v}s`}
+                onChange={(crossfade_s) => save({ crossfade_s })}
+                ariaLabel="Crossfade seconds"
               />
             }
           />
           <SettingRow
             title="Volume Normalization"
-            subtitle="Keep perceived loudness consistent across providers"
             right={
               <SettingToggle
-                ariaLabel="Volume normalization"
                 checked={prefs.normalize_volume}
-                onChange={(v) => void onUpdatePrefs({ normalize_volume: v })}
+                onChange={(normalize_volume) => save({ normalize_volume })}
+                ariaLabel="Normalize volume"
+              />
+            }
+          />
+          <SettingRow
+            title="Gapless Preload"
+            right={
+              <SettingToggle
+                checked={prefs.gapless_preload}
+                onChange={(gapless_preload) => save({ gapless_preload })}
+                ariaLabel="Gapless preload"
               />
             }
           />
         </SettingsSection>
 
-        <SettingsSection title="Appearance & Effects" icon={<Palette className="h-3.5 w-3.5 text-sky-400" />}>
+        <SettingsSection title="Extensions & Cache" icon={<Sliders className="h-3.5 w-3.5" />}>
           <SettingRow
-            title="AMOLED Pure Black"
-            subtitle="True #000000 background for OLED displays"
+            title="Auto-update Plugins"
+            subtitle="Checks every 6h unless new permissions are requested"
             right={
               <SettingToggle
-                ariaLabel="AMOLED mode"
-                checked={prefs.amoled_mode}
-                onChange={(v) => void onUpdatePrefs({ amoled_mode: v })}
-              />
-            }
-          />
-        </SettingsSection>
-
-        <SettingsSection title="Providers & Cache" icon={<Sparkles className="h-3.5 w-3.5 text-amber-400" />}>
-          <SettingRow
-            title="Built-in Fallback Providers"
-            subtitle="Use YouTube Music & Deezer Charts automatically when extensions return empty"
-            right={
-              <SettingToggle
-                ariaLabel="Built-in fallback providers"
-                checked={prefs.builtin_fallback}
-                onChange={(v) => void onUpdatePrefs({ builtin_fallback: v })}
+                checked={prefs.auto_update_plugins}
+                onChange={(auto_update_plugins) => save({ auto_update_plugins })}
+                ariaLabel="Auto-update plugins"
               />
             }
           />
           <SettingRow
-            title="Stream & Metadata Cache"
-            subtitle="Clear cached audio URLs & home shelf snapshots"
+            title="Cache Max Size"
+            right={
+              <SettingSlider
+                value={prefs.cache_max_mb}
+                min={64}
+                max={4096}
+                step={64}
+                formatValue={(v) => `${v} MB`}
+                onChange={(cache_max_mb) => save({ cache_max_mb })}
+                ariaLabel="Cache max size"
+              />
+            }
+          />
+          <SettingRow
+            title="Clear Server Cache"
+            subtitle="Removes cached stream metadata entries"
             right={
               <button
                 type="button"
-                onClick={async () => {
-                  try {
-                    await apiFetch("/api/v1/cache/clear", { method: "POST" });
-                    onNotify("Cache cleared");
-                  } catch (e) {
-                    onNotify((e as Error).message);
-                  }
-                }}
-                className="flex items-center gap-1.5 rounded-full bg-red-500/20 px-3.5 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/30"
+                onClick={() => void clearCache()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-red-500/15 px-3 py-1.5 text-xs font-semibold text-red-300 hover:bg-red-500/25"
               >
                 <Trash2 className="h-3.5 w-3.5" /> Clear
               </button>
@@ -142,10 +223,41 @@ export function SettingsModal({ open, onClose, prefs, onUpdatePrefs, onNotify }:
           />
         </SettingsSection>
 
-        <div className="flex items-center gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.03] px-4 py-3 text-[11px] text-white/50">
-          <Database className="h-4 w-4 shrink-0 text-[#1ed760]" />
-          <span>Changes sync immediately to your Media Hub instance.</span>
-        </div>
+        <SettingsSection title="Access & System" icon={<Shield className="h-3.5 w-3.5" />}>
+          <SettingRow
+            title="Public Guest Mode"
+            subtitle="Allow anonymous guest playback without login"
+            right={
+              <SettingToggle
+                checked={prefs.public_guest_mode_enabled}
+                onChange={(public_guest_mode_enabled) => save({ public_guest_mode_enabled })}
+                ariaLabel="Public guest mode"
+              />
+            }
+          />
+          <SettingRow
+            title="noVNC Browser Setup"
+            subtitle="Interactive Chromium login behind Ingress"
+            right={
+              <SettingToggle
+                checked={prefs.novnc_enabled}
+                onChange={(novnc_enabled) => save({ novnc_enabled })}
+                ariaLabel="noVNC enabled"
+              />
+            }
+          />
+          <SettingRow
+            title="Group Session Deduplication"
+            subtitle="Merge duplicate tracks and vote-boost requests"
+            right={
+              <SettingToggle
+                checked={prefs.default_deduplication_enabled}
+                onChange={(default_deduplication_enabled) => save({ default_deduplication_enabled })}
+                ariaLabel="Group session deduplication"
+              />
+            }
+          />
+        </SettingsSection>
       </div>
     </ModalSheet>
   );
