@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1 (2026-12-20)
+
+### 🐛 Bug Fixes
+
+- Fix Home Assistant Ingress UI by rewriting root-relative HTML/JS/CSS asset paths and injecting `<base href>` using `X-Forwarded-Prefix` (with fallback to `X-Ingress-Path`)
+
 ## 1.4.0 (2026-12-17)
 
 - Manual release via Orchestrator
