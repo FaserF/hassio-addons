@@ -163,3 +163,76 @@
   opacity: 0.72;
   padding: 6px 0;
 }
+.usage-tabs {
+  display: inline-flex;
+  gap: 6px;
+  margin-right: auto;
+}
+.usage-tab {
+  background: var(--surface-2, rgba(255, 255, 255, 0.04));
+  color: inherit;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.usage-tab.active {
+  background: rgba(110, 168, 254, 0.18);
+  border-color: var(--accent, #6ea8fe);
+  color: var(--accent, #8bb9fe);
+}
+.insight-hours {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 3px;
+  align-items: end;
+  height: 100px;
+  padding-top: 6px;
+}
+.insight-hour-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  font-size: 10px;
+  opacity: 0.75;
+}
+.insight-hour-bar {
+  width: 100%;
+  min-height: 2px;
+  background: var(--accent, #6ea8fe);
+  border-radius: 3px 3px 0 0;
+  margin-bottom: 3px;
+}
+.insight-tool-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.insight-tool-lbl {
+  width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.insight-tool-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.insight-tool-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ok, #3fb950);
+}
+.insight-tool-val {
+  width: 88px;
+  text-align: right;
+  opacity: 0.78;
+}

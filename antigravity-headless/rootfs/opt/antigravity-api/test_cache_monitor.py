@@ -79,3 +79,30 @@ def test_incremental_read_compaction_ttl_and_tools(tmp_path: Path) -> None:
     s3 = collect_cache_snapshot(fp, state=st, now=now + 400)
     assert s3["cache_freshness"] == "cold"
     assert s3["cache_ttl_remaining_sec"] == 0
+
+
+def test_real_antigravity_transcript_fields(tmp_path: Path) -> None:
+    fp = tmp_path / "transcript.jsonl"
+    now = 1_800_000_000.0
+    lines = [
+        {
+            "type": "USER_INPUT",
+            "created_at": "2026-12-20T14:00:00Z",
+            "content": "hello",
+        },
+        {
+            "type": "PLANNER_RESPONSE",
+            "created_at": "2026-12-20T14:01:00Z",
+            "model": "gemini-4-helium",
+            "input_tokens": 1000,
+            "cache_read_tokens": 4000,
+            "output_tokens": 300,
+        },
+    ]
+    fp.write_text("\n".join(json.dumps(x) for x in lines) + "\n", encoding="utf-8")
+    snap = collect_cache_snapshot(fp, state=_TailState(), now=now)
+    assert snap["available"] is True
+    assert snap["cache_hit_rate_pct"] == 80.0
+    assert snap["cached_tokens"] == 4000
+    assert snap["fresh_tokens"] == 1000
+    assert snap["model"] == "gemini-4-helium"

@@ -24,6 +24,8 @@ _INTERNAL_PEER_PATHS = frozenset(
         "/api/accounts/quotas",
         "/api/usage/summary",
         "/api/usage/cache-monitor",
+        "/api/usage/insights",
+        "/api/usage/insights/report",
         "/api/usage/sessions",
         "/update",
         "/update-cli",

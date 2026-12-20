@@ -13,7 +13,8 @@ from typing import Any
 import aiohttp
 from cache_monitor import collect_cache_snapshot
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
+from insights_collector import collect_insights, render_insights_html
 
 logger = logging.getLogger("antigravity.routers.usage")
 
@@ -176,7 +177,34 @@ async def collect_usage_summary(hc: aiohttp.ClientSession) -> dict[str, Any]:
     summary["compaction_detected"] = bool(cm.get("compaction_detected", False))
     summary["largest_tool_bytes"] = cm.get("largest_tool_bytes", 0)
     summary["cache_monitor"] = cm
+    ins = await asyncio.to_thread(collect_insights)
+    if ins.get("available"):
+        totals = ins.get("totals") or {}
+        if not summary.get("top_models") and ins.get("models"):
+            summary["top_models"] = list(ins["models"])[:10]
+        if summary.get("cache_hit_rate_pct") is None and ins.get("cache_hit_pct"):
+            summary["cache_hit_rate_pct"] = ins["cache_hit_pct"]
+            summary["prompt_cache_hit_pct"] = ins["cache_hit_pct"]
+        summary["total_sessions"] = int(totals.get("sessions") or 0)
+        summary["days_active"] = int(ins.get("days_active") or 0)
+        summary["longest_streak_days"] = int(ins.get("longest_streak_days") or 0)
+        summary["tool_calls_total"] = int(totals.get("tool_calls") or 0)
+        summary["errors_total"] = int(totals.get("errors") or 0)
+        summary["output_tokens"] = int(totals.get("output_tokens") or 0)
+        summary["available"] = True
     return summary
+
+
+@router.get("/insights")
+async def usage_insights(force: int = 0) -> dict[str, Any]:
+    data = await asyncio.to_thread(collect_insights, force=bool(force))
+    return {"ok": True, **data}
+
+
+@router.get("/insights/report", response_class=HTMLResponse)
+async def usage_insights_report(force: int = 0) -> HTMLResponse:
+    stats = await asyncio.to_thread(collect_insights, force=bool(force))
+    return HTMLResponse(render_insights_html(stats))
 
 
 @router.get("/cache-monitor")

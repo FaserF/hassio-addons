@@ -117,6 +117,10 @@ class _TailState:
     total_tool_bytes: int = 0
     largest_tool_bytes: int = 0
     largest_tool_name: str = ""
+    output_tokens: int = 0
+    user_messages: int = 0
+    assistant_turns: int = 0
+    errors: int = 0
     step_index: int = 0
 
 
@@ -137,6 +141,7 @@ def _extract_usage_dict(record: dict[str, Any]) -> dict[str, Any] | None:
         for k in (
             "cached_tokens",
             "cachedTokens",
+            "cache_read_tokens",
             "cache_read_input_tokens",
             "cachedContentTokenCount",
             "input_tokens",
@@ -149,13 +154,25 @@ def _extract_usage_dict(record: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def _process_record(st: _TailState, record: dict[str, Any]) -> None:
-    ts = _parse_ts(record.get("timestamp") or record.get("ts") or record.get("time"))
+    ts = _parse_ts(record.get("created_at") or record.get("timestamp") or record.get("ts") or record.get("time"))
     if ts is not None and ts > st.last_ts:
         st.last_ts = ts
 
     model = record.get("model") or record.get("model_name")
     if isinstance(model, str) and model.strip():
         st.model = model.strip()
+
+    raw_type = str(record.get("type") or "")
+    if raw_type == "USER_INPUT":
+        st.user_messages += 1
+    elif raw_type == "PLANNER_RESPONSE":
+        st.assistant_turns += 1
+    if "exit_code" in record and record["exit_code"] is not None:
+        try:
+            if int(record["exit_code"]) != 0:
+                st.errors += 1
+        except (TypeError, ValueError):
+            pass
 
     # Tool-return payload accounting
     tool_name = ""
@@ -196,6 +213,7 @@ def _process_record(st: _TailState, record: dict[str, Any]) -> None:
 
     cached = _int_from(
         usage,
+        "cache_read_tokens",
         "cached_tokens",
         "cachedTokens",
         "cache_read_input_tokens",
@@ -210,9 +228,10 @@ def _process_record(st: _TailState, record: dict[str, Any]) -> None:
         "promptTokens",
         "promptTokenCount",
     )
-    # Anthropic reports uncached input_tokens + cache_read_input_tokens separately;
+    st.output_tokens += _int_from(usage, "output_tokens", "outputTokens", "completion_tokens")
+    # Antigravity (cache_read_tokens) & Anthropic (cache_read_input_tokens) report uncached and cached separately;
     # Gemini/OpenAI often report prompt_tokens including cached tokens.
-    if "cache_read_input_tokens" in usage or "cacheReadInputTokens" in usage:
+    if "cache_read_tokens" in usage or "cache_read_input_tokens" in usage or "cacheReadInputTokens" in usage:
         fresh = prompt_total + _int_from(usage, "cache_creation_input_tokens", "cacheCreationInputTokens")
     elif prompt_total >= cached and cached > 0:
         fresh = prompt_total - cached

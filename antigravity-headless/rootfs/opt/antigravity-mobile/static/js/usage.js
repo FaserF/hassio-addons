@@ -148,26 +148,108 @@
     `;
   }
 
+  let activeTab = 'live';
+
+  function fmtDur(sec) {
+    const s = Math.max(0, Math.round(Number(sec || 0)));
+    if (s < 60) return `${s}s`;
+    const m = Math.floor(s / 60);
+    if (m < 60) return `${m}m ${s % 60}s`;
+    return `${Math.floor(m / 60)}h ${m % 60}m`;
+  }
+
+  function renderInsightsPanel(ins) {
+    if (!ins || !ins.available) {
+      return '<div class="usage-section cache-panel"><div class="cache-empty">No conversation transcripts found yet for multi-session insights.</div></div>';
+    }
+    const t = ins.totals || {};
+    const totalTok = Number(t.input_tokens || 0) + Number(t.cache_read_tokens || 0) + Number(t.output_tokens || 0);
+    const hours = Array.isArray(ins.hours_utc) ? ins.hours_utc : [];
+    const maxH = Math.max(1, ...hours);
+    const hourBars = hours
+      .map(
+        (c, h) =>
+          `<div class="insight-hour-col" title="${String(h).padStart(2, '0')}:00 UTC — ${c} events"><div class="insight-hour-bar" style="height:${Math.round((c / maxH) * 100)}%"></div><span>${String(h).padStart(2, '0')}</span></div>`
+      )
+      .join('');
+    const tools = Array.isArray(ins.top_tools) ? ins.top_tools : [];
+    const maxTool = Math.max(1, ...tools.map((x) => Number(x.count || 0)));
+    const toolBars = tools.length
+      ? tools
+          .map(
+            (x) =>
+              `<div class="insight-tool-row"><span class="insight-tool-lbl">${escHtml(x.name)}</span><div class="insight-tool-track"><div class="insight-tool-fill" style="width:${Math.round((Number(x.count || 0) / maxTool) * 100)}%"></div></div><span class="insight-tool-val">${fmtNum(x.count)} (${Number(x.share_pct || 0).toFixed(1)}%)</span></div>`
+          )
+          .join('')
+      : '<div class="cache-empty">No tool calls recorded yet.</div>';
+    const models = Array.isArray(ins.models) ? ins.models : [];
+    const modelRows = models.length
+      ? models
+          .map(
+            (m) =>
+              `<tr><td>${escHtml(m.name)}</td><td>${fmtNum(m.turns)}</td><td>${fmtNum(m.input_tokens)}</td><td>${fmtNum(m.cache_read_tokens)}</td><td>${fmtNum(m.output_tokens)}</td><td>${Number(m.cache_hit_pct || 0).toFixed(1)}%</td></tr>`
+          )
+          .join('')
+      : '<tr><td colspan="6" style="opacity:.65">No model usage recorded yet.</td></tr>';
+    const recents = Array.isArray(ins.recent_sessions) ? ins.recent_sessions : [];
+    const sessionRows = recents.length
+      ? recents
+          .map(
+            (s) =>
+              `<tr><td><code>${escHtml(String(s.id || '').slice(0, 8))}</code></td><td>${escHtml(String(s.started_at || '—').slice(0, 16).replace('T', ' '))}</td><td>${fmtDur(s.duration_sec)}</td><td>${fmtNum(s.turns)}</td><td>${fmtNum(s.total_tokens)}</td><td>${Number(s.cache_hit_pct || 0).toFixed(1)}%</td><td>${fmtNum(s.errors)}</td></tr>`
+          )
+          .join('')
+      : '<tr><td colspan="7" style="opacity:.65">No sessions found.</td></tr>';
+
+    return `
+      <div class="usage-kpi-grid">
+        <div class="usage-kpi-card"><div class="usage-kpi-label">Sessions</div><div class="usage-kpi-value">${fmtNum(t.sessions)}</div></div>
+        <div class="usage-kpi-card"><div class="usage-kpi-label">Days Active</div><div class="usage-kpi-value">${fmtNum(ins.days_active)}</div></div>
+        <div class="usage-kpi-card"><div class="usage-kpi-label">Msgs / Day</div><div class="usage-kpi-value">${Number(ins.msgs_per_day || 0).toFixed(1)}</div></div>
+        <div class="usage-kpi-card"><div class="usage-kpi-label">Streak</div><div class="usage-kpi-value">${fmtNum(ins.longest_streak_days)}d</div></div>
+        <div class="usage-kpi-card"><div class="usage-kpi-label">Avg Session</div><div class="usage-kpi-value">${fmtDur(ins.avg_session_sec)}</div></div>
+        <div class="usage-kpi-card"><div class="usage-kpi-label">Total Tokens</div><div class="usage-kpi-value">${fmtNum(totalTok)}</div></div>
+        <div class="usage-kpi-card"><div class="usage-kpi-label">Cache Hit</div><div class="usage-kpi-value">${Number(ins.cache_hit_pct || 0).toFixed(1)}%</div></div>
+        <div class="usage-kpi-card"><div class="usage-kpi-label">Errors</div><div class="usage-kpi-value">${fmtNum(t.errors)}</div></div>
+      </div>
+      <div class="usage-section cache-panel">
+        <h3>Activity by Hour (UTC)${ins.busiest_day_utc ? ` · Busiest: ${escHtml(ins.busiest_day_utc)}` : ''}</h3>
+        <div class="insight-hours">${hourBars}</div>
+      </div>
+      <div class="usage-section">
+        <h3>Models</h3>
+        <table class="usage-table"><thead><tr><th>Model</th><th>Turns</th><th>Input</th><th>Cache Read</th><th>Output</th><th>Hit %</th></tr></thead>
+        <tbody>${modelRows}</tbody></table>
+      </div>
+      <div class="usage-section">
+        <h3>Top Tools</h3>
+        ${toolBars}
+      </div>
+      <div class="usage-section">
+        <h3>Recent Sessions</h3>
+        <table class="usage-table"><thead><tr><th>ID</th><th>Started (UTC)</th><th>Duration</th><th>Turns</th><th>Tokens</th><th>Cache %</th><th>Errors</th></tr></thead>
+        <tbody>${sessionRows}</tbody></table>
+      </div>
+    `;
+  }
+
   async function loadUsage() {
     bodyEl.innerHTML =
       '<div style="padding:16px;opacity:.75">Loading local usage &amp; speed telemetry…</div>';
     try {
-      const [sumRes, sesRes, cmRes] = await Promise.all([
+      const [sumRes, sesRes, cmRes, insRes] = await Promise.all([
         fetch('./api/usage/summary'),
         fetch('./api/usage/sessions'),
         fetch('./api/usage/cache-monitor').catch(() => null),
+        fetch('./api/usage/insights').catch(() => null),
       ]);
       const sum = await sumRes.json();
       const ses = await sesRes.json();
       const cm = cmRes && cmRes.ok ? await cmRes.json() : sum.cache_monitor || null;
+      const ins = insRes && insRes.ok ? await insRes.json() : null;
       const sessions = Array.isArray(ses.sessions) ? ses.sessions : [];
-      bodyEl.innerHTML = `
-        <div class="usage-actions-row">
-          <button id="usage-export-json" class="text-btn" type="button">Export JSON</button>
-          <span style="font-size:12px;opacity:.7;align-self:center;">
-            Source: ${sum.available ? 'local cache monitor &amp; usage telemetry' : 'waiting for usage telemetry'}
-          </span>
-        </div>
+
+      const liveHtml = `
         ${renderCachePanel(cm)}
         <div class="usage-kpi-grid">
           <div class="usage-kpi-card"><div class="usage-kpi-label">Speed (TPS)</div><div class="usage-kpi-value">${fmtNum(sum.tps, ' tok/s')}</div></div>
@@ -203,6 +285,29 @@
           }</tbody></table>
         </div>
       `;
+
+      bodyEl.innerHTML = `
+        <div class="usage-actions-row">
+          <div class="usage-tabs">
+            <button type="button" class="usage-tab ${activeTab === 'live' ? 'active' : ''}" data-tab="live">Live Cache</button>
+            <button type="button" class="usage-tab ${activeTab === 'insights' ? 'active' : ''}" data-tab="insights">Insights (All Sessions)</button>
+          </div>
+          <button id="usage-export-json" class="text-btn" type="button">Export JSON</button>
+          <a class="text-btn" href="./api/usage/insights/report" target="_blank" rel="noopener noreferrer">Open HTML Report</a>
+        </div>
+        <div id="usage-tab-live" class="${activeTab === 'live' ? '' : 'hidden'}">${liveHtml}</div>
+        <div id="usage-tab-insights" class="${activeTab === 'insights' ? '' : 'hidden'}">${renderInsightsPanel(ins)}</div>
+      `;
+
+      bodyEl.querySelectorAll('.usage-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab || 'live';
+          bodyEl.querySelectorAll('.usage-tab').forEach((b) => b.classList.toggle('active', b === btn));
+          document.getElementById('usage-tab-live')?.classList.toggle('hidden', activeTab !== 'live');
+          document.getElementById('usage-tab-insights')?.classList.toggle('hidden', activeTab !== 'insights');
+        });
+      });
+
       const expBtn = document.getElementById('usage-export-json');
       if (expBtn) {
         expBtn.addEventListener('click', () => {
