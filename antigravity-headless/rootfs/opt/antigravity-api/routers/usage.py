@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import aiohttp
+from cache_monitor import collect_cache_snapshot
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
@@ -145,13 +146,43 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
 
 
 async def collect_usage_summary(hc: aiohttp.ClientSession) -> dict[str, Any]:
-    """Fetch usage summary from internal usage-monitor daemon or cli-usage.mjs."""
+    """Fetch usage summary from internal usage-monitor daemon or cli-usage.mjs + local cache monitor."""
     raw = (
         await _fetch_um_json(hc, "/api/telemetry")
         or await _fetch_um_json(hc, "/api/summary")
         or await _run_cli_usage_json()
     )
-    return normalize_usage_summary(raw)
+    summary = normalize_usage_summary(raw)
+    cm = await asyncio.to_thread(collect_cache_snapshot)
+    if cm.get("available"):
+        if summary.get("cache_hit_rate_pct") is None and cm.get("cache_hit_rate_pct") is not None:
+            summary["cache_hit_rate_pct"] = cm["cache_hit_rate_pct"]
+        if summary.get("context_usage_pct") is None and cm.get("context_usage_pct") is not None:
+            summary["context_usage_pct"] = cm["context_usage_pct"]
+        if not summary.get("active_session_tokens") and cm.get("context_tokens_used"):
+            summary["active_session_tokens"] = cm["context_tokens_used"]
+        summary["available"] = True
+    summary["prompt_cache_hit_pct"] = summary.get("cache_hit_rate_pct")
+    summary["cache_freshness"] = cm.get("cache_freshness", "unknown")
+    summary["cache_ttl_remaining_sec"] = cm.get("cache_ttl_remaining_sec")
+    summary["session_cache_hit_pct"] = cm.get("session_cache_hit_pct")
+    summary["warm_cache_avg_pct"] = cm.get("warm_cache_avg_pct")
+    summary["cached_tokens"] = cm.get("cached_tokens", 0)
+    summary["fresh_tokens"] = cm.get("fresh_tokens", 0)
+    summary["context_tokens_used"] = cm.get("context_tokens_used", 0)
+    summary["context_limit"] = cm.get("context_limit", 0)
+    summary["last_step_delta"] = cm.get("last_step_delta", 0)
+    summary["compaction_count"] = cm.get("compaction_count", 0)
+    summary["compaction_detected"] = bool(cm.get("compaction_detected", False))
+    summary["largest_tool_bytes"] = cm.get("largest_tool_bytes", 0)
+    summary["cache_monitor"] = cm
+    return summary
+
+
+@router.get("/cache-monitor")
+async def usage_cache_monitor() -> dict[str, Any]:
+    data = await asyncio.to_thread(collect_cache_snapshot)
+    return {"ok": True, **data}
 
 
 @router.get("/summary")
