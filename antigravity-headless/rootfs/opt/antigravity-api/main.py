@@ -217,7 +217,9 @@ def create_app() -> FastAPI:
             if authorize_cluster_request(dict(request.headers)):
                 return await call_next(request)
         if not is_request_authorized(request, auth_mgr):
-            if request.url.path.startswith("/api/") or request.url.path.startswith("/cluster/"):
+            if request.url.path.startswith(
+                ("/api/", "/cluster/", "/status", "/update", "/update-cli", "/restart", "/accounts/")
+            ):
                 return JSONResponse({"ok": False, "error": "unauthorized"}, status_code=401)
             if auth_mgr.config.oidc_enabled and auth_mgr.config.oidc_seamless_sso:
                 return RedirectResponse(url=f"/auth/oidc/login?next={request.url.path}", status_code=302)

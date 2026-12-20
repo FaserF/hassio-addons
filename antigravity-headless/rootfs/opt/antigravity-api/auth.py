@@ -16,6 +16,19 @@ logger = logging.getLogger("antigravity.auth")
 _PUBLIC_PATHS = frozenset(
     {"/health", "/api/health", "/auth/status", "/auth/login", "/auth/logout", "/auth/oidc/login", "/auth/oidc/callback"}
 )
+_INTERNAL_PEER_PATHS = frozenset(
+    {
+        "/status",
+        "/api/status",
+        "/accounts/quotas",
+        "/api/accounts/quotas",
+        "/update",
+        "/update-cli",
+        "/api/update-cli",
+        "/restart",
+        "/api/restart",
+    }
+)
 
 
 class LoginRequest(BaseModel):
@@ -139,6 +152,8 @@ def is_request_authorized(request: Request, auth_mgr: AddonAuthManager) -> bool:
     if request.url.path in _PUBLIC_PATHS or request.url.path.startswith("/static/"):
         return True
     peer = request.client.host if request.client else None
+    if request.url.path in _INTERNAL_PEER_PATHS and auth_mgr.is_ingress_peer(peer):
+        return True
     has_ingress = bool(request.headers.get("X-Ingress-Path"))
     if not auth_mgr.is_auth_required(peer, has_ingress_header=has_ingress):
         return True
