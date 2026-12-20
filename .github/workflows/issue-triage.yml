@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   triage:
-    uses: FaserF/repo-template/.github/workflows/reusable-issue-triage.yml@v1
+    uses: FaserF/repo-template/.github/workflows/reusable-issue-triage.yml@v5
     with:
       auto_openhands: true
       issue_number: ${{ github.event.inputs.issue_number || '' }}

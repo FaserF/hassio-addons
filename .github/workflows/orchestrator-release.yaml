@@ -27,7 +27,7 @@ on:
         required: false
         type: string
       sync_counterpart:
-        description: "Trigger paired ha-integration release sync (when configured in .github/hermes-repo.yml)"
+        description: "Trigger paired ha-integration release sync (when configured in .github/repo-config.yml)"
         required: false
         default: true
         type: boolean

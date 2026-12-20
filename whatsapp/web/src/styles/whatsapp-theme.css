@@ -1,10 +1,12 @@
 @import "tailwindcss";
 @import "@shared/faserf-tokens.css";
 @import "@shared/faserf-themes.css";
+@import "@shared/faserf-base.css";
 
 @source "../../../../.shared/addon_ui";
 
 :root,
+[data-faserf-theme="dark"],
 [data-theme="dark"] {
   --faserf-accent: #00a884;
   --faserf-accent-strong: #25d366;
@@ -22,6 +24,7 @@
   --faserf-surface-3: #1e2a32;
 }
 
+[data-faserf-oled],
 [data-theme="oled"] {
   --faserf-accent: #00a884;
   --faserf-accent-strong: #25d366;
@@ -39,6 +42,7 @@
   --faserf-surface-3: #121212;
 }
 
+[data-faserf-theme="light"],
 [data-theme="light"] {
   --faserf-accent: #008069;
   --faserf-accent-strong: #00a884;
@@ -67,6 +71,7 @@
   -webkit-backdrop-filter: var(--faserf-glass-blur);
 }
 
+[data-faserf-theme="light"] .glass-pill,
 [data-theme="light"] .glass-pill {
   color: #111b21;
 }

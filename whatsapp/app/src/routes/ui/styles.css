@@ -1,6 +1,11 @@
 /* styles.css - Main UI Stylesheet */
+/* FaserF v5 Token Bridge — full CSS migration tracked as follow-up */
+@import url('./styles/faserf-tokens.css');
+@import url('./styles/faserf-themes.css');
+@import url('./styles/faserf-base.css');
 
-:root {
+:root,
+[data-faserf-theme='dark'] {
   --primary: #00a884;
   --primary-dark: #008f6f;
   --primary-glow: rgba(0, 168, 132, 0.18);
@@ -50,6 +55,7 @@
     'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+[data-faserf-theme='light'],
 [data-theme='light'] {
   --bg-app: #f0f2f5;
   --bg-sidebar: #ffffff;

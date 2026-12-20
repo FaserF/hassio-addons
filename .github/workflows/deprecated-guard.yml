@@ -21,7 +21,6 @@ jobs:
         with:
           sparse-checkout: |
             .github/repo-config.yml
-            .github/hermes-repo.yml
           sparse-checkout-cone-mode: false
 
       - name: Check deprecation status & enforce guard
@@ -35,7 +34,7 @@ jobs:
           import os, subprocess
           from pathlib import Path
 
-          cfg_path = next((Path(p) for p in (".github/repo-config.yml", ".github/hermes-repo.yml") if Path(p).is_file()), None)
+          cfg_path = Path(".github/repo-config.yml") if Path(".github/repo-config.yml").is_file() else None
           if cfg_path is None:
               raise SystemExit(0)
 

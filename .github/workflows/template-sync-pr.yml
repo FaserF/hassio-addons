@@ -13,4 +13,4 @@ permissions:
 
 jobs:
   sync-pr:
-    uses: FaserF/repo-template/.github/workflows/reusable-template-sync-pr.yml@v1
+    uses: FaserF/repo-template/.github/workflows/reusable-template-sync-pr.yml@v5

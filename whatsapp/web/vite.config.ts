@@ -57,6 +57,8 @@ export default defineConfig({
     alias: {
       "@shared": path.resolve(__dirname, "../../.shared/addon_ui"),
       "@faserf/pwa-core": path.resolve(__dirname, "../../.shared/pwa-core/src"),
+      "@faserf/ui-core/theme": path.resolve(__dirname, "src/lib/ui-core-shim.ts"),
+      "@faserf/ui-core": path.resolve(__dirname, "src/lib/ui-core-shim.ts"),
       react: path.resolve(__dirname, "node_modules/react"),
       "react-dom": path.resolve(__dirname, "node_modules/react-dom"),
       "framer-motion": path.resolve(__dirname, "node_modules/framer-motion"),
