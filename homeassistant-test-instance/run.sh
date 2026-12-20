@@ -305,6 +305,8 @@ MARIADB_PASSWORD=$(bashio::config 'mariadb_password' '')
 CUSTOM_DB_URL=$(bashio::config 'custom_db_url' '')
 SYNC_MODE=$(bashio::config 'sync_mode' 'off')
 SYNC_SCHEDULE=$(bashio::config 'sync_schedule' '0 3 * * *')
+SYNC_MAX_AGE_HOURS=$(bashio::config 'sync_max_age_hours' '24')
+IDLE_TIMEOUT_MINUTES=$(bashio::config 'idle_timeout_minutes' '0')
 ENABLE_AUTOMATIONS=$(bashio::config 'enable_automations' 'false')
 ISOLATE_RECORDER=$(bashio::config 'isolate_recorder' 'true')
 DISABLE_INTEGRATIONS=$(bashio::config 'disable_integrations | join(",")' '')
@@ -339,13 +341,34 @@ export HA_PROD_CONFIG_DIR="/config"
 export HA_DEV_CONFIG_DIR="$CONFIG_DIR"
 export INSTANCE_NAME EXTERNAL_URL INTERNAL_URL TRUSTED_PROXIES
 export DATABASE_TYPE MARIADB_HOST MARIADB_PORT MARIADB_DATABASE MARIADB_USERNAME MARIADB_PASSWORD CUSTOM_DB_URL
-export SYNC_MODE SYNC_SCHEDULE ENABLE_AUTOMATIONS ISOLATE_RECORDER DISABLE_INTEGRATIONS PRESERVE_DEV_AUTH
+export SYNC_MODE SYNC_SCHEDULE SYNC_MAX_AGE_HOURS IDLE_TIMEOUT_MINUTES ENABLE_AUTOMATIONS ISOLATE_RECORDER DISABLE_INTEGRATIONS PRESERVE_DEV_AUTH
 export ENABLE_DEV_CONTROL_API DEV_CONTROL_TOKEN IP_BAN_ENABLED LOGIN_ATTEMPTS_THRESHOLD
 export DEV_CONTROL_PORT="8125"
 
 SHOULD_SYNC="false"
 if bashio::config.true 'copy_host_data' || [ "$SYNC_MODE" = "on_startup" ]; then
 	SHOULD_SYNC="true"
+elif [ "$SYNC_MODE" = "daily_on_start" ]; then
+	if python3 -c "
+import datetime as dt, os, pathlib, sys
+p = pathlib.Path('/data/.last_sync')
+max_h = int(os.getenv('SYNC_MAX_AGE_HOURS', '24'))
+if not p.is_file():
+    sys.exit(0)
+try:
+    ts = dt.datetime.fromisoformat(p.read_text().strip())
+    if ts.tzinfo is None:
+        ts = ts.replace(tzinfo=dt.UTC)
+    age_h = (dt.datetime.now(dt.UTC) - ts).total_seconds() / 3600.0
+    sys.exit(0 if age_h >= max_h else 1)
+except Exception:
+    sys.exit(0)
+"; then
+		log INFO "daily_on_start: last sync missing or older than ${SYNC_MAX_AGE_HOURS}h -> syncing..."
+		SHOULD_SYNC="true"
+	else
+		log INFO "daily_on_start: last sync is fresh (< ${SYNC_MAX_AGE_HOURS}h) -> skip rsync."
+	fi
 elif [ "$SYNC_MODE" = "scheduled" ] && [ ! -f "$CONFIG_DIR/.storage/core.config" ]; then
 	log INFO "Initial dev instance bootstrap: running first prod->dev sync..."
 	SHOULD_SYNC="true"
@@ -357,10 +380,10 @@ else
 	python3 /usr/local/lib/ha-dev/sync_from_prod.py --sanitize-only 2>&1 | log INFO
 fi
 
-# Start Dev Control API / scheduler sidecar when enabled
+# Start Dev Control API / scheduler / idle watchdog sidecar when enabled
 CONTROL_PID=""
-if [ "$ENABLE_DEV_CONTROL_API" = "true" ] || [ "$SYNC_MODE" = "scheduled" ]; then
-	log INFO "Starting Dev Control sidecar (api=${ENABLE_DEV_CONTROL_API}, sync_mode=${SYNC_MODE})..."
+if [ "$ENABLE_DEV_CONTROL_API" = "true" ] || [ "$SYNC_MODE" = "scheduled" ] || [ "${IDLE_TIMEOUT_MINUTES:-0}" -gt 0 ]; then
+	log INFO "Starting Dev Control sidecar (api=${ENABLE_DEV_CONTROL_API}, sync_mode=${SYNC_MODE}, idle=${IDLE_TIMEOUT_MINUTES}m)..."
 	python3 /usr/local/lib/ha-dev/dev_control_server.py 2>&1 | log INFO &
 	CONTROL_PID=$!
 fi

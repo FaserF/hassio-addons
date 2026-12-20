@@ -37,10 +37,16 @@ configuration:
     description: "Legacy flag to sync host /config on startup (equivalent to sync_mode: on_startup)."
   sync_mode:
     name: "Prod-to-Dev Sync Mode"
-    description: "When to sync read-only /config from production: off, on_startup, or scheduled."
+    description: "When to sync read-only /config from production: off, on_startup, daily_on_start, or scheduled."
   sync_schedule:
     name: "Sync Cron Schedule"
     description: "5-field cron expression used when sync_mode is scheduled (default: 0 3 * * *)."
+  sync_max_age_hours:
+    name: "Sync Max Age (Hours)"
+    description: "Minimum hours between automatic syncs when sync_mode is daily_on_start (default: 24)."
+  idle_timeout_minutes:
+    name: "Idle Auto-Stop Timeout (Minutes)"
+    description: "Automatically stop this add-on via Supervisor API after N idle minutes (0 disables)."
   enable_automations:
     name: "Enable Automations"
     description: "Keep automations enabled after sync. Disabled by default for safety."

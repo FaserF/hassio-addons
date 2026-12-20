@@ -37,10 +37,16 @@ configuration:
     description: "Legacy-Option zum Synchronisieren von /config beim Start."
   sync_mode:
     name: "Prod-zu-Dev-Sync-Modus"
-    description: "Wann /config (nur lesend) synchronisiert wird: off, on_startup oder scheduled."
+    description: "Wann /config (nur lesend) synchronisiert wird: off, on_startup, daily_on_start oder scheduled."
   sync_schedule:
     name: "Sync-Cron-Zeitplan"
     description: "5-teiliger Cron-Ausdruck für sync_mode=scheduled (Standard: 0 3 * * *)."
+  sync_max_age_hours:
+    name: "Max. Sync-Alter (Stunden)"
+    description: "Mindestalter in Stunden für einen erneuten Sync bei sync_mode=daily_on_start (Standard: 24)."
+  idle_timeout_minutes:
+    name: "Idle-Auto-Stop-Timeout (Minuten)"
+    description: "Stoppt dieses Add-on nach N Minuten Inaktivität automatisch per Supervisor-API (0 = aus)."
   enable_automations:
     name: "Automatisierungen aktivieren"
     description: "Automatisierungen nach dem Sync aktiviert lassen (aus Sicherheitsgründen standardmäßig aus)."

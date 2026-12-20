@@ -208,3 +208,15 @@ async def test_dev_control_api_auth_and_allowlist() -> None:
             json={"repo": "evil/repo", "ref": "main", "domain": "demo"},
         )
         assert r_bad_repo.status == 400
+
+        r_act_unauth = await client.post("/activity")
+        assert r_act_unauth.status == 401
+
+        r_act_ok = await client.post(
+            "/activity",
+            headers={"Authorization": "Bearer secret-token"},
+        )
+        assert r_act_ok.status == 200
+
+        r_stop_unauth = await client.post("/stop")
+        assert r_stop_unauth.status == 401

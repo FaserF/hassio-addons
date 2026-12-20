@@ -39,6 +39,8 @@ options:
   copy_host_data: false
   sync_mode: "off"
   sync_schedule: "0 3 * * *"
+  sync_max_age_hours: 24
+  idle_timeout_minutes: 0
   enable_automations: false
   isolate_recorder: true
   disable_integrations:
@@ -73,8 +75,10 @@ schema:
   mariadb_password: password?
   custom_db_url: password?
   copy_host_data: bool?
-  sync_mode: list(off|on_startup|scheduled)?
+  sync_mode: list(off|on_startup|daily_on_start|scheduled)?
   sync_schedule: str?
+  sync_max_age_hours: int?
+  idle_timeout_minutes: int?
   enable_automations: bool?
   isolate_recorder: bool?
   disable_integrations:

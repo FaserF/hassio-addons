@@ -1721,7 +1721,6 @@ jobs:
     name: 🧪 HA Dev Live Test
     needs: [detect, release]
     if: always() && needs.release.result == 'success'
-    continue-on-error: true
     uses: ./.github/workflows/reusable-ha-dev-live-test.yml
     with:
       target_type: addon

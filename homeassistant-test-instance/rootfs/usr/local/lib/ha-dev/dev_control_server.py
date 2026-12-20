@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 from pathlib import Path
 
 from aiohttp import ClientSession, ClientTimeout, web
@@ -27,6 +28,46 @@ CONFIG_DIR = Path(os.getenv("HA_DEV_CONFIG_DIR", "/data/homeassistant"))
 SYNC_SCRIPT = Path("/usr/local/lib/ha-dev/sync_from_prod.py")
 HASS_PID_FILE = Path("/run/hass.pid")
 LAST_SYNC_FILE = Path("/data/.last_sync")
+_LAST_ACTIVITY_TS: float = time.time()
+
+
+def touch_activity() -> None:
+    global _LAST_ACTIVITY_TS
+    _LAST_ACTIVITY_TS = time.time()
+
+
+def has_active_ha_connections(port: int = 8123) -> bool:
+    """Return True if /proc/net/tcp{,6} shows established sockets on local port."""
+    hex_port = f":{port:04X}"
+    for proc_file in (Path("/proc/net/tcp"), Path("/proc/net/tcp6")):
+        if not proc_file.is_file():
+            continue
+        try:
+            for line in proc_file.read_text(encoding="utf-8").splitlines()[1:]:
+                parts = line.split()
+                if len(parts) >= 4 and parts[1].endswith(hex_port) and parts[3] == "01":
+                    return True
+        except OSError:
+            continue
+    return False
+
+
+async def _stop_self_via_supervisor() -> bool:
+    token = os.getenv("SUPERVISOR_TOKEN", "")
+    if not token:
+        print("WARNING: SUPERVISOR_TOKEN missing; cannot auto-stop self", flush=True)
+        return False
+    try:
+        async with ClientSession(timeout=ClientTimeout(total=15)) as session:
+            async with session.post(
+                "http://supervisor/addons/self/stop",
+                headers={"Authorization": f"Bearer {token}"},
+            ) as resp:
+                print(f"INFO: Supervisor self-stop status={resp.status}", flush=True)
+                return resp.status < 300
+    except Exception as exc:
+        print(f"WARNING: Failed to call Supervisor self-stop: {exc}", flush=True)
+        return False
 
 
 def _check_auth(request: web.Request, expected_token: str) -> bool:
@@ -140,6 +181,7 @@ def create_app(control_token: str | None = None) -> web.Application:
 
     async def health(_: web.Request) -> web.Response:
         last_sync = LAST_SYNC_FILE.read_text(encoding="utf-8").strip() if LAST_SYNC_FILE.is_file() else ""
+        idle_min = int(os.getenv("IDLE_TIMEOUT_MINUTES", "0"))
         return web.json_response(
             {
                 "status": "ok",
@@ -147,12 +189,27 @@ def create_app(control_token: str | None = None) -> web.Application:
                 "last_sync": last_sync,
                 "sync_mode": os.getenv("SYNC_MODE", "off"),
                 "database_type": os.getenv("DATABASE_TYPE", "sqlite"),
+                "idle_timeout_minutes": idle_min,
+                "idle_seconds": round(max(0.0, time.time() - _LAST_ACTIVITY_TS), 1),
             }
         )
+
+    async def activity_handler(request: web.Request) -> web.Response:
+        if not _check_auth(request, token):
+            return web.json_response({"error": "unauthorized"}, status=401)
+        touch_activity()
+        return web.json_response({"ok": True})
+
+    async def stop_handler(request: web.Request) -> web.Response:
+        if not _check_auth(request, token):
+            return web.json_response({"error": "unauthorized"}, status=401)
+        ok = await _stop_self_via_supervisor()
+        return web.json_response({"ok": ok}, status=200 if ok else 500)
 
     async def sync_handler(request: web.Request) -> web.Response:
         if not _check_auth(request, token):
             return web.json_response({"error": "unauthorized"}, status=401)
+        touch_activity()
         rc, output = await asyncio.to_thread(_run_sync)
         restarted = _restart_hass() if rc == 0 else False
         return web.json_response(
@@ -163,6 +220,7 @@ def create_app(control_token: str | None = None) -> web.Application:
     async def deploy_integration(request: web.Request) -> web.Response:
         if not _check_auth(request, token):
             return web.json_response({"error": "unauthorized"}, status=401)
+        touch_activity()
         try:
             body = await request.json()
         except ValueError:
@@ -201,6 +259,7 @@ def create_app(control_token: str | None = None) -> web.Application:
     async def logs_handler(request: web.Request) -> web.Response:
         if not _check_auth(request, token):
             return web.json_response({"error": "unauthorized"}, status=401)
+        touch_activity()
         try:
             max_lines = max(1, min(1000, int(request.query.get("lines", "150"))))
         except ValueError:
@@ -215,10 +274,26 @@ def create_app(control_token: str | None = None) -> web.Application:
         return web.json_response({"lines": raw_lines[-max_lines:]})
 
     app.router.add_get("/health", health)
+    app.router.add_post("/activity", activity_handler)
+    app.router.add_post("/stop", stop_handler)
     app.router.add_post("/sync", sync_handler)
     app.router.add_post("/deploy-integration", deploy_integration)
     app.router.add_get("/logs", logs_handler)
     return app
+
+
+async def _idle_watchdog_loop(timeout_minutes: int) -> None:
+    print(f"INFO: Idle auto-stop watchdog enabled ({timeout_minutes}m)", flush=True)
+    while True:
+        await asyncio.sleep(60)
+        if has_active_ha_connections(8123):
+            touch_activity()
+            continue
+        idle_seconds = time.time() - _LAST_ACTIVITY_TS
+        if idle_seconds >= timeout_minutes * 60:
+            print(f"INFO: Idle for {idle_seconds:.0f}s (>= {timeout_minutes}m); stopping add-on", flush=True)
+            await _stop_self_via_supervisor()
+            return
 
 
 async def _scheduler_loop() -> None:
@@ -239,8 +314,10 @@ async def _scheduler_loop() -> None:
 
 
 async def _run_server() -> None:
+    touch_activity()
     enable_api = os.getenv("ENABLE_DEV_CONTROL_API", "false").lower() == "true"
     sync_mode = os.getenv("SYNC_MODE", "off").lower()
+    idle_minutes = int(os.getenv("IDLE_TIMEOUT_MINUTES", "0"))
     if enable_api:
         app = create_app()
         runner = web.AppRunner(app)
@@ -249,8 +326,13 @@ async def _run_server() -> None:
         site = web.TCPSite(runner, "0.0.0.0", port)
         await site.start()
         print(f"INFO: Dev Control API listening on port {port}", flush=True)
+    tasks: list[asyncio.Task[None]] = []
     if sync_mode == "scheduled":
-        await _scheduler_loop()
+        tasks.append(asyncio.create_task(_scheduler_loop()))
+    if idle_minutes > 0:
+        tasks.append(asyncio.create_task(_idle_watchdog_loop(idle_minutes)))
+    if tasks:
+        await asyncio.gather(*tasks)
     else:
         while True:
             await asyncio.sleep(3600)
