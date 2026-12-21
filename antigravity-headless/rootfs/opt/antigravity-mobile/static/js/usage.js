@@ -238,15 +238,21 @@
     `;
   }
 
-  async function loadUsage() {
-    bodyEl.innerHTML =
-      '<div style="padding:16px;opacity:.75">Loading local usage &amp; speed telemetry…</div>';
+  function usageApi(path) {
+    return typeof window.apiPath === 'function' ? window.apiPath(path) : `.${path}`;
+  }
+
+  async function loadUsage(silent = false) {
+    if (!silent && !bodyEl.dataset.loaded) {
+      bodyEl.innerHTML =
+        '<div style="padding:16px;opacity:.75">Loading local usage &amp; speed telemetry…</div>';
+    }
     try {
       const [sumRes, sesRes, cmRes, insRes] = await Promise.all([
-        fetch('./api/usage/summary'),
-        fetch('./api/usage/sessions'),
-        fetch('./api/usage/cache-monitor').catch(() => null),
-        fetch('./api/usage/insights').catch(() => null),
+        fetch(usageApi('/api/usage/summary')),
+        fetch(usageApi('/api/usage/sessions')),
+        fetch(usageApi('/api/usage/cache-monitor')).catch(() => null),
+        fetch(usageApi('/api/usage/insights')).catch(() => null),
       ]);
       const sum = await sumRes.json();
       const ses = await sesRes.json();

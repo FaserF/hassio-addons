@@ -70,17 +70,32 @@
     const handoff = d.handoff
       ? JSON.stringify(d.handoff, null, 2)
       : 'No active .quotanap/handoff.json';
-    body.innerHTML = `
-      <div class="qn-modal-grid">
-        <div class="qn-stat"><div class="qn-stat-k">State</div><div class="qn-stat-v">${(d.traffic_light || 'green').toUpperCase()}</div></div>
-        <div class="qn-stat"><div class="qn-stat-k">5h Remaining</div><div class="qn-stat-v">${d.remaining_5h_pct != null ? `${d.remaining_5h_pct.toFixed(1)}%` : '—'}</div></div>
-        <div class="qn-stat"><div class="qn-stat-k">Burn Velocity</div><div class="qn-stat-v">${d.burn_rate_pct_per_hr ?? 0}%/hr</div></div>
-        <div class="qn-stat"><div class="qn-stat-k">Dynamic Red Floor</div><div class="qn-stat-v">${d.dynamic_red_floor_pct ?? 10}%</div></div>
-      </div>
-      ${d.breaker_reason ? `<div style="font-size:0.82rem;color:#f59e0b;margin-bottom:8px">Breaker: ${d.breaker_reason}</div>` : ''}
-      <div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:4px">Active Handoff (.quotanap/handoff.json)</div>
-      <pre class="qn-handoff-pre"></pre>`;
-    body.querySelector('.qn-handoff-pre').textContent = handoff;
+    if (!body.dataset.initialized) {
+      body.dataset.initialized = '1';
+      body.innerHTML = `
+        <div class="qn-modal-grid">
+          <div class="qn-stat"><div class="qn-stat-k">State</div><div class="qn-stat-v" data-qn="state"></div></div>
+          <div class="qn-stat"><div class="qn-stat-k">5h Remaining</div><div class="qn-stat-v" data-qn="rem5h"></div></div>
+          <div class="qn-stat"><div class="qn-stat-k">Burn Velocity</div><div class="qn-stat-v" data-qn="vel"></div></div>
+          <div class="qn-stat"><div class="qn-stat-k">Dynamic Red Floor</div><div class="qn-stat-v" data-qn="floor"></div></div>
+        </div>
+        <div data-qn="breaker" style="font-size:0.82rem;color:#f59e0b;margin-bottom:8px;display:none"></div>
+        <div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:4px">Active Handoff (.quotanap/handoff.json)</div>
+        <pre class="qn-handoff-pre" data-qn="handoff"></pre>`;
+    }
+    body.querySelector('[data-qn="state"]').textContent = (d.traffic_light || 'green').toUpperCase();
+    body.querySelector('[data-qn="rem5h"]').textContent =
+      d.remaining_5h_pct != null ? `${d.remaining_5h_pct.toFixed(1)}%` : '—';
+    body.querySelector('[data-qn="vel"]').textContent = `${d.burn_rate_pct_per_hr ?? 0}%/hr`;
+    body.querySelector('[data-qn="floor"]').textContent = `${d.dynamic_red_floor_pct ?? 10}%`;
+    const br = body.querySelector('[data-qn="breaker"]');
+    if (d.breaker_reason) {
+      br.textContent = `Breaker: ${d.breaker_reason}`;
+      br.style.display = '';
+    } else {
+      br.style.display = 'none';
+    }
+    body.querySelector('[data-qn="handoff"]').textContent = handoff;
   }
 
   pill.addEventListener('click', () => {

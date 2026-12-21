@@ -10,9 +10,13 @@ export {
   useNetworkResilience,
   useOptimisticState,
   usePerformanceEngine,
+  useScrollChrome,
+  useSilentPolling,
   useTableScrollIndicators,
   useUrlState,
   type UseNetworkResilienceOptions,
+  type UseScrollChromeOptions,
+  type UseSilentPollingOptions,
 } from "./hooks";
 export { HorizontalShelf, type HorizontalShelfProps } from "./HorizontalShelf";
 export { InfoTooltip, type InfoTooltipProps } from "./InfoTooltip";

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
+import { useScrollChrome } from "./hooks";
 
 export interface DockTabItem<T extends string = string> {
   id: T;
@@ -12,6 +13,7 @@ export interface FloatingDockProps<T extends string = string> {
   tabs: ReadonlyArray<DockTabItem<T>>;
   activeTab: T;
   onSelect: (id: T) => void;
+  autoHide?: boolean;
   actionButton?: {
     ariaLabel: string;
     icon: ReactNode;
@@ -27,15 +29,23 @@ export function FloatingDock<T extends string>({
   tabs,
   activeTab,
   onSelect,
+  autoHide = true,
   actionButton,
   className = "",
 }: FloatingDockProps<T>) {
+  const { hidden, reveal } = useScrollChrome({ enabled: autoHide });
+  const isHidden = autoHide && hidden;
+
   return (
-    <nav
+    <motion.nav
+      initial={false}
+      animate={{ y: isHidden ? 96 : 0, opacity: isHidden ? 0 : 1, scale: isHidden ? 0.94 : 1 }}
+      transition={DOCK_SPRING}
+      style={{ pointerEvents: isHidden ? "none" : "auto" }}
       className={`fixed inset-x-3 bottom-3 z-30 mx-auto flex max-w-lg items-center gap-2.5 sm:bottom-5 ${className}`}
       aria-label="Primary navigation"
     >
-      <div className="glass-pill relative flex flex-1 items-center justify-around rounded-full p-1.5">
+      <div className="glass-pill relative flex flex-1 items-center justify-around rounded-full border border-white/15 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_16px_40px_rgba(0,0,0,0.28)] backdrop-blur-2xl backdrop-saturate-[185%]">
         {tabs.map((tab) => {
           const isActive = tab.activeMatch ?? activeTab === tab.id;
           return (
@@ -44,7 +54,10 @@ export function FloatingDock<T extends string>({
               type="button"
               whileTap={{ scale: 0.94 }}
               transition={DOCK_SPRING}
-              onClick={() => onSelect(tab.id)}
+              onClick={() => {
+                reveal();
+                onSelect(tab.id);
+              }}
               aria-current={isActive ? "page" : undefined}
               className={`relative z-10 flex min-w-0 flex-1 flex-col items-center justify-center rounded-full px-1 py-2 text-[11px] font-semibold transition-colors ${
                 isActive
@@ -71,9 +84,12 @@ export function FloatingDock<T extends string>({
           type="button"
           whileTap={{ scale: 0.92 }}
           transition={DOCK_SPRING}
-          onClick={actionButton.onClick}
+          onClick={() => {
+            reveal();
+            actionButton.onClick();
+          }}
           aria-label={actionButton.ariaLabel}
-          className={`glass-pill grid h-[58px] w-[58px] shrink-0 place-items-center rounded-full transition-colors ${
+          className={`glass-pill grid h-[58px] w-[58px] shrink-0 place-items-center rounded-full border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_16px_40px_rgba(0,0,0,0.28)] backdrop-blur-2xl backdrop-saturate-[185%] transition-colors ${
             actionButton.active
               ? "text-[var(--faserf-accent,#03a9f4)]"
               : "text-[var(--primary-text-color)] opacity-85 hover:opacity-100"
@@ -82,6 +98,6 @@ export function FloatingDock<T extends string>({
           {actionButton.icon}
         </motion.button>
       )}
-    </nav>
+    </motion.nav>
   );
 }

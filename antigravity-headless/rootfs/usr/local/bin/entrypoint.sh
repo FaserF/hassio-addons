@@ -265,11 +265,18 @@ export FREE_ANTIGRAVITY_HOME="${FREE_ANTIGRAVITY_HOME:-}"
 if [ -f "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" ] && command -v node >/dev/null 2>&1; then
 	(
 		while true; do
-			node "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" --host 127.0.0.1 --port 7683 >/dev/null 2>&1 || true
+			node "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" --host 127.0.0.1 --port 7683 >>/data/usage-monitor.log 2>&1 || true
 			sleep 3
 		done
 	) &
 fi
+export QUOTANAP_ENABLED="$(jq -r '.quotanap_enabled // true' /data/options.json 2>/dev/null || echo true)"
+export QUOTANAP_MAX_TURN_PCT="$(jq -r '.quotanap_max_turn_pct // 8' /data/options.json 2>/dev/null || echo 8)"
+export QUOTANAP_MAX_SESSION_WEEKLY_PCT="$(jq -r '.quotanap_max_session_weekly_pct // 15' /data/options.json 2>/dev/null || echo 15)"
+export QUOTANAP_MAX_BURN_RATE_PCT_HR="$(jq -r '.quotanap_max_burn_rate_pct_hr // 75' /data/options.json 2>/dev/null || echo 75)"
+export QUOTANAP_CARBON_BURN_RATE_PCT_HR="$(jq -r '.quotanap_carbon_burn_rate_pct_hr // 45' /data/options.json 2>/dev/null || echo 45)"
+export QUOTANAP_AUTO_GIT_WIP="$(jq -r '.quotanap_auto_git_wip // true' /data/options.json 2>/dev/null || echo true)"
+export ALLOW_TURBO_MODE="$(jq -r '.allow_turbo_mode // false' /data/options.json 2>/dev/null || echo false)"
 
 # Auto-discover companions (oidc_provider, mcphub, paseo, ssh/vscode terminals) via ha_addon_base
 if command -v python3 >/dev/null 2>&1; then

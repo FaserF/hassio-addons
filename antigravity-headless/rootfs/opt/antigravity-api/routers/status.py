@@ -198,13 +198,44 @@ async def api_set_family_groups(request: Request) -> dict[str, Any]:
 @router.post("/accounts/login")
 @router.post("/api/accounts/login")
 async def api_login_account(request: Request) -> JSONResponse:
-    body = await request.json()
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
     mgr: LoginManager = request.app.state.login_manager
+    broadcast = request.app.state.broadcast
     action = str((body or {}).get("action") or "start")
     if action == "status":
-        return JSONResponse(mgr.status())
-    res = await asyncio.to_thread(mgr.start)
-    return JSONResponse(res)
+        return JSONResponse({"ok": True, **mgr.snapshot()})
+    if action == "cancel":
+        return JSONResponse({"ok": True, **await mgr.cancel(broadcast)})
+    res = await mgr.start(broadcast)
+    return JSONResponse({"ok": res.get("status") != "error", **res})
+
+
+@router.post("/accounts/login/code")
+@router.post("/api/accounts/login/code")
+async def api_login_account_code(request: Request) -> JSONResponse:
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    code = str((body or {}).get("code") or "").strip()
+    mgr: LoginManager = request.app.state.login_manager
+    broadcast = request.app.state.broadcast
+    acp = request.app.state.acp_client
+
+    async def _on_login_success() -> None:
+        from quota_service import sync_current_oauth_to_accounts
+
+        await asyncio.to_thread(sync_current_oauth_to_accounts)
+        if getattr(acp, "connected", False):
+            await acp.restart()
+        data = await asyncio.to_thread(probe_all_accounts_quota, force=True)
+        await broadcast({"type": "accounts_quota", "data": data})
+
+    res = await mgr.submit_code(code, broadcast, on_success=_on_login_success)
+    return JSONResponse({"ok": res.get("status") != "error", **res})
 
 
 @router.get("/api/capabilities")

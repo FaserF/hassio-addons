@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Antigravity Mobile — Settings View & Default-Off Permission Presets
+   Antigravity Headless — Settings View & Default-Off Permission Presets
    ========================================================================== */
 
 (() => {
@@ -714,7 +714,7 @@
           valueRow('Terminal sandbox', 'Off · locked', 'enableTerminalSandbox')
         ),
         setNote(
-          'Home Assistant OS blocks the nested namespaces the sandbox needs, so the add-on keeps it off. Turbo mode is managed in Home Assistant: Settings → Apps → Antigravity Mobile → Configuration.'
+          'Home Assistant OS blocks the nested namespaces the sandbox needs, so the add-on keeps it off. Turbo mode is managed in Home Assistant: Settings → Apps → Antigravity Headless → Configuration.'
         ),
 
         setHeader('Integrations'),
@@ -782,7 +782,7 @@
         setNote(
           addonLocked
             ? 'Add-on options can only be changed when this runs as a Home Assistant add-on.'
-            : 'Add-on options take effect after the add-on restarts. Turbo mode and Terminal tab are managed in Home Assistant: Settings → Apps → Antigravity Mobile → Configuration.'
+            : 'Add-on options take effect after the add-on restarts. Turbo mode and Terminal tab are managed in Home Assistant: Settings → Apps → Antigravity Headless → Configuration.'
         ),
 
         setHeader('Account & system'),
@@ -882,7 +882,7 @@
         modeRows.push(
           radioRow(
             'Turbo',
-            'Skips every permission prompt. Enable allow_turbo_mode in Home Assistant: Settings → Apps → Antigravity Mobile → Configuration.',
+            'Skips every permission prompt. Enable allow_turbo_mode in Home Assistant: Settings → Apps → Antigravity Headless → Configuration.',
             'turbo',
             false,
             null,
@@ -1120,7 +1120,7 @@
           valueRow('Terminal sandbox', 'Off · locked', 'enableTerminalSandbox')
         ),
         setNote(
-          'Turbo runs agy with --dangerously-skip-permissions: edits, commands and MCP calls all run without a prompt. Change allow_turbo_mode in Home Assistant: Settings → Apps → Antigravity Mobile → Configuration.'
+          'Turbo runs agy with --dangerously-skip-permissions: edits, commands and MCP calls all run without a prompt. Change allow_turbo_mode in Home Assistant: Settings → Apps → Antigravity Headless → Configuration.'
         ),
       ];
     }

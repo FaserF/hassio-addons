@@ -35,8 +35,8 @@ async def _fetch_um_json(hc: aiohttp.ClientSession, path: str) -> dict[str, Any]
                 data = await resp.json(content_type=None)
                 if isinstance(data, dict):
                     return data
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("usage-monitor HTTP %s failed: %s", path, exc)
     return None
 
 

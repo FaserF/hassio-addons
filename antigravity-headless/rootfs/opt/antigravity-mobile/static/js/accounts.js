@@ -294,6 +294,7 @@
         const availCountdown = fmtCountdown(info.available_at);
         const exhausted = Boolean(info.quota_exhausted) || gwPct === 0 || gPct === 0;
 
+        const noData = gPct === null && gwPct === null;
         let badgeClass = 'acct-badge acct-badge-ok';
         let badgeText = 'Ready';
         if (!tosOk) {
@@ -303,21 +304,28 @@
           badgeClass = 'acct-badge acct-badge-warn';
           badgeText =
             info.tos_status === 'family_quota_exhausted' ? 'Family Exhausted' : 'Exhausted';
+        } else if (noData || info.status === 'unknown') {
+          badgeClass = 'acct-badge acct-badge-muted';
+          badgeText = 'Unknown (No Probe)';
         } else if (isActive) {
           badgeClass = 'acct-badge acct-badge-active';
           badgeText = 'Active';
+        } else if (!info.gemini_weekly_reset) {
+          badgeText = 'Ready (7d Unstarted)';
         }
 
         const card = el('div', `acct-card ${isActive ? 'acct-card-active' : ''}`.trim());
         const top = el('div', 'acct-card-top');
         const emailWrap = el('div', 'acct-email-wrap');
         emailWrap.appendChild(el('div', 'acct-email', email));
-        const subText =
-          info.plan_tier === 'pro_trial'
-            ? 'Pro Trial ($35/wk)'
-            : info.plan_tier === 'pro'
-              ? 'Pro ($100/wk)'
-              : info.subscription || '';
+        const tierLabelMap = {
+          ultra: 'Ultra ($250/wk)',
+          pro: 'Pro ($100/wk)',
+          plus: 'Plus ($50/wk)',
+          pro_trial: 'Pro Trial ($35/wk)',
+          free: 'Free ($10/wk)',
+        };
+        const subText = tierLabelMap[info.plan_tier] || info.subscription || '';
         if (subText) {
           emailWrap.appendChild(el('span', 'acct-sub', subText));
         }
@@ -379,14 +387,17 @@
       frag.appendChild(list);
     }
 
+    const prevScroll = body.scrollTop;
     body.replaceChildren(frag);
+    body.scrollTop = prevScroll;
   }
 
   async function refresh(force) {
+    const initial = !state.data;
     state.loading = true;
     const refreshBtn = $('btn-refresh-accounts');
     if (refreshBtn) refreshBtn.disabled = true;
-    renderModal();
+    if (initial) renderModal();
     try {
       const resp = await fetch(apiUrl(`api/accounts/quotas${force ? '?force=1' : ''}`), {
         cache: 'no-store',
@@ -463,14 +474,6 @@
     if (!modal) return;
     modal.classList.remove('hidden');
     refresh(false);
-    if (!state.modalTimer) {
-      state.modalTimer = setInterval(() => {
-        const m = $('accounts-modal');
-        if (document.visibilityState === 'visible' && m && !m.classList.contains('hidden')) {
-          refresh(false);
-        }
-      }, 60000);
-    }
   }
 
   function closeModal() {

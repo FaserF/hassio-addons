@@ -211,6 +211,33 @@ def _probe_account_payload(oauth_data: dict[str, Any], email: str, *, force: boo
     if tos_ok and (force or (isinstance(g_rem, (int, float)) and float(g_rem) > 0.01)):
         tos_ok, tos_status = _probe_tos_via_cli(oauth_data, email, force=force)
 
+    # Enrich missing subscription tier via 24h local cache (then store newly discovered tiers)
+    sub_label = buckets.get("subscription")
+    plan_tier = buckets.get("plan_tier")
+    if not sub_label or not plan_tier or str(plan_tier).lower() == "unknown":
+        try:
+            from agy_quota_probe import lookup_cached_tier
+
+            cached_tier = lookup_cached_tier(email)
+            if cached_tier:
+                sub_label = sub_label or cached_tier.get("subscription")
+                plan_tier = cached_tier.get("plan_tier") if (not plan_tier or plan_tier == "unknown") else plan_tier
+        except Exception as exc:
+            logger.debug("Tier cache lookup failed for %s: %s", email, exc)
+    else:
+        try:
+            from agy_quota_probe import store_cached_tier
+
+            store_cached_tier(
+                email,
+                str(plan_tier),
+                str(sub_label),
+                float(buckets.get("weekly_budget_usd") or 0.0),
+                float(buckets.get("five_hour_budget_usd") or 0.0),
+            )
+        except Exception as exc:
+            logger.debug("Tier cache store failed for %s: %s", email, exc)
+
     info: dict[str, Any] = {
         "email": email,
         "gemini_rem": g_rem,
@@ -229,8 +256,8 @@ def _probe_account_payload(oauth_data: dict[str, Any], email: str, *, force: boo
         "tos_status": tos_status,
         "quota_exhausted": exhausted,
         "eligible": tos_ok and not exhausted,
-        "subscription": buckets.get("subscription"),
-        "plan_tier": buckets.get("plan_tier"),
+        "subscription": sub_label,
+        "plan_tier": plan_tier,
         "last_checked": int(now),
     }
     if g_rem is not None or g_wk is not None or not tos_ok:
@@ -268,6 +295,79 @@ def _iso_reset(val: Any) -> str | None:
     if not ts or ts <= 0:
         return None
     return datetime.fromtimestamp(ts, UTC).isoformat().replace("+00:00", "Z")
+
+
+def _iso_to_epoch(val: Any) -> float | None:
+    if val in (None, "", 0):
+        return None
+    if isinstance(val, (int, float)):
+        f = float(val)
+        return f / 1000.0 if f > 1e12 else f
+    try:
+        s = str(val).strip()
+        if s.endswith("Z"):
+            s = s[:-1] + "+00:00"
+        return datetime.fromisoformat(s).timestamp()
+    except ValueError:
+        return None
+
+
+def account_rank_key(
+    email: str,
+    info: dict[str, Any],
+    *,
+    busy_accounts: set[str] | None = None,
+    busy_families: set[str] | None = None,
+) -> tuple[int, int, float, str]:
+    """Deterministic 7d-first priority key (lower tuple = higher priority).
+
+    Tier 0: Eligible with quota > 0 and 7d refresh NOT started yet.
+    Tier 1: Eligible with quota > 0 and 7d refresh started (soonest 7d reset first).
+    Tier 2: Exhausted (quota == 0, sorted by soonest available_at first).
+    Tier 3: Unknown / no probe data.
+    Tier 4: ToS violation / auth invalid / ineligible.
+    """
+    status = str(info.get("status") or "unknown").lower()
+    tos_bad = info.get("tos_healthy") is False or status in TOS_BAD_STATUSES or status == "tos_violation"
+    g5 = info.get("gemini_rem")
+    gw = info.get("gemini_weekly_rem")
+    no_data = g5 is None and gw is None
+    exhausted = bool(info.get("quota_exhausted")) or status == "quota_exhausted"
+    fg = str(info.get("family_group") or "")
+    peer_collision = 1 if (
+        (busy_accounts and email in busy_accounts) or (busy_families and fg and fg in busy_families)
+    ) else 0
+
+    if tos_bad:
+        return (4, peer_collision, float("inf"), email.lower())
+    if no_data and not exhausted:
+        return (3, peer_collision, float("inf"), email.lower())
+    if exhausted:
+        avail_ts = _iso_to_epoch(info.get("available_at") or info.get("gemini_weekly_reset") or info.get("gemini_reset"))
+        return (2, peer_collision, avail_ts if avail_ts is not None else float("inf"), email.lower())
+
+    weekly_reset_ts = _iso_to_epoch(info.get("gemini_weekly_reset"))
+    if weekly_reset_ts is None:
+        return (0, peer_collision, 0.0, email.lower())
+    return (1, peer_collision, weekly_reset_ts, email.lower())
+
+
+def rank_accounts(
+    account_quotas: dict[str, dict[str, Any]],
+    *,
+    busy_accounts: set[str] | None = None,
+    busy_families: set[str] | None = None,
+) -> list[str]:
+    """Return account emails sorted by deterministic 7d-first priority."""
+    return sorted(
+        account_quotas.keys(),
+        key=lambda em: account_rank_key(
+            em,
+            account_quotas.get(em) or {},
+            busy_accounts=busy_accounts,
+            busy_families=busy_families,
+        ),
+    )
 
 
 def _present_account(info: dict[str, Any]) -> dict[str, Any]:
@@ -315,6 +415,9 @@ def _present_account(info: dict[str, Any]) -> dict[str, Any]:
         out["status"] = "unknown"
     else:
         out["status"] = "ok"
+    rk = account_rank_key(str(out.get("email") or ""), out)
+    out["rank_tier"] = rk[0]
+    out["weekly_started"] = bool(out.get("gemini_weekly_reset"))
     return out
 
 
@@ -347,6 +450,9 @@ def probe_all_accounts_quota(*, force: bool = False) -> dict[str, Any]:
 
     family_groups = reconcile_family_accounts(account_quotas)
     account_quotas = {em: _present_account(info) for em, info in account_quotas.items()}
+    ranked = rank_accounts(account_quotas)
+    for idx, em in enumerate(ranked, start=1):
+        account_quotas[em]["priority_rank"] = idx
     active_info = account_quotas.get(active_email, {}) if active_email else {}
     healthy_count = sum(1 for v in account_quotas.values() if v.get("eligible"))
     status_counts = {

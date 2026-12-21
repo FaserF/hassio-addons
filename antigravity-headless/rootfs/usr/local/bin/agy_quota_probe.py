@@ -60,6 +60,7 @@ _TIER_LIMITS: dict[str, tuple[str, float, float]] = {
     "ultra": ("Ultra", 250.0, 25.0),
     "pro": ("Pro", 100.0, 15.0),
     "pro_trial": ("Pro Trial", 35.0, 5.0),
+    "plus": ("Plus", 50.0, 8.0),
     "free": ("Free", 10.0, 2.0),
 }
 
@@ -76,9 +77,68 @@ def normalize_subscription_tier(raw_sub: str | None) -> tuple[str, str, float, f
         return "pro_trial", *_TIER_LIMITS["pro_trial"]
     if "pro" in low or "standard" in low:
         return "pro", *_TIER_LIMITS["pro"]
+    if "plus" in low:
+        return "plus", *_TIER_LIMITS["plus"]
     if "free" in low or "trial" in low:
         return "free", *_TIER_LIMITS["free"]
     return "unknown", text, 0.0, 0.0
+
+
+def _tier_cache_path() -> Path:
+    base = Path(os.environ.get("AGY_CLI_DATA_DIR", "/root/.gemini/antigravity-cli"))
+    return base / "tier_cache.json"
+
+
+def lookup_cached_tier(email: str, max_age_secs: float = 86400.0) -> dict[str, Any] | None:
+    """Return cached subscription tier for email if fresher than max_age_secs."""
+    em = email.strip().lower()
+    if not em:
+        return None
+    env_override = os.environ.get("AGY_TIER_OVERRIDES", "").strip()
+    if env_override:
+        try:
+            ov = json.loads(env_override)
+            if isinstance(ov, dict) and ov.get(em):
+                k, lbl, wk, fh = normalize_subscription_tier(str(ov[em]))
+                return {"plan_tier": k, "subscription": lbl, "weekly_budget_usd": wk, "five_hour_budget_usd": fh, "source": "override"}
+        except json.JSONDecodeError:
+            LOG.warning("Invalid AGY_TIER_OVERRIDES JSON")
+    cp = _tier_cache_path()
+    if not cp.is_file():
+        return None
+    try:
+        data = json.loads(cp.read_text(encoding="utf-8"))
+        entry = data.get(em) if isinstance(data, dict) else None
+        if isinstance(entry, dict) and (time.time() - float(entry.get("ts") or 0)) < max_age_secs:
+            return entry
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        LOG.debug("Tier cache read failed: %s", exc)
+    return None
+
+
+def store_cached_tier(email: str, plan_tier: str, subscription: str, wk_usd: float = 0.0, fh_usd: float = 0.0) -> None:
+    """Persist subscription tier metadata to local 24h cache."""
+    em = email.strip().lower()
+    if not em or not plan_tier or plan_tier == "unknown":
+        return
+    cp = _tier_cache_path()
+    try:
+        existing: dict[str, Any] = {}
+        if cp.is_file():
+            loaded = json.loads(cp.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                existing = loaded
+        existing[em] = {
+            "plan_tier": plan_tier,
+            "subscription": subscription,
+            "weekly_budget_usd": wk_usd,
+            "five_hour_budget_usd": fh_usd,
+            "ts": time.time(),
+        }
+        cp.parent.mkdir(parents=True, exist_ok=True)
+        cp.write_text(json.dumps(existing, indent=2, sort_keys=True), encoding="utf-8")
+    except (OSError, json.JSONDecodeError) as exc:
+        LOG.debug("Tier cache write failed: %s", exc)
 
 
 def detect_cli_tos_error(returncode: int, stdout: str, stderr: str) -> dict[str, Any]:

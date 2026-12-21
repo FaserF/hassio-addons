@@ -39,6 +39,7 @@ from runtime_store import get_runtime_store
 from scrum_orchestrator import ScrumOrchestrator
 from scrum_store import get_scrum_store
 from sdk_runner import SDKRunner
+from settings_manager import SettingsManager
 
 logging.basicConfig(
     level=os.environ.get("LOG_LEVEL", "INFO").upper(),
@@ -111,6 +112,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     scrum_store = get_scrum_store()
     runtime_store = get_runtime_store()
     login_manager = LoginManager()
+    settings_manager = SettingsManager(agy_command=[acp_client._agy_binary()], env=acp_client.env)
     scrum_orchestrator = ScrumOrchestrator(scrum_store, acp_client, http_client, broadcast)
 
     async def _proactive_run(title: str, prompt: str, parent_sid: str | None) -> str:
@@ -128,7 +130,22 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         tick_seconds=30.0,
         scrum_tick_cb=scrum_orchestrator.tick,
     )
-    quotanap_engine = QuotaNapEngine(work_dir)
+    qn_overrides: dict[str, Any] = {}
+    for env_key, cfg_key, cast in (
+        ("QUOTANAP_ENABLED", "enabled", lambda v: v.lower() == "true"),
+        ("QUOTANAP_MAX_TURN_PCT", "max_turn_pct", float),
+        ("QUOTANAP_MAX_SESSION_WEEKLY_PCT", "max_session_weekly_pct", float),
+        ("QUOTANAP_MAX_BURN_RATE_PCT_HR", "max_burn_rate_pct_hr", float),
+        ("QUOTANAP_CARBON_BURN_RATE_PCT_HR", "carbon_burn_rate_pct_hr", float),
+        ("QUOTANAP_AUTO_GIT_WIP", "auto_git_wip", lambda v: v.lower() == "true"),
+    ):
+        raw_val = os.environ.get(env_key, "").strip()
+        if raw_val and raw_val != "null":
+            try:
+                qn_overrides[cfg_key] = cast(raw_val)
+            except ValueError:
+                logger.warning("Invalid %s=%r for QuotaNap config", env_key, raw_val)
+    quotanap_engine = QuotaNapEngine(work_dir, overrides=qn_overrides or None)
     await quotanap_engine.start_ipc_server()
     remote_gpu = RemoteGpuManager()
     goal_manager = GoalManager()
@@ -142,6 +159,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.scrum_store = scrum_store
     app.state.runtime_store = runtime_store
     app.state.login_manager = login_manager
+    app.state.settings_manager = settings_manager
     app.state.scrum_orchestrator = scrum_orchestrator
     app.state.proactive_engine = proactive_engine
     app.state.quotanap_engine = quotanap_engine
@@ -165,7 +183,25 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     async def _quota_probe_tick() -> None:
         state = await asyncio.to_thread(probe_all_accounts_quota)
+        g5 = state.get("gemini_rem")
+        gw = state.get("gemini_weekly_rem")
+        rem_5h = float(g5) * 100.0 if isinstance(g5, (int, float)) else None
+        rem_wk = float(gw) * 100.0 if isinstance(gw, (int, float)) else None
+        quotanap_engine.record_quota_sample(remaining_5h_pct=rem_5h, remaining_weekly_pct=rem_wk)
+        if quotanap_engine.state.traffic_light == "red" and getattr(quotanap_engine.cfg, "auto_git_wip", False):
+            quotanap_engine.trigger_checkpoint(
+                current_phase="quotanap_red_floor",
+                next_action="Auto-switch to highest priority healthy account",
+                reason="red_floor",
+            )
         await broadcast({"type": "accounts_quota", "data": state})
+        await broadcast({"type": "quotanap_status", "data": quotanap_engine.to_status_dict()})
+
+    async def _acp_warmup() -> None:
+        try:
+            await acp_client.ensure_connected()
+        except Exception as exc:
+            logger.debug("ACP background warmup deferred: %s", exc)
 
     async def _blackice_guard_tick() -> None:
         stop_reason = await asyncio.to_thread(remote_gpu.check_auto_stop)
@@ -176,6 +212,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             audit_log.record("goal_deadline", "ok")
 
     tasks = [
+        asyncio.create_task(_acp_warmup()),
         asyncio.create_task(_supervised_loop("scrum_tick", 15.0, scrum_orchestrator.tick, stop_event)),
         asyncio.create_task(_supervised_loop("proactive_tick", 30.0, proactive_engine.run_due_routines, stop_event)),
         asyncio.create_task(_supervised_loop("quota_probe", 120.0, _quota_probe_tick, stop_event)),

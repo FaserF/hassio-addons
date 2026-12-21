@@ -119,7 +119,10 @@ RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
 # Pre-install yuhuan-dev/antigravity-usage-monitor (unmodified upstream clone for easy updates)
 ARG USAGE_MONITOR_REF="main"
 RUN git clone --depth 1 --branch "${USAGE_MONITOR_REF}" https://github.com/yuhuan-dev/antigravity-usage-monitor.git /usr/local/share/antigravity/usage-monitor \
-    && rm -rf /usr/local/share/antigravity/usage-monitor/.git
+    && rm -rf /usr/local/share/antigravity/usage-monitor/.git \
+    && if [ -f /usr/local/share/antigravity/usage-monitor/package.json ]; then \
+         (cd /usr/local/share/antigravity/usage-monitor && (npm ci --omit=dev || npm install --omit=dev) && (npm run build || true) && npm cache clean --force); \
+       fi
 
 # Pre-install zackruce/antigravity-token-guard (5-layer token-saving & prompt-cache pipeline)
 RUN git clone --depth 1 https://github.com/zackruce/antigravity-token-guard.git /usr/local/share/antigravity/antigravity-token-guard \
