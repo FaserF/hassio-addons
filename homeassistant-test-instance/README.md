@@ -15,7 +15,11 @@
 
 ## 📖 About
 
-A standalone Home Assistant Core instance for testing purposes.
+A standalone, beta-ready Home Assistant Core instance for testing integrations, dashboards, and add-ons in isolation — while keeping your **production Home Assistant instance as the single source of truth** (read-only `/homeassistant:ro` sync, isolated SQLite or `mariadb_addon` database, automations off by default, on-demand idle auto-stop, and optional **SSO-only OIDC login** with no separate dev accounts via [hass-oidc-auth](https://github.com/christiaangoossens/hass-oidc-auth)).
+
+- **Read Full Guide & SSO Setup:** [DOCS.md](https://github.com/FaserF/hassio-addons/blob/master/homeassistant-test-instance/DOCS.md)
+- **GitHub CI Live-Test Workflow:** [reusable-ha-dev-live-test.yml](https://github.com/FaserF/hassio-addons/blob/master/.github/workflows/reusable-ha-dev-live-test.yml)
+- **How SSO Works:** Production HA remains authoritative for users and MFA (Passkeys/TOTP). Setting `custom_integrations` (`christiaangoossens/hass-oidc-auth`), `extra_configuration_yaml` (`auth_oidc:`), and `disable_password_auth: true` removes password logins in Dev while keeping **OIDC SSO** and **Long-Lived Access Tokens (LLAT)** for CI/MCPHub/API fully active.
 
 ---
 
