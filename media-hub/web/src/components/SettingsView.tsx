@@ -5,8 +5,6 @@ import {
   Puzzle,
   QrCode,
   Shield,
-  Sliders,
-  Trash2,
   UserCheck,
   Volume2,
 } from "lucide-react";
@@ -21,6 +19,7 @@ import {
   SettingsSection,
 } from "../shared/addon_ui";
 import { ExtensionStorePanel, type StoreRepoInfo } from "./ExtensionStorePanel";
+import { SettingsSystemTab } from "./SettingsSystemTab";
 
 export type SettingsSubTab = "appearance" | "playback" | "accounts" | "store" | "system";
 
@@ -424,84 +423,11 @@ export function SettingsView({
       )}
 
       {subTab === "system" && (
-        <div className="space-y-4">
-          <SettingsSection title="Extensions & Cache" icon={<Sliders className="h-3.5 w-3.5" />}>
-            <SettingRow
-              title="Auto-update Plugins"
-              subtitle="Checks every 6h unless new permissions are requested"
-              right={
-                <SettingToggle
-                  checked={prefs.auto_update_plugins}
-                  onChange={(auto_update_plugins) => save({ auto_update_plugins })}
-                  ariaLabel="Auto-update plugins"
-                />
-              }
-            />
-            <SettingRow
-              title="Cache Max Size"
-              right={
-                <SettingSlider
-                  value={prefs.cache_max_mb}
-                  min={64}
-                  max={4096}
-                  step={64}
-                  formatValue={(v) => `${v} MB`}
-                  onChange={(cache_max_mb) => save({ cache_max_mb })}
-                  ariaLabel="Cache max size"
-                />
-              }
-            />
-            <SettingRow
-              title="Clear Server Cache"
-              subtitle="Removes cached stream metadata entries"
-              right={
-                <button
-                  type="button"
-                  onClick={() => void clearCache()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-500/15 px-3 py-1.5 text-xs font-semibold text-red-300 hover:bg-red-500/25"
-                >
-                  <Trash2 className="h-3.5 w-3.5" /> Clear
-                </button>
-              }
-            />
-          </SettingsSection>
-
-          <SettingsSection title="Access & System" icon={<Shield className="h-3.5 w-3.5" />}>
-            <SettingRow
-              title="Public Guest Mode"
-              subtitle="Auto-enabled when YouTube/SoundCloud plugins are active"
-              right={
-                <SettingToggle
-                  checked={prefs.public_guest_mode_enabled}
-                  onChange={(public_guest_mode_enabled) => save({ public_guest_mode_enabled })}
-                  ariaLabel="Public guest mode"
-                />
-              }
-            />
-            <SettingRow
-              title="noVNC Browser Setup"
-              subtitle="Interactive Chromium login behind Ingress"
-              right={
-                <SettingToggle
-                  checked={prefs.novnc_enabled}
-                  onChange={(novnc_enabled) => save({ novnc_enabled })}
-                  ariaLabel="noVNC enabled"
-                />
-              }
-            />
-            <SettingRow
-              title="Group Session Deduplication"
-              subtitle="Merge duplicate tracks and vote-boost requests"
-              right={
-                <SettingToggle
-                  checked={prefs.default_deduplication_enabled}
-                  onChange={(default_deduplication_enabled) => save({ default_deduplication_enabled })}
-                  ariaLabel="Group session deduplication"
-                />
-              }
-            />
-          </SettingsSection>
-        </div>
+        <SettingsSystemTab
+          prefs={prefs}
+          onSave={save}
+          onClearCache={() => void clearCache()}
+        />
       )}
     </div>
   );

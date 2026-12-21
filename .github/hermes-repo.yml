@@ -5,3 +5,7 @@ line_limit:
       reason: "Vendored upstream imapsync Perl script (v2.229); kept unmodified for upstream parity."
     - path: imapsync/imapsync_ref
       reason: "Vendored upstream imapsync reference Perl script (v2.229); kept unmodified for upstream parity."
+    - path: project_connections.json
+      reason: "Auto-generated repository dependency/connection manifest maintained by fleet automation."
+    - path: .shared/addon_ui/faserf-tokens.json
+      reason: "Auto-generated design token data table synced from FaserF/repo-template."
