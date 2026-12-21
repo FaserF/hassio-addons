@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import logging
 import os
-import re
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from typing import Any
@@ -17,10 +15,9 @@ from acp_client import ACPClient
 from agy_watchdog import inspect_unfinished_tasks, is_auto_resume_enabled, resume_conversation
 from auth import build_auth_router, create_auth_manager, is_request_authorized
 from cluster_sync import authorize_cluster_request, sync_accounts_from_peers, sync_with_peers
-from config import ACCOUNTS_DIR, CLI_DATA_DIR, PORT, STATIC_DIR
+from config import ACCOUNTS_DIR, CLI_DATA_DIR, PORT
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
-from fastapi.staticfiles import StaticFiles
 from goal_manager import AuditLog, GoalManager
 from login_manager import LoginManager
 from proactive_engine import ProactiveEngine
@@ -46,19 +43,6 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 logger = logging.getLogger("antigravity.api")
-
-_STATIC_ASSET_ATTR_RE = re.compile(r'((?:href|src)="\./static/[^"?]+\.(?:css|js))(")')
-
-
-def _compute_asset_version() -> str:
-    if not STATIC_DIR.is_dir():
-        return "0"
-    h = hashlib.sha256()
-    paths = sorted(p for p in STATIC_DIR.rglob("*") if p.is_file() and p.suffix in (".js", ".css"))
-    for p in paths:
-        h.update(str(p.relative_to(STATIC_DIR)).encode("utf-8"))
-        h.update(p.read_bytes())
-    return h.hexdigest()[:10]
 
 
 async def _supervised_loop(
@@ -273,22 +257,19 @@ def create_app() -> FastAPI:
     app.include_router(ttyd_router)
     app.include_router(hub_proxy_router)
 
-    if STATIC_DIR.is_dir():
-        app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
-
     @app.get("/", response_class=HTMLResponse)
     async def index() -> Response:
-        index_file = STATIC_DIR / "index.html"
-        if not index_file.is_file():
-            return HTMLResponse("<h1>Antigravity Headless FastAPI</h1><p>OpenAPI: <a href='/docs'>/docs</a></p>")
-        ver = _compute_asset_version()
-        html = index_file.read_text(encoding="utf-8")
-        html = _STATIC_ASSET_ATTR_RE.sub(rf"\1?v={ver}\2", html)
-        return HTMLResponse(html)
-
-    @app.get("/legacy")
-    async def legacy_index() -> Response:
-        return RedirectResponse(url="./", status_code=302)
+        return HTMLResponse(
+            "<!doctype html><html><head><meta charset='utf-8'><title>Antigravity Headless API</title></head>"
+            "<body style='font-family:system-ui,sans-serif;padding:2rem;background:#0b1020;color:#e6edf7'>"
+            "<h1>Antigravity Headless (Headless API)</h1>"
+            "<p>UI is managed centrally via the Home Assistant <strong>Antigravity</strong> integration panel.</p>"
+            "<ul>"
+            "<li><a style='color:#60a5fa' href='/health'>/health</a></li>"
+            "<li><a style='color:#60a5fa' href='/docs'>/docs (OpenAPI)</a></li>"
+            "<li><a style='color:#60a5fa' href='/terminal/'>/terminal/ (Web Terminal)</a></li>"
+            "</ul></body></html>"
+        )
 
     return app
 
