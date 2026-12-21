@@ -314,7 +314,7 @@ window.applyI18nDOM = applyI18nDOM;
 /**
  * Switches the UI language, reloads the dictionary, refreshes the dashboard
  * and shows a confirmation toast with the language name.
- * @param {string} lang - Two-letter language code (de, en, it).
+ * @param {string} lang - Two-letter language code (de, en, it, fr).
  * @returns {Promise<void>}
  */
 async function setAppLanguage(lang) {
@@ -323,7 +323,8 @@ async function setAppLanguage(lang) {
     if (typeof window.updateDashboard === 'function') {
       window.updateDashboard();
     }
-    const langName = { de: '🇩🇪 Deutsch', it: '🇮🇹 Italiano' }[lang] || '🇬🇧 English';
+    const langName =
+      { de: '🇩🇪 Deutsch', it: '🇮🇹 Italiano', fr: '🇫🇷 Français' }[lang] || '🇬🇧 English';
     showToast(t('common.language_switched', { lang: langName }), 'success');
   } catch (err) {
     console.error('setAppLanguage failed:', err);

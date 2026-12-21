@@ -659,14 +659,15 @@ async function loadAutoResponderConfig() {
   }
 }
 
-function formatPreviewDateTime(isoStr) {
+function formatPreviewDateTime(isoStr, previewLang) {
   if (!isoStr) return '';
   const date = new Date(isoStr);
   if (isNaN(date.getTime())) return String(isoStr);
 
-  const lang = window.currentLang || (window.t ? window.t('meta.code') : 'en') || 'en';
+  const lang =
+    previewLang || window.currentLang || (window.t ? window.t('meta.code') : 'en') || 'en';
   try {
-    const localeCode = { de: 'de-DE', it: 'it-IT' }[lang.slice(0, 2)] || 'en-US';
+    const localeCode = { de: 'de-DE', it: 'it-IT', fr: 'fr-FR' }[lang.slice(0, 2)] || 'en-US';
     return date.toLocaleString(localeCode, {
       dateStyle: 'medium',
       timeStyle: 'short',
@@ -706,7 +707,7 @@ function updateAutoResponderPreview() {
     lowerTpl.includes('bonjour') ||
     lowerTpl.includes('merci') ||
     lowerTpl.includes('vacances') ||
-    lowerTpl.includes('absent')
+    lowerTpl.includes('réponse automatique')
   ) {
     previewLang = 'fr';
   } else if (
@@ -728,8 +729,8 @@ function updateAutoResponderPreview() {
       : isFr
         ? 'Jean Dupont'
         : 'John Doe';
-  const startTimeFormatted = rawStart ? formatPreviewDateTime(rawStart) : '';
-  const endTimeFormatted = rawEnd ? formatPreviewDateTime(rawEnd) : '';
+  const startTimeFormatted = rawStart ? formatPreviewDateTime(rawStart, previewLang) : '';
+  const endTimeFormatted = rawEnd ? formatPreviewDateTime(rawEnd, previewLang) : '';
 
   let endTimeText = '';
   if (endTimeFormatted) {
