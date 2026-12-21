@@ -372,11 +372,22 @@ def rank_accounts(
     )
 
 
-def _present_account(info: dict[str, Any]) -> dict[str, Any]:
-    """Return an API/UI-friendly copy: ISO reset times plus `available_at` (when quota is usable again)."""
+def _present_account(info: dict[str, Any], *, now_ts: float | None = None) -> dict[str, Any]:
+    """Return an API/UI-friendly copy: future ISO reset times plus `available_at` (only when exhausted)."""
     out = dict(info)
+    cur_ts = time.time() if now_ts is None else now_ts
+
+    def _future_iso(val: Any) -> str | None:
+        iso = _iso_reset(val)
+        if not iso:
+            return None
+        ep = _iso_to_epoch(iso)
+        if ep is None or ep <= cur_ts:
+            return None
+        return iso
+
     for key in ("gemini_reset", "claude_reset", "gemini_weekly_reset", "claude_weekly_reset"):
-        out[key] = _iso_reset(info.get(key))
+        out[key] = _future_iso(info.get(key))
 
     def _empty(val: Any) -> bool:
         return isinstance(val, (int, float)) and float(val) <= 0.01
@@ -398,14 +409,15 @@ def _present_account(info: dict[str, Any]) -> dict[str, Any]:
 
     g5, gw = out.get("gemini_rem"), out.get("gemini_weekly_rem")
     no_data = g5 is None and gw is None
-    exhausted_resets = []
-    if _empty(g5) and out["gemini_reset"]:
-        exhausted_resets.append(out["gemini_reset"])
-    if _empty(gw) and out["gemini_weekly_reset"]:
-        exhausted_resets.append(out["gemini_weekly_reset"])
-    out["available_at"] = max(exhausted_resets) if exhausted_resets and not tos_bad else None
-
     exhausted = _empty(g5) or _empty(gw) or bool(info.get("quota_exhausted"))
+    exhausted_resets = []
+    if exhausted and not tos_bad:
+        if out["gemini_weekly_reset"]:
+            exhausted_resets.append(out["gemini_weekly_reset"])
+        if out["gemini_reset"]:
+            exhausted_resets.append(out["gemini_reset"])
+    out["available_at"] = max(exhausted_resets) if exhausted_resets else None
+
     out["quota_exhausted"] = exhausted or tos_bad
     out["eligible"] = not (exhausted or tos_bad or no_data)
     # Effective status (the raw `tos_status` only describes ToS, so "ok" there is misleading).
