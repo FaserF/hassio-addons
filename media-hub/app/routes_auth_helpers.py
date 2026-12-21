@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import html
 import json
 import logging
 from typing import TYPE_CHECKING, Any
+from urllib.parse import parse_qs, quote, urlparse
 
 from fastapi import Request
 from pydantic import BaseModel
@@ -13,6 +15,28 @@ if TYPE_CHECKING:
     from .main import MediaHubState
 
 _LOGGER = logging.getLogger("media_hub.routes_auth")
+
+NO_CACHE_HEADERS: dict[str, str] = {
+    "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+    "Pragma": "no-cache",
+    "Expires": "0",
+}
+
+
+def extract_native_handoff_next(redirect_after: str) -> str | None:
+    """Return the inner `next` path if `redirect_after` targets native-handoff."""
+    safe = sanitize_redirect_after(redirect_after)
+    parsed = urlparse(safe)
+    if parsed.path != "/api/v1/auth/native-handoff":
+        return None
+    next_vals = parse_qs(parsed.query).get("next")
+    return sanitize_redirect_after(next_vals[0] if next_vals else "/")
+
+
+def build_native_intent_link(code: str) -> str:
+    """Build an Android Chrome `intent://` URI with custom-scheme fallback."""
+    encoded = quote(code, safe="")
+    return f"intent://auth-callback?code={encoded}#Intent;scheme=revera;package=de.fabiseitz.mediahub;end"
 
 
 class LoginRequest(BaseModel):
@@ -54,10 +78,15 @@ def normalize_provider(raw: str) -> str:
     return "youtube_music" if val in ("youtube", "youtube_music", "ytm") else "spotify"
 
 
-def render_native_handoff_html(deep_link: str) -> str:
+def render_native_handoff_html(deep_link: str, intent_link: str = "") -> str:
+    safe_deep = html.escape(deep_link, quote=True)
+    safe_primary = html.escape(intent_link or deep_link, quote=True)
+    js_deep = json.dumps(deep_link)
+    js_intent = json.dumps(intent_link or deep_link)
     return (
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+        f"<meta http-equiv='refresh' content='1;url={safe_deep}'>"
         "<title>Returning to Revera</title>"
         "<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07070b;"
         "color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;text-align:center;padding:24px}"
@@ -67,8 +96,18 @@ def render_native_handoff_html(deep_link: str) -> str:
         "background:#1ed760;color:#000;font-weight:700;text-decoration:none}</style></head>"
         "<body><div class='card'><h2>Sign-in complete</h2>"
         "<p style='opacity:.7;font-size:14px'>Reopening Revera Media Hub…</p>"
-        f"<a href='{deep_link}'>Open Revera App</a></div>"
-        f"<script>window.location.replace({json.dumps(deep_link)});</script></body></html>"
+        f"<a id='open-app' href='{safe_primary}'>Open Revera App</a></div>"
+        "<script>(function(){"
+        f"var deep={js_deep},intent={js_intent};"
+        "var isAndroid=/Android/i.test(navigator.userAgent||'');"
+        "var target=isAndroid?intent:deep;"
+        "var link=document.getElementById('open-app');"
+        "if(link)link.setAttribute('href',target);"
+        "var launched=false;"
+        "function launch(){if(launched)return;launched=true;window.location.href=target;}"
+        "if(document.readyState==='complete'){setTimeout(launch,60);}"
+        "else{window.addEventListener('DOMContentLoaded',function(){setTimeout(launch,60);},{once:true});}"
+        "})();</script></body></html>"
     )
 
 

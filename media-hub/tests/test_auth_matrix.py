@@ -290,7 +290,9 @@ def test_native_handoff_and_claim_lifecycle(tmp_path: Path) -> None:
     client.cookies.set(SESSION_COOKIE_NAME, owner_cookie)
     res_ho = client.get("/api/v1/auth/native-handoff?next=/")
     assert res_ho.status_code == 200
+    assert "no-store" in res_ho.headers.get("cache-control", "")
     assert "revera://auth-callback?code=" in res_ho.text
+    assert "intent://auth-callback?code=" in res_ho.text
 
     import re
 
@@ -301,6 +303,7 @@ def test_native_handoff_and_claim_lifecycle(tmp_path: Path) -> None:
     fresh = TestClient(app)
     res_claim = fresh.get(f"/api/v1/auth/native-claim?code={code}", follow_redirects=False)
     assert res_claim.status_code == 302
+    assert "no-store" in res_claim.headers.get("cache-control", "")
     assert res_claim.headers["location"] == "/"
     assert SESSION_COOKIE_NAME in res_claim.cookies
 
@@ -308,6 +311,52 @@ def test_native_handoff_and_claim_lifecycle(tmp_path: Path) -> None:
     res_replay = fresh.get(f"/api/v1/auth/native-claim?code={code}", follow_redirects=False)
     assert res_replay.status_code == 302
     assert "handoff_expired" in res_replay.headers["location"]
+
+
+def test_oidc_callback_returns_native_handoff_directly(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from app import routes_auth
+    from app.routes_auth_helpers import extract_native_handoff_next
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    assert extract_native_handoff_next("/api/v1/auth/native-handoff") == "/"
+    assert extract_native_handoff_next("/api/v1/auth/native-handoff?next=/?tv_pair=abc") == "/?tv_pair=abc"
+    assert extract_native_handoff_next("/api/v1/auth/native-handoff?next=//evil.example") == "/"
+    assert extract_native_handoff_next("/library") is None
+
+    async def _fake_exchange(_opts: dict, _code: str, _state: str) -> tuple[dict[str, str], str]:
+        return (
+            {"sub": "fabian", "name": "Fabian"},
+            "/api/v1/auth/native-handoff?next=/",
+        )
+
+    class _FakeUsers:
+        async def get_state(self, *args: object, **kwargs: object) -> dict[str, object]:
+            return {}
+
+    monkeypatch.setattr(routes_auth, "exchange_callback_code_with_redirect", _fake_exchange)
+    auth_mgr = AuthManager(tmp_path)
+    fake_state = SimpleNamespace(
+        auth=auth_mgr,
+        users=_FakeUsers(),
+        options={},
+        public_url="https://music.example.com",
+        public_guest_mode_enabled=True,
+        allowed_spotify_accounts=[],
+        allowed_youtube_accounts=[],
+    )
+    app = FastAPI()
+    app.include_router(routes_auth.build_auth_router(fake_state))  # type: ignore[arg-type]
+    client = TestClient(app)
+
+    res = client.get("/api/v1/auth/oidc/callback?code=abc&state=xyz", follow_redirects=False)
+    assert res.status_code == 200
+    assert "no-store" in res.headers.get("cache-control", "")
+    assert SESSION_COOKIE_NAME in res.cookies
+    assert "revera://auth-callback?code=" in res.text
+    assert "intent://auth-callback?code=" in res.text
 
 
 def test_provider_poll_preserves_existing_oidc_session(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

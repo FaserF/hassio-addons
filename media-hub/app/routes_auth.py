@@ -16,11 +16,14 @@ from .auth import SESSION_COOKIE_NAME, AuthPrincipal, is_account_allowed
 from .cdp_stream import handle_provider_login_stream
 from .oidc import build_authorize_url, exchange_callback_code_with_redirect, oidc_config_summary
 from .routes_auth_helpers import (
+    NO_CACHE_HEADERS,
     LoginRequest,
     ProviderCookieLoginRequest,
     ProviderLoginStartRequest,
     TvPairApproveRequest,
+    build_native_intent_link,
     detect_cdp_profile,
+    extract_native_handoff_next,
     import_provider_cookie,
     normalize_provider,
     render_native_handoff_html,
@@ -78,7 +81,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         return oidc_config_summary(state.options)
 
     @router.get("/api/v1/auth/oidc/login")
-    async def oidc_login(request: Request, redirect_after: str = "/") -> dict[str, Any]:
+    async def oidc_login(request: Request, response: Response, redirect_after: str = "/") -> dict[str, Any]:
         cfg = oidc_config_summary(state.options)
         if not cfg["enabled"]:
             raise HTTPException(status_code=404, detail="OIDC SSO is not configured")
@@ -90,24 +93,37 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             )
         except (aiohttp.ClientError, TimeoutError, ValueError) as exc:
             raise HTTPException(status_code=502, detail=f"OIDC discovery failed: {exc}") from exc
+        response.headers.update(NO_CACHE_HEADERS)
         return {"url": url}
 
     @router.get("/api/v1/auth/oidc/callback")
-    async def oidc_callback(code: str = "", state_param: str = "", request: Request = None) -> RedirectResponse:
+    async def oidc_callback(code: str = "", state_param: str = "", request: Request = None) -> Response:
         state_tok = state_param or (request.query_params.get("state", "") if request else "")
         try:
             claims, redirect_after = await exchange_callback_code_with_redirect(state.options, code, state_tok)
         except (aiohttp.ClientError, TimeoutError, ValueError):
-            return RedirectResponse(url="/?oidc_error=oidc_network_error", status_code=302)
+            return RedirectResponse(url="/?oidc_error=oidc_network_error", status_code=302, headers=NO_CACHE_HEADERS)
         if not claims:
-            return RedirectResponse(url="/?oidc_error=invalid_oidc_response", status_code=302)
+            return RedirectResponse(url="/?oidc_error=invalid_oidc_response", status_code=302, headers=NO_CACHE_HEADERS)
         sub = str(claims.get("sub") or claims.get("preferred_username") or "oidc_user")
         name = str(claims.get("name") or claims.get("preferred_username") or claims.get("email") or sub)
         user_id = f"oidc:{sub}"
         principal = AuthPrincipal(user_id=user_id, role="owner", provider="oidc", account_handle=sub, display_name=name)
         await state.users.get_state(user_id, role="owner", provider="oidc", account_handle=sub, display_name=name)
         cookie = state.auth.issue_session_cookie(principal)
-        resp = RedirectResponse(url=_sanitize_redirect_after(redirect_after), status_code=302)
+        safe_redir = _sanitize_redirect_after(redirect_after)
+        handoff_next = extract_native_handoff_next(safe_redir)
+        resp: Response
+        if handoff_next is not None:
+            handoff_code = native_handoff.create(principal, handoff_next)
+            deep_link = f"revera://auth-callback?code={handoff_code}"
+            intent_link = build_native_intent_link(handoff_code)
+            resp = HTMLResponse(
+                content=render_native_handoff_html(deep_link, intent_link),
+                headers=NO_CACHE_HEADERS,
+            )
+        else:
+            resp = RedirectResponse(url=safe_redir, status_code=302, headers=NO_CACHE_HEADERS)
         resp.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400)
         return resp
 
@@ -117,20 +133,24 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
         principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
         if not principal:
-            return RedirectResponse(url="/", status_code=302)
+            return RedirectResponse(url="/", status_code=302, headers=NO_CACHE_HEADERS)
         code = native_handoff.create(principal, _sanitize_redirect_after(next))
         deep_link = f"revera://auth-callback?code={code}"
-        return HTMLResponse(content=render_native_handoff_html(deep_link))
+        intent_link = build_native_intent_link(code)
+        return HTMLResponse(
+            content=render_native_handoff_html(deep_link, intent_link),
+            headers=NO_CACHE_HEADERS,
+        )
 
     @router.get("/api/v1/auth/native-claim")
     async def native_auth_claim(code: str = "") -> RedirectResponse:
         """Consume a single-use handoff code inside the APK WebView and set the session cookie."""
         claimed = native_handoff.consume(code)
         if not claimed:
-            return RedirectResponse(url="/?oidc_error=handoff_expired", status_code=302)
+            return RedirectResponse(url="/?oidc_error=handoff_expired", status_code=302, headers=NO_CACHE_HEADERS)
         principal, next_path = claimed
         cookie = state.auth.issue_session_cookie(principal)
-        resp = RedirectResponse(url=_sanitize_redirect_after(next_path), status_code=302)
+        resp = RedirectResponse(url=_sanitize_redirect_after(next_path), status_code=302, headers=NO_CACHE_HEADERS)
         resp.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400)
         return resp
 

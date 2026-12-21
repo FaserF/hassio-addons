@@ -45,6 +45,7 @@ export function ProviderLoginModal({
   const [busyProvider, setBusyProvider] = useState<string | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
+  const oidcInFlightRef = useRef(false);
 
   const getNativeBridge = () =>
     (window as unknown as { ReveraNative?: { openExternalAuth?: (url: string) => void } }).ReveraNative;
@@ -78,19 +79,32 @@ export function ProviderLoginModal({
   };
 
   useEffect(() => {
-    if (!open || isAuthenticated || !oidc?.enabled || !oidc.force_sso) return;
-    if (sessionStorage.getItem("revera_oidc_auto_tried")) return;
+    if (isAuthenticated) {
+      sessionStorage.removeItem("revera_oidc_auto_tried");
+      return;
+    }
+    if (!open || !oidc?.enabled || !oidc.force_sso) return;
+    if (oidcInFlightRef.current || sessionStorage.getItem("revera_oidc_auto_tried")) return;
+    oidcInFlightRef.current = true;
     sessionStorage.setItem("revera_oidc_auto_tried", "1");
     void apiFetch<{ url?: string }>(buildOidcLoginUrl())
       .then((res) => {
-        if (!res.url) return;
+        if (!res.url) {
+          sessionStorage.removeItem("revera_oidc_auto_tried");
+          return;
+        }
         if (invokeExternalAuth(res.url)) {
           setStatusMsg("Complete sign-in in your browser; Revera will reopen automatically.");
         } else {
           window.location.href = res.url;
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        sessionStorage.removeItem("revera_oidc_auto_tried");
+      })
+      .finally(() => {
+        oidcInFlightRef.current = false;
+      });
   }, [open, isAuthenticated, oidc]);
 
   useEffect(() => {
@@ -229,6 +243,8 @@ export function ProviderLoginModal({
   };
 
   const startOidcLogin = async () => {
+    if (oidcInFlightRef.current) return;
+    oidcInFlightRef.current = true;
     setBusyProvider("oidc");
     setErrorMsg("");
     try {
@@ -241,8 +257,11 @@ export function ProviderLoginModal({
         window.location.href = res.url;
       }
     } catch (e) {
+      sessionStorage.removeItem("revera_oidc_auto_tried");
       setErrorMsg((e as Error).message);
       setBusyProvider(null);
+    } finally {
+      oidcInFlightRef.current = false;
     }
   };
 
