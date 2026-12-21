@@ -31,6 +31,15 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import de.faserf.androidcore.adb.AdbCommandRouter
+import de.faserf.androidcore.adb.AdbRouterActions
+import de.faserf.androidcore.updater.AppUpdater
+import de.faserf.androidcore.updater.UpdateWorker
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
     private lateinit var rootContainer: FrameLayout
@@ -45,6 +54,8 @@ class MainActivity : AppCompatActivity() {
     private var currentBaseUrl = BuildConfig.DEFAULT_BASE_URL
     private var pageLoadStartMs = 0L
     private val logRing = ArrayDeque<String>()
+    private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private lateinit var appUpdater: AppUpdater
 
     private fun recordLog(tag: String, message: String) {
         Log.i(tag, message)
@@ -66,6 +77,54 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun openExternalAuth(url: String) {
             runOnUiThread { openExternalAuthUrl(url, ::recordLog) }
+        }
+
+        @JavascriptInterface
+        fun checkAppUpdate() {
+            triggerUpdateCheck(force = true, autoInstall = false)
+        }
+
+        @JavascriptInterface
+        fun installAppUpdate() {
+            activityScope.launch {
+                val ok = appUpdater.installLatestNow()
+                recordLog(AdbDebugReceiver.TAG, "UPDATE_INSTALL_TRIGGER ok=$ok status=${appUpdater.getStatusJson()}")
+            }
+        }
+
+        @JavascriptInterface
+        fun getAppUpdateStatus(): String = appUpdater.getStatusJson().toString()
+
+        @JavascriptInterface
+        fun setAutoUpdate(enabled: Boolean, intervalHours: Int) {
+            val prefs = getSharedPreferences("revera_prefs", MODE_PRIVATE)
+            val safeHours = intervalHours.coerceIn(1, 168)
+            prefs.edit()
+                .putBoolean(AppUpdater.KEY_AUTO_UPDATE_ENABLED, enabled)
+                .putInt(AppUpdater.KEY_UPDATE_INTERVAL_HOURS, safeHours)
+                .apply()
+            schedulePeriodicUpdates(enabled, safeHours.toLong())
+            recordLog(AdbDebugReceiver.TAG, "UPDATE_CONFIG enabled=$enabled interval_hours=$safeHours")
+        }
+    }
+
+    private fun schedulePeriodicUpdates(enabled: Boolean, intervalHours: Long) {
+        UpdateWorker.schedule(
+            context = applicationContext,
+            prefsName = "revera_prefs",
+            defaultRepo = BuildConfig.UPDATE_REPO,
+            assetName = BuildConfig.UPDATE_ASSET_NAME,
+            currentVersion = BuildConfig.VERSION_NAME,
+            intervalHours = intervalHours,
+            enabled = enabled,
+            logTag = AdbDebugReceiver.TAG
+        )
+    }
+
+    private fun triggerUpdateCheck(force: Boolean, autoInstall: Boolean) {
+        activityScope.launch {
+            val res = appUpdater.checkForUpdates(force = force, autoInstall = autoInstall)
+            recordLog(AdbDebugReceiver.TAG, "UPDATE_JSON=${res.toJson()}")
         }
     }
 
@@ -136,6 +195,16 @@ class MainActivity : AppCompatActivity() {
             tvOverride = prefs.getBoolean("tv_mode_override", isTv)
         }
         debugOverlayEnabled = prefs.getBoolean("debug_overlay", false)
+        appUpdater = AppUpdater(
+            context = applicationContext,
+            prefsName = "revera_prefs",
+            defaultRepo = BuildConfig.UPDATE_REPO,
+            assetName = BuildConfig.UPDATE_ASSET_NAME,
+            currentVersion = BuildConfig.VERSION_NAME,
+            logTag = AdbDebugReceiver.TAG
+        )
+        schedulePeriodicUpdates(appUpdater.isAutoUpdateEnabled(), appUpdater.intervalHours())
+        triggerUpdateCheck(force = false, autoInstall = appUpdater.isAutoUpdateEnabled())
         updateDebugHud()
         registerReceivers()
 
@@ -230,6 +299,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        activityScope.cancel()
         runCatching { unregisterReceiver(debugReceiver) }
         runCatching { unregisterReceiver(mediaCmdReceiver) }
         super.onDestroy()
@@ -272,12 +342,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleDebugCommand(intent: Intent) {
         val prefs = getSharedPreferences("revera_prefs", MODE_PRIVATE)
-        dispatchDebugCommand(
+        AdbCommandRouter.dispatch(
             intent = intent,
             prefs = prefs,
-            webView = webView,
             defaultTv = isTv,
-            actions = DebugCommandActions(
+            logTag = AdbDebugReceiver.TAG,
+            updaterStatusProvider = { appUpdater.getStatusJson() },
+            actions = AdbRouterActions(
                 onLoadUrl = ::loadServerUrl,
                 onSetTvMode = { enabled ->
                     tvOverride = enabled
@@ -294,13 +365,34 @@ class MainActivity : AppCompatActivity() {
                 },
                 onOpenSettings = { promptServerUrl(initial = false) },
                 onReloadCurrent = { loadServerUrl(currentBaseUrl) },
+                onClearCache = {
+                    webView.clearCache(true)
+                    android.webkit.WebStorage.getInstance().deleteAllData()
+                    CookieManager.getInstance().removeAllCookies(null)
+                    loadServerUrl(currentBaseUrl)
+                },
                 onEvalJs = { js -> webView.evaluateJavascript(js, ::logEvalResult) },
                 onTestNotification = { title, artist, playing ->
                     ReveraNativeBridge().updatePlayback(title, artist, playing)
                 },
+                onMediaCommand = { action ->
+                    val safeCmd = action.replace("'", "")
+                    webView.evaluateJavascript(
+                        "window.__reveraMediaCommand && window.__reveraMediaCommand('$safeCmd')",
+                        null
+                    )
+                },
+                onScheduleUpdates = ::schedulePeriodicUpdates,
+                onCheckUpdate = ::triggerUpdateCheck,
+                onInstallUpdate = {
+                    activityScope.launch {
+                        val ok = appUpdater.installLatestNow()
+                        recordLog(AdbDebugReceiver.TAG, "UPDATE_INSTALL_TRIGGER ok=$ok status=${appUpdater.getStatusJson()}")
+                    }
+                },
                 onDumpState = {
                     val errVis = errorOverlayViews.root.visibility == View.VISIBLE
-                    val json = """{"version":"${BuildConfig.VERSION_NAME}","server_url":"$currentBaseUrl","is_tv":${effectiveIsTv()},"debug_overlay":$debugOverlayEnabled,"current_url":"${webView.url ?: ""}","error_visible":$errVis,"logs_buffered":${logRing.size}}"""
+                    val json = """{"version":"${BuildConfig.VERSION_NAME}","version_code":${BuildConfig.VERSION_CODE},"server_url":"$currentBaseUrl","is_tv":${effectiveIsTv()},"debug_overlay":$debugOverlayEnabled,"current_url":"${webView.url ?: ""}","error_visible":$errVis,"logs_buffered":${logRing.size},"auto_update":${appUpdater.isAutoUpdateEnabled()}}"""
                     Log.i(AdbDebugReceiver.TAG, "STATE_JSON=$json")
                 },
                 onDumpLogs = {

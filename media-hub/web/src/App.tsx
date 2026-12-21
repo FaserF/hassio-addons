@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { Cast, Disc3, Home, Library, ListMusic, QrCode, Search, Sliders, Tv, Users } from "lucide-react";
 import { AppOverlays } from "./components/AppOverlays";
@@ -115,6 +115,38 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
       }
     },
   });
+
+  useEffect(() => {
+    const win = window as unknown as Record<string, unknown>;
+    win.__reveraOpenSettingsTab = (sub: string) => {
+      const allowed: SettingsSubTab[] = ["appearance", "playback", "accounts", "store", "system"];
+      const target = allowed.includes(sub as SettingsSubTab) ? (sub as SettingsSubTab) : "appearance";
+      setDrill(null);
+      setSettingsSubTab(target);
+      setTab("settings");
+      setSettingsOpen(false);
+    };
+    win.__reveraSetPref = (key: string, rawVal: string) => {
+      let val: unknown = rawVal;
+      if (rawVal === "true") val = true;
+      else if (rawVal === "false") val = false;
+      else if (rawVal !== "" && !Number.isNaN(Number(rawVal))) val = Number(rawVal);
+      void updatePrefs({ [key]: val });
+    };
+    win.__reveraTriggerSso = () => {
+      setLinkProvider(null);
+      setLoginModalOpen(true);
+    };
+    win.__reveraLogout = () => {
+      void logout();
+    };
+    return () => {
+      delete win.__reveraOpenSettingsTab;
+      delete win.__reveraSetPref;
+      delete win.__reveraTriggerSso;
+      delete win.__reveraLogout;
+    };
+  }, [logout, setLoginModalOpen, updatePrefs]);
 
   const startGroupSession = async () => {
     const res = await apiFetch<{ share_url?: string; token?: string }>("/api/v1/sessions", {

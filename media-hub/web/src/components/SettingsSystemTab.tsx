@@ -1,4 +1,5 @@
-import { Shield, Sliders, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Download, RefreshCw, Shield, Sliders, Trash2 } from "lucide-react";
 import type { UiPrefs } from "../lib/api";
 import {
   SettingRow,
@@ -6,6 +7,29 @@ import {
   SettingToggle,
   SettingsSection,
 } from "../shared/addon_ui";
+
+interface NativeUpdateStatus {
+  current_version?: string;
+  latest_version?: string;
+  status?: string;
+  auto_update_enabled?: boolean;
+  interval_hours?: number;
+  last_check_ms?: number;
+  error?: string;
+}
+
+interface ReveraNativeUpdater {
+  checkAppUpdate?: () => void;
+  installAppUpdate?: () => void;
+  getAppUpdateStatus?: () => string;
+  setAutoUpdate?: (enabled: boolean, intervalHours: number) => void;
+}
+
+function getNativeUpdater(): ReveraNativeUpdater | null {
+  if (typeof window === "undefined") return null;
+  const bridge = (window as unknown as { ReveraNative?: ReveraNativeUpdater }).ReveraNative;
+  return bridge && typeof bridge.getAppUpdateStatus === "function" ? bridge : null;
+}
 
 interface SettingsSystemTabProps {
   prefs: UiPrefs;
@@ -18,8 +42,75 @@ export function SettingsSystemTab({
   onSave,
   onClearCache,
 }: SettingsSystemTabProps) {
+  const [nativeStatus, setNativeStatus] = useState<NativeUpdateStatus | null>(null);
+  const native = getNativeUpdater();
+
+  const refreshNativeStatus = () => {
+    if (!native?.getAppUpdateStatus) return;
+    try {
+      setNativeStatus(JSON.parse(native.getAppUpdateStatus()) as NativeUpdateStatus);
+    } catch {
+      setNativeStatus(null);
+    }
+  };
+
+  useEffect(() => {
+    refreshNativeStatus();
+  }, []);
+
+  const hasUpdate = nativeStatus?.status === "update_available";
+
   return (
     <div className="space-y-4">
+      {native && (
+        <SettingsSection title="Android App Updates" icon={<Download className="h-3.5 w-3.5" />}>
+          <SettingRow
+            title="Auto-update silently daily"
+            subtitle={`Installed v${nativeStatus?.current_version || "?"} · Status: ${nativeStatus?.status || "idle"}${nativeStatus?.latest_version ? ` · Latest: ${nativeStatus.latest_version}` : ""}`}
+            right={
+              <SettingToggle
+                checked={Boolean(nativeStatus?.auto_update_enabled ?? true)}
+                onChange={(enabled) => {
+                  native.setAutoUpdate?.(enabled, nativeStatus?.interval_hours || 24);
+                  refreshNativeStatus();
+                }}
+                ariaLabel="Auto-update Android app daily"
+              />
+            }
+          />
+          <SettingRow
+            title={hasUpdate ? `Update to ${nativeStatus?.latest_version}` : "Check GitHub Releases"}
+            subtitle={nativeStatus?.error || "Checks FaserF/ha-revera every 24 hours automatically"}
+            right={
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    native.checkAppUpdate?.();
+                    window.setTimeout(refreshNativeStatus, 1800);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/15"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" /> Check
+                </button>
+                {hasUpdate && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      native.installAppUpdate?.();
+                      window.setTimeout(refreshNativeStatus, 1800);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#1ed760] px-3 py-1.5 text-xs font-bold text-black hover:brightness-105"
+                  >
+                    <Download className="h-3.5 w-3.5" /> Update Now
+                  </button>
+                )}
+              </div>
+            }
+          />
+        </SettingsSection>
+      )}
+
       <SettingsSection title="Extensions & Cache" icon={<Sliders className="h-3.5 w-3.5" />}>
         <SettingRow
           title="Auto-update Plugins"
