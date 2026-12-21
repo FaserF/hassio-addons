@@ -106,12 +106,7 @@ export async function handleGetChats(req, res) {
         if (!contactNames.has(jid)) {
           contactNames.set(jid, msg.pushName);
         }
-      } else if (
-        jid.endsWith('@g.us') &&
-        msg.key.participant &&
-        !msg.key.fromMe &&
-        msg.pushName
-      ) {
+      } else if (jid.endsWith('@g.us') && msg.key.participant && !msg.key.fromMe && msg.pushName) {
         if (!contactNames.has(msg.key.participant)) {
           contactNames.set(msg.key.participant, msg.pushName);
         }
@@ -170,9 +165,7 @@ export async function handleGetChats(req, res) {
 
     // Identify self WhatsApp user JID
     const myJidRaw = session.sock?.user?.id || session.sock?.user?.jid;
-    const myJidClean = myJidRaw
-      ? `${myJidRaw.split('@')[0].split(':')[0]}@s.whatsapp.net`
-      : null;
+    const myJidClean = myJidRaw ? `${myJidRaw.split('@')[0].split(':')[0]}@s.whatsapp.net` : null;
 
     // Resolve final display names synchronously (with async background cache enrichment)
     const chats = Object.values(JidMap)

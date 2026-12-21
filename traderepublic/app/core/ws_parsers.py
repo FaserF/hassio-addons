@@ -103,9 +103,7 @@ def recalculate_portfolio(
 
     for pos in positions:
         isin = pos.get("isin")
-        is_crypto = str(pos.get("instrumentType", "")).lower() == "crypto" or bool(
-            isin and str(isin).startswith("XF")
-        )
+        is_crypto = str(pos.get("instrumentType", "")).lower() == "crypto" or bool(isin and str(isin).startswith("XF"))
         try:
             net_size, average_buy_in = float(pos.get("netSize", 0.0)), float(pos.get("averageBuyIn", 0.0))
         except (ValueError, TypeError):
@@ -120,10 +118,7 @@ def recalculate_portfolio(
 
         raw_net = pos.get("netValue") or pos.get("value") or pos.get("marketValue") or pos.get("currentValue")
         raw_pnl = (
-            pos.get("unrealisedProfit")
-            or pos.get("unrealisedPnl")
-            or pos.get("unrealizedProfit")
-            or pos.get("profit")
+            pos.get("unrealisedProfit") or pos.get("unrealisedPnl") or pos.get("unrealizedProfit") or pos.get("profit")
         )
         if raw_net is not None:
             pos_value = float(raw_net)

@@ -1,10 +1,6 @@
 import { getSession, sanitizeSessionId } from '../../../session.js';
 import { getJid } from '../../../utils/jid.js';
-import {
-  resolveCanonicalUserKey,
-  isSameUser,
-  isMessageForJid,
-} from '../../../utils/security.js';
+import { resolveCanonicalUserKey, isSameUser, isMessageForJid } from '../../../utils/security.js';
 
 export function handleGetPresence(req, res) {
   try {
@@ -53,11 +49,7 @@ export async function handleAddGroupParticipant(req, res) {
     const cleanParticipant = participantJid.includes('@')
       ? participantJid
       : participantJid + '@s.whatsapp.net';
-    const result = await session.sock.groupParticipantsUpdate(
-      groupJid,
-      [cleanParticipant],
-      'add'
-    );
+    const result = await session.sock.groupParticipantsUpdate(groupJid, [cleanParticipant], 'add');
     res.json({ success: true, result });
   } catch (err) {
     res.status(500).json({ detail: err.message });
@@ -226,9 +218,7 @@ export async function handleGetChatInfo(req, res) {
           // Baileys fetchStatus returns an array of [{ jid, status: { status, setAt } }] or simple object/string
           const entry = Array.isArray(st) ? st[0] : st;
           const statusVal =
-            entry?.status?.status ??
-            entry?.status ??
-            (typeof entry === 'string' ? entry : null);
+            entry?.status?.status ?? entry?.status ?? (typeof entry === 'string' ? entry : null);
           if (statusVal && typeof statusVal === 'string') {
             info.status = statusVal;
           }

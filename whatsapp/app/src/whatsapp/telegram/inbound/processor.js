@@ -171,7 +171,13 @@ export async function processTelegramUpdates() {
               (effectiveTgText.trim().startsWith('/unpin') ||
                 effectiveTgText.trim().startsWith('!unpin'))
             ) {
-              await handleUnpinPrefixCommand({ msg, mapping, botConfig, tgChatId, effectiveTgText });
+              await handleUnpinPrefixCommand({
+                msg,
+                mapping,
+                botConfig,
+                tgChatId,
+                effectiveTgText,
+              });
               continue;
             }
 
@@ -262,21 +268,42 @@ export async function processTelegramUpdates() {
               try {
                 if (isPinMsg) {
                   await handleInboundPinMessage({
-                    msg, tgChatId, tgText, mapping, session, cleanHeader, senderName,
+                    msg,
+                    tgChatId,
+                    tgText,
+                    mapping,
+                    session,
+                    cleanHeader,
+                    senderName,
                   });
                   continue;
                 }
                 if (isEdit) {
                   await handleInboundEditMessage({
-                    msg, tgChatId, mapping, session, groupModCfg, store,
-                    cleanHeader, tgQuoteSnippet, effectiveTgText,
-                    formattedTgText, outboundWaText, senderName,
+                    msg,
+                    tgChatId,
+                    mapping,
+                    session,
+                    groupModCfg,
+                    store,
+                    cleanHeader,
+                    tgQuoteSnippet,
+                    effectiveTgText,
+                    formattedTgText,
+                    outboundWaText,
+                    senderName,
                   });
                   continue;
                 }
                 if (
                   await handleInboundSlashCommand({
-                    msg, tgText, replyToTgId, tgChatId, mapping, session, bot,
+                    msg,
+                    tgText,
+                    replyToTgId,
+                    tgChatId,
+                    mapping,
+                    session,
+                    bot,
                   })
                 ) {
                   continue;
@@ -287,8 +314,15 @@ export async function processTelegramUpdates() {
                 }
                 const waContent = buildWaContent({ msg, mapping, mediaPayload, outboundWaText });
                 await dispatchWaContent({
-                  session, mapping, mediaPayload, waContent, outboundWaText,
-                  sendOptions, tgChatId, msg, senderName,
+                  session,
+                  mapping,
+                  mediaPayload,
+                  waContent,
+                  outboundWaText,
+                  sendOptions,
+                  tgChatId,
+                  msg,
+                  senderName,
                 });
               } catch (waErr) {
                 logger.error(

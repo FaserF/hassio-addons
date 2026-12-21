@@ -1,7 +1,4 @@
-import {
-  loadModerationStore,
-  saveModerationStore,
-} from '../../../whatsapp/moderation/store.js';
+import { loadModerationStore, saveModerationStore } from '../../../whatsapp/moderation/store.js';
 import {
   issueUserWarning,
   clearUserWarnings,
@@ -10,10 +7,7 @@ import {
   formatMessageTemplate,
 } from '../../../whatsapp/moderation/engine.js';
 import { registry } from '../../../whatsapp/moderation/commands.js';
-import {
-  resolveCanonicalUserKey,
-  resolveUserDisplayName,
-} from '../../../utils/security.js';
+import { resolveCanonicalUserKey, resolveUserDisplayName } from '../../../utils/security.js';
 
 export async function executeAutoTestCase(testItem, ctx) {
   const {
@@ -134,9 +128,7 @@ export async function executeAutoTestCase(testItem, ctx) {
     else if (testItem.type === 'lock') {
       const lockName = testItem.lockKey;
       const samplePayload =
-        typeof testItem.payload === 'string'
-          ? testItem.payload
-          : JSON.stringify(testItem.payload);
+        typeof testItem.payload === 'string' ? testItem.payload : JSON.stringify(testItem.payload);
       details = `Lock rule [${lockName}] evaluated against sample payload "${samplePayload.slice(0, 25)}"`;
     }
     // --- 5. Blacklist & Regex Word Filters ---
@@ -163,8 +155,7 @@ export async function executeAutoTestCase(testItem, ctx) {
     }
     // --- 6. Spam Invite Link Platform Detection ---
     else if (testItem.type === 'invite_platform') {
-      const regex =
-        SPAM_INVITE_LINK_PATTERNS[testItem.platform] || SPAM_INVITE_LINK_PATTERNS.all;
+      const regex = SPAM_INVITE_LINK_PATTERNS[testItem.platform] || SPAM_INVITE_LINK_PATTERNS.all;
       if (!regex.test(testItem.url)) {
         throw new Error(
           `Platform invite pattern for [${testItem.platform}] failed to match ${testItem.url}`
@@ -219,17 +210,14 @@ export async function executeAutoTestCase(testItem, ctx) {
         const rawInput = ' 👉 *AbCd12*! ';
         const cleaned = cleanCaptchaInput(rawInput);
         if (cleaned !== 'abcd12')
-          throw new Error(
-            `Captcha code cleaning failed: expected 'abcd12', got '${cleaned}'`
-          );
+          throw new Error(`Captcha code cleaning failed: expected 'abcd12', got '${cleaned}'`);
         details = `Captcha input cleaning verified: "${rawInput}" -> "${cleaned}"`;
       } else if (testItem.sub === 'captcha_math') {
         const num1 = 7,
           num2 = 5;
         const expectedAnswer = String(num1 + num2);
         const cleanedInput = cleanCaptchaInput(' 12 ');
-        if (cleanedInput !== expectedAnswer)
-          throw new Error('Captcha math evaluation failed');
+        if (cleanedInput !== expectedAnswer) throw new Error('Captcha math evaluation failed');
         details = `Math Captcha verified (${num1} + ${num2} = ${expectedAnswer})`;
       } else if (testItem.sub === 'captcha_target') {
         const targetGroup = group_id;
@@ -247,9 +235,7 @@ export async function executeAutoTestCase(testItem, ctx) {
           Date.now() - 4000,
           Date.now() - 5000,
         ];
-        const recentJoins = joinTimes.filter(
-          (t) => Date.now() - t < testItem.windowSec * 1000
-        );
+        const recentJoins = joinTimes.filter((t) => Date.now() - t < testItem.windowSec * 1000);
         if (recentJoins.length < testItem.burstCount)
           throw new Error('Anti-raid burst join calculation failed');
         details = `Anti-raid detected ${recentJoins.length} joins within ${testItem.windowSec}s -> Lockdown triggered`;
@@ -303,12 +289,8 @@ export async function executeAutoTestCase(testItem, ctx) {
     // --- 11. Gemini AI Assistance & Sentiment ---
     else if (testItem.type === 'ai') {
       if (testItem.sub === 'faq') {
-        const mockFaq = [
-          { question: 'rules', answer: 'Group rules are strictly enforced.' },
-        ];
-        const match = mockFaq.find((f) =>
-          testItem.query.toLowerCase().includes(f.question)
-        );
+        const mockFaq = [{ question: 'rules', answer: 'Group rules are strictly enforced.' }];
+        const match = mockFaq.find((f) => testItem.query.toLowerCase().includes(f.question));
         if (!match) throw new Error('AI FAQ matching logic failed');
         details = `AI FAQ matched question "${match.question}" -> Response ready`;
       } else if (testItem.sub === 'sentiment') {
@@ -334,9 +316,7 @@ export async function executeAutoTestCase(testItem, ctx) {
         // Mute duration formula: baseMute * (2 ** (violations - 1))
         const formulaMuteSec = baseMute * Math.pow(2, violations - 1);
         if (formulaMuteSec !== 600)
-          throw new Error(
-            `Formula mute duration mismatch: expected 600s, got ${formulaMuteSec}s`
-          );
+          throw new Error(`Formula mute duration mismatch: expected 600s, got ${formulaMuteSec}s`);
         details = `Formula mute duration verified: Base ${baseMute}s × 2^(${violations}-1) = ${formulaMuteSec}s (${formulaMuteSec / 60} minutes)`;
       }
     }

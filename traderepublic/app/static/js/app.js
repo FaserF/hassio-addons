@@ -108,7 +108,8 @@ function startTwoFaCountdown(seconds) {
 
       if (totalSeconds <= 0) {
         clearInterval(pollTimer);
-        if (resEl) resEl.innerHTML = '<span style="color:#ef4444;">' + t('js_timeout_expired') + '</span>';
+        if (resEl)
+          resEl.innerHTML = '<span style="color:#ef4444;">' + t('js_timeout_expired') + '</span>';
         document.getElementById('step-2fa').classList.add('hidden');
         document.getElementById('step-login').classList.remove('hidden');
         return;
@@ -118,7 +119,8 @@ function startTwoFaCountdown(seconds) {
         const st = await (await fetch('./api/v1/status')).json();
         if (st.is_logged_in) {
           clearInterval(pollTimer);
-          if (resEl) resEl.innerHTML = '<span style="color:#22c55e;">' + t('js_inapp_detected') + '</span>';
+          if (resEl)
+            resEl.innerHTML = '<span style="color:#22c55e;">' + t('js_inapp_detected') + '</span>';
           setTimeout(() => window.location.reload(), 1200);
         }
       }
@@ -153,7 +155,7 @@ async function submitLogin() {
     const res = await fetch('./api/v1/login/init', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone_number: phone, pin: pin })
+      body: JSON.stringify({ phone_number: phone, pin: pin }),
     });
     const data = await res.json();
     if (data.success) {
@@ -166,7 +168,8 @@ async function submitLogin() {
       resEl.innerHTML = '<span style="color:#60a5fa;">' + data.message + '</span>';
       startTwoFaCountdown(120);
     } else {
-      resEl.innerHTML = '<span style="color:#ef4444;">' + (data.error || t('js_login_failed')) + '</span>';
+      resEl.innerHTML =
+        '<span style="color:#ef4444;">' + (data.error || t('js_login_failed')) + '</span>';
     }
   } catch (e) {
     resEl.innerHTML = '<span style="color:#ef4444;">' + t('js_req_error') + e + '</span>';
@@ -182,22 +185,28 @@ async function submit2FA() {
     const res = await fetch('./api/v1/login/verify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: code })
+      body: JSON.stringify({ code: code }),
     });
     const data = await res.json();
     if (data.success) {
       if (pollTimer) clearInterval(pollTimer);
-      resEl.innerHTML = '<span style="color:#22c55e;">' + data.message + ' ' + t('js_page_reload') + '</span>';
+      resEl.innerHTML =
+        '<span style="color:#22c55e;">' + data.message + ' ' + t('js_page_reload') + '</span>';
       setTimeout(() => window.location.reload(), 1200);
     } else {
       const err = data.error || '';
-      if (err.toLowerCase().includes('expired') || err.toLowerCase().includes('timeout') || err.toLowerCase().includes('2 minutes')) {
+      if (
+        err.toLowerCase().includes('expired') ||
+        err.toLowerCase().includes('timeout') ||
+        err.toLowerCase().includes('2 minutes')
+      ) {
         if (pollTimer) clearInterval(pollTimer);
         resEl.innerHTML = '<span style="color:#ef4444;">' + t('js_timeout_expired') + '</span>';
         document.getElementById('step-2fa').classList.add('hidden');
         document.getElementById('step-login').classList.remove('hidden');
       } else {
-        resEl.innerHTML = '<span style="color:#ef4444;">' + (err || t('js_verify_failed')) + '</span>';
+        resEl.innerHTML =
+          '<span style="color:#ef4444;">' + (err || t('js_verify_failed')) + '</span>';
       }
     }
   } catch (e) {
@@ -242,10 +251,12 @@ setInterval(async () => {
     if (reqCountEl && st.requests_count !== undefined) reqCountEl.textContent = st.requests_count;
 
     const dataCountEl = document.getElementById('ha-data-count');
-    if (dataCountEl && st.request_counts_by_type) dataCountEl.textContent = st.request_counts_by_type.data || 0;
+    if (dataCountEl && st.request_counts_by_type)
+      dataCountEl.textContent = st.request_counts_by_type.data || 0;
 
     const sessCountEl = document.getElementById('ha-session-count');
-    if (sessCountEl && st.request_counts_by_type) sessCountEl.textContent = st.request_counts_by_type.session || 0;
+    if (sessCountEl && st.request_counts_by_type)
+      sessCountEl.textContent = st.request_counts_by_type.session || 0;
 
     // Update interaction details
     const detailEl = document.getElementById('ha-interaction-detail');
@@ -291,12 +302,22 @@ setInterval(async () => {
     }
 
     if (st.addon_version) {
-      const aVal = st.addon_version !== '-' ? (st.addon_version.startsWith('v') ? st.addon_version : 'v' + st.addon_version) : '-';
+      const aVal =
+        st.addon_version !== '-'
+          ? st.addon_version.startsWith('v')
+            ? st.addon_version
+            : 'v' + st.addon_version
+          : '-';
       const hdrAddonEl = document.getElementById('hdr-addon-ver');
       if (hdrAddonEl) hdrAddonEl.textContent = aVal;
     }
     if (st.integration_version) {
-      const iVal = st.integration_version !== '-' ? (st.integration_version.startsWith('v') ? st.integration_version : 'v' + st.integration_version) : '-';
+      const iVal =
+        st.integration_version !== '-'
+          ? st.integration_version.startsWith('v')
+            ? st.integration_version
+            : 'v' + st.integration_version
+          : '-';
       const hdrIntEl = document.getElementById('hdr-int-ver');
       if (hdrIntEl) hdrIntEl.textContent = iVal;
     }

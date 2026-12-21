@@ -145,9 +145,7 @@ export async function handleSendStatus(req, res) {
     const baseCandidates =
       rawRecipients.length > 0
         ? rawRecipients
-        : [...cachedContacts, ...cachedChats].filter((j) =>
-            String(j).endsWith('@s.whatsapp.net')
-          );
+        : [...cachedContacts, ...cachedChats].filter((j) => String(j).endsWith('@s.whatsapp.net'));
     const statusJidList = [
       ...new Set([...baseCandidates, ownId || ownLid].map(normalizeStatusJid).filter(Boolean)),
     ];
@@ -163,10 +161,7 @@ export async function handleSendStatus(req, res) {
         }, 1500);
         function onUpdate(updates) {
           for (const u of updates || []) {
-            if (
-              u.key?.id === msgId &&
-              (u.update?.status === 0 || u.update?.status === 'ERROR')
-            ) {
+            if (u.key?.id === msgId && (u.update?.status === 0 || u.update?.status === 'ERROR')) {
               clearTimeout(timer);
               session.sock.ev.off('messages.update', onUpdate);
               resolve(u.update?.messageStubParameters?.[0] || 'Unknown');

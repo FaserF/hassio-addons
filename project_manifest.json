@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-21T11:27:17.856163",
+  "timestamp": "2026-12-21T14:14:52.308618",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -649,7 +649,7 @@
       "build.yaml",
       "config.yaml"
     ],
-    "traderepublic/app": ["browser.py", "main.py"],
+    "traderepublic/app": ["browser.py", "browser_auth_flow.py", "main.py", "supervisor_info.py"],
     "traderepublic/app/ha_addon_base": [
       "__init__.py",
       "app_factory.py",
@@ -659,17 +659,23 @@
       "supervisor.py"
     ],
     "traderepublic/app/static/i18n": ["de.json", "en.json"],
+    "traderepublic/app/static/css": ["base.css", "components.css"],
+    "traderepublic/app/static/js": ["app.js", "i18n.js"],
     "traderepublic/app/core": [
       "__init__.py",
       "auth.py",
+      "auth_scripts.py",
       "cdp.py",
       "constants.py",
       "session_manager.py",
       "verifier.py",
       "webhook.py",
-      "ws_keeper.py"
+      "ws_handlers.py",
+      "ws_keeper.py",
+      "ws_parsers.py"
     ],
     "traderepublic/app/templates": ["index.html"],
+    "traderepublic/app/templates/partials": ["status_card.html"],
     "traderepublic/rootfs/usr/lib/bashio": ["banner.sh"],
     "traderepublic/rootfs/etc/s6-overlay/s6-rc.d/traderepublic/scripts": [
       "00-env.sh",
@@ -707,6 +713,7 @@
     "wiki.js/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
     "wiki.js/translations": ["de.yaml", "en.yaml"],
     "paseo": ["CHANGELOG.md", "DOCS.md", "Dockerfile", "README.md", "build.yaml", "config.yaml"],
+    "paseo/rootfs/usr/local/lib/paseo": ["config_gen.sh", "opencode_config.sh"],
     "paseo/rootfs/usr/local/bin": ["patch-paseo-ingress.py"],
     "paseo/rootfs/usr/lib/bashio": ["banner.sh"],
     "paseo/rootfs/etc/nginx": ["nginx.conf"],
@@ -732,6 +739,8 @@
     "planka/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
     "planka/translations": ["de.yaml", "en.yaml"],
     "tests": [
+      "agy_e2e_checks.py",
+      "agy_e2e_runners.py",
       "agy_e2e_suite.py",
       "test_agents.py",
       "test_antigravity_headless_ui.py",
@@ -743,6 +752,7 @@
       "test_extensions_compat.py",
       "test_googlehome_addon.py",
       "test_ha_addon_base.py",
+      "test_ha_dev_control.py",
       "test_ha_dev_sync.py",
       "test_media_hub_quickjs.py",
       "test_pass_protocol.py",
@@ -766,6 +776,7 @@
     "switch_lan_play_server/translations": ["de.yaml", "en.yaml"],
     "ShieldDNS": ["CHANGELOG.md", "DOCS.md", "Dockerfile", "README.md", "config.yaml", "run.sh"],
     "ShieldDNS/www": ["index.html"],
+    "ShieldDNS/rootfs/usr/local/lib/shielddns": ["config.sh", "dev_mode.sh"],
     "ShieldDNS/rootfs/usr/lib/bashio": ["banner.sh"],
     "ShieldDNS/rootfs/usr/bin": ["shielddns_integration.sh"],
     "ShieldDNS/translations": ["de.yaml", "en.yaml"],
@@ -798,6 +809,7 @@
       "repo_resolver.py",
       "routes.py",
       "routes_auth.py",
+      "routes_auth_helpers.py",
       "routes_cast.py",
       "routes_extensions.py",
       "routes_library.py",
@@ -807,12 +819,15 @@
       "search_normalizer.py",
       "store.py",
       "store_models.py",
+      "store_ops.py",
       "tv_pairing.py",
       "users.py"
     ],
     "media-hub/app/ha_addon_base": [
       "__init__.py",
       "addon_auth.py",
+      "addon_auth_config.py",
+      "addon_auth_supervisor.py",
       "app_factory.py",
       "companion_bootstrap.py",
       "config.py",
@@ -883,16 +898,20 @@
     "scripts": [
       "__init__.py",
       "changelog_lib.py",
+      "changelog_render.py",
       "check_private_data.py",
       "generate_changelog.py",
       "openhands_resolver.py",
+      "openhands_resolver_context.py",
       "release_details.py",
       "release_sync.py",
       "render_pages.py",
       "render_readme.py",
+      "render_readme_sections.py",
       "smart_beta.py",
       "update_templates.py",
-      "version_manager.py"
+      "version_manager.py",
+      "version_manager_io.py"
     ],
     "EntraMirror": [
       "CHANGELOG.md",
@@ -905,6 +924,7 @@
       "requirements.txt",
       "run.sh"
     ],
+    "EntraMirror/rootfs/usr/local/lib/entramirror": ["bootstrap.sh", "config.sh", "download.sh"],
     "EntraMirror/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
     "EntraMirror/translations": ["de.yaml", "en.yaml"],
     "bash_script_executer": [
@@ -936,6 +956,7 @@
       "config.py",
       "insights_collector.py",
       "main.py",
+      "quota_ranking.py",
       "quota_service.py",
       "sdk_runner.py",
       "test_cache_monitor.py",
@@ -982,7 +1003,15 @@
     "antigravity-headless/rootfs/opt/antigravity-mobile": [
       "accounts_quota.py",
       "acp_client.py",
+      "acp_meta.py",
+      "acp_models.py",
+      "acp_sessions.py",
+      "acp_timeline.py",
+      "acp_transport.py",
+      "acp_turns.py",
+      "acp_updates.py",
       "app_integrations.py",
+      "app_integrations_helpers.py",
       "artifacts.py",
       "cli_capabilities.py",
       "git_ops.py",
@@ -998,8 +1027,10 @@
       "runtime_api.py",
       "runtime_store.py",
       "scrum_api.py",
+      "scrum_db.py",
       "scrum_orchestrator.py",
       "scrum_store.py",
+      "settings_helpers.py",
       "settings_manager.py",
       "test_blackice_and_api.py",
       "test_quotanap.py",
@@ -1018,11 +1049,18 @@
       "setup-ha-harness.sh",
       "sync_omniroute_models.py"
     ],
+    "antigravity-headless/rootfs/usr/local/bin/_agy_quota_probe": [
+      "__init__.py",
+      "cloudcode.py",
+      "family.py",
+      "tiers.py"
+    ],
     "antigravity-headless/rootfs/usr/lib/bashio": ["banner.sh"],
     "antigravity-headless/rootfs/usr/share/ttyd": ["link-fix.js"],
     "antigravity-headless/ha_addon_base": [
       "__init__.py",
       "addon_auth.py",
+      "addon_auth_oidc.py",
       "app_factory.py",
       "companion_bootstrap.py",
       "config.py",
@@ -1045,6 +1083,7 @@
       "config.yaml",
       "index.html"
     ],
+    "nginx/rootfs/usr/local/lib/nginx": ["features.sh", "web_setup.sh"],
     "nginx/rootfs/usr/local/bin": ["setup_cloud_mount.sh", "stream_transcoder.py"],
     "nginx/rootfs/usr/lib/bashio": ["banner.sh"],
     "nginx/rootfs/usr/bin": ["webserver_app_integration.sh"],
@@ -1100,6 +1139,12 @@
       "config.yaml",
       "run.sh"
     ],
+    "pterodactyl-panel/rootfs/usr/local/lib/pterodactyl": [
+      "database.sh",
+      "env_setup.sh",
+      "migrations.sh",
+      "wings.sh"
+    ],
     "pterodactyl-panel/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
     "pterodactyl-panel/translations": ["de.yaml", "en.yaml"],
     "pterodactyl-panel/root/etc/php83": ["php-fpm.conf"],
@@ -1137,6 +1182,7 @@
       "build.yaml",
       "config.yaml"
     ],
+    "imapsync/rootfs/usr/local/lib/imapsync": ["job_runner.sh", "oauth.sh"],
     "imapsync/rootfs/usr/lib/bashio": ["banner.sh"],
     "imapsync/translations": ["de.yaml", "en.yaml"],
     "AegisBot": [
@@ -1150,6 +1196,7 @@
       "requirements.txt",
       "run.sh"
     ],
+    "AegisBot/rootfs/usr/local/lib/aegisbot": ["bootstrap.sh", "config.sh", "download.sh"],
     "AegisBot/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
     "AegisBot/rootfs/usr/bin": ["aegisbot_integration.sh"],
     "AegisBot/translations": ["de.yaml", "en.yaml"],
@@ -1197,6 +1244,14 @@
       "test-version-channel.js",
       "validate-ui-scope.js"
     ],
+    "whatsapp/app/tests/i18n": ["bot-replies-and-source-checks.js", "locale-checks.js"],
+    "whatsapp/app/tests/moderation": [
+      "captcha-and-translation.js",
+      "core-and-antispam.js",
+      "participants-and-identity.js"
+    ],
+    "whatsapp/app/tests/ui-scope": ["api-and-dom-checks.js", "client-checks.js"],
+    "whatsapp/app/tests/commands": ["execution-and-gating.js", "registry-and-core.js"],
     "whatsapp/app/scripts": ["generate-icons.js", "generate-icons.py", "patch-baileys.js"],
     "whatsapp/app/src": [
       "config.js",
@@ -1209,6 +1264,7 @@
       "state.js",
       "webhook.js"
     ],
+    "whatsapp/app/src/ha": ["apiKeys.js", "supervisor.js", "webApi.js"],
     "whatsapp/app/src/routes": ["index.js"],
     "whatsapp/app/src/routes/ui": [
       "chat.js",
@@ -1218,11 +1274,57 @@
       "styles.css",
       "sw.js"
     ],
+    "whatsapp/app/src/routes/ui/shell": [
+      "client_routing.js",
+      "client_shell.js",
+      "css_bundle.js",
+      "layout.html.js",
+      "modals.html.js"
+    ],
+    "whatsapp/app/src/routes/ui/dashboard_parts": [
+      "01_overview.js",
+      "02_overview_renderers.js",
+      "03_auto_responder.js",
+      "04_system_sessions.js",
+      "05_modals_updates.js",
+      "06_mod_state_dirty.js",
+      "07_mod_config_global.js",
+      "08_mod_group_select_core.js",
+      "09_mod_group_select_commands.js",
+      "10_mod_group_select_panels.js",
+      "11_mod_subtabs_and_saves.js",
+      "12_mod_commands_actions.js",
+      "13_mod_security_locks.js",
+      "14_mod_security_test_modal.js",
+      "15_mod_security_autotest.js",
+      "16_mod_intelligence.js",
+      "17_mod_federation.js",
+      "18_telegram_core.js",
+      "19_telegram_dropdowns.js",
+      "20_telegram_mapping_modal.js",
+      "21_telegram_tests.js",
+      "99_exports.js"
+    ],
     "whatsapp/app/src/routes/ui/styles": [
+      "01_tokens_sidebar.css",
+      "02_chat_drawer.css",
+      "03_mobile_responsive.css",
+      "04_header_layout_cards.css",
+      "05_dashboard_logs_buttons.css",
+      "06_modals_toasts_chatlist.css",
+      "07_chat_thread_composer.css",
+      "08_chat_widgets_updates.css",
+      "09_moderation_tables_cards.css",
+      "10_controls_theme_overrides.css",
       "faserf-base.css",
       "faserf-themes.css",
       "faserf-tokens.css",
       "moderation.css"
+    ],
+    "whatsapp/app/src/routes/ui/styles/moderation": [
+      "01_hero_toggles.css",
+      "02_forms_locks.css",
+      "03_diagnostics.css"
     ],
     "whatsapp/app/src/routes/ui/views": [
       "chats.html.js",
@@ -1232,15 +1334,46 @@
       "moderation.html.js",
       "telegram.html.js"
     ],
+    "whatsapp/app/src/routes/ui/views/moderation": [
+      "hero_and_global.html.js",
+      "modals.html.js",
+      "subtabs_ai_commands.html.js",
+      "subtabs_core.html.js",
+      "subtabs_filters_antispam.html.js"
+    ],
+    "whatsapp/app/src/routes/ui/chat": [
+      "10_state_and_new_chat.js",
+      "20_chat_list_badges.js",
+      "30_avatars_selection.js",
+      "40_message_renderers.js",
+      "50_context_reactions_emoji.js",
+      "60_search_overlays_send.js",
+      "70_info_drawer.js",
+      "99_exports.js"
+    ],
     "whatsapp/app/src/routes/ui/dashboard": [
       "10_overview.js",
+      "11_overview_renderers.js",
+      "12_overview_auto_responder.js",
+      "13_overview_missed_messages.js",
       "20_system_sessions.js",
       "30_modals_updates.js",
       "40_moderation_core.js",
+      "41_moderation_config.js",
+      "42_moderation_group_loader.js",
+      "43_moderation_group_commands_ui.js",
+      "44_moderation_group_panels_ui.js",
+      "45_moderation_subtabs_and_saves.js",
+      "46_moderation_commands_actions.js",
       "50_moderation_security.js",
+      "51_moderation_test_commands.js",
+      "52_moderation_autotest.js",
       "60_moderation_intelligence.js",
       "70_moderation_federation.js",
       "80_telegram.js",
+      "81_telegram_dropdowns.js",
+      "82_telegram_mapping_modal.js",
+      "83_telegram_tests.js",
       "99_exports.js"
     ],
     "whatsapp/app/src/routes/api": [
@@ -1260,6 +1393,29 @@
       "telegram.js",
       "ui_api.js"
     ],
+    "whatsapp/app/src/routes/api/moderation": [
+      "autotest.js",
+      "autotestRunner.js",
+      "autotestSuites.js",
+      "diagnostics.js",
+      "groups.js"
+    ],
+    "whatsapp/app/src/routes/api/ui_api": ["actions.js", "chats.js", "messages.js"],
+    "whatsapp/app/src/routes/api/messaging": [
+      "basic.js",
+      "chats.js",
+      "forwarding.js",
+      "interactive.js",
+      "media.js"
+    ],
+    "whatsapp/app/src/routes/api/telegram": [
+      "config_routes.js",
+      "mapping_routes.js",
+      "test_report.js",
+      "test_routes.js",
+      "test_steps_1_8.js",
+      "test_steps_9_16.js"
+    ],
     "whatsapp/app/src/utils": [
       "format.js",
       "freeTranslator.js",
@@ -1269,18 +1425,32 @@
       "versionChannel.js",
       "versionCheck.js"
     ],
+    "whatsapp/app/src/utils/gatewayTranslator": [
+      "aiProvider.js",
+      "diagnostics.js",
+      "helpers.js",
+      "providers.js",
+      "state.js"
+    ],
+    "whatsapp/app/src/session": ["lifecycle.js", "persistence.js", "registry.js", "state.js"],
     "whatsapp/app/src/locales": ["de.json", "en.json", "fr.json", "it.json", "loader.js"],
     "whatsapp/app/src/whatsapp": [
       "actions.js",
+      "actions_diagnostic.js",
       "connection.js",
+      "connection_mdns.js",
+      "connection_updates.js",
+      "connection_watchdog.js",
       "export.js",
       "incomingMedia.js",
+      "sttEngines.js",
       "sttHandler.js"
     ],
     "whatsapp/app/src/whatsapp/startup": ["missedMessages.js"],
     "whatsapp/app/src/whatsapp/moderation": [
       "ai.js",
       "commands.js",
+      "commands_executor.js",
       "engine.js",
       "migration.js",
       "securityScanner.js",
@@ -1288,10 +1458,20 @@
     ],
     "whatsapp/app/src/whatsapp/moderation/engine": [
       "captcha.js",
+      "captcha_store.js",
       "filters.js",
       "participants.js",
+      "participants_captcha.js",
+      "participants_join.js",
+      "participants_leave.js",
+      "participants_template.js",
       "penalties.js",
       "pipeline.js",
+      "pipeline_bypass.js",
+      "pipeline_captcha.js",
+      "pipeline_filters.js",
+      "pipeline_rules.js",
+      "pipeline_translate.js",
       "translation_cache.js",
       "translations.js"
     ],
@@ -1303,22 +1483,33 @@
     ],
     "whatsapp/app/src/whatsapp/moderation/commands/config": [
       "federation.js",
+      "greetings_notes.js",
       "security.js",
-      "settings.js"
+      "settings.js",
+      "testsuite.js"
     ],
     "whatsapp/app/src/whatsapp/moderation/commands/admin": [
       "content.js",
+      "content_export.js",
+      "content_pins.js",
       "mutes.js",
       "punishments.js",
       "roles.js"
     ],
+    "whatsapp/app/src/whatsapp/moderation/commands/info": ["help.js", "roll.js", "timer.js"],
     "whatsapp/app/src/whatsapp/autoresponder": ["engine.js", "store.js"],
     "whatsapp/app/src/whatsapp/events": [
       "ack.js",
+      "app_commands.js",
       "index.js",
+      "message_parser.js",
+      "participants.js",
       "poll.js",
       "presence.js",
+      "protocol.js",
+      "protocol_handlers.js",
       "reactions.js",
+      "sender_resolver.js",
       "store.js",
       "system.js"
     ],
@@ -1334,8 +1525,25 @@
       "store.js",
       "transcribe.js"
     ],
-    "whatsapp/app/src/whatsapp/telegram/outbound": ["events.js", "messages.js", "mutations.js"],
-    "whatsapp/app/src/whatsapp/telegram/inbound": ["polling.js", "processor.js"],
+    "whatsapp/app/src/whatsapp/telegram/outbound": [
+      "events.js",
+      "messages.js",
+      "messages_media.js",
+      "messages_special.js",
+      "mutations.js",
+      "mutations_edit.js",
+      "mutations_pins.js"
+    ],
+    "whatsapp/app/src/whatsapp/telegram/inbound": [
+      "commands.js",
+      "media_extractor.js",
+      "media_placeholder.js",
+      "mutations.js",
+      "polling.js",
+      "processor.js",
+      "sender.js",
+      "special_updates.js"
+    ],
     "whatsapp/web": ["index.html", "package.json", "tsconfig.json"],
     "whatsapp/web/public": ["sw-custom.js"],
     "whatsapp/web/src/styles": ["whatsapp-theme.css"],
@@ -1347,9 +1555,16 @@
       "20-diagnostics.sh"
     ],
     "whatsapp/translations": ["de.yaml", "en.yaml", "fr.yaml", "it.yaml"],
+    "whatsapp/docs/api": [
+      "connection-and-config.md",
+      "messaging-and-groups.md",
+      "telegram-commands-events.md"
+    ],
     "docs": ["index.md", "requests.md", "support.md"],
     "docs/css": ["faserf-base.css", "faserf-themes.css", "faserf-tokens.css", "style.css"],
+    "docs/css/style": ["base.css", "components.css", "footer.css"],
     "wordpress": ["CHANGELOG.md", "Dockerfile", "README.md", "build.yaml", "config.yaml"],
+    "wordpress/rootfs/usr/local/lib/wordpress": ["database.sh", "nginx.sh", "setup.sh"],
     "wordpress/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
     "wordpress/rootfs/etc/php85/php-fpm.d": ["www.conf"],
     "wordpress/rootfs/etc/nginx": ["nginx.conf"],

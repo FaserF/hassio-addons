@@ -12,10 +12,7 @@ import {
 } from './penalties.js';
 import { groupJoinMap } from './filters.js';
 import { formatMessageTemplate } from './participants_template.js';
-import {
-  createAndScheduleJoinCaptcha,
-  deliverWelcomeAndCaptcha,
-} from './participants_captcha.js';
+import { createAndScheduleJoinCaptcha, deliverWelcomeAndCaptcha } from './participants_captcha.js';
 
 export async function handleParticipantJoin({
   session,
@@ -174,7 +171,8 @@ export async function handleParticipantJoin({
       const fed = store.federations.find((f) => f.id === config.federation_id);
       if (
         fed &&
-        (fed.banned_users.includes(userId) || (cleanDigits && fed.banned_users.includes(cleanDigits)))
+        (fed.banned_users.includes(userId) ||
+          (cleanDigits && fed.banned_users.includes(cleanDigits)))
       ) {
         await executePenalty(
           session,

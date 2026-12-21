@@ -2,10 +2,10 @@
 # Paseo project registration, daemon config, and Nginx ingress helpers.
 
 paseo_write_projects_and_config() {
-# Pre-register Home Assistant workspace project if not yet configured
-NOW_ISO=$(date -u +"%Y-%m-%dT%H:%M:%S.000Z")
-if [ ! -f /data/.paseo/projects/projects.json ]; then
-    cat > /data/.paseo/projects/projects.json <<EOF
+	# Pre-register Home Assistant workspace project if not yet configured
+	NOW_ISO=$(date -u +"%Y-%m-%dT%H:%M:%S.000Z")
+	if [ ! -f /data/.paseo/projects/projects.json ]; then
+		cat >/data/.paseo/projects/projects.json <<EOF
 [
   {
     "projectId": "prj_config_ha",
@@ -21,10 +21,10 @@ if [ ! -f /data/.paseo/projects/projects.json ]; then
   }
 ]
 EOF
-fi
+	fi
 
-if [ ! -f /data/.paseo/projects/workspaces.json ]; then
-    cat > /data/.paseo/projects/workspaces.json <<EOF
+	if [ ! -f /data/.paseo/projects/workspaces.json ]; then
+		cat >/data/.paseo/projects/workspaces.json <<EOF
 [
   {
     "workspaceId": "wks_config_ha",
@@ -46,20 +46,20 @@ if [ ! -f /data/.paseo/projects/workspaces.json ]; then
   }
 ]
 EOF
-fi
+	fi
 
-# Populate /root/.paseo/projects
-mkdir -p /root/.paseo/projects
-cp -f /data/.paseo/projects/* /root/.paseo/projects/ 2>/dev/null || true
+	# Populate /root/.paseo/projects
+	mkdir -p /root/.paseo/projects
+	cp -f /data/.paseo/projects/* /root/.paseo/projects/ 2>/dev/null || true
 
-# Determine daemon listen address based on remote_access
-LISTEN_HOST="0.0.0.0"
-if ! bashio::config.true 'remote_access'; then
-    LISTEN_HOST="127.0.0.1"
-fi
+	# Determine daemon listen address based on remote_access
+	LISTEN_HOST="0.0.0.0"
+	if ! bashio::config.true 'remote_access'; then
+		LISTEN_HOST="127.0.0.1"
+	fi
 
-# Generate Paseo daemon configuration
-cat > /root/.paseo/config.json <<EOF
+	# Generate Paseo daemon configuration
+	cat >/root/.paseo/config.json <<EOF
 {
   "version": 1,
   "app": {
@@ -117,13 +117,13 @@ cat > /root/.paseo/config.json <<EOF
   }
 }
 EOF
-jq empty /root/.paseo/config.json
+	jq empty /root/.paseo/config.json
 }
 
 paseo_write_ingress_nginx() {
-# Generate Nginx ingress reverse proxy configuration
-mkdir -p /etc/nginx/conf.d
-cat > /etc/nginx/conf.d/ingress.conf <<'EOF'
+	# Generate Nginx ingress reverse proxy configuration
+	mkdir -p /etc/nginx/conf.d
+	cat >/etc/nginx/conf.d/ingress.conf <<'EOF'
 map $http_upgrade $connection_upgrade {
     default upgrade;
     ''      close;

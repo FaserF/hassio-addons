@@ -1,16 +1,9 @@
 import { loadTelegramStore } from '../store.js';
 import { getTelegramBotClient } from '../bot.js';
-import {
-  resolveWaMsgFromTg,
-  resolveTgMsgFromWa,
-  removeMessageMap,
-} from '../message_map.js';
+import { resolveWaMsgFromTg, resolveTgMsgFromWa, removeMessageMap } from '../message_map.js';
 import { getSession, sessions } from '../../../session.js';
 import { logger } from '../../../logger.js';
-import {
-  syncWhatsAppPinToTelegram,
-  syncWhatsAppUnpinAllToTelegram,
-} from './mutations_pins.js';
+import { syncWhatsAppPinToTelegram, syncWhatsAppUnpinAllToTelegram } from './mutations_pins.js';
 import {
   recentWaEditEvents,
   ignoreWaEditEchoes,

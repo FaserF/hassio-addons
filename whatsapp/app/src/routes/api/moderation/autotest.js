@@ -267,11 +267,7 @@ export async function handleAutoTest(req, res) {
     }
 
     try {
-      await session.sock.sendMessage(
-        group_id,
-        { text: summaryMarkdown },
-        { skipSpamGuard: true }
-      );
+      await session.sock.sendMessage(group_id, { text: summaryMarkdown }, { skipSpamGuard: true });
       sendEvent({
         type: 'log',
         level: 'info',

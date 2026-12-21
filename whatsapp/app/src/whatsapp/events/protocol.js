@@ -94,104 +94,103 @@ export function extractEditedText(node) {
 }
 
 export const unwrapMessage = (m) => {
-          if (!m) return {};
-          if (m.ephemeralMessage?.message) return unwrapMessage(m.ephemeralMessage.message);
-          if (m.viewOnceMessage?.message) return unwrapMessage(m.viewOnceMessage.message);
-          if (m.viewOnceMessageV2?.message) return unwrapMessage(m.viewOnceMessageV2.message);
-          if (m.viewOnceMessageV2Extension?.message)
-            return unwrapMessage(m.viewOnceMessageV2Extension.message);
-          if (m.documentWithCaptionMessage?.message)
-            return unwrapMessage(m.documentWithCaptionMessage.message);
-          if (m.protocolMessage?.editedMessage)
-            return unwrapMessage(m.protocolMessage.editedMessage);
-          if (m.editedMessage?.message) return unwrapMessage(m.editedMessage.message);
-          if (m.editedMessage) return unwrapMessage(m.editedMessage);
-          return m;
-        };
+  if (!m) return {};
+  if (m.ephemeralMessage?.message) return unwrapMessage(m.ephemeralMessage.message);
+  if (m.viewOnceMessage?.message) return unwrapMessage(m.viewOnceMessage.message);
+  if (m.viewOnceMessageV2?.message) return unwrapMessage(m.viewOnceMessageV2.message);
+  if (m.viewOnceMessageV2Extension?.message)
+    return unwrapMessage(m.viewOnceMessageV2Extension.message);
+  if (m.documentWithCaptionMessage?.message)
+    return unwrapMessage(m.documentWithCaptionMessage.message);
+  if (m.protocolMessage?.editedMessage) return unwrapMessage(m.protocolMessage.editedMessage);
+  if (m.editedMessage?.message) return unwrapMessage(m.editedMessage.message);
+  if (m.editedMessage) return unwrapMessage(m.editedMessage);
+  return m;
+};
 
 export function extractIncomingMessageText(msg, realMsgObj) {
-        const extMsg = realMsgObj?.extendedTextMessage;
-        const matchedText = extMsg?.matchedText || '';
-        let text =
-          realMsgObj?.conversation ||
-          extMsg?.text ||
-          matchedText ||
-          realMsgObj?.buttonsResponseMessage?.selectedDisplayText ||
-          realMsgObj?.templateButtonReplyMessage?.selectedId ||
-          realMsgObj?.imageMessage?.caption ||
-          realMsgObj?.videoMessage?.caption ||
-          realMsgObj?.documentMessage?.caption ||
-          realMsgObj?.audioMessage?.caption ||
-          '';
-        // Fallback: If primary text extraction is empty or doesn't contain a link/domain,
-        // perform a deep recursive property search on the entire message node to extract any string content / URL.
-        // DO NOT perform fallback extraction on reactionMessage nodes!
+  const extMsg = realMsgObj?.extendedTextMessage;
+  const matchedText = extMsg?.matchedText || '';
+  let text =
+    realMsgObj?.conversation ||
+    extMsg?.text ||
+    matchedText ||
+    realMsgObj?.buttonsResponseMessage?.selectedDisplayText ||
+    realMsgObj?.templateButtonReplyMessage?.selectedId ||
+    realMsgObj?.imageMessage?.caption ||
+    realMsgObj?.videoMessage?.caption ||
+    realMsgObj?.documentMessage?.caption ||
+    realMsgObj?.audioMessage?.caption ||
+    '';
+  // Fallback: If primary text extraction is empty or doesn't contain a link/domain,
+  // perform a deep recursive property search on the entire message node to extract any string content / URL.
+  // DO NOT perform fallback extraction on reactionMessage nodes!
+  if (
+    !text &&
+    !realMsgObj?.reactionMessage &&
+    !/(https?:\/\/|t\.me\/|wa\.me\/|chat\.whatsapp\.com\/)/i.test(text || '')
+  ) {
+    const extractStrings = (obj, depth = 0) => {
+      if (!obj || depth > 5) return [];
+      let found = [];
+      if (typeof obj === 'string') {
+        const trimmed = obj.trim();
         if (
-          !text &&
-          !realMsgObj?.reactionMessage &&
-          !/(https?:\/\/|t\.me\/|wa\.me\/|chat\.whatsapp\.com\/)/i.test(text || '')
+          trimmed &&
+          !/^[0-9A-F]{16,32}$/i.test(trimmed) &&
+          !/@(g\.us|s\.whatsapp\.net|lid)$/i.test(trimmed)
         ) {
-          const extractStrings = (obj, depth = 0) => {
-            if (!obj || depth > 5) return [];
-            let found = [];
-            if (typeof obj === 'string') {
-              const trimmed = obj.trim();
-              if (
-                trimmed &&
-                !/^[0-9A-F]{16,32}$/i.test(trimmed) &&
-                !/@(g\.us|s\.whatsapp\.net|lid)$/i.test(trimmed)
-              ) {
-                found.push(trimmed);
-              }
-            } else if (typeof obj === 'object') {
-              for (const key of Object.keys(obj)) {
-                // Skip keys that hold raw binary buffers, keys, or IDs
-                if (
-                  [
-                    'mediaKey',
-                    'fileSha256',
-                    'fileEncSha256',
-                    'directPath',
-                    'url',
-                    'clientUrl',
-                    'deprecatedMms3Url',
-                    'jpegThumbnail',
-                    'streamingSidecar',
-                    'encApiKey',
-                    'vcard',
-                    'vCard',
-                    'degreesLatitude',
-                    'degreesLongitude',
-                    'accuracyInMeters',
-                    'speedInMps',
-                    'degreesClockwiseFromMagneticNorth',
-                    'protocolMessage',
-                    'editedMessage',
-                    'key',
-                    'id',
-                    'remoteJid',
-                    'participant',
-                    'remoteJidAlt',
-                    'participantAlt',
-                  ].includes(key)
-                )
-                  continue;
-                found = found.concat(extractStrings(obj[key], depth + 1));
-              }
-            }
-            return found;
-          };
-          const allStrings = extractStrings(msg.message);
-          const urlMatch = allStrings.find(
-            (s) =>
-              /(https?:\/\/|t\.me\/|wa\.me\/|chat\.whatsapp\.com\/)/i.test(s) &&
-              !/(a\.whatsapp\.net|mmg\.whatsapp\.net)/i.test(s)
-          );
-          if (urlMatch && !text.includes(urlMatch)) {
-            text = text ? `${text} ${urlMatch}` : urlMatch;
-          } else if (!text && allStrings.length > 0) {
-            text = allStrings.join(' ');
-          }
+          found.push(trimmed);
         }
+      } else if (typeof obj === 'object') {
+        for (const key of Object.keys(obj)) {
+          // Skip keys that hold raw binary buffers, keys, or IDs
+          if (
+            [
+              'mediaKey',
+              'fileSha256',
+              'fileEncSha256',
+              'directPath',
+              'url',
+              'clientUrl',
+              'deprecatedMms3Url',
+              'jpegThumbnail',
+              'streamingSidecar',
+              'encApiKey',
+              'vcard',
+              'vCard',
+              'degreesLatitude',
+              'degreesLongitude',
+              'accuracyInMeters',
+              'speedInMps',
+              'degreesClockwiseFromMagneticNorth',
+              'protocolMessage',
+              'editedMessage',
+              'key',
+              'id',
+              'remoteJid',
+              'participant',
+              'remoteJidAlt',
+              'participantAlt',
+            ].includes(key)
+          )
+            continue;
+          found = found.concat(extractStrings(obj[key], depth + 1));
+        }
+      }
+      return found;
+    };
+    const allStrings = extractStrings(msg.message);
+    const urlMatch = allStrings.find(
+      (s) =>
+        /(https?:\/\/|t\.me\/|wa\.me\/|chat\.whatsapp\.com\/)/i.test(s) &&
+        !/(a\.whatsapp\.net|mmg\.whatsapp\.net)/i.test(s)
+    );
+    if (urlMatch && !text.includes(urlMatch)) {
+      text = text ? `${text} ${urlMatch}` : urlMatch;
+    } else if (!text && allStrings.length > 0) {
+      text = allStrings.join(' ');
+    }
+  }
   return text;
 }

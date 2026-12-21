@@ -306,9 +306,7 @@ class AuthHelper:
         """Submit 2FA verification code (4-digit OTP or 6-digit TOTP) via trusted CDP events."""
         if not clean_code:
             return
-        code_prep = await self.cdp.send_cmd(
-            "Runtime.evaluate", {"expression": CODE_PREP_SCRIPT, "returnByValue": True}
-        )
+        code_prep = await self.cdp.send_cmd("Runtime.evaluate", {"expression": CODE_PREP_SCRIPT, "returnByValue": True})
         c_val = (code_prep or {}).get("result", {}).get("value") or {}
         if c_val.get("ok"):
             await self.cdp.click_at(c_val["x"], c_val["y"])

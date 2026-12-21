@@ -460,9 +460,7 @@ def main() -> int:
             )
             write_outcome("blocked", msg)
             return 1
-        open_resolver_pr(
-            repo, token, is_pr, number, title, failed_run_id, target_branch, default_branch, summary
-        )
+        open_resolver_pr(repo, token, is_pr, number, title, failed_run_id, target_branch, default_branch, summary)
 
     write_outcome(status, summary)
     print(f"Resolver finished: status={status} summary={summary}")

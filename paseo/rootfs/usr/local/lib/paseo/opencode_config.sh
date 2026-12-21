@@ -2,16 +2,16 @@
 # Paseo OpenCode and Kilo Code configuration generator.
 
 paseo_write_opencode_config() {
-# Check if Add-on Developer Recommendations (Multi-Agent suite) is requested
-DEVELOPER_RECOMMENDATIONS=false
-if bashio::config.true 'developer_recommendations' || bashio::config.true 'oracle_cloud_preset'; then
-    DEVELOPER_RECOMMENDATIONS=true
-    bashio::log.info "Activating Add-on Developer Recommendations (supervisor, coder, reviewer, explorer, searcher, tester, browser-qa, security-auditor)..."
-fi
+	# Check if Add-on Developer Recommendations (Multi-Agent suite) is requested
+	DEVELOPER_RECOMMENDATIONS=false
+	if bashio::config.true 'developer_recommendations' || bashio::config.true 'oracle_cloud_preset'; then
+		DEVELOPER_RECOMMENDATIONS=true
+		bashio::log.info "Activating Add-on Developer Recommendations (supervisor, coder, reviewer, explorer, searcher, tester, browser-qa, security-auditor)..."
+	fi
 
-# Generate opencode.json configuration
-if [ "${DEVELOPER_RECOMMENDATIONS}" = "true" ]; then
-cat > /root/.config/opencode/opencode.json <<EOF
+	# Generate opencode.json configuration
+	if [ "${DEVELOPER_RECOMMENDATIONS}" = "true" ]; then
+		cat >/root/.config/opencode/opencode.json <<EOF
 {
   "\$schema": "https://opencode.ai/config.json",
   "model": "${MODEL}",
@@ -174,8 +174,8 @@ cat > /root/.config/opencode/opencode.json <<EOF
   ]
 }
 EOF
-else
-cat > /root/.config/opencode/opencode.json <<EOF
+	else
+		cat >/root/.config/opencode/opencode.json <<EOF
 {
   "\$schema": "https://opencode.ai/config.json",
   "model": "${MODEL}",
@@ -248,10 +248,9 @@ cat > /root/.config/opencode/opencode.json <<EOF
   ]
 }
 EOF
-fi
+	fi
 
-
-# Sync canonical configuration to Kilo Code CLI (/root/.config/kilo/kilo.json & opencode.json)
-cp -f /root/.config/opencode/opencode.json /root/.config/kilo/kilo.json
-cp -f /root/.config/opencode/opencode.json /root/.config/kilo/opencode.json
+	# Sync canonical configuration to Kilo Code CLI (/root/.config/kilo/kilo.json & opencode.json)
+	cp -f /root/.config/opencode/opencode.json /root/.config/kilo/kilo.json
+	cp -f /root/.config/opencode/opencode.json /root/.config/kilo/opencode.json
 }

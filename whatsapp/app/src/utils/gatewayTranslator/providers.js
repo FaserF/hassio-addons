@@ -9,8 +9,7 @@ export async function tryAegisBotProvider(
   saveCache,
   attemptedReasons
 ) {
-  const aegisUrl =
-    groupConfig?.stt_aegisbot_url || store?.aegisbot_url || process.env.AEGISBOT_URL;
+  const aegisUrl = groupConfig?.stt_aegisbot_url || store?.aegisbot_url || process.env.AEGISBOT_URL;
   const aegisKey =
     groupConfig?.stt_aegisbot_key || store?.aegisbot_api_key || process.env.AEGISBOT_API_KEY;
 
@@ -90,18 +89,10 @@ export async function tryAegisBotProvider(
   return null;
 }
 
-export async function tryGoogleProvider(
-  cleanText,
-  targetLang,
-  now,
-  saveCache,
-  attemptedReasons
-) {
+export async function tryGoogleProvider(cleanText, targetLang, now, saveCache, attemptedReasons) {
   const cd = cooldowns.get('google') || 0;
   if (cd > now) {
-    attemptedReasons.push(
-      `Google Translate: in cooldown (${Math.ceil((cd - now) / 1000)}s left)`
-    );
+    attemptedReasons.push(`Google Translate: in cooldown (${Math.ceil((cd - now) / 1000)}s left)`);
     return null;
   }
 
@@ -254,13 +245,7 @@ export async function tryLingvaProvider(cleanText, targetLang, saveCache, attemp
   return null;
 }
 
-export async function tryMyMemoryProvider(
-  cleanText,
-  targetLang,
-  now,
-  saveCache,
-  attemptedReasons
-) {
+export async function tryMyMemoryProvider(cleanText, targetLang, now, saveCache, attemptedReasons) {
   const cd = cooldowns.get('mymemory') || 0;
   if (cd > now) {
     attemptedReasons.push(`MyMemory: in cooldown (${Math.ceil((cd - now) / 1000)}s left)`);

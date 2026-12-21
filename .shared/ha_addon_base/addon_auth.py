@@ -36,6 +36,7 @@ __all__ = [
     "load_addon_options",
 ]
 
+
 class AddonAuthManager:
     """Handles HMAC session cookies, Ingress peer checks, local password, and OIDC."""
 

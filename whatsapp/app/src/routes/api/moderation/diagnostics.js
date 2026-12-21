@@ -116,12 +116,7 @@ export async function handleTestAegisbot(req, res) {
     } catch (_err) {
       // Fallback check to /api/v1/ai/stt/config
       try {
-        response = await safeProbeAegisEndpoint(
-          validated,
-          '/api/v1/ai/stt/config',
-          headers,
-          7000
-        );
+        response = await safeProbeAegisEndpoint(validated, '/api/v1/ai/stt/config', headers, 7000);
       } catch (subErr) {
         return res.json({
           success: false,

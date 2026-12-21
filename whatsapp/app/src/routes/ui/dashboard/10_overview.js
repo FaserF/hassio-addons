@@ -347,7 +347,6 @@ async function updateDashboard() {
       }
     }
 
-
     _renderDashboardStats(data, setElText);
     _renderDashboardStreams(data);
 

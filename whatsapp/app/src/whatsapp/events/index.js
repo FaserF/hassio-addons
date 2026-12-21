@@ -21,10 +21,7 @@ import {
   unwrapMessage,
   extractIncomingMessageText,
 } from './protocol.js';
-import {
-  registerGroupParticipantListener,
-  handleStubParticipantUpdates,
-} from './participants.js';
+import { registerGroupParticipantListener, handleStubParticipantUpdates } from './participants.js';
 import {
   handleProtocolMessageNodes,
   registerDeleteAndUpdateListeners,
@@ -129,11 +126,26 @@ export function handleIncomingMessages(session) {
         const lang = groupCfg?.language || 'en';
         const messageType = getContentType(realMsgObj);
         const parsed = await parseIncomingMessageContent({
-          msg, realMsgObj, messageType, lang, session, senderJid, mediaPolicy, initialText,
+          msg,
+          realMsgObj,
+          messageType,
+          lang,
+          session,
+          senderJid,
+          mediaPolicy,
+          initialText,
         });
         if (parsed.skip) return;
         const {
-          text, mediaUrl, mediaPath, mediaType, mimeType, caption, eventType, vote, isForwarded,
+          text,
+          mediaUrl,
+          mediaPath,
+          mediaType,
+          mimeType,
+          caption,
+          eventType,
+          vote,
+          isForwarded,
         } = parsed;
 
         const senderDisplay = senderJid.includes('@g.us') ? senderJid : senderJid.split('@')[0];
@@ -256,7 +268,15 @@ export function handleIncomingMessages(session) {
         }
 
         return await handleHaAppCommands({
-          session, msg, text, isGroup, isGroupAdmin, isAdminUser, personJid, senderJid, event,
+          session,
+          msg,
+          text,
+          isGroup,
+          isGroupAdmin,
+          isAdminUser,
+          personJid,
+          senderJid,
+          event,
         });
       });
 

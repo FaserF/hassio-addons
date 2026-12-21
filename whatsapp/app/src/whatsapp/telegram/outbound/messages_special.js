@@ -81,9 +81,7 @@ export async function sendSpecialMessageToTelegram({
       msg.message?.contactMessage || msg.message?.contactsArrayMessage?.contacts?.[0];
     const vcard = contactObj?.vcard || '';
     const displayName =
-      contactObj?.displayName ||
-      (vcard ? vcard.match(/FN:(.*)/)?.[1]?.trim() : null) ||
-      'Contact';
+      contactObj?.displayName || (vcard ? vcard.match(/FN:(.*)/)?.[1]?.trim() : null) || 'Contact';
     const phoneMatch = vcard ? vcard.match(/TEL.*:(.*)/)?.[1]?.trim() : '';
 
     if (phoneMatch || displayName) {

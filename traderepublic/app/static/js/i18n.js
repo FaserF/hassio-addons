@@ -58,10 +58,10 @@ function formatLastSync(sec) {
 }
 
 function applyTranslations() {
-  document.querySelectorAll('[data-i18n]').forEach(el => {
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
     el.textContent = t(el.getAttribute('data-i18n'));
   });
-  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+  document.querySelectorAll('[data-i18n-ph]').forEach((el) => {
     el.placeholder = t(el.getAttribute('data-i18n-ph'));
   });
 

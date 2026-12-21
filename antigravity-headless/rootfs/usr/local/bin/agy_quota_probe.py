@@ -174,7 +174,9 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
             rem_f, rst, wk_rem_f, wk_rst = _pick_bucket_window(buckets)
             if rem_f is not None or wk_rem_f is not None or rst is not None:
                 eff_rem: float | None = (
-                    min(rem_f, wk_rem_f) if (rem_f is not None and wk_rem_f is not None) else (rem_f if rem_f is not None else wk_rem_f)
+                    min(rem_f, wk_rem_f)
+                    if (rem_f is not None and wk_rem_f is not None)
+                    else (rem_f if rem_f is not None else wk_rem_f)
                 )
                 out.update(
                     {

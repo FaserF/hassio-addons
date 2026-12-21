@@ -10,8 +10,7 @@ export async function handleSendMessage(req, res) {
   try {
     session = getReqSession(req);
     const { number, message, mentions } = req.body;
-    if (!number || !message)
-      return res.status(400).json({ detail: 'Missing number or message' });
+    if (!number || !message) return res.status(400).json({ detail: 'Missing number or message' });
 
     const connected = await ensureConnected(session);
     if (!connected) return res.status(503).json({ detail: 'Not connected to WhatsApp' });
@@ -75,9 +74,7 @@ export async function handleSendImage(req, res) {
       if (!resp.ok) {
         const safeErrUrl = new URL(urlToUse);
         safeErrUrl.search = '';
-        throw new Error(
-          `Failed to fetch image from ${safeErrUrl.toString()}: ${resp.statusText}`
-        );
+        throw new Error(`Failed to fetch image from ${safeErrUrl.toString()}: ${resp.statusText}`);
       }
       const buf = Buffer.from(await resp.arrayBuffer());
       imagePayload = buf;
@@ -178,11 +175,7 @@ export async function handleSendLocation(req, res) {
       },
       options
     );
-    trackSent(
-      session,
-      number,
-      `[Location] ${name || `${degreesLatitude},${degreesLongitude}`}`
-    );
+    trackSent(session, number, `[Location] ${name || `${degreesLatitude},${degreesLongitude}`}`);
     res.json({ status: 'sent', id: sentMsg?.key?.id });
   } catch (err) {
     trackFailure(session, req.body?.number, `[Location] ${req.body?.name || ''}`, err.message);
@@ -195,17 +188,8 @@ export async function handleSendEvent(req, res) {
   try {
     session = getReqSession(req);
     // Accept both 'startTime' (direct API) and 'date' (stable integration v1.7.5)
-    const {
-      number,
-      name,
-      description,
-      startTime,
-      date,
-      endTime,
-      location,
-      joinLink,
-      isCanceled,
-    } = req.body;
+    const { number, name, description, startTime, date, endTime, location, joinLink, isCanceled } =
+      req.body;
     if (!number || !name) return res.status(400).json({ detail: 'Missing number or name' });
 
     const connected = await ensureConnected(session);
@@ -260,8 +244,7 @@ export async function handleSendButtons(req, res) {
   try {
     session = getReqSession(req);
     const { number, text, buttons, footer } = req.body;
-    if (!number || !text || !buttons)
-      return res.status(400).json({ detail: 'Missing parameters' });
+    if (!number || !text || !buttons) return res.status(400).json({ detail: 'Missing parameters' });
 
     const connected = await ensureConnected(session);
     if (!connected) return res.status(503).json({ detail: 'Not connected' });

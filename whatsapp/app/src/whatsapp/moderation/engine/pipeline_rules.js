@@ -5,7 +5,15 @@ import { gt } from './translations.js';
 import { executePenalty, issueUserWarning } from './penalties.js';
 import { SPAM_INVITE_LINK_PATTERNS } from './filters.js';
 
-export async function handleContentLocks({ session, groupId, userId, text, event, rawMsg, config }) {
+export async function handleContentLocks({
+  session,
+  groupId,
+  userId,
+  text,
+  event,
+  rawMsg,
+  config,
+}) {
   const locks = config.locks || {};
 
   // Helper for lock penalty

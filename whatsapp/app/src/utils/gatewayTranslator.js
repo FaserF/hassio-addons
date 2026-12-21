@@ -9,10 +9,7 @@ import {
 import { tryAiProvider } from './gatewayTranslator/aiProvider.js';
 
 export { getTranslationDiagnostics } from './gatewayTranslator/diagnostics.js';
-export {
-  isTranslationHeaderText,
-  stripTranslationHeaders,
-} from './gatewayTranslator/helpers.js';
+export { isTranslationHeaderText, stripTranslationHeaders } from './gatewayTranslator/helpers.js';
 
 /**
  * WhatsApp Gateway Multi-Provider Translation Helper (Node.js)

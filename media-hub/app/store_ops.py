@@ -33,14 +33,9 @@ def load_store_state(state_file: Path) -> tuple[list[str], dict[str, list[str]],
         state = json.loads(state_file.read_text(encoding="utf-8"))
         order = list(state.get("order") or [])
         area_priorities = {
-            str(k): [str(x) for x in v]
-            for k, v in (state.get("area_priorities") or {}).items()
-            if isinstance(v, list)
+            str(k): [str(x) for x in v] for k, v in (state.get("area_priorities") or {}).items() if isinstance(v, list)
         }
-        repos = {
-            str(url): {"url": str(url), "extensions": [], "error": None}
-            for url in (state.get("repos") or [])
-        }
+        repos = {str(url): {"url": str(url), "extensions": [], "error": None} for url in (state.get("repos") or [])}
         return order, area_priorities, repos
     except (OSError, ValueError) as exc:
         _LOGGER.warning("Could not read extension state: %s", exc)
@@ -218,8 +213,7 @@ def build_private_capabilities_status(
 ) -> dict[str, Any]:
     """Summarize availability of optional private Spotify CDP capabilities."""
     has_spotify_cdp = any(
-        ext.enabled and ext.load_error is None and "spotify.cdp" in ext.manifest.actions
-        for ext in extensions.values()
+        ext.enabled and ext.load_error is None and "spotify.cdp" in ext.manifest.actions for ext in extensions.values()
     )
     state = "available" if has_spotify_cdp else "unavailable"
     return {

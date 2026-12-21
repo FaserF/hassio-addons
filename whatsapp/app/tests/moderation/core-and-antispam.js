@@ -258,11 +258,7 @@ async function runAntiSpamLinksTests(mockSession) {
   };
   const waMeHandled = await handleModerationMessage(mockSessionAntiSpam, eventWaMeLink);
   assert.strictEqual(waMeHandled, true, 'Anti-spam: wa.me link should be handled');
-  assert.strictEqual(
-    antiSpamDeleteCalled,
-    true,
-    'Anti-spam: wa.me link message should be deleted'
-  );
+  assert.strictEqual(antiSpamDeleteCalled, true, 'Anti-spam: wa.me link message should be deleted');
   console.log('✅ PASSED: Anti-spam correctly blocks wa.me user link');
 
   // 6.5c2: Signal invite link

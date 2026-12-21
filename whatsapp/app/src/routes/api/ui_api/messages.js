@@ -110,9 +110,7 @@ export function handleGetMessages(req, res) {
             contactMsg.displayName ||
             (contactMsg.vcard ? contactMsg.vcard.match(/FN:(.*)/)?.[1]?.trim() : null) ||
             'Contact';
-          const phone = contactMsg.vcard
-            ? contactMsg.vcard.match(/TEL.*:(.*)/)?.[1]?.trim()
-            : null;
+          const phone = contactMsg.vcard ? contactMsg.vcard.match(/TEL.*:(.*)/)?.[1]?.trim() : null;
           contactData = {
             displayName,
             phone,

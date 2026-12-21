@@ -147,10 +147,7 @@ export async function handleGetChatMessages(req, res) {
 
     if (session.messageStore) {
       for (const msg of session.messageStore.values()) {
-        if (
-          msg.key?.remoteJid === jid ||
-          msg.key?.remoteJid?.split('@')[0] === jid.split('@')[0]
-        ) {
+        if (msg.key?.remoteJid === jid || msg.key?.remoteJid?.split('@')[0] === jid.split('@')[0]) {
           messages.push(msg);
           if (messages.length >= limit) break;
         }

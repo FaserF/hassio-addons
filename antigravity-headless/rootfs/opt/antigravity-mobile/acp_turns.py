@@ -44,7 +44,9 @@ class ACPTurnsMixin:
             await self._broadcast({"type": "queue_update", "sessionId": target_sid, "queuedPrompts": []})
         return snap
 
-    async def requeue_cleaned_prompts(self: Any, session_id: str, entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    async def requeue_cleaned_prompts(
+        self: Any, session_id: str, entries: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
         """Re-enqueue cleaned prompts into a session after account switch/resume."""
         st = self._session_states.setdefault(
             session_id, SessionState(session_id=session_id, title=self.session_title or "New Chat")
@@ -62,9 +64,7 @@ class ACPTurnsMixin:
             await self._broadcast({"type": "queue_update", "sessionId": session_id, "queuedPrompts": serialized})
         return serialized
 
-    async def apply_model_and_thinking(
-        self: Any, model: str | None = None, thought_level: str | None = None
-    ) -> None:
+    async def apply_model_and_thinking(self: Any, model: str | None = None, thought_level: str | None = None) -> None:
         """Apply desired model and thinking level via ACP config options."""
         if model:
             _, matched_model = self._match_config_option(self.config_options, "model", model)

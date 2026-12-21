@@ -30,13 +30,7 @@ export async function sendMediaOrTextToTelegram({
         .catch(() => null);
       if (tgResult && fullText.trim()) {
         await bot
-          .sendMessage(
-            mapping.tg_chat_id,
-            fullText.trim(),
-            tgResult.message_id,
-            threadId,
-            silent
-          )
+          .sendMessage(mapping.tg_chat_id, fullText.trim(), tgResult.message_id, threadId, silent)
           .catch(() => null);
       }
     } else if (mediaType === 'image') {
