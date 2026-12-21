@@ -7,7 +7,7 @@ configuration:
     description: "The log level for the addon."
   instance_name:
     name: "Instance Name"
-    description: "Friendly location name written to .storage/core.config (e.g. Smart Life (Dev))."
+    description: "Friendly location name written to .storage/core.config (leave empty to dynamically append (Dev) to the synced instance name, e.g. Home Assistant (Dev))."
   external_url:
     name: "External URL"
     description: "External HTTPS URL written to .storage/core.config."

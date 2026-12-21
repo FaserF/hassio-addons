@@ -21,11 +21,11 @@ from dev_branding import (  # noqa: E402
 def test_build_branding_js_escapes_and_sanitizes() -> None:
     js = build_branding_js(
         label="dev<script>",
-        instance_name='Smart "Life" (Dev)',
+        instance_name='My "Home" (Dev)',
         color="not-a-color",
     )
     assert '"DEVSCRIPT"' in js
-    assert '"DEVSCRIPT · Smart \\"Life\\" (Dev)"' in js
+    assert '"DEVSCRIPT · My \\"Home\\" (Dev)"' in js
     assert '"#d97706"' in js
     assert "pointer-events: none;" in js
     assert "theme-color" in js
@@ -81,7 +81,7 @@ def test_apply_dev_branding_enable_and_disable(tmp_path: Path) -> None:
     cfg = tmp_path / "configuration.yaml"
     cfg.write_text("frontend:\n  themes: !include_dir_merge_named themes\n", encoding="utf-8")
 
-    assert apply_dev_branding(tmp_path, enabled=True, label="DEV", instance_name="Smart Life (Dev)") is True
+    assert apply_dev_branding(tmp_path, enabled=True, label="DEV", instance_name="Home Assistant (Dev)") is True
     js_file = tmp_path / "www" / BRANDING_JS_NAME
     assert js_file.is_file()
     assert BRANDING_URL_PREFIX in cfg.read_text(encoding="utf-8")
@@ -89,3 +89,12 @@ def test_apply_dev_branding_enable_and_disable(tmp_path: Path) -> None:
     assert apply_dev_branding(tmp_path, enabled=False) is True
     assert not js_file.exists()
     assert BRANDING_URL_PREFIX not in cfg.read_text(encoding="utf-8")
+
+
+def test_resolve_dev_location_name_dynamic() -> None:
+    from sync_from_prod import _resolve_dev_location_name
+
+    assert _resolve_dev_location_name("My House", "") == "My House (Dev)"
+    assert _resolve_dev_location_name("My House (Dev)", "") == "My House (Dev)"
+    assert _resolve_dev_location_name("", "") == "Home Assistant (Dev)"
+    assert _resolve_dev_location_name("My House", "HA Dev App") == "HA Dev App"

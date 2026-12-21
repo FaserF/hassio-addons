@@ -7,7 +7,7 @@ configuration:
     description: "Steuert den Schweregrad der im Protokoll angezeigten Meldungen."
   instance_name:
     name: "Instanzname"
-    description: "Anzeigename in .storage/core.config (z.B. Smart Life (Dev))."
+    description: "Anzeigename in .storage/core.config (leer lassen, um dynamisch (Dev) an den synchronisierten Namen anzuhängen, z.B. Home Assistant (Dev))."
   external_url:
     name: "Externe URL"
     description: "Externe HTTPS-URL für .storage/core.config."

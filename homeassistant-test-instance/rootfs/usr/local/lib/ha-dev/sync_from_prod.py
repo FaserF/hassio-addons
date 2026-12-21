@@ -193,21 +193,35 @@ def disable_automations(config_dir: Path) -> None:
             _save_json(path_restore, data)
 
 
+def _resolve_dev_location_name(current: str, instance_name: str, label: str = "Dev") -> str:
+    """Resolve DEV location_name dynamically from synced backup or explicit override."""
+    override = (instance_name or "").strip()
+    if override:
+        return override
+    base = (current or "").strip()
+    if not base:
+        return f"Home Assistant ({label})"
+    if re.search(rf"\b{re.escape(label)}\b", base, re.IGNORECASE):
+        return base
+    return f"{base} ({label})"
+
+
 def update_core_config(
     config_dir: Path,
     instance_name: str = "",
     external_url: str = "",
     internal_url: str = "",
-) -> None:
+) -> str:
     """Update .storage/core.config identity and URLs for the dev instance."""
     path = config_dir / ".storage" / "core.config"
     data = _load_json(path)
     if not data or not isinstance(data.get("data"), dict):
-        return
+        return (instance_name or "").strip() or "Home Assistant (Dev)"
     cfg = data["data"]
     changed = False
-    if instance_name and cfg.get("location_name") != instance_name:
-        cfg["location_name"] = instance_name
+    resolved_name = _resolve_dev_location_name(str(cfg.get("location_name") or ""), instance_name)
+    if cfg.get("location_name") != resolved_name:
+        cfg["location_name"] = resolved_name
         changed = True
     if external_url and cfg.get("external_url") != external_url:
         cfg["external_url"] = external_url
@@ -217,6 +231,7 @@ def update_core_config(
         changed = True
     if changed:
         _save_json(path, data)
+    return resolved_name
 
 
 def ensure_unique_dev_uuid(config_dir: Path) -> str:
@@ -341,7 +356,7 @@ def main(argv: list[str] | None = None) -> int:
     ext_url = os.getenv("EXTERNAL_URL", "")
     int_url = os.getenv("INTERNAL_URL", "")
     instance_name = os.getenv("INSTANCE_NAME", "")
-    update_core_config(
+    resolved_name = update_core_config(
         target_dir,
         instance_name=instance_name,
         external_url=ext_url,
@@ -355,7 +370,7 @@ def main(argv: list[str] | None = None) -> int:
         target_dir,
         enabled=branding_enabled,
         label=branding_label,
-        instance_name=instance_name,
+        instance_name=resolved_name,
         color=branding_color,
     ):
         state = f"enabled ({branding_label})" if branding_enabled else "disabled"
