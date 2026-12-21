@@ -4,8 +4,17 @@
 
 ### ✨ New Features
 
-- **homeassistant-test-instance:** Add non-destructive `/verify-flows` (single & batch ConfigFlow/OptionsFlow/translation/deprecation verification) and `/restart` Dev Control API endpoints.
+- **ha-test-instance:** Add non-destructive /verify-flows and /restart endpoints (v1.4.0) ([232bb0609](https://github.com/FaserF/hassio-addons/commit/232bb0609))
+- **homeassistant-test-instance:** Add automated theme-independent DEV visual branding ([0618ae05f](https://github.com/FaserF/hassio-addons/commit/0618ae05f))
+- **ha-test-instance:** Add deploy mutex, private repo auth, rollback, verify, and check-config (v1.3.0) ([46ea90a30](https://github.com/FaserF/hassio-addons/commit/46ea90a30))
 
+### 🐛 Bug Fixes
+
+- **homeassistant-test-instance:** Derive DEV name dynamically and remove Smart Life references ([f6c6d88ca](https://github.com/FaserF/hassio-addons/commit/f6c6d88ca))
+
+### ♻️ Code Improvements
+
+- Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
 ## 1.3.0 (2026-12-21)
 
 ### ✨ New Features
