@@ -138,6 +138,53 @@ async def test_deploy_lock_and_unlock_endpoints() -> None:
         assert (await (await client.get("/health")).json())["lock_holder"] == ""
 
 
+@pytest.mark.asyncio
+async def test_verify_flows_and_restart_endpoints(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    comp = tmp_path / "custom_components" / "demo"
+    (comp / "translations").mkdir(parents=True)
+    for rel in ("strings.json", "translations/en.json", "translations/de.json"):
+        (comp / rel).write_text(
+            json.dumps(
+                {
+                    "config": {
+                        "step": {
+                            "user": {
+                                "title": "Setup Demo",
+                                "description": "{start_banner}\nAPIs: {external_apis}",
+                            }
+                        }
+                    }
+                }
+            ),
+            encoding="utf-8",
+        )
+    (comp / "manifest.json").write_text('{"domain":"demo"}', encoding="utf-8")
+    monkeypatch.setattr(ctrl_mod, "CONFIG_DIR", tmp_path)
+    monkeypatch.setattr(ctrl_mod, "_restart_hass", lambda: True)
+    app = ctrl_mod.create_app(control_token="secret-token")
+    hdr = {"Authorization": "Bearer secret-token"}
+    async with TestClient(TestServer(app)) as client:
+        r_unauth = await client.get("/verify-flows?domain=demo")
+        assert r_unauth.status == 401
+
+        r_ok = await client.get("/verify-flows?domain=demo", headers=hdr)
+        assert r_ok.status == 200
+        body = await r_ok.json()
+        assert body["ok"] is True
+        assert body["translations"]["files"]["strings.json"]["has_dynamic_banner"] is True
+
+        r_batch = await client.get("/verify-flows?domains=all", headers=hdr)
+        assert r_batch.status == 200
+        batch = await r_batch.json()
+        assert batch["total"] == 1 and batch["passed"] == 1
+
+        r_restart = await client.post("/restart", headers=hdr)
+        assert r_restart.status == 200
+        assert (await r_restart.json())["restarted"] is True
+
+
 def test_deploy_lock_ttl_expiry() -> None:
     import time
 

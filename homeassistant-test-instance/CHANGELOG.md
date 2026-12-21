@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 (2026-12-21)
+
+### ✨ New Features
+
+- **homeassistant-test-instance:** Add non-destructive `/verify-flows` (single & batch ConfigFlow/OptionsFlow/translation/deprecation verification) and `/restart` Dev Control API endpoints.
+
 ## 1.3.0 (2026-12-21)
 
 ### ✨ New Features

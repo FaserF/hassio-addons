@@ -24,6 +24,7 @@ _HERE = str(Path(__file__).resolve().parent)
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
+from dev_flow_verify import verify_flows, verify_flows_batch  # noqa: E402
 from dev_verify import (  # noqa: E402
     DeployLock,
     backup_integration,
@@ -394,6 +395,46 @@ def create_app(control_token: str | None = None) -> web.Application:
         result = await asyncio.to_thread(run_check_config, CONFIG_DIR)
         return web.json_response(result)
 
+    async def restart_handler(request: web.Request) -> web.Response:
+        if not _check_auth(request, token):
+            return web.json_response({"error": "unauthorized"}, status=401)
+        touch_activity()
+        restarted = _restart_hass()
+        return web.json_response({"ok": restarted, "restarted": restarted})
+
+    async def verify_flows_handler(request: web.Request) -> web.Response:
+        if not _check_auth(request, token):
+            return web.json_response({"error": "unauthorized"}, status=401)
+        touch_activity()
+        ha_tok = request.headers.get("X-HA-Token", "").strip() or os.getenv("HA_CORE_TOKEN", "")
+        test_opts = request.query.get("test_options", "true").lower() != "false"
+        domains_q = request.query.get("domains", "").strip()
+        if domains_q:
+            if domains_q == "all":
+                cc_dir = CONFIG_DIR / "custom_components"
+                dom_list = (
+                    sorted(
+                        p.name
+                        for p in cc_dir.iterdir()
+                        if p.is_dir() and (p / "manifest.json").is_file()
+                    )
+                    if cc_dir.is_dir()
+                    else []
+                )
+            else:
+                dom_list = [d.strip() for d in domains_q.split(",") if ALLOWED_DOMAIN_RE.match(d.strip())]
+            report = await verify_flows_batch(
+                CONFIG_DIR, dom_list, ha_core_url, ha_tok, test_options=test_opts
+            )
+            return web.json_response(report)
+        domain = request.query.get("domain", "").strip()
+        if not ALLOWED_DOMAIN_RE.match(domain):
+            return web.json_response({"error": "invalid domain"}, status=400)
+        report = await verify_flows(
+            CONFIG_DIR, domain, ha_core_url, ha_tok, test_options=test_opts
+        )
+        return web.json_response(report)
+
     async def logs_handler(request: web.Request) -> web.Response:
         if not _check_auth(request, token):
             return web.json_response({"error": "unauthorized"}, status=401)
@@ -420,6 +461,8 @@ def create_app(control_token: str | None = None) -> web.Application:
     app.router.add_post("/deploy-integration", deploy_integration)
     app.router.add_post("/rollback-integration", rollback_handler)
     app.router.add_get("/verify-integration", verify_handler)
+    app.router.add_get("/verify-flows", verify_flows_handler)
+    app.router.add_post("/restart", restart_handler)
     app.router.add_post("/check-config", check_config_handler)
     app.router.add_get("/logs", logs_handler)
     return app
