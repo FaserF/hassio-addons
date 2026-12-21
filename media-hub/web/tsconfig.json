@@ -15,8 +15,8 @@
     "baseUrl": ".",
     "paths": {
       "@faserf/pwa-core": ["./src/shared/pwa-core/index.ts"],
-      "@faserf/ui-core": ["./src/lib/ui-core-shim.ts"],
-      "@faserf/ui-core/theme": ["./src/lib/ui-core-shim.ts"],
+      "@faserf/ui-core": ["../../.shared/ui-core/src/pure.ts"],
+      "@faserf/ui-core/theme": ["../../.shared/ui-core/src/theme.ts"],
       "@shared/*": ["./src/shared/addon_ui/*"]
     }
   },

@@ -5,36 +5,63 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ShieldDNS Endpoint</title>
     <style>
+      :root {
+        --faserf-bg: oklch(0.14 0.015 260);
+        --faserf-surface: oklch(0.19 0.015 260);
+        --faserf-border: oklch(1 0 0 / 0.12);
+        --faserf-text: oklch(0.96 0.005 260);
+        --faserf-text-muted: oklch(0.72 0.02 260);
+        --faserf-accent: oklch(0.68 0.16 235);
+        --faserf-danger: oklch(0.68 0.19 15);
+        --faserf-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root {
+          --faserf-bg: oklch(0.97 0.005 250);
+          --faserf-surface: oklch(1 0 0);
+          --faserf-border: oklch(0.2 0.02 250 / 0.12);
+          --faserf-text: oklch(0.18 0.02 250);
+          --faserf-text-muted: oklch(0.45 0.02 250);
+          --faserf-accent: oklch(0.5 0.16 240);
+          --faserf-danger: oklch(0.52 0.19 20);
+        }
+      }
+
       body {
-        background-color: #070a0f;
+        background-color: var(--faserf-bg);
         background-image:
-          radial-gradient(at 15% 10%, rgba(3, 169, 244, 0.16) 0, transparent 45%),
-          radial-gradient(at 85% 15%, rgba(244, 63, 114, 0.1) 0, transparent 42%);
-        color: #f3f6fb;
+          radial-gradient(at 15% 10%, color-mix(in oklch, var(--faserf-accent) 16%, transparent) 0, transparent 45%),
+          radial-gradient(at 85% 15%, color-mix(in oklch, var(--faserf-danger) 10%, transparent) 0, transparent 42%);
+        color: var(--faserf-text);
         font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
         display: flex;
         justify-content: center;
         align-items: center;
-        height: 100vh;
+        min-height: 100vh;
         margin: 0;
-        overflow: hidden;
+        padding: 1rem;
+        box-sizing: border-box;
       }
 
       .container {
         text-align: center;
-        background: rgba(18, 22, 30, 0.72);
-        padding: 3rem;
+        background: var(--faserf-surface);
+        padding: 2.5rem;
         border-radius: 20px;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 18px 42px rgba(0, 0, 0, 0.5);
-        backdrop-filter: blur(28px) saturate(170%);
-        -webkit-backdrop-filter: blur(28px) saturate(170%);
-        border: 1px solid rgba(255, 255, 255, 0.11);
+        box-shadow: 0 18px 42px oklch(0 0 0 / 0.28);
+        border: 1px solid var(--faserf-border);
         max-width: 600px;
-        animation: fadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
+        width: 100%;
+        animation: fadeIn 320ms var(--faserf-spring);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .container { animation: none; }
       }
 
       h1 {
-        color: #03a9f4;
+        color: var(--faserf-accent);
         font-size: 2.5rem;
         margin-bottom: 0.5rem;
       }
@@ -43,7 +70,7 @@
         width: 150px;
         height: 150px;
         margin-bottom: 2rem;
-        filter: drop-shadow(0 0 12px rgba(3, 169, 244, 0.45));
+        filter: drop-shadow(0 0 12px color-mix(in oklch, var(--faserf-accent) 45%, transparent));
       }
 
       p {
@@ -53,20 +80,20 @@
       }
 
       .warning {
-        color: #f7768e;
+        color: var(--faserf-danger);
         font-weight: bold;
         font-size: 0.9rem;
-        border: 1px solid #f7768e;
-        padding: 10px;
+        border: 1px solid var(--faserf-danger);
+        padding: 10px 14px;
         border-radius: 8px;
         display: inline-block;
-        background: rgba(247, 118, 142, 0.1);
+        background: color-mix(in oklch, var(--faserf-danger) 12%, transparent);
       }
 
       .footer {
         margin-top: 2rem;
         font-size: 0.8rem;
-        color: #565f89;
+        color: var(--faserf-text-muted);
       }
 
       @keyframes fadeIn {

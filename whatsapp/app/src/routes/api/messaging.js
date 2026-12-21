@@ -303,7 +303,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         logger.warn(
           { recipient: number },
           '⚠️ WhatsApp has deprecated interactive buttons on standard Multi-Device web accounts. Mobile clients will likely render only plain text without buttons. Use /send_poll instead for interactive choices.'
@@ -351,7 +351,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const name = fileName || 'document';
         const resolvedMime =
           mimetype ||
@@ -531,7 +531,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         await session.sock.sendMessage(jid, {
           delete: { remoteJid: jid, fromMe: true, id: messageId },
         });
@@ -560,7 +560,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         await session.sock.sendMessage(jid, {
           text: newText,
           edit: { remoteJid: jid, fromMe: true, id: messageId },
@@ -622,7 +622,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const vcard =
           'BEGIN:VCARD\n' +
           'VERSION:3.0\n' +
@@ -666,7 +666,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const targetMsg = session.messageStore?.get(messageId);
 
         // Use the full stored key (includes fromMe + participant for groups).
@@ -718,7 +718,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const targetMsg = session.messageStore?.get(messageId);
         const msgKey = targetMsg?.key ?? { remoteJid: jid, id: messageId, fromMe: false };
 
@@ -744,7 +744,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const targetMsg = session.messageStore?.get(messageId);
         const msgKey = targetMsg?.key ?? { remoteJid: jid, id: messageId, fromMe: false };
 
@@ -770,7 +770,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const targetMsg = session.messageStore?.get(messageId);
         const msgKey = targetMsg?.key ?? {
           remoteJid: jid,
@@ -805,7 +805,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const targetMsg = session.messageStore?.get(messageId);
         const msgKey = targetMsg?.key ?? {
           remoteJid: jid,
@@ -840,7 +840,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const targetJid = getJid(targetNumber);
+        const targetJid = await resolveTargetJid(session, targetNumber);
         const storedMsg = session.messageStore?.get(messageId);
         if (!storedMsg) {
           return res.status(404).json({ detail: 'Message not found in memory store' });
@@ -1045,7 +1045,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const lastMessages = getLastMessagesForChat(session, jid);
         await session.sock.chatModify({ archive: true, lastMessages }, jid);
         res.json({ status: 'archived', jid });
@@ -1067,7 +1067,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const lastMessages = getLastMessagesForChat(session, jid);
         await session.sock.chatModify({ archive: false, lastMessages }, jid);
         res.json({ status: 'unarchived', jid });
@@ -1089,7 +1089,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         await session.sock.chatModify({ mute: durationMs }, jid);
         res.json({ status: 'muted', jid, durationMs });
       } catch (err) {
@@ -1110,7 +1110,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         await session.sock.chatModify({ mute: null }, jid);
         res.json({ status: 'unmuted', jid });
       } catch (err) {
@@ -1131,7 +1131,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const lastMessages = getLastMessagesForChat(session, jid);
         await session.sock.chatModify({ markRead: false, lastMessages }, jid);
         res.json({ status: 'marked_unread', jid });
@@ -1153,7 +1153,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const lastMessages = getLastMessagesForChat(session, jid);
         if (!lastMessages.length) {
           return res
@@ -1180,7 +1180,7 @@ export function registerMessagingRoutes(app) {
         const connected = await ensureConnected(session);
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const lastMessages = getLastMessagesForChat(session, jid);
         if (!lastMessages.length) {
           return res
@@ -1205,7 +1205,7 @@ export function registerMessagingRoutes(app) {
         const limit = parseInt(req.body?.limit || req.query?.limit || '50', 10);
         if (!number) return res.status(400).json({ detail: 'Missing number' });
 
-        const jid = getJid(number);
+        const jid = await resolveTargetJid(session, number);
         const messages = [];
 
         if (session.messageStore) {

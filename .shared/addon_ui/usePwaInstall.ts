@@ -5,6 +5,10 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+/**
+ * Installability hook for standalone PWAs and Add-on Ingress web apps.
+ * Harvested from hassio-addons/whatsapp/web/src/lib/usePwaInstall.ts.
+ */
 export function usePwaInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState<boolean>(() => {
@@ -24,7 +28,6 @@ export function usePwaInstall() {
       setDeferredPrompt(null);
       setIsInstalled(true);
     };
-
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
@@ -45,7 +48,9 @@ export function usePwaInstall() {
   }, [deferredPrompt]);
 
   const isIos =
-    typeof navigator !== "undefined" && /iPad|iPhone|iPod/.test(navigator.userAgent) && !isInstalled;
+    typeof navigator !== "undefined" &&
+    /iPad|iPhone|iPod/.test(navigator.userAgent) &&
+    !isInstalled;
 
   return {
     canInstall: Boolean(deferredPrompt) && !isInstalled,
@@ -53,4 +58,18 @@ export function usePwaInstall() {
     isIos,
     install,
   };
+}
+
+/**
+ * Optional Telegram Mini App viewport & ready initializer (safe no-op outside Telegram WebApp).
+ */
+export function initTelegramMiniAppChrome(): boolean {
+  if (typeof window === "undefined") return false;
+  const tg = (window as unknown as {
+    Telegram?: { WebApp?: { ready?: () => void; expand?: () => void; colorScheme?: string } };
+  }).Telegram?.WebApp;
+  if (!tg) return false;
+  tg.ready?.();
+  tg.expand?.();
+  return true;
 }

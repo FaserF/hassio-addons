@@ -17,8 +17,8 @@
     "paths": {
       "@shared/*": ["../../.shared/addon_ui/*"],
       "@faserf/pwa-core": ["../../.shared/pwa-core/src/index.ts"],
-      "@faserf/ui-core": ["./src/lib/ui-core-shim.ts"],
-      "@faserf/ui-core/theme": ["./src/lib/ui-core-shim.ts"],
+      "@faserf/ui-core": ["../../.shared/ui-core/src/pure.ts"],
+      "@faserf/ui-core/theme": ["../../.shared/ui-core/src/theme.ts"],
       "framer-motion": ["./node_modules/framer-motion"],
       "lucide-react": ["./node_modules/lucide-react"]
     }

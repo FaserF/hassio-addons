@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.2 (2026-12-21)
+
+### Changes
+
+- Use resolveTargetJid across all messaging endpoints to prevent Baileys 7.x LID addressing rejections (smax-invalid 479).
+
 ## 2.3.1 (2026-12-17)
 
 ### ✨ New Features

@@ -7,25 +7,39 @@
     <style>
       :root {
         --faserf-spring: cubic-bezier(0.22, 1, 0.36, 1);
-        --bg: #070a0f;
-        --card: rgba(18, 22, 30, 0.72);
-        --card-inner: rgba(24, 30, 42, 0.84);
-        --text: #f3f6fb;
-        --muted: #94a3b8;
-        --accent: #03a9f4;
-        --accent-hover: #0284c7;
-        --success: #1ed760;
-        --danger: #ef4444;
-        --border: rgba(255, 255, 255, 0.11);
+        --bg: oklch(0.14 0.015 260);
+        --card: oklch(0.19 0.015 260);
+        --card-inner: oklch(0.23 0.015 260);
+        --text: oklch(0.96 0.005 260);
+        --muted: oklch(0.72 0.02 260);
+        --accent: oklch(0.68 0.16 235);
+        --accent-hover: oklch(0.6 0.16 240);
+        --success: oklch(0.72 0.19 150);
+        --danger: oklch(0.65 0.22 25);
+        --border: oklch(1 0 0 / 0.12);
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: oklch(0.97 0.005 250);
+          --card: oklch(1 0 0);
+          --card-inner: oklch(0.95 0.008 250);
+          --text: oklch(0.18 0.02 250);
+          --muted: oklch(0.45 0.02 250);
+          --accent: oklch(0.5 0.16 240);
+          --accent-hover: oklch(0.43 0.16 240);
+          --success: oklch(0.48 0.17 150);
+          --danger: oklch(0.52 0.2 25);
+          --border: oklch(0.2 0.02 250 / 0.12);
+        }
       }
 
       body {
         font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
         background-color: var(--bg);
         background-image:
-          radial-gradient(at 12% 8%, color-mix(in srgb, var(--accent) 16%, transparent) 0, transparent 42%),
-          radial-gradient(at 88% 12%, rgba(244, 63, 114, 0.1) 0, transparent 40%);
-        background-attachment: fixed;
+          radial-gradient(at 12% 8%, color-mix(in oklch, var(--accent) 14%, transparent) 0, transparent 42%),
+          radial-gradient(at 88% 12%, color-mix(in oklch, var(--danger) 8%, transparent) 0, transparent 40%);
         color: var(--text);
         margin: 0;
         padding: 2rem 1rem;
@@ -39,12 +53,10 @@
         width: 100%;
         max-width: 620px;
         background: var(--card);
-        backdrop-filter: blur(28px) saturate(170%);
-        -webkit-backdrop-filter: blur(28px) saturate(170%);
         border-radius: 20px;
         padding: 2rem;
         border: 1px solid var(--border);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 20px 44px rgba(0, 0, 0, 0.52);
+        box-shadow: 0 20px 44px oklch(0 0 0 / 0.26);
         transition: transform 240ms var(--faserf-spring), border-color 180ms ease;
       }
 

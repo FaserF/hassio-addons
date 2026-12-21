@@ -1,6 +1,6 @@
 ---
 name: EntraMirror
-version: "0.3.0"
+version: "0.3.1"
 slug: entramirror
 image: ghcr.io/faserf/hassio-addons-entramirror-{arch}
 description: Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning for Home Assistant.
@@ -71,4 +71,4 @@ schema:
   mcp_resource_uri: url?
   mcp_oidc_default_scope: str?
   first_admin_password: password?
-stage: experimental
+stage: stable

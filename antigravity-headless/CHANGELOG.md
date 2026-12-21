@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.5 (2026-12-21)
+
+### Changes
+
+- Handle unreadable/I/O-error agy-bin gracefully in cli_updater and ship lazy ha_addon_base imports.
+
 ## 1.3.4 (2026-12-21)
 
 ### ✨ New Features

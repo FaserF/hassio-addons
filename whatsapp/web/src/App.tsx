@@ -23,7 +23,7 @@ import {
 } from "@shared/index";
 import { apiFetch } from "./lib/api";
 import { useI18n } from "./lib/i18n";
-import { usePwaInstall } from "./lib/usePwaInstall";
+import { usePwaInstall } from "@shared/usePwaInstall";
 import type { DashboardData, TabId } from "./lib/types";
 import { DashboardView } from "./views/DashboardView";
 import { ChatsView } from "./views/ChatsView";
