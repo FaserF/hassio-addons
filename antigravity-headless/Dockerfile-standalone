@@ -1,10 +1,11 @@
 # Only for Docker (cannot be used as HA addon)
 FROM debian:trixie-slim
 
+ARG APP_VERSION="1.3.4"
 ENV DEBIAN_FRONTEND=noninteractive \
     IN_DOCKER=1 \
     AGY_RUNTIME=antigravity-headless \
-    APP_VERSION="1.3.4" \
+    APP_VERSION="${APP_VERSION}" \
     TERM=xterm-256color
 
 RUN apt-get update && apt-get install -y --no-install-recommends \

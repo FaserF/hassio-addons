@@ -1522,6 +1522,7 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_DATE=${{ steps.date-agy.outputs.date }}
+            APP_VERSION=${{ env.VERSION }}
 
       - name: 🔑 Generate Counterpart Sync Token
         id: sync-token
