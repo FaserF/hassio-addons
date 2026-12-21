@@ -504,7 +504,8 @@ def _build_installation(
 def _resolve_sponsors(
     cfg: dict[str, Any], readme_cfg: dict[str, Any], owner: str
 ) -> dict[str, Any]:
-    raw = cfg.get("sponsors") if isinstance(cfg.get("sponsors"), dict) else {}
+    raw_sponsors = cfg.get("sponsors")
+    raw: dict[str, Any] = raw_sponsors if isinstance(raw_sponsors, dict) else {}
     is_faserf = owner.lower() == "faserf"
     default_on = is_faserf and (
         bool(readme_cfg.get("show_support", True))
@@ -628,7 +629,8 @@ def render_readme(repo_root: Path) -> str:
     title = str(readme_cfg.get("title") or slug_repo)
     tagline = str(readme_cfg.get("tagline") or "").strip()
     logo = str(readme_cfg.get("logo") or "").strip()
-    pages_cfg = cfg.get("pages") if isinstance(cfg.get("pages"), dict) else {}
+    raw_pages = cfg.get("pages")
+    pages_cfg: dict[str, Any] = raw_pages if isinstance(raw_pages, dict) else {}
     docs_url = str(
         readme_cfg.get("docs_url") or pages_cfg.get("site_url") or ""
     ).strip()

@@ -129,8 +129,8 @@ export function FloatingDock<T extends string>({
               aria-current={isActive ? "page" : undefined}
               className={`relative z-10 flex min-h-[44px] min-w-[44px] flex-1 flex-col items-center justify-center rounded-full px-1 py-2 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--faserf-focus-ring)] ${
                 isActive
-                  ? "text-[var(--faserf-accent,#03a9f4)]"
-                  : "text-[var(--secondary-text-color)] hover:text-[var(--primary-text-color)]"
+                  ? "text-[var(--faserf-accent-text)]"
+                  : "text-[var(--faserf-text-muted)] hover:text-[var(--faserf-text)]"
               }`}
             >
               {isActive && (
@@ -138,7 +138,7 @@ export function FloatingDock<T extends string>({
                   layoutId="faserf-dock-pill"
                   animate={{ scale: scrubIndex !== null ? 1.07 : 1 }}
                   transition={DOCK_SPRING}
-                  className="absolute inset-0 -z-10 rounded-full border border-white/15 bg-[color-mix(in_srgb,var(--faserf-accent,#03a9f4)_18%,var(--faserf-surface-3,rgba(127,127,127,0.14)))] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
+                  className="absolute inset-0 -z-10 rounded-full border border-[var(--faserf-glass-border-strong)] bg-[color-mix(in_oklch,var(--faserf-accent)_18%,var(--faserf-surface-3))] shadow-[inset_0_1px_0_var(--faserf-glass-highlight)]"
                 />
               )}
               <span className="mb-0.5 flex h-5 w-5 shrink-0 items-center justify-center">{tab.icon}</span>
