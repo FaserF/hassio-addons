@@ -32,6 +32,8 @@ custom_integrations: []
 database_type: sqlite
 dev_admin_enabled: true
 dev_admin_username: devadmin
+dev_branding_color: '#d97706'
+dev_branding_label: DEV
 dev_control_token: ''
 disable_domain_bound_mfa: true
 disable_integrations:
@@ -51,6 +53,7 @@ disable_integrations:
   - webauthn_mfa
 disable_password_auth: false
 enable_automations: false
+enable_dev_branding: true
 enable_dev_control_api: false
 external_url: ''
 extra_configuration_yaml: ''

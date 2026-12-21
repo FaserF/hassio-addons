@@ -295,9 +295,7 @@ def patch_frontend_extra_module_url(config_yaml: Path, module_url: str | None) -
                 # Inline list fallback: rewrite to block list safely
                 raw_inner = line.split(":", 1)[1].strip().strip("[]")
                 existing = [
-                    x.strip().strip("'\"")
-                    for x in raw_inner.split(",")
-                    if x.strip() and BRANDING_URL_PREFIX not in x
+                    x.strip().strip("'\"") for x in raw_inner.split(",") if x.strip() and BRANDING_URL_PREFIX not in x
                 ]
                 out.append(f"{' ' * extra_indent}extra_module_url:\n")
                 for item in existing:

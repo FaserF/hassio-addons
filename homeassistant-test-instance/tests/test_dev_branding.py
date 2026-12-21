@@ -61,10 +61,7 @@ def test_patch_frontend_existing_block_and_themes_include(tmp_path: Path) -> Non
 def test_patch_frontend_updates_and_removes_entry_keeping_others(tmp_path: Path) -> None:
     cfg = tmp_path / "configuration.yaml"
     cfg.write_text(
-        "frontend:\n"
-        "  extra_module_url:\n"
-        "    - /local/other-card.js\n"
-        f"    - {BRANDING_URL_PREFIX}?v=oldhash\n",
+        f"frontend:\n  extra_module_url:\n    - /local/other-card.js\n    - {BRANDING_URL_PREFIX}?v=oldhash\n",
         encoding="utf-8",
     )
     new_url = f"{BRANDING_URL_PREFIX}?v=newhash"
