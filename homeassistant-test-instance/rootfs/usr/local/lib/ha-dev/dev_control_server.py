@@ -30,11 +30,44 @@ HASS_PID_FILE = Path("/run/hass.pid")
 LAST_SYNC_FILE = Path("/data/.last_sync")
 SYNC_PENDING_FILE = Path("/run/sync.pending")
 _LAST_ACTIVITY_TS: float = time.time()
+_LAST_NET_BYTES: int | None = None
+_IDLE_NET_DELTA_THRESHOLD = 4096  # ignore tiny TCP keepalives/ACKs (< 4 KB/min)
 
 
 def touch_activity() -> None:
     global _LAST_ACTIVITY_TS
     _LAST_ACTIVITY_TS = time.time()
+
+
+def _read_total_net_bytes(proc_net_dev: Path = Path("/proc/net/dev")) -> int | None:
+    """Return sum of RX+TX bytes across non-loopback interfaces."""
+    if not proc_net_dev.is_file():
+        return None
+    total = 0
+    try:
+        for line in proc_net_dev.read_text(encoding="utf-8").splitlines()[2:]:
+            if ":" not in line:
+                continue
+            iface, stats = line.split(":", 1)
+            if iface.strip() == "lo":
+                continue
+            parts = stats.split()
+            if len(parts) >= 9:
+                total += int(parts[0]) + int(parts[8])
+        return total
+    except (OSError, ValueError):
+        return None
+
+
+def has_meaningful_traffic(
+    prev_bytes: int | None,
+    curr_bytes: int | None,
+    threshold: int = _IDLE_NET_DELTA_THRESHOLD,
+) -> bool:
+    """Return True if byte delta exceeds idle TCP keepalive/ACK noise."""
+    if prev_bytes is None or curr_bytes is None:
+        return False
+    return (curr_bytes - prev_bytes) >= threshold
 
 
 def has_active_ha_connections(port: int = 8123) -> bool:
@@ -277,12 +310,19 @@ def create_app(control_token: str | None = None) -> web.Application:
 
 
 async def _idle_watchdog_loop(timeout_minutes: int) -> None:
-    print(f"INFO: Idle auto-stop watchdog enabled ({timeout_minutes}m)", flush=True)
+    global _LAST_NET_BYTES
+    print(
+        f"INFO: Idle auto-stop watchdog enabled ({timeout_minutes}m, "
+        f"min_delta={_IDLE_NET_DELTA_THRESHOLD}B/min)",
+        flush=True,
+    )
+    _LAST_NET_BYTES = _read_total_net_bytes()
     while True:
         await asyncio.sleep(60)
-        if has_active_ha_connections(8123):
+        curr_bytes = _read_total_net_bytes()
+        if has_meaningful_traffic(_LAST_NET_BYTES, curr_bytes):
             touch_activity()
-            continue
+        _LAST_NET_BYTES = curr_bytes
         idle_seconds = time.time() - _LAST_ACTIVITY_TS
         if idle_seconds >= timeout_minutes * 60:
             print(f"INFO: Idle for {idle_seconds:.0f}s (>= {timeout_minutes}m); stopping add-on", flush=True)

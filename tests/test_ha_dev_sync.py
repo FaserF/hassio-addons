@@ -386,3 +386,9 @@ def test_extract_custom_component_zip_flat_hacs_asset(tmp_path: Path) -> None:
     dest = tmp_path / "custom_components" / "auth_oidc"
     assert sync_mod._extract_custom_component_zip(buf.getvalue(), "auth_oidc", dest) is True
     assert (dest / "static" / "style.css").read_text(encoding="utf-8") == "body { color: #fff; }\n"
+
+
+def test_has_meaningful_traffic_ignores_keepalives() -> None:
+    assert ctrl_mod.has_meaningful_traffic(None, 10000) is False
+    assert ctrl_mod.has_meaningful_traffic(10000, 10512) is False
+    assert ctrl_mod.has_meaningful_traffic(10000, 15000) is True
