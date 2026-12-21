@@ -404,11 +404,7 @@ def install_custom_integrations(config_dir: Path, items: list[dict[str, Any]]) -
         dest_dir = config_dir / "custom_components" / domain
         stamp = dest_dir / ".ha_dev_installed_ref"
         expected_stamp = f"{repo}@{resolved_ref}{':zip' if zip_asset_url else ''}"
-        if (
-            dest_dir.is_dir()
-            and stamp.is_file()
-            and stamp.read_text(encoding="utf-8").strip() == expected_stamp
-        ):
+        if dest_dir.is_dir() and stamp.is_file() and stamp.read_text(encoding="utf-8").strip() == expected_stamp:
             continue
         url = zip_asset_url or f"https://github.com/{repo}/archive/{resolved_ref}.tar.gz"
         print(f"INFO: Installing custom integration {repo}@{resolved_ref} -> custom_components/{domain}", flush=True)
