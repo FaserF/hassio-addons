@@ -128,6 +128,7 @@ cloud_mount:
 | `/data`   | Internal persistent App state and `rclone` sparse VFS cache                                      |
 
 <!-- PHP_INFO_START -->
+
 ## 🐘 PHP Information
 
 **PHP Version**: 8.5
