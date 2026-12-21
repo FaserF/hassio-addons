@@ -334,16 +334,18 @@ def account_rank_key(
     no_data = g5 is None and gw is None
     exhausted = bool(info.get("quota_exhausted")) or status == "quota_exhausted"
     fg = str(info.get("family_group") or "")
-    peer_collision = 1 if (
-        (busy_accounts and email in busy_accounts) or (busy_families and fg and fg in busy_families)
-    ) else 0
+    peer_collision = (
+        1 if ((busy_accounts and email in busy_accounts) or (busy_families and fg and fg in busy_families)) else 0
+    )
 
     if tos_bad:
         return (4, peer_collision, float("inf"), email.lower())
     if no_data and not exhausted:
         return (3, peer_collision, float("inf"), email.lower())
     if exhausted:
-        avail_ts = _iso_to_epoch(info.get("available_at") or info.get("gemini_weekly_reset") or info.get("gemini_reset"))
+        avail_ts = _iso_to_epoch(
+            info.get("available_at") or info.get("gemini_weekly_reset") or info.get("gemini_reset")
+        )
         return (2, peer_collision, avail_ts if avail_ts is not None else float("inf"), email.lower())
 
     weekly_reset_ts = _iso_to_epoch(info.get("gemini_weekly_reset"))

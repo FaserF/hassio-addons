@@ -100,7 +100,13 @@ def lookup_cached_tier(email: str, max_age_secs: float = 86400.0) -> dict[str, A
             ov = json.loads(env_override)
             if isinstance(ov, dict) and ov.get(em):
                 k, lbl, wk, fh = normalize_subscription_tier(str(ov[em]))
-                return {"plan_tier": k, "subscription": lbl, "weekly_budget_usd": wk, "five_hour_budget_usd": fh, "source": "override"}
+                return {
+                    "plan_tier": k,
+                    "subscription": lbl,
+                    "weekly_budget_usd": wk,
+                    "five_hour_budget_usd": fh,
+                    "source": "override",
+                }
         except json.JSONDecodeError:
             LOG.warning("Invalid AGY_TIER_OVERRIDES JSON")
     cp = _tier_cache_path()

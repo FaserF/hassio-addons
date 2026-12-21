@@ -223,7 +223,8 @@ async def api_rotate_ha_chat(request: Request) -> JSONResponse:
         new_sid = await acp.new_session()
         sessions = await acp.list_sessions() if hasattr(acp, "list_sessions") else []
         scoped = [
-            s for s in (sessions or [])
+            s
+            for s in (sessions or [])
             if str(s.get("project") or "").strip().lower() == project_name.lower()
             or str(s.get("title") or "").startswith(f"[{project_name}]")
         ]
@@ -248,7 +249,8 @@ async def api_prune_project_sessions(request: Request, project_name: str, keep: 
     try:
         sessions = await acp.list_sessions() if hasattr(acp, "list_sessions") else []
         scoped = [
-            s for s in (sessions or [])
+            s
+            for s in (sessions or [])
             if str(s.get("project") or "").strip().lower() == project_name.strip().lower()
             or str(s.get("title") or "").startswith(f"[{project_name.strip()}]")
         ]
@@ -372,13 +374,17 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                 if sid and hasattr(acp, "pin_session"):
                     pinned = bool(msg.get("pinned", True))
                     sessions = await acp.pin_session(sid, pinned=pinned)
-                    await ws.send_json({"type": "session_pinned", "sessionId": sid, "pinned": pinned, "sessions": sessions})
+                    await ws.send_json(
+                        {"type": "session_pinned", "sessionId": sid, "pinned": pinned, "sessions": sessions}
+                    )
             elif action == "rename_session":
                 sid = str(msg.get("sessionId") or "").strip()
                 if sid and hasattr(acp, "rename_session"):
                     new_title = str(msg.get("title") or "")
                     sessions = await acp.rename_session(sid, title=new_title)
-                    await ws.send_json({"type": "session_renamed", "sessionId": sid, "title": new_title.strip(), "sessions": sessions})
+                    await ws.send_json(
+                        {"type": "session_renamed", "sessionId": sid, "title": new_title.strip(), "sessions": sessions}
+                    )
             elif action == "load_older_history" and hasattr(acp, "get_older_history"):
                 before_offset = int(msg.get("beforeOffset") or 0)
                 await ws.send_json({"type": "older_history", **acp.get_older_history(before_offset)})

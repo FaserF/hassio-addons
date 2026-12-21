@@ -245,7 +245,9 @@ def select_best_account(
             }
         )
 
-    candidates.sort(key=lambda c: (c["rank_tier"], c["peer_collision"], c["weekly_reset_ts"], c["keep_cur"], c["account"].lower()))
+    candidates.sort(
+        key=lambda c: (c["rank_tier"], c["peer_collision"], c["weekly_reset_ts"], c["keep_cur"], c["account"].lower())
+    )
     return {
         "recommended": candidates[0]["account"] if candidates else None,
         "candidates": candidates,

@@ -83,7 +83,9 @@
         <div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:4px">Active Handoff (.quotanap/handoff.json)</div>
         <pre class="qn-handoff-pre" data-qn="handoff"></pre>`;
     }
-    body.querySelector('[data-qn="state"]').textContent = (d.traffic_light || 'green').toUpperCase();
+    body.querySelector('[data-qn="state"]').textContent = (
+      d.traffic_light || 'green'
+    ).toUpperCase();
     body.querySelector('[data-qn="rem5h"]').textContent =
       d.remaining_5h_pct != null ? `${d.remaining_5h_pct.toFixed(1)}%` : '—';
     body.querySelector('[data-qn="vel"]').textContent = `${d.burn_rate_pct_per_hr ?? 0}%/hr`;

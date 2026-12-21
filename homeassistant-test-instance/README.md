@@ -29,7 +29,10 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 copy_host_data: false
 custom_db_url: ''
 database_type: sqlite
+dev_admin_enabled: true
+dev_admin_username: devadmin
 dev_control_token: ''
+disable_domain_bound_mfa: true
 disable_integrations:
   - telegram_bot
   - whatsapp
@@ -44,6 +47,7 @@ disable_integrations:
   - hermes
   - hermes_agent
   - ha_sentinel
+  - webauthn_mfa
 enable_automations: false
 enable_dev_control_api: false
 external_url: ''
