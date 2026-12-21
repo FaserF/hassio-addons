@@ -1,4 +1,11 @@
 export { AboutModal, type AboutModalProps } from "./AboutModal";
+export {
+  createMockFetch,
+  installDemoFetchInterceptor,
+  type DemoHttpFixture,
+  type MockFetchController,
+  type MockRouteResponse,
+} from "./mock-fetch";
 export { AddonShell, type AddonShellProps } from "./AddonShell";
 export { ChangelogModal, type ChangelogEntry, type ChangelogModalProps } from "./ChangelogModal";
 export { ChatStream, type AddonChatMessage, type ChatStreamProps } from "./ChatStream";

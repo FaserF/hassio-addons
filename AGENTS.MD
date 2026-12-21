@@ -23,7 +23,7 @@ Mandatory operational guidelines and standards for AI coding agents (Antigravity
 ---
 
 ## 3. Code Quality & Architectural Hygiene
-* **File Limits:** Source files should strictly adhere to $\le 600$ lines (ideal target: $< 300$ lines). Break monolithic modules into cohesive sub-modules.
+* **File Limits:** Source files should strictly adhere to $\le 500$ lines (ideal target: $< 250$ lines). Break monolithic modules into cohesive sub-modules.
 * **Exception Hygiene:**
   * NEVER use `raise e`. ALWAYS use `raise ... from e` or a naked `raise` to preserve tracebacks.
   * Silent failures (`except: pass`) are strictly forbidden. Always log at `warning` or `debug` level.

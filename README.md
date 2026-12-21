@@ -238,6 +238,7 @@ Or add `https://github.com/FaserF/hassio-addons` under **Settings → Apps → A
 Add `https://github.com/FaserF/hassio-addons#edge` for pre-release builds.
 
 > 💡 **Browse all FaserF Home Assistant integrations & add-ons:** [https://fabiseitz.de/ha](https://fabiseitz.de/ha)
+
 <!-- readme:install-end -->
 
 <!-- readme:support-start -->
