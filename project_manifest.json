@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-21T00:42:17.030514",
+  "timestamp": "2026-12-21T00:43:19.433431",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -78,7 +78,7 @@
       "slug": "antigravity-headless",
       "rel_path": "antigravity-headless",
       "name": "Antigravity Headless",
-      "version": "1.3.3",
+      "version": "1.3.4",
       "description": "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}",
@@ -999,40 +999,10 @@
       "scrum_api.py",
       "scrum_orchestrator.py",
       "scrum_store.py",
-      "server.py",
       "settings_manager.py",
       "test_blackice_and_api.py",
       "test_quotanap.py",
       "test_scrum_suite.py"
-    ],
-    "antigravity-headless/rootfs/opt/antigravity-mobile/static": [
-      "app.js",
-      "index.html",
-      "style.css"
-    ],
-    "antigravity-headless/rootfs/opt/antigravity-mobile/static/fonts": ["OFL.txt"],
-    "antigravity-headless/rootfs/opt/antigravity-mobile/static/css": [
-      "accounts.css",
-      "faserf-base.css",
-      "faserf-themes.css",
-      "faserf-tokens.css",
-      "quotanap.css",
-      "scrum.css",
-      "settings.css",
-      "themes.css",
-      "usage.css"
-    ],
-    "antigravity-headless/rootfs/opt/antigravity-mobile/static/js": [
-      "accounts.js",
-      "artifacts.js",
-      "btw.js",
-      "markdown.js",
-      "quotanap.js",
-      "scrum.js",
-      "settings.js",
-      "themes.js",
-      "usage.js",
-      "voice.js"
     ],
     "antigravity-headless/rootfs/usr/local/bin": [
       "agy_generate_api.py",
