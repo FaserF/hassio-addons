@@ -20,6 +20,18 @@ from pathlib import Path
 
 from aiohttp import ClientSession, ClientTimeout, web
 
+_HERE = str(Path(__file__).resolve().parent)
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+from dev_verify import (  # noqa: E402
+    DeployLock,
+    backup_integration,
+    rollback_integration,
+    run_check_config,
+    verify_integration,
+)
+
 ALLOWED_REPO_RE = re.compile(r"^FaserF/[A-Za-z0-9._-]+$")
 ALLOWED_DOMAIN_RE = re.compile(r"^[a-z0-9_]+$")
 ALLOWED_REF_RE = re.compile(r"^[A-Za-z0-9._/-]+$")
@@ -211,11 +223,14 @@ def _extract_integration(tar_bytes: bytes, domain: str, dest_dir: Path) -> bool:
 
 def create_app(control_token: str | None = None) -> web.Application:
     token = control_token if control_token is not None else os.getenv("DEV_CONTROL_TOKEN", "")
+    ha_core_url = os.getenv("HA_CORE_URL", "http://127.0.0.1:8123")
+    deploy_lock = DeployLock(default_ttl=600)
     app = web.Application()
 
     async def health(_: web.Request) -> web.Response:
         last_sync = LAST_SYNC_FILE.read_text(encoding="utf-8").strip() if LAST_SYNC_FILE.is_file() else ""
         idle_min = int(os.getenv("IDLE_TIMEOUT_MINUTES", "0"))
+        lock_info = deploy_lock.status()
         return web.json_response(
             {
                 "status": "ok",
@@ -225,8 +240,42 @@ def create_app(control_token: str | None = None) -> web.Application:
                 "database_type": os.getenv("DATABASE_TYPE", "sqlite"),
                 "idle_timeout_minutes": idle_min,
                 "idle_seconds": round(max(0.0, time.time() - _LAST_ACTIVITY_TS), 1),
+                **lock_info,
             }
         )
+
+    async def lock_handler(request: web.Request) -> web.Response:
+        if not _check_auth(request, token):
+            return web.json_response({"error": "unauthorized"}, status=401)
+        touch_activity()
+        try:
+            body = await request.json()
+        except ValueError:
+            return web.json_response({"error": "invalid json"}, status=400)
+        owner = str(body.get("owner", "")).strip()
+        if not owner:
+            return web.json_response({"error": "missing owner"}, status=400)
+        ok, payload = deploy_lock.acquire(owner, body.get("ttl_seconds"))
+        if not ok:
+            return web.json_response(
+                payload,
+                status=409,
+                headers={"Retry-After": str(payload.get("retry_after", 10))},
+            )
+        return web.json_response(payload)
+
+    async def unlock_handler(request: web.Request) -> web.Response:
+        if not _check_auth(request, token):
+            return web.json_response({"error": "unauthorized"}, status=401)
+        touch_activity()
+        try:
+            body = await request.json()
+        except ValueError:
+            return web.json_response({"error": "invalid json"}, status=400)
+        owner = str(body.get("owner", "")).strip()
+        force = bool(body.get("force", False))
+        ok, payload = deploy_lock.release(owner, force=force)
+        return web.json_response(payload, status=200 if ok else 409)
 
     async def activity_handler(request: web.Request) -> web.Response:
         if not _check_auth(request, token):
@@ -254,6 +303,14 @@ def create_app(control_token: str | None = None) -> web.Application:
         if not _check_auth(request, token):
             return web.json_response({"error": "unauthorized"}, status=401)
         touch_activity()
+        lock_owner = request.headers.get("X-Lock-Owner", "").strip()
+        allowed, retry_after, holder = deploy_lock.check_owner(lock_owner)
+        if not allowed:
+            return web.json_response(
+                {"error": "locked", "owner": holder, "retry_after": retry_after},
+                status=409,
+                headers={"Retry-After": str(retry_after)},
+            )
         try:
             body = await request.json()
         except ValueError:
@@ -268,20 +325,74 @@ def create_app(control_token: str | None = None) -> web.Application:
         if not ALLOWED_REF_RE.match(ref):
             return web.json_response({"error": "invalid ref"}, status=400)
 
-        url = f"https://github.com/{repo}/archive/{ref}.tar.gz"
+        gh_token = request.headers.get("X-GitHub-Token", "").strip()
+        if gh_token:
+            url = f"https://api.github.com/repos/{repo}/tarball/{ref}"
+            dl_headers = {
+                "Authorization": f"Bearer {gh_token}",
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "ha-dev-control/1.3",
+            }
+        else:
+            url = f"https://github.com/{repo}/archive/{ref}.tar.gz"
+            dl_headers = {"User-Agent": "ha-dev-control/1.3"}
+
         timeout = ClientTimeout(total=60)
         async with ClientSession(timeout=timeout) as session:
-            async with session.get(url) as resp:
+            async with session.get(url, headers=dl_headers) as resp:
                 if resp.status != 200:
                     return web.json_response({"error": f"failed to download tarball ({resp.status})"}, status=502)
                 tar_bytes = await resp.read()
 
+        backed_up = await asyncio.to_thread(backup_integration, CONFIG_DIR, domain)
         dest = CONFIG_DIR / "custom_components" / domain
         extracted = await asyncio.to_thread(_extract_integration, tar_bytes, domain, dest)
         if not extracted:
             return web.json_response({"error": f"custom_components/{domain} not found in archive"}, status=404)
         restarted = _restart_hass()
-        return web.json_response({"ok": True, "repo": repo, "ref": ref, "domain": domain, "restarted": restarted})
+        return web.json_response(
+            {
+                "ok": True,
+                "repo": repo,
+                "ref": ref,
+                "domain": domain,
+                "backed_up": backed_up,
+                "restarted": restarted,
+            }
+        )
+
+    async def rollback_handler(request: web.Request) -> web.Response:
+        if not _check_auth(request, token):
+            return web.json_response({"error": "unauthorized"}, status=401)
+        touch_activity()
+        try:
+            body = await request.json()
+        except ValueError:
+            return web.json_response({"error": "invalid json"}, status=400)
+        domain = str(body.get("domain", "")).strip()
+        if not ALLOWED_DOMAIN_RE.match(domain):
+            return web.json_response({"error": "invalid domain"}, status=400)
+        result = await asyncio.to_thread(rollback_integration, CONFIG_DIR, domain)
+        restarted = _restart_hass()
+        return web.json_response({"ok": True, "domain": domain, "restarted": restarted, **result})
+
+    async def verify_handler(request: web.Request) -> web.Response:
+        if not _check_auth(request, token):
+            return web.json_response({"error": "unauthorized"}, status=401)
+        touch_activity()
+        domain = request.query.get("domain", "").strip()
+        if not ALLOWED_DOMAIN_RE.match(domain):
+            return web.json_response({"error": "invalid domain"}, status=400)
+        ha_tok = request.headers.get("X-HA-Token", "").strip() or os.getenv("HA_CORE_TOKEN", "")
+        report = await verify_integration(CONFIG_DIR, domain, ha_core_url, ha_tok)
+        return web.json_response(report)
+
+    async def check_config_handler(request: web.Request) -> web.Response:
+        if not _check_auth(request, token):
+            return web.json_response({"error": "unauthorized"}, status=401)
+        touch_activity()
+        result = await asyncio.to_thread(run_check_config, CONFIG_DIR)
+        return web.json_response(result)
 
     async def logs_handler(request: web.Request) -> web.Response:
         if not _check_auth(request, token):
@@ -304,7 +415,12 @@ def create_app(control_token: str | None = None) -> web.Application:
     app.router.add_post("/activity", activity_handler)
     app.router.add_post("/stop", stop_handler)
     app.router.add_post("/sync", sync_handler)
+    app.router.add_post("/lock", lock_handler)
+    app.router.add_post("/unlock", unlock_handler)
     app.router.add_post("/deploy-integration", deploy_integration)
+    app.router.add_post("/rollback-integration", rollback_handler)
+    app.router.add_get("/verify-integration", verify_handler)
+    app.router.add_post("/check-config", check_config_handler)
     app.router.add_get("/logs", logs_handler)
     return app
 
