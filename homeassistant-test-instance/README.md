@@ -4,7 +4,7 @@
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_homeassistant-test-instance)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-1.0.19-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-homeassistant-test-instance)
+[![Docker Image](https://img.shields.io/badge/docker-1.1.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-homeassistant-test-instance)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
 > A standalone Home Assistant Core instance (beta-ready) with isolated prod-to-dev sync, MariaDB support, and dev control API.
@@ -28,6 +28,7 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 ```yaml
 copy_host_data: false
 custom_db_url: ''
+custom_integrations: []
 database_type: sqlite
 dev_admin_enabled: true
 dev_admin_username: devadmin
@@ -48,9 +49,11 @@ disable_integrations:
   - hermes_agent
   - ha_sentinel
   - webauthn_mfa
+disable_password_auth: false
 enable_automations: false
 enable_dev_control_api: false
 external_url: ''
+extra_configuration_yaml: ''
 idle_timeout_minutes: 0
 instance_name: Home Assistant (Dev)
 internal_url: ''
