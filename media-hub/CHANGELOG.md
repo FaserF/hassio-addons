@@ -2,12 +2,19 @@
 
 ## 1.2.6 (2026-12-21)
 
+### ✨ New Features
+
+- **media-hub:** V1.2.4 Revera store, iOS motion, local Cast dedup, external HA SSO ([f23641df9](https://github.com/FaserF/hassio-addons/commit/f23641df9))
+
 ### 🐛 Bug Fixes
 
-- **oidc-native:** Invoke `window.ReveraNative.openExternalAuth(url)` directly on the injected bridge object instead of a detached reference (fixes Android WebView `Java bridge method can't be invoked on a non-injected object`)
-- **auth:** Restore `import json` in `routes_auth.py` (fixes `NameError` in `GET /api/v1/auth/native-handoff`)
-- **cdp-stream:** Extract `app/cdp_stream.py` calling `Page.bringToFront`, sending an immediate initial JPEG frame via `Page.captureScreenshot`, and polling a `0.9s` fallback loop alongside `Page.startScreencast` (fixes infinite `Connecting lightweight CDP browser stream...` hang); surface WS errors with Quick Cookie fallback button in `ProviderLoginModal`
+- **media-hub:** Fix Android bridge invoke, CDP stream initial frame, native-handoff json import (v1.2.6) ([f21aa9122](https://github.com/FaserF/hassio-addons/commit/f21aa9122))
+- **media-hub:** Stage synced addon_ui hooks.ts and pin AndroidX deps for compileSdk 35 ([1fc862701](https://github.com/FaserF/hassio-addons/commit/1fc862701))
 
+### 🔧 Maintenance
+
+- ⬆️ Update dependency androidx.webkit:webkit to v1.18.0 ([#1582](https://github.com/FaserF/hassio-addons/issues/1582)) ([694e9d961](https://github.com/FaserF/hassio-addons/commit/694e9d961))
+- ⬆️ Update dependency androidx.core:core-ktx to v1.20.0 ([#1581](https://github.com/FaserF/hassio-addons/issues/1581)) ([9eb77ec49](https://github.com/FaserF/hassio-addons/commit/9eb77ec49))
 ## 1.2.5 (2026-12-21)
 
 ### ✨ New Features
