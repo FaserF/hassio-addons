@@ -11,8 +11,8 @@ export default defineConfig({
   resolve: {
     alias: {
       "@faserf/pwa-core": path.resolve(__dirname, "src/shared/pwa-core"),
-      "@faserf/ui-core/theme": path.resolve(__dirname, "src/lib/ui-core-shim.ts"),
-      "@faserf/ui-core": path.resolve(__dirname, "src/lib/ui-core-shim.ts"),
+      "@faserf/ui-core/theme": path.resolve(__dirname, "../../.shared/ui-core/src/theme.ts"),
+      "@faserf/ui-core": path.resolve(__dirname, "../../.shared/ui-core/src/pure.ts"),
       "@shared": path.resolve(__dirname, "src/shared/addon_ui"),
     },
   },
