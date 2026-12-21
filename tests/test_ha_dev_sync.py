@@ -329,3 +329,48 @@ async def test_sync_endpoint_schedules_atomic_sync(tmp_path: Path, monkeypatch: 
         body = await resp.json()
         assert body["scheduled_sync"] is True
         assert pending.is_file()
+
+
+def test_apply_extra_configuration_yaml_idempotent(tmp_path: Path) -> None:
+    cfg = tmp_path / "configuration.yaml"
+    cfg.write_text("homeassistant:\n  name: Dev\n", encoding="utf-8")
+    sync_mod.apply_extra_configuration_yaml(cfg, "auth_oidc:\n  client_id: abc\n")
+    sync_mod.apply_extra_configuration_yaml(cfg, "auth_oidc:\n  client_id: xyz\n")
+    text = cfg.read_text(encoding="utf-8")
+    assert text.count(sync_mod.EXTRA_CONFIG_BEGIN) == 1
+    assert "client_id: xyz" in text
+    assert "client_id: abc" not in text
+
+
+def test_enforce_disable_password_auth_preserves_secrets(tmp_path: Path) -> None:
+    cfg = tmp_path / "configuration.yaml"
+    cfg.write_text(
+        "homeassistant:\n"
+        "  auth_providers:\n"
+        "    - type: homeassistant\n"
+        "    - type: trusted_networks\n"
+        "      trusted_networks:\n"
+        "        - 127.0.0.1\n"
+        "  name: Dev\n"
+        "recorder:\n"
+        "  db_url: !secret db_url\n",
+        encoding="utf-8",
+    )
+    assert sync_mod.enforce_disable_password_auth(cfg) is True
+    text = cfg.read_text(encoding="utf-8")
+    assert "auth_providers: []" in text
+    assert "type: homeassistant" not in text
+    assert "name: Dev" in text
+    assert "!secret db_url" in text
+
+
+def test_extract_custom_component(tmp_path: Path) -> None:
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+        payload = b'{"domain": "auth_oidc"}\n'
+        info = tarfile.TarInfo("hass-oidc-auth-1.0/custom_components/auth_oidc/manifest.json")
+        info.size = len(payload)
+        tf.addfile(info, io.BytesIO(payload))
+    dest = tmp_path / "custom_components" / "auth_oidc"
+    assert sync_mod._extract_custom_component(buf.getvalue(), "auth_oidc", dest) is True
+    assert (dest / "manifest.json").read_bytes() == b'{"domain": "auth_oidc"}\n'

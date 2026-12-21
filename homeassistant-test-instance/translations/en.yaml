@@ -68,6 +68,15 @@ configuration:
   disable_domain_bound_mfa:
     name: "Disable Domain-Bound WebAuthn MFA"
     description: "Remove copied .storage/auth_module.webauthn passkeys in dev so prod RP ID bindings do not block login."
+  disable_password_auth:
+    name: "Disable Password Login (SSO/LLAT Only)"
+    description: "Set homeassistant.auth_providers to [] so only SSO integrations (e.g. OIDC) and Long-Lived Access Tokens can authenticate."
+  custom_integrations:
+    name: "Auto-Install Custom Integrations"
+    description: "Optional list of GitHub repositories ({repo, ref, domain}) downloaded into custom_components/ on startup."
+  extra_configuration_yaml:
+    name: "Extra configuration.yaml Block"
+    description: "Optional YAML snippet injected idempotently into configuration.yaml after sync (e.g. auth_oidc config)."
   enable_dev_control_api:
     name: "Enable Dev Control API"
     description: "Run the authenticated Dev Control API on port 8125 for on-demand sync, logs, and integration deploy."

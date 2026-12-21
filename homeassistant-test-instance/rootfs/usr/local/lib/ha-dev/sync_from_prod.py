@@ -6,12 +6,17 @@ from __future__ import annotations
 import argparse
 import base64
 import datetime as dt
+import io
 import json
 import os
 import re
 import secrets
+import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
+import urllib.request
 import uuid
 from pathlib import Path
 from typing import Any
@@ -275,6 +280,170 @@ def update_http_storage(
     if cors_origins:
         target["cors_allowed_origins"] = _merge_unique(target.get("cors_allowed_origins"), cors_origins)
     _save_json(path, data)
+
+
+EXTRA_CONFIG_BEGIN = "# --- BEGIN HA-DEV EXTRA CONFIG ---"
+EXTRA_CONFIG_END = "# --- END HA-DEV EXTRA CONFIG ---"
+GITHUB_REPO_RE = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
+DOMAIN_RE = re.compile(r"^[a-z0-9_]+$")
+
+
+def _resolve_github_ref(repo: str, ref: str) -> str:
+    clean = (ref or "latest").strip()
+    if clean.lower() != "latest":
+        return clean
+    try:
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/releases/latest",
+            headers={"User-Agent": "ha-dev-sync"},
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            tag = str(data.get("tag_name") or "").strip()
+            if tag:
+                return tag
+    except Exception as exc:
+        print(f"WARNING: Could not resolve latest release for {repo}: {exc}", flush=True)
+    return "main"
+
+
+def _extract_custom_component(tar_bytes: bytes, domain: str, dest_dir: Path) -> bool:
+    marker = f"/custom_components/{domain}/"
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_path = Path(tmpdir)
+        with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:gz") as tf:
+            members = [m for m in tf.getmembers() if marker in m.name and ".." not in m.name]
+            if not members:
+                return False
+            for member in members:
+                rel = member.name.split(marker, 1)[1]
+                if not rel:
+                    continue
+                target = (tmp_path / rel).resolve()
+                if not str(target).startswith(str(tmp_path.resolve())):
+                    continue
+                if member.isdir():
+                    target.mkdir(parents=True, exist_ok=True)
+                elif member.isfile():
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    src = tf.extractfile(member)
+                    if src is not None:
+                        target.write_bytes(src.read())
+        dest_dir.parent.mkdir(parents=True, exist_ok=True)
+        if dest_dir.exists():
+            shutil.rmtree(dest_dir)
+        shutil.copytree(tmp_path, dest_dir)
+    return True
+
+
+def install_custom_integrations(config_dir: Path, items: list[dict[str, Any]]) -> int:
+    """Download and install configured GitHub custom integrations declaratively."""
+    installed = 0
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        repo = str(item.get("repo", "")).strip()
+        domain = str(item.get("domain", "")).strip()
+        ref = str(item.get("ref") or "latest").strip()
+        if not GITHUB_REPO_RE.match(repo) or not DOMAIN_RE.match(domain):
+            print(f"WARNING: Skipping invalid custom_integration entry: {item}", flush=True)
+            continue
+        resolved_ref = _resolve_github_ref(repo, ref)
+        dest_dir = config_dir / "custom_components" / domain
+        stamp = dest_dir / ".ha_dev_installed_ref"
+        if dest_dir.is_dir() and stamp.is_file() and stamp.read_text(encoding="utf-8").strip() == f"{repo}@{resolved_ref}":
+            continue
+        url = f"https://github.com/{repo}/archive/{resolved_ref}.tar.gz"
+        print(f"INFO: Installing custom integration {repo}@{resolved_ref} -> custom_components/{domain}", flush=True)
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "ha-dev-sync"})
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                tar_bytes = resp.read()
+            if _extract_custom_component(tar_bytes, domain, dest_dir):
+                stamp.write_text(f"{repo}@{resolved_ref}\n", encoding="utf-8")
+                installed += 1
+            else:
+                print(f"WARNING: custom_components/{domain} not found in {repo}@{resolved_ref}", flush=True)
+        except Exception as exc:
+            print(f"WARNING: Failed to install {repo}@{resolved_ref}: {exc}", flush=True)
+    return installed
+
+
+def apply_extra_configuration_yaml(config_yaml: Path, extra_yaml: str) -> bool:
+    """Idempotently inject or replace an extra YAML block in configuration.yaml."""
+    if not config_yaml.is_file():
+        return False
+    text = config_yaml.read_text(encoding="utf-8")
+    pattern = re.compile(
+        rf"\n?{re.escape(EXTRA_CONFIG_BEGIN)}.*?{re.escape(EXTRA_CONFIG_END)}\n?",
+        re.DOTALL,
+    )
+    cleaned = pattern.sub("\n", text).rstrip() + "\n"
+    payload = (extra_yaml or "").strip()
+    if payload:
+        cleaned = f"{cleaned}\n{EXTRA_CONFIG_BEGIN}\n{payload}\n{EXTRA_CONFIG_END}\n"
+    config_yaml.write_text(cleaned, encoding="utf-8")
+    return True
+
+
+def enforce_disable_password_auth(config_yaml: Path) -> bool:
+    """Set homeassistant.auth_providers to [] while preserving !secret/!include tags."""
+    if not config_yaml.is_file():
+        return False
+    lines = config_yaml.read_text(encoding="utf-8").splitlines(keepends=True)
+    out: list[str] = []
+    in_ha = False
+    found_ha = False
+    replaced = False
+    in_ap = False
+    ha_indent = 0
+    ap_indent = 0
+
+    for line in lines:
+        stripped = line.lstrip(" ")
+        indent = len(line) - len(stripped)
+        is_blank_or_comment = not stripped.strip() or stripped.startswith("#")
+
+        if in_ap:
+            if not is_blank_or_comment and indent <= ap_indent:
+                in_ap = False
+            else:
+                continue
+
+        if not in_ha:
+            if re.match(r"^homeassistant\s*:", line):
+                in_ha = True
+                found_ha = True
+                ha_indent = indent
+            out.append(line)
+            continue
+
+        if not is_blank_or_comment and indent <= ha_indent:
+            if not replaced:
+                out.append(" " * (ha_indent + 2) + "auth_providers: []\n")
+                replaced = True
+            in_ha = False
+            out.append(line)
+            continue
+
+        if re.match(r"^\s+auth_providers\s*:", line):
+            ap_indent = indent
+            out.append(" " * indent + "auth_providers: []\n")
+            replaced = True
+            in_ap = True
+            continue
+
+        out.append(line)
+
+    if in_ha and not replaced:
+        out.append(" " * (ha_indent + 2) + "auth_providers: []\n")
+        replaced = True
+    if not found_ha:
+        out = ["homeassistant:\n", "  auth_providers: []\n", "\n"] + out
+        replaced = True
+
+    config_yaml.write_text("".join(out), encoding="utf-8")
+    return replaced
 
 
 def disable_domain_bound_mfa(config_dir: Path) -> bool:
@@ -566,7 +735,25 @@ def main(argv: list[str] | None = None) -> int:
         if disable_domain_bound_mfa(target_dir):
             print("INFO: Removed domain-bound WebAuthn MFA storage for dev access", flush=True)
 
-    if os.getenv("DEV_ADMIN_ENABLED", "true").lower() == "true":
+    raw_ci = os.getenv("CUSTOM_INTEGRATIONS_JSON", "[]").strip()
+    try:
+        ci_items = json.loads(raw_ci) if raw_ci else []
+    except json.JSONDecodeError as exc:
+        print(f"WARNING: Invalid CUSTOM_INTEGRATIONS_JSON: {exc}", flush=True)
+        ci_items = []
+    if isinstance(ci_items, list) and ci_items:
+        install_custom_integrations(target_dir, ci_items)
+
+    extra_yaml = os.getenv("EXTRA_CONFIGURATION_YAML", "")
+    if extra_yaml.strip() or (target_dir / "configuration.yaml").is_file():
+        apply_extra_configuration_yaml(target_dir / "configuration.yaml", extra_yaml)
+
+    disable_pw = os.getenv("DISABLE_PASSWORD_AUTH", "false").lower() == "true"
+    if disable_pw:
+        if enforce_disable_password_auth(target_dir / "configuration.yaml"):
+            print("INFO: Disabled username/password login (auth_providers: [])", flush=True)
+
+    if not disable_pw and os.getenv("DEV_ADMIN_ENABLED", "true").lower() == "true":
         dev_user = os.getenv("DEV_ADMIN_USERNAME", "devadmin").strip() or "devadmin"
         dev_pass = ensure_dev_admin_user(target_dir, dev_user)
         print("============================================================", flush=True)

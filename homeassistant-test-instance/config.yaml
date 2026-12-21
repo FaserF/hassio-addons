@@ -62,6 +62,9 @@ options:
   dev_admin_enabled: true
   dev_admin_username: "devadmin"
   disable_domain_bound_mfa: true
+  disable_password_auth: false
+  custom_integrations: []
+  extra_configuration_yaml: ""
   enable_dev_control_api: false
   dev_control_token: ""
   ip_ban_enabled: true
@@ -91,6 +94,12 @@ schema:
   dev_admin_enabled: bool?
   dev_admin_username: str?
   disable_domain_bound_mfa: bool?
+  disable_password_auth: bool?
+  custom_integrations:
+    - repo: str
+      ref: str?
+      domain: str
+  extra_configuration_yaml: str?
   enable_dev_control_api: bool?
   dev_control_token: password?
   ip_ban_enabled: bool?

@@ -314,6 +314,9 @@ PRESERVE_DEV_AUTH=$(bashio::config 'preserve_dev_auth' 'true')
 DEV_ADMIN_ENABLED=$(bashio::config 'dev_admin_enabled' 'true')
 DEV_ADMIN_USERNAME=$(bashio::config 'dev_admin_username' 'devadmin')
 DISABLE_DOMAIN_BOUND_MFA=$(bashio::config 'disable_domain_bound_mfa' 'true')
+DISABLE_PASSWORD_AUTH=$(bashio::config 'disable_password_auth' 'false')
+CUSTOM_INTEGRATIONS_JSON=$(jq -c '.custom_integrations // []' /data/options.json 2>/dev/null || echo '[]')
+EXTRA_CONFIGURATION_YAML=$(jq -r '.extra_configuration_yaml // ""' /data/options.json 2>/dev/null || echo '')
 ENABLE_DEV_CONTROL_API=$(bashio::config 'enable_dev_control_api' 'false')
 DEV_CONTROL_TOKEN=$(bashio::config 'dev_control_token' '')
 IP_BAN_ENABLED=$(bashio::config 'ip_ban_enabled' 'true')
@@ -349,7 +352,7 @@ export HA_DEV_CONFIG_DIR="$CONFIG_DIR"
 export INSTANCE_NAME EXTERNAL_URL INTERNAL_URL TRUSTED_PROXIES
 export DATABASE_TYPE MARIADB_HOST MARIADB_PORT MARIADB_DATABASE MARIADB_USERNAME MARIADB_PASSWORD CUSTOM_DB_URL
 export SYNC_MODE SYNC_SCHEDULE SYNC_MAX_AGE_HOURS IDLE_TIMEOUT_MINUTES ENABLE_AUTOMATIONS ISOLATE_RECORDER DISABLE_INTEGRATIONS PRESERVE_DEV_AUTH
-export DEV_ADMIN_ENABLED DEV_ADMIN_USERNAME DISABLE_DOMAIN_BOUND_MFA
+export DEV_ADMIN_ENABLED DEV_ADMIN_USERNAME DISABLE_DOMAIN_BOUND_MFA DISABLE_PASSWORD_AUTH CUSTOM_INTEGRATIONS_JSON EXTRA_CONFIGURATION_YAML
 export ENABLE_DEV_CONTROL_API DEV_CONTROL_TOKEN IP_BAN_ENABLED LOGIN_ATTEMPTS_THRESHOLD
 export DEV_CONTROL_PORT="8125"
 

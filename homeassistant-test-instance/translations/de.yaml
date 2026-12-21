@@ -68,6 +68,15 @@ configuration:
   disable_domain_bound_mfa:
     name: "Domain-gebundene WebAuthn-MFA deaktivieren"
     description: "Entfernt kopierte .storage/auth_module.webauthn-Passkeys in Dev, damit Prod-Domain-Bindungen den Login nicht blockieren."
+  disable_password_auth:
+    name: "Passwort-Login deaktivieren (nur SSO/LLAT)"
+    description: "Setzt homeassistant.auth_providers auf [], sodass nur SSO (z.B. OIDC) und Long-Lived Access Tokens erlaubt sind."
+  custom_integrations:
+    name: "Custom Integrations automatisch installieren"
+    description: "Optionale Liste von GitHub-Repositories ({repo, ref, domain}), die beim Start in custom_components/ installiert werden."
+  extra_configuration_yaml:
+    name: "Zusätzlicher configuration.yaml-Block"
+    description: "Optionaler YAML-Block, der idempotent nach dem Sync in configuration.yaml eingefügt wird (z.B. auth_oidc)."
   enable_dev_control_api:
     name: "Dev Control API aktivieren"
     description: "Startet die authentifizierte Dev Control API auf Port 8125 (Sync, Logs, Integration-Deploy)."
