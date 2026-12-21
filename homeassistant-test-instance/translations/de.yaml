@@ -83,6 +83,15 @@ configuration:
   dev_control_token:
     name: "Dev Control API Token"
     description: "Bearer-Token zur Authentifizierung gegen die Dev Control API."
+  enable_dev_branding:
+    name: "Visuelles DEV-Branding aktivieren"
+    description: "Fügt theme-unabhängig einen bernsteinfarbenen Warnstreifen, ein DEV-Badge, Header-Einfärbung, [DEV]-Seitentitel und SVG-Favicon in Browser & Companion App ein."
+  dev_branding_label:
+    name: "DEV-Branding-Label"
+    description: "Kurzes Label für das obere DEV-Badge und den Tab-Titel (Standard: DEV)."
+  dev_branding_color:
+    name: "DEV-Branding-Akzentfarbe"
+    description: "Hex-Akzentfarbe für Streifen, Badge, Header-Leiste und Favicon (Standard: #d97706)."
   ip_ban_enabled:
     name: "IP-Sperre aktivieren"
     description: "Aktiviert Home Assistant IP-Bans nach fehlgeschlagenen Logins."

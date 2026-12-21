@@ -83,6 +83,15 @@ configuration:
   dev_control_token:
     name: "Dev Control API Token"
     description: "Bearer token required to authenticate calls to the Dev Control API."
+  enable_dev_branding:
+    name: "Enable DEV Visual Branding"
+    description: "Inject a theme-independent amber hazard stripe, DEV pill, header tint, [DEV] title prefix, and SVG favicon across browser and Companion App views."
+  dev_branding_label:
+    name: "DEV Branding Label"
+    description: "Short label shown in the top DEV pill and tab title prefix (default: DEV)."
+  dev_branding_color:
+    name: "DEV Branding Accent Color"
+    description: "Hex accent color used for the DEV stripe, pill, header bar, and favicon (default: #d97706)."
   ip_ban_enabled:
     name: "IP Ban Enabled"
     description: "Enable Home Assistant IP banning on failed login attempts."

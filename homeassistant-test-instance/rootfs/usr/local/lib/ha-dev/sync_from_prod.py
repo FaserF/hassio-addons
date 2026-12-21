@@ -20,6 +20,7 @@ _HERE = str(Path(__file__).resolve().parent)
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
+from dev_branding import apply_dev_branding  # noqa: E402, F401
 from sync_auth_config import (  # noqa: E402, F401
     apply_extra_configuration_yaml,
     disable_domain_bound_mfa,
@@ -339,12 +340,26 @@ def main(argv: list[str] | None = None) -> int:
 
     ext_url = os.getenv("EXTERNAL_URL", "")
     int_url = os.getenv("INTERNAL_URL", "")
+    instance_name = os.getenv("INSTANCE_NAME", "")
     update_core_config(
         target_dir,
-        instance_name=os.getenv("INSTANCE_NAME", ""),
+        instance_name=instance_name,
         external_url=ext_url,
         internal_url=int_url,
     )
+
+    branding_enabled = os.getenv("ENABLE_DEV_BRANDING", "true").lower() == "true"
+    branding_label = os.getenv("DEV_BRANDING_LABEL", "DEV").strip() or "DEV"
+    branding_color = os.getenv("DEV_BRANDING_COLOR", "#d97706").strip() or "#d97706"
+    if apply_dev_branding(
+        target_dir,
+        enabled=branding_enabled,
+        label=branding_label,
+        instance_name=instance_name,
+        color=branding_color,
+    ):
+        state = f"enabled ({branding_label})" if branding_enabled else "disabled"
+        print(f"INFO: Updated DEV visual branding: {state}", flush=True)
 
     ensure_unique_dev_uuid(target_dir)
 
