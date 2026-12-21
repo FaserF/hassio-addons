@@ -1,4 +1,4 @@
-ARG BUILD_FROM=ghcr.io/hassio-addons/base:21.1.1
+ARG BUILD_FROM=ghcr.io/hassio-addons/base:22.0.0
 FROM ${BUILD_FROM}
 
 # Build arguments
