@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 (2026-12-21)
+
+### Features
+
+- Add optional `enable_model_bridge`, `agx_url`, `agx_api_key`, `enable_agx_relay`, `enable_ha_harness`, and `mcphub_smart_routing` options.
+- Gate HA harness rules/skills/hooks behind `enable_ha_harness` so standalone Oracle/Dell containers no longer receive HA-only skills.
+- Fix MCPHub URL handling to preserve `/mcp/$smart` and auto-wire `/mcp/agx` without adding redundant direct `paseo` entries.
+- Merge optional `agx` gateway models alongside OmniRoute in `sync_omniroute_models.py` and remove legacy `gweb` entries.
+
 ## 1.3.5 (2026-12-21)
 
 ### Changes

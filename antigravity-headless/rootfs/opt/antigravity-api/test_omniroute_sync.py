@@ -109,3 +109,48 @@ def test_sync_preserves_user_managed_models_json(tmp_path: Path) -> None:
     assert res["count"] == 1
     runtime_saved = json.loads((rt / "models.json").read_text(encoding="utf-8"))
     assert runtime_saved["models"][0]["apiKey"] == "sk-user-456"
+
+
+def test_sync_skips_when_bridge_disabled(tmp_path: Path) -> None:
+    cfg = tmp_path / "cfg"
+    res = sync_omniroute_models(
+        omniroute_url="https://omniroute.example/v1",
+        api_key="sk-test",
+        enable_bridge=False,
+        config_dir=cfg,
+        template_dir=tmp_path / "missing",
+        runtime_dir=tmp_path / "rt",
+    )
+    assert res["ok"] is False
+    assert res["skipped"] is True
+    assert not (cfg / "models.json").exists()
+
+
+def test_sync_merges_agx_and_excludes_gweb(tmp_path: Path) -> None:
+    cfg = tmp_path / "cfg"
+    rt = tmp_path / "rt"
+    with (
+        patch("sync_omniroute_models.fetch_omniroute_model_ids", return_value=["auto/smart"]),
+        patch("sync_omniroute_models.fetch_agx_model_ids", return_value=["gemini-4-carbon-max", "gemini-4-neon-xhigh"]),
+    ):
+        res = sync_omniroute_models(
+            omniroute_url="https://omniroute.example/v1",
+            api_key="sk-omni",
+            agx_url="https://agx.example",
+            agx_api_key="AQ.test-agx",
+            enable_bridge=True,
+            config_dir=cfg,
+            template_dir=tmp_path / "missing",
+            runtime_dir=rt,
+        )
+    assert res["ok"] is True
+    assert res["agxDiscovered"] == 2
+    saved = json.loads((cfg / "models.json").read_text(encoding="utf-8"))
+    exts = [m["externalModelName"] for m in saved["models"]]
+    assert "gweb" not in exts
+    assert "gemini-4-carbon-max" in exts
+    assert "auto/smart" in exts
+    rt_saved = json.loads((rt / "models.json").read_text(encoding="utf-8"))
+    agx_entry = next(m for m in rt_saved["models"] if m["externalModelName"] == "gemini-4-carbon-max")
+    assert agx_entry["apiKey"] == "AQ.test-agx"
+    assert agx_entry["apiUrl"] == "https://agx.example/v1/chat/completions"

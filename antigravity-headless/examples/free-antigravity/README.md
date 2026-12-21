@@ -13,7 +13,7 @@ It only activates when a valid `models.json` (with `.models | length > 0`) is fo
 1. Copy `models.json.example` to `models.json` and `agent-models.json.example` to `agent-models.json`.
 2. Either replace `${OMNIROUTE_URL}` / `${OMNIROUTE_API_KEY}` or set `omniroute_url` + `omniroute_api_key` in the add-on options (or `OMNIROUTE_URL` + `OMNIROUTE_API_KEY` env vars in Docker).
 3. Mount the directory into the container (e.g. `-v ./free-antigravity:/data/free-antigravity:ro`).
-4. Run `agy models` to verify the OmniRoute cascades (`smart`, `coding`, `fast`) and web fallback models (`gweb`, `copilot-m365-web`, `copilot-web`) appear.
+4. Run `agy models` to verify the OmniRoute cascades (`auto/smart`, `auto/coding`, `auto/fast`) and optional `agx` models (`gemini-4-carbon-max`, `gemini-4-neon-xhigh`, `gemini-4-hydrogen`) appear.
 
 ## Subagent Routing (`agent-models.json`)
 
