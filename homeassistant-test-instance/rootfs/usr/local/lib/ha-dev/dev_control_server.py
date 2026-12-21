@@ -27,8 +27,8 @@ from dev_control_helpers import (  # noqa: E402, F401
     has_active_ha_connections,
     has_meaningful_traffic,
 )
-from dev_control_helpers import extract_integration as _extract_integration
-from dev_control_helpers import read_total_net_bytes as _read_total_net_bytes
+from dev_control_helpers import extract_integration as _extract_integration  # noqa: E402, F401
+from dev_control_helpers import read_total_net_bytes as _read_total_net_bytes  # noqa: E402, F401
 from dev_flow_verify import verify_flows, verify_flows_batch  # noqa: E402
 from dev_verify import (  # noqa: E402
     DeployLock,
