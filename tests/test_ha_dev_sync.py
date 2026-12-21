@@ -219,3 +219,47 @@ async def test_dev_control_api_auth_and_allowlist() -> None:
 
         r_stop_unauth = await client.post("/stop")
         assert r_stop_unauth.status == 401
+
+
+def test_http_storage_v3_updates_stable(tmp_path: Path) -> None:
+    storage = tmp_path / ".storage"
+    storage.mkdir()
+    (storage / "http").write_text(
+        json.dumps({"version": 3, "minor_version": 2, "key": "http", "data": {"stable": {"ip_ban_enabled": False}}}),
+        encoding="utf-8",
+    )
+    sync_mod.update_http_storage(tmp_path, ["100.64.0.0/10"], True, 5)
+    out = json.loads((storage / "http").read_text(encoding="utf-8"))
+    assert out["data"]["stable"]["ip_ban_enabled"] is True
+    assert out["data"]["stable"]["trusted_proxies"] == ["100.64.0.0/10"]
+
+
+def test_disable_domain_bound_mfa(tmp_path: Path) -> None:
+    storage = tmp_path / ".storage"
+    storage.mkdir()
+    webauthn = storage / "auth_module.webauthn"
+    webauthn.write_text("{}", encoding="utf-8")
+    assert sync_mod.disable_domain_bound_mfa(tmp_path) is True
+    assert not webauthn.exists()
+    assert sync_mod.disable_domain_bound_mfa(tmp_path) is False
+
+
+def test_ensure_dev_admin_user_creates_and_rotates(tmp_path: Path) -> None:
+    pytest.importorskip("bcrypt")
+    import base64
+    import bcrypt
+
+    pw1 = sync_mod.ensure_dev_admin_user(tmp_path, "devadmin")
+    pw2 = sync_mod.ensure_dev_admin_user(tmp_path, "devadmin")
+    assert pw1 != pw2
+
+    prov = json.loads((tmp_path / ".storage" / "auth_provider.homeassistant").read_text(encoding="utf-8"))
+    assert len(prov["data"]["users"]) == 1
+    hashed = base64.b64decode(prov["data"]["users"][0]["password"])
+    assert bcrypt.checkpw(pw2.encode("utf-8"), hashed)
+    assert not bcrypt.checkpw(pw1.encode("utf-8"), hashed)
+
+    auth = json.loads((tmp_path / ".storage" / "auth").read_text(encoding="utf-8"))
+    assert len(auth["data"]["users"]) == 1
+    assert auth["data"]["users"][0]["group_ids"] == ["system-admin"]
+    assert len(auth["data"]["credentials"]) == 1

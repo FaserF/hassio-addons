@@ -57,7 +57,11 @@ options:
     - "hermes"
     - "hermes_agent"
     - "ha_sentinel"
+    - "webauthn_mfa"
   preserve_dev_auth: true
+  dev_admin_enabled: true
+  dev_admin_username: "devadmin"
+  disable_domain_bound_mfa: true
   enable_dev_control_api: false
   dev_control_token: ""
   ip_ban_enabled: true
@@ -84,6 +88,9 @@ schema:
   disable_integrations:
     - str?
   preserve_dev_auth: bool?
+  dev_admin_enabled: bool?
+  dev_admin_username: str?
+  disable_domain_bound_mfa: bool?
   enable_dev_control_api: bool?
   dev_control_token: password?
   ip_ban_enabled: bool?

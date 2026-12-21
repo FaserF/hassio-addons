@@ -59,6 +59,15 @@ configuration:
   preserve_dev_auth:
     name: "Dev-Auth & MCP behalten"
     description: "Bewahrt Dev-LLAT-Tokens und den mcp_server-Eintrag über Prod-zu-Dev-Syncs hinweg auf."
+  dev_admin_enabled:
+    name: "Dev-Admin automatisch anlegen"
+    description: "Legt bei jedem Start einen Dev-Admin mit neuem Zufallspasswort an und gibt die Zugangsdaten im Log aus."
+  dev_admin_username:
+    name: "Dev-Admin-Benutzername"
+    description: "Benutzername für das automatisch generierte Dev-Admin-Konto (Standard: devadmin)."
+  disable_domain_bound_mfa:
+    name: "Domain-gebundene WebAuthn-MFA deaktivieren"
+    description: "Entfernt kopierte .storage/auth_module.webauthn-Passkeys in Dev, damit Prod-Domain-Bindungen den Login nicht blockieren."
   enable_dev_control_api:
     name: "Dev Control API aktivieren"
     description: "Startet die authentifizierte Dev Control API auf Port 8125 (Sync, Logs, Integration-Deploy)."

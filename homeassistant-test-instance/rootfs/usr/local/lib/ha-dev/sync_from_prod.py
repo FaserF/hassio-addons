@@ -4,12 +4,15 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime as dt
 import json
 import os
 import re
+import secrets
 import subprocess
 import sys
+import uuid
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote_plus
@@ -227,15 +230,120 @@ def update_http_storage(
     ip_ban_enabled: bool = True,
     login_attempts_threshold: int = 5,
 ) -> None:
-    """Update .storage/http with proxy and security hardening settings."""
+    """Update .storage/http with proxy and security hardening settings (v1 & v3)."""
     path = config_dir / ".storage" / "http"
     data = _load_json(path) or {"version": 1, "minor_version": 1, "key": "http", "data": {}}
     http_cfg = data.setdefault("data", {})
-    http_cfg["use_x_forwarded_for"] = True
-    http_cfg["trusted_proxies"] = trusted_proxies
-    http_cfg["ip_ban_enabled"] = ip_ban_enabled
-    http_cfg["login_attempts_threshold"] = login_attempts_threshold
+    target = http_cfg["stable"] if isinstance(http_cfg.get("stable"), dict) else http_cfg
+    target["use_x_forwarded_for"] = True
+    target["trusted_proxies"] = trusted_proxies
+    target["ip_ban_enabled"] = ip_ban_enabled
+    target["login_attempts_threshold"] = login_attempts_threshold
     _save_json(path, data)
+
+
+def disable_domain_bound_mfa(config_dir: Path) -> bool:
+    """Remove domain-bound WebAuthn/passkey MFA storage so dev logins are not blocked."""
+    path = config_dir / ".storage" / "auth_module.webauthn"
+    if path.is_file():
+        path.unlink()
+        return True
+    return False
+
+
+def ensure_dev_admin_user(config_dir: Path, username: str = "devadmin") -> str:
+    """Create or rotate a dedicated Dev Admin user with a fresh random password."""
+    import bcrypt  # type: ignore[import-untyped]
+
+    uname = (username or "devadmin").strip().lower()
+    password = secrets.token_urlsafe(18)
+    pw_hash = base64.b64encode(
+        bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt(rounds=12))
+    ).decode("ascii")
+
+    # 1. Upsert in .storage/auth_provider.homeassistant
+    prov_path = config_dir / ".storage" / "auth_provider.homeassistant"
+    prov = _load_json(prov_path) or {
+        "version": 1,
+        "minor_version": 1,
+        "key": "auth_provider.homeassistant",
+        "data": {"users": []},
+    }
+    prov_users = prov.setdefault("data", {}).setdefault("users", [])
+    matched = False
+    for entry in prov_users:
+        if isinstance(entry, dict) and str(entry.get("username", "")).lower() == uname:
+            entry["username"] = uname
+            entry["password"] = pw_hash
+            matched = True
+            break
+    if not matched:
+        prov_users.append({"username": uname, "password": pw_hash})
+    _save_json(prov_path, prov)
+
+    # 2. Upsert admin user + homeassistant credential in .storage/auth
+    auth_path = config_dir / ".storage" / "auth"
+    auth = _load_json(auth_path) or {
+        "version": 1,
+        "minor_version": 1,
+        "key": "auth",
+        "data": {
+            "users": [],
+            "groups": [
+                {"id": "system-admin", "name": "Administrators"},
+                {"id": "system-users", "name": "Users"},
+                {"id": "system-read-only", "name": "Read Only"},
+            ],
+            "credentials": [],
+            "refresh_tokens": [],
+        },
+    }
+    auth_data = auth.setdefault("data", {})
+    creds = auth_data.setdefault("credentials", [])
+    users = auth_data.setdefault("users", [])
+
+    cred = next(
+        (
+            c
+            for c in creds
+            if isinstance(c, dict)
+            and c.get("auth_provider_type") == "homeassistant"
+            and isinstance(c.get("data"), dict)
+            and str(c["data"].get("username", "")).lower() == uname
+        ),
+        None,
+    )
+    user_id = cred.get("user_id") if cred else None
+    user = next((u for u in users if isinstance(u, dict) and u.get("id") == user_id), None)
+    if user is None:
+        user_id = uuid.uuid4().hex
+        user = {
+            "id": user_id,
+            "group_ids": ["system-admin"],
+            "is_owner": False,
+            "is_active": True,
+            "name": "Dev Admin",
+            "system_generated": False,
+            "local_only": False,
+        }
+        users.append(user)
+    else:
+        user["group_ids"] = ["system-admin"]
+        user["is_active"] = True
+        user["local_only"] = False
+
+    if cred is None:
+        creds.append(
+            {
+                "id": uuid.uuid4().hex,
+                "user_id": user_id,
+                "auth_provider_type": "homeassistant",
+                "auth_provider_id": None,
+                "data": {"username": uname},
+            }
+        )
+    _save_json(auth_path, auth)
+    return password
 
 
 def disable_integrations(config_dir: Path, domains: list[str]) -> int:
@@ -400,6 +508,19 @@ def main(argv: list[str] | None = None) -> int:
 
     if preserve_auth:
         restore_dev_auth(target_dir, backup_path)
+
+    if os.getenv("DISABLE_DOMAIN_BOUND_MFA", "true").lower() == "true":
+        if disable_domain_bound_mfa(target_dir):
+            print("INFO: Removed domain-bound WebAuthn MFA storage for dev access", flush=True)
+
+    if os.getenv("DEV_ADMIN_ENABLED", "true").lower() == "true":
+        dev_user = os.getenv("DEV_ADMIN_USERNAME", "devadmin").strip() or "devadmin"
+        dev_pass = ensure_dev_admin_user(target_dir, dev_user)
+        print("============================================================", flush=True)
+        print("DEV ADMIN LOGIN (rotated on every restart):", flush=True)
+        print(f"  Username: {dev_user}", flush=True)
+        print(f"  Password: {dev_pass}", flush=True)
+        print("============================================================", flush=True)
 
     print("INFO: HA dev sync/sanitization complete", flush=True)
     return 0

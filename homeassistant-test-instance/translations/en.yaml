@@ -59,6 +59,15 @@ configuration:
   preserve_dev_auth:
     name: "Preserve Dev Auth & MCP"
     description: "Preserve dev Long-Lived Access Tokens and mcp_server config entry across prod-to-dev syncs."
+  dev_admin_enabled:
+    name: "Auto-Create Dev Admin User"
+    description: "Create/rotate a dedicated Dev Admin login on every startup and print credentials to the add-on logs."
+  dev_admin_username:
+    name: "Dev Admin Username"
+    description: "Username for the auto-generated Dev Admin account (default: devadmin)."
+  disable_domain_bound_mfa:
+    name: "Disable Domain-Bound WebAuthn MFA"
+    description: "Remove copied .storage/auth_module.webauthn passkeys in dev so prod RP ID bindings do not block login."
   enable_dev_control_api:
     name: "Enable Dev Control API"
     description: "Run the authenticated Dev Control API on port 8125 for on-demand sync, logs, and integration deploy."
