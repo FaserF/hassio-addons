@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 (2026-12-21)
+
+### ✨ New Features
+
+- **homeassistant-test-instance:** Auto-rotate devadmin user on startup and strip domain-bound WebAuthn MFA ([1af249512](https://github.com/FaserF/hassio-addons/commit/1af249512))
+- **homeassistant-test-instance:** Add idle auto-stop, daily_on_start sync, and fix reusable workflow caller ([9fdbd27e7](https://github.com/FaserF/hassio-addons/commit/9fdbd27e7))
+- **homeassistant-test-instance:** Add isolated prod-to-dev sync, MariaDB support, dev control API, Renovate beta auto-release, and reusable CI live-test ([f81c1b716](https://github.com/FaserF/hassio-addons/commit/f81c1b716))
+
+### 🐛 Bug Fixes
+
+- **homeassistant-test-instance:** Rebind orphaned dev refresh token user_id to prod owner ([79e1c7062](https://github.com/FaserF/hassio-addons/commit/79e1c7062))
+- **homeassistant-test-instance:** Atomic stop-before-sync, unique dev UUID, CORS/proxy merge ([1fe5185d0](https://github.com/FaserF/hassio-addons/commit/1fe5185d0))
+- **homeassistant-test-instance:** Detect /homeassistant mount for prod config sync ([e05b88db2](https://github.com/FaserF/hassio-addons/commit/e05b88db2))
+
 ## 1.0.19 (2026-12-20)
 
 ### 🔧 Maintenance

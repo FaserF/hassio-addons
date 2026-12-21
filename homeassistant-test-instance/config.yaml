@@ -1,5 +1,5 @@
 name: "Home Assistant Test Instance"
-version: "1.0.19"
+version: "1.1.0"
 slug: "ha_test_instance"
 image: ghcr.io/faserf/hassio-addons-homeassistant-test-instance-{arch}
 description: "A standalone Home Assistant Core instance (beta-ready) with isolated prod-to-dev sync, MariaDB support, and dev control API."
