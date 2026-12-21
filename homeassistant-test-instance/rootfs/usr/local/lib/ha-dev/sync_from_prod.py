@@ -257,9 +257,7 @@ def ensure_dev_admin_user(config_dir: Path, username: str = "devadmin") -> str:
 
     uname = (username or "devadmin").strip().lower()
     password = secrets.token_urlsafe(18)
-    pw_hash = base64.b64encode(
-        bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt(rounds=12))
-    ).decode("ascii")
+    pw_hash = base64.b64encode(bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt(rounds=12))).decode("ascii")
 
     # 1. Upsert in .storage/auth_provider.homeassistant
     prov_path = config_dir / ".storage" / "auth_provider.homeassistant"

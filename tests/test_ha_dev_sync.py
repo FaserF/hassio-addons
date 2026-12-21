@@ -247,6 +247,7 @@ def test_disable_domain_bound_mfa(tmp_path: Path) -> None:
 def test_ensure_dev_admin_user_creates_and_rotates(tmp_path: Path) -> None:
     pytest.importorskip("bcrypt")
     import base64
+
     import bcrypt
 
     pw1 = sync_mod.ensure_dev_admin_user(tmp_path, "devadmin")
