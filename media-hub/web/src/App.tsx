@@ -1,11 +1,12 @@
 import { useCallback, useState } from "react";
 import { MotionConfig } from "framer-motion";
-import { Cast, Disc3, Home, Library, ListMusic, QrCode, Search, Sliders, Store, Tv, Users } from "lucide-react";
+import { Cast, Disc3, Home, Library, ListMusic, QrCode, Search, Sliders, Tv, Users } from "lucide-react";
 import { AppOverlays } from "./components/AppOverlays";
 import { AppTabContent } from "./components/AppTabContent";
 import { MeshBackdrop } from "./components/MeshBackdrop";
 import { DesktopPlayerBar, MobileMiniPlayer } from "./components/PlayerBar";
 import { RightDrawer } from "./components/RightDrawer";
+import { type SettingsSubTab } from "./components/SettingsView";
 import { type StoreRepoInfo } from "./components/StoreAndProfile";
 import { TvLoginGate } from "./components/TvLoginGate";
 import { TvView } from "./components/TvView";
@@ -25,7 +26,7 @@ import {
 import { useMediaHubEffects, useTvPairToken } from "./lib/useMediaHubEffects";
 import { FaserfFooter, OfflineStatusBanner, ResponsiveAppShell, ToastBar } from "./shared/addon_ui";
 
-type Tab = "home" | "search" | "library" | "store";
+type Tab = "home" | "search" | "library" | "settings";
 
 function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
   const { auth, loginModalOpen, setLoginModalOpen, refreshAuth, logout } = useAuth();
@@ -34,7 +35,10 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
 
   const isTvRoute = window.location.pathname.endsWith("/tv") || window.location.pathname.endsWith("/cast-receiver");
   const [tvMode, setTvMode] = useState(isTvRoute);
-  const [tab, setTab] = useState<Tab>(prefs.default_tab || "home");
+  const [tab, setTab] = useState<Tab>(prefs.default_tab === "store" ? "settings" : prefs.default_tab || "home");
+  const [settingsSubTab, setSettingsSubTab] = useState<SettingsSubTab>(
+    prefs.default_tab === "store" ? "store" : "appearance"
+  );
   const [homeLoading, setHomeLoading] = useState(true);
   const [shelves, setShelves] = useState<HomeShelf[]>([]);
   const [recentTracks, setRecentTracks] = useState<TrackItem[]>([]);
@@ -96,7 +100,21 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
     }
   }, [auth?.authenticated]);
 
-  useMediaHubEffects({ refreshData, player, uiLook, setIsOnline, setShortcutsOpen, setTab });
+  useMediaHubEffects({
+    refreshData,
+    player,
+    uiLook,
+    setIsOnline,
+    setShortcutsOpen,
+    setTab: (next) => {
+      if (next === "store") {
+        setSettingsSubTab("store");
+        setTab("settings");
+      } else {
+        setTab(next);
+      }
+    },
+  });
 
   const startGroupSession = async () => {
     const res = await apiFetch<{ share_url?: string; token?: string }>("/api/v1/sessions", {
@@ -140,19 +158,35 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
     );
   }
 
-  const navItems = [
+  const openSettings = (sub: SettingsSubTab = "appearance") => {
+    setDrill(null);
+    setSettingsSubTab(sub);
+    setTab("settings");
+    setSettingsOpen(false);
+  };
+
+  const pendingUpdateCount = extensions.filter((e) => Boolean(e.pending_update)).length;
+
+  const dockTabs = [
     { id: "home" as Tab, label: "Home", icon: <Home className="h-4.5 w-4.5" /> },
     { id: "search" as Tab, label: "Search", icon: <Search className="h-4.5 w-4.5" /> },
     { id: "library" as Tab, label: "Library", icon: <Library className="h-4.5 w-4.5" /> },
-    { id: "store" as Tab, label: "Store", icon: <Store className="h-4.5 w-4.5" />, badge: extensions.length || undefined },
   ];
+
+  const navItems = [...dockTabs];
 
   const secondaryNav = [
     { id: "group", label: "Group Session", icon: <Users className="h-4 w-4" />, onClick: () => void startGroupSession() },
     { id: "cast", label: "Cast & AirPlay", icon: <Cast className="h-4 w-4" />, onClick: () => setCastOpen(true) },
     { id: "tv", label: "TV Mode", icon: <Tv className="h-4 w-4" />, onClick: () => setTvMode(true) },
     { id: "qr", label: "Mobile QR Pair", icon: <QrCode className="h-4 w-4" />, onClick: () => void openPassQr() },
-    { id: "settings", label: "Settings", icon: <Sliders className="h-4 w-4" />, onClick: () => setSettingsOpen(true) },
+    {
+      id: "settings",
+      label: "Settings & Store",
+      icon: <Sliders className="h-4 w-4" />,
+      badge: pendingUpdateCount || undefined,
+      onClick: () => openSettings("appearance"),
+    },
   ];
 
   return (
@@ -163,7 +197,7 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
         brandIcon={<Disc3 className="h-5 w-5" />}
         navItems={navItems}
         secondaryNavItems={secondaryNav}
-        dockTabs={navItems}
+        dockTabs={dockTabs}
         activeTab={tab}
         onSelectTab={(next) => {
           setDrill(null);
@@ -230,11 +264,14 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
             </button>
             <button
               type="button"
-              onClick={() => setSettingsOpen(true)}
+              onClick={() => openSettings("appearance")}
               aria-label="Open settings"
-              className="grid h-9 w-9 place-items-center rounded-full bg-white/[0.07] hover:bg-white/[0.14]"
+              className="relative grid h-9 w-9 place-items-center rounded-full bg-white/[0.07] hover:bg-white/[0.14]"
             >
               <Sliders className="h-4 w-4" />
+              {pendingUpdateCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-amber-400" />
+              )}
             </button>
             <button
               type="button"
@@ -303,6 +340,7 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
       >
         <AppTabContent
           tab={tab}
+          settingsSubTab={settingsSubTab}
           drill={drill}
           homeLoading={homeLoading}
           shelves={shelves}
@@ -314,13 +352,20 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
           availableExtensions={availableExtensions}
           repos={repos}
           query={query}
+          prefs={prefs}
+          auth={auth}
           onSetDrill={setDrill}
           onSetTab={setTab}
+          onOpenStore={() => openSettings("store")}
           onSetQuery={setQuery}
           onSetLocalTracks={setLocalTracks}
           onSetOfflineTracks={setOfflineTracks}
           onPlayTrack={(t, list) => void player.playTrack(t, list)}
           onEnqueue={player.enqueueTrack}
+          onUpdatePrefs={updatePrefs}
+          onLinkProvider={(p) => { setLinkProvider(p); setLoginModalOpen(true); }}
+          onOpenLogin={() => { setLinkProvider(null); setLoginModalOpen(true); }}
+          onOpenPassQr={() => void openPassQr()}
           onRefreshData={refreshData}
           onNotify={onNotify}
         />
@@ -352,7 +397,7 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
         onSetSessionUrl={setSessionUrl}
         onSetPassQr={setPassQr}
         onSetTvMode={setTvMode}
-        onOpenStore={() => setTab("store")}
+        onOpenStore={() => openSettings("store")}
         onUpdatePrefs={updatePrefs}
         onRefreshAuth={refreshAuth}
         onRefreshData={refreshData}

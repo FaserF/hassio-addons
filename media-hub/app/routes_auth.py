@@ -51,15 +51,22 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
     tv_pairing = TvPairingStore()
     native_handoff = NativeAuthHandoffStore()
 
+    def _guest_enabled() -> bool:
+        fn = getattr(state, "effective_guest_mode_enabled", None)
+        if callable(fn):
+            return bool(fn())
+        return bool(getattr(state, "public_guest_mode_enabled", False))
+
     @router.get("/api/v1/auth/me")
     async def auth_me(request: Request) -> dict[str, Any]:
         sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
         principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
         oidc_info = oidc_config_summary(state.options)
+        guest_enabled = _guest_enabled()
         if not principal:
             return {
                 "authenticated": False,
-                "public_guest_mode_enabled": state.public_guest_mode_enabled,
+                "public_guest_mode_enabled": guest_enabled,
                 "providers": ["spotify", "youtube_music"],
                 "oidc": oidc_info,
             }
@@ -72,7 +79,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             "display_name": principal.display_name,
             "avatar_url": principal.avatar_url,
             "is_admin": principal.is_admin,
-            "public_guest_mode_enabled": state.public_guest_mode_enabled,
+            "public_guest_mode_enabled": guest_enabled,
             "oidc": oidc_info,
         }
 
@@ -245,8 +252,11 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
 
     @router.post("/api/v1/auth/guest")
     async def auth_guest(response: Response) -> dict[str, Any]:
-        if not state.public_guest_mode_enabled:
-            raise HTTPException(status_code=403, detail="Public guest mode is disabled")
+        if not _guest_enabled():
+            raise HTTPException(
+                status_code=403,
+                detail="Public guest mode is disabled (enable it in Settings or install a YouTube/SoundCloud plugin)",
+            )
         guest_id = f"guest:{uuid.uuid4().hex[:10]}"
         principal = AuthPrincipal(user_id=guest_id, role="guest", provider="anonymous", display_name="Guest Listener")
         await state.users.get_state(guest_id, role="guest", provider="anonymous", display_name="Guest Listener")
@@ -301,12 +311,15 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         )
 
         async def _nav() -> None:
-            if await state.cdp.ensure_connected():
-                try:
-                    await state.cdp.send("Page.bringToFront", {}, timeout_s=3.0)
-                except Exception as exc:  # noqa: BLE001
-                    _LOGGER.debug("Page.bringToFront failed: %s", exc)
-                await state.cdp.send("Page.navigate", {"url": login_url}, timeout_s=8.0)
+            try:
+                if await state.cdp.ensure_connected():
+                    try:
+                        await state.cdp.send("Page.bringToFront", {}, timeout_s=3.0)
+                    except Exception as exc:  # noqa: BLE001
+                        _LOGGER.debug("Page.bringToFront failed: %s", exc)
+                    await state.cdp.send("Page.navigate", {"url": login_url}, timeout_s=8.0)
+            except Exception as exc:  # noqa: BLE001
+                _LOGGER.warning("Provider login background navigation failed for %s: %s", norm_prov, exc)
 
         asyncio.create_task(_nav())
         ticket = state.auth.sign_payload({"purpose": "provider_login", "provider": norm_prov}, ttl_seconds=600)

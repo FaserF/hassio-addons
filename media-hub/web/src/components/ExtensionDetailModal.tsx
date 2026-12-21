@@ -21,6 +21,7 @@ export interface ExtDetailState {
 interface ExtensionDetailModalProps {
   detailModal: ExtDetailState | null;
   detailTab: "settings" | "overview";
+  loadingFresh?: boolean;
   savingSettings: boolean;
   onTabChange: (tab: "settings" | "overview") => void;
   onClose: () => void;
@@ -31,6 +32,7 @@ interface ExtensionDetailModalProps {
 export function ExtensionDetailModal({
   detailModal,
   detailTab,
+  loadingFresh = false,
   savingSettings,
   onTabChange,
   onClose,
@@ -63,6 +65,11 @@ export function ExtensionDetailModal({
 
           {detailTab === "settings" ? (
             <>
+              {loadingFresh && (
+                <div className="rounded-xl bg-white/[0.06] px-3 py-1.5 text-[11px] text-white/60">
+                  Syncing latest settings…
+                </div>
+              )}
               <SchemaSettingsForm
                 schema={detailModal.schema}
                 values={detailModal.settings}

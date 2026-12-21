@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowDown,
@@ -26,6 +26,8 @@ interface StorePanelProps {
   onInstallExtension?: (id: string) => Promise<void>;
   onToggleExtension: (id: string, enabled: boolean) => Promise<void>;
   onApproveUpdate: (id: string) => Promise<void>;
+  onSkipUpdate?: (id: string) => Promise<void>;
+  onToggleAutoUpdate?: (id: string, enabled: boolean) => Promise<void>;
   onMoveExtension?: (id: string, delta: -1 | 1) => Promise<void>;
 }
 
@@ -39,15 +41,21 @@ export function ExtensionStorePanel({
   onInstallExtension,
   onToggleExtension,
   onApproveUpdate,
+  onSkipUpdate,
+  onToggleAutoUpdate,
   onMoveExtension,
 }: StorePanelProps) {
   const [repoInput, setRepoInput] = useState("");
   const [checkingUpdates, setCheckingUpdates] = useState(false);
+  const [lastCheckedAt, setLastCheckedAt] = useState<string | null>(null);
   const [updatingAll, setUpdatingAll] = useState(false);
+  const [updatingIds, setUpdatingIds] = useState<Record<string, boolean>>({});
   const [detailTab, setDetailTab] = useState<"settings" | "overview">("settings");
   const [detailModal, setDetailModal] = useState<ExtDetailState | null>(null);
+  const [loadingFreshDetail, setLoadingFreshDetail] = useState(false);
   const [savingSettings, setSavingSettings] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const inFlightDetailRef = useRef<Set<string>>(new Set());
 
   const normalizedRepos: StoreRepoInfo[] = repos
     .map((r) => (typeof r === "string" ? { url: r } : r))
@@ -62,16 +70,29 @@ export function ExtensionStorePanel({
       currentVersion: e.version,
       nextVersion: e.pending_update?.version || "latest",
       escalated: Boolean(e.pending_update?.escalated || (e.pending_update?.added_permissions?.length ?? 0) > 0),
+      addedPermissions: e.pending_update?.added_permissions || [],
       summary: e.description,
+      updating: Boolean(updatingIds[e.id]),
+      autoUpdate: Boolean(e.settings?._auto_update),
     }));
 
   const checkUpdates = async () => {
     setCheckingUpdates(true);
     try {
       await apiFetch("/api/v1/extensions/check-updates", { method: "POST" });
+      setLastCheckedAt(new Date().toISOString());
       onRefresh();
     } finally {
       setCheckingUpdates(false);
+    }
+  };
+
+  const updateOne = async (id: string) => {
+    setUpdatingIds((prev) => ({ ...prev, [id]: true }));
+    try {
+      await onApproveUpdate(id);
+    } finally {
+      setUpdatingIds((prev) => ({ ...prev, [id]: false }));
     }
   };
 
@@ -85,28 +106,37 @@ export function ExtensionStorePanel({
     }
   };
 
-  const openDetails = async (ext: ExtensionSummary, initialTab: "settings" | "overview" = "settings") => {
+  const openDetails = (ext: ExtensionSummary, initialTab: "settings" | "overview" = "settings") => {
     setDetailTab(initialTab);
-    try {
-      const res = await apiFetch<ExtDetailState>(`/api/v1/extensions/${ext.id}/settings`);
-      setDetailModal(res);
-    } catch {
-      setDetailModal({
-        id: ext.id,
-        name: ext.name,
-        version: ext.version,
-        author: ext.author,
-        description: ext.description,
-        homepage: ext.homepage,
-        repo_url: ext.repo_url,
-        has_icon: ext.has_icon,
-        actions: ext.actions,
-        permissions: ext.permissions,
-        sha256: ext.sha256,
-        settings: {},
-        schema: [],
+    setDetailModal({
+      id: ext.id,
+      name: ext.name,
+      version: ext.version,
+      author: ext.author,
+      description: ext.description,
+      homepage: ext.homepage,
+      repo_url: ext.repo_url,
+      has_icon: ext.has_icon,
+      actions: ext.actions,
+      permissions: ext.permissions,
+      sha256: ext.sha256,
+      settings: (ext.settings as Record<string, unknown>) || {},
+      schema: ext.schema || [],
+    });
+    if (inFlightDetailRef.current.has(ext.id)) return;
+    inFlightDetailRef.current.add(ext.id);
+    setLoadingFreshDetail(true);
+    void apiFetch<ExtDetailState>(`/api/v1/extensions/${ext.id}/settings`)
+      .then((res) => {
+        setDetailModal((prev) => (prev?.id === ext.id ? res : prev));
+      })
+      .catch(() => {
+        // Keep instant optimistic details visible
+      })
+      .finally(() => {
+        inFlightDetailRef.current.delete(ext.id);
+        setLoadingFreshDetail(false);
       });
-    }
   };
 
   const saveExtSettings = async () => {
@@ -147,9 +177,12 @@ export function ExtensionStorePanel({
         updates={pendingUpdates}
         checking={checkingUpdates}
         updatingAll={updatingAll}
+        lastCheckedAt={lastCheckedAt}
         onCheckUpdates={() => void checkUpdates()}
-        onUpdateOne={(id) => void onApproveUpdate(id)}
+        onUpdateOne={(id) => void updateOne(id)}
         onUpdateAll={() => void updateAll()}
+        onSkipVersion={onSkipUpdate ? (id) => void onSkipUpdate(id) : undefined}
+        onToggleAutoUpdate={onToggleAutoUpdate ? (id, enabled) => void onToggleAutoUpdate(id, enabled) : undefined}
       />
 
       <ExtensionRepoCard
@@ -335,6 +368,7 @@ export function ExtensionStorePanel({
       <ExtensionDetailModal
         detailModal={detailModal}
         detailTab={detailTab}
+        loadingFresh={loadingFreshDetail}
         savingSettings={savingSettings}
         onTabChange={setDetailTab}
         onClose={() => setDetailModal(null)}

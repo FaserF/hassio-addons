@@ -1,22 +1,25 @@
 import { AnimatePresence, motion } from "framer-motion";
+import type { AuthInfo } from "../context/AuthContext";
 import {
-  apiFetch,
   deleteOpfsTrack,
   type AvailableExtension,
   type ExtensionSummary,
   type HomeShelf,
   type TrackItem,
+  type UiPrefs,
 } from "../lib/api";
 import { CollectionView } from "./CollectionView";
 import { HomeView } from "./HomeView";
 import { LibraryView } from "./LibraryView";
 import { SearchView } from "./SearchView";
-import { StorePanel, type StoreRepoInfo } from "./StoreAndProfile";
+import { SettingsView, type SettingsSubTab } from "./SettingsView";
+import { type StoreRepoInfo } from "./StoreAndProfile";
 
-type Tab = "home" | "search" | "library" | "store";
+type Tab = "home" | "search" | "library" | "settings";
 
 interface AppTabContentProps {
   tab: Tab;
+  settingsSubTab?: SettingsSubTab;
   drill: { title: string; items: TrackItem[] } | null;
   homeLoading: boolean;
   shelves: HomeShelf[];
@@ -28,19 +31,27 @@ interface AppTabContentProps {
   availableExtensions: AvailableExtension[];
   repos: (string | StoreRepoInfo)[];
   query: string;
+  prefs: UiPrefs;
+  auth: AuthInfo | null;
   onSetDrill: (drill: { title: string; items: TrackItem[] } | null) => void;
   onSetTab: (tab: Tab) => void;
+  onOpenStore: () => void;
   onSetQuery: (query: string) => void;
   onSetLocalTracks: (updater: (prev: TrackItem[]) => TrackItem[]) => void;
   onSetOfflineTracks: (updater: (prev: TrackItem[]) => TrackItem[]) => void;
   onPlayTrack: (track: TrackItem, list?: TrackItem[]) => void;
   onEnqueue: (track: TrackItem) => void;
+  onUpdatePrefs: (patch: Partial<UiPrefs>) => Promise<void>;
+  onLinkProvider: (provider: "spotify" | "youtube_music") => void;
+  onOpenLogin: () => void;
+  onOpenPassQr: () => void;
   onRefreshData: () => Promise<void>;
   onNotify: (msg: string) => void;
 }
 
 export function AppTabContent({
   tab,
+  settingsSubTab = "appearance",
   drill,
   homeLoading,
   shelves,
@@ -52,13 +63,20 @@ export function AppTabContent({
   availableExtensions,
   repos,
   query,
+  prefs,
+  auth,
   onSetDrill,
   onSetTab,
+  onOpenStore,
   onSetQuery,
   onSetLocalTracks,
   onSetOfflineTracks,
   onPlayTrack,
   onEnqueue,
+  onUpdatePrefs,
+  onLinkProvider,
+  onOpenLogin,
+  onOpenPassQr,
   onRefreshData,
   onNotify,
 }: AppTabContentProps) {
@@ -86,7 +104,7 @@ export function AppTabContent({
             recentTracks={recentTracks}
             offlineTracks={offlineTracks}
             onPlayTrack={(t) => onPlayTrack(t)}
-            onOpenStore={() => onSetTab("store")}
+            onOpenStore={onOpenStore}
             onOpenSearch={() => onSetTab("search")}
           />
         ) : tab === "search" ? (
@@ -119,48 +137,22 @@ export function AppTabContent({
               onSetOfflineTracks((prev) => prev.filter((x) => x.title !== name));
               onNotify("Deleted offline track");
             }}
-            onOpenStore={() => onSetTab("store")}
+            onOpenStore={onOpenStore}
           />
         ) : (
-          <StorePanel
+          <SettingsView
+            initialTab={settingsSubTab}
+            prefs={prefs}
+            auth={auth}
             extensions={extensions}
             availableExtensions={availableExtensions}
             repos={repos}
-            onRefresh={() => void onRefreshData()}
-            onAddRepo={async (url) => {
-              await apiFetch("/api/v1/extensions/repos", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ url }),
-              });
-              onNotify("Repository synced");
-              await onRefreshData();
-            }}
-            onUploadZip={async (file) => {
-              const fd = new FormData();
-              fd.append("file", file);
-              await apiFetch("/api/v1/extensions/upload", { method: "POST", body: fd });
-              onNotify("Extension installed");
-              await onRefreshData();
-            }}
-            onInstallExtension={async (id) => {
-              await apiFetch("/api/v1/extensions/install", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ id }),
-              });
-              onNotify(`Installed ${id}`);
-              await onRefreshData();
-            }}
-            onToggleExtension={async (id, enabled) => {
-              await apiFetch(`/api/v1/extensions/${id}/toggle?enabled=${enabled}`, { method: "POST" });
-              await onRefreshData();
-            }}
-            onApproveUpdate={async (id) => {
-              await apiFetch(`/api/v1/extensions/${id}/approve-update`, { method: "POST" });
-              onNotify("Extension updated");
-              await onRefreshData();
-            }}
+            onUpdatePrefs={onUpdatePrefs}
+            onRefreshData={onRefreshData}
+            onLinkProvider={onLinkProvider}
+            onOpenLogin={onOpenLogin}
+            onOpenPassQr={onOpenPassQr}
+            onNotify={onNotify}
           />
         )}
       </motion.div>

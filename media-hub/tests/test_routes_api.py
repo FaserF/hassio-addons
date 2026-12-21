@@ -79,6 +79,107 @@ def test_stream_proxy_ssrf_guard() -> None:
     assert _is_safe_public_url("http://ha.local:8123/api") is False
 
 
+def test_default_ncs_tracks_in_home_shelves() -> None:
+    from types import SimpleNamespace
+
+    from app.routes_library import DEFAULT_NCS_TRACKS, build_library_router
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    async def _warm() -> None:
+        return None
+
+    fake_state = SimpleNamespace(
+        home_shelves=lambda: [],
+        warm_extensions=_warm,
+        extensions=SimpleNamespace(active_ui_look=lambda: {}),
+    )
+    app = FastAPI()
+    app.include_router(build_library_router(fake_state, lambda: SimpleNamespace(role="owner"), lambda: None))
+    client = TestClient(app)
+    res = client.get("/api/v1/library/home")
+    assert res.status_code == 200
+    shelves = res.json()["shelves"]
+    assert shelves[0]["id"] == "default-ncs-test"
+    titles = [t["title"] for t in shelves[0]["items"]]
+    assert len(DEFAULT_NCS_TRACKS) == 2
+    assert any("On & On" in t for t in titles)
+    assert any("Invincible" in t for t in titles)
+
+
+def test_guest_mode_auto_enabled_with_public_streaming_plugin(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    from app.auth import AuthManager
+    from app.routes_auth import build_auth_router
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    class _FakeUsers:
+        async def get_state(self, *args: object, **kwargs: object) -> dict[str, object]:
+            return {}
+
+    fake_state = SimpleNamespace(
+        auth=AuthManager(tmp_path),
+        users=_FakeUsers(),
+        options={},
+        public_guest_mode_enabled=False,
+        effective_guest_mode_enabled=lambda: True,
+        allowed_spotify_accounts=[],
+        allowed_youtube_accounts=[],
+    )
+    app = FastAPI()
+    app.include_router(build_auth_router(fake_state))  # type: ignore[arg-type]
+    client = TestClient(app)
+
+    me = client.get("/api/v1/auth/me")
+    assert me.status_code == 200
+    assert me.json()["public_guest_mode_enabled"] is True
+
+    guest = client.post("/api/v1/auth/guest")
+    assert guest.status_code == 200
+    assert guest.json()["role"] == "guest"
+
+
+def test_extensions_summary_includes_inline_settings_and_schema(tmp_path: Path) -> None:
+    import json
+    from types import SimpleNamespace
+
+    from app.routes_extensions import _enriched_extensions_summary
+
+    ext_dir = tmp_path / "demo_ext"
+    ext_dir.mkdir()
+    (ext_dir / "manifest.json").write_text(
+        json.dumps(
+            {
+                "id": "demo.ext",
+                "name": "Demo Ext",
+                "description": "Test desc",
+                "settings": [{"key": "quality", "label": "Quality", "type": "text", "default": "high"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    ext_obj = SimpleNamespace(
+        directory=ext_dir,
+        manifest=SimpleNamespace(network_hosts=[]),
+        repo_url="",
+        sha256="abc123",
+        settings={"quality": "lossless"},
+    )
+    fake_state = SimpleNamespace(
+        extensions=SimpleNamespace(
+            extensions={"demo.ext": ext_obj},
+            list_extensions_summary=lambda: [{"id": "demo.ext", "name": "Demo Ext", "version": "1.0.0"}],
+        )
+    )
+    items = _enriched_extensions_summary(fake_state)
+    assert len(items) == 1
+    assert items[0]["settings"] == {"quality": "lossless"}
+    assert items[0]["schema"][0]["key"] == "quality"
+    assert items[0]["settings_count"] == 1
+
+
 def test_cast_deduplication_local_wins_and_hides_virtual(monkeypatch: object) -> None:
     import httpx
     from app.routes_cast import build_cast_router
