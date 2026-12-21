@@ -12,7 +12,7 @@
 [![Last Commit](https://img.shields.io/github/last-commit/FaserF/hassio-addons?style=flat-square)](https://github.com/FaserF/hassio-addons/commits)
 [![License](https://img.shields.io/github/license/FaserF/hassio-addons.svg?style=flat-square)](LICENSE)
 [![Hermes Agent](https://img.shields.io/badge/managed_by-Hermes_Fleet_AI-blue.svg)](https://github.com/apps/faserf-hermes-agent)
-[![Documentation](https://img.shields.io/badge/docs-All_HA_Projects-blue.svg?style=flat-square)](https://fabiseitz.de/ha)
+[![Documentation](https://img.shields.io/badge/docs-Astro_Starlight-blue.svg?style=flat-square)](https://github.com/apps/faserf-hermes-agent)
 <!-- ha-marketplace:exclude-end -->
 
 Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & add-ons at fabiseitz.de/ha.
@@ -21,7 +21,7 @@ Curated Home Assistant Supervisor Add-ons — browse the full catalog of all int
 
 | | | | |
 | :--- | :--- | :--- | :--- |
-| [📖 Docs](https://fabiseitz.de/ha) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/hassio-addons/issues) |
+| [📖 Docs](https://github.com/apps/faserf-hermes-agent) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/hassio-addons/issues) |
 | [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
 <!-- readme:header-end -->
 
