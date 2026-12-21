@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   ci:
-    uses: FaserF/repo-template/.github/workflows/reusable-ci.yml@v5
+    uses: FaserF/repo-template/.github/workflows/reusable-ci.yml@v6
     with:
       project_type: "ha-addon"
     secrets: inherit

@@ -7,7 +7,7 @@
 
 :root,
 [data-faserf-theme="dark"],
-[data-theme="dark"] {
+[data-faserf-theme="dark"] {
   --faserf-accent: #00a884;
   --faserf-accent-strong: #25d366;
   --primary-color: #00a884;
@@ -25,7 +25,7 @@
 }
 
 [data-faserf-oled],
-[data-theme="oled"] {
+[data-faserf-theme="oled"] {
   --faserf-accent: #00a884;
   --faserf-accent-strong: #25d366;
   --primary-color: #00a884;
@@ -43,7 +43,7 @@
 }
 
 [data-faserf-theme="light"],
-[data-theme="light"] {
+[data-faserf-theme="light"] {
   --faserf-accent: #008069;
   --faserf-accent-strong: #00a884;
   --primary-color: #008069;
@@ -72,7 +72,7 @@
 }
 
 [data-faserf-theme="light"] .glass-pill,
-[data-theme="light"] .glass-pill {
+[data-faserf-theme="light"] .glass-pill {
   color: #111b21;
 }
 

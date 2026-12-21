@@ -1,0 +1,32 @@
+name: CodeQL
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - "*.md"
+      - "docs/**"
+      - ".github/workflows/**"
+  pull_request:
+    branches: [main, master]
+    paths-ignore:
+      - "*.md"
+      - "docs/**"
+      - ".github/workflows/**"
+  schedule:
+    - cron: "30 1 * * 0"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-codeql
+  cancel-in-progress: true
+
+permissions:
+  security-events: write
+  actions: read
+  contents: read
+
+jobs:
+  codeql:
+    uses: FaserF/repo-template/.github/workflows/reusable-codeql.yml@v6
+    with:
+      language: "python"

@@ -207,14 +207,14 @@ const getInitialTheme = () => {
 };
 
 const setTheme = (theme) => {
-  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.setAttribute('data-faserf-theme', theme);
   localStorage.setItem('ha-whatsapp-theme', theme);
   const toggleBtn = document.getElementById('theme-toggle');
   if (toggleBtn) toggleBtn.innerHTML = theme === 'dark' ? '☀️' : '🌙';
 };
 
 const toggleTheme = () => {
-  const current = document.documentElement.getAttribute('data-theme');
+  const current = document.documentElement.getAttribute('data-faserf-theme');
   setTheme(current === 'dark' ? 'light' : 'dark');
 };
 

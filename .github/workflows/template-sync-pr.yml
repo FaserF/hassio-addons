@@ -6,11 +6,16 @@ on:
     paths:
       - ".github/template-sync.json"
       - ".github/workflows/**"
+      - "requirements*.txt"
+      - "frontend/package.json"
+      - "package.json"
 
 permissions:
   contents: write
+  packages: read
   pull-requests: write
 
 jobs:
   sync-pr:
-    uses: FaserF/repo-template/.github/workflows/reusable-template-sync-pr.yml@v5
+    uses: FaserF/repo-template/.github/workflows/reusable-template-sync-pr.yml@v6
+    secrets: inherit

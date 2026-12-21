@@ -6,10 +6,11 @@ on:
 
 permissions:
   contents: write
+  packages: write
   pull-requests: write
   issues: write
 
 jobs:
   review:
-    uses: FaserF/repo-template/.github/workflows/reusable-pr-reviewer.yml@v5
+    uses: FaserF/repo-template/.github/workflows/reusable-pr-reviewer.yml@v6
     secrets: inherit

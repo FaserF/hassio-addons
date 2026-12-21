@@ -1,4 +1,4 @@
-/* FaserF Base Layer v5.0.0 (@layer faserf.base) */
+/* FaserF Base Layer v6.0.0 (@layer faserf.base) */
 @layer faserf.base {
   *,
   *::before,
@@ -84,6 +84,22 @@
 
   .faserf-safe-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Density tokens (comfortable default | compact) */
+  :root,
+  [data-density="comfortable"],
+  [data-faserf-density="comfortable"] {
+    --faserf-density-pad: var(--faserf-space-md, 1rem);
+    --faserf-density-gap: var(--faserf-space-sm, 0.75rem);
+    --faserf-density-row: 3.25rem;
+  }
+
+  [data-density="compact"],
+  [data-faserf-density="compact"] {
+    --faserf-density-pad: 0.625rem;
+    --faserf-density-gap: var(--faserf-space-xs, 0.5rem);
+    --faserf-density-row: 2.5rem;
   }
 
   /* Accessible minimum tap target (44x44px) */

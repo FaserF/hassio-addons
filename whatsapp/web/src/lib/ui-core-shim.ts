@@ -12,7 +12,7 @@ export const FASERF_OLED_STORAGE_KEY = "faserf-oled";
 export const FASERF_THEME_STORAGE_KEY = "faserf-theme";
 
 function normalizeTheme(raw: string | null): { theme: FaserfThemePreference; oled: boolean } {
-  if (raw === "light" || raw === "minimal") return { theme: "light", oled: false };
+  if (raw === "light" || raw === "light") return { theme: "light", oled: false };
   if (raw === "oled") return { theme: "dark", oled: true };
   if (raw === "glass" || raw === "dark") return { theme: "dark", oled: false };
   return { theme: "auto", oled: false };
@@ -45,7 +45,7 @@ export function applyTheme(
   if (typeof globalThis.document !== "undefined") {
     const el = globalThis.document.documentElement;
     el.setAttribute("data-faserf-theme", theme);
-    el.setAttribute("data-theme", oled && resolved === "dark" ? "oled" : resolved);
+    el.setAttribute("data-faserf-theme", oled && resolved === "dark" ? "oled" : resolved);
     if (oled && resolved === "dark") el.setAttribute("data-faserf-oled", "");
     else el.removeAttribute("data-faserf-oled");
     if (opts?.eco) el.setAttribute(FASERF_ECO_ATTR, opts.eco);

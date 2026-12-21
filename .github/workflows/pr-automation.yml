@@ -1,0 +1,18 @@
+name: PR Automation
+
+on:
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-pr-auto
+  cancel-in-progress: true
+
+jobs:
+  automate:
+    uses: FaserF/repo-template/.github/workflows/reusable-pr-automation.yml@v6
+    secrets: inherit

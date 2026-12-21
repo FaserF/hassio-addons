@@ -33,25 +33,56 @@ def invalidate_cli_version_cache() -> None:
     _cli_version_cache = (0.0, None)
 
 
+def _fallback_cli_version(agy_bin: str | None) -> str | None:
+    """Resolve CLI version from env or adjacent backup filenames when --version times out."""
+    env_ver = os.environ.get("AGY_CLI_VERSION", "").strip()
+    if env_ver:
+        return parse_cli_version(env_ver) or env_ver
+    if agy_bin:
+        try:
+            parent = Path(agy_bin).parent
+            backups = sorted(parent.glob("agy-bin.bak-*"), key=lambda p: p.stat().st_mtime, reverse=True)
+            for bak in backups:
+                ver = parse_cli_version(bak.name)
+                if ver:
+                    return ver
+        except OSError as exc:
+            logger.debug("Backup version fallback failed: %s", exc)
+    return None
+
+
+def get_cached_cli_version() -> str | None:
+    """Return cached CLI version immediately without blocking on subprocess execution."""
+    if _cli_version_cache[1]:
+        return _cli_version_cache[1]
+    return _fallback_cli_version(_native_agy_bin())
+
+
 def get_cli_version(*, force: bool = False) -> str | None:
     """Run `agy --version` and parse the installed CLI version (TTL-cached)."""
     global _cli_version_cache
     now = time.monotonic()
     if not force and _cli_version_cache[0] > 0 and (now - _cli_version_cache[0]) < _CLI_VERSION_CACHE_TTL:
-        return _cli_version_cache[1]
+        return _cli_version_cache[1] or _fallback_cli_version(_native_agy_bin())
     agy_bin = _native_agy_bin()
     if not agy_bin:
-        _cli_version_cache = (now, None)
-        return None
+        fallback = _fallback_cli_version(None)
+        _cli_version_cache = (now, fallback)
+        return fallback
     try:
-        proc = subprocess.run([agy_bin, "--version"], capture_output=True, text=True, timeout=10, check=False)
+        proc = subprocess.run([agy_bin, "--version"], capture_output=True, text=True, timeout=25, check=False)
         ver = parse_cli_version((proc.stdout or "") + "\n" + (proc.stderr or ""))
-        _cli_version_cache = (now, ver)
-        return ver
+        resolved = ver or _cli_version_cache[1] or _fallback_cli_version(agy_bin)
+        _cli_version_cache = (now, resolved)
+        return resolved
     except Exception as exc:
-        logger.warning("Failed to detect agy CLI version using %s: %s", agy_bin, exc)
-        _cli_version_cache = (now, _cli_version_cache[1])
-        return _cli_version_cache[1]
+        fallback = _cli_version_cache[1] or _fallback_cli_version(agy_bin)
+        if fallback:
+            logger.debug("agy CLI version probe using %s timed out/failed (%s); using %s", agy_bin, exc, fallback)
+        else:
+            logger.warning("Failed to detect agy CLI version using %s: %s", agy_bin, exc)
+        _cli_version_cache = (now, fallback)
+        return fallback
 
 
 def install_latest_cli() -> dict[str, object]:

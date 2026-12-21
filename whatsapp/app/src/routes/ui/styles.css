@@ -56,7 +56,7 @@
 }
 
 [data-faserf-theme='light'],
-[data-theme='light'] {
+[data-faserf-theme='light'] {
   --bg-app: #f0f2f5;
   --bg-sidebar: #ffffff;
   --bg-card: #ffffff;
@@ -1052,8 +1052,8 @@ body {
   -webkit-backdrop-filter: blur(12px);
   background: rgba(255, 255, 255, 0.85) !important;
 }
-html[data-theme='dark'] .sidebar-header,
-html[data-theme='dark'] .top-header {
+html[data-faserf-theme='dark'] .sidebar-header,
+html[data-faserf-theme='dark'] .top-header {
   background: rgba(17, 27, 33, 0.85) !important;
 }
 
@@ -1263,7 +1263,7 @@ html[data-theme='dark'] .top-header {
   color: #7a5f15;
 }
 
-html[data-theme='dark'] .banner-warning {
+html[data-faserf-theme='dark'] .banner-warning {
   background-color: rgba(255, 188, 0, 0.08);
   border: 1px solid rgba(255, 188, 0, 0.2);
   color: #ffe699;
@@ -1274,7 +1274,7 @@ html[data-theme='dark'] .banner-warning {
   font-size: 20px;
 }
 
-html[data-theme='dark'] .banner-warning-icon {
+html[data-faserf-theme='dark'] .banner-warning-icon {
   color: var(--warning);
 }
 
@@ -2296,7 +2296,7 @@ button > span,
   color: var(--text-bubble-in);
   border-bottom-left-radius: 4px;
 }
-[data-theme='light'] .msg-bubble-row.inbound .msg-bubble {
+[data-faserf-theme='light'] .msg-bubble-row.inbound .msg-bubble {
   border: 1px solid rgba(0, 0, 0, 0.06);
 }
 
@@ -2367,7 +2367,7 @@ button > span,
   color: var(--text-muted);
   opacity: 0.75;
 }
-[data-theme='light'] .chat-message-input::placeholder {
+[data-faserf-theme='light'] .chat-message-input::placeholder {
   color: #8696a0;
   opacity: 1;
 }
@@ -2569,7 +2569,7 @@ button > span,
 .msg-bubble-row.outbound .msg-quote {
   background: rgba(0, 0, 0, 0.18);
 }
-[data-theme='light'] .msg-quote {
+[data-faserf-theme='light'] .msg-quote {
   background: rgba(0, 0, 0, 0.06);
 }
 .msg-quote-sender {
@@ -2664,7 +2664,7 @@ button > span,
   text-decoration: none;
   color: inherit;
 }
-[data-theme='light'] .msg-media-doc {
+[data-faserf-theme='light'] .msg-media-doc {
   background: rgba(0, 0, 0, 0.06);
 }
 .msg-media-doc-icon {
@@ -2988,7 +2988,7 @@ button > span,
   background-color: rgba(255, 255, 255, 0.025);
 }
 
-html[data-theme='light'] .data-table tbody tr:hover {
+html[data-faserf-theme='light'] .data-table tbody tr:hover {
   background-color: rgba(0, 0, 0, 0.015);
 }
 
@@ -3001,7 +3001,7 @@ html[data-theme='light'] .data-table tbody tr:hover {
   margin: 4px 0;
   min-width: 240px;
 }
-[data-theme='light'] .msg-poll-card {
+[data-faserf-theme='light'] .msg-poll-card {
   background: rgba(0, 0, 0, 0.04);
   border-color: rgba(0, 0, 0, 0.08);
 }
@@ -3023,7 +3023,7 @@ html[data-theme='light'] .data-table tbody tr:hover {
   padding: 6px 10px;
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
-[data-theme='light'] .msg-poll-option {
+[data-faserf-theme='light'] .msg-poll-option {
   background: rgba(255, 255, 255, 0.6);
   border-color: rgba(0, 0, 0, 0.06);
 }
@@ -3575,9 +3575,9 @@ input[type='time'] {
   color-scheme: dark light;
 }
 
-html[data-theme='dark'] input[type='datetime-local'],
-html[data-theme='dark'] input[type='date'],
-html[data-theme='dark'] input[type='time'] {
+html[data-faserf-theme='dark'] input[type='datetime-local'],
+html[data-faserf-theme='dark'] input[type='date'],
+html[data-faserf-theme='dark'] input[type='time'] {
   color-scheme: dark !important;
   background-color: var(--bg-input, #1f2c34) !important;
 }

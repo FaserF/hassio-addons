@@ -74,7 +74,7 @@ export function App() {
   });
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.setAttribute("data-faserf-theme", theme);
     localStorage.setItem("wa_theme", theme);
   }, [theme]);
 

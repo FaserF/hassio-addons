@@ -1,0 +1,22 @@
+name: Maintenance & Artifact Cleanup
+
+on:
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: "0 2 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+  packages: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-maintenance
+  cancel-in-progress: true
+
+jobs:
+  maintenance:
+    uses: FaserF/repo-template/.github/workflows/reusable-maintenance.yml@v6
+    secrets: inherit

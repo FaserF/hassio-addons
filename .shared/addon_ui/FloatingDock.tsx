@@ -98,8 +98,11 @@ export function FloatingDock<T extends string>({
       initial={false}
       animate={{ y: isHidden ? 96 : 0, opacity: isHidden ? 0 : 1, scale: isHidden ? 0.94 : 1 }}
       transition={DOCK_SPRING}
-      style={{ pointerEvents: isHidden ? "none" : "auto" }}
-      className={`fixed inset-x-3 bottom-3 z-30 mx-auto flex max-w-lg items-center gap-2.5 sm:bottom-5 ${className}`}
+      style={{
+        pointerEvents: isHidden ? "none" : "auto",
+        bottom: "max(0.75rem, env(safe-area-inset-bottom, 0px))",
+      }}
+      className={`fixed inset-x-3 z-30 mx-auto flex max-w-lg items-center gap-2.5 ${className}`}
       aria-label="Primary navigation"
     >
       <div
@@ -124,7 +127,7 @@ export function FloatingDock<T extends string>({
                 onSelect(tab.id);
               }}
               aria-current={isActive ? "page" : undefined}
-              className={`relative z-10 flex min-w-0 flex-1 flex-col items-center justify-center rounded-full px-1 py-2 text-[11px] font-semibold transition-colors ${
+              className={`relative z-10 flex min-h-[44px] min-w-[44px] flex-1 flex-col items-center justify-center rounded-full px-1 py-2 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--faserf-focus-ring)] ${
                 isActive
                   ? "text-[var(--faserf-accent,#03a9f4)]"
                   : "text-[var(--secondary-text-color)] hover:text-[var(--primary-text-color)]"

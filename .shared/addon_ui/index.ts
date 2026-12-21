@@ -8,6 +8,7 @@ export { FaserfFooter, type FaserfFooterProps } from "./FaserfFooter";
 export { FloatingDock, type DockTabItem, type FloatingDockProps } from "./FloatingDock";
 export { GlassCard, type GlassCardProps } from "./GlassCard";
 export {
+  useAsyncView,
   useNetworkResilience,
   useOptimisticState,
   usePerformanceEngine,
@@ -15,6 +16,8 @@ export {
   useSilentPolling,
   useTableScrollIndicators,
   useUrlState,
+  type UseAsyncViewOptions,
+  type UseAsyncViewResult,
   type UseNetworkResilienceOptions,
   type UseScrollChromeOptions,
   type UseSilentPollingOptions,
@@ -75,6 +78,7 @@ export {
   type FaserfThemePreference,
 } from "./theme";
 export {
+  AsyncView,
   Card,
   CoreToast,
   DataTable,
@@ -84,6 +88,7 @@ export {
   Stat,
   StatusBanner,
   ThemeSwitch,
+  type AsyncViewProps,
   type CardProps,
   type CoreToastProps,
   type DataTableProps,
@@ -94,6 +99,36 @@ export {
   type StatusBannerProps,
   type ThemeSwitchProps,
 } from "./UiCoreWrappers";
+export {
+  FASERF_MISSING,
+  errorMessage,
+  fmtBytes,
+  fmtCurrency,
+  fmtDate,
+  fmtDateTime,
+  fmtDuration,
+  fmtNumber,
+  fmtPercent,
+  fmtRelative,
+  fmtValue,
+  isAsyncViewState,
+  isMissing,
+  matchAsyncView,
+  resolveAsyncViewState,
+  resolveLocale,
+  type AsyncViewHandlers,
+  type AsyncViewInput,
+  type AsyncViewState,
+  type AsyncViewStatus,
+  type FaserfBytesOptions,
+  type FaserfDateFormatOptions,
+  type FaserfDateInput,
+  type FaserfDurationOptions,
+  type FaserfFormatBase,
+  type FaserfLocaleSource,
+  type FaserfNumberFormatOptions,
+  type FaserfRelativeOptions,
+} from "@faserf/ui-core";
 export { BentoKpiCard, type BentoKpiCardProps } from "./BentoKpiCard";
 export { CommandPalette, type AddonCommandItem, type CommandPaletteProps } from "./CommandPalette";
 export { PrivacyValue, type PrivacyValueProps } from "./PrivacyValue";

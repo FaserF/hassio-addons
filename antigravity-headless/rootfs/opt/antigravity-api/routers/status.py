@@ -13,7 +13,7 @@ from agy_generate_api import prune_orphaned_summaries, run_generate
 from agy_quota_probe import load_family_config, save_family_config
 from agy_watchdog import get_resume_state, inspect_unfinished_tasks, resume_conversation, set_auto_resume_enabled
 from cli_capabilities import build_capabilities_snapshot
-from cli_updater import get_cli_version, install_latest_cli
+from cli_updater import get_cached_cli_version, get_cli_version, install_latest_cli
 from cluster_sync import (
     get_cluster_snapshot,
     import_accounts_map,
@@ -42,6 +42,41 @@ router = APIRouter(tags=["status"])
 _START_TS = time.time()
 _LAST_QUOTAS: dict[str, Any] = {}
 _LAST_USAGE: dict[str, Any] = {}
+_QUOTA_REFRESH_TASK: asyncio.Task[None] | None = None
+_CLI_VER_REFRESH_TASK: asyncio.Task[None] | None = None
+
+
+def _schedule_quota_refresh() -> None:
+    """Start a deduplicated background quota probe without blocking /status."""
+    global _QUOTA_REFRESH_TASK
+    if _QUOTA_REFRESH_TASK is not None and not _QUOTA_REFRESH_TASK.done():
+        return
+
+    async def _run() -> None:
+        global _LAST_QUOTAS
+        try:
+            quotas = await asyncio.wait_for(asyncio.to_thread(probe_all_accounts_quota), timeout=30.0)
+            if isinstance(quotas, dict):
+                _LAST_QUOTAS = quotas
+        except Exception as exc:
+            logger.debug("Background quota probe skipped (%s): %s", type(exc).__name__, exc)
+
+    _QUOTA_REFRESH_TASK = asyncio.create_task(_run())
+
+
+def _schedule_cli_version_refresh() -> None:
+    """Start a deduplicated background CLI version check without blocking /health."""
+    global _CLI_VER_REFRESH_TASK
+    if _CLI_VER_REFRESH_TASK is not None and not _CLI_VER_REFRESH_TASK.done():
+        return
+
+    async def _run() -> None:
+        try:
+            await asyncio.to_thread(get_cli_version)
+        except Exception as exc:
+            logger.debug("Background CLI version probe skipped (%s): %s", type(exc).__name__, exc)
+
+    _CLI_VER_REFRESH_TASK = asyncio.create_task(_run())
 
 
 async def _collect_status_payload(request: Request) -> dict[str, Any]:
@@ -50,14 +85,20 @@ async def _collect_status_payload(request: Request) -> dict[str, Any]:
     acp = request.app.state.acp_client
     sdk = request.app.state.sdk_runner
     hc = request.app.state.http_client
-    try:
-        quotas = await asyncio.wait_for(asyncio.to_thread(probe_all_accounts_quota), timeout=8.0)
-        if isinstance(quotas, dict):
-            _LAST_QUOTAS = quotas
-    except Exception as exc:
-        logger.warning("Status quota probe timed out or failed, using cached snapshot: %s", exc)
-        quotas = _LAST_QUOTAS or {"ok": True, "accounts": [], "account_quotas": {}}
-    cli_ver = await asyncio.to_thread(get_cli_version)
+    if _LAST_QUOTAS:
+        quotas = _LAST_QUOTAS
+        _schedule_quota_refresh()
+    else:
+        try:
+            quotas = await asyncio.wait_for(asyncio.to_thread(probe_all_accounts_quota), timeout=15.0)
+            if isinstance(quotas, dict):
+                _LAST_QUOTAS = quotas
+        except Exception as exc:
+            logger.debug("Initial status quota probe timed out (%s), using empty snapshot", type(exc).__name__)
+            _schedule_quota_refresh()
+            quotas = _LAST_QUOTAS or {"ok": True, "accounts": [], "account_quotas": {}}
+    cli_ver = get_cached_cli_version()
+    _schedule_cli_version_refresh()
     try:
         unfinished = await asyncio.wait_for(asyncio.to_thread(inspect_unfinished_tasks, CLI_DATA_DIR), timeout=2.0)
     except Exception as exc:
@@ -106,7 +147,8 @@ async def _collect_status_payload(request: Request) -> dict[str, Any]:
 async def health(request: Request) -> dict[str, Any]:
     acp = request.app.state.acp_client
     sdk = request.app.state.sdk_runner
-    cli_ver = await asyncio.to_thread(get_cli_version)
+    cli_ver = get_cached_cli_version()
+    _schedule_cli_version_refresh()
     running = bool(getattr(acp, "is_running", False))
     return {
         "ok": True,
@@ -208,7 +250,8 @@ async def api_login_account(request: Request) -> JSONResponse:
     if action == "status":
         return JSONResponse({"ok": True, **mgr.snapshot()})
     if action == "cancel":
-        return JSONResponse({"ok": True, **await mgr.cancel(broadcast)})
+        await mgr.cancel(broadcast)
+        return JSONResponse({"ok": True, **mgr.snapshot()})
     res = await mgr.start(broadcast)
     return JSONResponse({"ok": res.get("status") != "error", **res})
 

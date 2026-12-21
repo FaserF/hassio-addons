@@ -10,5 +10,5 @@ permissions:
 
 jobs:
   close-fixed:
-    uses: FaserF/repo-template/.github/workflows/reusable-close-fixed-issues.yml@v5
+    uses: FaserF/repo-template/.github/workflows/reusable-close-fixed-issues.yml@v6
     secrets: inherit

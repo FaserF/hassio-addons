@@ -24,6 +24,8 @@ export interface ResponsiveAppShellProps<T extends string = string> {
   sidebarFooter?: ReactNode;
   headerLeft?: ReactNode;
   headerActions?: ReactNode;
+  pageTitle?: string;
+  pageSubtitle?: string;
   banners?: ReactNode;
   backdrop?: ReactNode;
   rightDrawer?: ReactNode;
@@ -61,6 +63,8 @@ export function ResponsiveAppShell<T extends string>({
   sidebarFooter,
   headerLeft,
   headerActions,
+  pageTitle,
+  pageSubtitle,
   banners,
   backdrop,
   rightDrawer,
@@ -79,6 +83,7 @@ export function ResponsiveAppShell<T extends string>({
   return (
     <div
       data-density={density}
+      data-faserf-density={density}
       data-amoled={amoled ? "true" : undefined}
       className={`relative flex h-dvh w-full flex-col overflow-hidden bg-[var(--faserf-bg)] text-[var(--faserf-text)] ${className}`}
     >
@@ -111,7 +116,7 @@ export function ResponsiveAppShell<T extends string>({
               type="button"
               onClick={() => setSidebarCollapsed((v) => !v)}
               aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[var(--faserf-text-muted)] transition hover:bg-[var(--faserf-glass-surface-2)] hover:text-[var(--faserf-text)]"
+              className="grid min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-lg text-[var(--faserf-text-muted)] transition hover:bg-[var(--faserf-glass-surface-2)] hover:text-[var(--faserf-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--faserf-focus-ring)]"
             >
               {sidebarCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
             </button>
@@ -127,7 +132,7 @@ export function ResponsiveAppShell<T extends string>({
                   onClick={() => (item.onClick ? item.onClick() : onSelectTab(item.id))}
                   title={sidebarCollapsed ? item.label : undefined}
                   aria-current={isActive ? "page" : undefined}
-                  className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all ${
+                  className={`group flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--faserf-focus-ring)] ${
                     isActive
                       ? "bg-[color-mix(in_oklch,var(--faserf-accent)_18%,transparent)] text-[var(--faserf-text)] shadow-[inset_0_1px_0_var(--faserf-glass-highlight)]"
                       : "text-[var(--faserf-text-muted)] hover:bg-[var(--faserf-glass-surface-2)] hover:text-[var(--faserf-text)]"
@@ -174,7 +179,10 @@ export function ResponsiveAppShell<T extends string>({
 
         {/* Center Column: Header + Scrollable Canvas */}
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-[var(--faserf-glass-border)] bg-[var(--faserf-glass-surface-1,var(--faserf-glass-bg))] px-3 backdrop-blur-2xl sm:h-16 sm:px-5">
+          <header
+            style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
+            className="sticky top-0 z-20 flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-[var(--faserf-glass-border)] bg-[var(--faserf-glass-surface-1,var(--faserf-glass-bg))] px-3 backdrop-blur-2xl sm:min-h-16 sm:px-5"
+          >
             <div className="flex min-w-0 flex-1 items-center gap-2.5">
               <div className="flex items-center gap-2 lg:hidden">
                 {brandIcon && (
@@ -184,14 +192,39 @@ export function ResponsiveAppShell<T extends string>({
                 )}
               </div>
               {headerLeft ?? (
-                <div className="min-w-0 lg:hidden">
-                  <h1 className="truncate text-sm font-bold tracking-tight">{brandTitle}</h1>
-                  {brandSubtitle && (
-                    <p className="truncate text-[10px] text-[var(--faserf-text-muted)]">{brandSubtitle}</p>
+                <div className="min-w-0">
+                  <h1 className="truncate text-sm font-bold tracking-tight sm:text-base">{pageTitle ?? brandTitle}</h1>
+                  {(pageSubtitle ?? brandSubtitle) && (
+                    <p className="truncate text-xs text-[var(--faserf-text-muted)]">{pageSubtitle ?? brandSubtitle}</p>
                   )}
                 </div>
               )}
             </div>
+            {/* Tablet/Desktop Top Pill Nav (641px..1023px before sidebar appears) */}
+            <nav
+              aria-label="Primary navigation"
+              className="hidden items-center gap-1 rounded-full border border-[var(--faserf-glass-border)] bg-[var(--faserf-glass-surface-2,var(--faserf-surface-2))] p-1 min-[641px]:flex lg:hidden"
+            >
+              {navItems.map((item) => {
+                const isActive = item.active ?? item.id === activeTab;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => (item.onClick ? item.onClick() : onSelectTab(item.id))}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--faserf-focus-ring)] ${
+                      isActive
+                        ? "bg-[var(--faserf-accent-soft)] text-[var(--faserf-accent-text)]"
+                        : "text-[var(--faserf-text-muted)] hover:text-[var(--faserf-text)]"
+                    }`}
+                  >
+                    <span className="shrink-0">{item.icon}</span>
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
             {headerActions && <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">{headerActions}</div>}
           </header>
 
@@ -240,13 +273,13 @@ export function ResponsiveAppShell<T extends string>({
         </div>
       )}
 
-      {/* Mobile Mini-Bar + FloatingDock */}
+      {/* Mobile Mini-Bar + FloatingDock (<=640px) */}
       {mobileMiniBar && (
-        <div className="pointer-events-none fixed right-0 bottom-[76px] left-0 z-30 px-3 lg:hidden">
+        <div className="pointer-events-none fixed right-0 bottom-[calc(76px+env(safe-area-inset-bottom,0px))] left-0 z-30 px-3 min-[641px]:hidden">
           <div className="pointer-events-auto">{mobileMiniBar}</div>
         </div>
       )}
-      <div className="lg:hidden">
+      <div className="min-[641px]:hidden">
         <FloatingDock tabs={dockTabs} activeTab={activeTab} onSelect={onSelectTab} actionButton={dockActionButton} />
       </div>
     </div>

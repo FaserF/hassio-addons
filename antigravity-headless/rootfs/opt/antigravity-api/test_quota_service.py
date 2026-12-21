@@ -70,3 +70,38 @@ def test_present_account_strips_past_resets_and_available_at_for_healthy() -> No
     assert exhausted["status"] == "quota_exhausted"
     assert exhausted["available_at"] == "2099-02-01T00:00:00Z"
     assert exhausted["gemini_reset"] is None
+
+
+def test_ha_addon_base_lazy_import_and_cli_version_fallback() -> None:
+    addon_root = API_DIR.parents[2]
+    if str(addon_root) not in sys.path:
+        sys.path.insert(0, str(addon_root))
+    import ha_addon_base  # noqa: F401
+
+    assert hasattr(ha_addon_base, "__getattr__")
+
+    # Verify proxy routes exclude duplicate schema entries.
+    ttyd_src = (API_DIR / "routers" / "ttyd_proxy.py").read_text(encoding="utf-8")
+    hub_src = (API_DIR / "routers" / "hub_proxy.py").read_text(encoding="utf-8")
+    assert "include_in_schema=False" in ttyd_src
+    assert "include_in_schema=False" in hub_src
+
+    # Verify get_cached_cli_version reads AGY_CLI_VERSION fallback without blocking.
+    import os
+
+    old_env = os.environ.get("AGY_CLI_VERSION")
+    os.environ["AGY_CLI_VERSION"] = "1.6.1"
+    try:
+        probe_mod = sys.modules["agy_quota_probe"]
+        probe_mod.parse_cli_version = lambda s: s.strip() or None  # type: ignore[attr-defined]
+        spec = importlib.util.spec_from_file_location("cli_updater_test_mod", API_DIR / "cli_updater.py")
+        assert spec and spec.loader
+        cu = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cu)
+        assert cu.get_cached_cli_version() == "1.6.1"
+    finally:
+        if old_env is None:
+            os.environ.pop("AGY_CLI_VERSION", None)
+        else:
+            os.environ["AGY_CLI_VERSION"] = old_env
+

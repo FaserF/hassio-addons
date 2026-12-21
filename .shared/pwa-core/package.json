@@ -1,7 +1,7 @@
 {
   "name": "@faserf/pwa-core",
-  "version": "3.0.0",
-  "description": "Zero-dependency FaserF PWA, Offline Mutation Queue, Network Supervisor, Adaptive Performance Engine & Dynamic Status Favicon",
+  "version": "6.0.0",
+  "description": "Framework-agnostic FaserF v6 PWA preset, SW lifecycle helper, offline template, Offline Mutation Queue, Network Supervisor, Adaptive Performance Engine & Dynamic Status Favicon",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -13,6 +13,18 @@
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
+  },
+  "peerDependencies": {
+    "@faserf/tokens": "^6.0.0",
+    "vite-plugin-pwa": "^1.0.0 || ^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@faserf/tokens": {
+      "optional": true
+    },
+    "vite-plugin-pwa": {
+      "optional": true
+    }
   },
   "exports": {
     ".": {
@@ -35,11 +47,24 @@
       "types": "./dist/favicon-status.d.ts",
       "import": "./dist/favicon-status.js"
     },
+    "./pwa-colors": {
+      "types": "./dist/pwa-colors.d.ts",
+      "import": "./dist/pwa-colors.js"
+    },
     "./vite-pwa-preset": {
       "types": "./dist/vite-pwa-preset.d.ts",
       "import": "./dist/vite-pwa-preset.js"
     },
-    "./sw-custom.js": "./src/sw-custom.js"
+    "./register-sw": {
+      "types": "./dist/register-sw.d.ts",
+      "import": "./dist/register-sw.js"
+    },
+    "./pwa-head": {
+      "types": "./dist/pwa-head.d.ts",
+      "import": "./dist/pwa-head.js"
+    },
+    "./sw-custom.js": "./src/sw-custom.js",
+    "./offline.html": "./src/offline.html"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.build.json --noEmit",
@@ -47,6 +72,7 @@
   },
   "files": [
     "dist/",
-    "src/sw-custom.js"
+    "src/sw-custom.js",
+    "src/offline.html"
   ]
 }

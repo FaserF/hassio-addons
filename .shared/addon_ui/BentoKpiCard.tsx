@@ -1,4 +1,5 @@
 import React from "react";
+import { fmtValue } from "@faserf/ui-core";
 
 export interface BentoKpiCardProps {
   label: string;
@@ -61,7 +62,11 @@ export function BentoKpiCard({
           </span>
         ) : null}
       </div>
-      <div className="faserf-num text-xl font-extrabold tracking-tight">{value}</div>
+      <div className="faserf-num text-xl font-extrabold tracking-tight">
+        {typeof value === "string" || typeof value === "number" || value === null || value === undefined
+          ? fmtValue(value)
+          : value}
+      </div>
       <div className="mt-auto flex items-center justify-between gap-2 pt-0.5">
         <span className="truncate text-xs opacity-65">{sub}</span>
         {poly ? (
@@ -74,12 +79,12 @@ export function BentoKpiCard({
   );
 
   const base =
-    "faserf-glass flex min-w-0 flex-col gap-1 rounded-2xl p-3.5 text-left transition-transform duration-150 hover:-translate-y-0.5 " +
+    "flex min-w-0 flex-col gap-1 rounded-[var(--faserf-radius-lg,18px)] border border-[var(--faserf-border)] bg-[var(--faserf-surface)] p-[var(--faserf-density-pad,1rem)] text-left shadow-[var(--faserf-shadow-1)] transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--faserf-focus-ring)] " +
     className;
 
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className={`${base} cursor-pointer`}>
+      <button type="button" onClick={onClick} className={`${base} min-h-[var(--faserf-tap-min,44px)] cursor-pointer`}>
         {content}
       </button>
     );

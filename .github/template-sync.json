@@ -1,4 +1,5 @@
 {
+  "has_addon_ui": true,
   "scripts": {
     "ai_context_helpers.py": "2.0.0",
     "ai_critic_gate.py": "2.0.0",
@@ -7,20 +8,28 @@
     "changelog_lib.py": "1.5.0",
     "check_encoding.py": "1.5.0",
     "check_private_data.py": "1.5.0",
-    "check_template_drift.py": "1.5.0",
+    "check_template_drift.py": "2.0.0",
+    "ci_matrix_detect.py": "3.0.0",
+    "collect_stats.py": "3.0.0",
     "generate_changelog.py": "1.5.0",
+    "generate_manifest.py": "3.0.0",
+    "generate_pwa_assets.py": "5.0.0",
     "ha_config_flow_sync.py": "1.0.0",
+    "ha_health_audit.py": "1.0.0",
+    "mcphub_adb_deploy.py": "5.0.0",
     "pr_reviewer.py": "2.0.0",
+    "preflight.py": "3.0.0",
     "release_details.py": "1.5.0",
     "release_sync.py": "1.5.0",
-    "render_readme.py": "1.5.0",
+    "render_readme.py": "2.0.0",
     "scaffold_lib.py": "1.5.0",
     "smart_beta.py": "1.5.0",
+    "test_api_smoke.py": "3.0.0",
     "update_templates.py": "1.5.0",
     "version_manager.py": "1.5.0",
     "workflow_error_reporter.py": "1.5.0"
   },
-  "sync_tool_version": "1.5.0",
-  "template_ref": "v5",
+  "sync_tool_version": "6.0.0",
+  "template_ref": "v6",
   "template_repo": "FaserF/repo-template"
 }
