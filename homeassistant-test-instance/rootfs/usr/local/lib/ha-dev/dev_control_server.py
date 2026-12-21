@@ -215,9 +215,7 @@ def create_app(control_token: str | None = None) -> web.Application:
         SYNC_PENDING_FILE.parent.mkdir(parents=True, exist_ok=True)
         SYNC_PENDING_FILE.write_text("1", encoding="utf-8")
         restarted = _restart_hass()
-        return web.json_response(
-            {"ok": True, "scheduled_sync": True, "restarted": restarted}
-        )
+        return web.json_response({"ok": True, "scheduled_sync": True, "restarted": restarted})
 
     async def deploy_integration(request: web.Request) -> web.Response:
         if not _check_auth(request, token):
