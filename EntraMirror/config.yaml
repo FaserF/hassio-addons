@@ -71,4 +71,4 @@ schema:
   mcp_resource_uri: url?
   mcp_oidc_default_scope: str?
   first_admin_password: password?
-stage: stable
+stage: experimental

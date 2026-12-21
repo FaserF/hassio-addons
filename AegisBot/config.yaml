@@ -98,4 +98,4 @@ schema:
   mcp_auth_mode: list(hybrid|oidc|apikey)?
   mcp_resource_uri: url?
   mcp_oidc_default_scope: str?
-stage: stable
+stage: experimental

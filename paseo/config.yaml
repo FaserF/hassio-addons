@@ -66,5 +66,5 @@ schema:
   max_memory_mb: "int?"
   cpu_priority: "list(normal|low|idle)?"
   log_level: "list(trace|debug|info|notice|warning|error|fatal)?"
-stage: stable
+stage: experimental
 image: "ghcr.io/faserf/hassio-addons-paseo-{arch}"

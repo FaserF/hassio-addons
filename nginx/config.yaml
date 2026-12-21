@@ -147,4 +147,4 @@ ports_description:
   80/tcp: Web interface http
   443/tcp: SSL Web interface
   8097/tcp: Media stream gateway & rclone proxy
-stage: stable
+stage: experimental

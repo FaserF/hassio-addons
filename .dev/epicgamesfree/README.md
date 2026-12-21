@@ -8,7 +8,7 @@
 > All functionality has been replaced natively by **[FaserF/ha-gamesfree](https://github.com/FaserF/ha-gamesfree)**.
 <!-- /DEPRECATION_NOTICE -->
 
-<img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/epicgamesfree/logo.png" width="100" alt="Logo" />
+<img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/.dev/epicgamesfree/logo.png" width="100" alt="Logo" />
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_epicgamesfree)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
@@ -17,7 +17,7 @@
 
 > [DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-gamesfree Home Assistant integration.
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/epicgamesfree/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/epicgamesfree/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/.dev/epicgamesfree/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.dev/epicgamesfree/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 
