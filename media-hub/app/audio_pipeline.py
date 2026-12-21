@@ -133,7 +133,9 @@ class AudioPipeline:
                 uuid_str = str(cc.uuid)
                 info = getattr(cc, "cast_info", None)
                 name = str(getattr(info, "friendly_name", None) or getattr(cc, "name", None) or uuid_str).strip()
-                model = str(getattr(info, "model_name", None) or getattr(cc, "model_name", None) or "Chromecast").strip()
+                model = str(
+                    getattr(info, "model_name", None) or getattr(cc, "model_name", None) or "Chromecast"
+                ).strip()
                 self._cast_devices[uuid_str] = cc
                 devices.append(
                     {

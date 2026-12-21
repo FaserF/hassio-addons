@@ -47,9 +47,7 @@ def build_cast_router(state: Any, get_user: Any) -> APIRouter:
         devices: list[dict[str, Any]] = []
         seen_names: set[str] = set()
         seen_hosts: set[str] = set()
-        local_casts = await asyncio.to_thread(
-            state.audio.discover_chromecasts, 3.5, force_refresh=refresh
-        )
+        local_casts = await asyncio.to_thread(state.audio.discover_chromecasts, 3.5, force_refresh=refresh)
         for cc in local_casts:
             name_norm = _norm_name(str(cc.get("name") or ""))
             if name_norm:

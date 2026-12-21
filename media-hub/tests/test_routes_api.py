@@ -90,7 +90,13 @@ def test_cast_deduplication_local_wins_and_hides_virtual(monkeypatch: object) ->
     class _FakeAudio:
         def discover_chromecasts(self, timeout: float = 3.5, *, force_refresh: bool = False) -> list[dict]:
             return [
-                {"id": "uuid-tv", "name": "Wohnzimmer TV", "model": "Smart TV Pro", "host": "192.168.1.85", "port": 8009},
+                {
+                    "id": "uuid-tv",
+                    "name": "Wohnzimmer TV",
+                    "model": "Smart TV Pro",
+                    "host": "192.168.1.85",
+                    "port": 8009,
+                },
                 {"id": "uuid-bath", "name": "Bad Speaker", "model": "Nest Mini", "host": "192.168.1.99", "port": 8009},
             ]
 
@@ -99,9 +105,21 @@ def test_cast_deduplication_local_wins_and_hides_virtual(monkeypatch: object) ->
 
         def json(self) -> list[dict]:
             return [
-                {"entity_id": "media_player.smart_tv_pro", "state": "off", "attributes": {"friendly_name": "Wohnzimmer TV"}},
-                {"entity_id": "media_player.office_sonos", "state": "idle", "attributes": {"friendly_name": "Office Sonos"}},
-                {"entity_id": "media_player.jellyha_jellyfin_user_fabian", "state": "idle", "attributes": {"friendly_name": "JellyHA User"}},
+                {
+                    "entity_id": "media_player.smart_tv_pro",
+                    "state": "off",
+                    "attributes": {"friendly_name": "Wohnzimmer TV"},
+                },
+                {
+                    "entity_id": "media_player.office_sonos",
+                    "state": "idle",
+                    "attributes": {"friendly_name": "Office Sonos"},
+                },
+                {
+                    "entity_id": "media_player.jellyha_jellyfin_user_fabian",
+                    "state": "idle",
+                    "attributes": {"friendly_name": "JellyHA User"},
+                },
             ]
 
     class _FakeClient:
