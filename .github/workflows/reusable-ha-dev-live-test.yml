@@ -121,15 +121,16 @@ jobs:
             -d "{\"repo\":\"$REPO_NAME\",\"ref\":\"$REF\",\"domain\":\"$DOMAIN\"}" \
             "$BASE_URL/_dev_control/deploy-integration"
           echo ""
-          sleep 5
-          for i in $(seq 1 24); do
-            if curl -fsS --max-time 95 -H "Authorization: Bearer $HA_DEV_TOKEN" "$BASE_URL/api/" >/dev/null 2>&1; then
-              echo "HA Dev is back online after ${i}x5s."
+          sleep 10
+          for i in $(seq 1 36); do
+            STATE=$(curl -fsS --max-time 15 -H "Authorization: Bearer $HA_DEV_TOKEN" "$BASE_URL/api/config" 2>/dev/null | jq -r '.state // ""' || echo "")
+            if [ "$STATE" = "RUNNING" ]; then
+              echo "HA Dev is back online (state=RUNNING) after ${i}x5s."
               exit 0
             fi
             sleep 5
           done
-          echo "::warning::HA Dev did not return within 120s after deploy."
+          echo "::warning::HA Dev did not reach state=RUNNING within 180s after deploy."
           exit 1
 
       - name: Verify HA Dev health and error logs
