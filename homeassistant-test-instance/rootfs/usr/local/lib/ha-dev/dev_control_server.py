@@ -28,6 +28,7 @@ CONFIG_DIR = Path(os.getenv("HA_DEV_CONFIG_DIR", "/data/homeassistant"))
 SYNC_SCRIPT = Path("/usr/local/lib/ha-dev/sync_from_prod.py")
 HASS_PID_FILE = Path("/run/hass.pid")
 LAST_SYNC_FILE = Path("/data/.last_sync")
+SYNC_PENDING_FILE = Path("/run/sync.pending")
 _LAST_ACTIVITY_TS: float = time.time()
 
 
@@ -210,11 +211,12 @@ def create_app(control_token: str | None = None) -> web.Application:
         if not _check_auth(request, token):
             return web.json_response({"error": "unauthorized"}, status=401)
         touch_activity()
-        rc, output = await asyncio.to_thread(_run_sync)
-        restarted = _restart_hass() if rc == 0 else False
+        # Schedule atomic stop-before-sync so hass never flushes stale .storage/ over rsynced files
+        SYNC_PENDING_FILE.parent.mkdir(parents=True, exist_ok=True)
+        SYNC_PENDING_FILE.write_text("1", encoding="utf-8")
+        restarted = _restart_hass()
         return web.json_response(
-            {"ok": rc == 0, "returncode": rc, "restarted": restarted, "output": output[-4000:]},
-            status=200 if rc == 0 else 500,
+            {"ok": True, "scheduled_sync": True, "restarted": restarted}
         )
 
     async def deploy_integration(request: web.Request) -> web.Response:
@@ -301,10 +303,10 @@ async def _scheduler_loop() -> None:
             continue
         if cron_matches(schedule, now):
             last_minute = key
-            print(f"INFO: Running scheduled prod->dev sync ({schedule})", flush=True)
-            rc, _ = await asyncio.to_thread(_run_sync)
-            if rc == 0:
-                _restart_hass()
+            print(f"INFO: Scheduling atomic prod->dev sync ({schedule})", flush=True)
+            SYNC_PENDING_FILE.parent.mkdir(parents=True, exist_ok=True)
+            SYNC_PENDING_FILE.write_text("1", encoding="utf-8")
+            _restart_hass()
 
 
 async def _run_server() -> None:

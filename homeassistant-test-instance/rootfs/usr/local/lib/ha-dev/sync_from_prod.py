@@ -29,6 +29,8 @@ EXCLUDED_PATTERNS = (
     "deps/",
     "storage_pre_restore_backup/",
     "*.bak*",
+    "tmp*",
+    "ip_bans.yaml",
 )
 
 FORBIDDEN_DEV_DBS = {"home", "homeassistant"}
@@ -224,21 +226,56 @@ def update_core_config(
         _save_json(path, data)
 
 
+def ensure_unique_dev_uuid(config_dir: Path) -> str:
+    """Persist a dedicated instance UUID in dev so Zeroconf never collides with prod."""
+    uuid_backup = config_dir.parent / ".dev_uuid"
+    if uuid_backup.is_file():
+        dev_uuid = uuid_backup.read_text(encoding="utf-8").strip()
+    else:
+        dev_uuid = ""
+    if not re.fullmatch(r"[0-9a-f]{32}", dev_uuid):
+        dev_uuid = uuid.uuid4().hex
+        uuid_backup.parent.mkdir(parents=True, exist_ok=True)
+        uuid_backup.write_text(dev_uuid, encoding="utf-8")
+    core_uuid_path = config_dir / ".storage" / "core.uuid"
+    _save_json(
+        core_uuid_path,
+        {"version": 1, "minor_version": 1, "key": "core.uuid", "data": {"uuid": dev_uuid}},
+    )
+    return dev_uuid
+
+
+def _merge_unique(existing: Any, additions: list[str]) -> list[str]:
+    result: list[str] = []
+    seen: set[str] = set()
+    for item in (existing if isinstance(existing, list) else []) + additions:
+        s = str(item).strip()
+        if s and s not in seen:
+            seen.add(s)
+            result.append(s)
+    return result
+
+
 def update_http_storage(
     config_dir: Path,
     trusted_proxies: list[str],
     ip_ban_enabled: bool = True,
     login_attempts_threshold: int = 5,
+    cors_origins: list[str] | None = None,
 ) -> None:
-    """Update .storage/http with proxy and security hardening settings (v1 & v3)."""
+    """Update .storage/http with proxy, CORS, and security hardening settings (v1 & v3)."""
     path = config_dir / ".storage" / "http"
     data = _load_json(path) or {"version": 1, "minor_version": 1, "key": "http", "data": {}}
     http_cfg = data.setdefault("data", {})
     target = http_cfg["stable"] if isinstance(http_cfg.get("stable"), dict) else http_cfg
     target["use_x_forwarded_for"] = True
-    target["trusted_proxies"] = trusted_proxies
+    target["trusted_proxies"] = _merge_unique(target.get("trusted_proxies"), trusted_proxies)
     target["ip_ban_enabled"] = ip_ban_enabled
     target["login_attempts_threshold"] = login_attempts_threshold
+    if cors_origins:
+        target["cors_allowed_origins"] = _merge_unique(
+            target.get("cors_allowed_origins"), cors_origins
+        )
     _save_json(path, data)
 
 
@@ -484,19 +521,25 @@ def main(argv: list[str] | None = None) -> int:
         disable_automations(target_dir)
         print("INFO: Ensured automations are disabled", flush=True)
 
+    ext_url = os.getenv("EXTERNAL_URL", "")
+    int_url = os.getenv("INTERNAL_URL", "")
     update_core_config(
         target_dir,
         instance_name=os.getenv("INSTANCE_NAME", ""),
-        external_url=os.getenv("EXTERNAL_URL", ""),
-        internal_url=os.getenv("INTERNAL_URL", ""),
+        external_url=ext_url,
+        internal_url=int_url,
     )
 
+    ensure_unique_dev_uuid(target_dir)
+
+    cors_origins = [u.rstrip("/") for u in (ext_url, int_url) if u.startswith(("http://", "https://"))]
     proxies = _split_csv(os.getenv("TRUSTED_PROXIES", "127.0.0.1,::1,172.30.32.0/23,100.64.0.0/10"))
     update_http_storage(
         target_dir,
         trusted_proxies=proxies,
         ip_ban_enabled=os.getenv("IP_BAN_ENABLED", "true").lower() == "true",
         login_attempts_threshold=int(os.getenv("LOGIN_ATTEMPTS_THRESHOLD", "5")),
+        cors_origins=cors_origins,
     )
 
     disabled_domains = _split_csv(os.getenv("DISABLE_INTEGRATIONS", ""))

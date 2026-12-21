@@ -264,3 +264,64 @@ def test_ensure_dev_admin_user_creates_and_rotates(tmp_path: Path) -> None:
     assert len(auth["data"]["users"]) == 1
     assert auth["data"]["users"][0]["group_ids"] == ["system-admin"]
     assert len(auth["data"]["credentials"]) == 1
+
+
+def test_ensure_unique_dev_uuid_persists_and_overrides_prod(tmp_path: Path) -> None:
+    storage = tmp_path / ".storage"
+    storage.mkdir()
+    prod_uuid = "50a0f35bd4c1413797f29d835922c31d"
+    (storage / "core.uuid").write_text(json.dumps({"data": {"uuid": prod_uuid}}), encoding="utf-8")
+
+    u1 = sync_mod.ensure_unique_dev_uuid(tmp_path)
+    u2 = sync_mod.ensure_unique_dev_uuid(tmp_path)
+    assert u1 == u2
+    assert u1 != prod_uuid
+    stored = json.loads((storage / "core.uuid").read_text(encoding="utf-8"))
+    assert stored["data"]["uuid"] == u1
+
+
+def test_http_storage_v3_merges_proxies_and_cors(tmp_path: Path) -> None:
+    storage = tmp_path / ".storage"
+    storage.mkdir()
+    (storage / "http").write_text(
+        json.dumps(
+            {
+                "version": 3,
+                "key": "http",
+                "data": {
+                    "stable": {
+                        "trusted_proxies": ["127.0.0.1/32"],
+                        "cors_allowed_origins": ["https://cast.home-assistant.io"],
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    sync_mod.update_http_storage(
+        tmp_path,
+        ["100.64.0.0/10", "127.0.0.1/32"],
+        True,
+        5,
+        cors_origins=["https://dev.ha.example"],
+    )
+    out = json.loads((storage / "http").read_text(encoding="utf-8"))
+    assert out["data"]["stable"]["trusted_proxies"] == ["127.0.0.1/32", "100.64.0.0/10"]
+    assert out["data"]["stable"]["cors_allowed_origins"] == [
+        "https://cast.home-assistant.io",
+        "https://dev.ha.example",
+    ]
+
+
+@pytest.mark.asyncio
+async def test_sync_endpoint_schedules_atomic_sync(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    pending = tmp_path / "sync.pending"
+    monkeypatch.setattr(ctrl_mod, "SYNC_PENDING_FILE", pending)
+    monkeypatch.setattr(ctrl_mod, "_restart_hass", lambda: True)
+    app = ctrl_mod.create_app(control_token="secret-token")
+    async with TestClient(TestServer(app)) as client:
+        resp = await client.post("/sync", headers={"Authorization": "Bearer secret-token"})
+        assert resp.status == 200
+        body = await resp.json()
+        assert body["scheduled_sync"] is True
+        assert pending.is_file()

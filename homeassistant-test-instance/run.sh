@@ -435,6 +435,13 @@ while [ "$STOP_REQUESTED" -eq 0 ]; do
 	if [ "$STOP_REQUESTED" -eq 1 ]; then
 		break
 	fi
+	if [ -f /run/sync.pending ]; then
+		rm -f /run/sync.pending
+		log INFO "Running atomic prod->dev sync while Home Assistant Core is stopped..."
+		python3 /usr/local/lib/ha-dev/sync_from_prod.py --sync 2>&1 | log INFO || log WARNING "Sync exited with non-zero status"
+		log INFO "Sync complete; starting Home Assistant Core..."
+		continue
+	fi
 	log INFO "Home Assistant Core exited (code=${RC}); restarting in 2s..."
 	sleep 2
 done
