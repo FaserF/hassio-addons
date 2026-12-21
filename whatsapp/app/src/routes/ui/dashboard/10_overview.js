@@ -703,6 +703,13 @@ function updateAutoResponderPreview() {
   ) {
     previewLang = 'it';
   } else if (
+    lowerTpl.includes('bonjour') ||
+    lowerTpl.includes('merci') ||
+    lowerTpl.includes('vacances') ||
+    lowerTpl.includes('absent')
+  ) {
+    previewLang = 'fr';
+  } else if (
     lowerTpl.includes('hello') ||
     lowerTpl.includes('thank you') ||
     lowerTpl.includes('vacation') ||
@@ -712,8 +719,15 @@ function updateAutoResponderPreview() {
   }
   const isDe = previewLang === 'de';
   const isIt = previewLang === 'it';
+  const isFr = previewLang === 'fr';
 
-  const senderName = isDe ? 'Max Mustermann' : isIt ? 'Mario Rossi' : 'John Doe';
+  const senderName = isDe
+    ? 'Max Mustermann'
+    : isIt
+      ? 'Mario Rossi'
+      : isFr
+        ? 'Jean Dupont'
+        : 'John Doe';
   const startTimeFormatted = rawStart ? formatPreviewDateTime(rawStart) : '';
   const endTimeFormatted = rawEnd ? formatPreviewDateTime(rawEnd) : '';
 
@@ -723,7 +737,9 @@ function updateAutoResponderPreview() {
       ? ` (bis ${endTimeFormatted})`
       : isIt
         ? ` (fino al ${endTimeFormatted})`
-        : ` (until ${endTimeFormatted})`;
+        : isFr
+          ? ` (jusqu'au ${endTimeFormatted})`
+          : ` (until ${endTimeFormatted})`;
   }
 
   let onceNotice = '';
@@ -732,7 +748,9 @@ function updateAutoResponderPreview() {
       ? 'ℹ️ *Hinweis:* Du erhältst diese automatische Antwort nur einmalig.'
       : isIt
         ? 'ℹ️ *Nota:* riceverai questa risposta automatica una sola volta.'
-        : 'ℹ️ *Note:* You will only receive this automated reply once.';
+        : isFr
+          ? 'ℹ️ *Remarque :* vous ne recevrez cette réponse automatique qu’une seule fois.'
+          : 'ℹ️ *Note:* You will only receive this automated reply once.';
   }
 
   // Update live resolution table values

@@ -36,6 +36,7 @@ const LANG_OPTIONS: LangOption[] = [
   { code: "de", label: "DE" },
   { code: "en", label: "EN" },
   { code: "it", label: "IT" },
+  { code: "fr", label: "FR" },
 ];
 const THEME_CYCLE: ReadonlyArray<"dark" | "light" | "oled"> = ["dark", "light", "oled"];
 

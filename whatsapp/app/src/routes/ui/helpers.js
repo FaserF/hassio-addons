@@ -235,7 +235,7 @@ const getInitialLanguage = () => {
     const browserLang = (navigator.language || navigator.userLanguage || '')
       .split('-')[0]
       .toLowerCase();
-    if (browserLang && ['de', 'en', 'it'].includes(browserLang)) return browserLang;
+    if (browserLang && ['de', 'en', 'it', 'fr'].includes(browserLang)) return browserLang;
   }
   return 'en';
 };
