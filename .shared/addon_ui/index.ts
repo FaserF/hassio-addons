@@ -3,6 +3,7 @@ export { AddonShell, type AddonShellProps } from "./AddonShell";
 export { ChangelogModal, type ChangelogEntry, type ChangelogModalProps } from "./ChangelogModal";
 export { ChatStream, type AddonChatMessage, type ChatStreamProps } from "./ChatStream";
 export { CopyableCell, type CopyableCellProps } from "./CopyableCell";
+export { EqualizerBars, type EqualizerBarsProps } from "./EqualizerBars";
 export { FaserfFooter, type FaserfFooterProps } from "./FaserfFooter";
 export { FloatingDock, type DockTabItem, type FloatingDockProps } from "./FloatingDock";
 export { GlassCard, type GlassCardProps } from "./GlassCard";
@@ -35,6 +36,12 @@ export {
   type ResponsiveAppShellProps,
   type SidebarNavItem,
 } from "./ResponsiveAppShell";
+export {
+  SchemaSettingsForm,
+  type SchemaChoice,
+  type SchemaField,
+  type SchemaSettingsFormProps,
+} from "./SchemaSettingsForm";
 export {
   SettingColorPicker,
   SettingPriorityList,
@@ -92,3 +99,4 @@ export { CommandPalette, type AddonCommandItem, type CommandPaletteProps } from 
 export { PrivacyValue, type PrivacyValueProps } from "./PrivacyValue";
 export { ToastBar, type ToastBarProps } from "./ToastBar";
 export { TvShell, type TvNavItem } from "./TvShell";
+export { UpdateBanner, type PendingUpdateItem, type UpdateBannerProps } from "./UpdateBanner";

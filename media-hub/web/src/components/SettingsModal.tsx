@@ -100,6 +100,22 @@ export function SettingsModal({ open, onClose, prefs, onUpdatePrefs, onNotify }:
             }
           />
           <SettingRow
+            title="Animation Intensity"
+            subtitle="iOS Liquid Glass spring motion & gestures"
+            right={
+              <SettingSelect
+                value={prefs.animation_intensity || "full"}
+                options={[
+                  { value: "full", label: "Full (iOS Glass)" },
+                  { value: "reduced", label: "Reduced" },
+                  { value: "off", label: "Off" },
+                ]}
+                onChange={(v) => save({ animation_intensity: v as "full" | "reduced" | "off" })}
+                ariaLabel="Animation intensity"
+              />
+            }
+          />
+          <SettingRow
             title="Language"
             right={
               <SettingSelect

@@ -20,6 +20,7 @@ ALLOWED_RUNTIME_KEYS = {
     "glass_blur",
     "mesh_backdrop",
     "density",
+    "animation_intensity",
     "default_tab",
     "language",
     # Playback & Audio

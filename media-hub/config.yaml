@@ -1,5 +1,5 @@
 name: "Revera Media Hub"
-version: "1.2.3"
+version: "1.2.4"
 slug: "media-hub"
 image: ghcr.io/faserf/hassio-addons-media-hub-{arch}
 description: "Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI."

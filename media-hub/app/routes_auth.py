@@ -10,12 +10,12 @@ from typing import TYPE_CHECKING, Any
 
 import aiohttp
 from fastapi import APIRouter, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
-from fastapi.responses import RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 
 from .auth import SESSION_COOKIE_NAME, AuthPrincipal, is_account_allowed
 from .oidc import build_authorize_url, exchange_callback_code_with_redirect, oidc_config_summary
-from .tv_pairing import TvPairingStore
+from .tv_pairing import NativeAuthHandoffStore, TvPairingStore
 
 if TYPE_CHECKING:
     from .main import MediaHubState
@@ -137,6 +137,7 @@ async def _detect_cdp_profile(state: MediaHubState, norm_prov: str) -> dict[str,
 def build_auth_router(state: MediaHubState) -> APIRouter:
     router = APIRouter()
     tv_pairing = TvPairingStore()
+    native_handoff = NativeAuthHandoffStore()
 
     @router.get("/api/v1/auth/me")
     async def auth_me(request: Request) -> dict[str, Any]:
@@ -200,6 +201,70 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         resp = RedirectResponse(url=_sanitize_redirect_after(redirect_after), status_code=302)
         resp.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400)
         return resp
+
+    @router.get("/api/v1/auth/native-handoff")
+    async def native_auth_handoff(request: Request, next: str = "/") -> Any:
+        """Issue a single-use code to hand off an external-browser SSO session back to the APK."""
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
+        if not principal:
+            return RedirectResponse(url="/", status_code=302)
+        code = native_handoff.create(principal, _sanitize_redirect_after(next))
+        deep_link = f"revera://auth-callback?code={code}"
+        html = (
+            "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+            "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+            "<title>Returning to Revera</title>"
+            "<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07070b;"
+            "color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;text-align:center;padding:24px}"
+            ".card{max-width:360px;padding:28px;border-radius:24px;background:rgba(255,255,255,.07);"
+            "border:1px solid rgba(255,255,255,.14)}"
+            "a{display:inline-block;margin-top:16px;padding:12px 24px;border-radius:999px;"
+            "background:#1ed760;color:#000;font-weight:700;text-decoration:none}</style></head>"
+            "<body><div class='card'><h2>Sign-in complete</h2>"
+            "<p style='opacity:.7;font-size:14px'>Reopening Revera Media Hub…</p>"
+            f"<a href='{deep_link}'>Open Revera App</a></div>"
+            f"<script>window.location.replace({json.dumps(deep_link)});</script></body></html>"
+        )
+        return HTMLResponse(content=html)
+
+    @router.get("/api/v1/auth/native-claim")
+    async def native_auth_claim(code: str = "") -> RedirectResponse:
+        """Consume a single-use handoff code inside the APK WebView and set the session cookie."""
+        claimed = native_handoff.consume(code)
+        if not claimed:
+            return RedirectResponse(url="/?oidc_error=handoff_expired", status_code=302)
+        principal, next_path = claimed
+        cookie = state.auth.issue_session_cookie(principal)
+        resp = RedirectResponse(url=_sanitize_redirect_after(next_path), status_code=302)
+        resp.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400)
+        return resp
+
+    @router.get("/api/v1/auth/providers")
+    async def auth_providers(request: Request) -> dict[str, Any]:
+        """Return live CDP connection status for Spotify and YouTube Music on the server."""
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
+        if not principal:
+            raise HTTPException(status_code=401, detail="Authentication required")
+        sp_info, yt_info = await asyncio.gather(
+            _detect_cdp_profile(state, "spotify"),
+            _detect_cdp_profile(state, "youtube_music"),
+        )
+        return {
+            "spotify": {
+                "connected": bool(sp_info),
+                "id": str(sp_info.get("id") or "") if sp_info else "",
+                "display_name": str(sp_info.get("display_name") or "") if sp_info else "",
+                "avatar_url": str(sp_info.get("avatar_url") or "") if sp_info else "",
+            },
+            "youtube_music": {
+                "connected": bool(yt_info),
+                "id": str(yt_info.get("id") or "") if yt_info else "",
+                "display_name": str(yt_info.get("display_name") or "") if yt_info else "",
+                "avatar_url": str(yt_info.get("avatar_url") or "") if yt_info else "",
+            },
+        }
 
     @router.post("/api/v1/auth/tv-qr/create")
     async def tv_qr_create(request: Request) -> dict[str, Any]:
@@ -338,7 +403,9 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         }
 
     @router.post("/api/v1/auth/provider-login/cookies")
-    async def provider_login_cookies(req: ProviderCookieLoginRequest, response: Response) -> dict[str, Any]:
+    async def provider_login_cookies(
+        req: ProviderCookieLoginRequest, request: Request, response: Response
+    ) -> dict[str, Any]:
         """Instant cookie import (e.g., sp_dc for Spotify) without VNC."""
         norm_prov = _normalize_provider(req.provider)
         val = req.cookie_value.strip()
@@ -374,7 +441,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             )
             await state.cdp.send("Page.navigate", {"url": "https://music.youtube.com"}, timeout_s=5.0)
         await asyncio.sleep(1.5)
-        return await provider_login_poll(response=response, provider=norm_prov)
+        return await provider_login_poll(request=request, response=response, provider=norm_prov)
 
     @router.websocket("/api/v1/auth/provider-login/stream")
     async def provider_login_stream(websocket: WebSocket) -> None:
@@ -472,7 +539,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
                 pass
 
     @router.get("/api/v1/auth/provider-login/poll")
-    async def provider_login_poll(response: Response, provider: str = "spotify") -> dict[str, Any]:
+    async def provider_login_poll(request: Request, response: Response, provider: str = "spotify") -> dict[str, Any]:
         norm_prov = _normalize_provider(provider)
         info = await _detect_cdp_profile(state, norm_prov)
         if not info:
@@ -483,6 +550,20 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
                 status_code=403,
                 detail=f"Signed-in {norm_prov} account ({account}) is not in the configured allowlist",
             )
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        existing = state.auth.resolve_request(request, supervisor_token=sup_tok)
+        if existing and existing.is_authenticated and existing.role != "guest":
+            # Keep the user's HA SSO / Ingress session intact when linking a server media account.
+            response.delete_cookie("revera_login_ticket", path="/")
+            return {
+                "authenticated": True,
+                "linked": True,
+                "user_id": existing.user_id,
+                "provider": norm_prov,
+                "account_handle": account,
+                "display_name": str(info.get("display_name") or account),
+                "avatar_url": str(info.get("avatar_url") or ""),
+            }
         user_id = f"{norm_prov}:{str(info.get('id') or account).lower()}"
         principal = AuthPrincipal(
             user_id=user_id,
@@ -501,10 +582,11 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             avatar_url=principal.avatar_url,
         )
         cookie = state.auth.issue_session_cookie(principal)
-        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", max_age=30 * 86400)
-        response.delete_cookie("revera_login_ticket")
+        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400)
+        response.delete_cookie("revera_login_ticket", path="/")
         return {
             "authenticated": True,
+            "linked": False,
             "user_id": user_id,
             "provider": norm_prov,
             "display_name": principal.display_name,

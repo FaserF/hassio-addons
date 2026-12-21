@@ -93,7 +93,7 @@ export function TvLoginGate({ guestEnabled, onAuthenticated, onExitTv }: TvLogin
         <div className="flex flex-col items-center gap-3">
           <div className="grid h-60 w-60 place-items-center overflow-hidden rounded-3xl bg-white p-3 shadow-2xl">
             {loading ? (
-              <NonLinearLoader size="md" label="Generating QR" />
+              <NonLinearLoader size="md" label="Generating QR" className="[--faserf-accent:#1ed760]" />
             ) : session?.qr_png_base64 && !expired ? (
               <img
                 src={`data:image/png;base64,${session.qr_png_base64}`}
@@ -133,7 +133,7 @@ export function TvLoginGate({ guestEnabled, onAuthenticated, onExitTv }: TvLogin
 
           {!expired && !loading && session && (
             <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-xs text-white/75">
-              <NonLinearLoader size="xs" label="Waiting" />
+              <NonLinearLoader size="xs" label="Waiting" className="[--faserf-accent:#1ed760]" />
               <span>Waiting for approval on your phone…</span>
             </div>
           )}

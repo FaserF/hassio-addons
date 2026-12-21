@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
+import re
 from typing import Any
 
 import httpx
@@ -25,15 +27,39 @@ class RemoteCastUrlRequest(BaseModel):
     ttl_seconds: int = 14400
 
 
+def _norm_name(raw: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", raw.lower())
+
+
+def _is_virtual_ha_player(entity_id: str, attrs: dict[str, Any]) -> bool:
+    eid = entity_id.lower()
+    friendly = str(attrs.get("friendly_name") or "").lower()
+    virtual_markers = ("jellyha_jellyfin_", "browser_mod_", "library_browser", "_browser")
+    return any(m in eid for m in virtual_markers) or "library browser" in friendly
+
+
 def build_cast_router(state: Any, get_user: Any) -> APIRouter:
     router = APIRouter()
     user_auth = [Depends(get_user)]
 
     @router.get("/api/v1/cast/devices", dependencies=user_auth)
-    async def list_cast_devices() -> dict[str, Any]:
+    async def list_cast_devices(refresh: bool = False, include_virtual: bool = False) -> dict[str, Any]:
         devices: list[dict[str, Any]] = []
-        for cc in state.audio.discover_chromecasts():
+        seen_names: set[str] = set()
+        seen_hosts: set[str] = set()
+        local_casts = await asyncio.to_thread(
+            state.audio.discover_chromecasts, 3.5, force_refresh=refresh
+        )
+        for cc in local_casts:
+            name_norm = _norm_name(str(cc.get("name") or ""))
+            if name_norm:
+                seen_names.add(name_norm)
+            host = str(cc.get("host") or "").strip()
+            if host:
+                seen_hosts.add(host)
             devices.append({**cc, "kind": "chromecast"})
+
+        virtual_hidden_count = 0
         sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
         if sup_tok:
             try:
@@ -45,19 +71,36 @@ def build_cast_router(state: Any, get_user: Any) -> APIRouter:
                     if resp.status_code == 200:
                         for st in resp.json():
                             eid = str(st.get("entity_id") or "")
-                            if eid.startswith("media_player.") and st.get("state") != "unavailable":
-                                attrs = st.get("attributes") or {}
-                                devices.append(
-                                    {
-                                        "id": eid,
-                                        "name": str(attrs.get("friendly_name") or eid),
-                                        "model": str(st.get("state") or "ready"),
-                                        "kind": "home_assistant",
-                                    }
-                                )
+                            if not eid.startswith("media_player.") or st.get("state") == "unavailable":
+                                continue
+                            attrs = st.get("attributes") or {}
+                            friendly = str(attrs.get("friendly_name") or eid)
+                            ha_name_norm = _norm_name(friendly)
+                            ha_slug_norm = _norm_name(eid.removeprefix("media_player."))
+                            ha_host = str(attrs.get("host") or attrs.get("ip_address") or "").strip()
+                            # Local Cast always wins on matching name/slug/host.
+                            if (
+                                (ha_name_norm and ha_name_norm in seen_names)
+                                or (ha_slug_norm and ha_slug_norm in seen_names)
+                                or (ha_host and ha_host in seen_hosts)
+                            ):
+                                continue
+                            is_virt = _is_virtual_ha_player(eid, attrs)
+                            if is_virt and not include_virtual:
+                                virtual_hidden_count += 1
+                                continue
+                            devices.append(
+                                {
+                                    "id": eid,
+                                    "name": friendly,
+                                    "model": str(st.get("state") or "ready"),
+                                    "kind": "home_assistant",
+                                    "virtual": is_virt,
+                                }
+                            )
             except Exception as exc:  # noqa: BLE001
                 _LOGGER.debug("HA media_player discovery skipped: %s", exc)
-        return {"devices": devices}
+        return {"devices": devices, "virtual_hidden_count": virtual_hidden_count}
 
     @router.post("/api/v1/cast/ha-play", dependencies=user_auth)
     async def cast_to_ha_player(

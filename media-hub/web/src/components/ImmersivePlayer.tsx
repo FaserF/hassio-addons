@@ -116,15 +116,16 @@ export function ImmersivePlayer({
           transition={SPRING}
           drag="y"
           dragConstraints={{ top: 0, bottom: 0 }}
-          dragElastic={{ top: 0, bottom: 0.3 }}
+          dragElastic={{ top: 0.05, bottom: 0.45 }}
           onDragEnd={(_, info) => {
-            if (info.offset.y > 120) onClose();
+            if (info.offset.y > 110 || info.velocity.y > 500) onClose();
           }}
           className={`gpu-layer fixed inset-0 z-40 flex flex-col overflow-y-auto p-5 backdrop-blur-3xl md:p-10 ${
             amoled ? "bg-black/95" : "bg-black/82"
           }`}
         >
           <MeshBackdrop colors={colors} amoled={amoled} />
+          <div className="relative z-10 mx-auto mb-3 h-1 w-10 shrink-0 rounded-full bg-white/25 md:hidden" />
 
           <div className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between">
             <button
@@ -167,8 +168,12 @@ export function ImmersivePlayer({
                   style={{ background: `radial-gradient(circle, ${colors[0]}, ${colors[1]} 60%, transparent)` }}
                 />
                 <motion.img
+                  key={track?.uri || track?.title || "cover"}
                   src={track?.artwork || `${BASE}/icon.png`}
                   alt={track?.title || "Cover"}
+                  initial={{ opacity: 0.65, scale: 0.86 }}
+                  animate={{ opacity: 1, scale: isPlaying ? 1 : 0.88 }}
+                  transition={{ type: "spring", stiffness: 280, damping: 24 }}
                   drag="x"
                   dragConstraints={{ left: 0, right: 0 }}
                   dragElastic={0.22}
@@ -176,8 +181,6 @@ export function ImmersivePlayer({
                     if (info.offset.x < -70) onNext();
                     else if (info.offset.x > 70) onPrev();
                   }}
-                  animate={{ scale: isPlaying ? 1 : 0.92 }}
-                  transition={SPRING}
                   className="gpu-layer relative aspect-square w-64 cursor-grab rounded-3xl object-cover shadow-[0_32px_90px_rgba(0,0,0,0.75)] active:cursor-grabbing sm:w-80"
                 />
               </div>

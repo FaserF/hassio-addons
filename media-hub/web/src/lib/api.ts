@@ -22,6 +22,7 @@ export interface UiPrefs {
   glass_blur: number;
   mesh_backdrop: boolean;
   density: "comfortable" | "compact";
+  animation_intensity: "full" | "reduced" | "off";
   default_tab: "home" | "search" | "library" | "store";
   language: "en" | "de";
   gapless_preload: boolean;
@@ -43,6 +44,8 @@ export interface CastDevice {
   id: string;
   name: string;
   model?: string;
+  host?: string;
+  virtual?: boolean;
   kind?: "chromecast" | "home_assistant" | string;
 }
 
@@ -83,7 +86,20 @@ export interface ExtensionSummary {
   private: boolean;
   error_count: number;
   last_error: string;
-  pending_update?: { version: string; reasons: string[] } | null;
+  description?: string;
+  homepage?: string;
+  repo_url?: string;
+  has_icon?: boolean;
+  actions?: string[];
+  permissions?: string[];
+  settings_count?: number;
+  sha256?: string;
+  pending_update?: {
+    version: string;
+    reasons?: string[];
+    escalated?: boolean;
+    added_permissions?: string[];
+  } | null;
 }
 
 export function getBasePrefix(): string {

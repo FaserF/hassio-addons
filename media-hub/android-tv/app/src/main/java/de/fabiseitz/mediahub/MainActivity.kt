@@ -12,6 +12,7 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -90,6 +91,20 @@ class MainActivity : AppCompatActivity() {
         fun openServerSettings() {
             runOnUiThread { promptServerUrl(initial = false) }
         }
+
+        @JavascriptInterface
+        fun openExternalAuth(url: String) {
+            runOnUiThread {
+                runCatching {
+                    val authIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    startActivity(authIntent)
+                }.onFailure { err ->
+                    recordLog(AdbDebugReceiver.TAG, "external_auth_failed err=${err.message}")
+                }
+            }
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -128,6 +143,17 @@ class MainActivity : AppCompatActivity() {
             settings.cacheMode = WebSettings.LOAD_DEFAULT
             addJavascriptInterface(ReveraNativeBridge(), "ReveraNative")
             webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                    val reqUri = request?.url ?: return false
+                    if (reqUri.path?.contains("/oidc/authorize") == true) {
+                        runCatching {
+                            startActivity(Intent(Intent.ACTION_VIEW, reqUri))
+                        }
+                        return true
+                    }
+                    return false
+                }
+
                 override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                     pageLoadStartMs = System.currentTimeMillis()
                     recordLog(AdbDebugReceiver.TAG, "page_start url=$url")
@@ -207,6 +233,8 @@ class MainActivity : AppCompatActivity() {
             }
         )
         setContentView(rootContainer)
+        CookieManager.getInstance().setAcceptCookie(true)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
 
         onBackPressedDispatcher.addCallback(
             this,
@@ -255,6 +283,9 @@ class MainActivity : AppCompatActivity() {
 
         handleIntentExtras(intent)
         val savedUrl = prefs.getString("server_url", null)
+        if (handleNativeAuthCallback(intent, savedUrl)) {
+            return
+        }
         if (savedUrl.isNullOrBlank()) {
             promptServerUrl(initial = true)
         } else {
@@ -266,6 +297,22 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleIntentExtras(intent)
+        val prefs = getSharedPreferences("revera_prefs", MODE_PRIVATE)
+        handleNativeAuthCallback(intent, prefs.getString("server_url", null))
+    }
+
+    private fun handleNativeAuthCallback(intent: Intent?, savedUrl: String?): Boolean {
+        val data = intent?.data ?: return false
+        if (data.scheme != "revera" || data.host != "auth-callback") return false
+        val code = data.getQueryParameter("code")?.takeIf { it.isNotBlank() } ?: return false
+        val base = (savedUrl?.takeIf { it.isNotBlank() } ?: currentBaseUrl).trimEnd('/')
+        currentBaseUrl = base
+        val claimUrl = "$base/api/v1/auth/native-claim?code=${Uri.encode(code)}"
+        recordLog(AdbDebugReceiver.TAG, "native_auth_claim base=$base")
+        errorOverlay.visibility = View.GONE
+        webView.visibility = View.VISIBLE
+        webView.loadUrl(claimUrl)
+        return true
     }
 
     override fun onDestroy() {

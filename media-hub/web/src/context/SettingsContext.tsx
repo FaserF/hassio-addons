@@ -10,6 +10,7 @@ export const DEFAULT_PREFS: UiPrefs = {
   glass_blur: 28,
   mesh_backdrop: true,
   density: "comfortable",
+  animation_intensity: "full",
   default_tab: "home",
   language: "en",
   gapless_preload: true,
@@ -67,12 +68,13 @@ export function SettingsProvider({ children, enabled }: { children: ReactNode; e
     root.style.setProperty("--faserf-accent", prefs.accent_color);
     root.style.setProperty("--faserf-glass-blur", `blur(${prefs.glass_blur}px) saturate(175%)`);
     root.setAttribute("data-density", prefs.density);
+    root.setAttribute("data-motion", prefs.animation_intensity || "full");
     if (prefs.amoled_mode) {
       root.setAttribute("data-amoled", "true");
     } else {
       root.removeAttribute("data-amoled");
     }
-  }, [prefs.accent_color, prefs.amoled_mode, prefs.density, prefs.glass_blur]);
+  }, [prefs.accent_color, prefs.amoled_mode, prefs.animation_intensity, prefs.density, prefs.glass_blur]);
 
   return (
     <SettingsContext.Provider value={{ prefs, refreshSettings, updatePrefs }}>

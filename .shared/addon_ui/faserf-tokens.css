@@ -277,6 +277,36 @@
     -webkit-backdrop-filter: var(--faserf-glass-blur-heavy, var(--faserf-glass-blur));
   }
 
+  @keyframes faserf-nonlinear-spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes faserf-nonlinear-pulse {
+    0%, 80%, 100% {
+      transform: scale(0.6);
+      opacity: 0.4;
+    }
+    40% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  .faserf-nonlinear-spin {
+    animation: faserf-nonlinear-spin 1.05s cubic-bezier(0.65, 0.05, 0.36, 1) infinite;
+    will-change: transform;
+  }
+
+  .faserf-nonlinear-pulse {
+    animation: faserf-nonlinear-pulse 1.2s cubic-bezier(0.65, 0.05, 0.36, 1) infinite;
+    will-change: transform, opacity;
+  }
+
   [data-density="compact"] {
     --faserf-density-pad: 0.625rem;
     --faserf-density-row: 2.5rem;

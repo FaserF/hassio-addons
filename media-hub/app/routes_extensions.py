@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import ipaddress
 import json
 from typing import Any
@@ -9,6 +10,7 @@ from urllib.parse import urlparse
 
 import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 
@@ -29,6 +31,75 @@ class PriorityOrderRequest(BaseModel):
 
 class ExtensionSettingsRequest(BaseModel):
     settings: dict[str, Any]
+
+
+def _normalize_schema_field(raw: dict[str, Any], idx: int) -> dict[str, Any]:
+    key = str(raw.get("key") or raw.get("name") or f"opt_{idx}")
+    label = str(raw.get("label") or raw.get("title") or raw.get("name") or key)
+    field_type = str(raw.get("type") or "text").lower()
+    choices = raw.get("choices") or raw.get("options") or []
+    return {
+        "key": key,
+        "label": label,
+        "title": label,
+        "type": field_type,
+        "description": str(raw.get("description") or raw.get("subtitle") or ""),
+        "default": raw.get("default"),
+        "placeholder": str(raw.get("placeholder") or ""),
+        "choices": choices if isinstance(choices, list) else [],
+        "min": raw.get("min"),
+        "max": raw.get("max"),
+        "step": raw.get("step"),
+    }
+
+
+def _read_ext_manifest_meta(ext: Any) -> dict[str, Any]:
+    raw: dict[str, Any] = {}
+    manifest_path = ext.directory / "manifest.json"
+    if manifest_path.is_file():
+        try:
+            loaded = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                raw = loaded
+        except (OSError, ValueError):
+            raw = {}
+    schema_raw = raw.get("settings") if isinstance(raw.get("settings"), list) else []
+    schema = [_normalize_schema_field(x, i) for i, x in enumerate(schema_raw) if isinstance(x, dict)]
+    icon_name = str(raw.get("icon") or "icon.png").strip().lstrip("/")
+    icon_path = ext.directory / icon_name if icon_name and ".." not in icon_name else None
+    has_icon = bool(icon_path and icon_path.is_file())
+    perms_raw = raw.get("permissions") or raw.get("network") or getattr(ext.manifest, "network_hosts", []) or []
+    perms = [str(p) for p in perms_raw] if isinstance(perms_raw, list) else []
+    homepage = str(raw.get("homepage") or raw.get("repository") or raw.get("repo") or "").strip()
+    repo_url = str(getattr(ext, "repo_url", "") or "").strip()
+    return {
+        "description": str(raw.get("description") or "").strip(),
+        "homepage": homepage or repo_url,
+        "repo_url": repo_url or homepage,
+        "has_icon": has_icon,
+        "icon_path": icon_path if has_icon else None,
+        "permissions": perms,
+        "settings_schema": schema,
+        "settings_count": len(schema),
+        "sha256": str(getattr(ext, "sha256", "") or ""),
+    }
+
+
+def _enriched_extensions_summary(state: Any) -> list[dict[str, Any]]:
+    items = state.extensions.list_extensions_summary()
+    for item in items:
+        ext = state.extensions.extensions.get(item.get("id"))
+        if not ext:
+            continue
+        meta = _read_ext_manifest_meta(ext)
+        item["description"] = meta["description"]
+        item["homepage"] = meta["homepage"]
+        item["repo_url"] = meta["repo_url"]
+        item["has_icon"] = meta["has_icon"]
+        item["permissions"] = meta["permissions"]
+        item["settings_count"] = meta["settings_count"]
+        item["sha256"] = meta["sha256"]
+    return items
 
 
 def build_extensions_router(state: Any, get_admin: Any) -> APIRouter:
@@ -57,13 +128,54 @@ def build_extensions_router(state: Any, get_admin: Any) -> APIRouter:
                     }
                 )
         return {
-            "extensions": state.extensions.list_extensions_summary(),
+            "extensions": _enriched_extensions_summary(state),
             "available_extensions": available,
             "repos": list(state.extensions.repos.values()),
             "area_priorities": state.extensions.area_priorities,
             "ui_look": state.extensions.active_ui_look(),
             "capabilities": state.extensions.private_capabilities_status(),
         }
+
+    @router.post("/api/v1/extensions/check-updates", dependencies=admin_auth)
+    async def check_extension_updates() -> dict[str, Any]:
+        repo_urls = list(state.extensions.repos.keys())
+        if repo_urls:
+            await asyncio.gather(
+                *(state.extensions.refresh_repo(u, github_token=state.github_token) for u in repo_urls),
+                return_exceptions=True,
+            )
+        summary = _enriched_extensions_summary(state)
+        updates_available = sum(1 for item in summary if item.get("pending_update"))
+        return {
+            "checked_repos": len(repo_urls),
+            "updates_available": updates_available,
+            "extensions": summary,
+            "repos": list(state.extensions.repos.values()),
+        }
+
+    @router.post("/api/v1/extensions/update-all", dependencies=admin_auth)
+    async def update_all_extensions() -> dict[str, Any]:
+        pending_ids = [
+            eid for eid, ext in state.extensions.extensions.items() if ext.pending_update
+        ]
+        updated: list[dict[str, str]] = []
+        for eid in pending_ids:
+            ext = await state.extensions.approve_pending_update(eid, github_token=state.github_token)
+            if ext:
+                updated.append({"id": eid, "version": ext.manifest.version})
+        if updated:
+            await state.ws_bus.broadcast("extensions_updated", state.status_payload())
+        return {"updated": updated}
+
+    @router.get("/api/v1/extensions/{ext_id}/icon")
+    async def get_extension_icon(ext_id: str) -> FileResponse:
+        ext = state.extensions.extensions.get(ext_id)
+        if not ext:
+            raise HTTPException(status_code=404, detail="Extension not found")
+        meta = _read_ext_manifest_meta(ext)
+        if not meta["icon_path"]:
+            raise HTTPException(status_code=404, detail="Extension icon not found")
+        return FileResponse(meta["icon_path"], media_type="image/png")
 
     @router.post("/api/v1/extensions/repos", dependencies=admin_auth)
     async def add_repo(req: RepoAddRequest) -> dict[str, Any]:
@@ -99,16 +211,22 @@ def build_extensions_router(state: Any, get_admin: Any) -> APIRouter:
         ext = state.extensions.extensions.get(ext_id)
         if not ext:
             raise HTTPException(status_code=404, detail="Extension not found")
-        schema: list[dict[str, Any]] = []
-        manifest_path = ext.directory / "manifest.json"
-        if manifest_path.is_file():
-            try:
-                raw = json.loads(manifest_path.read_text(encoding="utf-8"))
-                if isinstance(raw.get("settings"), list):
-                    schema = [x for x in raw["settings"] if isinstance(x, dict)]
-            except (OSError, ValueError):
-                schema = []
-        return {"id": ext_id, "name": ext.manifest.name, "settings": ext.settings, "schema": schema}
+        meta = _read_ext_manifest_meta(ext)
+        return {
+            "id": ext_id,
+            "name": ext.manifest.name,
+            "version": ext.manifest.version,
+            "author": ext.manifest.author,
+            "description": meta["description"],
+            "homepage": meta["homepage"],
+            "repo_url": meta["repo_url"],
+            "has_icon": meta["has_icon"],
+            "actions": list(ext.manifest.actions.keys()),
+            "permissions": meta["permissions"],
+            "sha256": meta["sha256"],
+            "settings": ext.settings,
+            "schema": meta["settings_schema"],
+        }
 
     @router.post("/api/v1/extensions/{ext_id}/settings", dependencies=admin_auth)
     async def update_extension_settings(ext_id: str, req: ExtensionSettingsRequest) -> dict[str, Any]:

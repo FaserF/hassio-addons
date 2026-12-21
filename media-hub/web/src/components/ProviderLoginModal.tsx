@@ -15,6 +15,7 @@ interface ProviderLoginModalProps {
   open: boolean;
   guestEnabled: boolean;
   isAuthenticated?: boolean;
+  initialProvider?: "spotify" | "youtube_music" | null;
   oidc?: OidcConfig;
   onClose?: () => void;
   onAuthenticated: () => Promise<void> | void;
@@ -25,6 +26,7 @@ export function ProviderLoginModal({
   open,
   guestEnabled,
   isAuthenticated = false,
+  initialProvider = null,
   oidc,
   onClose,
   onAuthenticated,
@@ -42,13 +44,23 @@ export function ProviderLoginModal({
   const wsRef = useRef<WebSocket | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
 
+  const getExternalAuth = () =>
+    (window as unknown as { ReveraNative?: { openExternalAuth?: (url: string) => void } }).ReveraNative
+      ?.openExternalAuth;
+
   const buildOidcLoginUrl = () => {
     const tvPair =
       new URLSearchParams(window.location.search).get("tv_pair") ||
       sessionStorage.getItem("revera_tv_pair") ||
       "";
+    if (tvPair) sessionStorage.setItem("revera_tv_pair", tvPair);
+    const useNativeHandoff = Boolean(getExternalAuth());
+    if (useNativeHandoff) {
+      const next = tvPair ? `/?tv_pair=${encodeURIComponent(tvPair)}` : "/";
+      const handoff = tvPair ? `/api/v1/auth/native-handoff?next=${encodeURIComponent(next)}` : "/api/v1/auth/native-handoff";
+      return `/api/v1/auth/oidc/login?redirect_after=${encodeURIComponent(handoff)}`;
+    }
     if (tvPair) {
-      sessionStorage.setItem("revera_tv_pair", tvPair);
       return `/api/v1/auth/oidc/login?redirect_after=${encodeURIComponent(`/?tv_pair=${tvPair}`)}`;
     }
     return "/api/v1/auth/oidc/login";
@@ -60,10 +72,22 @@ export function ProviderLoginModal({
     sessionStorage.setItem("revera_oidc_auto_tried", "1");
     void apiFetch<{ url?: string }>(buildOidcLoginUrl())
       .then((res) => {
-        if (res.url) window.location.href = res.url;
+        if (!res.url) return;
+        const ext = getExternalAuth();
+        if (ext) {
+          ext(res.url);
+          setStatusMsg("Complete sign-in in your browser; Revera will reopen automatically.");
+        } else {
+          window.location.href = res.url;
+        }
       })
       .catch(() => {});
   }, [open, isAuthenticated, oidc]);
+
+  useEffect(() => {
+    if (!open || !initialProvider) return;
+    void startProviderLogin(initialProvider);
+  }, [open, initialProvider]);
 
   useEffect(() => {
     if (!open || !activeProvider) return;
@@ -193,7 +217,14 @@ export function ProviderLoginModal({
     try {
       const res = await apiFetch<{ url?: string }>(buildOidcLoginUrl());
       if (!res.url) throw new Error("OIDC authorization URL unavailable");
-      window.location.href = res.url;
+      const ext = getExternalAuth();
+      if (ext) {
+        ext(res.url);
+        setStatusMsg("Complete sign-in in your browser; Revera will reopen automatically.");
+        setBusyProvider(null);
+      } else {
+        window.location.href = res.url;
+      }
     } catch (e) {
       setErrorMsg((e as Error).message);
       setBusyProvider(null);
@@ -386,8 +417,14 @@ export function ProviderLoginModal({
               <div className="flex items-center gap-3">
                 <img src={`${BASE}/icon.png`} alt="Revera" className="h-11 w-11 rounded-2xl object-cover" />
                 <div>
-                  <h2 className="text-xl font-bold tracking-tight">Revera Media Hub</h2>
-                  <p className="text-xs text-white/55">Sign in with your streaming or SSO account</p>
+                  <h2 className="text-xl font-bold tracking-tight">
+                    {isAuthenticated ? "Link Media Accounts" : "Revera Media Hub"}
+                  </h2>
+                  <p className="text-xs text-white/55">
+                    {isAuthenticated
+                      ? "Connect Spotify & YouTube Music on your server — keeps your HA SSO session active"
+                      : "Sign in with your streaming or SSO account"}
+                  </p>
                 </div>
               </div>
               {onClose && (
@@ -412,7 +449,7 @@ export function ProviderLoginModal({
             )}
 
             <div className="space-y-3">
-              {oidc?.enabled && (
+              {!isAuthenticated && oidc?.enabled && (
                 <button
                   disabled={busyProvider !== null}
                   onClick={startOidcLogin}
@@ -455,7 +492,7 @@ export function ProviderLoginModal({
                 </button>
               )}
 
-              {guestEnabled && (
+              {!isAuthenticated && guestEnabled && (
                 <button
                   disabled={busyProvider !== null}
                   onClick={handleGuest}

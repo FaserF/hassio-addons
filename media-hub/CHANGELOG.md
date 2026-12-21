@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.4 (2026-12-21)
+
+### ✨ New Features
+
+- **ui,template:** Add draggable iOS Liquid Glass `FloatingDock` pill scrubbing with haptics, `EqualizerBars`, `SchemaSettingsForm`, and `UpdateBanner` (centralized in `FaserF/repo-template`)
+- **store:** Overhaul Extension Store with real icons, full descriptions, clickable repository/homepage links, capability badges, schema-driven settings (toggles, masked secrets, choices, defaults, reset), overview tab, repo removal, `check-updates`, and `update-all`
+- **motion:** Add global `animation_intensity` (`full` | `reduced` | `off`), `<MotionConfig>`, tab `AnimatePresence` transitions, swipe-to-skip `MobileMiniPlayer`, and swipe-down `ImmersivePlayer` with play/pause artwork spring bounce
+- **accounts:** Add `GET /api/v1/auth/providers`, **Linked Server Media Accounts** section in `ProfileSheet` with 1-click **Link Spotify** / **Link YT Music**, and preserve active HA SSO session cookies when linking media providers
+
+### 🐛 Bug Fixes
+
+- **cast:** Run `pychromecast >= 14` discovery via `asyncio.to_thread` using `cast_info.friendly_name` (fixes `EventLoopBlocked`), deduplicate HA `media_player.*` entities (**local Cast always wins**), and hide virtual HA browser entities by default with 1-tap toggle in `CastModal`
+- **tv-ui:** Add missing `@keyframes faserf-nonlinear-spin` / `faserf-nonlinear-pulse` definitions (centralized in `repo-template` token generator and `index.css`) so the TV login gate loader animates cleanly
+- **oidc-native:** Implement RFC 8252 external-browser HA SSO for Android APK with `revera://auth-callback` single-use handoff (`GET /api/v1/auth/native-handoff` & `GET /api/v1/auth/native-claim`), `CookieManager.setAcceptCookie`/`setAcceptThirdPartyCookies`, and `shouldOverrideUrlLoading` redirect for `/oidc/authorize`
+
 ## 1.2.3 (2026-12-20)
 
 ### 🐛 Bug Fixes

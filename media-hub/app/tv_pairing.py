@@ -112,3 +112,31 @@ class TvPairingStore:
         self._by_token.pop(sess.token, None)
         self._by_code.pop(sess.user_code, None)
         return "approved", sess.principal
+
+
+class NativeAuthHandoffStore:
+    """Short-lived (120s) single-use code store for RFC 8252 external-browser -> APK handoff."""
+
+    def __init__(self, ttl_seconds: int = 120) -> None:
+        self.ttl_seconds = ttl_seconds
+        self._entries: dict[str, tuple[float, AuthPrincipal, str]] = {}
+
+    def _prune(self, now: float) -> None:
+        expired = [k for k, (exp, _, _) in self._entries.items() if exp <= now]
+        for k in expired:
+            self._entries.pop(k, None)
+
+    def create(self, principal: AuthPrincipal, next_path: str = "/") -> str:
+        now = time.time()
+        self._prune(now)
+        code = secrets.token_urlsafe(24)
+        self._entries[code] = (now + self.ttl_seconds, principal, next_path or "/")
+        return code
+
+    def consume(self, code: str) -> tuple[AuthPrincipal, str] | None:
+        now = time.time()
+        self._prune(now)
+        entry = self._entries.pop(code.strip(), None)
+        if not entry or entry[0] <= now:
+            return None
+        return entry[1], entry[2]

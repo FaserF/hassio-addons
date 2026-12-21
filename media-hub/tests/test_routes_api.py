@@ -77,3 +77,61 @@ def test_stream_proxy_ssrf_guard() -> None:
     assert _is_safe_public_url("http://10.0.0.5/internal") is False
     assert _is_safe_public_url("file:///etc/passwd") is False
     assert _is_safe_public_url("http://ha.local:8123/api") is False
+
+
+def test_cast_deduplication_local_wins_and_hides_virtual(monkeypatch: object) -> None:
+    import httpx
+    from app.routes_cast import build_cast_router
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    monkeypatch.setenv("SUPERVISOR_TOKEN", "test-sup")  # type: ignore[attr-defined]
+
+    class _FakeAudio:
+        def discover_chromecasts(self, timeout: float = 3.5, *, force_refresh: bool = False) -> list[dict]:
+            return [
+                {"id": "uuid-tv", "name": "Wohnzimmer TV", "model": "Smart TV Pro", "host": "192.168.1.85", "port": 8009},
+                {"id": "uuid-bath", "name": "Bad Speaker", "model": "Nest Mini", "host": "192.168.1.99", "port": 8009},
+            ]
+
+    class _FakeResp:
+        status_code = 200
+
+        def json(self) -> list[dict]:
+            return [
+                {"entity_id": "media_player.smart_tv_pro", "state": "off", "attributes": {"friendly_name": "Wohnzimmer TV"}},
+                {"entity_id": "media_player.office_sonos", "state": "idle", "attributes": {"friendly_name": "Office Sonos"}},
+                {"entity_id": "media_player.jellyha_jellyfin_user_fabian", "state": "idle", "attributes": {"friendly_name": "JellyHA User"}},
+            ]
+
+    class _FakeClient:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        async def __aenter__(self) -> _FakeClient:
+            return self
+
+        async def __aexit__(self, *args: object) -> None:
+            return None
+
+        async def get(self, *args: object, **kwargs: object) -> _FakeResp:
+            return _FakeResp()
+
+    monkeypatch.setattr(httpx, "AsyncClient", _FakeClient)  # type: ignore[attr-defined]
+
+    state = _DummyObj(audio=_FakeAudio(), cast=_DummyObj(), port=8198)
+    app = FastAPI()
+    app.include_router(build_cast_router(state, lambda: {"user_id": "owner"}))
+    client = TestClient(app)
+
+    res = client.get("/api/v1/cast/devices")
+    assert res.status_code == 200
+    body = res.json()
+    names = [d["name"] for d in body["devices"]]
+    assert names == ["Wohnzimmer TV", "Bad Speaker", "Office Sonos"]
+    assert body["devices"][0]["kind"] == "chromecast"
+    assert body["virtual_hidden_count"] == 1
+
+    res_all = client.get("/api/v1/cast/devices?include_virtual=true")
+    assert len(res_all.json()["devices"]) == 4
+    assert res_all.json()["virtual_hidden_count"] == 0

@@ -262,3 +262,87 @@ def test_tv_qr_pairing_lifecycle(tmp_path: Path) -> None:
 
     # 7. One-time consumption -> second poll is expired
     assert client.get(f"/api/v1/auth/tv-qr/poll?token={tok}").json()["status"] == "expired"
+
+
+def test_native_handoff_and_claim_lifecycle(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    from app.routes_auth import build_auth_router
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    auth_mgr = AuthManager(tmp_path)
+    fake_state = SimpleNamespace(
+        auth=auth_mgr,
+        options={},
+        public_url="https://music.example.com",
+        public_guest_mode_enabled=True,
+        allowed_spotify_accounts=[],
+        allowed_youtube_accounts=[],
+    )
+    app = FastAPI()
+    app.include_router(build_auth_router(fake_state))  # type: ignore[arg-type]
+    client = TestClient(app)
+
+    owner_cookie = auth_mgr.issue_session_cookie(
+        AuthPrincipal(user_id="oidc:fabian", role="owner", provider="oidc", display_name="Fabian")
+    )
+    client.cookies.set(SESSION_COOKIE_NAME, owner_cookie)
+    res_ho = client.get("/api/v1/auth/native-handoff?next=/")
+    assert res_ho.status_code == 200
+    assert "revera://auth-callback?code=" in res_ho.text
+
+    import re
+
+    m = re.search(r"revera://auth-callback\?code=([A-Za-z0-9_\-]+)", res_ho.text)
+    assert m is not None
+    code = m.group(1)
+
+    fresh = TestClient(app)
+    res_claim = fresh.get(f"/api/v1/auth/native-claim?code={code}", follow_redirects=False)
+    assert res_claim.status_code == 302
+    assert res_claim.headers["location"] == "/"
+    assert SESSION_COOKIE_NAME in res_claim.cookies
+
+    # Single-use replay fails
+    res_replay = fresh.get(f"/api/v1/auth/native-claim?code={code}", follow_redirects=False)
+    assert res_replay.status_code == 302
+    assert "handoff_expired" in res_replay.headers["location"]
+
+
+def test_provider_poll_preserves_existing_oidc_session(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from app import routes_auth
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    async def _fake_detect(_state: object, prov: str) -> dict[str, str]:
+        return {"provider": prov, "id": "sp123", "display_name": "Fabian Spotify", "avatar_url": ""}
+
+    monkeypatch.setattr(routes_auth, "_detect_cdp_profile", _fake_detect)
+
+    auth_mgr = AuthManager(tmp_path)
+    fake_state = SimpleNamespace(
+        auth=auth_mgr,
+        options={},
+        public_url="https://music.example.com",
+        public_guest_mode_enabled=True,
+        allowed_spotify_accounts=[],
+        allowed_youtube_accounts=[],
+    )
+    app = FastAPI()
+    app.include_router(routes_auth.build_auth_router(fake_state))  # type: ignore[arg-type]
+    client = TestClient(app)
+
+    oidc_cookie = auth_mgr.issue_session_cookie(
+        AuthPrincipal(user_id="oidc:fabian", role="owner", provider="oidc", display_name="Fabian")
+    )
+    client.cookies.set(SESSION_COOKIE_NAME, oidc_cookie)
+    res = client.get("/api/v1/auth/provider-login/poll?provider=spotify")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["authenticated"] is True
+    assert body["linked"] is True
+    assert body["user_id"] == "oidc:fabian"
+    assert "set-cookie" not in {k.lower() for k in res.headers} or SESSION_COOKIE_NAME not in res.cookies

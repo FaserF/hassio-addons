@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import {
   Cast,
   Disc3,
@@ -15,6 +16,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import type { TrackItem } from "../lib/api";
+import { EqualizerBars } from "../shared/addon_ui";
 
 function fmt(sec: number): string {
   if (!Number.isFinite(sec) || sec <= 0) return "0:00";
@@ -54,10 +56,14 @@ export function DesktopPlayerBar(p: PlayerBarProps) {
     <div className="flex h-[84px] items-center justify-between gap-4 px-5">
       {/* Track Info */}
       <div className="flex w-[28%] min-w-0 items-center gap-3">
-        <button
+        <motion.button
           type="button"
           onClick={p.onExpand}
-          className="h-13 w-13 shrink-0 overflow-hidden rounded-xl bg-white/[0.08] transition hover:scale-105"
+          animate={{ scale: p.playing ? 1 : 0.94 }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          transition={{ type: "spring", stiffness: 420, damping: 28 }}
+          className="h-13 w-13 shrink-0 overflow-hidden rounded-xl bg-white/[0.08] shadow-lg"
         >
           {p.track.artwork ? (
             <img src={p.track.artwork} alt="" className="h-full w-full object-cover" />
@@ -66,10 +72,11 @@ export function DesktopPlayerBar(p: PlayerBarProps) {
               <Disc3 className="h-6 w-6 text-white/40" />
             </div>
           )}
-        </button>
+        </motion.button>
         <div className="min-w-0">
-          <button type="button" onClick={p.onExpand} className="block truncate text-left text-sm font-bold hover:underline">
-            {p.track.title}
+          <button type="button" onClick={p.onExpand} className="flex items-center gap-1.5 truncate text-left text-sm font-bold hover:underline">
+            <span className="truncate">{p.track.title}</span>
+            {p.playing && <EqualizerBars playing={p.playing} size="xs" />}
           </button>
           <div className="truncate text-xs text-[var(--faserf-text-muted)]">{p.track.artist}</div>
         </div>
@@ -182,37 +189,65 @@ export function DesktopPlayerBar(p: PlayerBarProps) {
 export function MobileMiniPlayer({
   track,
   playing,
+  progress = 0,
   onTogglePlay,
+  onPrev,
   onNext,
   onExpand,
 }: {
   track: TrackItem;
   playing: boolean;
+  progress?: number;
   onTogglePlay: () => void;
+  onPrev?: () => void;
   onNext: () => void;
   onExpand: () => void;
 }) {
   return (
-    <div className="glass-pill flex items-center gap-2.5 rounded-2xl p-2 pr-3">
+    <motion.div
+      drag="x"
+      dragConstraints={{ left: 0, right: 0 }}
+      dragElastic={0.28}
+      onDragEnd={(_, info) => {
+        if (info.offset.x < -56) onNext();
+        else if (info.offset.x > 56 && onPrev) onPrev();
+      }}
+      whileTap={{ scale: 0.985 }}
+      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+      className="glass-pill relative flex items-center gap-2.5 overflow-hidden rounded-2xl p-2 pr-3"
+    >
+      <span
+        className="pointer-events-none absolute top-0 left-0 h-[2px] bg-[var(--revera-accent,#1ed760)] transition-[width] duration-300"
+        style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
+      />
       <button type="button" onClick={onExpand} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
-        {track.artwork ? (
-          <img src={track.artwork} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover" />
-        ) : (
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10">
-            <Disc3 className="h-5 w-5 text-white/50" />
-          </div>
-        )}
+        <motion.div
+          animate={{ scale: playing ? 1 : 0.93 }}
+          transition={{ type: "spring", stiffness: 380, damping: 28 }}
+          className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-white/10"
+        >
+          {track.artwork ? (
+            <img src={track.artwork} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <div className="grid h-full w-full place-items-center">
+              <Disc3 className="h-5 w-5 text-white/50" />
+            </div>
+          )}
+        </motion.div>
         <div className="min-w-0">
-          <div className="truncate text-xs font-bold">{track.title}</div>
+          <div className="flex items-center gap-1.5 truncate text-xs font-bold">
+            <span className="truncate">{track.title}</span>
+            {playing && <EqualizerBars playing={playing} size="xs" />}
+          </div>
           <div className="truncate text-[10px] text-white/60">{track.artist}</div>
         </div>
       </button>
-      <button type="button" onClick={onTogglePlay} aria-label={playing ? "Pause" : "Play"} className="p-1.5">
+      <motion.button whileTap={{ scale: 0.86 }} type="button" onClick={onTogglePlay} aria-label={playing ? "Pause" : "Play"} className="p-1.5">
         {playing ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current" />}
-      </button>
-      <button type="button" onClick={onNext} aria-label="Next track" className="p-1.5">
+      </motion.button>
+      <motion.button whileTap={{ scale: 0.86 }} type="button" onClick={onNext} aria-label="Next track" className="p-1.5">
         <SkipForward className="h-4.5 w-4.5" />
-      </button>
-    </div>
+      </motion.button>
+    </motion.div>
   );
 }

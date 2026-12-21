@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { Cast, Copy, Disc3, Home, Library, ListMusic, QrCode, Search, Sliders, Store, Tv, Users } from "lucide-react";
 import { CastModal } from "./components/CastModal";
 import { CollectionView } from "./components/CollectionView";
@@ -11,7 +12,7 @@ import { ProviderLoginModal } from "./components/ProviderLoginModal";
 import { RightDrawer } from "./components/RightDrawer";
 import { SearchView } from "./components/SearchView";
 import { SettingsModal } from "./components/SettingsModal";
-import { ProfileSheet, StorePanel } from "./components/StoreAndProfile";
+import { ProfileSheet, StorePanel, type StoreRepoInfo } from "./components/StoreAndProfile";
 import { TvLoginGate, TvPairApproveModal } from "./components/TvLoginGate";
 import { TvView } from "./components/TvView";
 import { AuthProvider, useAuth } from "./context/AuthContext";
@@ -55,7 +56,7 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
   const [localTracks, setLocalTracks] = useState<TrackItem[]>([]);
   const [extensions, setExtensions] = useState<ExtensionSummary[]>([]);
   const [availableExtensions, setAvailableExtensions] = useState<AvailableExtension[]>([]);
-  const [repos, setRepos] = useState<string[]>([]);
+  const [repos, setRepos] = useState<(string | StoreRepoInfo)[]>([]);
   const [capabilities, setCapabilities] = useState<Record<string, unknown>>({});
   const [uiLook, setUiLook] = useState<UiLook | null>(null);
   const [query, setQuery] = useState("");
@@ -67,6 +68,7 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [isOnline, setIsOnline] = useState(() => (typeof navigator !== "undefined" ? navigator.onLine : true));
   const [profileOpen, setProfileOpen] = useState(false);
+  const [linkProvider, setLinkProvider] = useState<"spotify" | "youtube_music" | null>(null);
   const [sessionUrl, setSessionUrl] = useState("");
   const [passQr, setPassQr] = useState<{ invite_uri?: string; qr_png_base64?: string } | null>(null);
   const [tvPairToken, setTvPairToken] = useState(() => {
@@ -112,7 +114,7 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
       if (homeRes.ui_look) setUiLook(homeRes.ui_look);
       setExtensions(extRes.extensions || []);
       setAvailableExtensions(extRes.available_extensions || []);
-      setRepos((extRes.repos || []).map((r) => (typeof r === "string" ? r : r.url || "")).filter(Boolean));
+      setRepos((extRes.repos || []).map((r) => (typeof r === "string" ? { url: r } : (r as StoreRepoInfo))).filter((r) => Boolean(r.url)));
       setRecentTracks(histRes.items || []);
       setLikedTracks(histRes.liked || []);
       const opfs = await listOpfsTracks();
@@ -241,7 +243,7 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
   ];
 
   return (
-    <>
+    <MotionConfig reducedMotion={prefs.animation_intensity === "off" ? "always" : prefs.animation_intensity === "reduced" ? "user" : "never"}>
       <ResponsiveAppShell<Tab>
         brandTitle="Revera"
         brandSubtitle="Media Hub"
@@ -377,13 +379,23 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
             <MobileMiniPlayer
               track={player.currentTrack}
               playing={player.playing}
+              progress={player.duration > 0 ? (player.currentTime / player.duration) * 100 : 0}
               onTogglePlay={player.togglePlay}
+              onPrev={player.prevTrack}
               onNext={player.nextTrack}
               onExpand={() => setImmersive(true)}
             />
           ) : undefined
         }
       >
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={drill ? "drill" : tab}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ type: "spring", stiffness: 380, damping: 32 }}
+          >
         {drill ? (
           <CollectionView
             title={drill.title}
@@ -476,6 +488,8 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
             }}
           />
         )}
+          </motion.div>
+        </AnimatePresence>
         <FaserfFooter repoUrl="https://github.com/FaserF/hassio-addons" />
       </ResponsiveAppShell>
 
@@ -500,9 +514,9 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} prefs={prefs} onUpdatePrefs={updatePrefs} onNotify={onNotify} />
       <ProviderLoginModal
         open={loginModalOpen} guestEnabled={Boolean(auth?.public_guest_mode_enabled)}
-        isAuthenticated={Boolean(auth?.authenticated)} oidc={auth?.oidc}
-        onClose={() => setLoginModalOpen(false)}
-        onAuthenticated={async () => { await refreshAuth(); await refreshData(); }}
+        isAuthenticated={Boolean(auth?.authenticated)} initialProvider={linkProvider} oidc={auth?.oidc}
+        onClose={() => { setLoginModalOpen(false); setLinkProvider(null); }}
+        onAuthenticated={async () => { setLinkProvider(null); await refreshAuth(); await refreshData(); }}
         onShowPassQr={() => void openPassQr()}
       />
       <ProfileSheet
@@ -510,7 +524,8 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
         user={auth ? { display_name: auth.display_name, provider: auth.provider, role: auth.role } : null}
         capabilities={capabilities} sessionUrl={sessionUrl}
         onClose={() => setProfileOpen(false)}
-        onOpenLogin={() => { setProfileOpen(false); setLoginModalOpen(true); }}
+        onOpenLogin={() => { setProfileOpen(false); setLinkProvider(null); setLoginModalOpen(true); }}
+        onLinkProvider={(p) => { setProfileOpen(false); setLinkProvider(p); setLoginModalOpen(true); }}
         onOpenStore={() => { setProfileOpen(false); setTab("store"); }}
         onOpenSettings={() => { setProfileOpen(false); setSettingsOpen(true); }}
         onOpenTv={() => { setProfileOpen(false); setTvMode(true); }}
@@ -532,40 +547,21 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
       <ModalSheet open={Boolean(sessionUrl)} onClose={() => setSessionUrl("")} title="Group Session Share Link">
         <div className="space-y-3">
           <div className="break-all rounded-xl bg-white/10 p-3 font-mono text-xs">{sessionUrl}</div>
-          <button
-            type="button"
-            onClick={() => {
-              void navigator.clipboard?.writeText(sessionUrl);
-              onNotify("Link copied");
-            }}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--revera-accent)] py-2.5 text-sm font-bold text-black"
-          >
+          <button type="button" onClick={() => { void navigator.clipboard?.writeText(sessionUrl); onNotify("Link copied"); }} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--revera-accent)] py-2.5 text-sm font-bold text-black">
             <Copy className="h-4 w-4" /> Copy Link
           </button>
         </div>
       </ModalSheet>
-
       <ModalSheet open={Boolean(passQr)} onClose={() => setPassQr(null)} title="Mobile QR Pair">
         <div className="flex flex-col items-center gap-3 text-center">
-          {passQr?.qr_png_base64 && (
-            <img src={`data:image/png;base64,${passQr.qr_png_base64}`} alt="QR Pair" className="h-52 w-52 rounded-2xl bg-white p-2" />
-          )}
+          {passQr?.qr_png_base64 && <img src={`data:image/png;base64,${passQr.qr_png_base64}`} alt="QR Pair" className="h-52 w-52 rounded-2xl bg-white p-2" />}
           <p className="text-xs text-white/70">Scan with the Revera Android app to transfer session cookies and extensions.</p>
         </div>
       </ModalSheet>
-
       {auth?.authenticated && tvPairToken && (
-        <TvPairApproveModal
-          token={tvPairToken}
-          displayName={auth.display_name || auth.provider || "Owner"}
-          onApproved={() => {
-            clearTvPairToken();
-            onNotify("TV signed in!");
-          }}
-          onCancel={clearTvPairToken}
-        />
+        <TvPairApproveModal token={tvPairToken} displayName={auth.display_name || auth.provider || "Owner"} onApproved={() => { clearTvPairToken(); onNotify("TV signed in!"); }} onCancel={clearTvPairToken} />
       )}
-    </>
+    </MotionConfig>
   );
 }
 
