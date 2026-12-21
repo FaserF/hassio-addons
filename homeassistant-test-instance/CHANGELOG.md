@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 (2026-12-21)
+
+### ✨ New Features
+
+- **ha-test-instance:** Add deploy mutex, private repo auth, rollback, verify, and check-config (v1.3.0) ([46ea90a30](https://github.com/FaserF/hassio-addons/commit/46ea90a30))
+
+### 🐛 Bug Fixes
+
+- **homeassistant-test-instance:** Use /proc/net/dev byte-delta for idle auto-stop watchdog ([c65c87b17](https://github.com/FaserF/hassio-addons/commit/c65c87b17))
+- **homeassistant-test-instance:** Support HACS zip_release assets for custom_integrations ([b67408dc0](https://github.com/FaserF/hassio-addons/commit/b67408dc0))
+
 ## 1.2.1 (2026-12-21)
 
 ### 🐛 Bug Fixes
