@@ -14,16 +14,21 @@ function lookup(dict: Dict, key: string): string | undefined {
 }
 
 export function useI18n() {
-  const [lang, setLangState] = useState<string>(
-    () => localStorage.getItem("wa_lang") || (navigator.language.startsWith("de") ? "de" : "en"),
-  );
+  const [lang, setLangState] = useState<string>(() => {
+    const saved = localStorage.getItem("wa_lang");
+    if (saved) return saved;
+    const browser = (navigator.language || "en").slice(0, 2).toLowerCase();
+    return ["de", "it", "fr"].includes(browser) ? browser : "en";
+  });
   const [dict, setDict] = useState<Dict>({});
 
   useEffect(() => {
     let cancelled = false;
-    apiFetch<Dict>(`api/i18n/translations/${encodeURIComponent(lang)}`)
-      .then((d) => {
-        if (!cancelled) setDict(d || {});
+    apiFetch<{ success?: boolean; lang?: string; dictionary?: Dict }>(
+      `api/i18n/translations/${encodeURIComponent(lang)}`,
+    )
+      .then((res) => {
+        if (!cancelled) setDict(res?.dictionary || {});
       })
       .catch(() => {
         /* fallback to built-in labels */

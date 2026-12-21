@@ -659,14 +659,15 @@ async function loadAutoResponderConfig() {
   }
 }
 
-function formatPreviewDateTime(isoStr) {
+function formatPreviewDateTime(isoStr, previewLang) {
   if (!isoStr) return '';
   const date = new Date(isoStr);
   if (isNaN(date.getTime())) return String(isoStr);
 
-  const lang = window.currentLang || (window.t ? window.t('meta.code') : 'en') || 'en';
+  const lang =
+    previewLang || window.currentLang || (window.t ? window.t('meta.code') : 'en') || 'en';
   try {
-    const localeCode = { de: 'de-DE', it: 'it-IT' }[lang.slice(0, 2)] || 'en-US';
+    const localeCode = { de: 'de-DE', it: 'it-IT', fr: 'fr-FR' }[lang.slice(0, 2)] || 'en-US';
     return date.toLocaleString(localeCode, {
       dateStyle: 'medium',
       timeStyle: 'short',
@@ -703,6 +704,13 @@ function updateAutoResponderPreview() {
   ) {
     previewLang = 'it';
   } else if (
+    lowerTpl.includes('bonjour') ||
+    lowerTpl.includes('merci') ||
+    lowerTpl.includes('vacances') ||
+    lowerTpl.includes('réponse automatique')
+  ) {
+    previewLang = 'fr';
+  } else if (
     lowerTpl.includes('hello') ||
     lowerTpl.includes('thank you') ||
     lowerTpl.includes('vacation') ||
@@ -712,10 +720,17 @@ function updateAutoResponderPreview() {
   }
   const isDe = previewLang === 'de';
   const isIt = previewLang === 'it';
+  const isFr = previewLang === 'fr';
 
-  const senderName = isDe ? 'Max Mustermann' : isIt ? 'Mario Rossi' : 'John Doe';
-  const startTimeFormatted = rawStart ? formatPreviewDateTime(rawStart) : '';
-  const endTimeFormatted = rawEnd ? formatPreviewDateTime(rawEnd) : '';
+  const senderName = isDe
+    ? 'Max Mustermann'
+    : isIt
+      ? 'Mario Rossi'
+      : isFr
+        ? 'Jean Dupont'
+        : 'John Doe';
+  const startTimeFormatted = rawStart ? formatPreviewDateTime(rawStart, previewLang) : '';
+  const endTimeFormatted = rawEnd ? formatPreviewDateTime(rawEnd, previewLang) : '';
 
   let endTimeText = '';
   if (endTimeFormatted) {
@@ -723,7 +738,9 @@ function updateAutoResponderPreview() {
       ? ` (bis ${endTimeFormatted})`
       : isIt
         ? ` (fino al ${endTimeFormatted})`
-        : ` (until ${endTimeFormatted})`;
+        : isFr
+          ? ` (jusqu'au ${endTimeFormatted})`
+          : ` (until ${endTimeFormatted})`;
   }
 
   let onceNotice = '';
@@ -732,7 +749,9 @@ function updateAutoResponderPreview() {
       ? 'ℹ️ *Hinweis:* Du erhältst diese automatische Antwort nur einmalig.'
       : isIt
         ? 'ℹ️ *Nota:* riceverai questa risposta automatica una sola volta.'
-        : 'ℹ️ *Note:* You will only receive this automated reply once.';
+        : isFr
+          ? 'ℹ️ *Remarque :* vous ne recevrez cette réponse automatique qu’une seule fois.'
+          : 'ℹ️ *Note:* You will only receive this automated reply once.';
   }
 
   // Update live resolution table values

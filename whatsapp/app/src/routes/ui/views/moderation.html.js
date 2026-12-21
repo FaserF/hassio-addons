@@ -155,6 +155,7 @@ export default () => `
                                 <option value="en" data-i18n="moderation.lang_en">🇬🇧 English (Default)</option>
                                 <option value="de" data-i18n="moderation.lang_de">🇩🇪 Deutsch</option>
                                 <option value="it" data-i18n="moderation.lang_it">🇮🇹 Italiano</option>
+                                <option value="fr" data-i18n="moderation.lang_fr">🇫🇷 Français</option>
                             </select>
                         </div>
                         <div class="mod-actions"><button class="btn btn-primary btn-sm" onclick="saveGroupRules()"><i class="fas fa-save"></i> <span data-i18n="common.save">Save Rules</span></button></div>
