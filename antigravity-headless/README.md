@@ -4,7 +4,7 @@
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_antigravity-headless)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-1.3.5-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-antigravity-headless)
+[![Docker Image](https://img.shields.io/badge/docker-1.4.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-antigravity-headless)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
 > Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.
@@ -34,6 +34,8 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 
 ```yaml
 additional_packages: []
+agx_api_key: ''
+agx_url: ''
 allow_turbo_mode: false
 auto_backup_before_edit: true
 auto_install_integration: true
@@ -45,8 +47,11 @@ config_sync_repo: https://github.com/FaserF/Jarvis
 config_sync_subpath: fleet/antigravity-config
 cpu_priority: low
 db_backend: auto
+enable_agx_relay: true
 enable_ha_dev_instance: false
+enable_ha_harness: true
 enable_ha_mcp: true
+enable_model_bridge: false
 enable_safety_hooks: true
 enable_supervisor_helpers: true
 enable_terminal_tab: true
@@ -66,6 +71,7 @@ mariadb_port: 3306
 mariadb_user: ''
 max_memory_mb: 0
 mcphub_api_key: ''
+mcphub_smart_routing: true
 mcphub_url: ''
 oidc_client_id: ''
 oidc_client_secret: ''

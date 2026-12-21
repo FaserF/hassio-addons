@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-21T05:34:58.435513",
+  "timestamp": "2026-12-21T11:27:17.856163",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -78,7 +78,7 @@
       "slug": "antigravity-headless",
       "rel_path": "antigravity-headless",
       "name": "Antigravity Headless",
-      "version": "1.3.5",
+      "version": "1.4.0",
       "description": "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}",
@@ -1269,7 +1269,7 @@
       "versionChannel.js",
       "versionCheck.js"
     ],
-    "whatsapp/app/src/locales": ["de.json", "en.json", "it.json", "loader.js"],
+    "whatsapp/app/src/locales": ["de.json", "en.json", "fr.json", "it.json", "loader.js"],
     "whatsapp/app/src/whatsapp": [
       "actions.js",
       "connection.js",
@@ -1346,7 +1346,7 @@
       "10-integration.sh",
       "20-diagnostics.sh"
     ],
-    "whatsapp/translations": ["de.yaml", "en.yaml", "it.yaml"],
+    "whatsapp/translations": ["de.yaml", "en.yaml", "fr.yaml", "it.yaml"],
     "docs": ["index.md", "requests.md", "support.md"],
     "docs/css": ["faserf-base.css", "faserf-themes.css", "faserf-tokens.css", "style.css"],
     "wordpress": ["CHANGELOG.md", "Dockerfile", "README.md", "build.yaml", "config.yaml"],

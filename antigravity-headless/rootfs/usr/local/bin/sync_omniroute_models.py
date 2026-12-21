@@ -232,9 +232,16 @@ def sync_omniroute_models(
 ) -> dict[str, Any]:
     """Provision or refresh models.json from curated OmniRoute + optional agx discovery."""
     env_bridge = os.environ.get("ENABLE_MODEL_BRIDGE")
-    if enable_bridge is False or (enable_bridge is None and env_bridge is not None and not _parse_bool(env_bridge, True)):
+    if enable_bridge is False or (
+        enable_bridge is None and env_bridge is not None and not _parse_bool(env_bridge, True)
+    ):
         target_dir = config_dir or resolve_persistent_dir()
-        return {"ok": False, "skipped": True, "reason": "ENABLE_MODEL_BRIDGE disabled", "path": str(target_dir / "models.json")}
+        return {
+            "ok": False,
+            "skipped": True,
+            "reason": "ENABLE_MODEL_BRIDGE disabled",
+            "path": str(target_dir / "models.json"),
+        }
 
     url = (omniroute_url if omniroute_url is not None else os.environ.get("OMNIROUTE_URL", "")).strip()
     if not url:
@@ -324,9 +331,7 @@ def sync_omniroute_models(
     agx_discovered_ids: list[str] = []
     if has_agx:
         seen_agx = {
-            str(m.get("externalModelName") or "").strip()
-            for m in curated
-            if "${AGX_" in str(m.get("apiUrl") or "")
+            str(m.get("externalModelName") or "").strip() for m in curated if "${AGX_" in str(m.get("apiUrl") or "")
         }
         agx_discovered_ids = fetch_agx_model_ids(a_url, a_key)
         for model_id in agx_discovered_ids:
