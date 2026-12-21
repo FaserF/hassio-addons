@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (2026-12-21)
+
+### ✨ New Features
+
+- **homeassistant-test-instance:** Add custom_integrations auto-install, extra_configuration_yaml, and disable_password_auth ([ccf494b8a](https://github.com/FaserF/hassio-addons/commit/ccf494b8a))
+
 ## 1.1.0 (2026-12-21)
 
 ### ✨ New Features
