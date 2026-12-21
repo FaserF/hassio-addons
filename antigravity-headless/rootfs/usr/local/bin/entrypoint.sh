@@ -364,26 +364,48 @@ if [ "${AUTO_RC}" = "true" ]; then
 	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
 fi
 
+STOPPING=0
+HUB_LOOP_PID=""
+TTYD_LOOP_PID=""
+UVICORN_PID=""
+
+cleanup_children() {
+	STOPPING=1
+	log_info "Shutdown signal received; stopping child services gracefully..."
+	[ -n "${UVICORN_PID}" ] && kill -TERM "${UVICORN_PID}" 2>/dev/null || true
+	[ -n "${HUB_LOOP_PID}" ] && kill -TERM "${HUB_LOOP_PID}" 2>/dev/null || true
+	[ -n "${TTYD_LOOP_PID}" ] && kill -TERM "${TTYD_LOOP_PID}" 2>/dev/null || true
+	pkill -TERM -f "agy --hub" 2>/dev/null || true
+	pkill -TERM -x ttyd 2>/dev/null || true
+	wait 2>/dev/null || true
+	exit 0
+}
+trap cleanup_children SIGTERM SIGINT
+
 # Start shared Antigravity 1.6.0 local CLI server and native --hub Web UI (:4400)
 agy --add-dir "${AGY_WORK_DIR}" server start >/tmp/agy-server.log 2>&1 || true
 (
 	_hub_args=(--hub --hub-port 4400 --add-dir "${AGY_WORK_DIR}")
-	while true; do
+	while [ "${STOPPING}" -eq 0 ]; do
 		agy "${_hub_args[@]}" >/tmp/agy-hub.log 2>&1 || true
+		[ "${STOPPING}" -eq 1 ] && break
 		sleep 3
 	done
 ) &
+HUB_LOOP_PID=$!
 
 python3_bin="${HA_DEV_VENV:-/opt/ha-dev-venv}/bin/python"
 [ -x "${python3_bin}" ] || python3_bin="python3"
 
 if [ "${ENABLE_TERMINAL_OPT}" = "true" ]; then
 	(
-		while true; do
+		while [ "${STOPPING}" -eq 0 ]; do
 			ttyd -W -i 127.0.0.1 -p 7682 -d "${TTYD_LOG_LEVEL}" -t titleFixed="Antigravity Terminal" /usr/local/bin/terminal-entrypoint || true
+			[ "${STOPPING}" -eq 1 ] && break
 			sleep 2
 		done
 	) &
+	TTYD_LOOP_PID=$!
 fi
 
 log_info "Antigravity Headless HA App started (FastAPI=:7681, log_level=${LOG_LEVEL}, mode=${EXEC_MODE_OPT}, terminal=${ENABLE_TERMINAL_OPT})"
@@ -392,8 +414,12 @@ log_debug "HA Dev Tools: ruff, mypy, pytest, yamllint, shellcheck, ha-dev"
 export PORT=7681
 export PYTHONPATH="/opt/antigravity-api:/opt/antigravity-mobile:/usr/local/bin"
 cd /opt/antigravity-api
-while true; do
-	"${python3_bin}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${UVICORN_LOG_LEVEL}" || true
+while [ "${STOPPING}" -eq 0 ]; do
+	"${python3_bin}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${UVICORN_LOG_LEVEL}" &
+	UVICORN_PID=$!
+	wait "${UVICORN_PID}" || true
+	UVICORN_PID=""
+	[ "${STOPPING}" -eq 1 ] && break
 	log_warn "FastAPI uvicorn exited; restarting in 2s..."
 	sleep 2
 done

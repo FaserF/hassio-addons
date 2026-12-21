@@ -12,7 +12,7 @@ from typing import Any
 import aiohttp
 import config as _cfg  # noqa: F401 - ensures sys.path includes mobile/bin dirs
 from acp_client import ACPClient
-from agy_watchdog import inspect_unfinished_tasks, is_auto_resume_enabled, resume_conversation
+from agy_watchdog import inspect_unfinished_tasks, is_auto_resume_enabled, resume_conversation, try_claim_resume
 from auth import build_auth_router, create_auth_manager, is_request_authorized
 from cluster_sync import authorize_cluster_request, sync_accounts_from_peers, sync_with_peers
 from config import ACCOUNTS_DIR, CLI_DATA_DIR, PORT
@@ -152,11 +152,23 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.audit_log = audit_log
 
     async def _watchdog_tick() -> None:
-        if await asyncio.to_thread(is_auto_resume_enabled):
-            unfinished = await asyncio.to_thread(inspect_unfinished_tasks, CLI_DATA_DIR)
-            sid = unfinished.get("unfinished_task_id") if isinstance(unfinished, dict) else None
-            if sid and not acp_client.is_running:
-                await asyncio.to_thread(resume_conversation, conv_id=str(sid), trigger="watchdog")
+        if not await asyncio.to_thread(is_auto_resume_enabled):
+            return
+        if acp_client.is_running:
+            return
+        quota_state = await asyncio.to_thread(probe_all_accounts_quota)
+        if isinstance(quota_state, dict) and (
+            quota_state.get("quota_exhausted")
+            or str(quota_state.get("tos_status") or "").lower() in {"rate_limited", "tos_violation", "family_tos_ban"}
+        ):
+            return
+        unfinished = await asyncio.to_thread(inspect_unfinished_tasks, CLI_DATA_DIR)
+        if not isinstance(unfinished, dict):
+            return
+        sid = unfinished.get("unfinished_task_id")
+        age_min = unfinished.get("unfinished_task_age_minutes")
+        if sid and try_claim_resume(str(sid), age_min):
+            await asyncio.to_thread(resume_conversation, conv_id=str(sid), trigger="watchdog")
 
     local_cluster_state = {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT}
 
