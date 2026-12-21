@@ -139,9 +139,7 @@ async def test_deploy_lock_and_unlock_endpoints() -> None:
 
 
 @pytest.mark.asyncio
-async def test_verify_flows_and_restart_endpoints(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_verify_flows_and_restart_endpoints(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     comp = tmp_path / "custom_components" / "demo"
     (comp / "translations").mkdir(parents=True)
     for rel in ("strings.json", "translations/en.json", "translations/de.json"):

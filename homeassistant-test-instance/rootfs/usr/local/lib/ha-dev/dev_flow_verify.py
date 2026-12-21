@@ -84,10 +84,7 @@ def _find_entry_ids(config_dir: Path, domain: str) -> list[str]:
     return [
         str(e.get("entry_id"))
         for e in entries
-        if isinstance(e, dict)
-        and e.get("domain") == domain
-        and not e.get("disabled_by")
-        and e.get("entry_id")
+        if isinstance(e, dict) and e.get("domain") == domain and not e.get("disabled_by") and e.get("entry_id")
     ]
 
 
@@ -149,9 +146,7 @@ async def _abort_flow(session: ClientSession, url: str, headers: dict[str, str])
         return
 
 
-async def _probe_config_flow(
-    session: ClientSession, base: str, headers: dict[str, str], domain: str
-) -> dict[str, Any]:
+async def _probe_config_flow(session: ClientSession, base: str, headers: dict[str, str], domain: str) -> dict[str, Any]:
     """Open ConfigFlow user step read-only, record metadata, then immediately abort."""
     try:
         async with session.post(
@@ -169,9 +164,7 @@ async def _probe_config_flow(
 
     flow_id = body.get("flow_id")
     if flow_id:
-        await _abort_flow(
-            session, f"{base}/api/config/config_entries/flow/{flow_id}", headers
-        )
+        await _abort_flow(session, f"{base}/api/config/config_entries/flow/{flow_id}", headers)
 
     flow_type = str(body.get("type") or "")
     placeholders = body.get("description_placeholders") or {}
@@ -184,15 +177,9 @@ async def _probe_config_flow(
         "step_id": body.get("step_id"),
         "reason": body.get("reason"),
         "menu_options": body.get("menu_options"),
-        "placeholders_keys": sorted(placeholders.keys())
-        if isinstance(placeholders, dict)
-        else [],
-        "has_start_banner": bool(
-            isinstance(placeholders, dict) and placeholders.get("start_banner")
-        ),
-        "has_external_apis": bool(
-            isinstance(placeholders, dict) and "external_apis" in placeholders
-        ),
+        "placeholders_keys": sorted(placeholders.keys()) if isinstance(placeholders, dict) else [],
+        "has_start_banner": bool(isinstance(placeholders, dict) and placeholders.get("start_banner")),
+        "has_external_apis": bool(isinstance(placeholders, dict) and "external_apis" in placeholders),
         **schema_info,
     }
 
@@ -217,9 +204,7 @@ async def _probe_options_flow(
 
     flow_id = body.get("flow_id")
     if flow_id:
-        await _abort_flow(
-            session, f"{base}/api/config/config_entries/options/flow/{flow_id}", headers
-        )
+        await _abort_flow(session, f"{base}/api/config/config_entries/options/flow/{flow_id}", headers)
 
     flow_type = str(body.get("type") or "")
     schema_info = _summarize_schema(body.get("data_schema"))
@@ -256,9 +241,7 @@ async def verify_flows(
         async with ClientSession(timeout=timeout) as session:
             cfg_result = await _probe_config_flow(session, base, headers, domain)
             if test_options and entry_ids:
-                opt_result = await _probe_options_flow(
-                    session, base, headers, entry_ids[0]
-                )
+                opt_result = await _probe_options_flow(session, base, headers, entry_ids[0])
             elif test_options:
                 opt_result = {"skipped": True, "reason": "no_enabled_entry"}
 
@@ -288,11 +271,7 @@ async def verify_flows_batch(
     """Run verify_flows across multiple domains (or all installed custom_components)."""
     results = []
     for dom in domains:
-        results.append(
-            await verify_flows(
-                config_dir, dom, ha_core_url, ha_token, test_options=test_options
-            )
-        )
+        results.append(await verify_flows(config_dir, dom, ha_core_url, ha_token, test_options=test_options))
     passed = sum(1 for r in results if r["ok"])
     return {
         "ok": passed == len(results),

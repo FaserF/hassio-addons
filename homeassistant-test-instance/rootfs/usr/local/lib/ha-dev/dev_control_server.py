@@ -413,26 +413,18 @@ def create_app(control_token: str | None = None) -> web.Application:
             if domains_q == "all":
                 cc_dir = CONFIG_DIR / "custom_components"
                 dom_list = (
-                    sorted(
-                        p.name
-                        for p in cc_dir.iterdir()
-                        if p.is_dir() and (p / "manifest.json").is_file()
-                    )
+                    sorted(p.name for p in cc_dir.iterdir() if p.is_dir() and (p / "manifest.json").is_file())
                     if cc_dir.is_dir()
                     else []
                 )
             else:
                 dom_list = [d.strip() for d in domains_q.split(",") if ALLOWED_DOMAIN_RE.match(d.strip())]
-            report = await verify_flows_batch(
-                CONFIG_DIR, dom_list, ha_core_url, ha_tok, test_options=test_opts
-            )
+            report = await verify_flows_batch(CONFIG_DIR, dom_list, ha_core_url, ha_tok, test_options=test_opts)
             return web.json_response(report)
         domain = request.query.get("domain", "").strip()
         if not ALLOWED_DOMAIN_RE.match(domain):
             return web.json_response({"error": "invalid domain"}, status=400)
-        report = await verify_flows(
-            CONFIG_DIR, domain, ha_core_url, ha_tok, test_options=test_opts
-        )
+        report = await verify_flows(CONFIG_DIR, domain, ha_core_url, ha_tok, test_options=test_opts)
         return web.json_response(report)
 
     async def logs_handler(request: web.Request) -> web.Response:
