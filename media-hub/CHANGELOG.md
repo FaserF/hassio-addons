@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.6 (2026-12-21)
+
+### 🐛 Bug Fixes
+
+- **oidc-native:** Invoke `window.ReveraNative.openExternalAuth(url)` directly on the injected bridge object instead of a detached reference (fixes Android WebView `Java bridge method can't be invoked on a non-injected object`)
+- **auth:** Restore `import json` in `routes_auth.py` (fixes `NameError` in `GET /api/v1/auth/native-handoff`)
+- **cdp-stream:** Extract `app/cdp_stream.py` calling `Page.bringToFront`, sending an immediate initial JPEG frame via `Page.captureScreenshot`, and polling a `0.9s` fallback loop alongside `Page.startScreencast` (fixes infinite `Connecting lightweight CDP browser stream...` hang); surface WS errors with Quick Cookie fallback button in `ProviderLoginModal`
+
 ## 1.2.5 (2026-12-21)
 
 ### ✨ New Features

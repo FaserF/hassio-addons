@@ -9,11 +9,12 @@ import uuid
 from typing import TYPE_CHECKING, Any
 
 import aiohttp
-from fastapi import APIRouter, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, HTTPException, Request, Response, WebSocket
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 
 from .auth import SESSION_COOKIE_NAME, AuthPrincipal, is_account_allowed
+from .cdp_stream import handle_provider_login_stream
 from .oidc import build_authorize_url, exchange_callback_code_with_redirect, oidc_config_summary
 from .tv_pairing import NativeAuthHandoffStore, TvPairingStore
 
@@ -388,7 +389,11 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
 
         async def _nav() -> None:
             if await state.cdp.ensure_connected():
-                await state.cdp.send("Page.navigate", {"url": login_url}, timeout_s=5.0)
+                try:
+                    await state.cdp.send("Page.bringToFront", {}, timeout_s=3.0)
+                except Exception:  # noqa: BLE001
+                    pass
+                await state.cdp.send("Page.navigate", {"url": login_url}, timeout_s=8.0)
 
         asyncio.create_task(_nav())
         ticket = state.auth.sign_payload({"purpose": "provider_login", "provider": norm_prov}, ttl_seconds=600)
@@ -445,98 +450,8 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
 
     @router.websocket("/api/v1/auth/provider-login/stream")
     async def provider_login_stream(websocket: WebSocket) -> None:
-        """Lightweight CDP Screencast + Input WebSocket replacing clunky full-desktop noVNC."""
-        ticket = websocket.cookies.get("revera_login_ticket", "")
-        ticket_data = state.auth.verify_token(ticket)
-        allowed = bool(ticket_data and ticket_data.get("purpose") == "provider_login")
-        if not allowed:
-            sess = websocket.cookies.get("revera_session", "")
-            allowed = bool(state.auth.verify_token(sess))
-        if not allowed and websocket.headers.get("X-Ingress-Path"):
-            allowed = True
-        if not allowed:
-            await websocket.close(code=1008)
-            return
-
-        if not await state.cdp.ensure_connected():
-            await websocket.close(code=1013)
-            return
-
-        await websocket.accept()
-        await state.cdp.send(
-            "Emulation.setDeviceMetricsOverride",
-            {"width": 980, "height": 720, "deviceScaleFactor": 1, "mobile": False},
-        )
-
-        async def _on_frame(params: dict[str, Any]) -> None:
-            data = params.get("data")
-            sid = params.get("sessionId")
-            meta = params.get("metadata") or {}
-            if data:
-                try:
-                    await websocket.send_json(
-                        {
-                            "type": "frame",
-                            "data": data,
-                            "width": meta.get("deviceWidth", 980),
-                            "height": meta.get("deviceHeight", 720),
-                        }
-                    )
-                except Exception:  # noqa: BLE001
-                    return
-            if sid is not None:
-                try:
-                    await state.cdp.send("Page.screencastFrameAck", {"sessionId": sid}, timeout_s=2.0)
-                except Exception:  # noqa: BLE001
-                    pass
-
-        state.cdp.add_event_listener("Page.screencastFrame", _on_frame)
-        try:
-            await state.cdp.send(
-                "Page.startScreencast",
-                {"format": "jpeg", "quality": 78, "maxWidth": 980, "maxHeight": 720, "everyNthFrame": 1},
-            )
-            while True:
-                raw = await websocket.receive_text()
-                ev = json.loads(raw)
-                kind = ev.get("type")
-                if kind == "mouse":
-                    await state.cdp.send(
-                        "Input.dispatchMouseEvent",
-                        {
-                            "type": str(ev.get("action") or "mouseMoved"),
-                            "x": float(ev.get("x") or 0),
-                            "y": float(ev.get("y") or 0),
-                            "button": str(ev.get("button") or "left"),
-                            "clickCount": int(ev.get("clickCount") or 1),
-                            "deltaX": float(ev.get("deltaX") or 0),
-                            "deltaY": float(ev.get("deltaY") or 0),
-                        },
-                        timeout_s=2.0,
-                    )
-                elif kind == "text":
-                    await state.cdp.send("Input.insertText", {"text": str(ev.get("text") or "")}, timeout_s=2.0)
-                elif kind == "key":
-                    await state.cdp.send(
-                        "Input.dispatchKeyEvent",
-                        {
-                            "type": str(ev.get("action") or "keyDown"),
-                            "key": str(ev.get("key") or ""),
-                            "code": str(ev.get("code") or ""),
-                            "windowsVirtualKeyCode": int(ev.get("keyCode") or 0),
-                        },
-                        timeout_s=2.0,
-                    )
-        except WebSocketDisconnect:
-            pass
-        except Exception:  # noqa: BLE001
-            pass
-        finally:
-            state.cdp.remove_event_listener("Page.screencastFrame", _on_frame)
-            try:
-                await state.cdp.send("Page.stopScreencast", {}, timeout_s=2.0)
-            except Exception:  # noqa: BLE001
-                pass
+        """Lightweight CDP Screencast + screenshot fallback WebSocket for interactive login."""
+        await handle_provider_login_stream(state, websocket)
 
     @router.get("/api/v1/auth/provider-login/poll")
     async def provider_login_poll(request: Request, response: Response, provider: str = "spotify") -> dict[str, Any]:

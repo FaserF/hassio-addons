@@ -40,13 +40,24 @@ export function ProviderLoginModal({
   const [cookieInput, setCookieInput] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+  const [streamError, setStreamError] = useState("");
   const [busyProvider, setBusyProvider] = useState<string | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
 
-  const getExternalAuth = () =>
-    (window as unknown as { ReveraNative?: { openExternalAuth?: (url: string) => void } }).ReveraNative
-      ?.openExternalAuth;
+  const getNativeBridge = () =>
+    (window as unknown as { ReveraNative?: { openExternalAuth?: (url: string) => void } }).ReveraNative;
+
+  const hasExternalAuth = () => typeof getNativeBridge()?.openExternalAuth === "function";
+
+  const invokeExternalAuth = (url: string): boolean => {
+    const bridge = getNativeBridge();
+    if (bridge && typeof bridge.openExternalAuth === "function") {
+      bridge.openExternalAuth(url);
+      return true;
+    }
+    return false;
+  };
 
   const buildOidcLoginUrl = () => {
     const tvPair =
@@ -54,8 +65,7 @@ export function ProviderLoginModal({
       sessionStorage.getItem("revera_tv_pair") ||
       "";
     if (tvPair) sessionStorage.setItem("revera_tv_pair", tvPair);
-    const useNativeHandoff = Boolean(getExternalAuth());
-    if (useNativeHandoff) {
+    if (hasExternalAuth()) {
       const next = tvPair ? `/?tv_pair=${encodeURIComponent(tvPair)}` : "/";
       const handoff = tvPair ? `/api/v1/auth/native-handoff?next=${encodeURIComponent(next)}` : "/api/v1/auth/native-handoff";
       return `/api/v1/auth/oidc/login?redirect_after=${encodeURIComponent(handoff)}`;
@@ -73,9 +83,7 @@ export function ProviderLoginModal({
     void apiFetch<{ url?: string }>(buildOidcLoginUrl())
       .then((res) => {
         if (!res.url) return;
-        const ext = getExternalAuth();
-        if (ext) {
-          ext(res.url);
+        if (invokeExternalAuth(res.url)) {
           setStatusMsg("Complete sign-in in your browser; Revera will reopen automatically.");
         } else {
           window.location.href = res.url;
@@ -122,6 +130,7 @@ export function ProviderLoginModal({
       wsRef.current = null;
       return;
     }
+    setStreamError("");
     const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
     const ws = new WebSocket(`${wsProto}//${window.location.host}${BASE}/api/v1/auth/provider-login/stream`);
     wsRef.current = ws;
@@ -129,11 +138,18 @@ export function ProviderLoginModal({
       try {
         const msg = JSON.parse(ev.data) as { type?: string; data?: string; width?: number; height?: number };
         if (msg.type === "frame" && msg.data) {
+          setStreamError("");
           setFrameSrc(`data:image/jpeg;base64,${msg.data}`);
           if (msg.width && msg.height) setFrameSize({ w: msg.width, h: msg.height });
         }
       } catch {
         // ignore malformed frame
+      }
+    };
+    ws.onerror = () => setStreamError("Browser stream failed to connect. Use Quick Cookie or retry.");
+    ws.onclose = (ev) => {
+      if (ev.code && ev.code !== 1000 && ev.code !== 1005) {
+        setStreamError("Browser stream closed unexpectedly. Use Quick Cookie or retry.");
       }
     };
     return () => {
@@ -217,9 +233,7 @@ export function ProviderLoginModal({
     try {
       const res = await apiFetch<{ url?: string }>(buildOidcLoginUrl());
       if (!res.url) throw new Error("OIDC authorization URL unavailable");
-      const ext = getExternalAuth();
-      if (ext) {
-        ext(res.url);
+      if (invokeExternalAuth(res.url)) {
         setStatusMsg("Complete sign-in in your browser; Revera will reopen automatically.");
         setBusyProvider(null);
       } else {
@@ -367,6 +381,17 @@ export function ProviderLoginModal({
                     }}
                     className="max-h-full max-w-full cursor-pointer object-contain select-none"
                   />
+                ) : streamError ? (
+                  <div className="flex max-w-sm flex-col items-center gap-3 px-6 text-center text-xs text-red-200">
+                    <span>{streamError}</span>
+                    <button
+                      type="button"
+                      onClick={() => setLoginMode("cookie")}
+                      className="rounded-full bg-[#1ed760] px-4 py-2 font-bold text-black"
+                    >
+                      Use Quick Cookie Login
+                    </button>
+                  </div>
                 ) : (
                   <div className="flex flex-col items-center gap-3 text-xs text-white/60">
                     <NonLinearLoader size="sm" label="Connecting" />

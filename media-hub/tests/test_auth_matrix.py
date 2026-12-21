@@ -346,3 +346,57 @@ def test_provider_poll_preserves_existing_oidc_session(tmp_path: Path, monkeypat
     assert body["linked"] is True
     assert body["user_id"] == "oidc:fabian"
     assert "set-cookie" not in {k.lower() for k in res.headers} or SESSION_COOKIE_NAME not in res.cookies
+
+
+def test_cdp_stream_sends_bring_to_front_and_initial_frame(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    from app.routes_auth import build_auth_router
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    calls: list[str] = []
+
+    class _FakeCdp:
+        connected = True
+
+        async def ensure_connected(self) -> bool:
+            return True
+
+        async def send(self, method: str, params: dict | None = None, timeout_s: float = 5.0) -> dict:
+            calls.append(method)
+            if method == "Page.captureScreenshot":
+                return {"data": "ZmFrZWpwZWc="}
+            return {}
+
+        def add_event_listener(self, method: str, cb: object) -> None:
+            return None
+
+        def remove_event_listener(self, method: str, cb: object) -> None:
+            return None
+
+    auth_mgr = AuthManager(tmp_path)
+    fake_state = SimpleNamespace(
+        auth=auth_mgr,
+        cdp=_FakeCdp(),
+        options={},
+        public_url="https://music.example.com",
+        public_guest_mode_enabled=True,
+        allowed_spotify_accounts=[],
+        allowed_youtube_accounts=[],
+    )
+    app = FastAPI()
+    app.include_router(build_auth_router(fake_state))  # type: ignore[arg-type]
+    client = TestClient(app)
+    owner_cookie = auth_mgr.issue_session_cookie(AuthPrincipal(user_id="oidc:fabian", role="owner", provider="oidc"))
+    client.cookies.set(SESSION_COOKIE_NAME, owner_cookie)
+
+    with client.websocket_connect("/api/v1/auth/provider-login/stream") as ws:
+        msg = ws.receive_json()
+        assert msg["type"] == "frame"
+        assert msg["data"] == "ZmFrZWpwZWc="
+        ws.send_json({"type": "text", "text": "hello"})
+
+    assert "Page.bringToFront" in calls
+    assert "Page.captureScreenshot" in calls
+    assert "Page.startScreencast" in calls
