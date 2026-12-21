@@ -9,7 +9,7 @@ A standalone, beta-ready **Home Assistant Core** app for testing integrations, a
 
 ## Architecture: Prod as Source of Truth
 
-- **Read-only prod sync (`sync_mode`)**: `off`, `on_startup`, `daily_on_start` (ideal for on-demand usage), or `scheduled` (`sync_schedule`, default `0 3 * * *`). Syncs run atomically *before* Home Assistant Core starts (`/run/sync.pending` handoff).
+- **Read-only prod sync (`sync_mode`)**: `off`, `on_startup`, `daily_on_start` (ideal for on-demand usage), or `scheduled` (`sync_schedule`, default `0 3 * * *`). Syncs run atomically _before_ Home Assistant Core starts (`/run/sync.pending` handoff).
 - **Database isolation (`database_type`)**:
   - `sqlite` (default): Local SQLite file inside `/data/homeassistant/home-assistant_v2.db`.
   - `mariadb_addon`: Native HA MariaDB add-on support (`mysql:want`) with an isolated database (`mariadb_database`, default `homeassistant_dev`). Production database names (`home`, `homeassistant`) are explicitly rejected.
@@ -40,9 +40,9 @@ idle_timeout_minutes: 20
 
 # Declaratively install custom integrations on startup (no hardcoded defaults)
 custom_integrations:
-  - repo: "christiaangoossens/hass-oidc-auth"
-    ref: "latest"
-    domain: "auth_oidc"
+  - repo: 'christiaangoossens/hass-oidc-auth'
+    ref: 'latest'
+    domain: 'auth_oidc'
 
 # Inject auth_oidc configuration idempotently after every sync
 extra_configuration_yaml: |
@@ -80,14 +80,14 @@ If your OIDC provider is temporarily unreachable, simply toggle `disable_passwor
 
 Enable `enable_dev_control_api: true` with a strong `dev_control_token` (port `8125/tcp`, Bearer auth with `hmac.compare_digest`):
 
-| Endpoint | Method | Description |
-|---|---|---|
-| `/health` | `GET` | Status, HA version, last sync, database mode, idle seconds |
-| `/sync` | `POST` | Schedules atomic stop-before-sync from prod and restarts Core |
-| `/deploy-integration` | `POST` | Deploys an allowlisted GitHub custom integration ref and restarts |
-| `/logs?lines=150&level=ERROR` | `GET` | Filtered tail of `home-assistant.log` |
-| `/activity` | `POST` | Resets the idle auto-stop timer |
-| `/stop` | `POST` | Stops the app gracefully via Supervisor API |
+| Endpoint                      | Method | Description                                                       |
+| ----------------------------- | ------ | ----------------------------------------------------------------- |
+| `/health`                     | `GET`  | Status, HA version, last sync, database mode, idle seconds        |
+| `/sync`                       | `POST` | Schedules atomic stop-before-sync from prod and restarts Core     |
+| `/deploy-integration`         | `POST` | Deploys an allowlisted GitHub custom integration ref and restarts |
+| `/logs?lines=150&level=ERROR` | `GET`  | Filtered tail of `home-assistant.log`                             |
+| `/activity`                   | `POST` | Resets the idle auto-stop timer                                   |
+| `/stop`                       | `POST` | Stops the app gracefully via Supervisor API                       |
 
 See the reusable workflow [reusable-ha-dev-live-test.yml](https://github.com/FaserF/hassio-addons/blob/master/.github/workflows/reusable-ha-dev-live-test.yml) for wiring non-blocking live tests into your integration or add-on release pipelines.
 
