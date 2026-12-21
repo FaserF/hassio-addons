@@ -39,9 +39,7 @@ class DeployLock:
             return {
                 "lock_holder": self._owner,
                 "lock_expires_at": (
-                    dt.datetime.fromtimestamp(self._expires_at, dt.UTC).isoformat()
-                    if self._owner
-                    else ""
+                    dt.datetime.fromtimestamp(self._expires_at, dt.UTC).isoformat() if self._owner else ""
                 ),
             }
 
