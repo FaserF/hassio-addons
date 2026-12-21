@@ -436,11 +436,25 @@ def restore_dev_auth(config_dir: Path, backup_path: Path) -> None:
         auth_path = config_dir / ".storage" / "auth"
         auth_data = _load_json(auth_path)
         if auth_data and isinstance(auth_data.get("data"), dict):
+            users = [u for u in auth_data["data"].get("users", []) if isinstance(u, dict)]
+            user_ids = {u.get("id") for u in users}
+            fallback_owner = next(
+                (u.get("id") for u in users if u.get("is_owner")),
+                next(
+                    (u.get("id") for u in users if "system-admin" in (u.get("group_ids") or [])),
+                    None,
+                ),
+            )
             existing = auth_data["data"].setdefault("refresh_tokens", [])
             existing_ids = {t.get("id") for t in existing if isinstance(t, dict)}
             merged = False
             for tok in dev_tokens:
                 if tok.get("id") not in existing_ids:
+                    if tok.get("user_id") not in user_ids:
+                        if fallback_owner is None:
+                            continue
+                        tok = dict(tok)
+                        tok["user_id"] = fallback_owner
                     existing.append(tok)
                     merged = True
             if merged:

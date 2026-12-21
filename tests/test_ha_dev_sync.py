@@ -163,13 +163,17 @@ def test_snapshot_and_restore_dev_auth(tmp_path: Path) -> None:
     )
 
     sync_mod.snapshot_dev_auth(tmp_path, backup)
-    # Simulate prod overwrite
-    (storage / "auth").write_text(json.dumps({"data": {"refresh_tokens": []}}), encoding="utf-8")
+    # Simulate prod overwrite with a different owner user_id
+    (storage / "auth").write_text(
+        json.dumps({"data": {"users": [{"id": "prod_owner", "is_owner": True}], "refresh_tokens": []}}),
+        encoding="utf-8",
+    )
     (storage / "core.config_entries").write_text(json.dumps({"data": {"entries": []}}), encoding="utf-8")
     sync_mod.restore_dev_auth(tmp_path, backup)
 
     auth = json.loads((storage / "auth").read_text(encoding="utf-8"))
     assert [t["id"] for t in auth["data"]["refresh_tokens"]] == ["dev1"]
+    assert auth["data"]["refresh_tokens"][0]["user_id"] == "prod_owner"
     entries = json.loads((storage / "core.config_entries").read_text(encoding="utf-8"))
     assert [e["entry_id"] for e in entries["data"]["entries"]] == ["mcp1"]
 
