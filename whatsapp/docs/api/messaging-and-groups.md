@@ -2,9 +2,9 @@
 
 Back to [API Index](../../API.md).
 
-### 2. Messaging
+## 2. Messaging
 
-#### `POST /send_message`
+### `POST /send_message`
 
 Sends a basic text message.
 
@@ -27,7 +27,7 @@ You can also pass an optional `mentions` array (numbers or JIDs, e.g. `...@lid`)
 }
 ```
 
-#### `POST /send_image`
+### `POST /send_image`
 
 Sends an image from a public URL.
 
@@ -41,7 +41,7 @@ Sends an image from a public URL.
 }
 ```
 
-#### `POST /send_poll`
+### `POST /send_poll`
 
 Sends a poll.
 
@@ -58,7 +58,7 @@ Sends a poll.
 
 - **selectableCount**: Set to `1` for single-choice polls, or `0` for multi-choice polls.
 
-#### `POST /send_location`
+### `POST /send_location`
 
 Sends a location pin.
 
@@ -74,7 +74,7 @@ Sends a location pin.
 }
 ```
 
-#### `POST /send_buttons`
+### `POST /send_buttons`
 
 Sends a message with interactive buttons.
 _Note: Button support varies by device and WhatsApp version._
@@ -99,7 +99,7 @@ _Note: Button support varies by device and WhatsApp version._
 }
 ```
 
-#### `POST /send_document`
+### `POST /send_document`
 
 Sends a document (PDF, Zip, Doc, etc.).
 
@@ -114,7 +114,7 @@ Sends a document (PDF, Zip, Doc, etc.).
 }
 ```
 
-#### `POST /send_video`
+### `POST /send_video`
 
 Sends a video file. Set `gifPlayback: true` for looping GIF playback.
 
@@ -130,7 +130,7 @@ Sends a video file. Set `gifPlayback: true` for looping GIF playback.
 }
 ```
 
-#### `POST /send_sticker`
+### `POST /send_sticker`
 
 Sends a WebP sticker image.
 
@@ -143,7 +143,7 @@ Sends a WebP sticker image.
 }
 ```
 
-#### `POST /send_gif`
+### `POST /send_gif`
 
 Sends a looping GIF / video animation.
 
@@ -157,7 +157,7 @@ Sends a looping GIF / video animation.
 }
 ```
 
-#### `POST /send_audio`
+### `POST /send_audio`
 
 Sends an audio file or voice note.
 
@@ -174,7 +174,7 @@ Sends an audio file or voice note.
 
 **Note:** `ptt: true` sends it as a voice note (waveform), `false` sends it as a normal audio file.
 
-#### `POST /revoke_message`
+### `POST /revoke_message`
 
 Revokes (deletes) a sent message for everyone.
 
@@ -187,7 +187,7 @@ Revokes (deletes) a sent message for everyone.
 }
 ```
 
-#### `POST /edit_message`
+### `POST /edit_message`
 
 Edits the text of a sent message.
 
@@ -201,7 +201,7 @@ Edits the text of a sent message.
 }
 ```
 
-#### `POST /send_reaction`
+### `POST /send_reaction`
 
 Reacts to a specific message.
 
@@ -215,9 +215,9 @@ Reacts to a specific message.
 }
 ```
 
-### 3. Interaction
+## 3. Interaction
 
-#### `POST /set_presence`
+### `POST /set_presence`
 
 Sets the chat presence/status.
 
@@ -232,7 +232,7 @@ Sets the chat presence/status.
 
 **Values:** `composing`, `recording`, `paused`, `available`
 
-#### `POST /settings/webhook`
+### `POST /settings/webhook`
 
 Update webhook configuration dynamically (persisted to disk).
 
@@ -246,7 +246,7 @@ Update webhook configuration dynamically (persisted to disk).
 }
 ```
 
-#### `POST /send_list`
+### `POST /send_list`
 
 Sends an interactive List Message (Action Menu).
 
@@ -278,7 +278,7 @@ Sends an interactive List Message (Action Menu).
 }
 ```
 
-#### `POST /send_contact`
+### `POST /send_contact`
 
 Sends a VCard contact.
 
@@ -292,115 +292,115 @@ Sends a VCard contact.
 }
 ```
 
-### 3.1 Group Management
+## 3.1 Group Management
 
-#### `POST /groups/create`
+### `POST /groups/create`
 
 Creates a new WhatsApp group.
 Payload: `{ "subject": "Family Chat", "participants": ["491701234567"] }`
 
-#### `GET /groups/info` / `POST /groups/info`
+### `GET /groups/info` / `POST /groups/info`
 
 Fetches group metadata (subject, owner, participants, settings).
 Payload: `{ "number": "120363040000000000@g.us" }`
 
-#### `POST /groups/participants/add` | `remove` | `promote` | `demote`
+### `POST /groups/participants/add` | `remove` | `promote` | `demote`
 
 Manage group participants.
 Payload: `{ "number": "120363040000000000@g.us", "participants": ["491701234567"] }`
 
-#### `POST /groups/leave`
+### `POST /groups/leave`
 
 Leaves a group.
 Payload: `{ "number": "120363040000000000@g.us" }`
 
-#### `POST /groups/subject` & `POST /groups/description`
+### `POST /groups/subject` & `POST /groups/description`
 
 Updates group subject or description.
 Payload: `{ "number": "120363040000000000@g.us", "subject": "New Name" }`
 
-#### `POST /groups/settings`
+### `POST /groups/settings`
 
 Updates group settings (`announce` mode and `locked` info mode).
 Payload: `{ "number": "120363040000000000@g.us", "announce": true, "locked": true }`
 
-#### `GET /groups/invite_code` & `POST /groups/revoke_invite`
+### `GET /groups/invite_code` & `POST /groups/revoke_invite`
 
 Get or revoke group invite code/link.
 Payload: `{ "number": "120363040000000000@g.us" }`
 
-#### `POST /groups/join`
+### `POST /groups/join`
 
 Joins a group via invite code.
 Payload: `{ "code": "ABC123xyz..." }`
 
-### 3.2 Contact & Profile Management
+## 3.2 Contact & Profile Management
 
-#### `POST /contacts/profile_picture`
+### `POST /contacts/profile_picture`
 
 Fetch contact or group profile picture URL.
 Payload: `{ "number": "1234567890" }`
 
-#### `POST /contacts/about`
+### `POST /contacts/about`
 
 Fetch status/about message of contact.
 Payload: `{ "number": "1234567890" }`
 
-#### `POST /contacts/block` & `POST /contacts/unblock`
+### `POST /contacts/block` & `POST /contacts/unblock`
 
 Block or unblock a contact number.
 Payload: `{ "number": "1234567890" }`
 
-### 3.3 Advanced Chat Actions
+## 3.3 Advanced Chat Actions
 
-#### `POST /star_message` & `POST /unstar_message`
+### `POST /star_message` & `POST /unstar_message`
 
 Star/unstar message by ID.
 Payload: `{ "number": "1234567890", "messageId": "BAE5..." }`
 
-#### `POST /pin_message` & `POST /unpin_message`
+### `POST /pin_message` & `POST /unpin_message`
 
 Pin/unpin message in chat.
 Payload: `{ "number": "1234567890", "messageId": "BAE5...", "duration": 86400 }`
 
-#### `POST /forward_message`
+### `POST /forward_message`
 
 Forward message to target JID.
 Payload: `{ "number": "1234567890", "messageId": "BAE5...", "targetNumber": "491701234567" }`
 
-#### `POST /send_status`
+### `POST /send_status`
 
 Post status/story to broadcast.
 Payload: `{ "message": "Good morning!", "url": "https://example.com/pic.jpg" }`
 
-#### `POST /chats/archive` & `POST /chats/unarchive`
+### `POST /chats/archive` & `POST /chats/unarchive`
 
 Archive or unarchive chat.
 Payload: `{ "number": "1234567890" }`
 
-#### `POST /chats/mute` & `POST /chats/unmute`
+### `POST /chats/mute` & `POST /chats/unmute`
 
 Mute or unmute chat notifications.
 Payload: `{ "number": "1234567890", "durationMs": 28800000 }`
 
-### 3.4 Channels (Newsletters) & Labels
+## 3.4 Channels (Newsletters) & Labels
 
-#### `GET /channels/info` / `POST /channels/info`
+### `GET /channels/info` / `POST /channels/info`
 
 Get metadata for a WhatsApp Channel (Newsletter) via JID or invite code.
 Payload: `{ "number": "120363000000000000@newsletter" }` or `{ "code": "0029Va..." }`
 
-#### `POST /channels/follow` & `POST /channels/unfollow`
+### `POST /channels/follow` & `POST /channels/unfollow`
 
 Follow or unfollow a WhatsApp Channel.
 Payload: `{ "number": "120363000000000000@newsletter" }`
 
-#### `POST /channels/mute` & `POST /channels/unmute`
+### `POST /channels/mute` & `POST /channels/unmute`
 
 Mute or unmute a WhatsApp Channel.
 Payload: `{ "number": "120363000000000000@newsletter" }`
 
-#### `POST /labels/add_to_chat` & `POST /labels/remove_from_chat`
+### `POST /labels/add_to_chat` & `POST /labels/remove_from_chat`
 
 Add or remove WhatsApp Business labels to/from a chat.
 Payload: `{ "number": "1234567890", "labelId": "1" }`
