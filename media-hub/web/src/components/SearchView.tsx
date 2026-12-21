@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Disc3, Play, Plus, Search, X } from "lucide-react";
 import { apiFetch, type TrackItem } from "../lib/api";
 import { NonLinearLoader } from "../shared/addon_ui";

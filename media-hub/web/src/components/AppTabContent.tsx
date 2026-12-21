@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import type { AuthInfo } from "../context/AuthContext";
 import {
   deleteOpfsTrack,
