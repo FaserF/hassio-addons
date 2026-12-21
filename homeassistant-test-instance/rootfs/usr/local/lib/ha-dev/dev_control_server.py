@@ -312,8 +312,7 @@ def create_app(control_token: str | None = None) -> web.Application:
 async def _idle_watchdog_loop(timeout_minutes: int) -> None:
     global _LAST_NET_BYTES
     print(
-        f"INFO: Idle auto-stop watchdog enabled ({timeout_minutes}m, "
-        f"min_delta={_IDLE_NET_DELTA_THRESHOLD}B/min)",
+        f"INFO: Idle auto-stop watchdog enabled ({timeout_minutes}m, min_delta={_IDLE_NET_DELTA_THRESHOLD}B/min)",
         flush=True,
     )
     _LAST_NET_BYTES = _read_total_net_bytes()
