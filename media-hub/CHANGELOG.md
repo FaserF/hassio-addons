@@ -15,6 +15,7 @@
 
 - ⬆️ Update dependency androidx.webkit:webkit to v1.18.0 ([#1582](https://github.com/FaserF/hassio-addons/issues/1582)) ([694e9d961](https://github.com/FaserF/hassio-addons/commit/694e9d961))
 - ⬆️ Update dependency androidx.core:core-ktx to v1.20.0 ([#1581](https://github.com/FaserF/hassio-addons/issues/1581)) ([9eb77ec49](https://github.com/FaserF/hassio-addons/commit/9eb77ec49))
+
 ## 1.2.5 (2026-12-21)
 
 ### ✨ New Features

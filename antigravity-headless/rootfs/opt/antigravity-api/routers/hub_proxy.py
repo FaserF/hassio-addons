@@ -105,7 +105,9 @@ async def _proxy_ws(ws: WebSocket, tail: str = "") -> None:
 
 
 @router.api_route("/hub", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], include_in_schema=False)
-@router.api_route("/hub/{tail:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], include_in_schema=False)
+@router.api_route(
+    "/hub/{tail:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], include_in_schema=False
+)
 async def hub_http_proxy(request: Request, tail: str = "") -> Response:
     return await _proxy_http(request, tail)
 

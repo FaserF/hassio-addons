@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-21T01:03:31.869218",
+  "timestamp": "2026-12-21T01:42:00.338241",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -625,7 +625,6 @@
       "AGENTS.MD",
       "README.md",
       "SECURITY.md",
-      "mypy.ini",
       "package.json",
       "pyproject.toml",
       "repository.json",
@@ -857,11 +856,11 @@
     "media-hub/web/src/shared/pwa-core": ["sw-custom.js"],
     "media-hub/web/dist": ["index.html", "sw-custom.js", "sw.js", "workbox-4db61445.js"],
     "media-hub/web/dist/assets": [
-      "index-FSfA4MLd.css",
-      "index-QhXjM-Qk.js",
-      "vendor-icons-Btu0lCNx.js",
-      "vendor-motion-Cy3TOAWY.js",
-      "vendor-react-CBqJJbVl.js"
+      "index-BeA5zpJ6.js",
+      "index-Bp9RmV8z.css",
+      "vendor-icons-DH4wUpED.js",
+      "vendor-motion-dH-NtCo9.js",
+      "vendor-react-Dnq1r5yv.js"
     ],
     "media-hub/scripts": ["generate_brand_assets.py"],
     "media-hub/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
@@ -942,7 +941,8 @@
       "test_cache_monitor.py",
       "test_fastapi_app.py",
       "test_insights_collector.py",
-      "test_omniroute_sync.py"
+      "test_omniroute_sync.py",
+      "test_quota_service.py"
     ],
     "antigravity-headless/rootfs/opt/antigravity-api/routers": [
       "__init__.py",
