@@ -59,6 +59,7 @@ def test_sync_provisions_curated_plus_discovered(tmp_path: Path) -> None:
             config_dir=cfg,
             template_dir=tpl,
             runtime_dir=rt,
+            discover_all=True,
         )
 
     assert res["ok"] is True
