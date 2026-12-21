@@ -20,10 +20,7 @@ permissions:
   packages: read
 
 jobs:
-
-  # --------------------------------------------------------------------------------
   # FILTER: Detect which Apps have changed
-  # --------------------------------------------------------------------------------
   generate-config:
     name: Generate Config
     if: github.event_name == 'pull_request' || !contains((github.event.head_commit.message || ''), '[skip-tests]')
@@ -35,54 +32,9 @@ jobs:
         uses: actions/checkout@v7
       - name: 🐍 Generate Dynamic Filters
         id: generator
-        run: |
-          import os
-          import json
-          import uuid
+        run: python3 .github/scripts/ci/generate-filters.py
 
-          filters = {}
-          # Apps excluded from CI builds/tests (only built during release)
-          # These Apps are too large or resource-intensive for CI
-          CI_EXCLUDED_APPS = set()
-
-          # Scan for config.yaml to identify Apps
-          for root, dirs, files in os.walk("."):
-              if "config.yaml" in files:
-                  App_name = os.path.relpath(root, ".")
-                  if App_name == ".": continue
-
-                  # Standardize path separators
-                  App_name = App_name.replace(os.path.sep, "/")
-
-                  # Skip hidden directories except .dev (which contains in-development add-ons)
-                  parts = App_name.split("/")
-                  if parts[0].startswith(".") and parts[0] != ".dev":
-                      continue
-                  if any(p.startswith(".") and p != ".dev" for p in parts):
-                       # Skip any path containing other hidden directories
-                       continue
-
-                  # Skip CI-excluded Apps (heavy/long-running, only built on release)
-                  if App_name in CI_EXCLUDED_APPS:
-                      print(f"Skipping CI-excluded App: {App_name}")
-                      continue
-
-                  filters[App_name] = [f"{App_name}/**"]
-
-          # Dump as JSON (valid YAML)
-          json_content = json.dumps(filters)
-
-          delimiter = str(uuid.uuid4())
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              f.write(f"filters<<{delimiter}\n")
-              f.write(json_content)
-              f.write(f"\n{delimiter}\n")
-
-        shell: python
-
-  # --------------------------------------------------------------------------------
   # FILTER: Detect which Apps have changed
-  # --------------------------------------------------------------------------------
   filter:
     name: 🔍 Detect Changes
     needs: generate-config
@@ -98,10 +50,14 @@ jobs:
       - name: 🔍 Check for newer commits
         id: check-stale
         if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CURRENT_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           # Use API to get current head SHA to avoid git dependency before checkout
-          LATEST_SHA=$(gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }} --jq '.head.sha' 2>/dev/null || echo "")
-          CURRENT_SHA="${{ github.event.pull_request.head.sha }}"
+          LATEST_SHA=$(gh api "repos/${GH_REPOSITORY}/pulls/${PR_NUMBER}" --jq '.head.sha' 2>/dev/null || echo "")
 
           if [ -n "$LATEST_SHA" ] && [ "$LATEST_SHA" != "$CURRENT_SHA" ]; then
             echo "::warning title=Stale Build::Skipping build for $CURRENT_SHA because a newer commit ($LATEST_SHA) is available."
@@ -109,8 +65,6 @@ jobs:
           else
             echo "is_stale=false" >> "$GITHUB_OUTPUT"
           fi
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: ⤵️ Check out code
         uses: actions/checkout@v7
@@ -131,94 +85,13 @@ jobs:
         if: steps.check-stale.outputs.is_stale != 'true'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: |
-          # Get all changed files in this push/PR
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            CHANGED_FILES=$({ git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}" 2>/dev/null || git diff --name-only HEAD~1 2>/dev/null || git ls-tree -r HEAD --name-only; })
-          else
-            CHANGED_FILES=$({ git diff --name-only HEAD~1 2>/dev/null || git ls-tree -r HEAD --name-only; })
-          fi
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+          FILTER_CHANGES: ${{ steps.filter.outputs.changes }}
+        run: bash .github/scripts/ci/analyze-change-types.sh
 
-          echo "Changed files:"
-          echo "$CHANGED_FILES"
-
-          # Categorize changes
-          docs_only="true"
-          needs_build="false"
-
-          for file in $CHANGED_FILES; do
-            # Check if file requires build (Dockerfile, config, scripts, dependencies, etc.)
-            if [[ "$file" == */Dockerfile ]] || \
-               [[ "$file" == */build.yaml ]] || \
-               [[ "$file" == */build.json ]] || \
-               [[ "$file" == */config.yaml ]] || \
-               [[ "$file" == */config.json ]] || \
-               [[ "$file" == *run.sh ]] || \
-               [[ "$file" == *.py ]] || \
-               [[ "$file" == *requirements*.txt ]] || \
-               [[ "$file" == *package*.json ]] || \
-               [[ "$file" == *package-lock.json ]] || \
-               [[ "$file" == *pyproject.toml ]] || \
-               [[ "$file" == *uv.lock ]] || \
-               [[ "$file" == *yarn.lock ]] || \
-               [[ "$file" == */rootfs/* ]] || \
-               [[ "$file" == */root/* ]]; then
-              needs_build="true"
-              docs_only="false"
-            # Check if it's NOT a documentation/workflow file
-            elif [[ "$file" != *.md ]] && \
-                 [[ "$file" != *.MD ]] && \
-                 [[ "$file" != .github/workflows/* ]] && \
-                 [[ "$file" != .github/*.md ]] && \
-                 [[ "$file" != LICENSE* ]] && \
-                 [[ "$file" != */CHANGELOG* ]] && \
-                 [[ "$file" != .gitignore ]] && \
-                 [[ "$file" != .editorconfig ]]; then
-              docs_only="false"
-            fi
-          done
-
-          # Check for Manual Triggers in Commit Message or PR Title
-          COMMIT_MSG=$(git log -1 --pretty=format:"%s")
-          # PR_TITLE is passed via env
-          SEARCH_TEXT="$COMMIT_MSG $PR_TITLE"
-          echo "Run Trigger Check on: $SEARCH_TEXT"
-
-          force_supervisor="false"
-          if [[ "$SEARCH_TEXT" == *"[supervisor]"* ]] || [[ "$SEARCH_TEXT" == *"[test-supervisor]"* ]]; then
-             echo "✅ Found [supervisor] trigger!"
-             force_supervisor="true"
-             needs_build="true"
-             # If we force supervisor test, we treat it as if code changed so build runs
-          fi
-
-          if [[ "$SEARCH_TEXT" == *"[build]"* ]] || [[ "$SEARCH_TEXT" == *"[force build]"* ]]; then
-             echo "✅ Found [build] trigger!"
-             needs_build="true"
-          fi
-
-          # Determine if we should skip heavy supervisor tests based on change volume vs complexity
-          # Threshold: more than 5 Apps, and all changes are minor (doc/changelog/formatting)
-          App_COUNT=$(echo "${{ steps.filter.outputs.changes }}" | jq '. | length' 2>/dev/null || echo "0")
-          skip_supervisor="false"
-          if [ "$App_COUNT" -gt 5 ] && [ "$docs_only" == "true" ]; then
-             echo "🚀 Large docs-only PR detected ($App_COUNT Apps). Skipping heavy tests."
-             skip_supervisor="true"
-          fi
-
-          {
-            echo "docs_only=$docs_only"
-            echo "needs_build=$needs_build"
-            echo "force_supervisor=$force_supervisor"
-            echo "skip_supervisor=$skip_supervisor"
-          } >> "$GITHUB_OUTPUT"
-          echo "Results: docs_only=$docs_only, needs_build=$needs_build, skip_supervisor=$skip_supervisor"
-
-  # --------------------------------------------------------------------------------
-  # LINT: Static Analysis (Fail Fast)
-  # --------------------------------------------------------------------------------
   # ROOT LINT: Lint root level & non-app files (package.json, workflows, root scripts)
-  # --------------------------------------------------------------------------------
   root-lint:
     name: 🧹 Root Lint & Validate
     needs: filter
@@ -252,7 +125,6 @@ jobs:
             pytest tests/
           fi
 
-  # --------------------------------------------------------------------------------
   lint:
     name: 🧹 Lint & Validate
     needs: filter
@@ -289,86 +161,38 @@ jobs:
           config: .hadolint.yaml
 
       # 3. Common Linters (Markdown/YAML/JSON/Prettier)
-      # ADVISORY CHECKS: These use continue-on-error: true intentionally.
-      # Rationale: Formatting issues are auto-fixed by orchestrator-autofix.yaml,
-      # so we don't block PRs for style violations. Failures still appear in logs.
+      # ADVISORY CHECKS: auto-fixed by orchestrator-autofix.yaml
       - name: 📝 MarkdownLint
-        continue-on-error: true # Advisory - auto-fixed by orchestrator-autofix
+        continue-on-error: true
         uses: actionshub/markdownlint@v3.1.4
         with:
           args: "-c .markdownlint.yaml ${{ matrix.App }}"
 
       - name: 📄 YAMLLint
-        continue-on-error: true # Advisory - formatting issues are non-blocking
+        continue-on-error: true
         uses: frenck/action-yamllint@v1
         with:
           args: "./${{ matrix.App }}"
 
       - name: 💅 Prettier
-        continue-on-error: true # Advisory - auto-fixed by orchestrator-autofix
+        continue-on-error: true
+        env:
+          APP_NAME: ${{ matrix.App }}
         run: |
           npm install -g prettier
-          prettier --check "${{ matrix.App }}/**/*.{json,js,md,yaml}" --ignore-path .prettierignore
+          prettier --check "${APP_NAME}/**/*.{json,js,md,yaml}" --ignore-path .prettierignore
 
       - name: 🧩 ESLint & Tests
-        run: |
-          # Find directory with package.json (root or app/)
-          LINT_DIR=""
-          if [ -f "./${{ matrix.App }}/package.json" ]; then
-            LINT_DIR="./${{ matrix.App }}"
-          elif [ -f "./${{ matrix.App }}/app/package.json" ]; then
-            LINT_DIR="./${{ matrix.App }}/app"
-          fi
+        env:
+          APP_NAME: ${{ matrix.App }}
+        run: bash .github/scripts/ci/node-lint-and-test.sh
 
-          if [ -n "$LINT_DIR" ]; then
-            echo "🔍 Processing Node.js project in $LINT_DIR"
-            cd "$LINT_DIR"
-            npm ci --prefer-offline || npm install
-
-            if npm run | grep -q "lint"; then
-              echo "::group::🔍 Running ESLint"
-              npm run lint -- --format stylish
-              echo "::endgroup::"
-            else
-              echo "⏭️ No lint script found in package.json, skipping."
-            fi
-
-            if npm run | grep -q "test"; then
-              echo "::group::🧪 Running Tests"
-              npm test
-              echo "::endgroup::"
-            fi
-          else
-            echo "⏭️ No package.json found, skipping ESLint."
-          fi
-
-      # 3b. Node.js ES Module & Import Syntax Validation (Catches missing exports & syntax errors)
+      # 3b. Node.js ES Module & Import Syntax Validation
       - name: ⚡ Node.js Module Verification
         env:
           CI: "true"
-        run: |
-          LINT_DIR=""
-          if [ -f "./${{ matrix.App }}/package.json" ]; then
-            LINT_DIR="./${{ matrix.App }}"
-          elif [ -f "./${{ matrix.App }}/app/package.json" ]; then
-            LINT_DIR="./${{ matrix.App }}/app"
-          fi
-
-          if [ -n "$LINT_DIR" ]; then
-            echo "🔍 Validating Node.js module imports and syntax in $LINT_DIR"
-            cd "$LINT_DIR"
-            if [ -d "node_modules" ] || npm install --no-audit --no-fund; then
-              # Test loading entrypoints / index.js syntax and ESM resolution without running top-level code
-              if [ -f "./index.js" ]; then
-                node --check ./index.js
-                echo "✅ Verified ESM syntax: ./index.js"
-              fi
-              if [ -f "./src/index.js" ]; then
-                node --check ./src/index.js
-                echo "✅ Verified ESM syntax: ./src/index.js"
-              fi
-            fi
-          fi
+          APP_NAME: ${{ matrix.App }}
+        run: bash .github/scripts/ci/node-verify-modules.sh
 
       # 4. apps linter (Frenck's) - Validates config.yaml/json
       - name: 🕵️ app linter
@@ -399,27 +223,9 @@ jobs:
       - name: 🏆 Platinum Compliance Check
         id: compliance
         continue-on-error: true
-        run: |
-          set +e
-          # Add App name as header for report aggregation
-          echo "App: ${{ matrix.App }}" > compliance_report.txt
-          python3 .scripts/check_compliance.py "./${{ matrix.App }}" >> compliance_report.txt 2>&1
-          exit_code=$?
-          set -e
-
-          echo "::group::Compliance Report"
-          cat compliance_report.txt
-          echo "::endgroup::"
-
-          if [ "$exit_code" -ne 0 ]; then
-            echo "status=failure" >> "$GITHUB_OUTPUT"
-          else
-            echo "status=success" >> "$GITHUB_OUTPUT"
-          fi
-
-          # Sanitize App name for artifact naming (replace / with -)
-          App_SAFE=$(echo "${{ matrix.App }}" | tr '/' '-')
-          echo "App_safe=$App_SAFE" >> "$GITHUB_OUTPUT"
+        env:
+          APP_NAME: ${{ matrix.App }}
+        run: bash .github/scripts/ci/check-compliance.sh
 
       - name: 📤 Upload Compliance Report
         if: steps.compliance.outputs.status == 'failure'
@@ -438,12 +244,11 @@ jobs:
 
       # 7. Translation Check (EN/DE)
       - name: 🌐 Translation Check
-        run: |
-          python3 .scripts/check_translations.py "./${{ matrix.App }}"
+        env:
+          APP_NAME: ${{ matrix.App }}
+        run: python3 .scripts/check_translations.py "./${APP_NAME}"
 
       # 6. Security Scan (Trivy)
-      # Scanning the directory for vulnerabilities (fs mode)
-      # Note: Scanning the built image is better, but this scans deps/conf before build.
       - name: 🛡️ Trivy Security Scan
         uses: aquasecurity/trivy-action@master
         with:
@@ -452,13 +257,10 @@ jobs:
           ignore-unfixed: true
           severity: "CRITICAL,HIGH"
 
-  # --------------------------------------------------------------------------------
   # BUILD: Test Build (No Push)
-  # --------------------------------------------------------------------------------
   build:
     name: 🏗️ Test Build (${{ matrix.App }})
     needs: [filter, lint]
-    # Skip build if only docs/workflows changed (no Dockerfile, config, scripts)
     if: |
       always() &&
       needs.filter.outputs.Apps != '[]' &&
@@ -469,16 +271,16 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 4
-      # Only matrix on Apps, build all arches sequentially on same runner
       matrix:
         App: ${{ fromJSON(needs.filter.outputs.Apps) }}
 
     steps:
       - name: ⚡ Check Apache2 Resource Optimization
         id: check_opt
+        env:
+          ALL_APPS: ${{ needs.filter.outputs.Apps }}
+          APP: ${{ matrix.App }}
         run: |
-          ALL_APPS='${{ needs.filter.outputs.Apps }}'
-          APP='${{ matrix.App }}'
           if [[ "$APP" == "apache2-minimal" || "$APP" == "apache2-minimal-mariadb" ]] && echo "$ALL_APPS" | grep -q '"apache2"'; then
             echo "::notice title=Resource Optimization::Skipping Docker build for $APP because full 'apache2' add-on is included in this CI run."
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -511,81 +313,26 @@ jobs:
         uses: actions/cache@v6
         with:
           path: /tmp/.buildx-cache
-          # Primary key: App-specific for precise cache hits
           key: ${{ runner.os }}-buildx-${{ matrix.App }}-${{ github.sha }}
           restore-keys: |
-            # Try App-specific cache first
             ${{ runner.os }}-buildx-${{ matrix.App }}-
-            # Fallback to shared base image cache (all Apps share base:19.0.0)
             ${{ runner.os }}-buildx-base-image-19.0.0-
-            # Last resort: any buildx cache
             ${{ runner.os }}-buildx-
 
       - name: ⚙️ Prepare Image Info
         if: steps.check_opt.outputs.skip != 'true'
         id: prep
-        run: |
-          VERSION=$(yq -r '.version' "${{ matrix.App }}/config.yaml")
-          SLUG=$(yq -r '.slug' "${{ matrix.App }}/config.yaml")
-          if [ -z "$SLUG" ] || [ "$SLUG" == "null" ]; then
-            SLUG=$(echo "${{ matrix.App }}" | tr '[:upper:]' '[:lower:]')
-          fi
-          # Docker/GHCR requires lowercase repository names
-          IMAGE=$(echo "ghcr.io/${{ github.repository_owner }}/amd64-hassio-addons-$SLUG" | tr '[:upper:]' '[:lower:]')
-
-          # Extract build_from from build.yaml (legacy format) or Dockerfile ARG BUILD_FROM
-          BUILD_FROM=""
-          if [ -f "${{ matrix.App }}/build.yaml" ]; then
-            BUILD_FROM=$(yq -r '.build_from.amd64' "${{ matrix.App }}/build.yaml" 2>/dev/null || echo "")
-            if [ "$BUILD_FROM" == "null" ] || [ -z "$BUILD_FROM" ]; then
-              BUILD_FROM=$(yq -r '.build_from' "${{ matrix.App }}/build.yaml" 2>/dev/null || echo "")
-            fi
-          fi
-          if [ "$BUILD_FROM" == "null" ] || [ -z "$BUILD_FROM" ]; then
-            BUILD_FROM=$(grep -E '^ARG[[:space:]]+BUILD_FROM=' "${{ matrix.App }}/Dockerfile" | head -n 1 | cut -d'=' -f2- | tr -d '"' | tr -d "'" | xargs || echo "")
-          fi
-          if [ "$BUILD_FROM" == "null" ]; then
-            BUILD_FROM=""
-          fi
-
-          {
-            echo "slug=$SLUG"
-            echo "version=$VERSION"
-            echo "image=$IMAGE"
-            echo "build_from=$BUILD_FROM"
-          } >> "$GITHUB_OUTPUT"
+        env:
+          APP_NAME: ${{ matrix.App }}
+          REPO_OWNER: ${{ github.repository_owner }}
+        run: bash .github/scripts/ci/prepare-image-info.sh
 
       - name: 🔍 Detect Private Upstream Repo
         id: upstream
         if: steps.check_opt.outputs.skip != 'true'
-        shell: bash
-        run: |
-          NEEDS_TOKEN="false"
-          OWNER=""
-          REPO_NAME=""
-          if [ -f "${{ matrix.App }}/Dockerfile" ] && grep -q 'id=github_token' "${{ matrix.App }}/Dockerfile"; then
-            NEEDS_TOKEN="true"
-            UPSTREAM=$(yq -r '.options.github_repo // ""' "${{ matrix.App }}/config.yaml" 2>/dev/null || echo "")
-            if [ -z "$UPSTREAM" ] || [ "$UPSTREAM" = "null" ]; then
-              URL=$(yq -r '.url // ""' "${{ matrix.App }}/config.yaml" 2>/dev/null || echo "")
-              CANDIDATE=$(echo "$URL" | sed -nE 's#^https?://github\.com/([^/]+/[^/#]+).*#\1#p')
-              if [[ "$CANDIDATE" != */hassio-addons ]]; then
-                UPSTREAM="$CANDIDATE"
-              fi
-            fi
-            if [ -z "$UPSTREAM" ] || [ "$UPSTREAM" = "null" ]; then
-              UPSTREAM=$(grep -Eo 'https://(api\.)?github\.com/(repos/)?[^/]+/[^/"]+' "${{ matrix.App }}/Dockerfile" | grep -v 'hassio-addons' | head -n 1 | sed -E 's#^https://(api\.)?github\.com/(repos/)?##' || echo "")
-            fi
-            if [[ "$UPSTREAM" == */* ]]; then
-              OWNER="${UPSTREAM%%/*}"
-              REPO_NAME="${UPSTREAM#*/}"
-            fi
-          fi
-          {
-            echo "needs_token=$NEEDS_TOKEN"
-            echo "owner=$OWNER"
-            echo "repo=$REPO_NAME"
-          } >> "$GITHUB_OUTPUT"
+        env:
+          APP_NAME: ${{ matrix.App }}
+        run: bash .github/scripts/detect-upstream-repo.sh
 
       - name: 🔑 Generate Upstream Repo Token
         id: upstream_token
@@ -618,13 +365,10 @@ jobs:
         if: steps.check_opt.outputs.skip != 'true'
         run: echo "✅ amd64 build successful"
 
-  # --------------------------------------------------------------------------------
   # SUPERVISOR TEST: Real Supervisor Integration (Only on PRs with code changes)
-  # --------------------------------------------------------------------------------
   supervisor-test:
     name: 🏠 Supervisor Integration Test
     needs: [filter, lint, build]
-    # Only run on PRs with actual code changes (not docs-only), and only if build succeeded
     if: |
       always() &&
       github.event_name == 'pull_request' &&

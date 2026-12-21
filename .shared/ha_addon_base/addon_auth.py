@@ -13,118 +13,28 @@ import json
 import os
 import secrets
 import time
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode, urlparse, urlunparse
 
 import aiohttp
 
-INGRESS_ALLOWED_PEERS: frozenset[str] = frozenset(
-    {
-        "172.30.32.2",
-        "::ffff:172.30.32.2",
-        "172.30.32.1",
-        "::ffff:172.30.32.1",
-        "127.0.0.1",
-        "::1",
-        "::ffff:127.0.0.1",
-    }
+from .addon_auth_config import (
+    INGRESS_ALLOWED_PEERS,
+    AddonAuthConfig,
+    _parse_str_tuple,
+    load_addon_options,
 )
+from .addon_auth_supervisor import SupervisorOidcAutoConfigurator
 
-
-def load_addon_options(options_path: str = "/data/options.json") -> dict[str, Any]:
-    """Load HA Supervisor /data/options.json safely."""
-    p = Path(options_path)
-    if not p.is_file():
-        return {}
-    try:
-        data = json.loads(p.read_text(encoding="utf-8"))
-        return data if isinstance(data, dict) else {}
-    except (OSError, ValueError):
-        return {}
-
-
-def _parse_str_tuple(raw: Any) -> tuple[str, ...]:
-    """Normalize a list, tuple, or comma-separated string into a stripped tuple."""
-    if not raw:
-        return ()
-    if isinstance(raw, str):
-        return tuple(p.strip() for p in raw.split(",") if p.strip())
-    if isinstance(raw, (list, tuple, set)):
-        return tuple(str(p).strip() for p in raw if str(p).strip())
-    return ()
-
-
-@dataclass(slots=True)
-class AddonAuthConfig:
-    """Configuration for add-on OIDC, Ingress, and local break-glass auth."""
-
-    cookie_name: str = "addon_session"
-    session_ttl_seconds: int = 86400
-    secret_file: str = "/data/.addon_session_secret"
-    options_file: str = "/data/options.json"
-    oidc_enabled: bool = False
-    oidc_force_sso: bool = False
-    oidc_seamless_sso: bool = True
-    oidc_provider_name: str = "SSO via OIDC"
-    oidc_issuer_url: str = ""
-    oidc_client_id: str = ""
-    oidc_client_secret: str = ""
-    oidc_redirect_uri: str = ""
-    oidc_scopes: str = "openid profile email groups"
-    oidc_allowed_emails: tuple[str, ...] = ()
-    oidc_allowed_groups: tuple[str, ...] = ()
-    local_admin_password: str = ""
-    allowed_ingress_peers: frozenset[str] = field(default_factory=lambda: INGRESS_ALLOWED_PEERS)
-
-    @classmethod
-    def from_env_and_options(
-        cls,
-        *,
-        cookie_name: str = "addon_session",
-        secret_file: str = "/data/.addon_session_secret",
-        options_file: str = "/data/options.json",
-    ) -> AddonAuthConfig:
-        """Build auth config from environment variables with /data/options.json fallback."""
-        opts = load_addon_options(options_file)
-        cached_oidc = load_addon_options("/data/oidc_client.json")
-
-        def _get(key: str, default: Any = "") -> Any:
-            env_val = os.environ.get(key.upper())
-            if env_val is not None and env_val != "":
-                if isinstance(default, bool):
-                    return env_val.strip().lower() in ("1", "true", "yes", "on")
-                return env_val.strip()
-            val = opts.get(key.lower())
-            if val not in (None, ""):
-                return val
-            cached_val = cached_oidc.get(key.lower())
-            if cached_val not in (None, ""):
-                if isinstance(default, bool):
-                    return str(cached_val).strip().lower() in ("1", "true", "yes", "on")
-                return cached_val
-            return default
-
-        return cls(
-            cookie_name=cookie_name,
-            secret_file=secret_file,
-            options_file=options_file,
-            oidc_enabled=bool(_get("oidc_enabled", False)),
-            oidc_force_sso=bool(_get("oidc_force_sso", False)),
-            oidc_seamless_sso=bool(_get("oidc_seamless_sso", True)),
-            oidc_provider_name=str(_get("oidc_provider_name", "SSO via OIDC")),
-            oidc_issuer_url=str(_get("oidc_issuer_url", "")).rstrip("/"),
-            oidc_client_id=str(_get("oidc_client_id", "")),
-            oidc_client_secret=str(_get("oidc_client_secret", "")),
-            oidc_redirect_uri=str(_get("oidc_redirect_uri", "")),
-            oidc_scopes=str(_get("oidc_scopes", "openid profile email groups")).strip()
-            or "openid profile email groups",
-            oidc_allowed_emails=tuple(e.lower() for e in _parse_str_tuple(_get("oidc_allowed_emails", ()))),
-            oidc_allowed_groups=tuple(g.lower() for g in _parse_str_tuple(_get("oidc_allowed_groups", ()))),
-            local_admin_password=str(_get("local_admin_password", "")),
-        )
-
+__all__ = [
+    "INGRESS_ALLOWED_PEERS",
+    "AddonAuthConfig",
+    "AddonAuthManager",
+    "SupervisorOidcAutoConfigurator",
+    "_parse_str_tuple",
+    "load_addon_options",
+]
 
 class AddonAuthManager:
     """Handles HMAC session cookies, Ingress peer checks, local password, and OIDC."""
@@ -469,136 +379,3 @@ class AddonAuthManager:
         if not claims or not self.is_claims_allowed(claims):
             return None, redirect_after
         return claims, redirect_after
-
-
-class SupervisorOidcAutoConfigurator:
-    """Auto-detect hass-oidc-server via Supervisor Core API and register OIDC clients."""
-
-    def __init__(
-        self,
-        supervisor_url: str = "http://supervisor",
-        supervisor_token: str | None = None,
-    ) -> None:
-        self.supervisor_url = supervisor_url.rstrip("/")
-        self._token = supervisor_token
-
-    def _get_token(self) -> str:
-        return (self._token if self._token is not None else os.environ.get("SUPERVISOR_TOKEN", "")).strip()
-
-    def _headers(self) -> dict[str, str]:
-        return {
-            "Authorization": f"Bearer {self._get_token()}",
-            "Content-Type": "application/json",
-        }
-
-    async def detect_oidc_provider(self, session: aiohttp.ClientSession) -> bool:
-        """Return True if oidc_provider domain is loaded in Home Assistant Core."""
-        if not self._get_token():
-            return False
-        try:
-            async with session.get(
-                f"{self.supervisor_url}/core/api/services",
-                headers=self._headers(),
-                timeout=aiohttp.ClientTimeout(total=5),
-            ) as resp:
-                if resp.status != 200:
-                    return False
-                services = await resp.json()
-                return any(isinstance(d, dict) and d.get("domain") == "oidc_provider" for d in services)
-        except (aiohttp.ClientError, TimeoutError, ValueError):
-            return False
-
-    async def ensure_oidc_client(
-        self,
-        session: aiohttp.ClientSession,
-        *,
-        client_name: str,
-        redirect_uris: list[str],
-        cache_file: str = "/data/oidc_client.json",
-        consent_required: bool = False,
-    ) -> dict[str, str] | None:
-        """Return cached or newly registered OIDC client credentials from oidc_provider."""
-        cached = load_addon_options(cache_file)
-        if cached.get("oidc_client_id") and cached.get("oidc_client_secret") and cached.get("oidc_issuer_url"):
-            return {k: str(v) for k, v in cached.items()}
-
-        if not await self.detect_oidc_provider(session):
-            return None
-
-        payload = {
-            "client_name": client_name,
-            "redirect_uris": ",".join(redirect_uris),
-            "consent_required": consent_required,
-        }
-        try:
-            async with session.post(
-                f"{self.supervisor_url}/core/api/services/oidc_provider/register_client?return_response",
-                headers=self._headers(),
-                json=payload,
-                timeout=aiohttp.ClientTimeout(total=10),
-            ) as resp:
-                if resp.status != 200:
-                    return None
-                data = await resp.json()
-        except (aiohttp.ClientError, TimeoutError, ValueError):
-            return None
-
-        service_resp = data.get("service_response", data) if isinstance(data, dict) else {}
-        client_id = str(service_resp.get("client_id") or "").strip()
-        client_secret = str(service_resp.get("client_secret") or "").strip()
-        issuer_url = str(service_resp.get("issuer_url") or service_resp.get("issuer") or "").strip().rstrip("/")
-        if not client_id or not client_secret:
-            return None
-
-        creds = {
-            "oidc_enabled": "true",
-            "oidc_issuer_url": issuer_url,
-            "oidc_client_id": client_id,
-            "oidc_client_secret": client_secret,
-            "oidc_redirect_uri": redirect_uris[0] if redirect_uris else "",
-        }
-        path = Path(cache_file)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        payload = json.dumps(creds, indent=2)
-        if os.name != "nt":
-            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-            with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                handle.write(payload)
-        else:
-            path.write_text(payload, encoding="utf-8")
-        return creds
-
-    @staticmethod
-    def build_oauth2_proxy_env(
-        creds: dict[str, str],
-        *,
-        upstream_url: str = "http://127.0.0.1:80",
-        bypass_paths: str = "/api,/webhook,/mcp,/ws,/health",
-        cookie_name: str = "_jarvis_sso",
-        cookie_refresh: str = "0",
-        scope: str = "openid profile email groups",
-        oidc_groups_claim: str = "groups",
-        redis_connection_url: str = "",
-        allowed_groups: tuple[str, ...] | list[str] = (),
-    ) -> dict[str, str]:
-        """Generate OAuth2-Proxy environment variables for nginx/apache2 add-ons."""
-        env = {
-            "OAUTH2_PROXY_PROVIDER": "oidc",
-            "OAUTH2_PROXY_OIDC_ISSUER_URL": creds.get("oidc_issuer_url", ""),
-            "OAUTH2_PROXY_CLIENT_ID": creds.get("oidc_client_id", ""),
-            "OAUTH2_PROXY_CLIENT_SECRET": creds.get("oidc_client_secret", ""),
-            "OAUTH2_PROXY_REDIRECT_URL": creds.get("oidc_redirect_uri", ""),
-            "OAUTH2_PROXY_UPSTREAMS": upstream_url,
-            "OAUTH2_PROXY_SKIP_AUTH_ROUTES": bypass_paths,
-            "OAUTH2_PROXY_COOKIE_NAME": cookie_name,
-            "OAUTH2_PROXY_COOKIE_REFRESH": cookie_refresh,
-            "OAUTH2_PROXY_SCOPE": scope,
-            "OAUTH2_PROXY_OIDC_GROUPS_CLAIM": oidc_groups_claim,
-            "OAUTH2_PROXY_CODE_CHALLENGE_METHOD": "S256",
-        }
-        if redis_connection_url:
-            env["OAUTH2_PROXY_SESSION_STORE_TYPE"] = "redis"
-            env["OAUTH2_PROXY_REDIS_CONNECTION_URL"] = redis_connection_url
-        if allowed_groups:
-            env["OAUTH2_PROXY_ALLOWED_GROUPS"] = ",".join(allowed_groups)
-        return env

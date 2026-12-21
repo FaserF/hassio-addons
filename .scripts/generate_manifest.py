@@ -324,7 +324,7 @@ def generate_connections(addons: list[dict]) -> None:
         "connections": connections,
     }
 
-    _write_json(CONNECTIONS_FILE, data, key_exclude="timestamp")
+    _write_json(CONNECTIONS_FILE, data, key_exclude="timestamp", compact_addons=True)
     print(f"  -> {CONNECTIONS_FILE} ({os.path.getsize(CONNECTIONS_FILE):,} bytes)")
 
 
@@ -333,7 +333,26 @@ def generate_connections(addons: list[dict]) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _write_json(path: str, data: dict, key_exclude: str = "") -> None:
+def _format_compact_connections(obj: object, indent: int = 0) -> str:
+    """Serialize project_connections.json with one line per addon to stay <= 500 lines."""
+    sp = "  " * indent
+    if isinstance(obj, dict):
+        if indent >= 2 and "name" in obj and "files" in obj:
+            return json.dumps(obj, ensure_ascii=False)
+        keys = list(obj.keys())
+        if not keys:
+            return "{}"
+        lines = ["{"]
+        for i, k in enumerate(keys):
+            comma = "," if i < len(keys) - 1 else ""
+            val_str = _format_compact_connections(obj[k], indent + 1)
+            lines.append(f"{sp}  {json.dumps(k)}: {val_str}{comma}")
+        lines.append(f"{sp}}}")
+        return "\n".join(lines)
+    return json.dumps(obj, ensure_ascii=False)
+
+
+def _write_json(path: str, data: dict, key_exclude: str = "", *, compact_addons: bool = False) -> None:
     if os.path.isfile(path):
         try:
             with open(path, encoding="utf-8") as fh:
@@ -347,6 +366,9 @@ def _write_json(path: str, data: dict, key_exclude: str = "") -> None:
             pass
 
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        if compact_addons:
+            fh.write(_format_compact_connections(data) + "\n")
+            return
         json.dump(data, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
 

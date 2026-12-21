@@ -1,0 +1,402 @@
+/* ── Unsaved Changes / Dirty Tracking ─────────────────────────────────────── */
+.mod-pill.dirty {
+  position: relative;
+}
+.mod-pill.dirty::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+  border: 1.5px solid var(--card-bg);
+  pointer-events: none;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.btn-danger {
+  background: #ef4444;
+  color: #fff;
+  border: none;
+}
+.btn-danger:hover {
+  background: #dc2626;
+}
+
+/* ── Styled file upload label ─────────────────────────── */
+.mod-file-upload-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--bg-input);
+  border: 1.5px dashed var(--border-input);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-muted);
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
+  width: 100%;
+}
+.mod-file-upload-label:hover {
+  border-color: var(--primary);
+  background: var(--primary-glow);
+  color: var(--primary);
+}
+.mod-file-upload-label i {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* ── Dirty indicator dot on subtab pills ───────────────── */
+.mod-pill.dirty::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warning);
+  margin-left: 4px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* ── Helper text below form fields ─────────────────────── */
+.mod-field-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin: 4px 0 10px;
+}
+
+/* ── Data Tables & Bridge UI Polish ──────────────────────── */
+.table-responsive {
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  overflow-x: auto;
+  background-color: var(--bg-card);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+}
+
+.data-table th {
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-main);
+  vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.data-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+html[data-faserf-theme='light'] .data-table tbody tr:hover {
+  background-color: rgba(0, 0, 0, 0.015);
+}
+
+/* --- Native UI Message Widgets (Poll, Location, Contact, Event, Sticker, Badges) --- */
+.msg-poll-card {
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 4px 0;
+  min-width: 240px;
+}
+[data-faserf-theme='light'] .msg-poll-card {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+.msg-poll-title {
+  font-weight: 700;
+  font-size: 14.5px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+}
+.msg-poll-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.msg-poll-option {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+[data-faserf-theme='light'] .msg-poll-option {
+  background: rgba(255, 255, 255, 0.6);
+  border-color: rgba(0, 0, 0, 0.06);
+}
+.msg-poll-option-name {
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+}
+.msg-poll-bar-container {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+.msg-poll-bar-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 4px;
+}
+.msg-poll-footer {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+}
+
+/* Location Card */
+.msg-location-card {
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 10px;
+  margin: 4px 0;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
+  min-width: 220px;
+}
+.msg-location-card:hover {
+  background: rgba(0, 0, 0, 0.25);
+  transform: translateY(-1px);
+}
+.msg-location-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.msg-location-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.msg-location-title {
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.2;
+}
+.msg-location-coords {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.msg-location-action {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--primary);
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Contact Card */
+.msg-contact-card {
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 4px 0;
+  min-width: 200px;
+}
+.msg-contact-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.msg-contact-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--bg-input);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.msg-contact-name {
+  font-weight: 700;
+  font-size: 14px;
+}
+.msg-contact-phone {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+.msg-contact-action {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+/* Event Card */
+.msg-event-card {
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 4px 0;
+  min-width: 220px;
+}
+.msg-event-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.msg-event-title {
+  font-weight: 700;
+  font-size: 14px;
+}
+.msg-event-detail {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.msg-event-desc {
+  font-size: 12.5px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.msg-event-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+/* Media Badges for missing downloads */
+/* Disabled Section & Out-of-service Overlay Styling */
+.disabled-section {
+  opacity: 0.45 !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  filter: grayscale(0.5);
+  transition:
+    opacity 0.25s ease,
+    filter 0.25s ease;
+}
+
+.disabled-section input,
+.disabled-section select,
+.disabled-section button,
+.disabled-section textarea {
+  cursor: not-allowed !important;
+}
+
+/* Chat Header Action Buttons */
+.chat-header-btn {
+  width: 36px !important;
+  height: 36px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 15px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 50% !important;
+  cursor: pointer !important;
+  color: var(--text-main, #e9edef) !important;
+  background: var(--bg-card, rgba(255, 255, 255, 0.08)) !important;
+  opacity: 1 !important;
+  transition: all 0.2s ease;
+  flex-shrink: 0 !important;
+}
+.chat-header-btn:hover {
+  background-color: var(--bg-input, rgba(255, 255, 255, 0.18)) !important;
+  color: var(--primary, #25d366) !important;
+  border-color: var(--primary) !important;
+}
+.chat-header-btn i {
+  font-weight: 900 !important;
+  font-style: normal !important;
+  display: inline-block !important;
+}
+
+/* System Message Row & Pill */
+.msg-system-row {
+  display: flex !important;
+  justify-content: center !important;
+  margin: 6px 0 !important;
+  width: 100% !important;
+}
+.msg-system-pill {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-muted) !important;
+  font-size: 11px !important;
+  padding: 4px 14px !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-sm) !important;
+  text-align: center !important;
+  max-width: 80%;
+  word-break: break-word;
+}

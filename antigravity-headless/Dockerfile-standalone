@@ -87,6 +87,7 @@ COPY rootfs/usr/local/bin/sync_omniroute_models.py /usr/local/bin/sync_omniroute
 COPY rootfs/usr/local/bin/agy-attach /usr/local/bin/agy-attach
 COPY rootfs/usr/local/bin/agy_generate_api.py /usr/local/bin/agy_generate_api.py
 COPY rootfs/usr/local/bin/agy_quota_probe.py /usr/local/bin/agy_quota_probe.py
+COPY rootfs/usr/local/bin/_agy_quota_probe /usr/local/bin/_agy_quota_probe
 COPY rootfs/usr/local/bin/agy_watchdog.py /usr/local/bin/agy_watchdog.py
 COPY rootfs/usr/local/bin/cluster_sync.py /usr/local/bin/cluster_sync.py
 COPY rootfs/usr/local/bin/atg /usr/local/bin/atg
