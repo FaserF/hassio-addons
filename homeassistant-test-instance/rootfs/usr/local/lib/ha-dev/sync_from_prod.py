@@ -273,9 +273,7 @@ def update_http_storage(
     target["ip_ban_enabled"] = ip_ban_enabled
     target["login_attempts_threshold"] = login_attempts_threshold
     if cors_origins:
-        target["cors_allowed_origins"] = _merge_unique(
-            target.get("cors_allowed_origins"), cors_origins
-        )
+        target["cors_allowed_origins"] = _merge_unique(target.get("cors_allowed_origins"), cors_origins)
     _save_json(path, data)
 
 
