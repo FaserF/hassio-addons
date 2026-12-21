@@ -84,7 +84,7 @@ jobs:
             exit 0
           fi
           BASE_URL="${HA_DEV_URL%/}"
-          if curl -fsS --max-time 10 -H "Authorization: Bearer $HA_DEV_TOKEN" "$BASE_URL/api/" >/dev/null 2>&1; then
+          if curl -fsS --max-time 95 -H "Authorization: Bearer $HA_DEV_TOKEN" "$BASE_URL/api/" >/dev/null 2>&1; then
             echo "reachable=true" >> "$GITHUB_OUTPUT"
             echo "base_url=$BASE_URL" >> "$GITHUB_OUTPUT"
           else
@@ -116,7 +116,7 @@ jobs:
           echo ""
           sleep 5
           for i in $(seq 1 24); do
-            if curl -fsS --max-time 10 -H "Authorization: Bearer $HA_DEV_TOKEN" "$BASE_URL/api/" >/dev/null 2>&1; then
+            if curl -fsS --max-time 95 -H "Authorization: Bearer $HA_DEV_TOKEN" "$BASE_URL/api/" >/dev/null 2>&1; then
               echo "HA Dev is back online after ${i}x5s."
               exit 0
             fi
