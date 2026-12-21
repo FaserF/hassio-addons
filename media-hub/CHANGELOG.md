@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.3.0 (2026-12-21)
+
+### ✨ New Features
+
+- **media-hub:** Tabbed Settings with Store, 3-tab glass dock, upgraded UpdateBanner, NCS defaults, auto guest mode ([f1e760096](https://github.com/FaserF/hassio-addons/commit/f1e760096))
+- **addons:** Graduate 5 addons to stable, move epicgamesfree to .dev, sync v6.2 UI, fix whatsapp LID and antigravity cli_updater ([454277ac5](https://github.com/FaserF/hassio-addons/commit/454277ac5))
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Vendor pure @faserf/ui-core entry into web/src/shared for Docker build ([43b46774c](https://github.com/FaserF/hassio-addons/commit/43b46774c))
+- **media-hub:** Align vitest @faserf/ui-core aliases with vite config ([9b466011d](https://github.com/FaserF/hassio-addons/commit/9b466011d))
+- **media-hub:** Return native SSO handoff directly with Android intent fallback and dedupe login ([2b1af7666](https://github.com/FaserF/hassio-addons/commit/2b1af7666))
+
+### ♻️ Code Improvements
+
+- **media-hub:** Split SettingsView and exempt generated manifests (<=500L) ([c38bd09de](https://github.com/FaserF/hassio-addons/commit/c38bd09de))
+- Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
+
+### 🔧 Maintenance
+
+- Commit pending local quota_service and web dist updates ([071868504](https://github.com/FaserF/hassio-addons/commit/071868504))
+
 ## 1.2.6 (2026-12-21)
 
 ### ✨ New Features
