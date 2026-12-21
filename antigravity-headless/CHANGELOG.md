@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.3.4 (2026-12-21)
+
+### ✨ New Features
+
+- **antigravity-headless:** Unify 5 OmniRoute models and add discover_all/models options ([d2675a740](https://github.com/FaserF/hassio-addons/commit/d2675a740))
+- **antigravity-headless:** Merge multi-session insights, HTML report, and real transcript schema ([7fa474ae6](https://github.com/FaserF/hassio-addons/commit/7fa474ae6))
+- **antigravity-headless:** Add zero-dependency prompt-cache and context monitor ([2f4399e78](https://github.com/FaserF/hassio-addons/commit/2f4399e78))
+- Improve OIDC and HA SSO support ([652a6f8a7](https://github.com/FaserF/hassio-addons/commit/652a6f8a7))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Restore full /ws & OAuth, 7d quota ranking, QuotaNap/Usage fixes, single sidebar & Liquid-Glass dock sync ([c775ce063](https://github.com/FaserF/hassio-addons/commit/c775ce063))
+- **antigravity-headless:** Allow internal HA peers on usage and cache-monitor routes ([fe2738856](https://github.com/FaserF/hassio-addons/commit/fe2738856))
+- **antigravity-headless:** Increase agy usage probe timeout and avoid caching unknown results ([a0698e1f7](https://github.com/FaserF/hassio-addons/commit/a0698e1f7))
+- **antigravity-headless:** Allow internal HA peers on control/update routes and fix mypy package check ([b7a3abb54](https://github.com/FaserF/hassio-addons/commit/b7a3abb54))
+- **antigravity-headless:** Restore repo-standard UI, fix scrum/quota UI, release 1.3.2 ([4277d828b](https://github.com/FaserF/hassio-addons/commit/4277d828b))
+- **antigravity-headless:** Use unpatched agy binary for quota probes, mark empty probes unknown, add HA 6h recovery example ([e045dfafb](https://github.com/FaserF/hassio-addons/commit/e045dfafb))
+- **antigravity-headless:** Treat ToS violation as 0% quota, hide 5h when 7d empty, add effective status ([66254832d](https://github.com/FaserF/hassio-addons/commit/66254832d))
+- **antigravity-headless:** Return ISO reset times and available_at from accounts quota API ([4f6b13009](https://github.com/FaserF/hassio-addons/commit/4f6b13009))
+- **antigravity-headless:** Remove unsupported --server/--dangerously-skip-permissions flags from agy --hub ([e65cdc9a4](https://github.com/FaserF/hassio-addons/commit/e65cdc9a4))
+
+### ♻️ Code Improvements
+
+- **antigravity-headless:** Remove legacy web UI, dead server.py, and Ingress in favor of ha-agy-headless panel (1.3.4) ([370d4fb89](https://github.com/FaserF/hassio-addons/commit/370d4fb89))
+
+### 🔧 Maintenance
+
+- **v5:** Sync template workflows to @v5 and apply v5 token foundation ([96ce0533e](https://github.com/FaserF/hassio-addons/commit/96ce0533e))
+
 ## 1.3.2 (2026-12-20)
 
 ### ✨ New Features
