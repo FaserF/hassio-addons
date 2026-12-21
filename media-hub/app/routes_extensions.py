@@ -155,9 +155,7 @@ def build_extensions_router(state: Any, get_admin: Any) -> APIRouter:
 
     @router.post("/api/v1/extensions/update-all", dependencies=admin_auth)
     async def update_all_extensions() -> dict[str, Any]:
-        pending_ids = [
-            eid for eid, ext in state.extensions.extensions.items() if ext.pending_update
-        ]
+        pending_ids = [eid for eid, ext in state.extensions.extensions.items() if ext.pending_update]
         updated: list[dict[str, str]] = []
         for eid in pending_ids:
             ext = await state.extensions.approve_pending_update(eid, github_token=state.github_token)
