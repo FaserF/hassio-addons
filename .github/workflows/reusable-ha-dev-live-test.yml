@@ -84,13 +84,20 @@ jobs:
             exit 0
           fi
           BASE_URL="${HA_DEV_URL%/}"
-          if curl -fsS --max-time 95 -H "Authorization: Bearer $HA_DEV_TOKEN" "$BASE_URL/api/" >/dev/null 2>&1; then
+          ERR_FILE=$(mktemp)
+          set +e
+          HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 95 -H "Authorization: Bearer $HA_DEV_TOKEN" "$BASE_URL/api/" 2>"$ERR_FILE")
+          CURL_EXIT=$?
+          set -e
+          if [ "$CURL_EXIT" -eq 0 ] && [ "$HTTP_CODE" = "200" ]; then
+            echo "HA Dev reachable (HTTP $HTTP_CODE)."
             echo "reachable=true" >> "$GITHUB_OUTPUT"
             echo "base_url=$BASE_URL" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::HA Dev instance at $BASE_URL is unreachable — skipping live test."
+            echo "::warning::HA Dev instance at $BASE_URL is unreachable (HTTP=$HTTP_CODE, curl_exit=$CURL_EXIT, err=$(tr '\n' ' ' < "$ERR_FILE" | head -c 200)) — skipping live test."
             echo "reachable=false" >> "$GITHUB_OUTPUT"
           fi
+          rm -f "$ERR_FILE"
 
       - name: Deploy integration to HA Dev & wait for restart
         if: steps.check.outputs.reachable == 'true' && inputs.target_type == 'integration' && inputs.integration_domain != ''
