@@ -29,7 +29,7 @@
     "version_manager.py": "1.5.0",
     "workflow_error_reporter.py": "1.5.0"
   },
-  "sync_tool_version": "6.0.0",
+  "sync_tool_version": "6.1.0",
   "template_ref": "v6",
   "template_repo": "FaserF/repo-template"
 }
