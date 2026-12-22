@@ -1,5 +1,35 @@
 ---
 configuration:
+  mcp_auth_mode:
+    name: MCP Auth Mode
+    description: Authentication mode used for the MCP endpoint.
+  mcp_oidc_default_scope:
+    name: MCP OIDC Default Scope
+    description: Default OAuth/OIDC scope for MCP clients.
+  mcp_resource_uri:
+    name: MCP Resource URI
+    description: Canonical resource URI advertised for MCP authentication.
+  oidc_client_id:
+    name: OIDC Client ID
+    description: OAuth/OIDC client identifier.
+  oidc_client_secret:
+    name: OIDC Client Secret
+    description: OAuth/OIDC client secret.
+  oidc_enabled:
+    name: OIDC Enabled
+    description: Enable OAuth/OIDC single sign-on authentication.
+  oidc_force_sso:
+    name: Force OIDC SSO
+    description: Redirect all logins directly to the configured OIDC provider.
+  oidc_issuer_url:
+    name: OIDC Issuer URL
+    description: Discovery issuer URL of your OIDC identity provider.
+  oidc_provider_name:
+    name: OIDC Provider Name
+    description: Display name shown on the SSO login button.
+  oidc_redirect_uri:
+    name: OIDC Redirect URI
+    description: Callback redirect URI registered with the OIDC provider.
   version:
     name: Version
     description: >-

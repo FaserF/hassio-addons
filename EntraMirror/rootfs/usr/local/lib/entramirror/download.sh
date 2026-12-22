@@ -188,7 +188,7 @@ install_from_archive() {
 	# Build Docs
 	if [ -f "$extract_dir/mkdocs.yml" ]; then
 		bashio::log.info "Building MkDocs documentation..."
-		cd "$extract_dir"
+		cd "$extract_dir" || return 1
 		mkdir -p /app/docs
 		mkdocs build -f mkdocs.yml -d /app/docs || bashio::log.warning "MkDocs build failed, continuing..."
 	fi
