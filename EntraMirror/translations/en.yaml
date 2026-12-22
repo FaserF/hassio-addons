@@ -69,3 +69,58 @@ configuration:
     name: Initial Admin Password
     description: >-
       Initial password for the default admin user.
+
+  mcp_auth_mode:
+    name: MCP Auth Mode
+    description: >-
+      Authentication mode used for the MCP endpoint.
+
+  mcp_oidc_default_scope:
+    name: MCP OIDC Default Scope
+    description: >-
+      Default OAuth/OIDC scope requested for MCP clients.
+
+  mcp_resource_uri:
+    name: MCP Resource URI
+    description: >-
+      Canonical resource URI advertised for MCP authentication.
+
+  oidc_enabled:
+    name: Enable OIDC SSO
+    description: >-
+      Enable generic OpenID Connect single sign-on.
+
+  oidc_force_sso:
+    name: Force OIDC SSO
+    description: >-
+      Redirect logins directly to OIDC and disable local password login.
+
+  oidc_seamless_sso:
+    name: Seamless OIDC SSO
+    description: >-
+      Automatically initiate OIDC login when unauthenticated.
+
+  oidc_provider_name:
+    name: OIDC Provider Name
+    description: >-
+      Display name shown on the OIDC sign-in button.
+
+  oidc_issuer_url:
+    name: OIDC Issuer URL
+    description: >-
+      Issuer base URL or discovery URL of the OIDC provider.
+
+  oidc_client_id:
+    name: OIDC Client ID
+    description: >-
+      Client identifier registered with the OIDC provider.
+
+  oidc_client_secret:
+    name: OIDC Client Secret
+    description: >-
+      Client secret registered with the OIDC provider.
+
+  oidc_redirect_uri:
+    name: OIDC Redirect URI
+    description: >-
+      Optional callback URL override registered with the OIDC provider.

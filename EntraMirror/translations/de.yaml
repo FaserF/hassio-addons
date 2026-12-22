@@ -69,3 +69,58 @@ configuration:
     name: Initiales Admin-Passwort
     description: >-
       Initiales Passwort für den Standard-Admin-Benutzer.
+
+  mcp_auth_mode:
+    name: MCP-Authentifizierungsmodus
+    description: >-
+      Authentifizierungsmodus für den MCP-Endpunkt.
+
+  mcp_oidc_default_scope:
+    name: MCP-OIDC-Standardbereich
+    description: >-
+      Standard-OAuth/OIDC-Scope für MCP-Clients.
+
+  mcp_resource_uri:
+    name: MCP-Ressourcen-URI
+    description: >-
+      Kanonische Ressourcen-URI für die MCP-Authentifizierung.
+
+  oidc_enabled:
+    name: OIDC-SSO aktivieren
+    description: >-
+      Aktiviert allgemeines OpenID-Connect-Single-Sign-On.
+
+  oidc_force_sso:
+    name: OIDC-SSO erzwingen
+    description: >-
+      Leitet Anmeldungen direkt zu OIDC um und deaktiviert lokales Passwort-Login.
+
+  oidc_seamless_sso:
+    name: Nahtloses OIDC-SSO
+    description: >-
+      Startet die OIDC-Anmeldung automatisch bei nicht authentifizierten Zugriffen.
+
+  oidc_provider_name:
+    name: OIDC-Anbietername
+    description: >-
+      Anzeigename auf der OIDC-Anmeldeschaltfläche.
+
+  oidc_issuer_url:
+    name: OIDC-Issuer-URL
+    description: >-
+      Issuer-Basis-URL oder Discovery-URL des OIDC-Anbieters.
+
+  oidc_client_id:
+    name: OIDC-Client-ID
+    description: >-
+      Beim OIDC-Anbieter registrierte Client-Kennung.
+
+  oidc_client_secret:
+    name: OIDC-Client-Secret
+    description: >-
+      Beim OIDC-Anbieter registriertes Client-Secret.
+
+  oidc_redirect_uri:
+    name: OIDC-Redirect-URI
+    description: >-
+      Optionale Callback-URL, die beim OIDC-Anbieter hinterlegt ist.

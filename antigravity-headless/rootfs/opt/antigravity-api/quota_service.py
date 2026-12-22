@@ -8,7 +8,10 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
+
+_AGY_USAGE_LOCK = threading.Lock()
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
@@ -134,6 +137,8 @@ def _run_agy_usage_json(oauth_data: dict[str, Any]) -> dict[str, Any] | None:
     agy_bin = _resolve_unpatched_agy_bin()
     if not agy_bin:
         return None
+    if not _AGY_USAGE_LOCK.acquire(timeout=15):
+        return None
     try:
         with tempfile.TemporaryDirectory(prefix="agy_usage_") as tmp_home:
             cli_dir = Path(tmp_home) / ".gemini" / "antigravity-cli"
@@ -155,6 +160,8 @@ def _run_agy_usage_json(oauth_data: dict[str, Any]) -> dict[str, Any] | None:
                 return data if isinstance(data, dict) else None
     except Exception as exc:
         logger.debug("agy usage --json failed: %s", exc)
+    finally:
+        _AGY_USAGE_LOCK.release()
     return None
 
 
