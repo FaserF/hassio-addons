@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.3.1 (2026-12-22)
+
+### ✨ New Features
+
+- **media-hub:** Integrate centralized AIO Android auto-updater, WorkManager, and full ADB control router ([9b527935c](https://github.com/FaserF/hassio-addons/commit/9b527935c))
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Accept dotted audio.source for auto guest mode, animate NonLinearLoader, backoff TV QR poll ([144bd8114](https://github.com/FaserF/hassio-addons/commit/144bd8114))
+- **media-hub:** Pin core-ktx 1.15.0 and webkit 1.12.1 for compileSdk 35 / AGP 8.13 ([8c05841b6](https://github.com/FaserF/hassio-addons/commit/8c05841b6))
+
+### 🔧 Maintenance
+
+- **media-hub:** Rebuild dist bundle with v8.0.6 tokens ([eebf297d9](https://github.com/FaserF/hassio-addons/commit/eebf297d9))
+- **addons:** Sync vendored FaserF tokens to v8.0.6 in media-hub and whatsapp ([2dee92d70](https://github.com/FaserF/hassio-addons/commit/2dee92d70))
+
 ## 1.3.0 (2026-12-21)
 
 ### ✨ New Features
