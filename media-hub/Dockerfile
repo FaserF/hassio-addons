@@ -1,6 +1,6 @@
 ARG BUILD_FROM=ghcr.io/home-assistant/base-debian:trixie
 
-FROM node:24-alpine AS web-builder
+FROM node:26-alpine AS web-builder
 
 # App metadata (injected by CI)
 ENV APP_VERSION="1.4.0"
