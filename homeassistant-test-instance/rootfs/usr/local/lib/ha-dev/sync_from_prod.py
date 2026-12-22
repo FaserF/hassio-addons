@@ -4,61 +4,51 @@
 from __future__ import annotations
 
 import argparse
-import base64
 import datetime as dt
-import io
 import json
 import os
 import re
-import secrets
-import shutil
 import subprocess
 import sys
-import tarfile
-import tempfile
-import urllib.request
 import uuid
 from pathlib import Path
-from typing import Any
 from urllib.parse import quote_plus
 
 import yaml
 
-EXCLUDED_PATTERNS = (
-    "*.db*",
-    "home-assistant.log*",
-    "backups/",
-    ".cloud/",
-    ".ha_mcp/",
-    "tts/",
-    "deps/",
-    "storage_pre_restore_backup/",
-    "*.bak*",
-    "tmp*",
-    "ip_bans.yaml",
+_HERE = str(Path(__file__).resolve().parent)
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+from dev_branding import apply_dev_branding  # noqa: E402, F401
+from sync_auth_config import (  # noqa: E402, F401
+    apply_extra_configuration_yaml,
+    disable_domain_bound_mfa,
+    enforce_disable_password_auth,
+    ensure_dev_admin_user,
+    restore_dev_auth,
+    snapshot_dev_auth,
 )
-
-FORBIDDEN_DEV_DBS = {"home", "homeassistant"}
-DEV_TOKEN_KEYWORDS = ("dev", "ci", "hermes", "mcp")
-DEV_AUTH_BACKUP_NAME = "dev_auth_backup.json"
-
-
-def _load_json(path: Path) -> dict[str, Any] | None:
-    if not path.is_file():
-        return None
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-        return data if isinstance(data, dict) else None
-    except (OSError, json.JSONDecodeError) as exc:
-        print(f"WARNING: Could not read JSON {path}: {exc}", flush=True)
-        return None
-
-
-def _save_json(path: Path, data: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    tmp.replace(path)
+from sync_common import (  # noqa: E402, F401
+    DEV_AUTH_BACKUP_NAME,
+    DEV_TOKEN_KEYWORDS,
+    DOMAIN_RE,
+    EXCLUDED_PATTERNS,
+    EXTRA_CONFIG_BEGIN,
+    EXTRA_CONFIG_END,
+    FORBIDDEN_DEV_DBS,
+    GITHUB_REPO_RE,
+    _load_json,
+    _merge_unique,
+    _save_json,
+    _split_csv,
+)
+from sync_custom_integrations import (  # noqa: E402, F401
+    _extract_custom_component,
+    _extract_custom_component_zip,
+    _resolve_github_release,
+    install_custom_integrations,
+)
 
 
 def build_recorder_db_url(
@@ -114,8 +104,6 @@ def patch_recorder_db_url(config_yaml: Path, db_url: str) -> bool:
                 in_recorder = True
                 found_recorder = True
                 recorder_indent = indent
-                new_lines.append(line)
-                continue
             new_lines.append(line)
             continue
 
@@ -205,21 +193,35 @@ def disable_automations(config_dir: Path) -> None:
             _save_json(path_restore, data)
 
 
+def _resolve_dev_location_name(current: str, instance_name: str, label: str = "Dev") -> str:
+    """Resolve DEV location_name dynamically from synced backup or explicit override."""
+    override = (instance_name or "").strip()
+    if override:
+        return override
+    base = (current or "").strip()
+    if not base:
+        return f"Home Assistant ({label})"
+    if re.search(rf"\b{re.escape(label)}\b", base, re.IGNORECASE):
+        return base
+    return f"{base} ({label})"
+
+
 def update_core_config(
     config_dir: Path,
     instance_name: str = "",
     external_url: str = "",
     internal_url: str = "",
-) -> None:
+) -> str:
     """Update .storage/core.config identity and URLs for the dev instance."""
     path = config_dir / ".storage" / "core.config"
     data = _load_json(path)
     if not data or not isinstance(data.get("data"), dict):
-        return
+        return (instance_name or "").strip() or "Home Assistant (Dev)"
     cfg = data["data"]
     changed = False
-    if instance_name and cfg.get("location_name") != instance_name:
-        cfg["location_name"] = instance_name
+    resolved_name = _resolve_dev_location_name(str(cfg.get("location_name") or ""), instance_name)
+    if cfg.get("location_name") != resolved_name:
+        cfg["location_name"] = resolved_name
         changed = True
     if external_url and cfg.get("external_url") != external_url:
         cfg["external_url"] = external_url
@@ -229,6 +231,7 @@ def update_core_config(
         changed = True
     if changed:
         _save_json(path, data)
+    return resolved_name
 
 
 def ensure_unique_dev_uuid(config_dir: Path) -> str:
@@ -250,17 +253,6 @@ def ensure_unique_dev_uuid(config_dir: Path) -> str:
     return dev_uuid
 
 
-def _merge_unique(existing: Any, additions: list[str]) -> list[str]:
-    result: list[str] = []
-    seen: set[str] = set()
-    for item in (existing if isinstance(existing, list) else []) + additions:
-        s = str(item).strip()
-        if s and s not in seen:
-            seen.add(s)
-            result.append(s)
-    return result
-
-
 def update_http_storage(
     config_dir: Path,
     trusted_proxies: list[str],
@@ -280,276 +272,6 @@ def update_http_storage(
     if cors_origins:
         target["cors_allowed_origins"] = _merge_unique(target.get("cors_allowed_origins"), cors_origins)
     _save_json(path, data)
-
-
-EXTRA_CONFIG_BEGIN = "# --- BEGIN HA-DEV EXTRA CONFIG ---"
-EXTRA_CONFIG_END = "# --- END HA-DEV EXTRA CONFIG ---"
-GITHUB_REPO_RE = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
-DOMAIN_RE = re.compile(r"^[a-z0-9_]+$")
-
-
-def _resolve_github_ref(repo: str, ref: str) -> str:
-    clean = (ref or "latest").strip()
-    if clean.lower() != "latest":
-        return clean
-    try:
-        req = urllib.request.Request(
-            f"https://api.github.com/repos/{repo}/releases/latest",
-            headers={"User-Agent": "ha-dev-sync"},
-        )
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            tag = str(data.get("tag_name") or "").strip()
-            if tag:
-                return tag
-    except Exception as exc:
-        print(f"WARNING: Could not resolve latest release for {repo}: {exc}", flush=True)
-    return "main"
-
-
-def _extract_custom_component(tar_bytes: bytes, domain: str, dest_dir: Path) -> bool:
-    marker = f"/custom_components/{domain}/"
-    with tempfile.TemporaryDirectory() as tmpdir:
-        tmp_path = Path(tmpdir)
-        with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:gz") as tf:
-            members = [m for m in tf.getmembers() if marker in m.name and ".." not in m.name]
-            if not members:
-                return False
-            for member in members:
-                rel = member.name.split(marker, 1)[1]
-                if not rel:
-                    continue
-                target = (tmp_path / rel).resolve()
-                if not str(target).startswith(str(tmp_path.resolve())):
-                    continue
-                if member.isdir():
-                    target.mkdir(parents=True, exist_ok=True)
-                elif member.isfile():
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    src = tf.extractfile(member)
-                    if src is not None:
-                        target.write_bytes(src.read())
-        dest_dir.parent.mkdir(parents=True, exist_ok=True)
-        if dest_dir.exists():
-            shutil.rmtree(dest_dir)
-        shutil.copytree(tmp_path, dest_dir)
-    return True
-
-
-def install_custom_integrations(config_dir: Path, items: list[dict[str, Any]]) -> int:
-    """Download and install configured GitHub custom integrations declaratively."""
-    installed = 0
-    for item in items:
-        if not isinstance(item, dict):
-            continue
-        repo = str(item.get("repo", "")).strip()
-        domain = str(item.get("domain", "")).strip()
-        ref = str(item.get("ref") or "latest").strip()
-        if not GITHUB_REPO_RE.match(repo) or not DOMAIN_RE.match(domain):
-            print(f"WARNING: Skipping invalid custom_integration entry: {item}", flush=True)
-            continue
-        resolved_ref = _resolve_github_ref(repo, ref)
-        dest_dir = config_dir / "custom_components" / domain
-        stamp = dest_dir / ".ha_dev_installed_ref"
-        if (
-            dest_dir.is_dir()
-            and stamp.is_file()
-            and stamp.read_text(encoding="utf-8").strip() == f"{repo}@{resolved_ref}"
-        ):
-            continue
-        url = f"https://github.com/{repo}/archive/{resolved_ref}.tar.gz"
-        print(f"INFO: Installing custom integration {repo}@{resolved_ref} -> custom_components/{domain}", flush=True)
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "ha-dev-sync"})
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                tar_bytes = resp.read()
-            if _extract_custom_component(tar_bytes, domain, dest_dir):
-                stamp.write_text(f"{repo}@{resolved_ref}\n", encoding="utf-8")
-                installed += 1
-            else:
-                print(f"WARNING: custom_components/{domain} not found in {repo}@{resolved_ref}", flush=True)
-        except Exception as exc:
-            print(f"WARNING: Failed to install {repo}@{resolved_ref}: {exc}", flush=True)
-    return installed
-
-
-def apply_extra_configuration_yaml(config_yaml: Path, extra_yaml: str) -> bool:
-    """Idempotently inject or replace an extra YAML block in configuration.yaml."""
-    if not config_yaml.is_file():
-        return False
-    text = config_yaml.read_text(encoding="utf-8")
-    pattern = re.compile(
-        rf"\n?{re.escape(EXTRA_CONFIG_BEGIN)}.*?{re.escape(EXTRA_CONFIG_END)}\n?",
-        re.DOTALL,
-    )
-    cleaned = pattern.sub("\n", text).rstrip() + "\n"
-    payload = (extra_yaml or "").strip()
-    if payload:
-        cleaned = f"{cleaned}\n{EXTRA_CONFIG_BEGIN}\n{payload}\n{EXTRA_CONFIG_END}\n"
-    config_yaml.write_text(cleaned, encoding="utf-8")
-    return True
-
-
-def enforce_disable_password_auth(config_yaml: Path) -> bool:
-    """Set homeassistant.auth_providers to [] while preserving !secret/!include tags."""
-    if not config_yaml.is_file():
-        return False
-    lines = config_yaml.read_text(encoding="utf-8").splitlines(keepends=True)
-    out: list[str] = []
-    in_ha = False
-    found_ha = False
-    replaced = False
-    in_ap = False
-    ha_indent = 0
-    ap_indent = 0
-
-    for line in lines:
-        stripped = line.lstrip(" ")
-        indent = len(line) - len(stripped)
-        is_blank_or_comment = not stripped.strip() or stripped.startswith("#")
-
-        if in_ap:
-            if not is_blank_or_comment and indent <= ap_indent:
-                in_ap = False
-            else:
-                continue
-
-        if not in_ha:
-            if re.match(r"^homeassistant\s*:", line):
-                in_ha = True
-                found_ha = True
-                ha_indent = indent
-            out.append(line)
-            continue
-
-        if not is_blank_or_comment and indent <= ha_indent:
-            if not replaced:
-                out.append(" " * (ha_indent + 2) + "auth_providers: []\n")
-                replaced = True
-            in_ha = False
-            out.append(line)
-            continue
-
-        if re.match(r"^\s+auth_providers\s*:", line):
-            ap_indent = indent
-            out.append(" " * indent + "auth_providers: []\n")
-            replaced = True
-            in_ap = True
-            continue
-
-        out.append(line)
-
-    if in_ha and not replaced:
-        out.append(" " * (ha_indent + 2) + "auth_providers: []\n")
-        replaced = True
-    if not found_ha:
-        out = ["homeassistant:\n", "  auth_providers: []\n", "\n"] + out
-        replaced = True
-
-    config_yaml.write_text("".join(out), encoding="utf-8")
-    return replaced
-
-
-def disable_domain_bound_mfa(config_dir: Path) -> bool:
-    """Remove domain-bound WebAuthn/passkey MFA storage so dev logins are not blocked."""
-    path = config_dir / ".storage" / "auth_module.webauthn"
-    if path.is_file():
-        path.unlink()
-        return True
-    return False
-
-
-def ensure_dev_admin_user(config_dir: Path, username: str = "devadmin") -> str:
-    """Create or rotate a dedicated Dev Admin user with a fresh random password."""
-    import bcrypt  # type: ignore[import-untyped]
-
-    uname = (username or "devadmin").strip().lower()
-    password = secrets.token_urlsafe(18)
-    pw_hash = base64.b64encode(bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt(rounds=12))).decode("ascii")
-
-    # 1. Upsert in .storage/auth_provider.homeassistant
-    prov_path = config_dir / ".storage" / "auth_provider.homeassistant"
-    prov = _load_json(prov_path) or {
-        "version": 1,
-        "minor_version": 1,
-        "key": "auth_provider.homeassistant",
-        "data": {"users": []},
-    }
-    prov_users = prov.setdefault("data", {}).setdefault("users", [])
-    matched = False
-    for entry in prov_users:
-        if isinstance(entry, dict) and str(entry.get("username", "")).lower() == uname:
-            entry["username"] = uname
-            entry["password"] = pw_hash
-            matched = True
-            break
-    if not matched:
-        prov_users.append({"username": uname, "password": pw_hash})
-    _save_json(prov_path, prov)
-
-    # 2. Upsert admin user + homeassistant credential in .storage/auth
-    auth_path = config_dir / ".storage" / "auth"
-    auth = _load_json(auth_path) or {
-        "version": 1,
-        "minor_version": 1,
-        "key": "auth",
-        "data": {
-            "users": [],
-            "groups": [
-                {"id": "system-admin", "name": "Administrators"},
-                {"id": "system-users", "name": "Users"},
-                {"id": "system-read-only", "name": "Read Only"},
-            ],
-            "credentials": [],
-            "refresh_tokens": [],
-        },
-    }
-    auth_data = auth.setdefault("data", {})
-    creds = auth_data.setdefault("credentials", [])
-    users = auth_data.setdefault("users", [])
-
-    cred = next(
-        (
-            c
-            for c in creds
-            if isinstance(c, dict)
-            and c.get("auth_provider_type") == "homeassistant"
-            and isinstance(c.get("data"), dict)
-            and str(c["data"].get("username", "")).lower() == uname
-        ),
-        None,
-    )
-    user_id = cred.get("user_id") if cred else None
-    user = next((u for u in users if isinstance(u, dict) and u.get("id") == user_id), None)
-    if user is None:
-        user_id = uuid.uuid4().hex
-        user = {
-            "id": user_id,
-            "group_ids": ["system-admin"],
-            "is_owner": False,
-            "is_active": True,
-            "name": "Dev Admin",
-            "system_generated": False,
-            "local_only": False,
-        }
-        users.append(user)
-    else:
-        user["group_ids"] = ["system-admin"]
-        user["is_active"] = True
-        user["local_only"] = False
-
-    if cred is None:
-        creds.append(
-            {
-                "id": uuid.uuid4().hex,
-                "user_id": user_id,
-                "auth_provider_type": "homeassistant",
-                "auth_provider_id": None,
-                "data": {"username": uname},
-            }
-        )
-    _save_json(auth_path, auth)
-    return password
 
 
 def disable_integrations(config_dir: Path, domains: list[str]) -> int:
@@ -578,77 +300,6 @@ def disable_integrations(config_dir: Path, domains: list[str]) -> int:
     return count
 
 
-def snapshot_dev_auth(config_dir: Path, backup_path: Path) -> None:
-    """Persist dev LLAT tokens and mcp_server entries before rsync --delete."""
-    auth_data = _load_json(config_dir / ".storage" / "auth")
-    entries_data = _load_json(config_dir / ".storage" / "core.config_entries")
-    dev_tokens: list[dict[str, Any]] = []
-    if auth_data and isinstance(auth_data.get("data"), dict):
-        for tok in auth_data["data"].get("refresh_tokens", []):
-            name = str(tok.get("client_name") or "").lower()
-            if tok.get("token_type") == "long_lived_access_token" and any(k in name for k in DEV_TOKEN_KEYWORDS):
-                dev_tokens.append(tok)
-
-    mcp_entries: list[dict[str, Any]] = []
-    if entries_data and isinstance(entries_data.get("data"), dict):
-        for entry in entries_data["data"].get("entries", []):
-            if isinstance(entry, dict) and entry.get("domain") == "mcp_server":
-                mcp_entries.append(entry)
-
-    if dev_tokens or mcp_entries:
-        _save_json(backup_path, {"refresh_tokens": dev_tokens, "mcp_entries": mcp_entries})
-
-
-def restore_dev_auth(config_dir: Path, backup_path: Path) -> None:
-    """Merge preserved dev LLAT tokens and mcp_server entries back into .storage."""
-    backup = _load_json(backup_path)
-    if not backup:
-        return
-    dev_tokens = backup.get("refresh_tokens", [])
-    if dev_tokens:
-        auth_path = config_dir / ".storage" / "auth"
-        auth_data = _load_json(auth_path)
-        if auth_data and isinstance(auth_data.get("data"), dict):
-            users = [u for u in auth_data["data"].get("users", []) if isinstance(u, dict)]
-            user_ids = {u.get("id") for u in users}
-            fallback_owner = next(
-                (u.get("id") for u in users if u.get("is_owner")),
-                next(
-                    (u.get("id") for u in users if "system-admin" in (u.get("group_ids") or [])),
-                    None,
-                ),
-            )
-            existing = auth_data["data"].setdefault("refresh_tokens", [])
-            existing_ids = {t.get("id") for t in existing if isinstance(t, dict)}
-            merged = False
-            for tok in dev_tokens:
-                if tok.get("id") not in existing_ids:
-                    if tok.get("user_id") not in user_ids:
-                        if fallback_owner is None:
-                            continue
-                        tok = dict(tok)
-                        tok["user_id"] = fallback_owner
-                    existing.append(tok)
-                    merged = True
-            if merged:
-                _save_json(auth_path, auth_data)
-
-    mcp_entries = backup.get("mcp_entries", [])
-    if mcp_entries:
-        entries_path = config_dir / ".storage" / "core.config_entries"
-        entries_data = _load_json(entries_path)
-        if entries_data and isinstance(entries_data.get("data"), dict):
-            existing = entries_data["data"].setdefault("entries", [])
-            existing_ids = {e.get("entry_id") for e in existing if isinstance(e, dict)}
-            merged = False
-            for entry in mcp_entries:
-                if entry.get("entry_id") not in existing_ids:
-                    existing.append(entry)
-                    merged = True
-            if merged:
-                _save_json(entries_path, entries_data)
-
-
 def run_rsync(source_dir: Path, target_dir: Path) -> None:
     """Sync prod /config into dev /data/homeassistant safely via rsync."""
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -657,10 +308,6 @@ def run_rsync(source_dir: Path, target_dir: Path) -> None:
         cmd.extend(["--exclude", pattern])
     cmd.extend([f"{source_dir.as_posix().rstrip('/')}/", f"{target_dir.as_posix().rstrip('/')}/"])
     subprocess.run(cmd, check=True)
-
-
-def _split_csv(value: str) -> list[str]:
-    return [item.strip() for item in value.split(",") if item.strip()]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -708,12 +355,26 @@ def main(argv: list[str] | None = None) -> int:
 
     ext_url = os.getenv("EXTERNAL_URL", "")
     int_url = os.getenv("INTERNAL_URL", "")
-    update_core_config(
+    instance_name = os.getenv("INSTANCE_NAME", "")
+    resolved_name = update_core_config(
         target_dir,
-        instance_name=os.getenv("INSTANCE_NAME", ""),
+        instance_name=instance_name,
         external_url=ext_url,
         internal_url=int_url,
     )
+
+    branding_enabled = os.getenv("ENABLE_DEV_BRANDING", "true").lower() == "true"
+    branding_label = os.getenv("DEV_BRANDING_LABEL", "DEV").strip() or "DEV"
+    branding_color = os.getenv("DEV_BRANDING_COLOR", "#d97706").strip() or "#d97706"
+    if apply_dev_branding(
+        target_dir,
+        enabled=branding_enabled,
+        label=branding_label,
+        instance_name=resolved_name,
+        color=branding_color,
+    ):
+        state = f"enabled ({branding_label})" if branding_enabled else "disabled"
+        print(f"INFO: Updated DEV visual branding: {state}", flush=True)
 
     ensure_unique_dev_uuid(target_dir)
 

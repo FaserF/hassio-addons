@@ -131,7 +131,8 @@ RUN \
 # Setup Nginx
 COPY nginx.conf /etc/nginx/http.d/default.conf
 
-# Copy Run Script
+# Copy Run Script and Rootfs Helper Libraries
+COPY rootfs /
 COPY run.sh /run.sh
 RUN chmod a+x /run.sh
 

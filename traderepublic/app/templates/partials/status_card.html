@@ -1,0 +1,283 @@
+      {% if is_logged_in and not last_error %}
+      <div class="status-card">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <div
+            style="font-weight: 600; font-size: 1rem; color: #4ade80"
+            data-i18n="integration_ready"
+          >
+            ✓ Integration Ready
+          </div>
+          <span
+            style="font-size: 0.8rem; color: var(--muted)"
+            id="live-time"
+            data-i18n="keepalive_active"
+            >Keep-Alive Active</span
+          >
+        </div>
+        <div
+          style="font-size: 0.85rem; color: #94a3b8; margin-top: 0.4rem"
+          id="status-msg"
+          data-i18n="status_ok"
+        >
+          {{ status_message }}
+        </div>
+        <div class="status-grid">
+          <div class="status-item">
+            <div class="status-label">
+              <span data-i18n="lbl_phone">Account Phone</span>
+              <span class="info-btn"
+                >i<span class="tooltip-text" data-i18n="tip_phone"
+                  >Configured Trade Republic telephone number associated with this active
+                  session.</span
+                ></span
+              >
+            </div>
+            <div class="status-value">{{ phone_number }}</div>
+          </div>
+          <div class="status-item">
+            <div class="status-label">
+              <span data-i18n="lbl_session_status">Session Status</span>
+              <span class="info-btn"
+                >i<span class="tooltip-text" data-i18n="tip_session_status"
+                  >Current authentication state with Trade Republic WebSocket servers.</span
+                ></span
+              >
+            </div>
+            <div class="status-value" style="color: #4ade80" data-i18n="session_authenticated">
+              Authenticated
+            </div>
+          </div>
+          <div class="status-item">
+            <div class="status-label">
+              <span data-i18n="lbl_ha_interaction">Home Assistant Interaction</span>
+              <span class="info-btn"
+                >i<span class="tooltip-text" data-i18n="tip_ha_interaction"
+                  >Time elapsed since Home Assistant last queried data or synced session tokens with
+                  this Add-on.</span
+                ></span
+              >
+            </div>
+            <div class="status-value" style="color: #60a5fa" id="ha-sync-val">
+              <span id="ha-sync-time">{{ last_sync_sec if last_sync_sec is not none else '' }}</span> (<span id="ha-req-count"
+                >{{ requests_count }}</span
+              >
+              <span data-i18n="queries">queries</span>)
+            </div>
+            <div
+              style="font-size: 0.75rem; color: #94a3b8; margin-top: 0.25rem"
+              id="ha-interaction-detail"
+            >
+              {% if last_interaction_type == 'None' %}
+              <span data-i18n="interaction_no_details">No interactions yet</span>
+              {% elif last_interaction_type == 'Live Data Fetch' %}
+              <span data-i18n="interaction_data_fetch">Live Data Fetch</span>: {{
+              last_interaction_details }} {% elif last_interaction_type == 'Session Token Sync' %}
+              <span data-i18n="interaction_session_sync">Session Token Sync</span>
+              {% else %} {{ last_interaction_type }}: {{ last_interaction_details }} {% endif %}
+            </div>
+          </div>
+          <div class="status-item">
+            <div class="status-label">
+              <span data-i18n="lbl_health">Integration Health</span>
+              <span class="info-btn"
+                >i<span class="tooltip-text" data-i18n="tip_health"
+                  >Detailed breakdown of total API queries processed by type (Live portfolio data vs
+                  Session sync).</span
+                ></span
+              >
+            </div>
+            <div class="status-value" style="color: #4ade80" data-i18n="health_ok">
+              ✓ Healthy &amp; Operational
+            </div>
+            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 0.25rem">
+              <span data-i18n="lbl_data_count">Data</span>:
+              <b id="ha-data-count">{{ request_counts_by_type.get('data', 0) }}</b> |
+              <span data-i18n="lbl_session_count">Session</span>:
+              <b id="ha-session-count">{{ request_counts_by_type.get('session', 0) }}</b>
+            </div>
+          </div>
+        </div>
+        <div class="stats-subgrid">
+          <div class="stat-tile">
+            <div class="stat-tile-header">
+              <span data-i18n="lbl_last_checked">Session Check</span>
+              <span class="info-btn"
+                >i<span class="tooltip-text" data-i18n="tip_last_checked"
+                  >Time since the continuous WebSocket keeper connection was last verified
+                  active.</span
+                ></span
+              >
+            </div>
+            <div class="stat-tile-value" id="last-checked-time">{{ last_checked_sec }}</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-header">
+              <span data-i18n="lbl_last_data">Live Data Sync</span>
+              <span class="info-btn"
+                >i<span class="tooltip-text" data-i18n="tip_last_data"
+                  >Time since the latest live data packet (portfolio, cash, or ticker price) arrived
+                  from Trade Republic.</span
+                ></span
+              >
+            </div>
+            <div class="stat-tile-value" id="last-data-time">{{ last_data_sec }}</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-header">
+              <span data-i18n="lbl_last_token">Token Renewal</span>
+              <span class="info-btn"
+                >i<span class="tooltip-text" data-i18n="tip_last_token"
+                  >Time since the web session JWT token was created or auto-renewed in background
+                  Chromium.</span
+                ></span
+              >
+            </div>
+            <div class="stat-tile-value" id="last-token-time">{{ last_token_sec }}</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-header">
+              <span data-i18n="lbl_last_login">Last In-App Login</span>
+              <span class="info-btn"
+                >i<span class="tooltip-text" data-i18n="tip_last_login"
+                  >Initial timestamp when the smartphone 2FA approval was confirmed for this
+                  session.</span
+                ></span
+              >
+            </div>
+            <div class="stat-tile-value" id="last-login-time">{{ last_login_sec }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="info-banner">
+        <div style="margin-bottom: 0.6rem">
+          💡 <b data-i18n="all_set_title">Everything is set up!</b>
+          <span data-i18n="all_set_body"
+            >Home Assistant will automatically fetch portfolio and cash values. You only need to
+            interact with this page if you change your credentials or your session expires.</span
+          >
+        </div>
+        <div
+          style="
+            padding-top: 0.6rem;
+            border-top: 1px solid rgba(59, 130, 246, 0.25);
+            font-size: 0.85rem;
+            color: #93c5fd;
+          "
+        >
+          ℹ️ <b data-i18n="restart_notice_title">Important note regarding Add-on restarts:</b>
+          <span data-i18n="restart_notice_body"
+            >Trade Republic links active sessions directly to the running live connection. When this
+            Add-on is stopped or restarted, Trade Republic terminates the session on their servers,
+            requiring a quick 1-tap re-confirmation in your Trade Republic app.</span
+          >
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.75rem; margin-top: 0.75rem">
+        <button
+          onclick="checkSession()"
+          class="btn-secondary"
+          id="check-session-btn"
+          style="margin-top: 0"
+          data-i18n="btn_check_session"
+        >
+          🔍 Check Session Status
+        </button>
+        <button
+          onclick="toggleRelogin()"
+          class="btn-secondary"
+          id="relogin-toggle-btn"
+          style="margin-top: 0"
+          data-i18n="btn_reauth"
+        >
+          🔄 Re-authenticate / Switch Account
+        </button>
+      </div>
+      {% else %} {% if last_error or last_logout_reason %} {% set is_restart = (last_logout_reason
+      == 'Add-on Restart / Update') and not ('401' in (last_error or '') or 'expired' in (last_error
+      or '').lower() or 'rejected' in (last_error or '').lower()) %}
+      <div
+        class="alert"
+        style="background:{% if is_restart %}rgba(251,191,36,0.12){% else %}rgba(239,68,68,0.18){% endif %};border:1px solid {% if is_restart %}#f59e0b{% else %}#ef4444{% endif %};color:{% if is_restart %}#fde68a{% else %}#fca5a5{% endif %};margin-bottom:1.5rem;"
+      >
+        {% if is_restart %}
+        <b style="font-size: 1rem" data-i18n="restart_required_title"
+          >🔄 Add-on Restart: Quick Confirmation Required</b
+        ><br />
+        <div style="margin-top: 0.4rem; color: #fef3c7" data-i18n="restart_required_body">
+          Trade Republic binds active sessions directly to the running live WebSocket connection.
+          After restarting or updating the Add-on, a 1-tap re-confirmation in the Trade Republic
+          mobile app is required.
+        </div>
+        {% else %}
+        <b style="font-size: 1rem" data-i18n="session_expired_title"
+          >⚠️ Action Required: Session Expired</b
+        ><br />
+        <div style="margin-top: 0.4rem; color: #fecaca">{{ last_error or last_logout_reason }}</div>
+        {% endif %}
+        <div
+          style="
+            margin-top: 0.75rem;
+            padding: 0.6rem 0.75rem;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 8px;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            font-size: 0.82rem;
+            color: #e2e8f0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 0.5rem;
+          "
+        >
+          <div>
+            <span style="color: #94a3b8" data-i18n="lbl_prev_duration"
+              >Previous Session Duration:</span
+            >
+            <b id="prev-duration-val" style="color: #fbbf24; display: block; margin-top: 0.15rem">
+              {% if last_session_duration %} {% if last_session_duration < 60 %} {{
+              last_session_duration|int }}s {% elif last_session_duration < 3600 %} {{
+              (last_session_duration / 60)|int }}m {{ (last_session_duration % 60)|int }}s {% else
+              %} {{ (last_session_duration / 3600)|int }}h {{ ((last_session_duration % 3600) /
+              60)|int }}m {% endif %} {% else %}
+              <span data-i18n="unknown">Unknown / First Run</span>
+              {% endif %}
+            </b>
+          </div>
+          <div>
+            <span style="color: #94a3b8" data-i18n="lbl_logged_out_since">Logged out since:</span>
+            <b id="logout-since-val" style="color: #f87171; display: block; margin-top: 0.15rem">
+              {% if last_logout_sec is not none %} {% if last_logout_sec < 60 %} {{ last_logout_sec
+              }}s <span data-i18n="ago_sec">ago</span> {% elif last_logout_sec < 3600 %} {{
+              (last_logout_sec / 60)|int }}m <span data-i18n="ago_min">ago</span> {% else %} {{
+              (last_logout_sec / 3600)|int }}h <span data-i18n="ago_hour">ago</span>
+              {% endif %} {% else %}
+              <span data-i18n="never">Just now</span>
+              {% endif %}
+            </b>
+          </div>
+          <div style="grid-column: 1 / -1">
+            <span style="color: #94a3b8" data-i18n="lbl_disconnect_reason">Disconnect Reason:</span>
+            <span
+              id="logout-reason-val"
+              style="
+                color: #fed7aa;
+                display: block;
+                margin-top: 0.15rem;
+                font-family: monospace;
+                font-size: 0.78rem;
+              "
+            >
+              {{ last_logout_reason or last_error or "Token invalidated by Trade Republic server
+              (HTTP 401)" }}
+            </span>
+          </div>
+        </div>
+
+        <div
+          style="margin-top: 0.6rem; font-size: 0.85rem; color: #cbd5e1"
+          data-i18n="session_expired_hint"
+        >
+          Please enter your PIN below and tap Confirm on your Trade Republic smartphone app to renew
+          the session.
+        </div>
+      </div>
+      {% endif %} {% endif %}

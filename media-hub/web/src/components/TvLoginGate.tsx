@@ -46,7 +46,9 @@ export function TvLoginGate({ guestEnabled, onAuthenticated, onExitTv }: TvLogin
   useEffect(() => {
     if (!session?.token || expired) return;
     let cancelled = false;
+    let timer = 0;
     const poll = async () => {
+      let delayMs = 3000;
       try {
         const res = await apiFetch<{ status: string }>(
           `/api/v1/auth/tv-qr/poll?token=${encodeURIComponent(session.token)}`
@@ -54,17 +56,23 @@ export function TvLoginGate({ guestEnabled, onAuthenticated, onExitTv }: TvLogin
         if (cancelled) return;
         if (res.status === "approved") {
           await onAuthenticated();
-        } else if (res.status === "expired") {
+          return;
+        }
+        if (res.status === "expired") {
           setExpired(true);
+          return;
         }
       } catch {
-        // retry on next interval
+        delayMs = 8000;
+      }
+      if (!cancelled) {
+        timer = window.setTimeout(() => void poll(), delayMs);
       }
     };
-    const timer = window.setInterval(() => void poll(), 2000);
+    timer = window.setTimeout(() => void poll(), 2000);
     return () => {
       cancelled = true;
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
     };
   }, [session?.token, expired, onAuthenticated]);
 

@@ -1,0 +1,267 @@
+"""Database connection, backend discovery, and schema setup for ScrumStore."""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import sqlite3
+import urllib.error
+import urllib.request
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any
+
+logger = logging.getLogger("antigravity.scrum_store")
+
+try:
+    import pymysql
+    import pymysql.cursors
+except ImportError:  # pragma: no cover - optional in local dev without pymysql
+    pymysql = None  # type: ignore[assignment]
+
+
+def default_sqlite_path() -> Path:
+    """Resolve the default SQLite path for the runtime database."""
+    data_dir = Path("/data") if Path("/data").is_dir() else Path("./data")
+    data_dir.mkdir(parents=True, exist_ok=True)
+    return data_dir / "agy_runtime.db"
+
+
+def fetch_supervisor_mysql() -> dict[str, Any] | None:
+    """Query Home Assistant Supervisor for the MariaDB add-on service credentials."""
+    token = os.environ.get("SUPERVISOR_TOKEN", "").strip()
+    if not token:
+        return None
+    req = urllib.request.Request(
+        "http://supervisor/services/mysql",
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=4.0) as resp:
+            if resp.status != 200:
+                return None
+            payload = json.loads(resp.read().decode("utf-8"))
+            data = payload.get("data") if isinstance(payload, dict) else None
+            if isinstance(data, dict) and data.get("host"):
+                return data
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+        logger.debug("Supervisor mysql service unavailable: %s", exc)
+    return None
+
+
+def resolve_mariadb_config() -> dict[str, Any] | None:
+    """Resolve MariaDB connection config from env vars or HA Supervisor."""
+    backend = os.environ.get("AGY_DB_BACKEND", "auto").strip().lower()
+    if backend == "sqlite" or pymysql is None:
+        return None
+
+    host = os.environ.get("AGY_MARIADB_HOST", "").strip()
+    port = int(os.environ.get("AGY_MARIADB_PORT", "3306") or "3306")
+    user = os.environ.get("AGY_MARIADB_USER", "").strip()
+    password = os.environ.get("AGY_MARIADB_PASSWORD", "").strip()
+    database = os.environ.get("AGY_MARIADB_DATABASE", "antigravity_headless").strip() or "antigravity_headless"
+
+    if host and user:
+        return {"host": host, "port": port, "user": user, "password": password, "database": database}
+
+    sup = fetch_supervisor_mysql()
+    if sup:
+        return {
+            "host": str(sup["host"]),
+            "port": int(sup.get("port") or 3306),
+            "user": str(sup.get("username") or sup.get("user") or "root"),
+            "password": str(sup.get("password") or ""),
+            "database": database,
+        }
+    return None
+
+
+class _DBCursorWrapper:
+    """Normalizes `?` vs `%s` placeholders and dict row returns across SQLite and MariaDB."""
+
+    def __init__(self, backend: str, cursor: Any) -> None:
+        self._backend = backend
+        self._cursor = cursor
+
+    def execute(self, sql: str, params: tuple[Any, ...] | list[Any] = ()) -> Any:
+        q = sql.replace("?", "%s") if self._backend == "mariadb" else sql
+        self._cursor.execute(q, tuple(params))
+        return self._cursor
+
+    def fetchone(self) -> dict[str, Any] | None:
+        row = self._cursor.fetchone()
+        return dict(row) if row is not None else None
+
+    def fetchall(self) -> list[dict[str, Any]]:
+        return [dict(r) for r in self._cursor.fetchall()]
+
+    @property
+    def rowcount(self) -> int:
+        return int(getattr(self._cursor, "rowcount", 0))
+
+
+@contextmanager
+def open_db_connection(
+    backend: str,
+    sqlite_path: Path,
+    mariadb_config: dict[str, Any] | None,
+) -> Iterator[_DBCursorWrapper]:
+    """Open a transactional cursor wrapper against MariaDB or SQLite."""
+    if backend == "mariadb" or (mariadb_config is not None and backend != "sqlite"):
+        assert mariadb_config is not None and pymysql is not None
+        conn = pymysql.connect(
+            host=mariadb_config["host"],
+            port=int(mariadb_config["port"]),
+            user=mariadb_config["user"],
+            password=mariadb_config["password"],
+            database=mariadb_config["database"],
+            charset="utf8mb4",
+            cursorclass=pymysql.cursors.DictCursor,
+            autocommit=False,
+        )
+        try:
+            cur = conn.cursor()
+            yield _DBCursorWrapper("mariadb", cur)
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+        return
+
+    conn_sq = sqlite3.connect(str(sqlite_path), timeout=15.0)
+    conn_sq.row_factory = sqlite3.Row
+    conn_sq.execute("PRAGMA journal_mode=WAL")
+    try:
+        cur_sq = conn_sq.cursor()
+        yield _DBCursorWrapper("sqlite", cur_sq)
+        conn_sq.commit()
+    except Exception:
+        conn_sq.rollback()
+        raise
+    finally:
+        conn_sq.close()
+
+
+def init_mariadb_schema(sqlite_path: Path, cfg: dict[str, Any]) -> None:
+    """Create the MariaDB database and Scrum tables if missing."""
+    assert pymysql is not None
+    conn = pymysql.connect(
+        host=cfg["host"],
+        port=int(cfg["port"]),
+        user=cfg["user"],
+        password=cfg["password"],
+        charset="utf8mb4",
+        autocommit=True,
+    )
+    try:
+        with conn.cursor() as cur:
+            db_name = cfg["database"].replace("`", "")
+            cur.execute(f"CREATE DATABASE IF NOT EXISTS `{db_name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
+    finally:
+        conn.close()
+
+    with open_db_connection("mariadb", sqlite_path, cfg) as cur:
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS scrum_tasks (
+                task_id VARCHAR(64) PRIMARY KEY,
+                title VARCHAR(255) NOT NULL,
+                repo_path VARCHAR(512) NOT NULL DEFAULT '',
+                prompt MEDIUMTEXT NOT NULL,
+                raw_prompt MEDIUMTEXT NOT NULL,
+                priority VARCHAR(8) NOT NULL DEFAULT 'P2',
+                status VARCHAR(32) NOT NULL DEFAULT 'backlog',
+                model VARCHAR(128) NOT NULL DEFAULT 'hydrogen',
+                thinking_level VARCHAR(32) NOT NULL DEFAULT 'medium',
+                schedule_at DOUBLE NULL,
+                cron_expr VARCHAR(64) NOT NULL DEFAULT '',
+                session_id VARCHAR(128) NULL,
+                thread_id VARCHAR(64) NULL,
+                prefilter_mode VARCHAR(32) NOT NULL DEFAULT 'auto',
+                error_summary TEXT NOT NULL,
+                resume_after DOUBLE NULL,
+                created_at DOUBLE NOT NULL,
+                updated_at DOUBLE NOT NULL,
+                INDEX idx_scrum_status_prio (status, priority, created_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+            """
+        )
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS scrum_subtasks (
+                subtask_id VARCHAR(64) PRIMARY KEY,
+                task_id VARCHAR(64) NOT NULL,
+                prompt MEDIUMTEXT NOT NULL,
+                status VARCHAR(32) NOT NULL DEFAULT 'pending',
+                acp_queue_id VARCHAR(128) NULL,
+                created_at DOUBLE NOT NULL,
+                INDEX idx_subtasks_task (task_id, created_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+            """
+        )
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS scrum_settings (
+                setting_key VARCHAR(128) PRIMARY KEY,
+                value_json MEDIUMTEXT NOT NULL,
+                updated_at DOUBLE NOT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+            """
+        )
+
+
+def init_sqlite_schema(sqlite_path: Path) -> None:
+    """Create the SQLite Scrum tables and indexes if missing."""
+    with open_db_connection("sqlite", sqlite_path, None) as cur:
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS scrum_tasks (
+                task_id TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                repo_path TEXT NOT NULL DEFAULT '',
+                prompt TEXT NOT NULL,
+                raw_prompt TEXT NOT NULL,
+                priority TEXT NOT NULL DEFAULT 'P2',
+                status TEXT NOT NULL DEFAULT 'backlog',
+                model TEXT NOT NULL DEFAULT 'hydrogen',
+                thinking_level TEXT NOT NULL DEFAULT 'medium',
+                schedule_at REAL,
+                cron_expr TEXT NOT NULL DEFAULT '',
+                session_id TEXT,
+                thread_id TEXT,
+                prefilter_mode TEXT NOT NULL DEFAULT 'auto',
+                error_summary TEXT NOT NULL DEFAULT '',
+                resume_after REAL,
+                created_at REAL NOT NULL,
+                updated_at REAL NOT NULL
+            )
+            """
+        )
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS scrum_subtasks (
+                subtask_id TEXT PRIMARY KEY,
+                task_id TEXT NOT NULL,
+                prompt TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending',
+                acp_queue_id TEXT,
+                created_at REAL NOT NULL
+            )
+            """
+        )
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS scrum_settings (
+                setting_key TEXT PRIMARY KEY,
+                value_json TEXT NOT NULL,
+                updated_at REAL NOT NULL
+            )
+            """
+        )
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_scrum_status_prio ON scrum_tasks(status, priority, created_at)")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_subtasks_task ON scrum_subtasks(task_id, created_at)")

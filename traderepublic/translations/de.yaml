@@ -16,7 +16,7 @@ configuration:
     description: "Optionales Bearer-Token zum Schutz von /api/tokens und /api/portfolio für FaserF/ha-finance-hub."
   auto_install_integration:
     name: "Integration automatisch installieren"
-    description: "Automatische Installation und Aktualisierung der ha-traderepublic Integration."
+    description: "Legacy-Option für die obsolete ha-traderepublic Integration (deaktiviert lassen; bitte FaserF/ha-finance-hub verwenden)."
   github_token:
     name: "GitHub API Token"
     description: "Optionaler GitHub Token zur Vermeidung von Download-Rate-Limits."

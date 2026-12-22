@@ -18,62 +18,63 @@ import websockets
 
 from .constants import USER_AGENT
 from .webhook import TRWebhookDispatcher
+from .ws_handlers import (
+    handle_message,
+    handle_sub_error,
+    periodic_refresh_loop,
+    sync_categories,
+)
+from .ws_parsers import (
+    AUTH_EXPIRED_MSG as _AUTH_EXPIRED_MSG,
+)
+from .ws_parsers import (
+    CAT_TYPE_MAP as _CAT_TYPE_MAP,
+)
+from .ws_parsers import (
+    DATA_REFRESH_INTERVAL as _DATA_REFRESH_INTERVAL,
+)
+from .ws_parsers import (
+    HANDSHAKE_PAYLOAD as _HANDSHAKE_PAYLOAD,
+)
+from .ws_parsers import (
+    RECONNECT_DELAY_MAX as _RECONNECT_DELAY_MAX,
+)
+from .ws_parsers import (
+    RECONNECT_DELAY_MIN as _RECONNECT_DELAY_MIN,
+)
+from .ws_parsers import (
+    TR_WS_URL as _TR_WS_URL,
+)
+from .ws_parsers import (
+    default_exchanges,
+    extract_instrument_exchanges,
+    recalculate_portfolio,
+)
+from .ws_parsers import (
+    default_latest_data as _default_latest_data,
+)
+from .ws_parsers import (
+    is_http_401 as _is_http_401,
+)
+from .ws_parsers import (
+    parse_price as _parse_price,
+)
+
+__all__ = [
+    "TRWebSocketKeeper",
+    "_AUTH_EXPIRED_MSG",
+    "_CAT_TYPE_MAP",
+    "_DATA_REFRESH_INTERVAL",
+    "_HANDSHAKE_PAYLOAD",
+    "_RECONNECT_DELAY_MAX",
+    "_RECONNECT_DELAY_MIN",
+    "_TR_WS_URL",
+    "_default_latest_data",
+    "_is_http_401",
+    "_parse_price",
+]
 
 _LOGGER = logging.getLogger(__name__)
-_TR_WS_URL = "wss://api.traderepublic.com"
-_HANDSHAKE_PAYLOAD = {"locale": "de", "platformId": "web", "appVersion": "4.120.0", "osVersion": "10.0.0"}
-_CAT_TYPE_MAP = {
-    "portfolio": "compactPortfolioByType",
-    "cash": "cash",
-    "savings": "savingsPlans",
-    "card": "card",
-    "timeline": "timeline",
-}
-_DATA_REFRESH_INTERVAL = 300
-_RECONNECT_DELAY_MIN = 5.0
-_RECONNECT_DELAY_MAX = 120.0
-_AUTH_EXPIRED_MSG = "Session expired or rejected by Trade Republic (HTTP 401). Please re-authenticate."
-
-
-def _is_http_401(exc: Exception) -> bool:
-    if "401" in str(exc) or getattr(exc, "status_code", None) == 401:
-        return True
-    resp = getattr(exc, "response", None)
-    return getattr(resp, "status_code", None) == 401
-
-
-def _parse_price(val: Any) -> float | None:
-    if isinstance(val, (int, float)):
-        return float(val)
-    if isinstance(val, dict) and val.get("price") is not None:
-        with contextlib.suppress(ValueError, TypeError):
-            return float(val["price"])
-    return None
-
-
-def _default_latest_data() -> dict[str, Any]:
-    return {
-        "net_value": 0.0,
-        "available_cash": 0.0,
-        "invested_capital": 0.0,
-        "invested_stocks_etfs": 0.0,
-        "invested_crypto": 0.0,
-        "value_stocks_etfs": 0.0,
-        "value_crypto": 0.0,
-        "total_profit": 0.0,
-        "total_profit_percent": 0.0,
-        "exemption_total": 1000.00,
-        "exemption_used": 0.00,
-        "savings_plans_count": 0,
-        "holdings": [],
-        "card_status": "INACTIVE",
-        "card_saveback_earned": 0.0,
-        "card_saveback_limit": 0.0,
-        "recent_transactions": [],
-        "interest_rate": 2.25,
-        "accrued_interest_daily": 0.0,
-        "accrued_interest_monthly_est": 0.0,
-    }
 
 
 class TRWebSocketKeeper:
@@ -174,35 +175,7 @@ class TRWebSocketKeeper:
 
     async def sync_categories(self, categories: set[str]) -> None:
         """Dynamically add or remove subscriptions based on requested active categories."""
-        effective = set(categories) if categories else {"portfolio", "cash"}
-        effective.update({"portfolio", "cash"})
-        if self.webhook.enabled:
-            effective.add("timeline")
-        self.active_categories = effective
-        if not self._ws or not self.is_authenticated:
-            return
-
-        for cat in effective:
-            if cat not in self._subscribed_categories and cat in _CAT_TYPE_MAP:
-                sub_id = self._next_sub_id()
-                self._subscribed_categories[cat] = sub_id
-                self._sub_map[sub_id] = cat
-                try:
-                    await self._ws.send(f'sub {sub_id} {{"type":"{_CAT_TYPE_MAP[cat]}"}}')
-                    _LOGGER.info("WS Keeper: dynamically subscribed to category '%s' (sub %s)", cat, sub_id)
-                except Exception as exc:
-                    _LOGGER.debug("WS Keeper: dynamic sub '%s' failed: %s", cat, exc)
-
-        protected = {"portfolio", "cash"} | ({"timeline"} if self.webhook.enabled else set())
-        for cat in list(self._subscribed_categories.keys()):
-            if cat not in protected and cat not in effective:
-                sub_id = self._subscribed_categories.pop(cat)
-                self._sub_map.pop(sub_id, None)
-                try:
-                    await self._ws.send(f"unsub {sub_id}")
-                    _LOGGER.info("WS Keeper: unsubscribed from disabled category '%s' (sub %s)", cat, sub_id)
-                except Exception as exc:
-                    _LOGGER.debug("WS Keeper: dynamic unsub '%s' failed: %s", cat, exc)
+        await sync_categories(self, categories)
 
     def _next_sub_id(self) -> int:
         sub_id = self._sub_counter
@@ -307,7 +280,7 @@ class TRWebSocketKeeper:
                     _LOGGER.info("WS Keeper: handshake response: %s", resp)
                     resp_str = str(resp)
                     resp_lower = resp_str.lower()
-                    is_auth_err = resp_str.startswith(f"{26} E") or any(
+                    is_auth_err = resp_str.startswith("26 E") or any(
                         k in resp_lower for k in ("401", "error", "unauth", "invalid")
                     )
                     is_ok = (
@@ -361,9 +334,7 @@ class TRWebSocketKeeper:
 
     @staticmethod
     def _default_exchanges(pos: dict[str, Any]) -> list[str]:
-        isin = str(pos.get("isin", ""))
-        is_crypto = str(pos.get("instrumentType", "")).lower() == "crypto" or isin.startswith("XF")
-        return ["BHS", "B2C", "LSX"] if is_crypto else ["LSX", "TDG", "XET"]
+        return default_exchanges(pos)
 
     async def _subscribe_instrument(self, pos: dict[str, Any]) -> None:
         isin = str(pos.get("isin", ""))
@@ -388,242 +359,21 @@ class TRWebSocketKeeper:
 
     def _recalculate_portfolio(self) -> None:
         """Recalculate portfolio metrics from latest in-memory payload & ticker prices."""
-        self.last_data_update_time = time.time()
-        positions = [pos for cat in self._portfolio_payload.get("categories", []) for pos in cat.get("positions", [])]
-        invested_capital = securities_value = 0.0
-        invested_stocks_etfs = invested_crypto = value_stocks_etfs = value_crypto = 0.0
-        holdings = []
-
-        for pos in positions:
-            isin = pos.get("isin")
-            is_crypto = str(pos.get("instrumentType", "")).lower() == "crypto" or bool(
-                isin and str(isin).startswith("XF")
-            )
-            try:
-                net_size, average_buy_in = float(pos.get("netSize", 0.0)), float(pos.get("averageBuyIn", 0.0))
-            except (ValueError, TypeError):
-                continue
-
-            pos_invested = net_size * average_buy_in
-            invested_capital += pos_invested
-            if is_crypto:
-                invested_crypto += pos_invested
-            else:
-                invested_stocks_etfs += pos_invested
-
-            raw_net = pos.get("netValue") or pos.get("value") or pos.get("marketValue") or pos.get("currentValue")
-            raw_pnl = (
-                pos.get("unrealisedProfit")
-                or pos.get("unrealisedPnl")
-                or pos.get("unrealizedProfit")
-                or pos.get("profit")
-            )
-            if raw_net is not None:
-                pos_value = float(raw_net)
-            elif raw_pnl is not None:
-                pos_value = pos_invested + float(raw_pnl)
-            else:
-                pos_value = net_size * self._prices.get(isin, average_buy_in)
-
-            securities_value += pos_value
-            if is_crypto:
-                value_crypto += pos_value
-            else:
-                value_stocks_etfs += pos_value
-            holdings.append(
-                {
-                    "isin": isin,
-                    "name": pos.get("name", isin),
-                    "value": pos_value,
-                    "type": "crypto" if is_crypto else "stock_etf",
-                }
-            )
-
-        available_cash = float(self.latest_data.get("available_cash", 0.0))
-        total_profit = securities_value - invested_capital
-        self.latest_data.update(
-            {
-                "invested_capital": invested_capital,
-                "invested_stocks_etfs": invested_stocks_etfs,
-                "invested_crypto": invested_crypto,
-                "value_stocks_etfs": value_stocks_etfs,
-                "value_crypto": value_crypto,
-                "net_value": securities_value + available_cash,
-                "total_profit": total_profit,
-                "total_profit_percent": (total_profit / invested_capital * 100) if invested_capital > 0 else 0.0,
-                "holdings": holdings,
-            }
-        )
-        active_rate = float(self.latest_data.get("api_interest_rate") or 2.25)
-        rate_factor = active_rate / 100.0 if active_rate > 1.0 else active_rate
-        self.latest_data["interest_rate"] = round(rate_factor * 100.0, 4)
-        self.latest_data["accrued_interest_daily"] = available_cash * (rate_factor / 365.0)
-        self.latest_data["accrued_interest_monthly_est"] = available_cash * (rate_factor / 12.0)
+        self.last_data_update_time = recalculate_portfolio(self._portfolio_payload, self._prices, self.latest_data)
 
     def _extract_instrument_exchanges(self, payload: Any, pos: dict[str, Any]) -> list[str]:
-        extracted: list[str] = []
-        if isinstance(payload, dict):
-            for ex in payload.get("exchangeIds") or []:
-                if isinstance(ex, str) and ex:
-                    extracted.append(ex)
-            for ex_obj in payload.get("exchanges") or []:
-                if isinstance(ex_obj, str) and ex_obj:
-                    extracted.append(ex_obj)
-                elif isinstance(ex_obj, dict) and (
-                    ex_id := ex_obj.get("slug") or ex_obj.get("id") or ex_obj.get("exchangeId")
-                ):
-                    extracted.append(str(ex_id))
-        return list(dict.fromkeys(extracted + self._default_exchanges(pos)))
+        return extract_instrument_exchanges(payload, pos)
 
     async def _handle_sub_error(self, sub_id: int) -> None:
-        if sub_id in self._instrument_subs:
-            pos = self._instrument_subs.pop(sub_id)
-            candidates = self._default_exchanges(pos)
-            await self._subscribe_ticker(pos, candidates[0], candidates[1:])
-        elif sub_id in self._ticker_subs:
-            pos = self._ticker_subs.pop(sub_id)
-            isin = str(pos.get("isin", ""))
-            if fallbacks := self._ticker_fallbacks.get(isin, []):
-                next_ex = fallbacks.pop(0)
-                _LOGGER.debug("WS Keeper: ticker fallback for %s -> %s", isin, next_ex)
-                await self._subscribe_ticker(pos, next_ex)
-            else:
-                _LOGGER.debug("WS Keeper: all ticker exchange candidates failed for %s", isin)
+        await handle_sub_error(self, sub_id)
 
     async def _handle_message(self, raw_msg: str) -> None:
         """Parse incoming WebSocket messages and update latest_data in-memory."""
-        parts = raw_msg.split(" ", 2)
-        if len(parts) < 2:
-            return
-        try:
-            sub_id, status = int(parts[0]), parts[1]
-        except ValueError:
-            return
-        if status == "E":
-            await self._handle_sub_error(sub_id)
-            return
-        if status != "A":
-            return
-        try:
-            payload = json.loads(parts[2] if len(parts) > 2 else "{}")
-        except (ValueError, json.JSONDecodeError, TypeError):
-            return
-
-        sub_type = self._sub_map.get(sub_id)
-        if sub_type == "portfolio":
-            self._portfolio_payload = payload
-            self._recalculate_portfolio()
-            for cat in payload.get("categories", []):
-                for pos in cat.get("positions", []):
-                    isin = pos.get("isin")
-                    if not isin or isin in self._subscribed_isins:
-                        continue
-                    self._subscribed_isins.add(isin)
-                    if isinstance(ex_ids := pos.get("exchangeIds"), list) and ex_ids:
-                        await self._subscribe_ticker(pos, str(ex_ids[0]), [str(x) for x in ex_ids[1:]])
-                    else:
-                        await self._subscribe_instrument(pos)
-
-        elif sub_type == "cash":
-            target = payload[0] if isinstance(payload, list) and payload else payload
-            if isinstance(target, dict):
-                self.latest_data["available_cash"] = float(target.get("amount") or target.get("availableCash") or 0.0)
-                for key, field in (
-                    ("api_interest_rate", target.get("interestRate") or target.get("rate") or target.get("interest")),
-                    (
-                        "exemption_total",
-                        target.get("availableTaxExemption")
-                        or target.get("taxExemptionTotal")
-                        or target.get("taxExemption")
-                        or target.get("exemptionTotal"),
-                    ),
-                    (
-                        "exemption_used",
-                        target.get("usedTaxExemption") or target.get("taxExemptionUsed") or target.get("exemptionUsed"),
-                    ),
-                ):
-                    if field is not None:
-                        with contextlib.suppress(ValueError, TypeError):
-                            self.latest_data[key] = float(field)
-                self._recalculate_portfolio()
-
-        elif sub_type in ("savings", "savingsPlans"):
-            count = len(payload) if isinstance(payload, list) else 0
-            if isinstance(payload, dict):
-                plans = payload.get("savingsPlans") or payload.get("items") or payload.get("data") or []
-                count = len(plans) if isinstance(plans, list) else int(payload.get("count", 0))
-            self.latest_data["savings_plans_count"] = count
-            self.last_data_update_time = time.time()
-
-        elif sub_type == "card":
-            self.latest_data["card_status"] = payload.get("status", "INACTIVE")
-            self.latest_data["card_saveback_earned"] = float(payload.get("savebackEarned") or 0.0)
-            self.latest_data["card_saveback_limit"] = float(payload.get("savebackLimit") or 0.0)
-            self.last_data_update_time = time.time()
-
-        elif sub_type == "timeline":
-            items = payload.get("items", [])
-            txs = [
-                {
-                    "id": str(item.get("id") or f"{item.get('title')}_{item.get('timestamp')}"),
-                    "title": item.get("title"),
-                    "subtitle": item.get("subtitle"),
-                    "amount": (
-                        float(amt.get("value") or 0.0)
-                        if isinstance(amt := item.get("amount"), dict)
-                        else (float(amt) if isinstance(amt, (int, float)) else 0.0)
-                    ),
-                    "timestamp": item.get("timestamp"),
-                }
-                for item in items
-            ]
-            self.latest_data["recent_transactions"], self.latest_data["all_transactions"] = txs[:5], txs
-            self.last_data_update_time = time.time()
-            asyncio.create_task(self.webhook.handle_timeline_update(items))
-
-        elif sub_id in self._instrument_subs:
-            pos = self._instrument_subs.pop(sub_id)
-            if self._ws:
-                with contextlib.suppress(Exception):
-                    await self._ws.send(f"unsub {sub_id}")
-            candidates = self._extract_instrument_exchanges(payload, pos)
-            await self._subscribe_ticker(pos, candidates[0], candidates[1:])
-
-        elif sub_id in self._ticker_subs:
-            pos = self._ticker_subs[sub_id]
-            if (isin := pos.get("isin")) and isinstance(payload, dict):
-                if (
-                    price := next(
-                        (p for k in ("last", "bid", "ask", "price") if (p := _parse_price(payload.get(k))) is not None),
-                        None,
-                    )
-                ) is not None:
-                    self._prices[isin] = price
-                    self._recalculate_portfolio()
-                    asyncio.create_task(self.webhook.check_price_threshold(isin, str(pos.get("name") or isin), price))
+        await handle_message(self, raw_msg)
 
     async def _periodic_refresh_loop(self) -> None:
         """Periodically re-request active category subscriptions (every 5 min)."""
-        while self._ws is not None and self.is_authenticated:
-            try:
-                await asyncio.sleep(_DATA_REFRESH_INTERVAL)
-                if not self._ws or not self.is_authenticated:
-                    break
-                for cat in list(self.active_categories):
-                    if cat in _CAT_TYPE_MAP and self._ws:
-                        sub_id = self._next_sub_id()
-                        if old_sub := self._subscribed_categories.get(cat):
-                            self._sub_map.pop(old_sub, None)
-                            with contextlib.suppress(Exception):
-                                await self._ws.send(f"unsub {old_sub}")
-                        self._subscribed_categories[cat] = sub_id
-                        self._sub_map[sub_id] = cat
-                        await self._ws.send(f'sub {sub_id} {{"type":"{_CAT_TYPE_MAP[cat]}"}}')
-                        await asyncio.sleep(0.5)
-            except asyncio.CancelledError:
-                break
-            except Exception as exc:
-                _LOGGER.debug("WS Keeper: periodic refresh cycle info: %s", exc)
+        await periodic_refresh_loop(self)
 
     async def _receive_loop(self) -> None:
         while self._ws is not None:

@@ -24,8 +24,10 @@ from .extensions import normalize_home_shelves
 from .group_sessions import GroupSessionManager
 from .ha_addon_base import SupervisorClient, WebSocketBus, configure_logging, create_addon_app, load_addon_options
 from .integration_installer import ensure_ha_revera_integration
+from .mqtt_companion import MediaHubMqttCompanion
 from .pass_receiver import PassReceiver
 from .routes import build_router
+from .routes_auth_helpers import has_public_streaming_plugin as _has_public_streaming_plugin
 from .routes_public import build_public_router
 from .routes_settings import apply_runtime_settings, load_runtime_settings
 from .store import ExtensionManager
@@ -49,6 +51,7 @@ class MediaHubState:
         self.ws_bus = WebSocketBus()
         self.cdp = CdpBridge(os.getenv("CDP_URL", "http://127.0.0.1:9222"))
         self.mdns = MdnsAdvertiser(port=self.port, version=APP_VERSION)
+        self.mqtt_companion = MediaHubMqttCompanion(self, version=APP_VERSION)
         self.audio = AudioPipeline(
             default_format=str(self.options.get("audio_format") or "flac"),
             default_bitrate=str(self.options.get("audio_bitrate") or "320k"),
@@ -118,8 +121,17 @@ class MediaHubState:
             "devices": [],
         }
 
+    def has_public_streaming_plugin(self) -> bool:
+        """Return True if an enabled non-account streaming plugin (e.g. YouTube/SoundCloud) is loaded."""
+        return _has_public_streaming_plugin(self.extensions.extensions)
+
+    def effective_guest_mode_enabled(self) -> bool:
+        """Allow Guest/Public mode when explicitly enabled OR when a public streaming plugin is active."""
+        return bool(self.public_guest_mode_enabled or self.has_public_streaming_plugin())
+
     def status_payload(self) -> dict[str, Any]:
         caps = self.extensions.private_capabilities_status()
+        public_stream_ready = self.has_public_streaming_plugin()
         return {
             "service": "media-hub",
             "version": APP_VERSION,
@@ -132,8 +144,11 @@ class MediaHubState:
             "pass_transfer": self.pass_receiver.last_transfer,
             "db_backend": self.db.backend,
             "public_url": self.public_url,
-            "public_guest_mode_enabled": self.public_guest_mode_enabled,
+            "public_guest_mode_enabled": bool(self.public_guest_mode_enabled or public_stream_ready),
+            "public_guest_mode_explicit": self.public_guest_mode_enabled,
+            "public_streaming_plugin_ready": public_stream_ready,
             "active_group_sessions": len(self.group_sessions.sessions),
+            "mqtt_discovery": self.mqtt_companion.status(),
         }
 
     def _load_ui_prefs(self) -> dict[str, Any]:
@@ -251,9 +266,11 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
     asyncio.create_task(state.cdp.ensure_connected())
     state._bg_sync_task = asyncio.create_task(state._adaptive_sync_loop())
     state.mdns.start()
+    asyncio.create_task(state.mqtt_companion.start())
     yield
     if state._bg_sync_task is not None:
         state._bg_sync_task.cancel()
+    await state.mqtt_companion.stop()
     state.mdns.stop()
     await state.cdp.close()
     await state.db.close()
@@ -279,6 +296,8 @@ if STATIC_DIR.is_dir():
 
 
 @app.get("/icon.png")
+@app.get("/favicon.png")
+@app.get("/favicon.ico")
 async def serve_icon() -> Response:
     icon_file = STATIC_DIR / "icon.png"
     if icon_file.is_file():

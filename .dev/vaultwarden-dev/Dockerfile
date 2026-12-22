@@ -1,4 +1,4 @@
-ARG BUILD_FROM=ghcr.io/hassio-addons/debian-base:9.5.2
+ARG BUILD_FROM=ghcr.io/hassio-addons/debian-base:9.6.0
 # renovate: datasource=docker
 ARG VAULTWARDEN_IMAGE="vaultwarden/server:1.38.0"
 ################################################################################

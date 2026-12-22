@@ -86,6 +86,11 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
+  .faserf-num {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+  }
+
   /* Density tokens (comfortable default | compact) */
   :root,
   [data-density="comfortable"],

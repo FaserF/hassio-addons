@@ -53,11 +53,20 @@ def _normalize_schema_field(raw: dict[str, Any], idx: int) -> dict[str, Any]:
     }
 
 
+_MANIFEST_META_CACHE: dict[str, tuple[int, dict[str, Any]]] = {}
+
+
 def _read_ext_manifest_meta(ext: Any) -> dict[str, Any]:
     raw: dict[str, Any] = {}
     manifest_path = ext.directory / "manifest.json"
+    cache_key = str(manifest_path)
+    mtime_ns = -1
     if manifest_path.is_file():
         try:
+            mtime_ns = manifest_path.stat().st_mtime_ns
+            cached = _MANIFEST_META_CACHE.get(cache_key)
+            if cached and cached[0] == mtime_ns:
+                return cached[1]
             loaded = json.loads(manifest_path.read_text(encoding="utf-8"))
             if isinstance(loaded, dict):
                 raw = loaded
@@ -72,7 +81,7 @@ def _read_ext_manifest_meta(ext: Any) -> dict[str, Any]:
     perms = [str(p) for p in perms_raw] if isinstance(perms_raw, list) else []
     homepage = str(raw.get("homepage") or raw.get("repository") or raw.get("repo") or "").strip()
     repo_url = str(getattr(ext, "repo_url", "") or "").strip()
-    return {
+    meta = {
         "description": str(raw.get("description") or "").strip(),
         "homepage": homepage or repo_url,
         "repo_url": repo_url or homepage,
@@ -83,6 +92,9 @@ def _read_ext_manifest_meta(ext: Any) -> dict[str, Any]:
         "settings_count": len(schema),
         "sha256": str(getattr(ext, "sha256", "") or ""),
     }
+    if mtime_ns >= 0:
+        _MANIFEST_META_CACHE[cache_key] = (mtime_ns, meta)
+    return meta
 
 
 def _enriched_extensions_summary(state: Any) -> list[dict[str, Any]]:
@@ -98,6 +110,8 @@ def _enriched_extensions_summary(state: Any) -> list[dict[str, Any]]:
         item["has_icon"] = meta["has_icon"]
         item["permissions"] = meta["permissions"]
         item["settings_count"] = meta["settings_count"]
+        item["settings"] = dict(getattr(ext, "settings", {}) or {})
+        item["schema"] = meta["settings_schema"]
         item["sha256"] = meta["sha256"]
     return items
 
@@ -240,6 +254,27 @@ def build_extensions_router(state: Any, get_admin: Any) -> APIRouter:
             raise HTTPException(status_code=404, detail="No pending update for extension")
         await state.ws_bus.broadcast("extensions_updated", state.status_payload())
         return {"id": ext_id, "version": ext.manifest.version}
+
+    @router.post("/api/v1/extensions/{ext_id}/skip-update", dependencies=admin_auth)
+    async def skip_extension_update(ext_id: str) -> dict[str, Any]:
+        ext = state.extensions.extensions.get(ext_id)
+        if not ext:
+            raise HTTPException(status_code=404, detail="Extension not found")
+        skipped_version = str((ext.pending_update or {}).get("version") or "")
+        ext.pending_update = None
+        ext.settings["_skipped_version"] = skipped_version
+        state.extensions._save_state()
+        await state.ws_bus.broadcast("extensions_updated", state.status_payload())
+        return {"id": ext_id, "skipped_version": skipped_version}
+
+    @router.post("/api/v1/extensions/{ext_id}/auto-update", dependencies=admin_auth)
+    async def toggle_extension_auto_update(ext_id: str, enabled: bool = True) -> dict[str, Any]:
+        ext = state.extensions.extensions.get(ext_id)
+        if not ext:
+            raise HTTPException(status_code=404, detail="Extension not found")
+        ext.settings["_auto_update"] = bool(enabled)
+        state.extensions._save_state()
+        return {"id": ext_id, "auto_update": bool(enabled)}
 
     @router.post("/api/v1/extensions/install", dependencies=admin_auth)
     async def install_extension(req: ExtensionInstallRequest) -> dict[str, Any]:

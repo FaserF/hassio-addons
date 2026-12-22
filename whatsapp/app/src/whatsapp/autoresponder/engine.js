@@ -14,7 +14,8 @@ export function formatLocalizedDateTime(isoStr, lang = 'en') {
   if (isNaN(date.getTime())) return String(isoStr);
 
   try {
-    const localeCode = { de: 'de-DE', it: 'it-IT' }[(lang || 'en').slice(0, 2)] || 'en-US';
+    const localeCode =
+      { de: 'de-DE', it: 'it-IT', fr: 'fr-FR' }[(lang || 'en').slice(0, 2)] || 'en-US';
     return date.toLocaleString(localeCode, {
       dateStyle: 'medium',
       timeStyle: 'short',
@@ -46,6 +47,13 @@ export function formatAutoResponderText(template, vars = {}) {
       lowerTpl.includes('nachricht')
     ) {
       lang = 'de';
+    } else if (
+      lowerTpl.includes('bonjour') ||
+      lowerTpl.includes('merci') ||
+      lowerTpl.includes('vacances') ||
+      lowerTpl.includes('réponse automatique')
+    ) {
+      lang = 'fr';
     } else {
       lang = 'en';
     }
