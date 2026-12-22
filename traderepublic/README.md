@@ -7,18 +7,13 @@
 [![Docker Image](https://img.shields.io/badge/docker-3.3.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-traderepublic)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
-> Active 24/7 Trade Republic WebSocket & token keeper companion for **[FaserF/ha-finance-hub](https://github.com/FaserF/ha-finance-hub)** (standalone `ha-traderepublic` integration is obsolete).
+> Active 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub (standalone ha-traderepublic integration is obsolete).
 
 📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/traderepublic/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/traderepublic/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 
 ## 📖 About
-
-# Trade Republic Session Keeper (Finance Hub Companion)
-
-> [!IMPORTANT]
-> This add-on is **actively maintained and still required** for permanent Trade Republic sessions (handling AWS WAF & 24/7 WebSocket keep-alive). The standalone `ha-traderepublic` custom integration is **obsolete** and replaced by **[FaserF/ha-finance-hub](https://github.com/FaserF/ha-finance-hub)**, which auto-discovers this add-on by default.
 
 This Home Assistant App provides an automated headless browser service powered by Chromium & Playwright. It solves AWS WAF Bot Control challenges and maintains persistent, auto-refreshed sessions for Trade Republic inside **Finance & Banking Hub**.
 
