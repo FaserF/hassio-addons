@@ -36,7 +36,7 @@ def _fake_state(options: dict | None = None) -> SimpleNamespace:
 
 
 def _fake_user() -> AuthPrincipal:
-    return AuthPrincipal(user_id="tester", role="admin", auth_method="test")
+    return AuthPrincipal(user_id="tester", role="owner", provider="test")
 
 
 def test_mqtt_announcement_has_no_secrets() -> None:
