@@ -1,4 +1,4 @@
-"""Supervisor Core API OIDC client auto-registration helper."""
+"""Supervisor Core API auto-configuration helper for hass-oidc-server."""
 
 from __future__ import annotations
 
@@ -23,7 +23,18 @@ class SupervisorOidcAutoConfigurator:
         self._token = supervisor_token
 
     def _get_token(self) -> str:
-        return (self._token if self._token is not None else os.environ.get("SUPERVISOR_TOKEN", "")).strip()
+        if self._token is not None:
+            return self._token.strip()
+        sup = os.environ.get("SUPERVISOR_TOKEN", "").strip()
+        if sup:
+            return sup
+        return os.environ.get("AGY_HA_TOKEN", "").strip() or os.environ.get("AGY_CLUSTER_TOKEN", "").strip()
+
+    def _core_api_base(self) -> str:
+        if os.environ.get("SUPERVISOR_TOKEN", "").strip() or self._token is not None:
+            return f"{self.supervisor_url}/core/api"
+        ha_url = os.environ.get("AGY_HA_URL", "").strip().rstrip("/")
+        return f"{ha_url}/api" if ha_url else f"{self.supervisor_url}/core/api"
 
     def _headers(self) -> dict[str, str]:
         return {
@@ -37,7 +48,7 @@ class SupervisorOidcAutoConfigurator:
             return False
         try:
             async with session.get(
-                f"{self.supervisor_url}/core/api/services",
+                f"{self._core_api_base()}/services",
                 headers=self._headers(),
                 timeout=aiohttp.ClientTimeout(total=5),
             ) as resp:
@@ -72,7 +83,7 @@ class SupervisorOidcAutoConfigurator:
         }
         try:
             async with session.post(
-                f"{self.supervisor_url}/core/api/services/oidc_provider/register_client?return_response",
+                f"{self._core_api_base()}/services/oidc_provider/register_client?return_response",
                 headers=self._headers(),
                 json=payload,
                 timeout=aiohttp.ClientTimeout(total=10),
@@ -99,13 +110,13 @@ class SupervisorOidcAutoConfigurator:
         }
         path = Path(cache_file)
         path.parent.mkdir(parents=True, exist_ok=True)
-        serialized = json.dumps(creds, indent=2)
+        payload = json.dumps(creds, indent=2)
         if os.name != "nt":
             fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                handle.write(serialized)
+                handle.write(payload)
         else:
-            path.write_text(serialized, encoding="utf-8")
+            path.write_text(payload, encoding="utf-8")
         return creds
 
     @staticmethod

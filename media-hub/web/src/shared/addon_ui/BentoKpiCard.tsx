@@ -1,4 +1,5 @@
 import React from "react";
+import { fmtValue } from "@faserf/ui-core";
 
 export interface BentoKpiCardProps {
   label: string;
@@ -22,20 +23,20 @@ export function BentoKpiCard({
   className = "",
 }: BentoKpiCardProps) {
   const pillColors: Record<string, string> = {
-    pos: "bg-emerald-500/15 text-emerald-400 border-emerald-500/25",
-    neg: "bg-rose-500/15 text-rose-400 border-rose-500/25",
-    warn: "bg-amber-500/15 text-amber-400 border-amber-500/25",
-    accent: "bg-sky-500/15 text-sky-400 border-sky-500/25",
-    neutral: "bg-white/10 text-slate-300 border-white/10",
+    pos: "bg-[var(--faserf-ok-soft)] text-[var(--faserf-ok)] border-[var(--faserf-ok)]/25",
+    neg: "bg-[var(--faserf-err-soft)] text-[var(--faserf-err)] border-[var(--faserf-err)]/25",
+    warn: "bg-[var(--faserf-warn-soft)] text-[var(--faserf-warn)] border-[var(--faserf-warn)]/25",
+    accent: "bg-[var(--faserf-accent-soft)] text-[var(--faserf-accent-text)] border-[var(--faserf-accent)]/25",
+    neutral: "bg-[var(--faserf-surface-2)] text-[var(--faserf-text-muted)] border-[var(--faserf-border)]",
   };
   const strokeColor =
     deltaTone === "pos"
-      ? "#10b981"
+      ? "var(--faserf-ok)"
       : deltaTone === "neg"
-        ? "#ef4444"
+        ? "var(--faserf-err)"
         : deltaTone === "warn"
-          ? "#f59e0b"
-          : "#03a9f4";
+          ? "var(--faserf-warn)"
+          : "var(--faserf-accent)";
 
   let poly = "";
   if (sparkline && sparkline.length >= 2) {
@@ -61,7 +62,11 @@ export function BentoKpiCard({
           </span>
         ) : null}
       </div>
-      <div className="faserf-num text-xl font-extrabold tracking-tight">{value}</div>
+      <div className="faserf-num text-xl font-extrabold tracking-tight">
+        {typeof value === "string" || typeof value === "number" || value === null || value === undefined
+          ? fmtValue(value)
+          : value}
+      </div>
       <div className="mt-auto flex items-center justify-between gap-2 pt-0.5">
         <span className="truncate text-xs opacity-65">{sub}</span>
         {poly ? (
@@ -74,12 +79,12 @@ export function BentoKpiCard({
   );
 
   const base =
-    "faserf-glass flex min-w-0 flex-col gap-1 rounded-2xl p-3.5 text-left transition-transform duration-150 hover:-translate-y-0.5 " +
+    "flex min-w-0 flex-col gap-1 rounded-[var(--faserf-radius-lg,18px)] border border-[var(--faserf-border)] bg-[var(--faserf-surface)] p-[var(--faserf-density-pad,1rem)] text-left shadow-[var(--faserf-shadow-1)] transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--faserf-focus-ring)] " +
     className;
 
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className={`${base} cursor-pointer`}>
+      <button type="button" onClick={onClick} className={`${base} min-h-[var(--faserf-tap-min,44px)] cursor-pointer`}>
         {content}
       </button>
     );

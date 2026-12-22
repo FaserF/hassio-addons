@@ -1,4 +1,4 @@
-"""Global runtime settings routes (instance-wide, persisted to disk overriding config.yaml)."""
+﻿"""Global runtime settings routes (instance-wide, persisted to disk overriding config.yaml)."""
 
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ ALLOWED_RUNTIME_KEYS = {
     "cache_max_mb",
     "cache_ttl_days",
     # Access & System
-    "public_guest_mode_enabled",
+    "allow_guest_mode",
     "novnc_enabled",
     "default_deduplication_enabled",
     "allowed_spotify_accounts",
@@ -64,7 +64,7 @@ def load_runtime_settings(data_dir: Path, options: dict[str, Any]) -> dict[str, 
         "auto_update_plugins": bool(options.get("auto_update_plugins", False)),
         "cache_max_mb": int(options.get("cache_max_mb") or 512),
         "cache_ttl_days": int(options.get("cache_ttl_days") or 30),
-        "public_guest_mode_enabled": bool(options.get("public_guest_mode_enabled", False)),
+        "allow_guest_mode": bool(options.get("allow_guest_mode", False)),
         "novnc_enabled": bool(options.get("novnc_enabled", True)),
         "default_deduplication_enabled": bool(options.get("default_deduplication_enabled", True)),
         "allowed_spotify_accounts": list(options.get("allowed_spotify_accounts") or []),
@@ -100,8 +100,8 @@ def apply_runtime_settings(state: Any, updates: dict[str, Any], data_dir: Path) 
         state.cache.max_mb = max(64, int(state.ui_prefs["cache_max_mb"]))
     if "cache_ttl_days" in updates and hasattr(state, "cache"):
         state.cache.ttl_days = max(1, int(state.ui_prefs["cache_ttl_days"]))
-    if "public_guest_mode_enabled" in updates:
-        state.public_guest_mode_enabled = bool(state.ui_prefs["public_guest_mode_enabled"])
+    if "allow_guest_mode" in updates:
+        state.allow_guest_mode = bool(state.ui_prefs["allow_guest_mode"])
     if "novnc_enabled" in updates:
         state.novnc_enabled = bool(state.ui_prefs["novnc_enabled"])
     if "allowed_spotify_accounts" in updates:
@@ -134,7 +134,7 @@ def build_settings_router(state: Any, get_user: Any, get_admin: Any) -> APIRoute
     def _payload() -> dict[str, Any]:
         return {
             "prefs": dict(state.ui_prefs),
-            "public_guest_mode_enabled": state.public_guest_mode_enabled,
+            "allow_guest_mode": state.allow_guest_mode,
             "novnc_enabled": state.novnc_enabled,
             "public_url": state.public_url,
             "db_backend": state.db.backend,

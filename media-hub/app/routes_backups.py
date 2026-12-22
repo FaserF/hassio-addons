@@ -62,8 +62,9 @@ def build_backups_router(state: Any, get_user: Any, data_dir: Path) -> APIRouter
         if not raw or len(raw) > _MAX_BACKUP_BYTES:
             raise HTTPException(status_code=413, detail="Backup archive empty or exceeds size limit.")
         now = int(time.time())
+        now_ms = int(time.time() * 1000)
         sha256 = hashlib.sha256(raw).hexdigest()
-        backup_id = f"{now}_{sha256[:8]}"
+        backup_id = f"{now_ms}_{sha256[:8]}"
         dev_dir = base_dir / dev
         dev_dir.mkdir(parents=True, exist_ok=True)
         (dev_dir / f"{backup_id}.zip").write_bytes(raw)

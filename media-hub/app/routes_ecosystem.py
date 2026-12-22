@@ -190,8 +190,10 @@ def build_ecosystem_router(state: Any, get_user: Any) -> APIRouter:
         seerr_url, seerr_key = _seerr_cfg(state)
         if not seerr_url or not seerr_key:
             return {"configured": False, "results": []}
-        endpoint = "/api/v1/discover/movies" if kind == "movies" else (
-            "/api/v1/discover/tv" if kind == "tv" else "/api/v1/discover/trending"
+        endpoint = (
+            "/api/v1/discover/movies"
+            if kind == "movies"
+            else ("/api/v1/discover/tv" if kind == "tv" else "/api/v1/discover/trending")
         )
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:

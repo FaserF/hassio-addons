@@ -1,4 +1,4 @@
-"""FastAPI entrypoint and state orchestrator for Revera Media Hub Add-on."""
+﻿"""FastAPI entrypoint and state orchestrator for Revera Media Hub Add-on."""
 
 from __future__ import annotations
 
@@ -24,14 +24,18 @@ from .extensions import normalize_home_shelves
 from .group_sessions import GroupSessionManager
 from .ha_addon_base import SupervisorClient, WebSocketBus, configure_logging, create_addon_app, load_addon_options
 from .integration_installer import ensure_ha_revera_integration
+from .lyrics_aggregator import LyricsOffsetStore
 from .mqtt_companion import MediaHubMqttCompanion
 from .pass_receiver import PassReceiver
 from .routes import build_router
 from .routes_auth_helpers import has_public_streaming_plugin as _has_public_streaming_plugin
+from .routes_ha_bridge import build_ha_bridge_router
 from .routes_public import build_public_router
 from .routes_settings import apply_runtime_settings, load_runtime_settings
 from .store import ExtensionManager
+from .together_rooms import TogetherRoomManager
 from .users import UserStateManager
+from .vault import ProviderVault
 
 DATA_DIR = Path(os.getenv("DATA_DIR", "/data"))
 PORT = int(os.getenv("PORT", "8198"))
@@ -60,7 +64,7 @@ class MediaHubState:
         self.public_url = str(self.options.get("public_url") or "").strip().rstrip("/")
         self.allowed_spotify_accounts = list(self.options.get("allowed_spotify_accounts") or [])
         self.allowed_youtube_accounts = list(self.options.get("allowed_youtube_accounts") or [])
-        self.public_guest_mode_enabled = bool(self.options.get("public_guest_mode_enabled", False))
+        self.allow_guest_mode = bool(self.options.get("allow_guest_mode", True))
         self._ui_prefs_path = DATA_DIR / "runtime_settings.json"
         self.ui_prefs: dict[str, Any] = self._load_ui_prefs()
 
@@ -74,6 +78,9 @@ class MediaHubState:
             ttl_days=int(self.options.get("cache_ttl_days") or 30),
         )
         self.auth = AuthManager(DATA_DIR)
+        self.vault = ProviderVault(DATA_DIR / "provider_vault.enc", self.auth._secret)
+        self.together_rooms = TogetherRoomManager()
+        self.lyrics_offsets = LyricsOffsetStore()
         self.users = UserStateManager(self.db)
         self.cast = HybridCastManager(self.auth, public_url=self.public_url)
         self.group_sessions = GroupSessionManager(
@@ -127,7 +134,7 @@ class MediaHubState:
 
     def effective_guest_mode_enabled(self) -> bool:
         """Allow Guest/Public mode when explicitly enabled OR when a public streaming plugin is active."""
-        return bool(self.public_guest_mode_enabled or self.has_public_streaming_plugin())
+        return bool(self.allow_guest_mode or self.has_public_streaming_plugin())
 
     def status_payload(self) -> dict[str, Any]:
         caps = self.extensions.private_capabilities_status()
@@ -144,8 +151,8 @@ class MediaHubState:
             "pass_transfer": self.pass_receiver.last_transfer,
             "db_backend": self.db.backend,
             "public_url": self.public_url,
-            "public_guest_mode_enabled": bool(self.public_guest_mode_enabled or public_stream_ready),
-            "public_guest_mode_explicit": self.public_guest_mode_enabled,
+            "allow_guest_mode": bool(self.allow_guest_mode or public_stream_ready),
+            "public_guest_mode_explicit": self.allow_guest_mode,
             "public_streaming_plugin_ready": public_stream_ready,
             "active_group_sessions": len(self.group_sessions.sessions),
             "mqtt_discovery": self.mqtt_companion.status(),
@@ -288,6 +295,7 @@ app = create_addon_app(
 )
 app.include_router(build_router(state))
 app.include_router(build_public_router(state))
+app.include_router(build_ha_bridge_router(state))
 if STATIC_DIR.is_dir():
     assets_dir = STATIC_DIR / "assets"
     if assets_dir.is_dir():

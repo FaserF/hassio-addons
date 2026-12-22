@@ -149,9 +149,7 @@ class MediaHubMqttCompanion:
         client.on_message = _on_message
         self._client = client
         try:
-            await asyncio.to_thread(
-                client.connect_async, str(broker["host"]), int(broker.get("port") or 1883), 60
-            )
+            await asyncio.to_thread(client.connect_async, str(broker["host"]), int(broker.get("port") or 1883), 60)
             client.loop_start()
         except OSError as exc:
             _LOGGER.warning("MQTT connection error (%s); continuing without MQTT.", exc)

@@ -3,6 +3,7 @@ import { MotionConfig } from "framer-motion";
 import { Cast, Disc3, Home, Library, ListMusic, QrCode, Search, Sliders, Tv, Users } from "lucide-react";
 import { AppOverlays } from "./components/AppOverlays";
 import { AppTabContent } from "./components/AppTabContent";
+import { DemoSandboxView } from "./components/DemoSandboxView";
 import { MeshBackdrop } from "./components/MeshBackdrop";
 import { DesktopPlayerBar, MobileMiniPlayer } from "./components/PlayerBar";
 import { RightDrawer } from "./components/RightDrawer";
@@ -23,6 +24,7 @@ import {
   type TrackItem,
   type UiLook,
 } from "./lib/api";
+import { isDemoMode } from "./lib/demoBackend";
 import { useMediaHubEffects, useTvPairToken } from "./lib/useMediaHubEffects";
 import { FaserfFooter, OfflineStatusBanner, ResponsiveAppShell, ToastBar } from "./shared/addon_ui";
 
@@ -462,6 +464,13 @@ function AppRoot() {
 }
 
 export function App() {
+  if (isDemoMode()) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <DemoSandboxView />
+      </MotionConfig>
+    );
+  }
   return (
     <AuthProvider>
       <AppRoot />

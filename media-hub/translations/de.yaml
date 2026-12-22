@@ -1,4 +1,4 @@
-configuration:
+﻿configuration:
   log_level:
     name: Log-Level
     description: Protokollierungsstufe für Media Hub und QuickJS-Worker.
@@ -59,7 +59,7 @@ configuration:
   allowed_youtube_accounts:
     name: Erlaubte YouTube-Konten
     description: Optionale Liste freigegebener YouTube-Music-Handles oder Kanal-URLs für den Login.
-  public_guest_mode_enabled:
+  allow_guest_mode:
     name: Öffentlichen Gastmodus aktivieren
     description: Erlaubt Gästen ohne Login die Wiedergabe über anonyme Extension-Quellen.
   oidc_enabled:
