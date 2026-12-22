@@ -33,6 +33,26 @@ docker exec -it antigravity-remote agy-attach
 docker exec -it antigravity-remote agy
 ```
 
+### Native Android 17+ (AVF Debian — Zero Docker)
+
+Build and verify the single-file self-extracting installer directly from this add-on's source of truth:
+
+```bash
+python3 antigravity-headless/scripts/compile_android_release.py --output dist/
+python3 antigravity-headless/scripts/check_zero_docker_android.py antigravity-headless/android dist/agy-headless-android.sh
+```
+
+Onboard an Android 17+ smartphone autonomously via ADB (checks battery safety, pushes `.sh` + `.sha256`, tunes phantom-process/Doze limits, stages `bootstrap.env` + `run-guest.sh`, launches `com.android.virtualization.terminal/.new2.ui.MainActivity`):
+
+```bash
+bash antigravity-headless/android/adb-onboard.sh \
+  --serial <DEVICE_SERIAL> \
+  --ha-url "https://your-ha-instance.example" \
+  --cluster-token "<AGY_CLUSTER_TOKEN>"
+```
+
+Full integration reference (Reverse-WS `/api/agy_headless/ws/node`, `agy-ctl join`, `agy-phone`, `sleeping_idle`, and `agy_headless.wake_node`): [`FaserF/ha-agy-headless/docs/android17-avf.md`](https://github.com/FaserF/ha-agy-headless/blob/main/docs/android17-avf.md).
+
 ---
 
 ## `config_sync_repo` Structure

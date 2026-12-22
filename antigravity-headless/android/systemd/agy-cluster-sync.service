@@ -1,0 +1,21 @@
+[Unit]
+Description=Antigravity Headless Reverse-WS Cluster Sync
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=AGY_RUNTIME_TARGET=android17_debian
+Environment=MALLOC_TRIM_THRESHOLD_=65536
+EnvironmentFile=-/etc/agy-headless/config.env
+ExecStart=/usr/bin/python3 /opt/agy-headless/current/bin/cluster_sync.py
+Restart=always
+RestartSec=15
+MemoryHigh=128M
+MemoryMax=192M
+Nice=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

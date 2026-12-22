@@ -1,0 +1,9 @@
+[Unit]
+Description=Antigravity Headless Socket-Activated ttyd Terminal (0 MB idle)
+
+[Socket]
+ListenStream=127.0.0.1:7682
+ReusePort=true
+
+[Install]
+WantedBy=sockets.target

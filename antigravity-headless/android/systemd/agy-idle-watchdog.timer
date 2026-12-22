@@ -1,0 +1,11 @@
+[Unit]
+Description=Antigravity Headless Flap-Safe Idle Watchdog Timer
+
+[Timer]
+OnBootSec=120s
+OnUnitActiveSec=60s
+AccuracySec=10s
+Unit=agy-idle-watchdog.service
+
+[Install]
+WantedBy=timers.target

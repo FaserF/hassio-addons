@@ -1,0 +1,24 @@
+[Unit]
+Description=Antigravity Headless Native Agent (Android 17 AVF Debian)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=AGY_RUNTIME_TARGET=android17_debian
+Environment=MALLOC_TRIM_THRESHOLD_=65536
+Environment=AGY_OPTIONS_FILE=/etc/agy-headless/options.json
+EnvironmentFile=-/etc/agy-headless/config.env
+WorkingDirectory=%h/workspace
+ExecStart=/opt/agy-headless/current/bin/agy-ctl run-remote
+Restart=on-failure
+RestartSec=10
+MemoryHigh=60%
+MemoryMax=75%
+Nice=10
+IOWeight=50
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

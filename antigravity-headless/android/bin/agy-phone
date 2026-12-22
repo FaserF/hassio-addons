@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""agy-phone: Dual-transport Android 17 host bridge (Loopback ADB + mDNS recovery, HA mobile_app fallback)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+from typing import Any
+
+CONTROL_MODE = os.environ.get("AGY_PHONE_CONTROL_MODE", "standard").strip().lower()
+CMD_ALLOWLIST = [x.strip() for x in os.environ.get("AGY_PHONE_CMD_ALLOWLIST", "").split(",") if x.strip()]
+CMD_DENYLIST = [x.strip() for x in os.environ.get("AGY_PHONE_CMD_DENYLIST", "").split(",") if x.strip()]
+
+MODE_LEVELS = {"disabled": 0, "read-only": 1, "standard": 2, "full": 3}
+
+
+def check_permission(action: str, required_mode: str = "standard") -> tuple[bool, str]:
+    """Enforce AGY_PHONE_CONTROL_MODE plus allow/denylist guardrails."""
+    current_lvl = MODE_LEVELS.get(CONTROL_MODE, 2)
+    req_lvl = MODE_LEVELS.get(required_mode, 2)
+    if action in CMD_DENYLIST:
+        return False, f"action '{action}' is blocked by AGY_PHONE_CMD_DENYLIST"
+    if CMD_ALLOWLIST and action not in CMD_ALLOWLIST:
+        return False, f"action '{action}' is not in AGY_PHONE_CMD_ALLOWLIST"
+    if current_lvl < req_lvl:
+        return False, f"action '{action}' requires mode '{required_mode}' (current: '{CONTROL_MODE}')"
+    return True, "ok"
+
+
+def _adb_shell(cmd: str, timeout: int = 8) -> tuple[bool, str]:
+    if not shutil.which("adb"):
+        return False, "adb_not_installed"
+    res = subprocess.run(
+        ["adb", "shell", cmd],
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        check=False,
+    )
+    return res.returncode == 0, (res.stdout or res.stderr).strip()
+
+
+def _detect_gateway_ip() -> str:
+    res = subprocess.run(["ip", "route", "show", "default"], capture_output=True, text=True, check=False)
+    m = re.search(r"default via ([0-9.]+)", res.stdout or "")
+    return m.group(1) if m else "127.0.0.1"
+
+
+def _out(payload: dict[str, Any], as_json: bool) -> int:
+    if as_json:
+        print(json.dumps(payload, indent=2))
+    else:
+        for k, v in payload.items():
+            print(f"{k}: {v}")
+    return 0 if payload.get("ok", True) else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="agy-phone")
+    parser.add_argument("--json", action="store_true", dest="as_json")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("status")
+    sub.add_parser("info")
+    sub.add_parser("reconnect")
+
+    p_pair = sub.add_parser("pair")
+    p_pair.add_argument("port")
+    p_pair.add_argument("code")
+
+    p_app = sub.add_parser("app")
+    p_app.add_argument("action", choices=["list", "launch", "stop", "deeplink", "info"])
+    p_app.add_argument("target", nargs="?", default="")
+
+    p_ui = sub.add_parser("ui")
+    p_ui.add_argument("action", choices=["tree", "tap", "swipe", "text", "keyevent", "screenshot"])
+    p_ui.add_argument("args", nargs="*")
+
+    p_sys = sub.add_parser("system")
+    p_sys.add_argument(
+        "action",
+        choices=["notify", "toast", "clipboard-get", "clipboard-set", "volume", "brightness", "dnd", "intent"],
+    )
+    p_sys.add_argument("args", nargs="*")
+
+    p_set = sub.add_parser("settings")
+    p_set.add_argument("action", choices=["get", "put", "optimize-host"])
+    p_set.add_argument("args", nargs="*")
+
+    p_diag = sub.add_parser("diag")
+    p_diag.add_argument("action", choices=["logcat", "dumpsys", "thermal", "procs"])
+    p_diag.add_argument("args", nargs="*")
+
+    args = parser.parse_args(argv)
+    as_json = bool(args.as_json)
+
+    if args.cmd == "status":
+        ok, out = _adb_shell("echo ok")
+        return _out(
+            {
+                "ok": ok,
+                "adb_connected": ok,
+                "host_gateway": _detect_gateway_ip(),
+                "control_mode": CONTROL_MODE,
+                "detail": out,
+            },
+            as_json,
+        )
+
+    if args.cmd == "info":
+        ok, perm = check_permission("info", "read-only")
+        if not ok:
+            return _out({"ok": False, "reason": perm}, as_json)
+        ok_m, model = _adb_shell("getprop ro.product.model")
+        _, sdk = _adb_shell("getprop ro.build.version.sdk")
+        _, bat = _adb_shell("dumpsys battery | grep -E 'level|status|powered|temperature'")
+        pct_match = re.search(r"level:\s*(\d+)", bat)
+        charging = bool(re.search(r"(AC|USB|Wireless|Dock) powered:\s*true", bat))
+        temp_match = re.search(r"temperature:\s*(\d+)", bat)
+        return _out(
+            {
+                "ok": ok_m,
+                "model": model if ok_m else "unknown",
+                "sdk": sdk,
+                "battery_pct": int(pct_match.group(1)) if pct_match else None,
+                "charging": charging,
+                "temp_c": round(int(temp_match.group(1)) / 10.0, 1) if temp_match else None,
+            },
+            as_json,
+        )
+
+    if args.cmd == "pair":
+        ok, perm = check_permission("pair", "standard")
+        if not ok:
+            return _out({"ok": False, "reason": perm}, as_json)
+        host = _detect_gateway_ip()
+        res = subprocess.run(
+            ["adb", "pair", f"{host}:{args.port}", str(args.code)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return _out({"ok": res.returncode == 0, "host": host, "output": (res.stdout or res.stderr).strip()}, as_json)
+
+    if args.cmd == "reconnect":
+        host = _detect_gateway_ip()
+        res = subprocess.run(["adb", "connect", f"{host}:5555"], capture_output=True, text=True, check=False)
+        return _out({"ok": res.returncode == 0, "host": host, "output": (res.stdout or res.stderr).strip()}, as_json)
+
+    if args.cmd == "app":
+        req = "read-only" if args.action in ("list", "info") else "standard"
+        ok, perm = check_permission(f"app.{args.action}", req)
+        if not ok:
+            return _out({"ok": False, "reason": perm}, as_json)
+        if args.action == "list":
+            ok_r, out = _adb_shell("pm list packages -3 | sort")
+        elif args.action == "launch":
+            ok_r, out = _adb_shell(f"monkey -p {args.target} 1")
+        elif args.action == "stop":
+            ok_r, out = _adb_shell(f"am force-stop {args.target}")
+        elif args.action == "deeplink":
+            ok_r, out = _adb_shell(f"am start -a android.intent.action.VIEW -d '{args.target}'")
+        else:
+            ok_r, out = _adb_shell(f"dumpsys package {args.target} | head -n 40")
+        return _out({"ok": ok_r, "output": out}, as_json)
+
+    if args.cmd == "settings":
+        req = "read-only" if args.action == "get" else "full"
+        ok, perm = check_permission(f"settings.{args.action}", req)
+        if not ok:
+            return _out({"ok": False, "reason": perm}, as_json)
+        if args.action == "optimize-host":
+            cmds = [
+                "device_config set_sync_disabled_for_tests persistent",
+                "device_config put activity_manager max_phantom_processes 2147483647",
+                "settings put global settings_enable_monitor_phantom_procs false",
+                "cmd deviceidle whitelist +com.android.virtualization.terminal",
+            ]
+            results = {c: _adb_shell(c)[0] for c in cmds}
+            return _out({"ok": all(results.values()), "results": results}, as_json)
+        if args.action == "get" and len(args.args) >= 2:
+            ok_r, out = _adb_shell(f"settings get {args.args[0]} {args.args[1]}")
+            return _out({"ok": ok_r, "value": out}, as_json)
+        if args.action == "put" and len(args.args) >= 3:
+            ok_r, out = _adb_shell(f"settings put {args.args[0]} {args.args[1]} {args.args[2]}")
+            return _out({"ok": ok_r, "output": out}, as_json)
+        return _out({"ok": False, "reason": "invalid_arguments"}, as_json)
+
+    if args.cmd == "diag":
+        ok, perm = check_permission(f"diag.{args.action}", "read-only")
+        if not ok:
+            return _out({"ok": False, "reason": perm}, as_json)
+        mapping = {
+            "logcat": "logcat -d -t 50",
+            "dumpsys": "dumpsys activity top | head -n 40",
+            "thermal": "dumpsys thermalservice | head -n 40",
+            "procs": "ps -ef | head -n 40",
+        }
+        ok_r, out = _adb_shell(mapping[args.action])
+        return _out({"ok": ok_r, "output": out}, as_json)
+
+    ok, perm = check_permission(args.cmd, "standard")
+    if not ok:
+        return _out({"ok": False, "reason": perm}, as_json)
+    return _out({"ok": False, "reason": f"unsupported_subcommand:{args.cmd}"}, as_json)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

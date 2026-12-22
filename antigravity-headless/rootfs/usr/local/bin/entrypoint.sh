@@ -45,6 +45,8 @@ GEMINI_API_KEY_OPT=""
 CONFIG_SYNC_REPO=""
 CONFIG_SYNC_SUBPATH=""
 LOG_LEVEL="info"
+CHECK_UPDATE_ON_START="true"
+AUTO_UPDATE_ON_START="false"
 
 if [ -f "${OPTIONS_FILE}" ]; then
 	AUTO_RC="$(jq -r '.auto_start_remote_control // false' "${OPTIONS_FILE}")"
@@ -132,6 +134,13 @@ trace | debug | info | warning | error) UVICORN_LOG_LEVEL="${LOG_LEVEL}" ;;
 esac
 
 export AGY_LOG_LEVEL="${LOG_LEVEL}"
+export CHECK_UPDATE_ON_START
+export AUTO_UPDATE_ON_START
+if [ "${CHECK_UPDATE_ON_START}" = "true" ] && command -v python3 >/dev/null 2>&1; then
+	(
+		PYTHONPATH="/opt/antigravity-api:/usr/local/bin" python3 -c "import os, cli_updater; r = cli_updater.check_cli_update_on_start(auto_install=os.environ.get('AUTO_UPDATE_ON_START','false')=='true'); print('[UPDATE]', r)" >/tmp/agy-update-check.log 2>&1 || true
+	) &
+fi
 export AUTO_START_REMOTE_CONTROL="${AUTO_RC}"
 export AGY_AUTO_RESUME="${AUTO_RESUME}"
 

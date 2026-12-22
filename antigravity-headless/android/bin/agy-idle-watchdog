@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""agy-idle-watchdog: Flap-safe idle auto-shutdown for Android 17 AVF Debian."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+RUN_DIR = Path(os.environ.get("AGY_RUN_DIR", "/run/agy"))
+IDLE_STATE_FILE = RUN_DIR / "idle_since"
+WAKE_LOCK_FILE = RUN_DIR / "wake_hold.json"
+BOOT_GRACE_SEC = int(os.environ.get("AGY_BOOT_GRACE_SEC", "300"))
+IDLE_BATTERY_SEC = int(os.environ.get("AGY_IDLE_TIMEOUT_BATTERY_SEC", "600"))
+IDLE_CHARGING_SEC = int(os.environ.get("AGY_IDLE_TIMEOUT_CHARGING_SEC", "1800"))
+DISABLE_ON_CHARGE = os.environ.get("AGY_DISABLE_SHUTDOWN_WHILE_CHARGING", "false").lower() in ("1", "true", "yes")
+CRITICAL_BATTERY_PCT = int(os.environ.get("AGY_CRITICAL_BATTERY_PCT", "15"))
+POWER_SAVE_ON_BATTERY = os.environ.get("AGY_POWER_SAVE_ON_BATTERY", "true").lower() in ("1", "true", "yes")
+THERMAL_THROTTLE_C = float(os.environ.get("AGY_THERMAL_THROTTLE_C", "42"))
+
+
+def _uptime_seconds() -> float:
+    try:
+        return float(Path("/proc/uptime").read_text(encoding="utf-8").split()[0])
+    except (OSError, ValueError, IndexError):
+        return 9999.0
+
+
+def _wake_hold_active() -> bool:
+    if not WAKE_LOCK_FILE.is_file():
+        return False
+    try:
+        data = json.loads(WAKE_LOCK_FILE.read_text(encoding="utf-8"))
+        return float(data.get("until") or 0.0) > time.time()
+    except (OSError, ValueError):
+        return False
+
+
+def _has_active_sessions() -> bool:
+    if shutil.which("tmux"):
+        res = subprocess.run(["tmux", "list-clients"], capture_output=True, text=True, check=False)
+        if res.returncode == 0 and res.stdout.strip():
+            return True
+    res = subprocess.run(["who"], capture_output=True, text=True, check=False)
+    if res.returncode == 0 and res.stdout.strip():
+        return True
+    return False
+
+
+def _read_battery_status() -> tuple[int | None, bool, float | None]:
+    if not shutil.which("agy-phone"):
+        return None, False, None
+    res = subprocess.run(["agy-phone", "info", "--json"], capture_output=True, text=True, timeout=5, check=False)
+    if res.returncode != 0:
+        return None, False, None
+    try:
+        data = json.loads(res.stdout)
+        pct = data.get("battery_pct")
+        charging = bool(data.get("charging", False))
+        temp_c = data.get("temp_c")
+        return (
+            int(pct) if pct is not None else None,
+            charging,
+            float(temp_c) if temp_c is not None else None,
+        )
+    except (ValueError, TypeError):
+        return None, False, None
+
+
+def _apply_power_profile(charging: bool, temp_c: float | None) -> str:
+    """Apply runtime CPUQuota throttling on battery or high device temperature."""
+    if temp_c is not None and temp_c >= THERMAL_THROTTLE_C:
+        quota = "35%"
+        state = "throttled"
+    elif POWER_SAVE_ON_BATTERY and not charging:
+        quota = "50%"
+        state = "power_save"
+    else:
+        quota = "100%"
+        state = "normal"
+    if shutil.which("systemctl"):
+        subprocess.run(
+            ["systemctl", "set-property", "--runtime", "agy-remote.service", f"CPUQuota={quota}"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+    return state
+
+
+def _trigger_shutdown(reason: str) -> int:
+    print(f"[agy-idle-watchdog] triggering shutdown: {reason}", flush=True)
+    agy_ctl = shutil.which("agy-ctl") or "/opt/agy-headless/current/bin/agy-ctl"
+    if Path(agy_ctl).is_file():
+        subprocess.run([agy_ctl, "backup", "--quick"], check=False)
+    sys.path.insert(0, "/opt/agy-headless/current")
+    try:
+        from ha_addon_base.heartbeat_mutex import release_all_locks
+
+        release_all_locks(RUN_DIR / "locks", reason=reason)
+    except Exception:
+        pass
+    subprocess.run(["sync"], check=False)
+    if shutil.which("systemctl"):
+        subprocess.run(["sudo", "systemctl", "poweroff"], check=False)
+    return 0
+
+
+def main() -> int:
+    RUN_DIR.mkdir(parents=True, exist_ok=True)
+    if _uptime_seconds() < BOOT_GRACE_SEC:
+        IDLE_STATE_FILE.unlink(missing_ok=True)
+        return 0
+    battery_pct, charging, temp_c = _read_battery_status()
+    _apply_power_profile(charging, temp_c)
+    if battery_pct is not None and not charging and battery_pct <= CRITICAL_BATTERY_PCT:
+        return _trigger_shutdown("critical_battery")
+    if charging and DISABLE_ON_CHARGE:
+        IDLE_STATE_FILE.unlink(missing_ok=True)
+        return 0
+    if _wake_hold_active() or _has_active_sessions():
+        IDLE_STATE_FILE.unlink(missing_ok=True)
+        return 0
+    timeout = IDLE_CHARGING_SEC if charging else IDLE_BATTERY_SEC
+    now = time.monotonic()
+    if not IDLE_STATE_FILE.is_file():
+        IDLE_STATE_FILE.write_text(str(now), encoding="utf-8")
+        return 0
+    try:
+        idle_since = float(IDLE_STATE_FILE.read_text(encoding="utf-8").strip())
+    except (OSError, ValueError):
+        IDLE_STATE_FILE.write_text(str(now), encoding="utf-8")
+        return 0
+    if now - idle_since >= timeout:
+        IDLE_STATE_FILE.unlink(missing_ok=True)
+        return _trigger_shutdown("sleeping_idle")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

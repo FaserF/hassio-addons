@@ -1,0 +1,13 @@
+[Unit]
+Description=Antigravity Headless ttyd Terminal (Socket-Activated)
+Requires=agy-ttyd.socket
+
+[Service]
+Type=simple
+Environment=AGY_RUNTIME_TARGET=android17_debian
+EnvironmentFile=-/etc/agy-headless/config.env
+ExecStart=/usr/bin/ttyd -W -p 7682 -i 127.0.0.1 /bin/bash -l
+MemoryHigh=64M
+MemoryMax=128M
+StandardOutput=journal
+StandardError=journal

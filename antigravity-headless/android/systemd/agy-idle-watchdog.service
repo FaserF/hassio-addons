@@ -1,0 +1,11 @@
+[Unit]
+Description=Antigravity Headless Flap-Safe Idle Watchdog Check
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=AGY_RUNTIME_TARGET=android17_debian
+EnvironmentFile=-/etc/agy-headless/config.env
+ExecStart=/opt/agy-headless/current/bin/agy-idle-watchdog
+StandardOutput=journal
+StandardError=journal
