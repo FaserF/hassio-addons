@@ -70,7 +70,10 @@ install_faserf_theme() {
 	if [ -f "${PLUGIN_DIR}/cli/faserf-dark.json" ]; then
 		cp -f "${PLUGIN_DIR}/cli/faserf-dark.json" "${THEMES_DIR}/faserf-dark.json"
 	fi
-	echo "[governance] Updated FaserF Dark v2 theme plugin -> ${PLUGIN_DIR}"
+	if [ -f "${PLUGIN_DIR}/scripts/update-scene.mjs" ] && command -v node >/dev/null 2>&1; then
+		node "${PLUGIN_DIR}/scripts/update-scene.mjs" --auto --out "${PLUGIN_DIR}" >/dev/null 2>&1 || true
+	fi
+	echo "[governance] Updated FaserF Dark v3 theme plugin -> ${PLUGIN_DIR}"
 }
 
 if [ "${ENABLE_THEME}" = "true" ]; then
