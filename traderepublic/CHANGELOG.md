@@ -2,20 +2,25 @@
 
 ## 3.3.0 (2026-12-22)
 
-> [!IMPORTANT]
-> **ADD-ON IS NOT DEPRECATED:** This companion add-on is **actively maintained and still required** for permanent, restart-safe Trade Republic sessions (24/7 WebSocket keep-alive, QR login, and AWS WAF handling).
-> **INTEGRATION MIGRATION:** The standalone `FaserF/ha-traderepublic` custom integration is **obsolete** — all Trade Republic functionality has moved to **[FaserF/ha-finance-hub](https://github.com/FaserF/ha-finance-hub)**, which auto-detects and uses this add-on **by default** (with direct REST/Push and Cookie fallbacks).
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
 
 ### ✨ New Features
 
-- **traderepublic:** Remove remaining deprecated notices and clarify active companion status for `FaserF/ha-finance-hub`
-- **discovery:** Advertise `finance_hub` alongside `traderepublic` in Supervisor discovery (`config.yaml`)
-- **supervisor_info:** Prefer `custom_components/finance_hub/manifest.json` when reporting the connected integration version
+- **traderepublic:** V3.3.0 remove deprecated notices, advertise finance_hub discovery and note ha-traderepublic is obsolete ([9df07dc8c](https://github.com/FaserF/hassio-addons/commit/9df07dc8c))
+- **addons:** Graduate 5 addons to stable, move epicgamesfree to .dev, sync v6.2 UI, fix whatsapp LID and antigravity cli_updater ([454277ac5](https://github.com/FaserF/hassio-addons/commit/454277ac5))
 
-### 📚 Documentation
+### 🐛 Bug Fixes
 
-- **traderepublic:** Update `README.md`, `DOCS.md`, and option translations to point to `FaserF/ha-finance-hub` and mark `ha-traderepublic` as obsolete
+- **traderepublic:** Disable deprecated exit banner so companion add-on starts (v3.2.1) ([8571eb0e3](https://github.com/FaserF/hassio-addons/commit/8571eb0e3))
 
+### 🎨 UI / Translations
+
+- **ui:** Modernize ShieldDNS endpoint & Trade Republic sunset card to FaserF v8 tokens ([df8bdc9f5](https://github.com/FaserF/hassio-addons/commit/df8bdc9f5))
+
+### ♻️ Code Improvements
+
+- Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
 ## 3.2.1 (2026-12-20)
 
 > [!CAUTION]
