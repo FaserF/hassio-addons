@@ -4,8 +4,20 @@
 
 ### ✨ New Features
 
-- **media-hub:** Add MQTT mutual discovery companion, hybrid Jellyfin/IPTV/Seerr broker routes, and automated launcher backup/restore API.
+- **media-hub:** Add MQTT mutual discovery, Jellyfin/IPTV/Seerr broker, and launcher backups ([c01abeada](https://github.com/FaserF/hassio-addons/commit/c01abeada))
 
+### 🐛 Bug Fixes
+
+- **media-hub:** Transcode HLS streams via ffmpeg, unify mobile player/dock stack, persist SSO-bound providers ([34113f523](https://github.com/FaserF/hassio-addons/commit/34113f523))
+
+### 🔧 Maintenance
+
+- **deps:** Update dependency androidx.appcompat:appcompat to v1.8.0 ([#1593](https://github.com/FaserF/hassio-addons/issues/1593)) ([0918e987f](https://github.com/FaserF/hassio-addons/commit/0918e987f))
+- **deps:** Update dependency androidx.media:media to v1.8.0 ([#1594](https://github.com/FaserF/hassio-addons/issues/1594)) ([4d40ebd89](https://github.com/FaserF/hassio-addons/commit/4d40ebd89))
+
+### 📦 Other Changes
+
+- Bump parse5 ([#1616](https://github.com/FaserF/hassio-addons/issues/1616)) ([7a8c9d374](https://github.com/FaserF/hassio-addons/commit/7a8c9d374))
 ## 1.3.2 (2026-12-22)
 
 ### 🐛 Bug Fixes
