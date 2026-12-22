@@ -336,19 +336,43 @@ def cmd_update(_args: argparse.Namespace) -> int:
     return asyncio.run(_do_update())
 
 
+def _detect_cli_version() -> str | None:
+    """Resolve the installed `agy` CLI version across standard user and system paths."""
+    candidates = [
+        shutil.which("agy"),
+        shutil.which("agy-bin"),
+        "/home/droid/.local/bin/agy",
+        str(Path.home() / ".local" / "bin" / "agy"),
+    ]
+    seen: set[str] = set()
+    for cand in candidates:
+        if not cand or cand in seen or not Path(cand).is_file():
+            continue
+        seen.add(cand)
+        res = subprocess.run([cand, "--version"], capture_output=True, text=True, timeout=10, check=False)
+        if res.returncode == 0:
+            ver = (res.stdout or res.stderr).strip().splitlines()[0].strip().lstrip("v")
+            if ver:
+                return ver
+    return None
+
+
 def cmd_check_update(args: argparse.Namespace) -> int:
     """Run universal non-blocking agy CLI update check (optional --auto-install)."""
-    env = _load_env_map()
-    ver_file = INSTALL_ROOT / "current" / "VERSION"
-    local_ver = ver_file.read_text(encoding="utf-8").strip() if ver_file.is_file() else "unknown"
-    auto_install = bool(args.auto_install or env.get("AGY_AUTO_UPDATE_ON_START", "false").lower() in ("1", "true", "yes"))
     import platform
 
+    env = _load_env_map()
+    ver_file = INSTALL_ROOT / "current" / "VERSION"
+    bundle_ver = ver_file.read_text(encoding="utf-8").strip() if ver_file.is_file() else "unknown"
+    cli_ver = _detect_cli_version()
+    current_cmp = cli_ver or bundle_ver
+    auto_install = bool(args.auto_install or env.get("AGY_AUTO_UPDATE_ON_START", "false").lower() in ("1", "true", "yes"))
     arch = "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64"
     url = f"https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_{arch}.json"
     result: dict[str, Any] = {
         "ok": True,
-        "installed_bundle_version": local_ver,
+        "installed_cli_version": cli_ver,
+        "installed_bundle_version": bundle_ver,
         "arch": arch,
         "auto_install": auto_install,
         "update_available": False,
@@ -360,7 +384,7 @@ def cmd_check_update(args: argparse.Namespace) -> int:
                 manifest = json.loads(resp.read().decode("utf-8", errors="replace"))
             latest = str(manifest.get("version") or "").strip().lstrip("v")
             result["latest"] = latest or None
-            result["update_available"] = bool(latest and latest != local_ver)
+            result["update_available"] = bool(latest and current_cmp and latest != current_cmp)
         except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
             result["ok"] = False
             result["error"] = str(exc)
