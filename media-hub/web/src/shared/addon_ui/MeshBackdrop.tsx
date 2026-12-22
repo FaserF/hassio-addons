@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { motion } from "framer-motion";
 
 export interface MeshBackdropProps {
   colors?: [string, string, string];

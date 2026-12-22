@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion } from "framer-motion";
 import { FloatingDock, type DockTabItem } from "./FloatingDock";
 import { FaserfFooter } from "./FaserfFooter";
 

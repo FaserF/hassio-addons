@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, RotateCcw, Save } from "lucide-react";
 
 export interface UnsavedChangesBannerProps {

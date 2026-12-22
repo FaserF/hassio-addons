@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { motion } from "motion/react";
+import { motion } from "framer-motion";
 import { useScrollChrome } from "./hooks";
 
 export interface DockTabItem<T extends string = string> {
