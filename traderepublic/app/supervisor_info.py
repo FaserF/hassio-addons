@@ -138,6 +138,9 @@ def get_integration_version() -> str:
 
     ha_cfg = os.getenv("HA_CONFIG_ROOT", "/config")
     candidates = [
+        os.path.join(ha_cfg, "custom_components", "finance_hub", "manifest.json"),
+        "/config/custom_components/finance_hub/manifest.json",
+        "/homeassistant/custom_components/finance_hub/manifest.json",
         os.path.join(ha_cfg, "custom_components", "traderepublic", "manifest.json"),
         "/config/custom_components/traderepublic/manifest.json",
         "/homeassistant/custom_components/traderepublic/manifest.json",

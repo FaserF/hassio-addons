@@ -1,8 +1,8 @@
 name: "Trade Republic Session Keeper (Finance Hub Companion)"
-version: "3.2.1"
+version: "3.3.0"
 slug: "traderepublic"
 image: ghcr.io/faserf/hassio-addons-traderepublic-{arch}
-description: "Optional 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub (survives long HA restarts and handles AWS WAF challenges)."
+description: "Active 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub (standalone ha-traderepublic integration is obsolete)."
 url: "https://github.com/FaserF/ha-finance-hub"
 arch:
   - aarch64
@@ -10,6 +10,7 @@ arch:
 init: false
 startup: services
 discovery:
+  - finance_hub
   - traderepublic
 map:
   - homeassistant_config:rw
