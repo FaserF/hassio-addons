@@ -1,4 +1,4 @@
-## Dynamic Upstream Revera Spec Sync
+# Dynamic Upstream Revera Spec Sync
 
 Synchronized public extension specification digests from [`caruno-git/Revera`](https://github.com/caruno-git/Revera).
 

@@ -32,3 +32,4 @@ MD036: false # Allow emphasis as heading
 MD046: false # Code block style (indent vs fence)
 MD051: false # Emoji/template heading fragments in auto-generated Quick Links
 MD060: false # Table column pipe alignment
+MD041: false # First line H1 disabled for HTML centered headers
