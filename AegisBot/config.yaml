@@ -91,11 +91,11 @@ schema:
   oidc_enabled: bool?
   oidc_force_sso: bool?
   oidc_provider_name: str?
-  oidc_issuer_url: url?
+  oidc_issuer_url: str?
   oidc_client_id: str?
   oidc_client_secret: password?
-  oidc_redirect_uri: url?
+  oidc_redirect_uri: str?
   mcp_auth_mode: list(hybrid|oidc|apikey)?
-  mcp_resource_uri: url?
+  mcp_resource_uri: str?
   mcp_oidc_default_scope: str?
 stage: experimental

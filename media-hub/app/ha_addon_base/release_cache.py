@@ -182,3 +182,90 @@ class ETagReleaseCache:
             now=now,
         )
         return data if isinstance(data, dict) else None
+
+
+class AndroidOTAManager:
+    """Atomic A/B OTA updater for native Android 17 AVF Debian releases."""
+
+    DEFAULT_REPO = "FaserF/ha-agy-headless"
+    DEFAULT_ASSET = "agy-headless-android.sh"
+
+    def __init__(
+        self,
+        install_root: str | Path = "/opt/agy-headless",
+        *,
+        repo: str = DEFAULT_REPO,
+        asset_name: str = DEFAULT_ASSET,
+    ) -> None:
+        self.install_root = Path(install_root)
+        self.releases_dir = self.install_root / "releases"
+        self.current_link = self.install_root / "current"
+        self.repo = repo
+        self.asset_name = asset_name
+
+    def latest_release_url(self) -> str:
+        return f"https://api.github.com/repos/{self.repo}/releases/latest"
+
+    @staticmethod
+    def verify_sha256(file_path: str | Path, expected_sha256: str) -> bool:
+        import hashlib
+
+        h = hashlib.sha256()
+        with Path(file_path).open("rb") as fh:
+            for chunk in iter(lambda: fh.read(65536), b""):
+                h.update(chunk)
+        return h.hexdigest().lower() == expected_sha256.strip().split()[0].lower()
+
+    def atomic_swap(self, new_version: str) -> Path | None:
+        """Atomically point ``current`` symlink to ``releases/<new_version>`` and return previous target."""
+        import os
+
+        target = self.releases_dir / new_version
+        if not target.is_dir():
+            raise FileNotFoundError(f"Release directory not found: {target}")
+        prev: Path | None = self.current_link.resolve() if self.current_link.is_symlink() else None
+        tmp_link = self.install_root / ".current.tmp"
+        tmp_link.unlink(missing_ok=True)
+        os.symlink(target, tmp_link)
+        tmp_link.replace(self.current_link)
+        return prev
+
+    def rollback(self, previous_target: Path | None) -> bool:
+        """Roll back ``current`` symlink to the previous release directory."""
+        import os
+
+        if previous_target is None or not previous_target.is_dir():
+            return False
+        tmp_link = self.install_root / ".current.tmp"
+        tmp_link.unlink(missing_ok=True)
+        os.symlink(previous_target, tmp_link)
+        tmp_link.replace(self.current_link)
+        return True
+
+    async def restart_and_verify(
+        self,
+        units: tuple[str, ...] = ("agy-remote.service", "agy-cluster-sync.service"),
+        *,
+        health_url: str = "http://127.0.0.1:7681/health",
+        timeout_seconds: float = 30.0,
+        previous_target: Path | None = None,
+    ) -> bool:
+        """Restart systemd units and auto-rollback if health check fails within timeout."""
+        import asyncio
+        import subprocess
+
+        subprocess.run(["systemctl", "restart", *units], check=False)
+        deadline = time.monotonic() + timeout_seconds
+        async with httpx.AsyncClient() as client:
+            while time.monotonic() < deadline:
+                try:
+                    resp = await client.get(health_url, timeout=3.0)
+                    if resp.status_code == 200:
+                        return True
+                except httpx.HTTPError:
+                    pass
+                await asyncio.sleep(1.0)
+        _LOGGER.error("OTA health check failed after %.0fs; rolling back", timeout_seconds)
+        if self.rollback(previous_target):
+            subprocess.run(["systemctl", "restart", *units], check=False)
+        return False

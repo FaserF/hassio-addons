@@ -107,3 +107,40 @@ class TerminalBridge:
                 },
             },
         ]
+
+
+class LocalTmuxBridge:
+    """Native bare-metal tmux PTY helper for Reverse-WS multiplexing (zero containers)."""
+
+    def __init__(self, session_name: str = "agy-main") -> None:
+        self.session_name = session_name
+
+    def has_active_session(self) -> bool:
+        import shutil
+        import subprocess
+
+        if not shutil.which("tmux"):
+            return False
+        res = subprocess.run(
+            ["tmux", "has-session", "-t", self.session_name],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+        return res.returncode == 0
+
+    def list_sessions(self) -> list[str]:
+        import shutil
+        import subprocess
+
+        if not shutil.which("tmux"):
+            return []
+        res = subprocess.run(
+            ["tmux", "list-sessions", "-F", "#{session_name}"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode != 0:
+            return []
+        return [line.strip() for line in res.stdout.splitlines() if line.strip()]
