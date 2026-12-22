@@ -12,6 +12,7 @@ from typing import Any
 
 import aiohttp
 from cache_monitor import collect_cache_snapshot
+from cli_history import compute_cli_usage_stats, list_sessions
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from insights_collector import collect_insights, render_insights_html
@@ -192,6 +193,38 @@ async def collect_usage_summary(hc: aiohttp.ClientSession) -> dict[str, Any]:
         summary["errors_total"] = int(totals.get("errors") or 0)
         summary["output_tokens"] = int(totals.get("output_tokens") or 0)
         summary["available"] = True
+    cli_stats = await asyncio.to_thread(compute_cli_usage_stats)
+    if cli_stats.get("available"):
+        summary["total_conversations"] = int(cli_stats.get("total_conversations") or 0)
+        summary["empty_conversations"] = int(cli_stats.get("empty_conversations") or 0)
+        summary["total_steps"] = int(cli_stats.get("total_steps") or 0)
+        summary["total_projects"] = int(cli_stats.get("total_projects") or 0)
+        summary["total_sessions"] = max(
+            int(summary.get("total_sessions") or 0),
+            int(cli_stats.get("total_sessions") or 0),
+        )
+        summary["days_active"] = max(
+            int(summary.get("days_active") or 0),
+            int(cli_stats.get("days_active") or 0),
+        )
+        summary["longest_streak_days"] = max(
+            int(summary.get("longest_streak_days") or 0),
+            int(cli_stats.get("longest_streak_days") or 0),
+        )
+        if not summary.get("top_projects") and cli_stats.get("top_projects"):
+            summary["top_projects"] = list(cli_stats["top_projects"])[:10]
+        if cli_stats.get("daily_activity"):
+            summary["daily_activity"] = cli_stats["daily_activity"]
+        summary["available"] = True
+    summary["data_source"] = (
+        "usage_monitor"
+        if raw
+        else "cli_db+transcripts"
+        if (cli_stats.get("available") or ins.get("available"))
+        else "cache_monitor"
+        if cm.get("available")
+        else "none"
+    )
     return summary
 
 
@@ -222,7 +255,10 @@ async def usage_summary(request: Request) -> dict[str, Any]:
 @router.get("/sessions")
 async def usage_sessions(request: Request) -> dict[str, Any]:
     data = await _fetch_um_json(request.app.state.http_client, "/api/sessions/list")
-    return {"ok": data is not None, "sessions": (data or {}).get("sessions", (data or {}).get("items", []))}
+    if data is not None:
+        return {"ok": True, "sessions": data.get("sessions", data.get("items", []))}
+    cli_data = await asyncio.to_thread(list_sessions, include_empty=False, limit=100)
+    return {"ok": True, "sessions": cli_data.get("sessions", []), "source": "cli_db"}
 
 
 @router.post("/sessions/migrate")

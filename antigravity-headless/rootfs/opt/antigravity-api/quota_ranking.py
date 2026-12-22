@@ -171,4 +171,17 @@ def _present_account(info: dict[str, Any], *, now_ts: float | None = None) -> di
     rk = account_rank_key(str(out.get("email") or ""), out)
     out["rank_tier"] = rk[0]
     out["weekly_started"] = bool(out.get("gemini_weekly_reset"))
+
+    # Explicit percentage fields (0..100) to avoid 1.0 == 1% vs 100% ambiguity in clients
+    def _to_pct(val: Any) -> float | None:
+        if not isinstance(val, (int, float)) or isinstance(val, bool):
+            return None
+        f = float(val)
+        return round(max(0.0, min(100.0, f * 100.0)), 1)
+
+    out["quota_scale"] = "fraction"
+    out["gemini_5h_pct"] = _to_pct(out.get("gemini_rem"))
+    out["gemini_weekly_pct"] = _to_pct(out.get("gemini_weekly_rem"))
+    out["claude_5h_pct"] = _to_pct(out.get("claude_rem"))
+    out["claude_weekly_pct"] = _to_pct(out.get("claude_weekly_rem"))
     return out
