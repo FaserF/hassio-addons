@@ -1,4 +1,4 @@
-"""Auth matrix tests: HMAC sessions, allowlists, OIDC PKCE/claims, and Ingress peer trust."""
+﻿"""Auth matrix tests: HMAC sessions, allowlists, OIDC PKCE/claims, and Ingress peer trust."""
 
 from __future__ import annotations
 
@@ -200,7 +200,7 @@ def test_tv_qr_pairing_lifecycle(tmp_path: Path) -> None:
         auth=auth_mgr,
         options={},
         public_url="https://music.example.com",
-        public_guest_mode_enabled=True,
+        allow_guest_mode=True,
         allowed_spotify_accounts=[],
         allowed_youtube_accounts=[],
     )
@@ -276,7 +276,7 @@ def test_native_handoff_and_claim_lifecycle(tmp_path: Path) -> None:
         auth=auth_mgr,
         options={},
         public_url="https://music.example.com",
-        public_guest_mode_enabled=True,
+        allow_guest_mode=True,
         allowed_spotify_accounts=[],
         allowed_youtube_accounts=[],
     )
@@ -343,7 +343,7 @@ def test_oidc_callback_returns_native_handoff_directly(tmp_path: Path, monkeypat
         users=_FakeUsers(),
         options={},
         public_url="https://music.example.com",
-        public_guest_mode_enabled=True,
+        allow_guest_mode=True,
         allowed_spotify_accounts=[],
         allowed_youtube_accounts=[],
     )
@@ -376,7 +376,7 @@ def test_provider_poll_preserves_existing_oidc_session(tmp_path: Path, monkeypat
         auth=auth_mgr,
         options={},
         public_url="https://music.example.com",
-        public_guest_mode_enabled=True,
+        allow_guest_mode=True,
         allowed_spotify_accounts=[],
         allowed_youtube_accounts=[],
     )
@@ -430,7 +430,7 @@ def test_cdp_stream_sends_bring_to_front_and_initial_frame(tmp_path: Path) -> No
         cdp=_FakeCdp(),
         options={},
         public_url="https://music.example.com",
-        public_guest_mode_enabled=True,
+        allow_guest_mode=True,
         allowed_spotify_accounts=[],
         allowed_youtube_accounts=[],
     )

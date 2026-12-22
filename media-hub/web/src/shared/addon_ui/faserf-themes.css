@@ -79,6 +79,7 @@
     --faserf-glass-border: oklch(0.205 0.025 258 / 0.11);
     --faserf-glass-border-strong: oklch(0.205 0.025 258 / 0.20);
     --faserf-glass-highlight: oklch(1 0 0 / 0.80);
+    --faserf-glass-specular: oklch(1 0 0 / 0.92);
     --primary-background-color: var(--faserf-bg);
     --ha-panel-background: var(--faserf-bg);
     --ha-panel-toolbar-background: var(--faserf-glass-elevated);
@@ -88,6 +89,17 @@
     --primary-text-color: var(--faserf-text);
     --secondary-text-color: var(--faserf-text-muted);
     --divider-color: var(--faserf-border);
+    --surface-50: var(--faserf-bg);
+    --surface-100: var(--faserf-surface-2);
+    --surface-200: var(--faserf-border);
+    --surface-300: var(--faserf-border-strong);
+    --surface-400: var(--faserf-text-subtle);
+    --surface-500: var(--faserf-text-muted);
+    --surface-600: color-mix(in oklch, var(--faserf-text-muted) 65%, var(--faserf-text));
+    --surface-700: color-mix(in oklch, var(--faserf-text-muted) 35%, var(--faserf-text));
+    --surface-800: var(--faserf-text);
+    --surface-900: color-mix(in oklch, var(--faserf-text) 92%, black);
+    --surface-950: color-mix(in oklch, var(--faserf-text) 84%, black);
   }
 
   /* Dark (incl. legacy v4 glass -> dark) */
@@ -128,6 +140,7 @@
     --faserf-glass-border: oklch(1 0 0 / 0.11);
     --faserf-glass-border-strong: oklch(1 0 0 / 0.18);
     --faserf-glass-highlight: oklch(1 0 0 / 0.09);
+    --faserf-glass-specular: oklch(1 0 0 / 0.22);
     --primary-background-color: var(--faserf-bg);
     --ha-panel-background: var(--faserf-bg);
     --ha-panel-toolbar-background: var(--faserf-glass-elevated);
@@ -137,6 +150,17 @@
     --primary-text-color: var(--faserf-text);
     --secondary-text-color: var(--faserf-text-muted);
     --divider-color: var(--faserf-border);
+    --surface-50: var(--faserf-bg);
+    --surface-100: var(--faserf-surface);
+    --surface-200: var(--faserf-surface-2);
+    --surface-300: var(--faserf-surface-3);
+    --surface-400: var(--faserf-text-subtle);
+    --surface-500: var(--faserf-text-muted);
+    --surface-600: var(--faserf-border-strong);
+    --surface-700: var(--faserf-surface-3);
+    --surface-800: var(--faserf-surface-2);
+    --surface-900: var(--faserf-surface);
+    --surface-950: var(--faserf-bg);
   }
 
   /* OLED modifier (effective in dark mode only) + legacy oled selector */
@@ -166,6 +190,7 @@
     --faserf-glass-border: oklch(1 0 0 / 0.13);
     --faserf-glass-border-strong: oklch(1 0 0 / 0.22);
     --faserf-glass-highlight: oklch(1 0 0 / 0.10);
+    --faserf-glass-specular: oklch(1 0 0 / 0.26);
     --primary-background-color: var(--faserf-bg);
     --ha-panel-background: var(--faserf-bg);
     --card-background-color: var(--faserf-surface);
@@ -199,6 +224,7 @@
     --faserf-glass-border: oklch(1 0 0 / 0.13);
     --faserf-glass-border-strong: oklch(1 0 0 / 0.22);
     --faserf-glass-highlight: oklch(1 0 0 / 0.10);
+    --faserf-glass-specular: oklch(1 0 0 / 0.26);
       --primary-background-color: var(--faserf-bg);
       --ha-panel-background: var(--faserf-bg);
       --card-background-color: var(--faserf-surface);
@@ -265,6 +291,76 @@
     --faserf-on-accent: oklch(0.08 0.01 30);
     --faserf-accent-text: light-dark(oklch(0.44 0.16 30), oklch(0.76 0.15 30));
     --faserf-focus-ring: light-dark(oklch(0.48 0.16 30), oklch(0.72 0.15 30));
+  }
+
+  /* Opt-in Brand Presets (v8.0) — preserve distinct app palettes on OKLCH tokens */
+  [data-faserf-brand="default"] {
+    --faserf-brand-secondary: var(--faserf-accent-400);
+  }
+
+  [data-faserf-brand="indigo-emerald"] {
+    --faserf-accent-l: 0.585;
+    --faserf-accent-c: 0.205;
+    --faserf-accent-h: 277;
+    --faserf-accent: oklch(0.585 0.205 277);
+    --faserf-on-accent: oklch(0.99 0.005 277);
+    --faserf-accent-text: light-dark(oklch(0.45 0.20 277), oklch(0.76 0.14 277));
+    --faserf-focus-ring: light-dark(oklch(0.50 0.20 277), oklch(0.72 0.16 277));
+    --faserf-brand-secondary: oklch(0.696 0.149 162);
+    --faserf-brand-secondary-soft: oklch(0.696 0.149 162 / 0.14);
+  }
+
+  [data-faserf-brand="navy-cyan"] {
+    --faserf-accent-l: 0.78;
+    --faserf-accent-c: 0.155;
+    --faserf-accent-h: 215;
+    --faserf-accent: oklch(0.78 0.155 215);
+    --faserf-on-accent: oklch(0.14 0.03 255);
+    --faserf-accent-text: light-dark(oklch(0.46 0.14 220), oklch(0.80 0.14 215));
+    --faserf-focus-ring: light-dark(oklch(0.50 0.14 220), oklch(0.76 0.14 215));
+    --faserf-brand-secondary: oklch(0.50 0.21 305);
+    --faserf-brand-secondary-soft: oklch(0.50 0.21 305 / 0.16);
+  }
+
+  html[data-faserf-theme="dark"][data-faserf-brand="navy-cyan"],
+  [data-faserf-theme="dark"][data-faserf-brand="navy-cyan"] {
+    --faserf-bg: oklch(0.16 0.055 268);
+    --faserf-surface: oklch(0.21 0.06 268);
+    --faserf-surface-2: oklch(0.26 0.065 268);
+    --faserf-surface-3: oklch(0.31 0.07 268);
+  }
+
+  [data-faserf-brand="fintech"] {
+    --faserf-accent-l: 0.62;
+    --faserf-accent-c: 0.17;
+    --faserf-accent-h: 155;
+    --faserf-accent: oklch(0.62 0.17 155);
+    --faserf-on-accent: oklch(0.10 0.02 155);
+    --faserf-accent-text: light-dark(oklch(0.43 0.15 155), oklch(0.78 0.14 155));
+    --faserf-focus-ring: light-dark(oklch(0.48 0.15 155), oklch(0.74 0.14 155));
+    --faserf-brand-secondary: oklch(0.60 0.15 240);
+  }
+
+  [data-faserf-brand="media"] {
+    --faserf-accent-l: 0.55;
+    --faserf-accent-c: 0.20;
+    --faserf-accent-h: 300;
+    --faserf-accent: oklch(0.55 0.20 300);
+    --faserf-on-accent: oklch(0.99 0.005 300);
+    --faserf-accent-text: light-dark(oklch(0.42 0.19 300), oklch(0.76 0.15 300));
+    --faserf-focus-ring: light-dark(oklch(0.46 0.19 300), oklch(0.72 0.16 300));
+    --faserf-brand-secondary: oklch(0.60 0.15 240);
+  }
+
+  [data-faserf-brand="infra"] {
+    --faserf-accent-l: 0.60;
+    --faserf-accent-c: 0.11;
+    --faserf-accent-h: 190;
+    --faserf-accent: oklch(0.60 0.11 190);
+    --faserf-on-accent: oklch(0.08 0.01 190);
+    --faserf-accent-text: light-dark(oklch(0.44 0.11 190), oklch(0.78 0.11 190));
+    --faserf-focus-ring: light-dark(oklch(0.48 0.11 190), oklch(0.72 0.11 190));
+    --faserf-brand-secondary: oklch(0.62 0.17 150);
   }
 
   /* Legacy v4 accent selectors mapped to v5 eco tokens */

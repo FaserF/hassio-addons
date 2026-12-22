@@ -1,4 +1,4 @@
-"""Authentication, real CDP browser login, OIDC SSO, and account allowlist routes."""
+﻿"""Authentication, real CDP browser login, OIDC SSO, and account allowlist routes."""
 
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         fn = getattr(state, "effective_guest_mode_enabled", None)
         if callable(fn):
             return bool(fn())
-        return bool(getattr(state, "public_guest_mode_enabled", False))
+        return bool(getattr(state, "allow_guest_mode", False))
 
     @router.get("/api/v1/auth/me")
     async def auth_me(request: Request) -> dict[str, Any]:
@@ -66,7 +66,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         if not principal:
             return {
                 "authenticated": False,
-                "public_guest_mode_enabled": guest_enabled,
+                "allow_guest_mode": guest_enabled,
                 "providers": ["spotify", "youtube_music"],
                 "oidc": oidc_info,
             }
@@ -79,7 +79,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             "display_name": principal.display_name,
             "avatar_url": principal.avatar_url,
             "is_admin": principal.is_admin,
-            "public_guest_mode_enabled": guest_enabled,
+            "allow_guest_mode": guest_enabled,
             "oidc": oidc_info,
         }
 

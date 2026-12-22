@@ -1,48 +1,85 @@
-import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { AmbientRibbonEngine } from "@faserf/ui-core";
 
 export interface MeshBackdropProps {
   colors?: [string, string, string];
+  toColors?: [string, string, string];
+  crossfadeProgress?: number;
   oled?: boolean;
   animated?: boolean;
+  resolutionScale?: number;
 }
 
 /**
- * GPU-composited ambient chrome backdrop. Automatically solid in OLED mode and static under reduced motion.
+ * GPU-composited ambient ribbon backdrop powered by @faserf/ui-core AmbientRibbonEngine.
+ * Automatically solid #000000 in OLED mode and static under reduced motion.
  */
 export function MeshBackdrop({
-  colors = ["var(--faserf-accent)", "var(--faserf-info)", "var(--faserf-accent-300)"],
+  colors = ["#3b82f6", "#8b5cf6", "#06b6d4"],
+  toColors,
+  crossfadeProgress = 0,
   oled = false,
   animated = true,
+  resolutionScale = 0.35,
 }: MeshBackdropProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const engineRef = useRef<AmbientRibbonEngine | null>(null);
+
   const prefersReduced =
     typeof window !== "undefined" &&
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const lowPerf =
+    typeof document !== "undefined" &&
+    document.documentElement.classList.contains("faserf-low-perf");
+
+  useEffect(() => {
+    if (oled || !canvasRef.current) return;
+    const scale = lowPerf ? Math.min(resolutionScale, 0.2) : resolutionScale;
+    const paused = !animated || prefersReduced;
+    if (!engineRef.current) {
+      engineRef.current = new AmbientRibbonEngine(canvasRef.current, {
+        fromColors: colors,
+        toColors,
+        crossfadeProgress,
+        resolutionScale: scale,
+        paused,
+      });
+      engineRef.current.start();
+    } else {
+      engineRef.current.update({
+        fromColors: colors,
+        toColors,
+        crossfadeProgress,
+        resolutionScale: scale,
+        paused,
+      });
+    }
+  }, [colors, toColors, crossfadeProgress, oled, animated, prefersReduced, lowPerf, resolutionScale]);
+
+  useEffect(() => {
+    return () => {
+      engineRef.current?.stop();
+      engineRef.current = null;
+    };
+  }, []);
+
   if (oled) {
-    return <div className="pointer-events-none fixed inset-0 z-0 bg-[var(--faserf-bg)]" aria-hidden="true" />;
+    return (
+      <div
+        className="pointer-events-none fixed inset-0 z-0 bg-[#000000]"
+        aria-hidden="true"
+      />
+    );
   }
-  const animateMesh = animated && !prefersReduced;
+
   return (
     <div
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[var(--faserf-bg)]"
       aria-hidden="true"
     >
-      <motion.div
-        className="absolute -left-1/4 -top-1/4 h-[80vmax] w-[80vmax] rounded-full opacity-25 blur-[110px]"
-        animate={animateMesh ? { x: [0, 50, -25, 0], y: [0, -35, 40, 0] } : undefined}
-        transition={animateMesh ? { duration: 18, repeat: Infinity, ease: "easeInOut" } : undefined}
-        style={{ background: `radial-gradient(circle, ${colors[0]}, transparent 70%)` }}
-      />
-      <motion.div
-        className="absolute -right-1/4 top-1/4 h-[70vmax] w-[70vmax] rounded-full opacity-20 blur-[120px]"
-        animate={animateMesh ? { x: [0, -45, 35, 0], y: [0, 50, -25, 0] } : undefined}
-        transition={animateMesh ? { duration: 22, repeat: Infinity, ease: "easeInOut" } : undefined}
-        style={{ background: `radial-gradient(circle, ${colors[1]}, transparent 70%)` }}
-      />
-      <motion.div
-        className="absolute -bottom-1/4 left-1/3 h-[65vmax] w-[65vmax] rounded-full opacity-15 blur-[120px]"
-        animate={animateMesh ? { x: [0, 30, -40, 0], y: [0, -30, 20, 0] } : undefined}
-        transition={animateMesh ? { duration: 24, repeat: Infinity, ease: "easeInOut" } : undefined}
-        style={{ background: `radial-gradient(circle, ${colors[2]}, transparent 70%)` }}
+      <canvas
+        ref={canvasRef}
+        className="h-full w-full opacity-90 blur-[48px] saturate-[135%]"
       />
     </div>
   );

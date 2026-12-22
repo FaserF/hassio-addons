@@ -5,11 +5,23 @@ import { EmptyState } from "./UiCoreWrappers";
 
 export type AddonLogLevel = "debug" | "info" | "warning" | "error";
 
+export type AddonLogCategory = "audio_dsp" | "network_relay" | "extensions" | "auth" | "cache" | "general";
+
+export function redactLogSecrets(text: string): string {
+  return text
+    .replace(/(bearer\s+)[a-zA-Z0-9._\-]+/gi, "$1[REDACTED]")
+    .replace(/((?:token|cookie|api[_-]?key|secret|password)\s*[=:]\s*)["']?[^\s"',;]+/gi, "$1[REDACTED]");
+}
+
 export interface AddonLogEntry {
   id?: string | number;
   timestamp?: string | number | Date;
   level: AddonLogLevel;
+  origin?: "frontend" | "backend";
+  category?: AddonLogCategory;
   source?: string;
+  trace_id?: string;
+  error_type?: string;
   message: string;
 }
 
@@ -39,16 +51,46 @@ export function LogViewer({
 }: LogViewerProps) {
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState<AddonLogLevel | "all">("all");
+  const [origin, setOrigin] = useState<"all" | "backend" | "frontend">("all");
   const [copied, setCopied] = useState(false);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return entries.filter((e) => {
       if (level !== "all" && e.level !== level) return false;
+      if (origin !== "all" && (e.origin ?? "backend") !== origin) return false;
       if (!q) return true;
-      return `${e.source ?? ""} ${e.message}`.toLowerCase().includes(q);
+      return `${e.source ?? ""} ${e.trace_id ?? ""} ${e.message}`.toLowerCase().includes(q);
     });
-  }, [entries, query, level]);
+  }, [entries, query, level, origin]);
+
+  const jsonlText = useMemo(
+    () =>
+      filtered
+        .map((e) =>
+          JSON.stringify({
+            ts: e.timestamp ?? null,
+            level: e.level,
+            origin: e.origin ?? "backend",
+            source: e.source ?? "app",
+            ...(e.trace_id ? { trace_id: e.trace_id } : {}),
+            ...(e.error_type ? { error_type: e.error_type } : {}),
+            message: e.message,
+          }),
+        )
+        .join("\n"),
+    [filtered],
+  );
+
+  const handleDownloadJsonl = () => {
+    const blob = new Blob([jsonlText], { type: "application/x-ndjson;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = downloadFileName.replace(/\.[^.]+$/, "") + ".jsonl";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const plainText = useMemo(
     () =>
@@ -107,6 +149,16 @@ export function LogViewer({
           <option value="info">Info</option>
           <option value="debug">Debug</option>
         </select>
+        <select
+          value={origin}
+          onChange={(e) => setOrigin(e.target.value as "all" | "backend" | "frontend")}
+          aria-label="Log origin"
+          className="min-h-[44px] rounded-[var(--faserf-radius-sm,10px)] border border-[var(--faserf-border)] bg-[var(--faserf-surface)] px-3 text-sm text-[var(--faserf-text)]"
+        >
+          <option value="all">All sources</option>
+          <option value="backend">Backend</option>
+          <option value="frontend">Frontend</option>
+        </select>
         {onTogglePause && (
           <button
             type="button"
@@ -134,6 +186,14 @@ export function LogViewer({
         >
           <Download className="h-4 w-4" />
         </button>
+        <button
+          type="button"
+          onClick={handleDownloadJsonl}
+          aria-label="Export JSONL logs for AI diagnostics"
+          className="inline-flex min-h-[44px] items-center gap-1 rounded-[var(--faserf-radius-sm,10px)] border border-[var(--faserf-border)] bg-[var(--faserf-surface)] px-2.5 text-xs font-semibold text-[var(--faserf-text)]"
+        >
+          JSONL
+        </button>
       </div>
       {filtered.length === 0 ? (
         <div className="p-4">
@@ -154,7 +214,13 @@ export function LogViewer({
                 {entry.timestamp ? fmtDateTime(entry.timestamp) : "—"}
               </span>
               <span className="break-words text-[var(--faserf-text)]">
+                {entry.origin ? (
+                  <span className="mr-1.5 rounded bg-[var(--faserf-surface-2)] px-1 py-0.5 text-[10px] font-bold uppercase text-[var(--faserf-text-muted)]">
+                    {entry.origin === "frontend" ? "FE" : "BE"}
+                  </span>
+                ) : null}
                 {entry.source ? <strong className="mr-1.5 text-[var(--faserf-accent-text)]">[{entry.source}]</strong> : null}
+                {entry.trace_id ? <span className="mr-1.5 text-[var(--faserf-text-muted)]">({entry.trace_id})</span> : null}
                 {entry.message}
               </span>
             </div>

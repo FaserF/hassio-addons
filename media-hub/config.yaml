@@ -47,7 +47,7 @@ options:
   cache_ttl_days: 30
   allowed_spotify_accounts: []
   allowed_youtube_accounts: []
-  public_guest_mode_enabled: false
+  allow_guest_mode: true
   oidc_enabled: false
   oidc_force_sso: false
   oidc_seamless_sso: true
@@ -94,7 +94,7 @@ schema:
     - str
   allowed_youtube_accounts:
     - str
-  public_guest_mode_enabled: bool
+  allow_guest_mode: bool
   oidc_enabled: bool?
   oidc_force_sso: bool?
   oidc_seamless_sso: bool?

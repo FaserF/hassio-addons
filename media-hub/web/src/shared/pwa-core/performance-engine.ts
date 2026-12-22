@@ -94,6 +94,18 @@ export class FaserfPerformanceEngine {
     }
   }
 
+  /** Track frame delta (ms); activates low-perf throttle if sustained >20ms drops occur. */
+  reportFrameDelta(deltaMs: number): void {
+    if (this.preference !== "intelligent") return;
+    if (deltaMs > 20) {
+      this.applyMode(true, `frame delta ${Math.round(deltaMs)}ms > 20ms threshold`);
+    }
+  }
+
+  getRecommendedShaderScale(): number {
+    return this.isActive() ? 0.2 : 0.35;
+  }
+
   isActive(): boolean {
     return Boolean(globalThis.document?.documentElement?.classList.contains(this.className));
   }

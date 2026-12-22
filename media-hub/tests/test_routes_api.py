@@ -1,4 +1,4 @@
-"""API tests for modular routers: settings persistence, search filters, SSRF stream proxy, extensions."""
+﻿"""API tests for modular routers: settings persistence, search filters, SSRF stream proxy, extensions."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def test_global_runtime_settings_override_and_persist(tmp_path: Path) -> None:
         options={"auto_update_plugins": False},
         audio=_DummyObj(default_format="flac", default_bitrate="320k"),
         cache=_DummyObj(max_mb=256, ttl_days=30),
-        public_guest_mode_enabled=False,
+        allow_guest_mode=False,
         novnc_enabled=True,
         allowed_spotify_accounts=[],
         allowed_youtube_accounts=[],
@@ -46,7 +46,7 @@ def test_global_runtime_settings_override_and_persist(tmp_path: Path) -> None:
             "glass_blur": 16,
             "density": "compact",
             "cache_max_mb": 1024,
-            "public_guest_mode_enabled": True,
+            "allow_guest_mode": True,
             "auto_update_plugins": True,
             "ignored_unknown_key": "should_not_persist",
         },
@@ -59,7 +59,7 @@ def test_global_runtime_settings_override_and_persist(tmp_path: Path) -> None:
     assert "ignored_unknown_key" not in updated
     assert state.audio.default_format == "mp3"
     assert state.cache.max_mb == 1024
-    assert state.public_guest_mode_enabled is True
+    assert state.allow_guest_mode is True
     assert state.options["auto_update_plugins"] is True
 
     reloaded = load_runtime_settings(tmp_path, {"audio_format": "flac", "cache_max_mb": 256})
@@ -123,7 +123,7 @@ def test_guest_mode_auto_enabled_with_public_streaming_plugin(tmp_path: Path) ->
         auth=AuthManager(tmp_path),
         users=_FakeUsers(),
         options={},
-        public_guest_mode_enabled=False,
+        allow_guest_mode=False,
         effective_guest_mode_enabled=lambda: True,
         allowed_spotify_accounts=[],
         allowed_youtube_accounts=[],
@@ -134,7 +134,7 @@ def test_guest_mode_auto_enabled_with_public_streaming_plugin(tmp_path: Path) ->
 
     me = client.get("/api/v1/auth/me")
     assert me.status_code == 200
-    assert me.json()["public_guest_mode_enabled"] is True
+    assert me.json()["allow_guest_mode"] is True
 
     guest = client.post("/api/v1/auth/guest")
     assert guest.status_code == 200
@@ -258,7 +258,7 @@ def test_linked_providers_redacts_cookies_and_merges_in_auth_providers(tmp_path:
             users=users,
             options={},
             public_url="https://music.example.com",
-            public_guest_mode_enabled=True,
+            allow_guest_mode=True,
             allowed_spotify_accounts=[],
             allowed_youtube_accounts=[],
         )

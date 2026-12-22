@@ -30,14 +30,20 @@ export function resetStatusFavicon(): void {
   }
 }
 
-export function updateStatusFavicon(status: ConnectivityState, isRetrying = false): void {
+export type FaviconPlaybackState = "playing" | "paused" | "idle";
+
+export function updateStatusFavicon(
+  status: ConnectivityState,
+  isRetrying = false,
+  playbackState: FaviconPlaybackState = "idle",
+): void {
   const doc = globalThis.document;
   if (!doc) return;
   const link = doc.querySelector("link[rel*='icon']") as HTMLLinkElement | null;
   if (!link) return;
   if (!originalHref) originalHref = link.href;
 
-  if (status === "online" && !isRetrying) {
+  if (status === "online" && !isRetrying && playbackState === "idle") {
     stopAnimation();
     link.href = originalHref;
     return;

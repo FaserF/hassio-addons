@@ -2,7 +2,7 @@ import React from "react";
 
 export interface NonLinearLoaderProps {
   size?: "xs" | "sm" | "md" | "lg" | "xl";
-  variant?: "dual-ring" | "dots" | "circular-dash";
+  variant?: "dual-ring" | "dots" | "circular-dash" | "particle-splash";
   label?: string;
   className?: string;
 }
@@ -44,7 +44,7 @@ export function NonLinearLoader({
         {["-0.32s", "-0.16s", "0s"].map((delay, idx) => (
           <span
             key={delay}
-            className="faserf-nonlinear-pulse animate-pulse rounded-full"
+            className="faserf-nonlinear-pulse rounded-full"
             style={{
               width: dotSize,
               height: dotSize,
@@ -69,7 +69,7 @@ export function NonLinearLoader({
         style={{ width: px, height: px, color: "var(--faserf-accent, #03a9f4)" }}
       >
         <span className="sr-only">{label}</span>
-        <svg className="faserf-nonlinear-spin animate-spin" width={px} height={px} viewBox={`0 0 ${px} ${px}`}>
+        <svg className="faserf-nonlinear-spin" width={px} height={px} viewBox={`0 0 ${px} ${px}`}>
           <circle cx={px / 2} cy={px / 2} r={r} fill="none" stroke="currentColor" strokeOpacity={0.2} strokeWidth={stroke} />
           <circle
             cx={px / 2}
@@ -87,11 +87,43 @@ export function NonLinearLoader({
     );
   }
 
+  if (variant === "particle-splash") {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    return (
+      <span
+        role="status"
+        aria-label={label}
+        className={`relative inline-flex items-center justify-center rounded-full ${className}`}
+        style={{ width: px, height: px }}
+      >
+        <span className="sr-only">{label}</span>
+        {Array.from({ length: 6 }).map((_, idx) => {
+          const angle = (idx / 6) * Math.PI * 2;
+          const r = px * 0.34;
+          return (
+            <span
+              key={idx}
+              className={`absolute rounded-full bg-[var(--faserf-accent,#03a9f4)] ${prefersReduced ? "" : "faserf-nonlinear-pulse"}`}
+              style={{
+                width: Math.max(4, px * 0.14),
+                height: Math.max(4, px * 0.14),
+                transform: `translate(${Math.cos(angle) * r}px, ${Math.sin(angle) * r}px)`,
+                animationDelay: `${idx * 0.12}s`,
+              }}
+            />
+          );
+        })}
+      </span>
+    );
+  }
+
   return (
     <span
       role="status"
       aria-label={label}
-      className={`faserf-nonlinear-spin animate-spin inline-block rounded-full ${className}`}
+      className={`faserf-nonlinear-spin inline-block rounded-full ${className}`}
       style={{
         width: px,
         height: px,
@@ -99,6 +131,7 @@ export function NonLinearLoader({
         borderStyle: "solid",
         borderColor: "var(--faserf-accent, #03a9f4)",
         borderTopColor: "transparent",
+        borderBottomColor: "transparent",
       }}
     >
       <span className="sr-only">{label}</span>
