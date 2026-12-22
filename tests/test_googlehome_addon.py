@@ -16,6 +16,7 @@ if not GOOGLEHOME_DIR.is_dir():
     pytest.skip("googlehome add-on directory is not present in this checkout", allow_module_level=True)
 
 from fastapi.testclient import TestClient  # noqa: E402
+
 sys.path = [x for x in sys.path if "media-hub" not in x]
 for _mod in [k for k in sys.modules if k == "app" or k.startswith("app.")]:
     sys.modules.pop(_mod, None)

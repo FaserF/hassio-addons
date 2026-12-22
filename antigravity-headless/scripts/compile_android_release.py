@@ -172,12 +172,12 @@ def compile_release(output_dir: Path) -> tuple[Path, Path]:
 
     output_dir.mkdir(parents=True, exist_ok=True)
     out_sh = output_dir / "agy-headless-android.sh"
-    out_bytes = header.rstrip("\n").encode("utf-8") + f"\n{PAYLOAD_MARKER}\n".encode("utf-8") + payload
+    out_bytes = header.rstrip("\n").encode() + f"\n{PAYLOAD_MARKER}\n".encode() + payload
     # Keep only a single marker line right before binary payload.
-    marker_token = f"{PAYLOAD_MARKER}\n".encode("utf-8")
+    marker_token = f"{PAYLOAD_MARKER}\n".encode()
     first_idx = out_bytes.find(marker_token)
     if first_idx != -1 and out_bytes.find(marker_token, first_idx + 1) != -1:
-        out_bytes = header.encode("utf-8") + payload
+        out_bytes = header.encode() + payload
     out_sh.write_bytes(out_bytes)
     try:
         out_sh.chmod(0o755)
