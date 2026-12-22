@@ -9,7 +9,6 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 from typing import Any
 
 CONTROL_MODE = os.environ.get("AGY_PHONE_CONTROL_MODE", "standard").strip().lower()
