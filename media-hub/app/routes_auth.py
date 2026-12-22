@@ -163,7 +163,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
 
     @router.get("/api/v1/auth/providers")
     async def auth_providers(request: Request) -> dict[str, Any]:
-        """Return live CDP connection status for Spotify and YouTube Music on the server."""
+        """Return merged live CDP + persisted SSO-bound connection status for Spotify & YouTube Music."""
         sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
         principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
         if not principal:
@@ -172,20 +172,55 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             _detect_cdp_profile(state, "spotify"),
             _detect_cdp_profile(state, "youtube_music"),
         )
+        saved_map: dict[str, dict[str, Any]] = {}
+        if hasattr(state, "users") and principal.role != "guest":
+            user_st = await state.users.get_state(principal.user_id, role=principal.role)
+            if hasattr(user_st, "public_linked_providers"):
+                saved_map = user_st.public_linked_providers()
+
+        def _merge(prov: str, live: dict[str, Any] | None) -> dict[str, Any]:
+            if live:
+                return {
+                    "connected": True,
+                    "live": True,
+                    "id": str(live.get("id") or ""),
+                    "display_name": str(live.get("display_name") or ""),
+                    "avatar_url": str(live.get("avatar_url") or ""),
+                }
+            saved = saved_map.get(prov)
+            if saved and saved.get("connected"):
+                return {
+                    "connected": True,
+                    "live": False,
+                    "id": str(saved.get("id") or ""),
+                    "display_name": str(saved.get("display_name") or ""),
+                    "avatar_url": str(saved.get("avatar_url") or ""),
+                }
+            return {"connected": False, "live": False, "id": "", "display_name": "", "avatar_url": ""}
+
         return {
-            "spotify": {
-                "connected": bool(sp_info),
-                "id": str(sp_info.get("id") or "") if sp_info else "",
-                "display_name": str(sp_info.get("display_name") or "") if sp_info else "",
-                "avatar_url": str(sp_info.get("avatar_url") or "") if sp_info else "",
-            },
-            "youtube_music": {
-                "connected": bool(yt_info),
-                "id": str(yt_info.get("id") or "") if yt_info else "",
-                "display_name": str(yt_info.get("display_name") or "") if yt_info else "",
-                "avatar_url": str(yt_info.get("avatar_url") or "") if yt_info else "",
-            },
+            "spotify": _merge("spotify", sp_info),
+            "youtube_music": _merge("youtube_music", yt_info),
         }
+
+    @router.post("/api/v1/auth/providers/restore")
+    async def restore_linked_providers(request: Request) -> dict[str, Any]:
+        """Re-inject persisted SSO-bound Spotify/YouTube Music cookies into Chromium CDP."""
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
+        if not principal or principal.role == "guest":
+            raise HTTPException(status_code=401, detail="Authenticated owner session required")
+        if not await state.cdp.ensure_connected():
+            raise HTTPException(status_code=503, detail="Chromium CDP is not connected")
+        cookies = await state.users.get_linked_provider_cookies(principal.user_id)
+        restored: list[str] = []
+        for prov, cval in cookies.items():
+            try:
+                await import_provider_cookie(state.cdp, normalize_provider(prov), cval)
+                restored.append(prov)
+            except Exception as exc:  # noqa: BLE001
+                _LOGGER.warning("Failed restoring %s cookie for %s: %s", prov, principal.user_id, exc)
+        return {"ok": True, "restored": restored}
 
     @router.post("/api/v1/auth/tv-qr/create")
     async def tv_qr_create(request: Request) -> dict[str, Any]:
@@ -346,7 +381,22 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             raise HTTPException(status_code=503, detail="Chromium CDP is not connected")
         await import_provider_cookie(state.cdp, norm_prov, val)
         await asyncio.sleep(1.5)
-        return await provider_login_poll(request=request, response=response, provider=norm_prov)
+        result = await provider_login_poll(request=request, response=response, provider=norm_prov)
+        if result.get("authenticated") and hasattr(state, "users") and hasattr(state.users, "link_provider_account"):
+            sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+            existing = state.auth.resolve_request(request, supervisor_token=sup_tok)
+            target_uid = (
+                existing.user_id if (existing and existing.role != "guest") else str(result.get("user_id") or "")
+            )
+            if target_uid:
+                await state.users.link_provider_account(
+                    target_uid,
+                    norm_prov,
+                    result,
+                    cookie_value=val,
+                    role="owner",
+                )
+        return result
 
     @router.websocket("/api/v1/auth/provider-login/stream")
     async def provider_login_stream(websocket: WebSocket) -> None:
@@ -369,6 +419,8 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         existing = state.auth.resolve_request(request, supervisor_token=sup_tok)
         if existing and existing.is_authenticated and existing.role != "guest":
             # Keep the user's HA SSO / Ingress session intact when linking a server media account.
+            if hasattr(state, "users") and hasattr(state.users, "link_provider_account"):
+                await state.users.link_provider_account(existing.user_id, norm_prov, info, role=existing.role)
             response.delete_cookie("revera_login_ticket", path="/")
             return {
                 "authenticated": True,

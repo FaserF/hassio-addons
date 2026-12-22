@@ -1,11 +1,11 @@
 fastapi==0.168.3
 uvicorn[standard]==0.58.0
-sqlalchemy==2.0.59
+sqlalchemy==2.1.10
 sqlmodel==0.0.51
 alembic==1.20.1
 pydantic==2.14.4
 pydantic-settings==2.16.4
-python-multipart==0.0.34
+python-multipart==0.0.37
 httpx==0.29.0
 email-validator==2.4.0
 PyJWT==2.15.1
@@ -16,7 +16,7 @@ google-genai==3.12.0
 psycopg[binary,pool]==3.3.10
 asyncpg==0.32.0
 aiosqlite==0.22.1
-APScheduler==3.11.3
+APScheduler==3.11.4
 slowapi==0.1.10
 jinja2==3.1.6
 Pillow==13.0.0

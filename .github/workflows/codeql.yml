@@ -1,24 +1,19 @@
 name: CodeQL
 
 on:
-  push:
-    branches: [main, master]
-    paths-ignore:
-      - "*.md"
-      - "docs/**"
-      - ".github/workflows/**"
   pull_request:
     branches: [main, master]
     paths-ignore:
       - "*.md"
       - "docs/**"
       - ".github/workflows/**"
+      - ".github/ISSUE_TEMPLATE/**"
   schedule:
-    - cron: "30 1 * * 0"
+    - cron: "10 3 * * 0"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-codeql
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
 
 permissions:
   security-events: write
@@ -27,6 +22,7 @@ permissions:
 
 jobs:
   codeql:
-    uses: FaserF/repo-template/.github/workflows/reusable-codeql.yml@v6
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft != true
+    uses: FaserF/repo-template/.github/workflows/reusable-codeql.yml@v8
     with:
       language: "python"

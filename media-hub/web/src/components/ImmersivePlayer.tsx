@@ -114,18 +114,17 @@ export function ImmersivePlayer({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 56 }}
           transition={SPRING}
-          drag="y"
-          dragConstraints={{ top: 0, bottom: 0 }}
-          dragElastic={{ top: 0.05, bottom: 0.45 }}
-          onDragEnd={(_, info) => {
-            if (info.offset.y > 110 || info.velocity.y > 500) onClose();
-          }}
-          className={`gpu-layer fixed inset-0 z-40 flex flex-col overflow-y-auto p-5 backdrop-blur-3xl md:p-10 ${
+          className={`gpu-layer fixed inset-0 z-40 flex flex-col overflow-y-auto p-5 pb-[max(2rem,env(safe-area-inset-bottom,0px))] backdrop-blur-3xl md:p-10 ${
             amoled ? "bg-black/95" : "bg-black/82"
           }`}
         >
           <MeshBackdrop colors={colors} amoled={amoled} />
-          <div className="relative z-10 mx-auto mb-3 h-1 w-10 shrink-0 rounded-full bg-white/25 md:hidden" />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Minimize player"
+            className="relative z-10 mx-auto mb-3 h-1.5 w-12 shrink-0 rounded-full bg-white/30 md:hidden"
+          />
 
           <div className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between">
             <button

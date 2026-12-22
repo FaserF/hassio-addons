@@ -48,6 +48,7 @@ config_sync_subpath: fleet/antigravity-config
 cpu_priority: low
 db_backend: auto
 enable_agx_relay: true
+enable_faserf_theme: true
 enable_ha_dev_instance: false
 enable_ha_harness: true
 enable_ha_mcp: true

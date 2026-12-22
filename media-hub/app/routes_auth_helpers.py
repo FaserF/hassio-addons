@@ -78,6 +78,32 @@ def normalize_provider(raw: str) -> str:
     return "youtube_music" if val in ("youtube", "youtube_music", "ytm") else "spotify"
 
 
+STREAMING_ACTIONS: frozenset[str] = frozenset(
+    {"audio-source", "audio.source", "download-source", "download.source", "search"}
+)
+PUBLIC_STREAMING_KEYWORDS: tuple[str, ...] = (
+    "youtube",
+    "ytm",
+    "soundcloud",
+    "scadify",
+    "lossless",
+    "solidsource",
+    "melzo",
+)
+
+
+def has_public_streaming_plugin(extensions: dict[str, Any]) -> bool:
+    """Return True if an enabled non-account streaming plugin (e.g. YouTube/SoundCloud) is loaded."""
+    for ext in extensions.values():
+        if not ext.enabled or ext.is_private or ext.load_error is not None:
+            continue
+        eid = ext.manifest.id.lower()
+        actions = {a.lower() for a in ext.manifest.actions.keys()}
+        if (actions & STREAMING_ACTIONS) and any(tok in eid for tok in PUBLIC_STREAMING_KEYWORDS):
+            return True
+    return False
+
+
 def render_native_handoff_html(deep_link: str, intent_link: str = "") -> str:
     safe_deep = html.escape(deep_link, quote=True)
     safe_primary = html.escape(intent_link or deep_link, quote=True)

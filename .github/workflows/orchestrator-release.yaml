@@ -287,6 +287,19 @@ jobs:
           secrets: ${{ steps.upstream_token.outputs.token != '' && format('github_token={0}', steps.upstream_token.outputs.token) || '' }}
           cache-from: type=gha,scope=${{ matrix.App }}
           cache-to: type=gha,mode=max,scope=${{ matrix.App }},ignore-error=true
+      - name: 🔎 Verify Published GHCR Manifests (amd64 + aarch64)
+        if: matrix.App != 'sap-abap-cloud-dev'
+        env:
+          OWNER: ${{ env.OWNER }}
+          IMAGE_NAME: ${{ env.IMAGE_NAME }}
+          VERSION: ${{ env.VERSION }}
+        run: |
+          for arch in amd64 aarch64; do
+            img="ghcr.io/${OWNER}/${IMAGE_NAME}-${arch}:${VERSION}"
+            echo "Verifying manifest for ${img}..."
+            docker buildx imagetools inspect "${img}" >/dev/null
+          done
+          echo "Verified amd64 and aarch64 manifests for ${IMAGE_NAME}:${VERSION}."
       - name: 📅 Get BUILD_DATE for Standalone WhatsApp
         if: matrix.App == 'whatsapp'
         id: date

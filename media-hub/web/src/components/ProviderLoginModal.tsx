@@ -205,7 +205,10 @@ export function ProviderLoginModal({
         }
       );
       setNovncUrl(res.novnc_enabled ? `${BASE}/${res.novnc_url}` : "");
-      setLoginMode("stream");
+      const isTouchDevice =
+        typeof window !== "undefined" &&
+        (window.matchMedia?.("(pointer: coarse)").matches || "ontouchstart" in window);
+      setLoginMode(isTouchDevice ? "cookie" : "stream");
       setActiveProvider(provider);
     } catch (e) {
       setErrorMsg((e as Error).message);

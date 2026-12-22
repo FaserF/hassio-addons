@@ -14,6 +14,7 @@ export interface FloatingDockProps<T extends string = string> {
   activeTab: T;
   onSelect: (id: T) => void;
   autoHide?: boolean;
+  embedded?: boolean;
   actionButton?: {
     ariaLabel: string;
     icon: ReactNode;
@@ -30,6 +31,7 @@ export function FloatingDock<T extends string>({
   activeTab,
   onSelect,
   autoHide = true,
+  embedded = false,
   actionButton,
   className = "",
 }: FloatingDockProps<T>) {
@@ -100,9 +102,13 @@ export function FloatingDock<T extends string>({
       transition={DOCK_SPRING}
       style={{
         pointerEvents: isHidden ? "none" : "auto",
-        bottom: "max(0.75rem, env(safe-area-inset-bottom, 0px))",
+        ...(embedded ? {} : { bottom: "max(0.75rem, env(safe-area-inset-bottom, 0px))" }),
       }}
-      className={`fixed inset-x-3 z-30 mx-auto flex max-w-lg items-center gap-2.5 ${className}`}
+      className={`${
+        embedded
+          ? "relative mx-auto flex w-full max-w-lg items-center gap-2.5"
+          : "fixed inset-x-3 z-30 mx-auto flex max-w-lg items-center gap-2.5"
+      } ${className}`}
       aria-label="Primary navigation"
     >
       <div

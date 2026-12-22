@@ -230,7 +230,7 @@ export function ResponsiveAppShell<T extends string>({
 
           <main
             className={`faserf-touch-scroll flex-1 overflow-y-auto px-3 pt-4 sm:px-5 lg:px-6 ${
-              mobileMiniBar ? "pb-40 lg:pb-6" : "pb-28 lg:pb-6"
+              mobileMiniBar ? "pb-48 lg:pb-6" : "pb-32 lg:pb-6"
             }`}
           >
             {banners && <div className="mb-4 space-y-2.5">{banners}</div>}
@@ -273,14 +273,20 @@ export function ResponsiveAppShell<T extends string>({
         </div>
       )}
 
-      {/* Mobile Mini-Bar + FloatingDock (<=640px) */}
-      {mobileMiniBar && (
-        <div className="pointer-events-none fixed right-0 bottom-[calc(76px+env(safe-area-inset-bottom,0px))] left-0 z-30 px-3 min-[641px]:hidden">
-          <div className="pointer-events-auto">{mobileMiniBar}</div>
+      {/* Mobile Unified Bottom Stack: Mini-Bar + FloatingDock (<=640px, zero overlap) */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] min-[641px]:hidden">
+        {mobileMiniBar && (
+          <div className="pointer-events-auto mx-auto w-full max-w-lg">{mobileMiniBar}</div>
+        )}
+        <div className="pointer-events-auto">
+          <FloatingDock
+            embedded
+            tabs={dockTabs}
+            activeTab={activeTab}
+            onSelect={onSelectTab}
+            actionButton={dockActionButton}
+          />
         </div>
-      )}
-      <div className="min-[641px]:hidden">
-        <FloatingDock tabs={dockTabs} activeTab={activeTab} onSelect={onSelectTab} actionButton={dockActionButton} />
       </div>
     </div>
   );
