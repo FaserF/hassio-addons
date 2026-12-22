@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import ipaddress
 import logging
+import time
+from collections import OrderedDict
 from typing import Any
 from urllib.parse import urlparse
 
@@ -17,6 +20,100 @@ from .audio_pipeline import MIME_TYPES
 from .auth import AuthPrincipal
 
 _LOGGER = logging.getLogger("media_hub.routes_playback")
+
+_HEADER_CACHE_MAX = 200
+_HEADER_CACHE_TTL_S = 1800.0
+_STREAM_HEADER_CACHE: OrderedDict[str, tuple[float, dict[str, str]]] = OrderedDict()
+
+
+def _is_hls_url(raw_url: str) -> bool:
+    parsed = urlparse(raw_url.strip())
+    low_path = parsed.path.lower()
+    low_q = parsed.query.lower()
+    return ".m3u8" in low_path or "playlist.m3u8" in low_path or "format=hls" in low_q or "m3u8" in low_q
+
+
+def _cache_stream_headers(url: str, headers: dict[str, Any] | None) -> None:
+    if not url or not headers or not isinstance(headers, dict):
+        return
+    clean = {str(k): str(v) for k, v in headers.items() if k and v is not None}
+    if not clean:
+        return
+    _STREAM_HEADER_CACHE[url] = (time.monotonic(), clean)
+    _STREAM_HEADER_CACHE.move_to_end(url)
+    while len(_STREAM_HEADER_CACHE) > _HEADER_CACHE_MAX:
+        _STREAM_HEADER_CACHE.popitem(last=False)
+
+
+def _get_cached_stream_headers(url: str) -> dict[str, str]:
+    entry = _STREAM_HEADER_CACHE.get(url)
+    if not entry:
+        return {}
+    ts, hdrs = entry
+    if time.monotonic() - ts > _HEADER_CACHE_TTL_S:
+        _STREAM_HEADER_CACHE.pop(url, None)
+        return {}
+    return dict(hdrs)
+
+
+async def _transcode_hls_stream(url: str, headers: dict[str, str]) -> StreamingResponse:
+    """Transcode HLS (.m3u8) audio streams via ffmpeg into universal MP3 for WebView/TV/Chromecast."""
+    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error"]
+    if headers:
+        header_blob = "".join(f"{k}: {v}\r\n" for k, v in headers.items())
+        cmd.extend(["-headers", header_blob])
+    cmd.extend(
+        [
+            "-reconnect",
+            "1",
+            "-reconnect_streamed",
+            "1",
+            "-reconnect_delay_max",
+            "5",
+            "-i",
+            url,
+            "-vn",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "192k",
+            "-f",
+            "mp3",
+            "pipe:1",
+        ]
+    )
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            *cmd,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+    except OSError as exc:
+        raise HTTPException(status_code=503, detail=f"ffmpeg unavailable for HLS transcoding: {exc}") from exc
+
+    async def _iter_mp3():
+        assert proc.stdout is not None
+        try:
+            while True:
+                chunk = await proc.stdout.read(65536)
+                if not chunk:
+                    break
+                yield chunk
+        finally:
+            if proc.returncode is None:
+                with contextlib.suppress(ProcessLookupError):
+                    proc.terminate()
+                try:
+                    await asyncio.wait_for(proc.wait(), timeout=2.0)
+                except TimeoutError:
+                    with contextlib.suppress(ProcessLookupError):
+                        proc.kill()
+
+    return StreamingResponse(
+        _iter_mp3(),
+        media_type="audio/mpeg",
+        headers={"cache-control": "no-store", "accept-ranges": "none"},
+    )
 
 
 class PlaybackCommand(BaseModel):
@@ -109,6 +206,7 @@ def build_playback_router(state: Any, get_user: Any) -> APIRouter:
                 stream_url=url,
             )
             if url:
+                _cache_stream_headers(url, ans["result"].get("headers"))
                 await state.cache.cache_stream(
                     canonical_key=ckey,
                     provider=str(ans.get("extension_id") or ""),
@@ -121,10 +219,13 @@ def build_playback_router(state: Any, get_user: Any) -> APIRouter:
 
     @router.get("/api/v1/stream/proxy", dependencies=user_auth)
     async def proxy_audio_stream(url: str, request: Request) -> StreamingResponse:
-        """Proxy upstream audio stream with HTTP Range pass-through for seeking."""
+        """Proxy upstream audio stream with HLS ffmpeg transcode and HTTP Range pass-through."""
         if not _is_safe_public_url(url):
             raise HTTPException(status_code=400, detail="Forbidden or invalid stream URL")
         fwd_headers: dict[str, str] = {"User-Agent": "Revera-Media-Hub/1.0"}
+        fwd_headers.update(_get_cached_stream_headers(url))
+        if _is_hls_url(url):
+            return await _transcode_hls_stream(url, fwd_headers)
         range_hdr = request.headers.get("range")
         if range_hdr:
             fwd_headers["Range"] = range_hdr
@@ -135,6 +236,11 @@ def build_playback_router(state: Any, get_user: Any) -> APIRouter:
         except httpx.HTTPError as exc:
             await client.aclose()
             raise HTTPException(status_code=502, detail=f"Upstream stream error: {exc}") from exc
+        ctype = upstream.headers.get("content-type", "")
+        if "mpegurl" in ctype.lower():
+            await upstream.aclose()
+            await client.aclose()
+            return await _transcode_hls_stream(url, fwd_headers)
         resp_headers: dict[str, str] = {}
         for h in ("content-type", "content-length", "content-range", "accept-ranges", "cache-control"):
             val = upstream.headers.get(h)
@@ -154,7 +260,7 @@ def build_playback_router(state: Any, get_user: Any) -> APIRouter:
             _iter_bytes(),
             status_code=upstream.status_code,
             headers=resp_headers,
-            media_type=upstream.headers.get("content-type", "audio/mpeg"),
+            media_type=ctype or "audio/mpeg",
         )
 
     @router.post("/api/v1/resolve/download", dependencies=user_auth)

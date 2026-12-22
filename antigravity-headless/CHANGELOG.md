@@ -1,13 +1,28 @@
 # Changelog
 
-## 1.4.0 (2026-12-21)
+## 1.4.0 (2026-12-22)
 
-### Features
+### ✨ New Features
 
-- Add optional `enable_model_bridge`, `agx_url`, `agx_api_key`, `enable_agx_relay`, `enable_ha_harness`, and `mcphub_smart_routing` options.
-- Gate HA harness rules/skills/hooks behind `enable_ha_harness` so standalone Oracle/Dell containers no longer receive HA-only skills.
-- Fix MCPHub URL handling to preserve `/mcp/$smart` and auto-wire `/mcp/agx` without adding redundant direct `paseo` entries.
-- Merge optional `agx` gateway models alongside OmniRoute in `sync_omniroute_models.py` and remove legacy `gweb` entries.
+- **antigravity-headless:** Expose CLI history/projects/FTS, local stats, and explicit quota pct ([d14486a67](https://github.com/FaserF/hassio-addons/commit/d14486a67))
+- **addons:** Graduate 5 addons to stable, move epicgamesfree to .dev, sync v6.2 UI, fix whatsapp LID and antigravity cli_updater ([454277ac5](https://github.com/FaserF/hassio-addons/commit/454277ac5))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Parse JSON-encoded workspace_uris cleanly in project names ([d4e0a1ce5](https://github.com/FaserF/hassio-addons/commit/d4e0a1ce5))
+- **antigravity-headless:** Derive TPS/TTFT/cache hit and model labels from live modelBreakdown ([06a65eea1](https://github.com/FaserF/hassio-addons/commit/06a65eea1))
+- **antigravity-headless:** Enforce watchdog resume guards and add graceful shutdown trap ([0f6ecdfbc](https://github.com/FaserF/hassio-addons/commit/0f6ecdfbc))
+
+### ♻️ Code Improvements
+
+- Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
+
+### 🔧 Maintenance
+
+- Sync local updates ([6bb5fca17](https://github.com/FaserF/hassio-addons/commit/6bb5fca17))
+- Sync local updates and template configs ([023fb6fae](https://github.com/FaserF/hassio-addons/commit/023fb6fae))
+- **antigravity-headless:** Align Dockerfile-standalone APP_VERSION to 1.3.4 ([20f36a417](https://github.com/FaserF/hassio-addons/commit/20f36a417))
+- Commit pending local quota_service and web dist updates ([071868504](https://github.com/FaserF/hassio-addons/commit/071868504))
 
 ## 1.3.5 (2026-12-21)
 

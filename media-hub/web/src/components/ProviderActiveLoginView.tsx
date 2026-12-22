@@ -138,6 +138,13 @@ export function ProviderActiveLoginView({
                 const pt = onMapCoords(e.clientX, e.clientY);
                 onSendStreamEvent({ type: "mouse", action: "mouseReleased", ...pt, button: "left", clickCount: 1 });
               }}
+              onTouchStart={(e) => {
+                const t = e.touches[0];
+                if (!t) return;
+                const pt = onMapCoords(t.clientX, t.clientY);
+                onSendStreamEvent({ type: "mouse", action: "mousePressed", ...pt, button: "left", clickCount: 1 });
+                onSendStreamEvent({ type: "mouse", action: "mouseReleased", ...pt, button: "left", clickCount: 1 });
+              }}
               onWheel={(e) => {
                 const pt = onMapCoords(e.clientX, e.clientY);
                 onSendStreamEvent({
@@ -193,8 +200,11 @@ export function ProviderActiveLoginView({
               onClick={() => void onSubmitCookie()}
               className="w-full rounded-full bg-[#1ed760] py-3 text-sm font-bold text-black disabled:opacity-50"
             >
-              {busyProvider === "cookie" ? "Verifying..." : "Sign In Instantly"}
+              {busyProvider === "cookie" ? "Verifying & binding to SSO..." : "Sign In & Bind to SSO"}
             </button>
+            <p className="text-center text-[11px] text-white/45">
+              Saved securely on your server and linked to your HA SSO account across all devices.
+            </p>
           </div>
         </div>
       ) : (

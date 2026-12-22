@@ -49,9 +49,19 @@ def _clean_project(project_id: str | None, workspace_uris: str | None) -> str:
         return pid
     raw_ws = (workspace_uris or "").strip()
     if raw_ws:
-        first = raw_ws.split(",")[0].strip().replace("file://", "").rstrip("/")
+        first = ""
+        if raw_ws.startswith("["):
+            try:
+                arr = json.loads(raw_ws)
+                if isinstance(arr, list) and arr:
+                    first = str(arr[0] or "").strip()
+            except json.JSONDecodeError:
+                first = raw_ws.strip("[]\"' ").split(",")[0].strip()
+        else:
+            first = raw_ws.split(",")[0].strip()
+        first = first.strip("\"' ").replace("file://", "").rstrip("/")
         if first:
-            name = Path(first).name
+            name = Path(first).name.strip("\"' ")
             if name:
                 return name
     return "CLI Project"

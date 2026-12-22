@@ -37,6 +37,7 @@ options:
   execution_mode: "auto"
   allow_turbo_mode: false
   enable_safety_hooks: true
+  enable_faserf_theme: true
   auto_backup_before_edit: true
   enable_ha_mcp: true
   ha_mcp_url: ""
@@ -99,6 +100,7 @@ schema:
   execution_mode: "list(default|accept-edits|auto|turbo|plan)"
   allow_turbo_mode: "bool"
   enable_safety_hooks: "bool"
+  enable_faserf_theme: "bool?"
   auto_backup_before_edit: "bool"
   enable_ha_mcp: "bool"
   ha_mcp_url: "str?"

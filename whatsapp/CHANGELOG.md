@@ -1,10 +1,40 @@
 # Changelog
 
-## 2.3.2 (2026-12-21)
+## 2.3.2 (2026-12-22)
 
-### Changes
+### ✨ New Features
 
-- Use resolveTargetJid across all messaging endpoints to prevent Baileys 7.x LID addressing rejections (smax-invalid 479).
+- **whatsapp:** Add French translation ([#1612](https://github.com/FaserF/hassio-addons/issues/1612)) ([21aa7e738](https://github.com/FaserF/hassio-addons/commit/21aa7e738)) (@jonathan8233perso-creator)
+- **addons:** Graduate 5 addons to stable, move epicgamesfree to .dev, sync v6.2 UI, fix whatsapp LID and antigravity cli_updater ([454277ac5](https://github.com/FaserF/hassio-addons/commit/454277ac5))
+- **ui,pwa:** Sync repo-template v3.0.0 and migrate whatsapp + media-hub to PWA ([4a3f420a6](https://github.com/FaserF/hassio-addons/commit/4a3f420a6))
+- Improve OIDC and HA SSO support ([652a6f8a7](https://github.com/FaserF/hassio-addons/commit/652a6f8a7))
+- **whatsapp:** Update OIDC/RBAC config and translations ([7fabc0ae9](https://github.com/FaserF/hassio-addons/commit/7fabc0ae9))
+- **whatsapp,ui:** Migrate WhatsApp Add-on UI to repo-template React 19 + Tailwind v4 addon-ui ([45ff918a2](https://github.com/FaserF/hassio-addons/commit/45ff918a2))
+- **whatsapp:** Add optional native OIDC (PKCE S256) SSO for Docker and HA add-on ([9d16278e8](https://github.com/FaserF/hassio-addons/commit/9d16278e8))
+
+### 🐛 Bug Fixes
+
+- **whatsapp:** Remove unused Lit files from vendored ui-core (match media-hub pure entry) ([9af0c22cf](https://github.com/FaserF/hassio-addons/commit/9af0c22cf))
+- **whatsapp:** Vendor shared UI modules inside Docker build context (fixes [#1611](https://github.com/FaserF/hassio-addons/issues/1611), FaserF/ha-whatsapp#177) ([756a74f25](https://github.com/FaserF/hassio-addons/commit/756a74f25))
+
+### 🎨 UI / Translations
+
+- **ui:** Adopt @faserf/tokens & @faserf/addon-ui ^2.1.0 in web UIs ([8191fbb11](https://github.com/FaserF/hassio-addons/commit/8191fbb11))
+
+### 📚 Documentation
+
+- **docs:** Fix MD041 and MD001 markdownlint issues ([389f288aa](https://github.com/FaserF/hassio-addons/commit/389f288aa))
+
+### ♻️ Code Improvements
+
+- Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
+
+### 🔧 Maintenance
+
+- **addons:** Sync vendored FaserF tokens to v8.0.6 in media-hub and whatsapp ([2dee92d70](https://github.com/FaserF/hassio-addons/commit/2dee92d70))
+- ⬆️ Update dependency playwright to v1.66.1 ([#1577](https://github.com/FaserF/hassio-addons/issues/1577)) ([57409540d](https://github.com/FaserF/hassio-addons/commit/57409540d))
+- ⬆️ Update dependency fastapi to v0.168.3 ([#1566](https://github.com/FaserF/hassio-addons/issues/1566)) ([5e5d92967](https://github.com/FaserF/hassio-addons/commit/5e5d92967))
+- **v5:** Sync template workflows to @v5 and apply v5 token foundation ([96ce0533e](https://github.com/FaserF/hassio-addons/commit/96ce0533e))
 
 ## 2.3.1 (2026-12-17)
 
