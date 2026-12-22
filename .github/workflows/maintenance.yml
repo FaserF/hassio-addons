@@ -18,5 +18,5 @@ concurrency:
 
 jobs:
   maintenance:
-    uses: FaserF/repo-template/.github/workflows/reusable-maintenance.yml@v6
+    uses: FaserF/repo-template/.github/workflows/reusable-maintenance.yml@v8
     secrets: inherit

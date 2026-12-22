@@ -17,5 +17,5 @@ permissions:
 
 jobs:
   sync-pr:
-    uses: FaserF/repo-template/.github/workflows/reusable-template-sync-pr.yml@v6
+    uses: FaserF/repo-template/.github/workflows/reusable-template-sync-pr.yml@v8
     secrets: inherit

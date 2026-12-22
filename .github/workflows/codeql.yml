@@ -27,6 +27,6 @@ permissions:
 
 jobs:
   codeql:
-    uses: FaserF/repo-template/.github/workflows/reusable-codeql.yml@v6
+    uses: FaserF/repo-template/.github/workflows/reusable-codeql.yml@v8
     with:
       language: "python"

@@ -43,7 +43,7 @@ jobs:
 
   android-aio-apk:
     needs: prepare-version
-    uses: FaserF/repo-template/.github/workflows/reusable-android-apk.yml@v5
+    uses: FaserF/repo-template/.github/workflows/reusable-android-apk.yml@v8
     with:
       project_dir: "media-hub/android-tv"
       apk_filename: "revera-media-hub-aio.apk"

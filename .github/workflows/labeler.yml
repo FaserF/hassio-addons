@@ -13,5 +13,5 @@ permissions:
 
 jobs:
   label:
-    uses: FaserF/repo-template/.github/workflows/reusable-labeler.yml@v6
+    uses: FaserF/repo-template/.github/workflows/reusable-labeler.yml@v8
     secrets: inherit
