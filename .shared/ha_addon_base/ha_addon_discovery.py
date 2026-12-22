@@ -31,7 +31,24 @@ class SupervisorDiscoveryClient:
         self._token = token
 
     def _get_token(self) -> str:
-        return (self._token if self._token is not None else os.environ.get("SUPERVISOR_TOKEN", "")).strip()
+        if self._token is not None:
+            return self._token.strip()
+        sup = os.environ.get("SUPERVISOR_TOKEN", "").strip()
+        if sup:
+            return sup
+        return os.environ.get("AGY_HA_TOKEN", "").strip() or os.environ.get("AGY_CLUSTER_TOKEN", "").strip()
+
+    def _is_remote_ha(self) -> bool:
+        return (
+            self._token is None
+            and not os.environ.get("SUPERVISOR_TOKEN", "").strip()
+            and bool(os.environ.get("AGY_HA_URL", "").strip())
+        )
+
+    def _core_api_base(self) -> str:
+        if self._is_remote_ha():
+            return f"{os.environ['AGY_HA_URL'].strip().rstrip('/')}/api"
+        return f"{self.base_url}/core/api"
 
     def _headers(self) -> dict[str, str]:
         return {
@@ -120,7 +137,7 @@ class SupervisorDiscoveryClient:
         sess = session or aiohttp.ClientSession()
         try:
             async with sess.get(
-                f"{self.base_url}/core/api/services",
+                f"{self._core_api_base()}/services",
                 headers=self._headers(),
                 timeout=aiohttp.ClientTimeout(total=5),
             ) as resp:
@@ -134,15 +151,46 @@ class SupervisorDiscoveryClient:
                 await sess.close()
         return []
 
+    async def discover_remote_cluster(self, session: aiohttp.ClientSession) -> dict[str, dict[str, Any]]:
+        """Query remote ha-agy-headless /api/agy_headless/discovery when SUPERVISOR_TOKEN is absent."""
+        ha_url = os.environ.get("AGY_HA_URL", "").strip().rstrip("/")
+        if not ha_url or not self._get_token():
+            return {}
+        try:
+            async with session.get(
+                f"{ha_url}/api/agy_headless/discovery",
+                headers=self._headers(),
+                timeout=aiohttp.ClientTimeout(total=5),
+            ) as resp:
+                if resp.status == 200:
+                    payload = await resp.json()
+                    if isinstance(payload, dict):
+                        return {
+                            str(k): dict(v)
+                            for k, v in (payload.get("companions") or payload).items()
+                            if isinstance(v, dict)
+                        }
+        except (aiohttp.ClientError, TimeoutError, ValueError) as exc:
+            _LOGGER.debug("Remote cluster discovery failed: %s", exc)
+        return {}
+
     async def discover_companions(self) -> dict[str, dict[str, Any]]:
         """Discover OIDC, MCPHub, Paseo, Agy, and Terminal add-ons in one pass."""
         companions: dict[str, dict[str, Any]] = {}
         async with aiohttp.ClientSession() as session:
-            addons, discoveries, core_services = await asyncio.gather(
-                self.list_addons(session),
-                self.list_discovery_services(session),
-                self.list_core_services(session),
-            )
+            if self._is_remote_ha():
+                remote_found, core_services = await asyncio.gather(
+                    self.discover_remote_cluster(session),
+                    self.list_core_services(session),
+                )
+                companions.update(remote_found)
+                addons, discoveries = [], []
+            else:
+                addons, discoveries, core_services = await asyncio.gather(
+                    self.list_addons(session),
+                    self.list_discovery_services(session),
+                    self.list_core_services(session),
+                )
 
         for svc in discoveries:
             name = str(svc.get("service") or "").strip()

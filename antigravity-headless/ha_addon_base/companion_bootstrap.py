@@ -13,8 +13,45 @@ from typing import Any
 import aiohttp
 
 from .addon_auth import SupervisorOidcAutoConfigurator
+from .addon_auth_config import is_android_native
 from .ha_addon_discovery import SupervisorDiscoveryClient, build_mcp_config, default_addon_hostname
 from .terminal_bridge import TerminalBridge
+
+MIN_COMPANION_PROTOCOL_VERSION = 1
+
+
+async def verify_ha_agy_companion(
+    ha_url: str,
+    token: str,
+    *,
+    min_protocol: int = MIN_COMPANION_PROTOCOL_VERSION,
+) -> dict[str, Any]:
+    """Verify ``ha-agy-headless`` is installed on HA and protocol-compatible."""
+    base = ha_url.strip().rstrip("/")
+    if not base or not token:
+        return {"ok": False, "reason": "missing_ha_credentials"}
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(
+                f"{base}/api/agy_headless/health",
+                headers=headers,
+                timeout=aiohttp.ClientTimeout(total=8),
+            ) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    proto = int(data.get("protocol_version") or 1) if isinstance(data, dict) else 1
+                    return {
+                        "ok": proto >= min_protocol,
+                        "installed": True,
+                        "protocol_version": proto,
+                        "integration_version": data.get("version") if isinstance(data, dict) else None,
+                    }
+                if resp.status == 404:
+                    return {"ok": False, "installed": False, "reason": "integration_not_found"}
+                return {"ok": False, "installed": False, "reason": f"http_{resp.status}"}
+    except (aiohttp.ClientError, TimeoutError, ValueError) as exc:
+        return {"ok": False, "installed": False, "reason": str(exc)}
 
 
 async def _bootstrap(
@@ -72,10 +109,14 @@ async def _bootstrap(
     # Resolve terminal targets (Paseo -> SSH -> VSCode)
     terminals = [asdict(t) for t in TerminalBridge(companions).discover_targets()]
 
-    result = {
+    result: dict[str, Any] = {
         "companions": companions,
         "terminals": terminals,
     }
+    if is_android_native():
+        ha_url = os.environ.get("AGY_HA_URL", "")
+        token = os.environ.get("AGY_HA_TOKEN", "") or os.environ.get("AGY_CLUSTER_TOKEN", "")
+        result["companion_check"] = await verify_ha_agy_companion(ha_url, token)
     if out_file:
         out_path = Path(out_file)
         out_path.parent.mkdir(parents=True, exist_ok=True)

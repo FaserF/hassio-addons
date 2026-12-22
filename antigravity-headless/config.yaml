@@ -31,6 +31,13 @@ ports_description:
   8124/tcp: "Optional Integrated Home Assistant Dev Test Instance"
 options:
   auto_start_remote_control: false
+  auto_start_on_boot: true
+  check_update_on_start: true
+  auto_update_on_start: false
+  power_save_on_battery: true
+  thermal_throttle_c: 42
+  auto_switch_via_cluster: true
+  sync_accounts_on_start: true
   auto_resume_tasks: true
   auto_install_integration: true
   working_directory: "/homeassistant"
@@ -94,6 +101,13 @@ options:
   quotanap_auto_git_wip: true
 schema:
   auto_start_remote_control: "bool"
+  auto_start_on_boot: "bool?"
+  check_update_on_start: "bool?"
+  auto_update_on_start: "bool?"
+  power_save_on_battery: "bool?"
+  thermal_throttle_c: "int(30,65)?"
+  auto_switch_via_cluster: "bool?"
+  sync_accounts_on_start: "bool?"
   auto_resume_tasks: "bool"
   auto_install_integration: "bool"
   working_directory: "str"

@@ -1,0 +1,460 @@
+#!/usr/bin/env python3
+"""agy-ctl: Native Android 17 AVF Debian control CLI (status, OTA update, backup/restore, wake hold, sleep)."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+INSTALL_ROOT = Path(os.environ.get("AGY_INSTALL_ROOT", "/opt/agy-headless"))
+CONFIG_ENV = Path(os.environ.get("AGY_CONFIG_ENV", "/etc/agy-headless/config.env"))
+OPTIONS_JSON = Path(os.environ.get("AGY_OPTIONS_FILE", "/etc/agy-headless/options.json"))
+RUN_DIR = Path(os.environ.get("AGY_RUN_DIR", "/run/agy"))
+WORKSPACE_DIR = Path(os.environ.get("AGY_WORKSPACE_DIR", str(Path.home() / "workspace")))
+SHARED_BACKUP_DIR = Path("/mnt/shared/.agy-backup")
+WAKE_LOCK_FILE = RUN_DIR / "wake_hold.json"
+
+
+def _parse_duration(spec: str) -> int:
+    s = spec.strip().lower()
+    if s.endswith("h"):
+        return int(float(s[:-1]) * 3600)
+    if s.endswith("m"):
+        return int(float(s[:-1]) * 60)
+    if s.endswith("s"):
+        return int(float(s[:-1]))
+    return int(float(s))
+
+
+def _load_env_map() -> dict[str, str]:
+    env: dict[str, str] = {}
+    if CONFIG_ENV.is_file():
+        for line in CONFIG_ENV.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            env[k.strip()] = v.strip().strip('"').strip("'")
+    env.update(os.environ)
+    return env
+
+
+def _redact_config(text: str) -> str:
+    redacted: list[str] = []
+    secret_tokens = ("TOKEN", "SECRET", "KEY", "PASSWORD")
+    for line in text.splitlines():
+        if "=" in line and not line.strip().startswith("#"):
+            k, v = line.split("=", 1)
+            if any(tok in k.upper() for tok in secret_tokens) and v.strip():
+                redacted.append(f"{k}=<REDACTED>")
+                continue
+        redacted.append(line)
+    return "\n".join(redacted) + "\n"
+
+
+def _collect_workspace_manifest(include_patches: bool = True) -> list[dict[str, Any]]:
+    manifest: list[dict[str, Any]] = []
+    if not WORKSPACE_DIR.is_dir():
+        return manifest
+    for entry in sorted(WORKSPACE_DIR.iterdir()):
+        if not entry.is_dir() or not (entry / ".git").exists():
+            continue
+        remote = subprocess.run(
+            ["git", "-C", str(entry), "remote", "get-url", "origin"],
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout.strip()
+        branch = subprocess.run(
+            ["git", "-C", str(entry), "rev-parse", "--abbrev-ref", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout.strip()
+        diff_stat = subprocess.run(
+            ["git", "-C", str(entry), "status", "--porcelain"],
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout.strip()
+        item: dict[str, Any] = {
+            "name": entry.name,
+            "remote": remote,
+            "branch": branch,
+            "dirty": bool(diff_stat),
+        }
+        if include_patches and diff_stat:
+            patch = subprocess.run(
+                ["git", "-C", str(entry), "diff", "HEAD"],
+                capture_output=True,
+                text=True,
+                check=False,
+            ).stdout
+            item["patch"] = patch[:262144]
+        manifest.append(item)
+    return manifest
+
+
+def _post_cluster_event(path: str, payload: dict[str, Any]) -> bool:
+    env = _load_env_map()
+    ha_url = env.get("AGY_HA_URL", "").strip().rstrip("/")
+    token = (env.get("AGY_CLUSTER_TOKEN") or env.get("AGY_HA_TOKEN") or "").strip()
+    if not ha_url or not token:
+        return False
+    req = urllib.request.Request(
+        f"{ha_url}{path}",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            return 200 <= resp.status < 300
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return False
+
+
+def cmd_join(args: argparse.Namespace) -> int:
+    """Persist HA cluster credentials, verify companion protocol, and report online."""
+    env = _load_env_map()
+    ha_url = (args.ha_url or env.get("AGY_HA_URL") or "").strip().rstrip("/")
+    token = (args.cluster_token or env.get("AGY_CLUSTER_TOKEN") or env.get("AGY_HA_TOKEN") or "").strip()
+    import platform
+
+    node_id = (args.node_id or env.get("AGY_NODE_ID") or platform.node() or "agy-android").strip()
+    if not ha_url or not token:
+        print(json.dumps({"ok": False, "reason": "missing_ha_url_or_cluster_token"}))
+        return 1
+    lines = [
+        'AGY_RUNTIME_TARGET="android17_debian"',
+        f'AGY_HA_URL="{ha_url}"',
+        f'AGY_CLUSTER_TOKEN="{token}"',
+        f'AGY_NODE_ID="{node_id}"',
+    ]
+    if not args.dry_run:
+        CONFIG_ENV.parent.mkdir(parents=True, exist_ok=True)
+        CONFIG_ENV.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        try:
+            os.chmod(CONFIG_ENV, 0o600)
+        except OSError:
+            pass
+    health_ok = False
+    if not args.dry_run:
+        req = urllib.request.Request(
+            f"{ha_url}/api/agy_headless/health",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                health_ok = 200 <= resp.status < 300
+        except (urllib.error.URLError, TimeoutError, OSError):
+            health_ok = False
+    state_ok = (
+        False
+        if args.dry_run
+        else _post_cluster_event(
+            "/api/agy_headless/node/state",
+            {
+                "node_id": node_id,
+                "state": "online",
+                "reason": "agy_ctl_join",
+                "dirty_repos": sum(1 for r in _collect_workspace_manifest(False) if r.get("dirty")),
+            },
+        )
+    )
+    status_payload = {
+        "ok": True if args.dry_run else (health_ok or state_ok),
+        "node_id": node_id,
+        "ha_url": ha_url,
+        "health_ok": health_ok,
+        "state_reported": state_ok,
+        "dry_run": bool(args.dry_run),
+        "timestamp": int(time.time()),
+    }
+    bootstrap_dir = Path("/mnt/shared/Download/.agy-bootstrap")
+    if not args.dry_run and bootstrap_dir.parent.is_dir():
+        try:
+            bootstrap_dir.mkdir(parents=True, exist_ok=True)
+            (bootstrap_dir / "status.json").write_text(json.dumps(status_payload, indent=2), encoding="utf-8")
+        except OSError:
+            pass
+    print(json.dumps(status_payload, indent=2))
+    return 0 if status_payload["ok"] else 1
+
+
+def cmd_status(args: argparse.Namespace) -> int:
+    ver_file = INSTALL_ROOT / "current" / "VERSION"
+    version = ver_file.read_text(encoding="utf-8").strip() if ver_file.is_file() else "unknown"
+    wake_active = False
+    wake_until = 0.0
+    if WAKE_LOCK_FILE.is_file():
+        try:
+            wd = json.loads(WAKE_LOCK_FILE.read_text(encoding="utf-8"))
+            wake_until = float(wd.get("until") or 0.0)
+            wake_active = wake_until > time.time()
+        except (OSError, ValueError):
+            pass
+    info = {
+        "version": version,
+        "runtime_target": "android17_debian",
+        "workspace": str(WORKSPACE_DIR),
+        "wake_hold_active": wake_active,
+        "wake_hold_remaining_sec": max(0, int(wake_until - time.time())) if wake_active else 0,
+        "repos": len(_collect_workspace_manifest(include_patches=False)),
+    }
+    if args.json:
+        print(json.dumps(info, indent=2))
+    else:
+        for k, v in info.items():
+            print(f"{k}: {v}")
+    return 0
+
+
+def cmd_backup(args: argparse.Namespace) -> int:
+    payload: dict[str, Any] = {
+        "node_id": _load_env_map().get("AGY_NODE_ID") or os.uname().nodename,
+        "timestamp": int(time.time()),
+        "quick": bool(args.quick),
+        "config_redacted": _redact_config(CONFIG_ENV.read_text(encoding="utf-8")) if CONFIG_ENV.is_file() else "",
+        "workspace_manifest": _collect_workspace_manifest(include_patches=not args.quick),
+    }
+    backup_dir = SHARED_BACKUP_DIR if SHARED_BACKUP_DIR.parent.is_dir() else RUN_DIR / "backups"
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    out_file = backup_dir / "latest-backup.json"
+    out_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    uploaded = _post_cluster_event("/api/agy_headless/backup", payload)
+    print(json.dumps({"ok": True, "local_path": str(out_file), "cluster_uploaded": uploaded}))
+    return 0
+
+
+def cmd_restore(args: argparse.Namespace) -> int:
+    source = Path(args.file) if args.file else SHARED_BACKUP_DIR / "latest-backup.json"
+    if not source.is_file():
+        print(json.dumps({"ok": False, "reason": f"backup not found: {source}"}))
+        return 1
+    data = json.loads(source.read_text(encoding="utf-8"))
+    manifest = data.get("workspace_manifest") or []
+    restored = 0
+    WORKSPACE_DIR.mkdir(parents=True, exist_ok=True)
+    for item in manifest:
+        if not isinstance(item, dict) or not item.get("remote") or not item.get("name"):
+            continue
+        dest = WORKSPACE_DIR / str(item["name"])
+        if not dest.exists():
+            res = subprocess.run(["git", "clone", str(item["remote"]), str(dest)], check=False)
+            if res.returncode == 0:
+                restored += 1
+    print(json.dumps({"ok": True, "restored_repos": restored, "total_in_manifest": len(manifest)}))
+    return 0
+
+
+def cmd_wake(args: argparse.Namespace) -> int:
+    RUN_DIR.mkdir(parents=True, exist_ok=True)
+    if args.wake_action == "hold":
+        secs = _parse_duration(args.duration)
+        until = time.time() + secs
+        WAKE_LOCK_FILE.write_text(json.dumps({"until": until, "duration_sec": secs}), encoding="utf-8")
+        print(json.dumps({"ok": True, "wake_hold_sec": secs, "until": int(until)}))
+        return 0
+    if args.wake_action == "release":
+        WAKE_LOCK_FILE.unlink(missing_ok=True)
+        print(json.dumps({"ok": True, "wake_hold_active": False}))
+        return 0
+    active = False
+    remaining = 0
+    if WAKE_LOCK_FILE.is_file():
+        try:
+            wd = json.loads(WAKE_LOCK_FILE.read_text(encoding="utf-8"))
+            remaining = max(0, int(float(wd.get("until") or 0.0) - time.time()))
+            active = remaining > 0
+        except (OSError, ValueError):
+            pass
+    print(json.dumps({"ok": True, "wake_hold_active": active, "remaining_sec": remaining}))
+    return 0
+
+
+def cmd_sleep(_args: argparse.Namespace) -> int:
+    sys.path.insert(0, str(INSTALL_ROOT / "current"))
+    try:
+        from ha_addon_base.heartbeat_mutex import release_all_locks
+
+        release_all_locks(RUN_DIR / "locks", reason="sleeping_idle")
+    except Exception:
+        pass
+    cmd_backup(argparse.Namespace(quick=True))
+    _post_cluster_event(
+        "/api/agy_headless/node/state",
+        {
+            "node_id": _load_env_map().get("AGY_NODE_ID") or os.uname().nodename,
+            "state": "sleeping_idle",
+            "reason": "manual_sleep",
+            "dirty_repos": sum(1 for r in _collect_workspace_manifest(False) if r.get("dirty")),
+        },
+    )
+    subprocess.run(["sync"], check=False)
+    if shutil.which("systemctl"):
+        subprocess.run(["sudo", "systemctl", "poweroff"], check=False)
+    return 0
+
+
+def cmd_update(_args: argparse.Namespace) -> int:
+    sys.path.insert(0, str(INSTALL_ROOT / "current"))
+    from ha_addon_base.release_cache import AndroidOTAManager
+
+    mgr = AndroidOTAManager(INSTALL_ROOT)
+
+    async def _do_update() -> int:
+        import httpx
+
+        async with httpx.AsyncClient() as client:
+            resp = await client.get(mgr.latest_release_url(), timeout=15.0)
+            if resp.status_code != 200:
+                print(json.dumps({"ok": False, "reason": f"github_http_{resp.status_code}"}))
+                return 1
+            rel = resp.json()
+            tag = str(rel.get("tag_name") or "").lstrip("v")
+            assets = {a["name"]: a["browser_download_url"] for a in rel.get("assets", []) if isinstance(a, dict)}
+            if mgr.asset_name not in assets:
+                print(json.dumps({"ok": False, "reason": "asset_missing", "tag": tag}))
+                return 1
+            print(json.dumps({"ok": True, "available_version": tag, "asset_url": assets[mgr.asset_name]}))
+            return 0
+
+    return asyncio.run(_do_update())
+
+
+def cmd_check_update(args: argparse.Namespace) -> int:
+    """Run universal non-blocking agy CLI update check (optional --auto-install)."""
+    env = _load_env_map()
+    ver_file = INSTALL_ROOT / "current" / "VERSION"
+    local_ver = ver_file.read_text(encoding="utf-8").strip() if ver_file.is_file() else "unknown"
+    auto_install = bool(args.auto_install or env.get("AGY_AUTO_UPDATE_ON_START", "false").lower() in ("1", "true", "yes"))
+    import platform
+
+    arch = "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64"
+    url = f"https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_{arch}.json"
+    result: dict[str, Any] = {
+        "ok": True,
+        "installed_bundle_version": local_ver,
+        "arch": arch,
+        "auto_install": auto_install,
+        "update_available": False,
+        "latest": None,
+    }
+    if not args.dry_run:
+        try:
+            with urllib.request.urlopen(url, timeout=8) as resp:
+                manifest = json.loads(resp.read().decode("utf-8", errors="replace"))
+            latest = str(manifest.get("version") or "").strip().lstrip("v")
+            result["latest"] = latest or None
+            result["update_available"] = bool(latest and latest != local_ver)
+        except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+            result["ok"] = False
+            result["error"] = str(exc)
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+def cmd_run_remote(_args: argparse.Namespace) -> int:
+    env = _load_env_map()
+    if env.get("AGY_CHECK_UPDATE_ON_START", "true").lower() in ("1", "true", "yes"):
+        cmd_check_update(argparse.Namespace(auto_install=False, dry_run=False))
+    agy_bin = shutil.which("agy") or shutil.which("agy-bin")
+    if agy_bin:
+        os.execv(agy_bin, [agy_bin, "remote-control", "--headless"])
+    print("agy binary not installed yet; staying alive for cluster sync", flush=True)
+    while True:
+        time.sleep(60)
+
+
+def cmd_serve_webui(_args: argparse.Namespace) -> int:
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class _Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            if self.path == "/health":
+                body = json.dumps({"status": "ok", "runtime": "android17_debian"}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            ver_file = INSTALL_ROOT / "current" / "VERSION"
+            ver = ver_file.read_text(encoding="utf-8").strip() if ver_file.is_file() else "1.4.0"
+            html = f"<h1>Antigravity Headless (Android 17 AVF)</h1><p>Version: {ver}</p>".encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(html)
+
+        def log_message(self, format: str, *args: Any) -> None:
+            pass
+
+    HTTPServer(("127.0.0.1", 7681), _Handler).serve_forever()
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="agy-ctl")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_join = sub.add_parser("join")
+    p_join.add_argument("--ha-url", default="")
+    p_join.add_argument("--cluster-token", default="")
+    p_join.add_argument("--node-id", default="")
+    p_join.add_argument("--dry-run", action="store_true")
+    p_join.set_defaults(func=cmd_join)
+
+    p_status = sub.add_parser("status")
+    p_status.add_argument("--json", action="store_true")
+    p_status.set_defaults(func=cmd_status)
+
+    p_backup = sub.add_parser("backup")
+    p_backup.add_argument("--quick", action="store_true")
+    p_backup.set_defaults(func=cmd_backup)
+
+    p_restore = sub.add_parser("restore")
+    p_restore.add_argument("--file", default="")
+    p_restore.set_defaults(func=cmd_restore)
+
+    p_wake = sub.add_parser("wake")
+    p_wake.add_argument("wake_action", choices=["hold", "release", "status"])
+    p_wake.add_argument("duration", nargs="?", default="30m")
+    p_wake.set_defaults(func=cmd_wake)
+
+    p_sleep = sub.add_parser("sleep")
+    p_sleep.set_defaults(func=cmd_sleep)
+
+    p_update = sub.add_parser("update")
+    p_update.set_defaults(func=cmd_update)
+
+    p_chk = sub.add_parser("check-update")
+    p_chk.add_argument("--auto-install", action="store_true")
+    p_chk.add_argument("--dry-run", action="store_true")
+    p_chk.set_defaults(func=cmd_check_update)
+
+    p_remote = sub.add_parser("run-remote")
+    p_remote.set_defaults(func=cmd_run_remote)
+
+    p_webui = sub.add_parser("serve-webui")
+    p_webui.set_defaults(func=cmd_serve_webui)
+
+    args = parser.parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
