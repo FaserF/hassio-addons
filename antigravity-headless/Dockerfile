@@ -124,6 +124,13 @@ RUN git clone --depth 1 --branch "${USAGE_MONITOR_REF}" https://github.com/yuhua
          (cd /usr/local/share/antigravity/usage-monitor && (npm ci --omit=dev || npm install --omit=dev) && (npm run build || true) && npm cache clean --force); \
        fi
 
+# Pin version for Renovate custom tracking
+# renovate: datasource=github-releases depName=devxdh/tokrim
+ARG TOKRIM_VERSION="1.14.1"
+COPY rootfs/usr/local/bin/install-tokrim.sh /usr/local/bin/install-tokrim.sh
+RUN chmod +x /usr/local/bin/install-tokrim.sh \
+    && TOKRIM_PINNED_VERSION="${TOKRIM_VERSION}" /usr/local/bin/install-tokrim.sh
+
 # Pre-install zackruce/antigravity-token-guard (5-layer token-saving & prompt-cache pipeline)
 RUN git clone --depth 1 https://github.com/zackruce/antigravity-token-guard.git /usr/local/share/antigravity/antigravity-token-guard \
     && rm -rf /usr/local/share/antigravity/antigravity-token-guard/.git
