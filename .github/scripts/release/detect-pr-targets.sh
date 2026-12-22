@@ -234,6 +234,13 @@ else
 					fi
 				fi
 
+				# Skip pure dependency manifest/lockfile updates (e.g. requirements.txt like fastapi)
+				# for non-whatsapp Apps; whatsapp has its own stable Baileys rule above.
+				if [ "$App_dir" != "whatsapp" ] && [[ "$file" =~ (^|/)(requirements([^/]*)\.txt|package(-lock)?\.json|yarn\.lock|pnpm-lock\.yaml|pyproject\.toml|uv\.lock|poetry\.lock|Cargo\.(toml|lock)|go\.(mod|sum))$ ]]; then
+					echo "  ⏭️ Skipping $App_dir (dependency manifest/lockfile update: $file)"
+					continue
+				fi
+
 				echo "  ✅ Added $App_dir (Changed file: $file)"
 				[ -z "$AppS" ] && AppS="$App_dir" || AppS="$AppS,$App_dir"
 			else
