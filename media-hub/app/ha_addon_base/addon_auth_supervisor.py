@@ -1,4 +1,4 @@
-"""Supervisor Core API OIDC client auto-registration helper."""
+"""Supervisor Core API auto-configuration helper for hass-oidc-server."""
 
 from __future__ import annotations
 
@@ -99,13 +99,13 @@ class SupervisorOidcAutoConfigurator:
         }
         path = Path(cache_file)
         path.parent.mkdir(parents=True, exist_ok=True)
-        serialized = json.dumps(creds, indent=2)
+        payload = json.dumps(creds, indent=2)
         if os.name != "nt":
             fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                handle.write(serialized)
+                handle.write(payload)
         else:
-            path.write_text(serialized, encoding="utf-8")
+            path.write_text(payload, encoding="utf-8")
         return creds
 
     @staticmethod
