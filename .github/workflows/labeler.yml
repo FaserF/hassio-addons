@@ -2,9 +2,13 @@ name: Labeler
 
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
   issues:
     types: [opened, edited]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -13,5 +17,5 @@ permissions:
 
 jobs:
   label:
-    uses: FaserF/repo-template/.github/workflows/reusable-labeler.yml@v6
+    uses: FaserF/repo-template/.github/workflows/reusable-labeler.yml@v8
     secrets: inherit
