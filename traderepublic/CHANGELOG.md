@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.3.0 (2026-12-22)
+
+> [!IMPORTANT]
+> **ADD-ON IS NOT DEPRECATED:** This companion add-on is **actively maintained and still required** for permanent, restart-safe Trade Republic sessions (24/7 WebSocket keep-alive, QR login, and AWS WAF handling).
+> **INTEGRATION MIGRATION:** The standalone `FaserF/ha-traderepublic` custom integration is **obsolete** — all Trade Republic functionality has moved to **[FaserF/ha-finance-hub](https://github.com/FaserF/ha-finance-hub)**, which auto-detects and uses this add-on **by default** (with direct REST/Push and Cookie fallbacks).
+
+### ✨ New Features
+
+- **traderepublic:** Remove remaining deprecated notices and clarify active companion status for `FaserF/ha-finance-hub`
+- **discovery:** Advertise `finance_hub` alongside `traderepublic` in Supervisor discovery (`config.yaml`)
+- **supervisor_info:** Prefer `custom_components/finance_hub/manifest.json` when reporting the connected integration version
+
+### 📚 Documentation
+
+- **traderepublic:** Update `README.md`, `DOCS.md`, and option translations to point to `FaserF/ha-finance-hub` and mark `ha-traderepublic` as obsolete
+
 ## 3.2.1 (2026-12-20)
 
 > [!CAUTION]
