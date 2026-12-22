@@ -1,71 +1,68 @@
-# Wiki.js Documentation
+# Wiki.js v3 Documentation
 
-Wiki.js for Homeassistant OS
+Wiki.js v3 for Home Assistant OS (`ghcr.io/requarks/wiki:3.11.0`).
 
-The most powerful and extensible open source Wiki software. Make documentation a joy to write using Wiki.js's beautiful and intuitive interface!
+> **Breaking Change in 4.0.0 (Wiki.js 2.x → 3.x):**
+> Wiki.js 3.x drops MariaDB/MySQL support and exclusively uses **PostgreSQL 17/18/19** with extensions `ltree` and `pg_trgm`.
+> There is no web setup wizard — set `admin_email` for the initial boot (Wiki.js 3.11.0 creates the account with default password `12345678`, which must be changed on first login).
 
 ## ⚙️ Configuration
 
-Configure the app via the **Configuration** tab in the Home Assistant App page.
+Configure the app via the **Configuration** tab in Home Assistant.
 
-### Options
+### Internal PostgreSQL Mode (default)
 
 ```yaml
-certfile: fullchain.pem
-keyfile: privkey.pem
+db_mode: internal
+db_name: wiki
+db_user: wikijs
+db_schema: wiki
+admin_email: admin@example.com
+admin_password: "change-me"
 log_level: info
-ssl: true
+ssl: false
 ```
+
+If `db_password` is left empty in `internal` mode, a random password is generated once and persisted at `/data/.internal_pg_password`.
+
+### External PostgreSQL Mode
+
+```yaml
+db_mode: external
+db_host: "postgres.example.local"
+db_port: 5432
+db_name: wiki
+db_user: wikijs
+db_password: "your-db-password"
+db_schema: wiki
+db_ssl: false
+admin_email: admin@example.com
+admin_password: "change-me"
+log_level: info
+ssl: false
+```
+
+Required PostgreSQL extensions on external servers:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS ltree SCHEMA pg_catalog;
+CREATE EXTENSION IF NOT EXISTS pg_trgm SCHEMA pg_catalog;
+```
+
+## 🔄 Automatic Migration from Wiki.js v2 (MariaDB)
+
+When upgrading from v2.x with the `core_mariadb` app running:
+
+1. A full SQL backup of the legacy MariaDB `wiki` database is saved to `/config/backups/wiki_v2_mariadb_<timestamp>.sql`.
+2. After Wiki.js v3 initializes the PostgreSQL schema, `migrate_v2.mjs` imports `groups`, `users`, `userGroups`, `tags`, and `pages` idempotently.
+3. A JSON report is written to `/config/backups/wiki_v2_migration_report_<timestamp>.json`.
+4. The legacy MariaDB database is **never modified or deleted**.
+5. Once completed, `/data/.migrated_from_v2` prevents re-running the migration on future restarts.
 
 ## 📂 Folder Usage
 
-- `/ssl`: Used for SSL certificates (`certfile` and `keyfile`). Required if `ssl: true` is enabled.
-- `/data`: Used for persistent storage of Wiki.js application files, local database, and configurations.
-- `/config/git`: Used for storing Git SSH keys and local repository data. Persistent via `addon_config`.
-
-## 🔗 Git Integration
-
-This App supports Wiki.js Git storage for syncing your wiki content with a Git repository.
-
-### Setup Steps
-
-1. **Generate SSH Key** (optional, for SSH authentication):
-
-   Supported key types: `id_rsa`, `id_ecdsa`, `id_ed25519`.
-
-   Example (Ed25519):
-
-   ```bash
-   ssh-keygen -t ed25519 -f /config/git/ssh/id_ed25519 -N ""
-   ```
-
-   Example (RSA):
-
-   ```bash
-   ssh-keygen -t rsa -b 4096 -f /config/git/ssh/id_rsa -N ""
-   ```
-
-2. **Add Deploy Key** to your Git repository:
-   - Copy the public key from `/config/git/ssh/id_rsa.pub`
-   - Add it as a deploy key with write access in your repository settings
-
-3. **Configure in Wiki.js**:
-   - Go to Administration → Storage → Git
-   - Enable Git storage
-   - Set Repository URI (SSH format: `git@github.com:user/repo.git`)
-   - Set SSH Private Key Path: `/config/git/ssh/id_ed25519` (or `id_rsa` / `id_ecdsa`)
-   - Set Local Repository Path: `/config/git/repo`
-   - Configure sync direction and schedule
-
-### Folder Structure
-
-- `/config/git/ssh/`: SSH keys for Git authentication
-- `/config/git/repo/`: Local Git repository (managed by Wiki.js)
-
-## Requirements
-
-Please ensure that the MariaDB App is installed!
-
-## Support
-
-For issues and feature requests, please use the GitHub repository issues.
+- `/data/postgresql`: Embedded PostgreSQL 18 cluster (used only when `db_mode: internal`).
+- `/data/wiki`: Wiki.js content cache and temporary uploads.
+- `/config/backups`: Automatic MariaDB v2 dumps, migration reports, and pre-reset PostgreSQL backups.
+- `/config/git`: Git SSH keys and local repository storage.
+- `/ssl`: SSL certificates when `ssl: true`.

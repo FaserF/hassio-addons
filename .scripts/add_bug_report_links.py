@@ -38,7 +38,6 @@ ADDON_NAME_MAPPING = {
     "tado_aa": "tado_aa",
     "whatsapp": "whatsapp",
     "wiki.js": "wiki.js",
-    "wiki.js3": "wiki.js3",
 }
 
 

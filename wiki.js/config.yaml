@@ -1,14 +1,14 @@
 ---
 name: Wiki.JS
-version: 3.6.0
+version: 4.0.0
 slug: wiki.js
 image: ghcr.io/faserf/hassio-addons-wiki.js-{arch}
-description: The most powerful and extensible open source Wiki software
+description: The most powerful and extensible open source Wiki software (Wiki.js v3 with PostgreSQL)
 url: https://github.com/FaserF/hassio-addons/tree/master/wiki.js
 arch:
   - amd64
 services:
-  - mysql:need
+  - mysql:want
 map:
   - ssl
   - app_config:rw
@@ -17,10 +17,20 @@ ingress_port: 3010
 init: false
 panel_icon: mdi:wikipedia
 options:
-  ssl: true
+  ssl: false
   certfile: fullchain.pem
   keyfile: privkey.pem
   log_level: "info"
+  db_mode: "internal"
+  db_host: ""
+  db_port: 5432
+  db_name: "wiki"
+  db_user: "wikijs"
+  db_password: ""
+  db_schema: "wiki"
+  db_ssl: false
+  admin_email: ""
+  admin_password: ""
   reset_database: false
   reset_database_confirm: false
 schema:
@@ -28,6 +38,16 @@ schema:
   certfile: str
   keyfile: str
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
+  db_mode: list(internal|external)
+  db_host: str?
+  db_port: port?
+  db_name: str?
+  db_user: str?
+  db_password: password?
+  db_schema: str?
+  db_ssl: bool?
+  admin_email: str?
+  admin_password: password?
   reset_database: bool?
   reset_database_confirm: bool?
 ports:
