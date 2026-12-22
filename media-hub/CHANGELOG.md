@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 (2026-12-22)
+
+### ✨ New Features
+
+- **media-hub:** Add MQTT mutual discovery companion, hybrid Jellyfin/IPTV/Seerr broker routes, and automated launcher backup/restore API.
+
 ## 1.3.2 (2026-12-22)
 
 ### 🐛 Bug Fixes
