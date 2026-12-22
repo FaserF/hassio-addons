@@ -123,8 +123,12 @@ fi
 export AGY_REMOTE_NAME
 
 if [ "${AUTO_START_REMOTE_CONTROL:-false}" = "true" ]; then
-	agy remote-control start --name "${AGY_REMOTE_NAME}" >/dev/null 2>&1 || true
-	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
+	if agy remote-control start --name "${AGY_REMOTE_NAME}" >/dev/null 2>&1; then
+		# Avoid registering a second unnamed Remote Control instance alongside the daemon.
+		tmux kill-session -t agy 2>/dev/null || true
+	else
+		tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
+	fi
 fi
 
 agy --add-dir "${AGY_WORK_DIR}" server start >/tmp/agy-server.log 2>&1 || true
