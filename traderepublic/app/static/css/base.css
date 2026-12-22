@@ -1,34 +1,103 @@
 :root {
+  color-scheme: light dark;
   --faserf-spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --bg: oklch(0.14 0.015 260);
-  --card: oklch(0.19 0.015 260);
-  --card-inner: oklch(0.23 0.015 260);
-  --text: oklch(0.96 0.005 260);
-  --muted: oklch(0.72 0.02 260);
-  --accent: oklch(0.68 0.16 235);
-  --accent-hover: oklch(0.6 0.16 240);
-  --success: oklch(0.72 0.19 150);
-  --danger: oklch(0.65 0.22 25);
-  --border: oklch(1 0 0 / 0.12);
+  --faserf-bg: light-dark(oklch(0.975 0.006 250), oklch(0.145 0.016 255));
+  --faserf-surface: light-dark(oklch(1 0 0), oklch(0.19 0.018 255));
+  --faserf-surface-2: light-dark(oklch(0.955 0.008 250), oklch(0.23 0.020 255));
+  --faserf-text: light-dark(oklch(0.205 0.025 258), oklch(0.955 0.008 250));
+  --faserf-text-muted: light-dark(oklch(0.42 0.024 256), oklch(0.73 0.022 255));
+  --faserf-accent: oklch(0.58 0.17 245);
+  --faserf-ok: light-dark(oklch(0.46 0.14 150), oklch(0.72 0.16 150));
+  --faserf-warn: light-dark(oklch(0.52 0.15 70), oklch(0.79 0.16 75));
+  --faserf-err: light-dark(oklch(0.50 0.19 25), oklch(0.68 0.19 25));
+  --faserf-border: light-dark(oklch(0.86 0.012 252), oklch(1 0 0 / 0.12));
+  --bg: var(--faserf-bg);
+  --card: var(--faserf-surface);
+  --card-inner: var(--faserf-surface-2);
+  --text: var(--faserf-text);
+  --muted: var(--faserf-text-muted);
+  --accent: var(--faserf-accent);
+  --accent-hover: color-mix(in oklch, var(--faserf-accent) 85%, black);
+  --success: var(--faserf-ok);
+  --danger: var(--faserf-err);
+  --border: var(--faserf-border);
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: oklch(0.97 0.005 250);
-    --card: oklch(1 0 0);
-    --card-inner: oklch(0.95 0.008 250);
-    --text: oklch(0.18 0.02 250);
-    --muted: oklch(0.45 0.02 250);
-    --accent: oklch(0.5 0.16 240);
-    --accent-hover: oklch(0.43 0.16 240);
-    --success: oklch(0.48 0.17 150);
-    --danger: oklch(0.52 0.2 25);
-    --border: oklch(0.2 0.02 250 / 0.12);
-  }
+.sunset-card {
+  background: color-mix(in oklch, var(--faserf-accent) 10%, var(--faserf-surface));
+  border: 1px solid color-mix(in oklch, var(--faserf-accent) 32%, var(--faserf-border));
+  border-radius: 14px;
+  padding: 1.25rem 1.35rem;
+  margin-bottom: 1.5rem;
+}
+.sunset-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: color-mix(in oklch, var(--faserf-accent) 22%, transparent);
+  color: var(--faserf-text);
+  margin-bottom: 0.65rem;
+}
+.sunset-card__title {
+  margin: 0 0 0.45rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--faserf-text);
+}
+.sunset-card__body {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--faserf-text-muted);
+}
+.sunset-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.sunset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 180ms var(--faserf-spring), opacity 180ms ease;
+}
+.sunset-btn--primary {
+  background: var(--faserf-accent);
+  color: oklch(0.99 0 0);
+}
+.sunset-btn--secondary {
+  background: var(--faserf-surface-2);
+  color: var(--faserf-text);
+  border: 1px solid var(--faserf-border);
+}
+.companion-details {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--faserf-border);
+  padding-top: 1rem;
+}
+.companion-details__summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--faserf-text-muted);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: var(--bg);
   background-image:
     radial-gradient(at 12% 8%, color-mix(in oklch, var(--accent) 14%, transparent) 0, transparent 42%),

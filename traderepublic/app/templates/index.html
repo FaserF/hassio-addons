@@ -9,15 +9,21 @@
   </head>
 
   <body>
-    <div class="container">
-      <div style="background:#b71c1c;color:#fff;border:3px solid #ff5252;border-radius:10px;padding:18px 20px;margin-bottom:20px;box-shadow:0 4px 16px rgba(183,28,28,0.5);">
-        <h2 style="margin:0 0 8px 0;font-size:20px;">⚠️ END OF LIFE / DEPRECATED ADD-ON — NO FURTHER UPDATES</h2>
-        <p style="margin:4px 0;"><strong>This add-on is deprecated and will no longer receive any updates or bug fixes.</strong></p>
-        <p style="margin:4px 0;">All Trade Republic functionality now runs natively inside the unified <a href="https://github.com/FaserF/ha-finance-hub" target="_blank" rel="noopener noreferrer" style="color:#ffeb3b;font-weight:bold;">FaserF/ha-finance-hub</a> integration.</p>
-      </div>
-      <div class="header">
+    <main class="container" role="main" aria-label="Trade Republic Finance Hub Companion">
+      <section class="sunset-card" role="region" aria-labelledby="sunset-heading">
+        <div class="sunset-card__badge">Unified in Finance Hub</div>
+        <h2 id="sunset-heading" class="sunset-card__title">This standalone add-on has moved to Finance Hub</h2>
+        <p class="sunset-card__body">
+          Trade Republic accounts, positions, cash, savings plans, dividends, timeline, Phone+PIN+2FA/Push login, and companion QR login are now unified inside <strong>FaserF/ha-finance-hub</strong>. Outbound webhooks are retired in favor of native Home Assistant automations.
+        </p>
+        <div class="sunset-card__actions">
+          <a class="sunset-btn sunset-btn--primary" href="/finance-hub" target="_top" rel="noopener noreferrer">Open Finance Hub</a>
+          <a class="sunset-btn sunset-btn--secondary" href="https://github.com/FaserF/ha-finance-hub" target="_blank" rel="noopener noreferrer">Documentation &amp; Setup</a>
+        </div>
+      </section>
+      <header class="header">
         <div style="flex: 1; min-width: 0; margin-right: 0.75rem">
-          <h1 class="title">📈 <span data-i18n="title">Trade Republic Session Provider</span></h1>
+          <h1 class="title"><span data-i18n="title">Trade Republic Session Provider</span></h1>
           <div class="version-pills">
             <a
               class="version-tag"
@@ -27,7 +33,7 @@
               rel="noopener noreferrer"
             >
               <span data-i18n="lbl_addon_version">Add-on</span>:
-              <strong style="color: #cbd5e1" id="hdr-addon-ver"
+              <strong id="hdr-addon-ver"
                 >{% if addon_version and addon_version != '—' %}{% if not
                 addon_version.startswith('v') %}v{% endif %}{{ addon_version }}{% else %}—{% endif
                 %}</strong
@@ -36,12 +42,12 @@
             <a
               class="version-tag"
               id="integration-ver-link"
-              href="https://github.com/FaserF/ha-traderepublic"
+              href="https://github.com/FaserF/ha-finance-hub"
               target="_blank"
               rel="noopener noreferrer"
             >
               <span data-i18n="lbl_integration_version">Integration</span>:
-              <strong style="color: #cbd5e1" id="hdr-int-ver"
+              <strong id="hdr-int-ver"
                 >{% if integration_version and integration_version != '—' %}{% if not
                 integration_version.startswith('v') %}v{% endif %}{{ integration_version }}{% else
                 %}—{% endif %}</strong
@@ -50,22 +56,24 @@
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0">
-          <div class="lang-switcher">
-            <button class="lang-btn" id="lang-en" onclick="setLang('en')">EN</button>
-            <button class="lang-btn" id="lang-de" onclick="setLang('de')">DE</button>
+          <div class="lang-switcher" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn" id="lang-en" aria-label="Switch language to English" onclick="setLang('en')">EN</button>
+            <button type="button" class="lang-btn" id="lang-de" aria-label="Sprache auf Deutsch wechseln" onclick="setLang('de')">DE</button>
           </div>
           {% if is_logged_in and not last_error %}
-          <span class="badge badge-success" data-i18n="connected">● Connected</span>
+          <span class="badge badge-success" role="status" data-i18n="connected">Connected</span>
           {% else %}
-          <span class="badge badge-danger" data-i18n="action_required">● Action Required</span>
+          <span class="badge badge-danger" role="status" data-i18n="action_required">Action Required</span>
           {% endif %}
         </div>
-      </div>
+      </header>
 
       {% include "partials/status_card.html" %}
 
-      <div
-        id="step-login"
+      <details class="companion-details">
+        <summary class="companion-details__summary">Legacy Companion Login (Optional QR / Token Bridge)</summary>
+        <div
+          id="step-login"
         class="{% if (is_logged_in and not last_error) or login_in_progress %}hidden{% endif %}"
         style="margin-top: 1rem"
       >
@@ -268,8 +276,9 @@
         </form>
       </div>
 
-      <div id="result" style="margin-top: 1.5rem; font-size: 0.9rem"></div>
-    </div>
+      <div id="result" style="margin-top: 1.5rem; font-size: 0.9rem" role="status" aria-live="polite"></div>
+      </details>
+    </main>
 
     <script>
       window.TR_INITIAL_STATE = {
