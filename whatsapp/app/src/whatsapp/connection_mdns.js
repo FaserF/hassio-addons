@@ -1,8 +1,5 @@
-import path from 'path';
-import fs from 'fs';
 import { logger } from '../logger.js';
 import { PORT, API_TOKEN } from '../config.js';
-import { getAuthDir } from '../session.js';
 import { SYSTEM_STATE } from '../state.js';
 import { isHANetwork } from '../ha.js';
 
@@ -18,30 +15,19 @@ const DISCOVERY_STATE = {
   lastShouldBroadcast: null,
 };
 
-function getDiscoveryStatus(sessions) {
-  const anyConnected = Array.from(sessions.values()).some((s) => s.isConnected);
+function getDiscoveryStatus() {
   const now = Date.now();
   const integrationActive = now - (SYSTEM_STATE.last_integration_online || 0) < 120000;
 
-  const anyHasCreds = Array.from(sessions.keys()).some((id) =>
-    fs.existsSync(path.join(getAuthDir(id), 'creds.json'))
-  );
-
   // 1. Should we broadcast at all?
-  // Stop broadcasting if already fully set up (has credentials), or if both sides are active.
-  // This prevents spurious "Discovered WhatsApp Integration" popups in HA after restarts.
-  const shouldBroadcast = !anyHasCreds && !(anyConnected && integrationActive);
+  // Keep broadcasting until the Home Assistant integration has actually connected
+  // at least once, so pairing WhatsApp first does not close the discovery window.
+  const shouldBroadcast = !integrationActive;
 
   // 2. Should we include the secret?
-  // Security: Only even consider it on trusted networks.
-  let showSecret = isHANetwork();
-
-  // Hide secret if ALREADY set up (connected or has creds)
-  if (anyConnected) showSecret = false;
-  if (anyHasCreds) showSecret = false;
-
-  // Hide secret if integration is already talking to us
-  if (integrationActive) showSecret = false;
+  // Security: Only consider it on trusted networks and while the HA integration
+  // has not connected yet.
+  const showSecret = isHANetwork() && !integrationActive;
 
   return { shouldBroadcast, showSecret };
 }
