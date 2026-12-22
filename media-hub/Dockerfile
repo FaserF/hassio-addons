@@ -3,7 +3,7 @@ ARG BUILD_FROM=ghcr.io/home-assistant/base-debian:trixie
 FROM node:24-alpine AS web-builder
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.3.0"
+ENV APP_VERSION="1.4.0"
 ENV APP_NAME="Revera Media Hub"
 ENV APP_SLUG="media-hub"
 ENV APP_UNSUPPORTED="false"
@@ -23,7 +23,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8 \
-    APP_VERSION="1.2.2" \
+    APP_VERSION="1.4.0" \
     APP_NAME="Revera Media Hub" \
     APP_SLUG="media-hub" \
     APP_UNSUPPORTED="false" \
@@ -90,6 +90,7 @@ RUN python3 -m venv "${VENV_PATH}" \
         pyyaml \
         aiosqlite \
         aiomysql \
+        paho-mqtt \
         python-multipart
 
 # 3. Copy app, built 120Hz PWA assets, and rootfs

@@ -15,7 +15,9 @@ from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSo
 from fastapi.responses import Response
 
 from .auth import AuthPrincipal, require_principal
+from .routes_backups import build_backups_router
 from .routes_cast import build_cast_router
+from .routes_ecosystem import build_ecosystem_router
 from .routes_extensions import build_extensions_router
 from .routes_library import build_library_router
 from .routes_playback import build_playback_router
@@ -45,6 +47,10 @@ def build_router(state: Any) -> APIRouter:
     router.include_router(build_extensions_router(state, _get_admin))
     router.include_router(build_settings_router(state, _get_user, _get_admin))
     router.include_router(build_cast_router(state, _get_user))
+    router.include_router(build_ecosystem_router(state, _get_user))
+    import os as _os
+    from pathlib import Path
+    router.include_router(build_backups_router(state, _get_user, Path(_os.getenv("DATA_DIR", "/data"))))
 
     @router.get("/api/v1/status", dependencies=user_auth)
     async def get_status(principal: AuthPrincipal = Depends(_get_user)) -> dict[str, Any]:

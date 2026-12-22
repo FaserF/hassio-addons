@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 (2026-12-22)
+
+### ✨ New Features
+
+- **media-hub:** Add MQTT mutual discovery companion (`repo-template` v8 contract) with zero-secret retained announcements and Supervisor `/services/mqtt` auto-configuration.
+- **media-hub:** Add hybrid ecosystem broker routes (`/api/v1/ecosystem/*`) for launcher bootstrap, Jellyfin continue-watching/libraries, Jellyfin IPTV channels/EPG, and Seerr discover/request.
+- **media-hub:** Add automated launcher backup & restore API (`/api/v1/launcher/backups`) with SHA-256 metadata and retention pruning.
+
 ## 1.3.0 (2026-12-21)
 
 ### ✨ New Features
