@@ -9,6 +9,7 @@
 ### 🔧 Maintenance
 
 - **deps:** Update ghcr.io/requarks/wiki docker tag to v3 ([#1598](https://github.com/FaserF/hassio-addons/issues/1598)) ([d51f4a3c3](https://github.com/FaserF/hassio-addons/commit/d51f4a3c3))
+
 ## 3.6.0 (2026-12-17)
 
 ### 🐛 Bug Fixes
