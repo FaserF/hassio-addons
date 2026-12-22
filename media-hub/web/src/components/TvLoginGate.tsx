@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { CheckCircle2, RefreshCw, ShieldCheck, Smartphone, Tv, UserCheck } from "lucide-react";
 import { apiFetch } from "../lib/api";
 import { NonLinearLoader } from "../shared/addon_ui";

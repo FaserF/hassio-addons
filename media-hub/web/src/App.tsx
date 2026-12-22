@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { MotionConfig } from "framer-motion";
+import { MotionConfig } from "motion/react";
 import { Cast, Disc3, Home, Library, ListMusic, QrCode, Search, Sliders, Tv, Users } from "lucide-react";
 import { AppOverlays } from "./components/AppOverlays";
 import { AppTabContent } from "./components/AppTabContent";

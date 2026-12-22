@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "framer-motion": "^15.0.3",
+    "motion": "^15.0.3",
     "lucide-react": "^1.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

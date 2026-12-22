@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Disc3, Play, Search, Sparkles, X } from "lucide-react";
 import { HomeShelf, TrackItem } from "../lib/api";
 import { HorizontalShelf } from "../shared/addon_ui";
