@@ -1,4 +1,4 @@
-"""Configuration and option-loading helpers for add-on OIDC, Ingress, and local auth."""
+"""Configuration and option loaders for standardized add-on authentication."""
 
 from __future__ import annotations
 
