@@ -165,7 +165,7 @@ fi
 if [ -n "${CONFIG_SYNC_REPO}" ]; then
 	SYNC_DIR="/data/config-sync-repo"
 	_SYNC_CLONE_URL="${CONFIG_SYNC_REPO}"
-	if [ -n "${GITHUB_TOKEN:-}" ] && printf '%s' "${_SYNC_CLONE_URL}" | grep -qi '^https://github\.com/'; then
+	if [ -n "${GITHUB_TOKEN:-}" ] && grep -qi '^https://github\.com/' <<<"${_SYNC_CLONE_URL}"; then
 		_SYNC_CLONE_URL="$(printf '%s' "${_SYNC_CLONE_URL}" | sed -E "s|^https://github\.com/|https://x-access-token:${GITHUB_TOKEN}@github.com/|I")"
 	fi
 	if [ -d "${SYNC_DIR}/.git" ]; then
