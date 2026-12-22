@@ -180,6 +180,23 @@ def test_extensions_summary_includes_inline_settings_and_schema(tmp_path: Path) 
     assert items[0]["settings_count"] == 1
 
 
+def test_has_public_streaming_plugin_accepts_dotted_audio_source() -> None:
+    from types import SimpleNamespace
+
+    from app.routes_auth_helpers import has_public_streaming_plugin
+
+    fake_ext = SimpleNamespace(
+        enabled=True,
+        is_private=False,
+        load_error=None,
+        manifest=SimpleNamespace(
+            id="app.myspoti.youtube.echoadapt",
+            actions={"audio.source": object(), "download.source": object()},
+        ),
+    )
+    assert has_public_streaming_plugin({"app.myspoti.youtube.echoadapt": fake_ext}) is True
+
+
 def test_cast_deduplication_local_wins_and_hides_virtual(monkeypatch: object) -> None:
     import httpx
     from app.routes_cast import build_cast_router

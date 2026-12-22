@@ -26,6 +26,7 @@ from .ha_addon_base import SupervisorClient, WebSocketBus, configure_logging, cr
 from .integration_installer import ensure_ha_revera_integration
 from .pass_receiver import PassReceiver
 from .routes import build_router
+from .routes_auth_helpers import has_public_streaming_plugin as _has_public_streaming_plugin
 from .routes_public import build_public_router
 from .routes_settings import apply_runtime_settings, load_runtime_settings
 from .store import ExtensionManager
@@ -120,16 +121,7 @@ class MediaHubState:
 
     def has_public_streaming_plugin(self) -> bool:
         """Return True if an enabled non-account streaming plugin (e.g. YouTube/SoundCloud) is loaded."""
-        for ext in self.extensions.extensions.values():
-            if not ext.enabled or ext.is_private or ext.load_error is not None:
-                continue
-            eid = ext.manifest.id.lower()
-            actions = set(ext.manifest.actions.keys())
-            if ("audio-source" in actions or "search" in actions) and any(
-                tok in eid for tok in ("youtube", "ytm", "soundcloud", "scadify", "lossless", "solidsource", "melzo")
-            ):
-                return True
-        return False
+        return _has_public_streaming_plugin(self.extensions.extensions)
 
     def effective_guest_mode_enabled(self) -> bool:
         """Allow Guest/Public mode when explicitly enabled OR when a public streaming plugin is active."""
