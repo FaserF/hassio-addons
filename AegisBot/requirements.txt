@@ -6,7 +6,7 @@ greenlet==3.5.6
 pydantic-settings==2.16.4
 PyJWT[crypto]==2.15.1
 bcrypt==5.1.0
-python-multipart==0.0.34
+python-multipart==0.0.37
 httpx==0.29.0
 aiogram==3.34.0
 websockets==16.1.1
