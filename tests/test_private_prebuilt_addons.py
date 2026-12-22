@@ -32,10 +32,14 @@ def test_private_prebuilt_dockerfiles_use_buildkit_secret() -> None:
 
 
 def test_entramirror_run_sh_no_redacted_admin_password() -> None:
-    """Verify EntraMirror/run.sh preserves configured first_admin_password instead of literal placeholder."""
+    """Verify EntraMirror preserves configured first_admin_password instead of literal placeholder."""
     run_sh = (REPO_ROOT / "EntraMirror" / "run.sh").read_text(encoding="utf-8")
+    config_sh = (REPO_ROOT / "EntraMirror" / "rootfs" / "usr" / "local" / "lib" / "entramirror" / "config.sh").read_text(
+        encoding="utf-8"
+    )
     assert "REDACTED_SECRET_91040" not in run_sh
-    assert 'export ENTRAMIRROR_FIRST_ADMIN_PASSWORD="$FIRST_ADMIN_PASSWORD"' in run_sh
+    assert "REDACTED_SECRET_91040" not in config_sh
+    assert 'export ENTRAMIRROR_FIRST_ADMIN_PASSWORD="$FIRST_ADMIN_PASSWORD"' in config_sh
 
 
 def test_aegisbot_and_entramirror_graduated_to_stable_root() -> None:
