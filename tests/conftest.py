@@ -5,6 +5,8 @@ from __future__ import annotations
 import contextlib
 import importlib
 
+import pytest
+
 
 def pytest_configure() -> None:
     """Shim habluetooth.util.recover_adapter when removed in newer releases.
@@ -16,3 +18,9 @@ def pytest_configure() -> None:
         util = importlib.import_module("habluetooth.util")
         if not hasattr(util, "recover_adapter"):
             util.recover_adapter = lambda *_args, **_kwargs: None  # type: ignore[attr-defined]
+
+
+@pytest.fixture(autouse=True)
+def configure_event_loop() -> None:
+    """Override plugin async autouse fixture for repo-level sync tests."""
+    return None
