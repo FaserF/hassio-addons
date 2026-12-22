@@ -8,6 +8,7 @@ export { FaserfFooter, type FaserfFooterProps } from "./FaserfFooter";
 export { FloatingDock, type DockTabItem, type FloatingDockProps } from "./FloatingDock";
 export { GlassCard, type GlassCardProps } from "./GlassCard";
 export {
+  useAsyncView,
   useNetworkResilience,
   useOptimisticState,
   usePerformanceEngine,
@@ -15,6 +16,8 @@ export {
   useSilentPolling,
   useTableScrollIndicators,
   useUrlState,
+  type UseAsyncViewOptions,
+  type UseAsyncViewResult,
   type UseNetworkResilienceOptions,
   type UseScrollChromeOptions,
   type UseSilentPollingOptions,
@@ -75,6 +78,7 @@ export {
   type FaserfThemePreference,
 } from "./theme";
 export {
+  AsyncView,
   Card,
   CoreToast,
   DataTable,
@@ -84,6 +88,7 @@ export {
   Stat,
   StatusBanner,
   ThemeSwitch,
+  type AsyncViewProps,
   type CardProps,
   type CoreToastProps,
   type DataTableProps,
@@ -94,9 +99,67 @@ export {
   type StatusBannerProps,
   type ThemeSwitchProps,
 } from "./UiCoreWrappers";
+export {
+  FASERF_MISSING,
+  errorMessage,
+  fmtBytes,
+  fmtCurrency,
+  fmtDate,
+  fmtDateTime,
+  fmtDuration,
+  fmtNumber,
+  fmtPercent,
+  fmtRelative,
+  fmtValue,
+  isAsyncViewState,
+  isMissing,
+  matchAsyncView,
+  resolveAsyncViewState,
+  resolveLocale,
+  type AsyncViewHandlers,
+  type AsyncViewInput,
+  type AsyncViewState,
+  type AsyncViewStatus,
+  type FaserfBytesOptions,
+  type FaserfDateFormatOptions,
+  type FaserfDateInput,
+  type FaserfDurationOptions,
+  type FaserfFormatBase,
+  type FaserfLocaleSource,
+  type FaserfNumberFormatOptions,
+  type FaserfRelativeOptions,
+} from "@faserf/ui-core";
 export { BentoKpiCard, type BentoKpiCardProps } from "./BentoKpiCard";
+export {
+  AreaTimeChart,
+  BarComparisonChart,
+  DonutAllocationChart,
+  Sparkline,
+  type AreaTimeChartProps,
+  type BarComparisonChartProps,
+  type DonutAllocationChartProps,
+  type SparklineProps,
+} from "./Charts";
 export { CommandPalette, type AddonCommandItem, type CommandPaletteProps } from "./CommandPalette";
+export { ConfirmModal, type ConfirmModalProps } from "./ConfirmModal";
+export { ErrorBoundary, type ErrorBoundaryProps } from "./ErrorBoundary";
+export {
+  IssueReporterModal,
+  redactReportText,
+  type IssueReporterModalProps,
+} from "./IssueReporterModal";
+export {
+  LogViewer,
+  type AddonLogEntry,
+  type AddonLogLevel,
+  type LogViewerProps,
+} from "./LogViewer";
+export { MeshBackdrop, type MeshBackdropProps } from "./MeshBackdrop";
 export { PrivacyValue, type PrivacyValueProps } from "./PrivacyValue";
+export { SecretTokenField, type SecretTokenFieldProps } from "./SecretTokenField";
 export { ToastBar, type ToastBarProps } from "./ToastBar";
+export { TreeExplorer, type TreeExplorerProps, type TreeNode } from "./TreeExplorer";
 export { TvShell, type TvNavItem } from "./TvShell";
+export { UnsavedChangesBanner, type UnsavedChangesBannerProps } from "./UnsavedChangesBanner";
 export { UpdateBanner, type PendingUpdateItem, type UpdateBannerProps } from "./UpdateBanner";
+export { initTelegramMiniAppChrome, usePwaInstall } from "./usePwaInstall";
