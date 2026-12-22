@@ -39,7 +39,17 @@ def _seed_cli_dir(tmp_path: Path) -> Path:
         [
             ("c1", "Fix login", "OAuth bug", 12, "2026-12-20T10:00:00Z", "file:///repo/app", "IDLE", "my-app", "agy"),
             ("c2", "Empty chat", "", 0, "0001-01-01 00:00:00+00:00", "", "IDLE", "default-cli-project", ""),
-            ("c3", "HA dashboard", "Add card", 5, "2026-12-21T08:30:00Z", "file:///config", "IDLE", "default-cli-project", ""),
+            (
+                "c3",
+                "HA dashboard",
+                "Add card",
+                5,
+                "2026-12-21T08:30:00Z",
+                "file:///config",
+                "IDLE",
+                "default-cli-project",
+                "",
+            ),
         ],
     )
     conn.executemany(
@@ -57,7 +67,9 @@ def _seed_cli_dir(tmp_path: Path) -> Path:
     (tdir / "transcript.jsonl").write_text(
         json.dumps({"role": "user", "text": "Hello from transcript", "timestamp": "2026-12-21T08:30:00Z"})
         + "\n"
-        + json.dumps({"role": "assistant", "text": "Hi!", "thinking": "brief thought", "timestamp": "2026-12-21T08:31:00Z"})
+        + json.dumps(
+            {"role": "assistant", "text": "Hi!", "thinking": "brief thought", "timestamp": "2026-12-21T08:31:00Z"}
+        )
         + "\n",
         encoding="utf-8",
     )

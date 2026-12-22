@@ -75,8 +75,7 @@ def list_projects(
         return []
     try:
         rows = conn.execute(
-            "SELECT project_id, workspace_uris, step_count, last_modified_time "
-            "FROM conversation_summaries"
+            "SELECT project_id, workspace_uris, step_count, last_modified_time FROM conversation_summaries"
         ).fetchall()
     except sqlite3.Error as exc:
         logger.warning("Failed reading projects from conversation_summaries: %s", exc)
@@ -261,11 +260,7 @@ def _parse_transcript_messages(fp: Path, limit: int = 200) -> list[dict[str, Any
                 role_raw = str(ev.get("role") or ev.get("type") or "").lower()
                 text = str(ev.get("text") or ev.get("content") or ev.get("message") or "").strip()
                 if isinstance(ev.get("content"), list):
-                    parts = [
-                        str(p.get("text") or "")
-                        for p in ev["content"]
-                        if isinstance(p, dict) and p.get("text")
-                    ]
+                    parts = [str(p.get("text") or "") for p in ev["content"] if isinstance(p, dict) and p.get("text")]
                     text = "\n".join(parts).strip()
                 if not text:
                     continue
@@ -394,8 +389,7 @@ def compute_cli_usage_stats(*, cli_dir: Path | None = None, force: bool = False)
         return {"available": False, "total_sessions": 0, "top_projects": [], "daily_activity": []}
     try:
         rows = conn.execute(
-            "SELECT step_count, last_modified_time, project_id, workspace_uris "
-            "FROM conversation_summaries"
+            "SELECT step_count, last_modified_time, project_id, workspace_uris FROM conversation_summaries"
         ).fetchall()
     except sqlite3.Error as exc:
         logger.warning("Failed computing CLI usage stats: %s", exc)
