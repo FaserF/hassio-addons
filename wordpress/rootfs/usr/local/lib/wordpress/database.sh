@@ -18,8 +18,10 @@ wordpress_setup_ssl_and_db() {
 
 		# Combine host and port for Wordpress config
 		if bashio::var.has_value "${DB_PORT}"; then
+			# shellcheck disable=SC2034
 			DB_HOST_CONFIG="${DB_HOST}:${DB_PORT}"
 		else
+			# shellcheck disable=SC2034
 			DB_HOST_CONFIG="${DB_HOST}"
 			DB_PORT="3306"
 		fi

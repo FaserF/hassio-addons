@@ -26,6 +26,7 @@ imapsync_run_job() {
 
 	DELETE_AFTER=$(bashio::config "jobs[${job}].delete_after_sync" "false")
 	INCLUDE_FOLDERS=$(bashio::config "jobs[${job}].included_folders")
+	# shellcheck disable=SC2034
 	EXCLUDE_FOLDERS=$(bashio::config "jobs[${job}].excluded_folders")
 	MAX_AGE=$(bashio::config "jobs[${job}].max_age" "0")
 	MAX_SIZE=$(bashio::config "jobs[${job}].max_size" "0")

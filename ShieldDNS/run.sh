@@ -251,6 +251,7 @@ _handle_err() {
 trap '_handle_err' ERR
 
 # Define local paths
+# shellcheck disable=SC2034
 COREFILE_PATH="/data/Corefile"
 
 echo "➡️  Starting ShieldDNS Initialization..."

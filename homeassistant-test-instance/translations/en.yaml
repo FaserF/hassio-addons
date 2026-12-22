@@ -74,6 +74,15 @@ configuration:
   custom_integrations:
     name: "Auto-Install Custom Integrations"
     description: "Optional list of GitHub repositories ({repo, ref, domain}) downloaded into custom_components/ on startup."
+    repo:
+      name: "Repository"
+      description: "GitHub repository in owner/repo format."
+    ref:
+      name: "Ref"
+      description: "Branch, tag, or release ref (e.g. main or latest)."
+    domain:
+      name: "Integration Domain"
+      description: "Target folder name under custom_components/."
   extra_configuration_yaml:
     name: "Extra configuration.yaml Block"
     description: "Optional YAML snippet injected idempotently into configuration.yaml after sync (e.g. auth_oidc config)."

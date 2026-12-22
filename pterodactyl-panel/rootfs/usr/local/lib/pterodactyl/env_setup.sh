@@ -30,6 +30,7 @@ pterodactyl_configure_env() {
 
 		echo "[setup] Application Key Generated"
 		cp .env /share/pterodactyl/.env
+		# shellcheck disable=SC2034
 		setup_user=true
 	else
 		echo "Config file exists, skipping first setup of pterodactyl and using existing config from /share/pterodactyl/.env"
@@ -133,7 +134,9 @@ pterodactyl_configure_env() {
 
 	echo ""
 	echo "[setup] Setup database credentials..."
+	# shellcheck disable=SC2154
 	echo "MariaDB informations: ${host} ${port}"
+	# shellcheck disable=SC2154
 	su-exec nginx php artisan p:environment:database --host "${host}" --port "${port}" --username "pterodactyl" --password "${password_mariadb}" --no-interaction
 
 	# Disable SSL for database connection (MariaDB core App doesn't support SSL)

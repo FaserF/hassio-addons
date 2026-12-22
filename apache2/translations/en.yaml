@@ -35,3 +35,18 @@ configuration:
   log_level:
     name: "Log Level"
     description: "Controls the verbosity of the app logs."
+  oauth2_proxy:
+    name: "OAuth2 Proxy"
+    description: "Optional OAuth2/OIDC reverse-proxy authentication settings."
+    enabled:
+      name: "Enable OAuth2 Proxy"
+      description: "Enable OAuth2 Proxy authentication in front of Apache."
+    oidc_auto_configure:
+      name: "OIDC Auto-Configure"
+      description: "Automatically configure OIDC discovery settings from Supervisor."
+    proxy_url:
+      name: "OAuth2 Proxy URL"
+      description: "Internal URL of the OAuth2 Proxy service."
+    bypass_paths:
+      name: "Bypass Paths"
+      description: "Comma-separated URL paths excluded from OAuth2 authentication."

@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # NGINX webroot, site configuration, and PHP-FPM setup helpers.
 
+# shellcheck disable=SC2154
 nginx_setup_webroot_and_php() {
 	rm -rf "$webrootdocker"
 

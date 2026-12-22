@@ -144,7 +144,7 @@ wordpress_install_or_update_site() {
 				# Extract host part (remove protocol and path)
 				URL_HOST="${WORDPRESS_URL#https://}"
 				URL_HOST="${URL_HOST%%/*}"
-				URL_PATH="${WORDPRESS_URL#https://$URL_HOST}"
+				URL_PATH="${WORDPRESS_URL#https://"$URL_HOST"}"
 
 				# Add port 8449 (mapped HTTPS port)
 				WORDPRESS_URL="https://${URL_HOST}:8449${URL_PATH}"
@@ -227,7 +227,7 @@ wordpress_install_or_update_site() {
 			if [[ ! "$WORDPRESS_URL" =~ :[0-9]+(/|$) ]]; then
 				URL_HOST="${WORDPRESS_URL#https://}"
 				URL_HOST="${URL_HOST%%/*}"
-				URL_PATH="${WORDPRESS_URL#https://$URL_HOST}"
+				URL_PATH="${WORDPRESS_URL#https://"$URL_HOST"}"
 				WORDPRESS_URL="https://${URL_HOST}:8449${URL_PATH}"
 				bashio::log.info "Auto-appended HTTPS port 8449 to wordpress_url: ${WORDPRESS_URL}"
 			fi
@@ -254,7 +254,7 @@ wordpress_install_or_update_site() {
 				if [[ ! "$WORDPRESS_URL" =~ :[0-9]+(/|$) ]]; then
 					URL_HOST="${WORDPRESS_URL#https://}"
 					URL_HOST="${URL_HOST%%/*}"
-					URL_PATH="${WORDPRESS_URL#https://$URL_HOST}"
+					URL_PATH="${WORDPRESS_URL#https://"$URL_HOST"}"
 					WORDPRESS_URL="https://${URL_HOST}:8449${URL_PATH}"
 					bashio::log.info "Auto-appended HTTPS port 8449 to wordpress_url: ${WORDPRESS_URL}"
 				fi

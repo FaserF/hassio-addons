@@ -319,7 +319,12 @@ def run_daemon(interval_sec: int = 60) -> None:
     ha_url = os.environ.get("AGY_HA_URL", "").strip().rstrip("/")
     token = (os.environ.get("AGY_CLUSTER_TOKEN") or os.environ.get("AGY_HA_TOKEN") or CLUSTER_API_KEY).strip()
     interval = max(15, int(os.environ.get("AGY_SYNC_INTERVAL_SEC", str(interval_sec))))
-    LOG.info("Cluster sync daemon started (node_id=%s, interval=%ds, ha_configured=%s)", NODE_ID, interval, bool(ha_url and token))
+    LOG.info(
+        "Cluster sync daemon started (node_id=%s, interval=%ds, ha_configured=%s)",
+        NODE_ID,
+        interval,
+        bool(ha_url and token),
+    )
     while True:
         try:
             state: dict[str, Any] = {"node_id": NODE_ID, "state": "online", "ts": int(time.time())}

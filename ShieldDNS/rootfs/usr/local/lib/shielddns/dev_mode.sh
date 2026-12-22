@@ -5,6 +5,7 @@ shielddns_developer_mode() {
 	# ------------------------------------------------------------------------------
 	# 3.5. Developer Mode (Download and Compile Latest Code from GitHub)
 	# ------------------------------------------------------------------------------
+	# shellcheck disable=SC2034
 	BOOTSTRAP_COREDNS_PID=""
 	if bashio::config.true 'developer_mode'; then
 		if command -v coredns >/dev/null 2>&1; then
