@@ -86,18 +86,88 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
     consumption = raw.get("consumption") or {}
     presets = consumption.get("presets") or {}
     active_conv = raw.get("activeConversation") or {}
-    today = raw.get("today") or presets.get("today") or presets.get("day") or {}
+    today_raw = raw.get("today") or presets.get("today") or presets.get("day") or {}
+    today = (
+        today_raw.get("account")
+        if isinstance(today_raw.get("account"), dict)
+        else (today_raw if isinstance(today_raw, dict) else {})
+    )
+    cons_acct = consumption.get("account") if isinstance(consumption.get("account"), dict) else {}
     ctx = raw.get("context") or active_conv.get("context") or {}
+
+    raw_models = raw.get("models") or raw.get("top_models") or raw.get("modelBreakdown") or []
+    if isinstance(raw_models, dict):
+        raw_models = [
+            {"name": k, **(v if isinstance(v, dict) else {"totalTokens": v})}
+            for k, v in raw_models.items()
+        ]
+    norm_models: list[dict[str, Any]] = []
+    for m in raw_models if isinstance(raw_models, list) else []:
+        if not isinstance(m, dict):
+            continue
+        norm_models.append(
+            {
+                **m,
+                "name": m.get("name") or m.get("label") or m.get("model") or m.get("shortName") or "unknown",
+            }
+        )
+
+    # Compute weighted TPS / TTFT / cache hit from modelBreakdown when top-level perf is absent
+    total_model_calls = sum(int(m.get("calls") or 0) for m in norm_models)
+    weighted_tps_num = sum(
+        float(m["avgTokPerSec"]) * int(m.get("calls") or 0)
+        for m in norm_models
+        if isinstance(m.get("avgTokPerSec"), (int, float))
+    )
+    weighted_tps_den = sum(
+        int(m.get("calls") or 0)
+        for m in norm_models
+        if isinstance(m.get("avgTokPerSec"), (int, float))
+    )
+    weighted_ttft_num = sum(
+        float(m["avgTtftSec"]) * 1000.0 * int(m.get("calls") or 0)
+        for m in norm_models
+        if isinstance(m.get("avgTtftSec"), (int, float))
+    )
+    weighted_ttft_den = sum(
+        int(m.get("calls") or 0)
+        for m in norm_models
+        if isinstance(m.get("avgTtftSec"), (int, float))
+    )
+    fallback_tps = round(weighted_tps_num / weighted_tps_den, 1) if weighted_tps_den > 0 else None
+    fallback_ttft = round(weighted_ttft_num / weighted_ttft_den, 0) if weighted_ttft_den > 0 else None
+    fallback_cache = (
+        cons_acct.get("cacheHitPct")
+        if cons_acct.get("cacheHitPct") is not None
+        else (
+            round(
+                sum(float(m["cacheHitPct"]) * int(m.get("calls") or 0) for m in norm_models if isinstance(m.get("cacheHitPct"), (int, float)))
+                / total_model_calls,
+                1,
+            )
+            if total_model_calls > 0
+            and any(isinstance(m.get("cacheHitPct"), (int, float)) for m in norm_models)
+            else None
+        )
+    )
 
     tps = (
         perf.get("tps")
         if perf.get("tps") is not None
-        else (active_conv.get("tps") if active_conv.get("tps") is not None else raw.get("tps"))
+        else (
+            active_conv.get("tps")
+            if active_conv.get("tps") is not None
+            else (raw.get("tps") if raw.get("tps") is not None else fallback_tps)
+        )
     )
     ttft = (
         perf.get("ttftMs")
         if perf.get("ttftMs") is not None
-        else (active_conv.get("ttftMs") if active_conv.get("ttftMs") is not None else raw.get("ttft_ms"))
+        else (
+            active_conv.get("ttftMs")
+            if active_conv.get("ttftMs") is not None
+            else (raw.get("ttft_ms") if raw.get("ttft_ms") is not None else fallback_ttft)
+        )
     )
     cache_hit = (
         perf.get("cacheHitRate")
@@ -105,7 +175,11 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
         else (
             active_conv.get("cacheHitRate")
             if active_conv.get("cacheHitRate") is not None
-            else raw.get("cache_hit_rate_pct")
+            else (
+                raw.get("cache_hit_rate_pct")
+                if raw.get("cache_hit_rate_pct") is not None
+                else fallback_cache
+            )
         )
     )
     ctx_pct = (
@@ -117,10 +191,17 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
             else raw.get("context_usage_pct")
         )
     )
-    models = raw.get("models") or raw.get("top_models") or raw.get("modelBreakdown") or []
-    if isinstance(models, dict):
-        models = [{"name": k, **(v if isinstance(v, dict) else {"totalTokens": v})} for k, v in models.items()]
-    projects = raw.get("projects") or raw.get("top_projects") or consumption.get("topWorkspaces") or []
+    projects_raw = raw.get("projects") or raw.get("top_projects") or consumption.get("topWorkspaces") or []
+    projects: list[dict[str, Any]] = []
+    for p in projects_raw if isinstance(projects_raw, list) else []:
+        if not isinstance(p, dict):
+            continue
+        projects.append(
+            {
+                **p,
+                "name": p.get("name") or p.get("project") or p.get("workspace") or p.get("label") or "CLI Project",
+            }
+        )
 
     return {
         "available": True,
@@ -134,8 +215,8 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
         ),
         "usage_7d": raw.get("last7d") or raw.get("usage_7d") or presets.get("7d") or presets.get("week") or {},
         "usage_30d": raw.get("last30d") or raw.get("usage_30d") or presets.get("30d") or presets.get("month") or {},
-        "top_models": list(models)[:10],
-        "top_projects": list(projects)[:10],
+        "top_models": norm_models[:10],
+        "top_projects": projects[:10],
         "subagent_stats": raw.get("subagents")
         or raw.get("subagent_stats")
         or consumption.get("sourcesBreakdown")
