@@ -330,6 +330,13 @@ export function PlayerProvider({
       <audio
         ref={audioRef}
         preload="auto"
+        playsInline
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onError={() => {
+          setPlaying(false);
+          onNotify("Audio playback failed — try another source or check connection");
+        }}
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
         onDurationChange={(e) => setDuration(e.currentTarget.duration || 0)}
         onProgress={(e) => {
