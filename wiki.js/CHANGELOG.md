@@ -2,19 +2,13 @@
 
 ## 4.0.0 (2026-12-22)
 
-### ⚠️ Breaking Changes
+### ✨ New Features
 
-- **wiki.js:** Upgrade from Wiki.js `2.5.317` (MariaDB) to Wiki.js `3.11.0` (PostgreSQL 18).
-- Remove `.dev/wiki.js3` alpha test app and consolidate into `wiki.js`.
-- Switch `services:` from `mysql:need` to `mysql:want` for optional v2 migration.
+- **wiki.js:** Upgrade to v3.11.0 with internal/external PostgreSQL and auto-migration ([fbf04c09f](https://github.com/FaserF/hassio-addons/commit/fbf04c09f))
 
-### 🚀 Features
+### 🔧 Maintenance
 
-- Build directly on official `ghcr.io/requarks/wiki:3.11.0` (Debian glibc, Node 26, Puppeteer, `tini -s --`).
-- Support both `db_mode: internal` (embedded PostgreSQL 18 with auto-generated persisted password) and `db_mode: external` (PostgreSQL 17/18/19 with optional TLS).
-- Add automated, idempotent v2 MariaDB → v3 PostgreSQL migration (`migrate_v2.mjs`) with full SQL backup and JSON report in `/config/backups/`.
-- Add `admin_email` and `admin_password` options for headless first-boot admin creation.
-
+- **deps:** Update ghcr.io/requarks/wiki docker tag to v3 ([#1598](https://github.com/FaserF/hassio-addons/issues/1598)) ([d51f4a3c3](https://github.com/FaserF/hassio-addons/commit/d51f4a3c3))
 ## 3.6.0 (2026-12-17)
 
 ### 🐛 Bug Fixes
