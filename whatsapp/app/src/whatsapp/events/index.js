@@ -29,6 +29,7 @@ import {
 import { parseIncomingMessageContent } from './message_parser.js';
 import { resolveSenderInfo } from './sender_resolver.js';
 import { handleHaAppCommands } from './app_commands.js';
+import { normalizeJid } from '../../utils/security.js';
 
 startTelegramPolling();
 

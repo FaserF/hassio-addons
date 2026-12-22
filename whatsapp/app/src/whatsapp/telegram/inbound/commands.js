@@ -6,6 +6,8 @@ import {
   getTrackedPinnedMessages,
 } from '../../moderation/commands/admin/content.js';
 import { findConnectedWaSession } from './special_updates.js';
+import { getSession } from '../../../session/registry.js';
+import { sessions } from '../../../session/state.js';
 
 export async function handleUnpinPrefixCommand({
   msg,
