@@ -39,7 +39,8 @@ export function checkWindowExports({ uiDir, error, info }, filename) {
     }
   }
 
-  // Find all window.X = X assignments
+  // Find all window.X = X assignments (skip JS literal keywords)
+  const JS_LITERALS = new Set(['true', 'false', 'null', 'undefined', 'NaN', 'Infinity']);
   for (let i = 0; i < lines.length; i++) {
     const match = lines[i].match(
       /^\s*window\.([a-zA-Z_$][a-zA-Z0-9_$]*)\s*=\s*([a-zA-Z_$][a-zA-Z0-9_$]*)\s*;/
@@ -47,7 +48,7 @@ export function checkWindowExports({ uiDir, error, info }, filename) {
     if (match) {
       const windowProp = match[1];
       const refName = match[2];
-      if (!topLevelDefs.has(refName)) {
+      if (!JS_LITERALS.has(refName) && !topLevelDefs.has(refName)) {
         error(
           filename,
           i + 1,
