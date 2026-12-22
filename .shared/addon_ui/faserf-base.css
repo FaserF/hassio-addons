@@ -13,6 +13,7 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scrollbar-gutter: stable;
+    overflow-x: clip;
     background-color: var(--faserf-bg);
     color: var(--faserf-text);
   }
@@ -20,6 +21,7 @@
   body {
     margin: 0;
     min-height: 100dvh;
+    overflow-x: clip;
     background-color: var(--faserf-bg);
     color: var(--faserf-text);
     font-family: var(--faserf-font-sans);
@@ -86,9 +88,20 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
-  .faserf-num {
+  .faserf-num,
+  .faserf-tabular {
     font-variant-numeric: tabular-nums lining-nums;
     font-feature-settings: "tnum" 1, "lnum" 1;
+  }
+
+  .faserf-glass-refractive {
+    background: var(--faserf-glass-surface-2, var(--faserf-glass-bg));
+    border: 1px solid var(--faserf-glass-border);
+    border-top-color: var(--faserf-glass-specular, var(--faserf-glass-border-strong));
+    border-left-color: var(--faserf-glass-specular, var(--faserf-glass-border-strong));
+    box-shadow: inset 1px 1px 0 var(--faserf-glass-highlight), var(--faserf-shadow-2);
+    backdrop-filter: var(--faserf-glass-blur);
+    -webkit-backdrop-filter: var(--faserf-glass-blur);
   }
 
   /* Density tokens (comfortable default | compact) */

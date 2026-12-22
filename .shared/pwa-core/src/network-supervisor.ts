@@ -198,3 +198,18 @@ export class NetworkSupervisor {
     }
   }
 }
+
+/** Guard helpers for metered/cellular networks before prefetching large media. */
+export function isMeteredNetwork(): boolean {
+  const nav = globalThis.navigator as { connection?: { saveData?: boolean; type?: string; effectiveType?: string } } | undefined;
+  const conn = nav?.connection;
+  if (!conn) return false;
+  if (conn.saveData === true) return true;
+  if (conn.type === "cellular") return true;
+  return conn.effectiveType === "slow-2g" || conn.effectiveType === "2g";
+}
+
+export function canPrefetchMedia(allowOnMetered = false): boolean {
+  if (typeof globalThis.navigator !== "undefined" && globalThis.navigator.onLine === false) return false;
+  return allowOnMetered || !isMeteredNetwork();
+}

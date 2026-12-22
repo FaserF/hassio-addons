@@ -1,6 +1,10 @@
 export * from "./theme";
 export * from "./format";
 export * from "./view-state";
+export * from "./logger";
+export * from "./palette-extractor";
+export * from "./ambient-ribbon";
+export * from "./spoiler-veil";
 export { FaserfAppShell } from "./components/app-shell";
 export { FaserfFooter } from "./components/footer";
 export { FaserfThemeSwitch } from "./components/theme-switch";

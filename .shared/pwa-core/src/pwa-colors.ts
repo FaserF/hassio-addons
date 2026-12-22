@@ -77,3 +77,16 @@ export function faserfPwaColors(eco: FaserfEco = "app"): FaserfPwaColors {
     dark: { themeColor: darkBg, backgroundColor: darkBg },
   };
 }
+
+/** Sync active artwork accent color into `<meta name="theme-color">`. */
+export function syncArtworkThemeColor(hex: string): void {
+  const doc = globalThis.document;
+  if (!doc || !hex) return;
+  let meta = doc.querySelector("meta[name='theme-color']") as HTMLMetaElement | null;
+  if (!meta) {
+    meta = doc.createElement("meta");
+    meta.name = "theme-color";
+    doc.head?.appendChild(meta);
+  }
+  meta.content = hex;
+}

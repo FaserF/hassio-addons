@@ -316,3 +316,43 @@ function isNetworkError(err: unknown): boolean {
     /network error|failed to fetch|load failed/i.test(err.message)
   );
 }
+
+/** Lightweight OPFS / in-memory fallback binary store for offline media caching. */
+export class MediaBlobStore {
+  private readonly fallback = new Map<string, ArrayBuffer>();
+
+  private async opfsDir(): Promise<FileSystemDirectoryHandle | null> {
+    try {
+      const storage = globalThis.navigator?.storage as { getDirectory?: () => Promise<FileSystemDirectoryHandle> } | undefined;
+      return storage?.getDirectory ? await storage.getDirectory() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async put(key: string, data: ArrayBuffer): Promise<void> {
+    const safeKey = key.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const dir = await this.opfsDir();
+    if (!dir) {
+      this.fallback.set(safeKey, data);
+      return;
+    }
+    const handle = await dir.getFileHandle(safeKey, { create: true });
+    const writable = await handle.createWritable();
+    await writable.write(data);
+    await writable.close();
+  }
+
+  async get(key: string): Promise<ArrayBuffer | null> {
+    const safeKey = key.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const dir = await this.opfsDir();
+    if (!dir) return this.fallback.get(safeKey) ?? null;
+    try {
+      const handle = await dir.getFileHandle(safeKey);
+      const file = await handle.getFile();
+      return await file.arrayBuffer();
+    } catch {
+      return null;
+    }
+  }
+}
