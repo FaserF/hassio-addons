@@ -97,10 +97,7 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
 
     raw_models = raw.get("models") or raw.get("top_models") or raw.get("modelBreakdown") or []
     if isinstance(raw_models, dict):
-        raw_models = [
-            {"name": k, **(v if isinstance(v, dict) else {"totalTokens": v})}
-            for k, v in raw_models.items()
-        ]
+        raw_models = [{"name": k, **(v if isinstance(v, dict) else {"totalTokens": v})} for k, v in raw_models.items()]
     norm_models: list[dict[str, Any]] = []
     for m in raw_models if isinstance(raw_models, list) else []:
         if not isinstance(m, dict):
@@ -120,9 +117,7 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
         if isinstance(m.get("avgTokPerSec"), (int, float))
     )
     weighted_tps_den = sum(
-        int(m.get("calls") or 0)
-        for m in norm_models
-        if isinstance(m.get("avgTokPerSec"), (int, float))
+        int(m.get("calls") or 0) for m in norm_models if isinstance(m.get("avgTokPerSec"), (int, float))
     )
     weighted_ttft_num = sum(
         float(m["avgTtftSec"]) * 1000.0 * int(m.get("calls") or 0)
@@ -130,9 +125,7 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
         if isinstance(m.get("avgTtftSec"), (int, float))
     )
     weighted_ttft_den = sum(
-        int(m.get("calls") or 0)
-        for m in norm_models
-        if isinstance(m.get("avgTtftSec"), (int, float))
+        int(m.get("calls") or 0) for m in norm_models if isinstance(m.get("avgTtftSec"), (int, float))
     )
     fallback_tps = round(weighted_tps_num / weighted_tps_den, 1) if weighted_tps_den > 0 else None
     fallback_ttft = round(weighted_ttft_num / weighted_ttft_den, 0) if weighted_ttft_den > 0 else None
@@ -141,12 +134,15 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
         if cons_acct.get("cacheHitPct") is not None
         else (
             round(
-                sum(float(m["cacheHitPct"]) * int(m.get("calls") or 0) for m in norm_models if isinstance(m.get("cacheHitPct"), (int, float)))
+                sum(
+                    float(m["cacheHitPct"]) * int(m.get("calls") or 0)
+                    for m in norm_models
+                    if isinstance(m.get("cacheHitPct"), (int, float))
+                )
                 / total_model_calls,
                 1,
             )
-            if total_model_calls > 0
-            and any(isinstance(m.get("cacheHitPct"), (int, float)) for m in norm_models)
+            if total_model_calls > 0 and any(isinstance(m.get("cacheHitPct"), (int, float)) for m in norm_models)
             else None
         )
     )
@@ -175,11 +171,7 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
         else (
             active_conv.get("cacheHitRate")
             if active_conv.get("cacheHitRate") is not None
-            else (
-                raw.get("cache_hit_rate_pct")
-                if raw.get("cache_hit_rate_pct") is not None
-                else fallback_cache
-            )
+            else (raw.get("cache_hit_rate_pct") if raw.get("cache_hit_rate_pct") is not None else fallback_cache)
         )
     )
     ctx_pct = (
