@@ -13,17 +13,23 @@ UPDATE_MODE=0
 
 for arg in "$@"; do
 	case "$arg" in
-		--check) CHECK_ONLY=1 ;;
-		--update) UPDATE_MODE=1 ;;
-		*) echo "[tokrim] Unknown arg: $arg" >&2; exit 2 ;;
+	--check) CHECK_ONLY=1 ;;
+	--update) UPDATE_MODE=1 ;;
+	*)
+		echo "[tokrim] Unknown arg: $arg" >&2
+		exit 2
+		;;
 	esac
 done
 
 detect_target() {
 	case "$(uname -m)" in
-		x86_64 | amd64) echo "x86_64-unknown-linux-gnu" ;;
-		aarch64 | arm64) echo "aarch64-unknown-linux-gnu" ;;
-		*) echo "Unsupported arch: $(uname -m)" >&2; exit 1 ;;
+	x86_64 | amd64) echo "x86_64-unknown-linux-gnu" ;;
+	aarch64 | arm64) echo "aarch64-unknown-linux-gnu" ;;
+	*)
+		echo "Unsupported arch: $(uname -m)" >&2
+		exit 1
+		;;
 	esac
 }
 

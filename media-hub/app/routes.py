@@ -50,6 +50,7 @@ def build_router(state: Any) -> APIRouter:
     router.include_router(build_ecosystem_router(state, _get_user))
     import os as _os
     from pathlib import Path
+
     router.include_router(build_backups_router(state, _get_user, Path(_os.getenv("DATA_DIR", "/data"))))
 
     @router.get("/api/v1/status", dependencies=user_auth)
