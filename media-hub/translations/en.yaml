@@ -1,4 +1,37 @@
 configuration:
+  jellyfin_api_key:
+    name: Jellyfin API Key
+    description: API key used to authenticate with Jellyfin.
+  jellyfin_iptv_enabled:
+    name: Jellyfin IPTV Enabled
+    description: Enable IPTV integration with Jellyfin.
+  jellyfin_url:
+    name: Jellyfin URL
+    description: Base URL of your Jellyfin server.
+  launcher_backup_max_count:
+    name: Launcher Backup Max Count
+    description: Maximum number of launcher configuration backups to retain.
+  mqtt_discovery_enabled:
+    name: MQTT Discovery Enabled
+    description: Enable Home Assistant MQTT auto-discovery.
+  mqtt_topic_prefix:
+    name: MQTT Topic Prefix
+    description: Topic prefix used for MQTT discovery and state messages.
+  oidc_allowed_emails:
+    name: OIDC Allowed Emails
+    description: Comma-separated list of email addresses allowed via OIDC.
+  oidc_allowed_groups:
+    name: OIDC Allowed Groups
+    description: Comma-separated list of groups allowed via OIDC.
+  oidc_scopes:
+    name: OIDC Scopes
+    description: OAuth/OIDC scopes requested during login.
+  seerr_api_key:
+    name: Seerr API Key
+    description: API key used to authenticate with Overseerr/Jellyseerr.
+  seerr_url:
+    name: Seerr URL
+    description: Base URL of your Overseerr/Jellyseerr instance.
   log_level:
     name: Log Level
     description: Logging verbosity for Media Hub and QuickJS workers.
