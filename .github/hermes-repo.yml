@@ -1,6 +1,8 @@
 # Hermes repository configuration (file line limit guard)
 line_limit:
   exclude:
+    - path: whatsapp/web/src/shared/addon_ui/faserf-tokens.json
+      reason: Generated FaserF design token bundle synced from repo-template (563 lines)
     - path: imapsync/imapsync_script.pl
       reason: "Vendored upstream imapsync Perl script (v2.229); kept unmodified for upstream parity."
     - path: imapsync/imapsync_ref
