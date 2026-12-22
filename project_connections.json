@@ -1,11 +1,11 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-21T01:42:01.093217",
+  "timestamp": "2026-12-22T15:12:19.741346",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "description": "Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-aegisbot-{arch}",
@@ -22,14 +22,17 @@
         "rootfs": [
           "AegisBot/rootfs/usr/bin/aegisbot_integration.sh",
           "AegisBot/rootfs/usr/lib/bashio/app.sh",
-          "AegisBot/rootfs/usr/lib/bashio/banner.sh"
+          "AegisBot/rootfs/usr/lib/bashio/banner.sh",
+          "AegisBot/rootfs/usr/local/lib/aegisbot/bootstrap.sh",
+          "AegisBot/rootfs/usr/local/lib/aegisbot/config.sh",
+          "AegisBot/rootfs/usr/local/lib/aegisbot/download.sh"
         ],
         "translations": ["AegisBot/translations/de.yaml", "AegisBot/translations/en.yaml"]
       }
     },
     "EntraMirror": {
       "name": "EntraMirror",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "description": "Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning for Home Assistant.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-entramirror-{arch}",
@@ -45,7 +48,10 @@
         ],
         "rootfs": [
           "EntraMirror/rootfs/usr/lib/bashio/app.sh",
-          "EntraMirror/rootfs/usr/lib/bashio/banner.sh"
+          "EntraMirror/rootfs/usr/lib/bashio/banner.sh",
+          "EntraMirror/rootfs/usr/local/lib/entramirror/bootstrap.sh",
+          "EntraMirror/rootfs/usr/local/lib/entramirror/config.sh",
+          "EntraMirror/rootfs/usr/local/lib/entramirror/download.sh"
         ],
         "translations": ["EntraMirror/translations/de.yaml", "EntraMirror/translations/en.yaml"]
       }
@@ -67,7 +73,9 @@
         ],
         "rootfs": [
           "ShieldDNS/rootfs/usr/bin/shielddns_integration.sh",
-          "ShieldDNS/rootfs/usr/lib/bashio/banner.sh"
+          "ShieldDNS/rootfs/usr/lib/bashio/banner.sh",
+          "ShieldDNS/rootfs/usr/local/lib/shielddns/config.sh",
+          "ShieldDNS/rootfs/usr/local/lib/shielddns/dev_mode.sh"
         ],
         "translations": ["ShieldDNS/translations/de.yaml", "ShieldDNS/translations/en.yaml"],
         "web_assets": ["ShieldDNS/www/index.html"]
@@ -94,7 +102,7 @@
     },
     "antigravity-headless": {
       "name": "Antigravity Headless",
-      "version": "1.3.4",
+      "version": "1.4.0",
       "description": "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}",
@@ -111,10 +119,12 @@
           "antigravity-headless/rootfs/opt/antigravity-api/addon_auth.py",
           "antigravity-headless/rootfs/opt/antigravity-api/auth.py",
           "antigravity-headless/rootfs/opt/antigravity-api/cache_monitor.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/cli_history.py",
           "antigravity-headless/rootfs/opt/antigravity-api/cli_updater.py",
           "antigravity-headless/rootfs/opt/antigravity-api/config.py",
           "antigravity-headless/rootfs/opt/antigravity-api/insights_collector.py",
           "antigravity-headless/rootfs/opt/antigravity-api/main.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/quota_ranking.py",
           "antigravity-headless/rootfs/opt/antigravity-api/quota_service.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/__init__.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/blackice.py",
@@ -122,18 +132,28 @@
           "antigravity-headless/rootfs/opt/antigravity-api/routers/quotanap.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/runtime.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/scrum.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/routers/sessions.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/status.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/ttyd_proxy.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/usage.py",
           "antigravity-headless/rootfs/opt/antigravity-api/sdk_runner.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_cache_monitor.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/test_cli_history.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_fastapi_app.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_insights_collector.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_omniroute_sync.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_quota_service.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/accounts_quota.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/acp_client.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/acp_meta.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/acp_models.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/acp_sessions.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/acp_timeline.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/acp_transport.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/acp_turns.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/acp_updates.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/app_integrations.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/app_integrations_helpers.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/artifacts.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/cli_capabilities.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/git_ops.py",
@@ -149,8 +169,10 @@
           "antigravity-headless/rootfs/opt/antigravity-mobile/runtime_api.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/runtime_store.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/scrum_api.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/scrum_db.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/scrum_orchestrator.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/scrum_store.py",
+          "antigravity-headless/rootfs/opt/antigravity-mobile/settings_helpers.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/settings_manager.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/test_blackice_and_api.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/test_quotanap.py",
@@ -173,6 +195,10 @@
           "antigravity-headless/rootfs/opt/ha-agy-harness/skills/ha-notifications/SKILL.md",
           "antigravity-headless/rootfs/opt/ha-agy-harness/skills/quotanap/SKILL.md",
           "antigravity-headless/rootfs/usr/lib/bashio/banner.sh",
+          "antigravity-headless/rootfs/usr/local/bin/_agy_quota_probe/__init__.py",
+          "antigravity-headless/rootfs/usr/local/bin/_agy_quota_probe/cloudcode.py",
+          "antigravity-headless/rootfs/usr/local/bin/_agy_quota_probe/family.py",
+          "antigravity-headless/rootfs/usr/local/bin/_agy_quota_probe/tiers.py",
           "antigravity-headless/rootfs/usr/local/bin/agy_generate_api.py",
           "antigravity-headless/rootfs/usr/local/bin/agy_quota_probe.py",
           "antigravity-headless/rootfs/usr/local/bin/agy_watchdog.py",
@@ -180,6 +206,7 @@
           "antigravity-headless/rootfs/usr/local/bin/entrypoint-standalone.sh",
           "antigravity-headless/rootfs/usr/local/bin/entrypoint.sh",
           "antigravity-headless/rootfs/usr/local/bin/install-integration.sh",
+          "antigravity-headless/rootfs/usr/local/bin/install-tokrim.sh",
           "antigravity-headless/rootfs/usr/local/bin/register-discovery.sh",
           "antigravity-headless/rootfs/usr/local/bin/setup-agy-governance.sh",
           "antigravity-headless/rootfs/usr/local/bin/setup-ha-harness.sh",
@@ -334,29 +361,6 @@
         "translations": ["dbf/translations/de.yaml", "dbf/translations/en.yaml"]
       }
     },
-    "epicgamesfree": {
-      "name": "Epic Games Freebies Claimer (Deprecated)",
-      "version": "1.1.0",
-      "description": "[DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-gamesfree Home Assistant integration.",
-      "arch": ["aarch64", "amd64"],
-      "image": "ghcr.io/faserf/hassio-addons-epicgamesfree-{arch}",
-      "files": {
-        "core": [
-          "epicgamesfree/config.yaml",
-          "epicgamesfree/Dockerfile",
-          "epicgamesfree/build.yaml",
-          "epicgamesfree/CHANGELOG.md",
-          "epicgamesfree/README.md",
-          "epicgamesfree/DOCS.md"
-        ],
-        "rootfs": [
-          "epicgamesfree/rootfs/run.sh",
-          "epicgamesfree/rootfs/usr/bin/epic_server.py",
-          "epicgamesfree/rootfs/usr/lib/bashio/banner.sh"
-        ],
-        "translations": ["epicgamesfree/translations/de.yaml", "epicgamesfree/translations/en.yaml"]
-      }
-    },
     "er-dashboard": {
       "name": "ER-Startseite (Dashboard)",
       "version": "1.5.0",
@@ -395,13 +399,17 @@
           "imapsync/README.md",
           "imapsync/DOCS.md"
         ],
-        "rootfs": ["imapsync/rootfs/usr/lib/bashio/banner.sh"],
+        "rootfs": [
+          "imapsync/rootfs/usr/lib/bashio/banner.sh",
+          "imapsync/rootfs/usr/local/lib/imapsync/job_runner.sh",
+          "imapsync/rootfs/usr/local/lib/imapsync/oauth.sh"
+        ],
         "translations": ["imapsync/translations/de.yaml", "imapsync/translations/en.yaml"]
       }
     },
     "komodo": {
       "name": "Komodo",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "description": "A tool to build and deploy software on many servers",
       "arch": ["amd64"],
       "image": "ghcr.io/faserf/hassio-addons-komodo-{arch}",
@@ -419,7 +427,7 @@
     },
     "media-hub": {
       "name": "Revera Media Hub",
-      "version": "1.2.6",
+      "version": "1.4.0",
       "description": "Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-media-hub-{arch}",
@@ -460,7 +468,7 @@
     },
     "nginx": {
       "name": "NGINX",
-      "version": "0.5.3",
+      "version": "0.5.4",
       "description": "Open Source Webserver with PHP and MariaDB (with optional OIDC SSO, Rclone Cloud Mount, and Media Stream Gateway).",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-nginx-{arch}",
@@ -478,7 +486,9 @@
           "nginx/rootfs/usr/bin/webserver_app_integration.sh",
           "nginx/rootfs/usr/lib/bashio/banner.sh",
           "nginx/rootfs/usr/local/bin/setup_cloud_mount.sh",
-          "nginx/rootfs/usr/local/bin/stream_transcoder.py"
+          "nginx/rootfs/usr/local/bin/stream_transcoder.py",
+          "nginx/rootfs/usr/local/lib/nginx/features.sh",
+          "nginx/rootfs/usr/local/lib/nginx/web_setup.sh"
         ],
         "translations": ["nginx/translations/de.yaml", "nginx/translations/en.yaml"]
       }
@@ -505,7 +515,7 @@
     },
     "paseo": {
       "name": "Paseo",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "description": "Autonomous AI Code Studio & Web IDE powered by OmniRoute and OpenCode.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-paseo-{arch}",
@@ -521,7 +531,9 @@
         "rootfs": [
           "paseo/rootfs/etc/nginx/nginx.conf",
           "paseo/rootfs/usr/lib/bashio/banner.sh",
-          "paseo/rootfs/usr/local/bin/patch-paseo-ingress.py"
+          "paseo/rootfs/usr/local/bin/patch-paseo-ingress.py",
+          "paseo/rootfs/usr/local/lib/paseo/config_gen.sh",
+          "paseo/rootfs/usr/local/lib/paseo/opencode_config.sh"
         ],
         "translations": ["paseo/translations/de.yaml", "paseo/translations/en.yaml"]
       }
@@ -562,7 +574,11 @@
         ],
         "rootfs": [
           "pterodactyl-panel/rootfs/usr/lib/bashio/app.sh",
-          "pterodactyl-panel/rootfs/usr/lib/bashio/banner.sh"
+          "pterodactyl-panel/rootfs/usr/lib/bashio/banner.sh",
+          "pterodactyl-panel/rootfs/usr/local/lib/pterodactyl/database.sh",
+          "pterodactyl-panel/rootfs/usr/local/lib/pterodactyl/env_setup.sh",
+          "pterodactyl-panel/rootfs/usr/local/lib/pterodactyl/migrations.sh",
+          "pterodactyl-panel/rootfs/usr/local/lib/pterodactyl/wings.sh"
         ],
         "translations": [
           "pterodactyl-panel/translations/de.yaml",
@@ -661,8 +677,8 @@
     },
     "traderepublic": {
       "name": "Trade Republic Session Keeper (Finance Hub Companion)",
-      "version": "3.2.1",
-      "description": "Optional 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub (survives long HA restarts and handles AWS WAF challenges).",
+      "version": "3.3.0",
+      "description": "Active 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub (standalone ha-traderepublic integration is obsolete).",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-traderepublic-{arch}",
       "files": {
@@ -708,7 +724,7 @@
     },
     "whatsapp": {
       "name": "WhatsApp Gateway",
-      "version": "2.3.1",
+      "version": "2.3.2",
       "description": "Home Assistant WhatsApp App (Baileys/Node.js).",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-whatsapp-{arch}",
@@ -731,6 +747,7 @@
         "translations": [
           "whatsapp/translations/de.yaml",
           "whatsapp/translations/en.yaml",
+          "whatsapp/translations/fr.yaml",
           "whatsapp/translations/it.yaml"
         ]
       }
@@ -781,7 +798,10 @@
           "wordpress/rootfs/etc/nginx/templates/https.conf",
           "wordpress/rootfs/etc/php85/php-fpm.d/www.conf",
           "wordpress/rootfs/usr/lib/bashio/app.sh",
-          "wordpress/rootfs/usr/lib/bashio/banner.sh"
+          "wordpress/rootfs/usr/lib/bashio/banner.sh",
+          "wordpress/rootfs/usr/local/lib/wordpress/database.sh",
+          "wordpress/rootfs/usr/local/lib/wordpress/nginx.sh",
+          "wordpress/rootfs/usr/local/lib/wordpress/setup.sh"
         ],
         "translations": ["wordpress/translations/de.yaml", "wordpress/translations/en.yaml"]
       }
@@ -805,9 +825,38 @@
         "rootfs": [
           ".dev/Alivro/rootfs/usr/bin/alivro_integration.sh",
           ".dev/Alivro/rootfs/usr/lib/bashio/app.sh",
-          ".dev/Alivro/rootfs/usr/lib/bashio/banner.sh"
+          ".dev/Alivro/rootfs/usr/lib/bashio/banner.sh",
+          ".dev/Alivro/rootfs/usr/local/lib/alivro/bootstrap.sh",
+          ".dev/Alivro/rootfs/usr/local/lib/alivro/config.sh",
+          ".dev/Alivro/rootfs/usr/local/lib/alivro/download.sh"
         ],
         "translations": [".dev/Alivro/translations/de.yaml", ".dev/Alivro/translations/en.yaml"]
+      }
+    },
+    "epicgamesfree": {
+      "name": "Epic Games Freebies Claimer (Deprecated)",
+      "version": "1.1.0",
+      "description": "[DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-gamesfree Home Assistant integration.",
+      "arch": ["aarch64", "amd64"],
+      "image": "ghcr.io/faserf/hassio-addons-epicgamesfree-{arch}",
+      "files": {
+        "core": [
+          ".dev/epicgamesfree/config.yaml",
+          ".dev/epicgamesfree/Dockerfile",
+          ".dev/epicgamesfree/build.yaml",
+          ".dev/epicgamesfree/CHANGELOG.md",
+          ".dev/epicgamesfree/README.md",
+          ".dev/epicgamesfree/DOCS.md"
+        ],
+        "rootfs": [
+          ".dev/epicgamesfree/rootfs/run.sh",
+          ".dev/epicgamesfree/rootfs/usr/bin/epic_server.py",
+          ".dev/epicgamesfree/rootfs/usr/lib/bashio/banner.sh"
+        ],
+        "translations": [
+          ".dev/epicgamesfree/translations/de.yaml",
+          ".dev/epicgamesfree/translations/en.yaml"
+        ]
       }
     },
     "solumati": {
@@ -826,7 +875,12 @@
           ".dev/solumati/README.md",
           ".dev/solumati/DOCS.md"
         ],
-        "rootfs": [".dev/solumati/rootfs/usr/lib/bashio/banner.sh"],
+        "rootfs": [
+          ".dev/solumati/rootfs/usr/lib/bashio/banner.sh",
+          ".dev/solumati/rootfs/usr/local/lib/solumati/config.sh",
+          ".dev/solumati/rootfs/usr/local/lib/solumati/database.sh",
+          ".dev/solumati/rootfs/usr/local/lib/solumati/dev_mode.sh"
+        ],
         "translations": [".dev/solumati/translations/de.yaml", ".dev/solumati/translations/en.yaml"]
       }
     },

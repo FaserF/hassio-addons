@@ -158,3 +158,26 @@ def test_present_account_normalization() -> None:
     assert ok_acc["eligible"] is True
     assert ok_acc["gemini_reset"] == "2026-12-20T12:00:00Z"
     assert ok_acc["available_at"] is None
+
+
+def test_watchdog_try_claim_resume_guards() -> None:
+    from agy_watchdog import reset_resume_history, try_claim_resume
+
+    reset_resume_history()
+    conv = "e87e458e-d34e-49b5-a1d3-cf94428445b2"
+    # Too recent or missing age must be rejected
+    assert try_claim_resume(None, 10.0, now=1000.0) is False
+    assert try_claim_resume(conv, None, now=1000.0) is False
+    assert try_claim_resume(conv, 1.5, now=1000.0) is False
+    # First claim succeeds
+    assert try_claim_resume(conv, 5.0, now=1000.0) is True
+    # Cooldown prevents immediate retry (60s loop bug)
+    assert try_claim_resume(conv, 6.0, now=1060.0) is False
+    # Second and third claims succeed after cooldown
+    assert try_claim_resume(conv, 15.0, now=1601.0) is True
+    assert try_claim_resume(conv, 25.0, now=2202.0) is True
+    # Retry cap (3) stops further automatic resumes
+    assert try_claim_resume(conv, 35.0, now=5000.0) is False
+    reset_resume_history(conv)
+    assert try_claim_resume(conv, 35.0, now=5000.0) is True
+    reset_resume_history()

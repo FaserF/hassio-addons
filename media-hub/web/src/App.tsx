@@ -1,19 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { Cast, Copy, Disc3, Home, Library, ListMusic, QrCode, Search, Sliders, Store, Tv, Users } from "lucide-react";
-import { CastModal } from "./components/CastModal";
-import { CollectionView } from "./components/CollectionView";
-import { HomeView } from "./components/HomeView";
-import { ImmersivePlayer } from "./components/ImmersivePlayer";
-import { LibraryView } from "./components/LibraryView";
+import { MotionConfig } from "framer-motion";
+import { Cast, Disc3, Home, Library, ListMusic, QrCode, Search, Sliders, Tv, Users } from "lucide-react";
+import { AppOverlays } from "./components/AppOverlays";
+import { AppTabContent } from "./components/AppTabContent";
 import { MeshBackdrop } from "./components/MeshBackdrop";
 import { DesktopPlayerBar, MobileMiniPlayer } from "./components/PlayerBar";
-import { ProviderLoginModal } from "./components/ProviderLoginModal";
 import { RightDrawer } from "./components/RightDrawer";
-import { SearchView } from "./components/SearchView";
-import { SettingsModal } from "./components/SettingsModal";
-import { ProfileSheet, StorePanel, type StoreRepoInfo } from "./components/StoreAndProfile";
-import { TvLoginGate, TvPairApproveModal } from "./components/TvLoginGate";
+import { type SettingsSubTab } from "./components/SettingsView";
+import { type StoreRepoInfo } from "./components/StoreAndProfile";
+import { TvLoginGate } from "./components/TvLoginGate";
 import { TvView } from "./components/TvView";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { PlayerProvider, usePlayer } from "./context/PlayerContext";
@@ -21,7 +16,6 @@ import { SettingsProvider, useSettings } from "./context/SettingsContext";
 import {
   BASE,
   apiFetch,
-  deleteOpfsTrack,
   listOpfsTracks,
   type AvailableExtension,
   type ExtensionSummary,
@@ -29,16 +23,10 @@ import {
   type TrackItem,
   type UiLook,
 } from "./lib/api";
-import {
-  FaserfFooter,
-  KeyboardShortcutsModal,
-  ModalSheet,
-  OfflineStatusBanner,
-  ResponsiveAppShell,
-  ToastBar,
-} from "./shared/addon_ui";
+import { useMediaHubEffects, useTvPairToken } from "./lib/useMediaHubEffects";
+import { FaserfFooter, OfflineStatusBanner, ResponsiveAppShell, ToastBar } from "./shared/addon_ui";
 
-type Tab = "home" | "search" | "library" | "store";
+type Tab = "home" | "search" | "library" | "settings";
 
 function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
   const { auth, loginModalOpen, setLoginModalOpen, refreshAuth, logout } = useAuth();
@@ -47,7 +35,10 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
 
   const isTvRoute = window.location.pathname.endsWith("/tv") || window.location.pathname.endsWith("/cast-receiver");
   const [tvMode, setTvMode] = useState(isTvRoute);
-  const [tab, setTab] = useState<Tab>(prefs.default_tab || "home");
+  const [tab, setTab] = useState<Tab>(prefs.default_tab === "store" ? "settings" : prefs.default_tab || "home");
+  const [settingsSubTab, setSettingsSubTab] = useState<SettingsSubTab>(
+    prefs.default_tab === "store" ? "store" : "appearance"
+  );
   const [homeLoading, setHomeLoading] = useState(true);
   const [shelves, setShelves] = useState<HomeShelf[]>([]);
   const [recentTracks, setRecentTracks] = useState<TrackItem[]>([]);
@@ -71,24 +62,7 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
   const [linkProvider, setLinkProvider] = useState<"spotify" | "youtube_music" | null>(null);
   const [sessionUrl, setSessionUrl] = useState("");
   const [passQr, setPassQr] = useState<{ invite_uri?: string; qr_png_base64?: string } | null>(null);
-  const [tvPairToken, setTvPairToken] = useState(() => {
-    const param = new URLSearchParams(window.location.search).get("tv_pair") || "";
-    if (param) {
-      sessionStorage.setItem("revera_tv_pair", param);
-      return param;
-    }
-    return sessionStorage.getItem("revera_tv_pair") || "";
-  });
-
-  const clearTvPairToken = useCallback(() => {
-    setTvPairToken("");
-    sessionStorage.removeItem("revera_tv_pair");
-    const u = new URL(window.location.href);
-    if (u.searchParams.has("tv_pair")) {
-      u.searchParams.delete("tv_pair");
-      window.history.replaceState({}, "", `${u.pathname}${u.search}${u.hash}`);
-    }
-  }, []);
+  const { tvPairToken, clearTvPairToken } = useTvPairToken();
 
   const refreshData = useCallback(async () => {
     if (!auth?.authenticated) {
@@ -126,64 +100,53 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
     }
   }, [auth?.authenticated]);
 
-  useEffect(() => {
-    void refreshData();
-  }, [refreshData]);
+  useMediaHubEffects({
+    refreshData,
+    player,
+    uiLook,
+    setIsOnline,
+    setShortcutsOpen,
+    setTab: (next) => {
+      if (next === "store") {
+        setSettingsSubTab("store");
+        setTab("settings");
+      } else {
+        setTab(next);
+      }
+    },
+  });
 
   useEffect(() => {
-    const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const ws = new WebSocket(`${wsProto}//${window.location.host}${BASE}/ws`);
-    ws.onmessage = (ev) => {
-      try {
-        const msg = JSON.parse(ev.data) as { event?: string };
-        if (msg.event === "extensions_changed" || msg.event === "extensions_updated" || msg.event === "pass_received") {
-          void refreshData();
-        }
-      } catch {
-        // ignore invalid frames
-      }
+    const win = window as unknown as Record<string, unknown>;
+    win.__reveraOpenSettingsTab = (sub: string) => {
+      const allowed: SettingsSubTab[] = ["appearance", "playback", "accounts", "store", "system"];
+      const target = allowed.includes(sub as SettingsSubTab) ? (sub as SettingsSubTab) : "appearance";
+      setDrill(null);
+      setSettingsSubTab(target);
+      setTab("settings");
+      setSettingsOpen(false);
     };
-    return () => ws.close();
-  }, [refreshData]);
-
-  useEffect(() => {
-    const onOnline = () => setIsOnline(true);
-    const onOffline = () => setIsOnline(false);
-    window.addEventListener("online", onOnline);
-    window.addEventListener("offline", onOffline);
-    const onKey = (ev: KeyboardEvent) => {
-      const target = ev.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
-      if (ev.key === "?") {
-        ev.preventDefault();
-        setShortcutsOpen((v) => !v);
-      } else if (ev.key === " ") {
-        ev.preventDefault();
-        player.togglePlay();
-      } else if (ev.key === "/") {
-        ev.preventDefault();
-        setTab("search");
-      } else if (ev.key === "n") {
-        player.nextTrack();
-      } else if (ev.key === "p") {
-        player.prevTrack();
-      } else if (ev.key === "m") {
-        player.setVolume(player.volume > 0 ? 0 : 1);
-      }
+    win.__reveraSetPref = (key: string, rawVal: string) => {
+      let val: unknown = rawVal;
+      if (rawVal === "true") val = true;
+      else if (rawVal === "false") val = false;
+      else if (rawVal !== "" && !Number.isNaN(Number(rawVal))) val = Number(rawVal);
+      void updatePrefs({ [key]: val });
     };
-    window.addEventListener("keydown", onKey);
+    win.__reveraTriggerSso = () => {
+      setLinkProvider(null);
+      setLoginModalOpen(true);
+    };
+    win.__reveraLogout = () => {
+      void logout();
+    };
     return () => {
-      window.removeEventListener("online", onOnline);
-      window.removeEventListener("offline", onOffline);
-      window.removeEventListener("keydown", onKey);
+      delete win.__reveraOpenSettingsTab;
+      delete win.__reveraSetPref;
+      delete win.__reveraTriggerSso;
+      delete win.__reveraLogout;
     };
-  }, [player]);
-
-  useEffect(() => {
-    if (uiLook?.colors?.accent) {
-      document.documentElement.style.setProperty("--revera-accent", uiLook.colors.accent);
-    }
-  }, [uiLook]);
+  }, [logout, setLoginModalOpen, updatePrefs]);
 
   const startGroupSession = async () => {
     const res = await apiFetch<{ share_url?: string; token?: string }>("/api/v1/sessions", {
@@ -227,19 +190,35 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
     );
   }
 
-  const navItems = [
+  const openSettings = (sub: SettingsSubTab = "appearance") => {
+    setDrill(null);
+    setSettingsSubTab(sub);
+    setTab("settings");
+    setSettingsOpen(false);
+  };
+
+  const pendingUpdateCount = extensions.filter((e) => Boolean(e.pending_update)).length;
+
+  const dockTabs = [
     { id: "home" as Tab, label: "Home", icon: <Home className="h-4.5 w-4.5" /> },
     { id: "search" as Tab, label: "Search", icon: <Search className="h-4.5 w-4.5" /> },
     { id: "library" as Tab, label: "Library", icon: <Library className="h-4.5 w-4.5" /> },
-    { id: "store" as Tab, label: "Store", icon: <Store className="h-4.5 w-4.5" />, badge: extensions.length || undefined },
   ];
+
+  const navItems = [...dockTabs];
 
   const secondaryNav = [
     { id: "group", label: "Group Session", icon: <Users className="h-4 w-4" />, onClick: () => void startGroupSession() },
     { id: "cast", label: "Cast & AirPlay", icon: <Cast className="h-4 w-4" />, onClick: () => setCastOpen(true) },
     { id: "tv", label: "TV Mode", icon: <Tv className="h-4 w-4" />, onClick: () => setTvMode(true) },
     { id: "qr", label: "Mobile QR Pair", icon: <QrCode className="h-4 w-4" />, onClick: () => void openPassQr() },
-    { id: "settings", label: "Settings", icon: <Sliders className="h-4 w-4" />, onClick: () => setSettingsOpen(true) },
+    {
+      id: "settings",
+      label: "Settings & Store",
+      icon: <Sliders className="h-4 w-4" />,
+      badge: pendingUpdateCount || undefined,
+      onClick: () => openSettings("appearance"),
+    },
   ];
 
   return (
@@ -250,7 +229,7 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
         brandIcon={<Disc3 className="h-5 w-5" />}
         navItems={navItems}
         secondaryNavItems={secondaryNav}
-        dockTabs={navItems}
+        dockTabs={dockTabs}
         activeTab={tab}
         onSelectTab={(next) => {
           setDrill(null);
@@ -317,11 +296,14 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
             </button>
             <button
               type="button"
-              onClick={() => setSettingsOpen(true)}
+              onClick={() => openSettings("appearance")}
               aria-label="Open settings"
-              className="grid h-9 w-9 place-items-center rounded-full bg-white/[0.07] hover:bg-white/[0.14]"
+              className="relative grid h-9 w-9 place-items-center rounded-full bg-white/[0.07] hover:bg-white/[0.14]"
             >
               <Sliders className="h-4 w-4" />
+              {pendingUpdateCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-amber-400" />
+              )}
             </button>
             <button
               type="button"
@@ -388,179 +370,75 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
           ) : undefined
         }
       >
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={drill ? "drill" : tab}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ type: "spring", stiffness: 380, damping: 32 }}
-          >
-        {drill ? (
-          <CollectionView
-            title={drill.title}
-            items={drill.items}
-            onBack={() => setDrill(null)}
-            onPlayTrack={(t, list) => void player.playTrack(t, list)}
-            onEnqueue={player.enqueueTrack}
-          />
-        ) : tab === "home" ? (
-          <HomeView
-            loading={homeLoading}
-            shelves={shelves}
-            recentTracks={recentTracks}
-            offlineTracks={offlineTracks}
-            onPlayTrack={(t) => void player.playTrack(t)}
-            onOpenStore={() => setTab("store")}
-            onOpenSearch={() => setTab("search")}
-          />
-        ) : tab === "search" ? (
-          <SearchView
-            query={query}
-            onQueryChange={setQuery}
-            onPlayTrack={(t, list) => void player.playTrack(t, list)}
-            onEnqueue={player.enqueueTrack}
-            onOpenCollection={(title, items) => setDrill({ title, items })}
-          />
-        ) : tab === "library" ? (
-          <LibraryView
-            likedTracks={likedTracks}
-            recentTracks={recentTracks}
-            offlineTracks={offlineTracks}
-            localTracks={localTracks}
-            onPlayTrack={(t) => void player.playTrack(t)}
-            onPickLocalFolder={(files: FileList | null) => {
-              if (!files) return;
-              const items = Array.from(files).map((f) => ({
-                title: f.name.replace(/\.[^.]+$/, ""),
-                artist: "Local Device",
-                objectUrl: URL.createObjectURL(f),
-              }));
-              setLocalTracks((prev) => [...items, ...prev]);
-              onNotify(`Imported ${items.length} local file(s)`);
-            }}
-            onDeleteOffline={async (name: string) => {
-              await deleteOpfsTrack(name);
-              setOfflineTracks((prev) => prev.filter((x) => x.title !== name));
-              onNotify("Deleted offline track");
-            }}
-            onOpenStore={() => setTab("store")}
-          />
-        ) : (
-          <StorePanel
-            extensions={extensions}
-            availableExtensions={availableExtensions}
-            repos={repos}
-            onRefresh={() => void refreshData()}
-            onAddRepo={async (url) => {
-              await apiFetch("/api/v1/extensions/repos", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ url }),
-              });
-              onNotify("Repository synced");
-              await refreshData();
-            }}
-            onUploadZip={async (file) => {
-              const fd = new FormData();
-              fd.append("file", file);
-              await apiFetch("/api/v1/extensions/upload", { method: "POST", body: fd });
-              onNotify("Extension installed");
-              await refreshData();
-            }}
-            onInstallExtension={async (id) => {
-              await apiFetch("/api/v1/extensions/install", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ id }),
-              });
-              onNotify(`Installed ${id}`);
-              await refreshData();
-            }}
-            onToggleExtension={async (id, enabled) => {
-              await apiFetch(`/api/v1/extensions/${id}/toggle?enabled=${enabled}`, { method: "POST" });
-              await refreshData();
-            }}
-            onApproveUpdate={async (id) => {
-              await apiFetch(`/api/v1/extensions/${id}/approve-update`, { method: "POST" });
-              onNotify("Extension updated");
-              await refreshData();
-            }}
-          />
-        )}
-          </motion.div>
-        </AnimatePresence>
+        <AppTabContent
+          tab={tab}
+          settingsSubTab={settingsSubTab}
+          drill={drill}
+          homeLoading={homeLoading}
+          shelves={shelves}
+          recentTracks={recentTracks}
+          likedTracks={likedTracks}
+          offlineTracks={offlineTracks}
+          localTracks={localTracks}
+          extensions={extensions}
+          availableExtensions={availableExtensions}
+          repos={repos}
+          query={query}
+          prefs={prefs}
+          auth={auth}
+          onSetDrill={setDrill}
+          onSetTab={setTab}
+          onOpenStore={() => openSettings("store")}
+          onSetQuery={setQuery}
+          onSetLocalTracks={setLocalTracks}
+          onSetOfflineTracks={setOfflineTracks}
+          onPlayTrack={(t, list) => void player.playTrack(t, list)}
+          onEnqueue={player.enqueueTrack}
+          onUpdatePrefs={updatePrefs}
+          onLinkProvider={(p) => { setLinkProvider(p); setLoginModalOpen(true); }}
+          onOpenLogin={() => { setLinkProvider(null); setLoginModalOpen(true); }}
+          onOpenPassQr={() => void openPassQr()}
+          onRefreshData={refreshData}
+          onNotify={onNotify}
+        />
         <FaserfFooter repoUrl="https://github.com/FaserF/hassio-addons" />
       </ResponsiveAppShell>
 
-      <ImmersivePlayer
-        open={immersive} onClose={() => setImmersive(false)}
-        track={player.currentTrack} isPlaying={player.playing} colors={player.colors} amoled={prefs.amoled_mode}
-        currentTime={player.currentTime} duration={player.duration} volume={player.volume}
-        shuffle={player.shuffle} repeat={player.repeat} liked={player.liked}
-        onTogglePlay={player.togglePlay} onPrev={player.prevTrack} onNext={player.nextTrack}
-        onSeek={player.seek} onVolumeChange={player.setVolume}
-        onToggleShuffle={player.toggleShuffle} onToggleRepeat={player.toggleRepeat}
-        onToggleLike={() => void player.toggleLike()} onCast={() => setCastOpen(true)}
-        queue={player.queue} onReorderQueue={player.reorderQueue}
-        onSelectTrack={(t) => void player.playTrack(t)} onRemoveQueueItem={player.removeFromQueue}
-        lyricsLines={player.lyrics} romanizationLines={player.romanization} trackInfo={player.trackInfo}
+      <AppOverlays
+        auth={auth}
+        loginModalOpen={loginModalOpen}
+        prefs={prefs}
+        player={player}
+        capabilities={capabilities}
+        immersive={immersive}
+        castOpen={castOpen}
+        settingsOpen={settingsOpen}
+        shortcutsOpen={shortcutsOpen}
+        profileOpen={profileOpen}
+        linkProvider={linkProvider}
+        sessionUrl={sessionUrl}
+        passQr={passQr}
+        tvPairToken={tvPairToken}
+        onSetImmersive={setImmersive}
+        onSetCastOpen={setCastOpen}
+        onSetSettingsOpen={setSettingsOpen}
+        onSetShortcutsOpen={setShortcutsOpen}
+        onSetProfileOpen={setProfileOpen}
+        onSetLoginModalOpen={setLoginModalOpen}
+        onSetLinkProvider={setLinkProvider}
+        onSetSessionUrl={setSessionUrl}
+        onSetPassQr={setPassQr}
+        onSetTvMode={setTvMode}
+        onOpenStore={() => openSettings("store")}
+        onUpdatePrefs={updatePrefs}
+        onRefreshAuth={refreshAuth}
+        onRefreshData={refreshData}
+        onOpenPassQr={openPassQr}
+        onCreateSession={startGroupSession}
+        onLogout={logout}
+        onClearTvPairToken={clearTvPairToken}
+        onNotify={onNotify}
       />
-
-      <CastModal
-        open={castOpen} onClose={() => setCastOpen(false)} currentTrack={player.currentTrack}
-        audioElement={player.audioElement} onOpenTv={() => setTvMode(true)} onNotify={onNotify}
-      />
-      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} prefs={prefs} onUpdatePrefs={updatePrefs} onNotify={onNotify} />
-      <ProviderLoginModal
-        open={loginModalOpen} guestEnabled={Boolean(auth?.public_guest_mode_enabled)}
-        isAuthenticated={Boolean(auth?.authenticated)} initialProvider={linkProvider} oidc={auth?.oidc}
-        onClose={() => { setLoginModalOpen(false); setLinkProvider(null); }}
-        onAuthenticated={async () => { setLinkProvider(null); await refreshAuth(); await refreshData(); }}
-        onShowPassQr={() => void openPassQr()}
-      />
-      <ProfileSheet
-        open={profileOpen}
-        user={auth ? { display_name: auth.display_name, provider: auth.provider, role: auth.role } : null}
-        capabilities={capabilities} sessionUrl={sessionUrl}
-        onClose={() => setProfileOpen(false)}
-        onOpenLogin={() => { setProfileOpen(false); setLinkProvider(null); setLoginModalOpen(true); }}
-        onLinkProvider={(p) => { setProfileOpen(false); setLinkProvider(p); setLoginModalOpen(true); }}
-        onOpenStore={() => { setProfileOpen(false); setTab("store"); }}
-        onOpenSettings={() => { setProfileOpen(false); setSettingsOpen(true); }}
-        onOpenTv={() => { setProfileOpen(false); setTvMode(true); }}
-        onOpenPassQr={() => void openPassQr()} onCreateSession={startGroupSession} onLogout={logout}
-      />
-
-      <KeyboardShortcutsModal
-        open={shortcutsOpen}
-        onClose={() => setShortcutsOpen(false)}
-        shortcuts={[
-          { keys: ["Space"], description: "Play / Pause", group: "Playback" },
-          { keys: ["N", "P"], description: "Next / Previous Track", group: "Playback" },
-          { keys: ["M"], description: "Mute / Unmute", group: "Playback" },
-          { keys: ["/"], description: "Open Search", group: "Navigation" },
-          { keys: ["?"], description: "Toggle Keyboard Shortcuts", group: "General" },
-        ]}
-      />
-
-      <ModalSheet open={Boolean(sessionUrl)} onClose={() => setSessionUrl("")} title="Group Session Share Link">
-        <div className="space-y-3">
-          <div className="break-all rounded-xl bg-white/10 p-3 font-mono text-xs">{sessionUrl}</div>
-          <button type="button" onClick={() => { void navigator.clipboard?.writeText(sessionUrl); onNotify("Link copied"); }} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--revera-accent)] py-2.5 text-sm font-bold text-black">
-            <Copy className="h-4 w-4" /> Copy Link
-          </button>
-        </div>
-      </ModalSheet>
-      <ModalSheet open={Boolean(passQr)} onClose={() => setPassQr(null)} title="Mobile QR Pair">
-        <div className="flex flex-col items-center gap-3 text-center">
-          {passQr?.qr_png_base64 && <img src={`data:image/png;base64,${passQr.qr_png_base64}`} alt="QR Pair" className="h-52 w-52 rounded-2xl bg-white p-2" />}
-          <p className="text-xs text-white/70">Scan with the Revera Android app to transfer session cookies and extensions.</p>
-        </div>
-      </ModalSheet>
-      {auth?.authenticated && tvPairToken && (
-        <TvPairApproveModal token={tvPairToken} displayName={auth.display_name || auth.provider || "Owner"} onApproved={() => { clearTvPairToken(); onNotify("TV signed in!"); }} onCancel={clearTvPairToken} />
-      )}
     </MotionConfig>
   );
 }

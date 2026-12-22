@@ -1,0 +1,337 @@
+/* Mobile Media Queries */
+@media (max-width: 768px) {
+  /* Universal Responsive Text & Button Overflow Protection */
+  .btn,
+  button {
+    white-space: normal !important;
+    word-break: break-word !important;
+    height: auto !important;
+    min-height: 38px !important;
+    max-width: 100% !important;
+    text-align: center !important;
+    padding: 6px 12px !important;
+  }
+
+  .mod-inline-controls,
+  .mod-feature-header,
+  .mod-field-group,
+  .drawer-section,
+  .card,
+  .mod-card {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .mod-field-label,
+  label,
+  .mod-option-label {
+    white-space: normal !important;
+    word-break: break-word !important;
+    max-width: 100% !important;
+  }
+
+  .drawer-title,
+  .mod-hero-title,
+  .mod-feature-title,
+  h1,
+  h2,
+  h3,
+  h4 {
+    word-break: break-word !important;
+    max-width: 100% !important;
+  }
+
+  .drawer-value,
+  .drawer-desc,
+  .mod-feature-desc,
+  code {
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    max-width: 100% !important;
+  }
+
+  .mod-chip-checkbox,
+  label.mod-chip-checkbox {
+    white-space: normal !important;
+    word-break: break-word !important;
+    max-width: 100% !important;
+  }
+
+  .chat-info-drawer {
+    width: 100% !important;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  body {
+    flex-direction: column;
+  }
+
+  .app-layout {
+    flex-direction: column;
+  }
+
+  /* Mobile Sidebar: Prevent collapsed 72px width bug */
+  .sidebar,
+  .sidebar.collapsed {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 !important;
+  }
+
+  /* Restore logo & text hidden by desktop .collapsed mode */
+  .sidebar.collapsed .sidebar-header .logo,
+  .sidebar.collapsed .logo {
+    display: flex !important;
+  }
+
+  .sidebar.collapsed .logo-icon {
+    display: flex !important;
+    font-size: 20px !important;
+  }
+
+  .sidebar.collapsed .logo-text {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .sidebar-header {
+    height: 52px !important;
+    padding: 0 12px !important;
+  }
+
+  .sidebar-toggle-btn {
+    display: none !important;
+  }
+
+  .nav-menu {
+    flex-direction: row !important;
+    padding: 6px 8px !important;
+    gap: 4px !important;
+    width: 100% !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sidebar.collapsed .nav-menu {
+    padding: 6px 8px !important;
+    align-items: stretch !important;
+  }
+
+  .nav-item,
+  .sidebar.collapsed .nav-item {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    height: 40px !important;
+    padding: 8px 12px !important;
+    font-size: 0.85rem !important;
+    gap: 6px !important;
+    min-height: 40px;
+    border-radius: 8px !important;
+  }
+
+  .nav-item span,
+  .sidebar.collapsed .nav-item > span {
+    display: inline-block !important;
+    white-space: nowrap !important;
+    font-size: 12px !important;
+  }
+
+  .sidebar.collapsed .logo-icon {
+    font-size: 20px !important;
+  }
+
+  .sidebar-footer {
+    display: none !important;
+  }
+
+  .main-content {
+    flex: 1 1 auto !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Mobile Top Header: Responsive controls */
+  .top-header {
+    height: auto !important;
+    min-height: 50px !important;
+    padding: 8px 12px !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .header-left {
+    gap: 8px !important;
+  }
+
+  .header-title {
+    font-size: 15px !important;
+  }
+
+  .header-actions {
+    gap: 6px !important;
+    flex-wrap: wrap !important;
+    margin-left: auto;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .session-selector-container {
+    max-width: 150px !important;
+    padding: 4px 8px !important;
+    display: flex !important;
+  }
+
+  .session-label {
+    display: none !important;
+  }
+
+  .session-select {
+    max-width: 120px !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    font-size: 11px !important;
+    padding: 4px !important;
+  }
+
+  .language-selector-container {
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .language-selector-container select {
+    font-size: 11px !important;
+    padding: 4px 6px !important;
+    min-width: 65px !important;
+  }
+
+  .theme-toggle {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 14px !important;
+    display: flex !important;
+  }
+
+  .content-body {
+    padding: 10px !important;
+    padding-bottom: 10px !important;
+    gap: 12px !important;
+    flex: 1 1 auto !important;
+    height: 100% !important;
+    max-height: 100% !important;
+  }
+
+  /* Prevent button text wrapping / overflow across cards */
+  button,
+  .btn,
+  .btn-sm,
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
+    max-width: 100% !important;
+    text-overflow: ellipsis !important;
+    overflow: hidden !important;
+    font-size: 12px !important;
+  }
+
+  /* Hero & Card Headers wrap cleanly on mobile */
+  .mod-hero,
+  .mod-hero-left,
+  .mod-settings-card > div[style*='justify-content:space-between'],
+  .card > div[style*='justify-content:space-between'] {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  /* Mobile Chat Layout: Fullscreen Toggle */
+  .chat-container-layout {
+    height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+  }
+
+  .chat-list-panel {
+    width: 100% !important;
+  }
+
+  .chat-thread-panel {
+    width: 100% !important;
+    display: none;
+  }
+
+  .chat-thread-empty,
+  #chat-thread-empty {
+    display: none !important;
+  }
+
+  /* When chat is open on mobile: Hide top app header & sidebar, show chat thread full-screen */
+  body.chat-open .top-header,
+  body.chat-open .sidebar,
+  body.chat-open .banner {
+    display: none !important;
+  }
+
+  body.chat-open .main-content {
+    height: 100% !important;
+  }
+
+  body.chat-open .content-body {
+    padding: 0 !important;
+    height: 100% !important;
+  }
+
+  body.chat-open .chat-container-layout {
+    height: 100% !important;
+  }
+
+  body.chat-open .chat-list-panel {
+    display: none !important;
+  }
+
+  body.chat-open .chat-thread-panel {
+    display: flex !important;
+  }
+
+  .chat-back-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--text-main);
+    font-size: 1.3rem;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-right: 4px;
+  }
+
+  .chat-back-btn:active {
+    background-color: var(--bg-input);
+  }
+
+  .msg-bubble {
+    max-width: 85% !important;
+  }
+
+  .emoji-picker {
+    width: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+  }
+
+  .modal-card {
+    width: 94% !important;
+    padding: 18px !important;
+  }
+}

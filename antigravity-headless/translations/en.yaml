@@ -26,6 +26,24 @@ configuration:
   enable_ha_mcp:
     name: Enable Built-in HA MCP
     description: Auto-wire Home Assistant's built-in /api/mcp server when available.
+  enable_model_bridge:
+    name: Enable Model Bridge
+    description: Enable optional free-antigravity-cli proxy to inject OmniRoute and agx models into /model and bottom pickers.
+  agx_url:
+    name: AGX Gateway URL
+    description: Optional URL of an external agx OpenAI-compatible gateway (e.g. http://agx:18080).
+  agx_api_key:
+    name: AGX Gateway API Key
+    description: Optional Bearer API key for the agx gateway.
+  enable_agx_relay:
+    name: Enable AGX Relay MCP
+    description: Automatically wire the MCPHub /mcp/agx endpoint alongside MCPHub smart routing.
+  enable_ha_harness:
+    name: Enable HA Harness
+    description: Install Home Assistant rules, skills, and YAML hooks (defaults to true in HA add-on mode, false in standalone Docker).
+  mcphub_smart_routing:
+    name: MCPHub Smart Routing
+    description: Route MCPHub connections through /mcp/$smart unless an explicit /mcp subpath is already configured.
   ha_mcp_url:
     name: Custom HA MCP URL
     description: Optional custom Home Assistant MCP or MCPHub endpoint URL (e.g. http://mcphub:3000/mcp/home-assistant).

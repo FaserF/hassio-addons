@@ -5,36 +5,55 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ShieldDNS Endpoint</title>
     <style>
+      :root {
+        color-scheme: light dark;
+        --faserf-bg: light-dark(oklch(0.975 0.006 250), oklch(0.145 0.016 255));
+        --faserf-surface: light-dark(oklch(1 0 0), oklch(0.19 0.018 255));
+        --faserf-surface-2: light-dark(oklch(0.955 0.008 250), oklch(0.23 0.020 255));
+        --faserf-border: light-dark(oklch(0.86 0.012 252), oklch(1 0 0 / 0.12));
+        --faserf-text: light-dark(oklch(0.205 0.025 258), oklch(0.955 0.008 250));
+        --faserf-text-muted: light-dark(oklch(0.42 0.024 256), oklch(0.73 0.022 255));
+        --faserf-accent: light-dark(oklch(0.5 0.16 240), oklch(0.68 0.16 235));
+        --faserf-ok: light-dark(oklch(0.46 0.14 150), oklch(0.72 0.16 150));
+        --faserf-warn: light-dark(oklch(0.52 0.15 70), oklch(0.79 0.16 75));
+        --faserf-danger: light-dark(oklch(0.50 0.19 25), oklch(0.68 0.19 25));
+        --faserf-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
       body {
-        background-color: #070a0f;
+        background-color: var(--faserf-bg);
         background-image:
-          radial-gradient(at 15% 10%, rgba(3, 169, 244, 0.16) 0, transparent 45%),
-          radial-gradient(at 85% 15%, rgba(244, 63, 114, 0.1) 0, transparent 42%);
-        color: #f3f6fb;
-        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+          radial-gradient(at 15% 10%, color-mix(in oklch, var(--faserf-accent) 16%, transparent) 0, transparent 45%),
+          radial-gradient(at 85% 15%, color-mix(in oklch, var(--faserf-danger) 10%, transparent) 0, transparent 42%);
+        color: var(--faserf-text);
+        font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         display: flex;
         justify-content: center;
         align-items: center;
-        height: 100vh;
+        min-height: 100vh;
         margin: 0;
-        overflow: hidden;
+        padding: 1rem;
+        box-sizing: border-box;
       }
 
       .container {
         text-align: center;
-        background: rgba(18, 22, 30, 0.72);
-        padding: 3rem;
+        background: var(--faserf-surface);
+        padding: 2.5rem;
         border-radius: 20px;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 18px 42px rgba(0, 0, 0, 0.5);
-        backdrop-filter: blur(28px) saturate(170%);
-        -webkit-backdrop-filter: blur(28px) saturate(170%);
-        border: 1px solid rgba(255, 255, 255, 0.11);
+        box-shadow: 0 18px 42px oklch(0 0 0 / 0.28);
+        border: 1px solid var(--faserf-border);
         max-width: 600px;
-        animation: fadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
+        width: 100%;
+        animation: fadeIn 320ms var(--faserf-spring);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .container { animation: none; }
       }
 
       h1 {
-        color: #03a9f4;
+        color: var(--faserf-accent);
         font-size: 2.5rem;
         margin-bottom: 0.5rem;
       }
@@ -43,7 +62,7 @@
         width: 150px;
         height: 150px;
         margin-bottom: 2rem;
-        filter: drop-shadow(0 0 12px rgba(3, 169, 244, 0.45));
+        filter: drop-shadow(0 0 12px color-mix(in oklch, var(--faserf-accent) 45%, transparent));
       }
 
       p {
@@ -53,20 +72,20 @@
       }
 
       .warning {
-        color: #f7768e;
+        color: var(--faserf-danger);
         font-weight: bold;
         font-size: 0.9rem;
-        border: 1px solid #f7768e;
-        padding: 10px;
+        border: 1px solid var(--faserf-danger);
+        padding: 10px 14px;
         border-radius: 8px;
         display: inline-block;
-        background: rgba(247, 118, 142, 0.1);
+        background: color-mix(in oklch, var(--faserf-danger) 12%, transparent);
       }
 
       .footer {
         margin-top: 2rem;
         font-size: 0.8rem;
-        color: #565f89;
+        color: var(--faserf-text-muted);
       }
 
       @keyframes fadeIn {
@@ -84,9 +103,9 @@
   </head>
 
   <body>
-    <div class="container">
+    <main class="container" role="main" aria-label="ShieldDNS DoH Endpoint Status">
       <div class="logocontainer">
-        <img src="logo.png" alt="ShieldDNS" />
+        <img src="logo.png" alt="ShieldDNS Logo" />
       </div>
       <h1>ShieldDNS Endpoint</h1>
       <p>This is a <strong>Secure DNS-over-HTTPS (DoH)</strong> endpoint.</p>
@@ -95,15 +114,17 @@
         DNS queries for authorized devices only.
       </p>
 
-      <div class="warning">⚠️ Unauthorized use implies consent to monitoring and blocking.</div>
+      <div class="warning" role="note">Unauthorized use implies consent to monitoring and blocking.</div>
 
-      <div
+      <section
         id="status-box"
-        style="margin-top: 2rem; padding: 1rem; border-radius: 8px; background: rgba(0, 0, 0, 0.2)"
+        role="status"
+        aria-live="polite"
+        style="margin-top: 2rem; padding: 1rem; border-radius: 12px; background: var(--faserf-surface-2); border: 1px solid var(--faserf-border)"
       >
-        <div id="status-text">🔍 Checking Server Status...</div>
-        <div id="status-detail" style="font-size: 0.8rem; margin-top: 0.5rem; opacity: 0.7"></div>
-      </div>
+        <div id="status-text" style="font-weight: 600">Checking Server Status...</div>
+        <div id="status-detail" style="font-size: 0.85rem; margin-top: 0.4rem; color: var(--faserf-text-muted)"></div>
+      </section>
 
       <script>
         async function checkStatus() {
@@ -113,39 +134,38 @@
 
           try {
             const response = await fetch(dohUrl);
-
-            if (response.status === 400) {
-              statusText.innerHTML = '✅ <strong>DNS Service is ONLINE</strong>';
-              statusText.style.color = '#9ece6a';
-              statusDetail.innerText = 'CoreDNS is active and reachable via Nginx.';
+            if (response.status === 400 || response.status === 200) {
+              statusText.textContent = 'DNS Service is ONLINE';
+              statusText.style.color = 'var(--faserf-ok)';
+              statusDetail.textContent =
+                response.status === 400
+                  ? 'CoreDNS is active and reachable via Nginx.'
+                  : 'Endpoint responded normally.';
             } else if (response.status === 502 || response.status === 504) {
-              statusText.innerHTML = '❌ <strong>DNS Service is OFFLINE</strong>';
-              statusText.style.color = '#f7768e';
-              statusDetail.innerText = 'Nginx is up, but CoreDNS is unreachable.';
-            } else if (response.status === 200) {
-              statusText.innerHTML = '✅ <strong>DNS Service is ONLINE</strong>';
-              statusText.style.color = '#9ece6a';
+              statusText.textContent = 'DNS Service is OFFLINE';
+              statusText.style.color = 'var(--faserf-danger)';
+              statusDetail.textContent = 'Nginx is up, but CoreDNS is unreachable.';
             } else {
-              statusText.innerHTML =
-                '⚠️ <strong>Status: Unknown (' + response.status + ')</strong>';
-              statusDetail.innerText = 'Unexpected response from backend.';
+              statusText.textContent = 'Status: Unknown (' + response.status + ')';
+              statusText.style.color = 'var(--faserf-warn)';
+              statusDetail.textContent = 'Unexpected response from backend.';
             }
-          } catch (error) {
-            statusText.innerHTML = '❌ <strong>Connection Failed</strong>';
-            statusText.style.color = '#f7768e';
-            statusDetail.innerText = 'Could not reach endpoint. Network issue or Nginx down.';
+          } catch {
+            statusText.textContent = 'Connection Failed';
+            statusText.style.color = 'var(--faserf-danger)';
+            statusDetail.textContent = 'Could not reach endpoint. Network issue or Nginx down.';
           }
         }
         checkStatus();
         setInterval(checkStatus, 30000);
       </script>
 
-      <div class="footer">
+      <footer class="footer">
         Powered by
-        <a href="https://github.com/FaserF/ShieldDNS" style="color: #7aa2f7; text-decoration: none"
-          >ShieldDNS 🛡️</a
+        <a href="https://github.com/FaserF/ShieldDNS" style="color: var(--faserf-accent); text-decoration: none; font-weight: 600"
+          >ShieldDNS</a
         >
-      </div>
-    </div>
+      </footer>
+    </main>
   </body>
 </html>

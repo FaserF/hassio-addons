@@ -1,21 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Map Home Assistant Add-on / Docker options into Antigravity CLI 1.5.32+ MDM governance
-# and 1.6.0 user-defined custom themes.
+# Map Home Assistant Add-on / Docker options into Antigravity CLI 1.5.32+ MDM governance,
+# FaserF Dark v2 theme plugin (opt-out via AGY_FASERF_THEME=false), and tokrim (tkr) hooks.
 
 GEMINI_DIR="${AGY_GEMINI_DIR:-/root/.gemini}"
+PLUGIN_DIR="${GEMINI_DIR}/config/plugins/faserf-agy-theme"
 THEMES_DIR="${GEMINI_DIR}/antigravity-cli/themes"
 CLI_SETTINGS="${GEMINI_DIR}/antigravity-cli/settings.json"
 MDM_DIR="/etc/antigravity"
 MDM_FILE="${MDM_DIR}/managed_settings.json"
 
+# renovate: datasource=github-releases depName=FaserF/repo-template
+THEME_REPO="${FASERF_THEME_REPO:-FaserF/repo-template}"
+ENABLE_THEME="${AGY_FASERF_THEME:-true}"
 ALLOW_TURBO="${AGY_ALLOW_TURBO:-false}"
 ENABLE_HOOKS="${AGY_ENABLE_SAFETY_HOOKS:-true}"
 EXEC_MODE="${AGY_DEFAULT_MODE:-auto}"
 WORK_DIR="${AGY_WORK_DIR:-/homeassistant}"
 
-mkdir -p "${MDM_DIR}" "${THEMES_DIR}"
+# Read Home Assistant add-on option if available and env var not explicitly set
+if [ -z "${AGY_FASERF_THEME:-}" ] && [ -f /data/options.json ] && command -v jq >/dev/null 2>&1; then
+	ENABLE_THEME="$(jq -r 'if has("enable_faserf_theme") then (.enable_faserf_theme | tostring) else "true" end' /data/options.json 2>/dev/null || echo "true")"
+fi
+
+mkdir -p "${MDM_DIR}" "${THEMES_DIR}" "${GEMINI_DIR}/config/plugins"
 
 # 1. MDM Admin Governance Controls
 jq -nc \
@@ -32,53 +41,78 @@ jq -nc \
 	}' >"${MDM_FILE}"
 chmod 644 "${MDM_FILE}"
 
-# 2. Custom Themes (Antigravity CLI 1.6.0)
-if [ ! -f "${THEMES_DIR}/faserf-glass.json" ]; then
-	cat <<'EOF' >"${THEMES_DIR}/faserf-glass.json"
-{
-  "name": "FaserF Glass",
-  "type": "dark",
-  "colors": {
-    "background": "#0b1120",
-    "surface": "#111827",
-    "accent": "#38bdf8",
-    "text": "#f1f5f9",
-    "muted": "#94a3b8",
-    "border": "#1e293b",
-    "success": "#22c55e",
-    "warning": "#f59e0b",
-    "error": "#ef4444"
-  }
-}
-EOF
-fi
-
-if [ ! -f "${THEMES_DIR}/faserf-oled.json" ]; then
-	cat <<'EOF' >"${THEMES_DIR}/faserf-oled.json"
-{
-  "name": "FaserF OLED",
-  "type": "dark",
-  "colors": {
-    "background": "#000000",
-    "surface": "#09090b",
-    "accent": "#03a9f4",
-    "text": "#fafafa",
-    "muted": "#71717a",
-    "border": "#27272a",
-    "success": "#4ade80",
-    "warning": "#fbbf24",
-    "error": "#f87171"
-  }
-}
-EOF
-fi
-
-# Ensure settings.json preserves statusLine and sets default theme if unset
-if [ -f "${CLI_SETTINGS}" ] && command -v jq >/dev/null 2>&1; then
-	TMP_CFG="${CLI_SETTINGS}.tmp"
-	if jq 'if has("theme") then . else . + {theme: "FaserF Glass"} end' "${CLI_SETTINGS}" >"${TMP_CFG}" 2>/dev/null; then
-		mv "${TMP_CFG}" "${CLI_SETTINGS}"
-	else
-		rm -f "${TMP_CFG}"
+# 2. FaserF Dark v2 Theme Plugin (enabled by default; opt-out via AGY_FASERF_THEME=false)
+install_faserf_theme() {
+	local tmp_dir rel_json zip_url sums_url expected actual
+	tmp_dir="$(mktemp -d)"
+	trap 'rm -rf "$tmp_dir"' RETURN
+	rel_json="$(curl -fsSL --max-time 15 -H "Accept: application/vnd.github+json" \
+		"https://api.github.com/repos/${THEME_REPO}/releases/latest" 2>/dev/null || true)"
+	[ -n "$rel_json" ] || return 1
+	zip_url="$(echo "$rel_json" | jq -r '.assets[]? | select(.name == "faserf-agy-theme.zip") | .browser_download_url' | head -n1)"
+	sums_url="$(echo "$rel_json" | jq -r '.assets[]? | select(.name == "SHA256SUMS.txt") | .browser_download_url' | head -n1)"
+	[ -n "$zip_url" ] || return 1
+	curl -fsSL --max-time 30 "$zip_url" -o "${tmp_dir}/faserf-agy-theme.zip" || return 1
+	if [ -n "$sums_url" ]; then
+		curl -fsSL --max-time 15 "$sums_url" -o "${tmp_dir}/SHA256SUMS.txt" || return 1
+		expected="$(awk '$2 ~ /faserf-agy-theme\.zip$/ { print $1 }' "${tmp_dir}/SHA256SUMS.txt" | head -n1)"
+		if [ -n "$expected" ]; then
+			actual="$(sha256sum "${tmp_dir}/faserf-agy-theme.zip" | awk '{ print $1 }')"
+			if [ "$expected" != "$actual" ]; then
+				echo "[governance] faserf-agy-theme SHA-256 mismatch; keeping existing theme." >&2
+				return 1
+			fi
+		fi
 	fi
+	rm -rf "${PLUGIN_DIR}"
+	mkdir -p "${PLUGIN_DIR}"
+	unzip -qo "${tmp_dir}/faserf-agy-theme.zip" -d "${PLUGIN_DIR}"
+	if [ -f "${PLUGIN_DIR}/cli/faserf-dark.json" ]; then
+		cp -f "${PLUGIN_DIR}/cli/faserf-dark.json" "${THEMES_DIR}/faserf-dark.json"
+	fi
+	if [ -f "${PLUGIN_DIR}/scripts/update-scene.mjs" ] && command -v node >/dev/null 2>&1; then
+		node "${PLUGIN_DIR}/scripts/update-scene.mjs" --auto --out "${PLUGIN_DIR}" >/dev/null 2>&1 || true
+	fi
+	echo "[governance] Updated FaserF Dark v3 theme plugin -> ${PLUGIN_DIR}"
+}
+
+if [ "${ENABLE_THEME}" = "true" ]; then
+	install_faserf_theme || echo "[governance] Using local fallback FaserF Dark v2 CLI theme."
+
+	if [ ! -f "${THEMES_DIR}/faserf-dark.json" ]; then
+		cat <<'EOF' >"${THEMES_DIR}/faserf-dark.json"
+{
+  "name": "FaserF Dark",
+  "type": "dark",
+  "colors": {
+    "background": "#070b14",
+    "surface": "#0e1422",
+    "accent": "#3b5bdb",
+    "text": "#eef2f9",
+    "muted": "#8e9eb5",
+    "border": "#1e293d",
+    "success": "#4cc38a",
+    "warning": "#e6b450",
+    "error": "#ef6b6b"
+  }
+}
+EOF
+	fi
+
+	# Ensure settings.json defaults to FaserF Dark (migrating legacy FaserF Glass)
+	if [ -f "${CLI_SETTINGS}" ] && command -v jq >/dev/null 2>&1; then
+		TMP_CFG="${CLI_SETTINGS}.tmp"
+		if jq 'if (has("theme") | not) or .theme == "FaserF Glass" then . + {theme: "FaserF Dark"} else . end' "${CLI_SETTINGS}" >"${TMP_CFG}" 2>/dev/null; then
+			mv "${TMP_CFG}" "${CLI_SETTINGS}"
+		else
+			rm -f "${TMP_CFG}"
+		fi
+	fi
+else
+	echo "[governance] FaserF Dark theme opted out (AGY_FASERF_THEME=false); skipping download and default."
+fi
+
+# 3. Initialize tokrim (tkr) auto-rewrite hook & rules for Antigravity CLI
+if command -v tkr >/dev/null 2>&1; then
+	tkr init --agy --hook --yes >/dev/null 2>&1 || echo "[governance] Warning: tkr init --agy --hook failed."
 fi

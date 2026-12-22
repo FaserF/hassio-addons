@@ -1,0 +1,117 @@
+configuration:
+  log_level:
+    name: Niveau de journal
+    description: Règle le niveau de détail des journaux.
+  reset_session:
+    name: Réinitialiser la session
+    description: "⚠️ DANGER : activer cette option supprime les données de session WhatsApp au prochain démarrage. L'option se désactive d'elle-même après la réinitialisation."
+  mask_sensitive_data:
+    name: "Masquer les données sensibles"
+    description: "Si activé, les numéros de téléphone sont en partie masqués dans les journaux (ex. 4917*****123). Utile pour partager des journaux."
+  send_message_timeout:
+    name: "Délai d'envoi (ms)"
+    description: "Temps d'attente en millisecondes de l'accusé de WhatsApp avant d'abandonner (par défaut : 25000)."
+  keep_alive_interval:
+    name: "Intervalle de maintien (ms)"
+    description: "Fréquence (en ms) de vérification de la connexion pour détecter une connexion figée (par défaut : 30000)."
+  webhook_enabled:
+    name: "Webhook activé"
+    description: "Si activé, les messages WhatsApp reçus sont transmis à l'URL de webhook indiquée."
+  webhook_url:
+    name: "URL du webhook"
+    description: "Adresse de destination des messages transmis (ex. le point d'accès de votre appli Rocket.Chat)."
+  webhook_token:
+    name: "Jeton du webhook"
+    description: "Jeton secret envoyé avec la requête du webhook (en-tête X-Webhook-Token) pour sécuriser l'échange."
+  ui_auth_mode:
+    name: "Mode d'authentification de l'interface"
+    description: "Choisissez une seule protection de l'interface web : oidc (par défaut, SSO natif), password (admin + mot de passe de l'interface), oauth2_proxy (en-têtes d'un proxy externe), both (OIDC + mot de passe) ou disabled."
+  ui_auth_password:
+    name: "Mot de passe de l'interface"
+    description: "Mot de passe de l'interface web quand le mode d'authentification est « password » ou « both » (l'utilisateur est toujours « admin »)."
+  oidc_force_sso:
+    name: "OIDC : forcer le SSO"
+    description: "Utilisé quand le mode d'authentification est « oidc » ou « both ». Redirige les utilisateurs non connectés directement vers le fournisseur OIDC (?local=1 pour la connexion de secours par mot de passe)."
+  oidc_provider_name:
+    name: "OIDC : nom du fournisseur"
+    description: "Texte affiché sur le bouton de connexion SSO."
+  oidc_issuer_url:
+    name: "OIDC : URL de l'émetteur"
+    description: "URL de base de l'émetteur de votre fournisseur OIDC (ex. https://ha.example.com/oidc)."
+  oidc_client_id:
+    name: "OIDC : ID client"
+    description: "ID client enregistré chez votre fournisseur OIDC."
+  oidc_client_secret:
+    name: "OIDC : secret client"
+    description: "Secret client confidentiel facultatif (laisser vide pour les clients PKCE publics)."
+  oidc_redirect_uri:
+    name: "OIDC : URI de redirection forcée"
+    description: "URL de retour explicite facultative (par défaut <origine>/api/auth/oidc/callback)."
+  oidc_scopes:
+    name: "OIDC : portées"
+    description: "Portées OIDC séparées par des espaces (par défaut openid profile email groups)."
+  oidc_allowed_emails:
+    name: "OIDC : e-mails autorisés"
+    description: "Liste facultative des adresses e-mail autorisées (vide : tous les utilisateurs authentifiés)."
+  oidc_allowed_groups:
+    name: "OIDC : groupes autorisés"
+    description: "Liste facultative des groupes OIDC autorisés (vide : tous les utilisateurs authentifiés)."
+  oidc_admin_groups:
+    name: "OIDC : groupes super-administrateurs"
+    description: "Groupes OIDC qui reçoivent les droits de super-administrateur (par défaut owner, admin ; vide : tous les utilisateurs OIDC)."
+  oauth2_proxy_url:
+    name: "Proxy OAuth2 : URL"
+    description: "URL interne de l'instance OAuth2 Proxy (utilisée seulement quand le mode d'authentification est « oauth2_proxy »)."
+  oauth2_proxy_bypass_paths:
+    name: "Proxy OAuth2 : chemins exemptés"
+    description: "Chemins exemptés du proxy OAuth2, séparés par des virgules (utilisé seulement quand le mode d'authentification est « oauth2_proxy »)."
+  incoming_media_chats:
+    name: "Discussions des médias reçus"
+    description: "ID exacts des discussions, séparés par des virgules. Vide : toutes les discussions."
+  incoming_media_types:
+    name: "Types de médias reçus"
+    description: "Types MIME séparés par des virgules, ex. application/pdf. Vide : tous les types."
+  incoming_media_ttl_minutes:
+    name: "Durée de vie des médias temporaires (minutes)"
+    description: "0 garde le stockage normal. De 1 à 10080 : fichiers temporaires protégés, supprimés après traitement."
+  media_folder:
+    name: "Dossier des médias"
+    description: "Chemin d'un dossier public (ex. /media/whatsapp) où enregistrer les médias reçus. S'il est défini, le nettoyage automatique est DÉSACTIVÉ."
+  mark_online:
+    name: "Paraître en ligne"
+    description: "Indique si le bot apparaît « en ligne » dans WhatsApp."
+  admin_notifications_enabled:
+    name: "Notifications d'administration"
+    description: "Si activé, le bot envoie l'état de la connexion et les alertes de panne aux numéros d'administrateur listés."
+  admin_numbers:
+    name: "Numéros des administrateurs"
+    description: "Liste de numéros séparés par des virgules (avec l'indicatif du pays, ex. 33612345678) qui reçoivent les notifications d'administration."
+  welcome_message_enabled:
+    name: "Message de bienvenue"
+    description: "Envoie ou non un message de bienvenue unique aux personnes qui écrivent au bot pour la première fois."
+  message_send_interval:
+    name: "Intervalle entre les envois (ms)"
+    description: "Délai en millisecondes entre deux messages envoyés à la suite, pour éviter les limites de débit (par défaut : 1000)."
+  group_fetch_interval:
+    name: "Intervalle de lecture des groupes (ms)"
+    description: "Intervalle en millisecondes entre deux actualisations des infos des groupes (par défaut : 300000, soit 5 minutes)."
+  group_fetch_cooldown_on_error:
+    name: "Pause après erreur de lecture des groupes (ms)"
+    description: "Pause en millisecondes après une erreur de lecture des groupes avant de réessayer (par défaut : 60000)."
+  group_fetch_cooldown_on_rate_limit:
+    name: "Pause après limite de débit des groupes (ms)"
+    description: "Pause en millisecondes après une limite de débit de WhatsApp sur la lecture des groupes (par défaut : 900000, soit 15 minutes)."
+  reject_unauthorized:
+    name: "Refuser les certificats non reconnus"
+    description: "Refuse ou non les certificats auto-signés ou non reconnus lors du téléchargement de médias ou des appels d'API (désactiver pour accepter les certificats auto-signés)."
+  sync_full_history:
+    name: "Synchroniser tout l'historique"
+    description: "Synchronise ou non tout l'historique des messages WhatsApp lors de la première liaison de l'appareil (désactivé par défaut)."
+  auto_install_integration:
+    name: "Installer et mettre à jour l'intégration"
+    description: "Installe et met à jour automatiquement l'intégration WhatsApp de Home Assistant dans custom_components."
+  github_token:
+    name: "Jeton GitHub (facultatif)"
+    description: "Jeton d'accès personnel pour relever les limites de l'API GitHub lors des vérifications de mise à jour."
+network:
+  8066/tcp: Port interne de l'API auquel se connecte l'intégration.

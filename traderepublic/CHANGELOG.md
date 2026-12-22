@@ -1,5 +1,27 @@
 # Changelog
 
+## 3.3.0 (2026-12-22)
+
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
+
+### ✨ New Features
+
+- **traderepublic:** V3.3.0 remove deprecated notices, advertise finance_hub discovery and note ha-traderepublic is obsolete ([9df07dc8c](https://github.com/FaserF/hassio-addons/commit/9df07dc8c))
+- **addons:** Graduate 5 addons to stable, move epicgamesfree to .dev, sync v6.2 UI, fix whatsapp LID and antigravity cli_updater ([454277ac5](https://github.com/FaserF/hassio-addons/commit/454277ac5))
+
+### 🐛 Bug Fixes
+
+- **traderepublic:** Disable deprecated exit banner so companion add-on starts (v3.2.1) ([8571eb0e3](https://github.com/FaserF/hassio-addons/commit/8571eb0e3))
+
+### 🎨 UI / Translations
+
+- **ui:** Modernize ShieldDNS endpoint & Trade Republic sunset card to FaserF v8 tokens ([df8bdc9f5](https://github.com/FaserF/hassio-addons/commit/df8bdc9f5))
+
+### ♻️ Code Improvements
+
+- Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
+
 ## 3.2.1 (2026-12-20)
 
 > [!CAUTION]

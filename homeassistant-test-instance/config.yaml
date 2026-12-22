@@ -1,7 +1,7 @@
 name: "Home Assistant Test Instance"
-version: "1.2.1"
+version: "1.4.0"
 slug: "ha_test_instance"
-image: ghcr.io/faserf/hassio-addons-homeassistant-test-instance-{arch}
+image: ghcr.io/faserf/hassio-addons-ha_test_instance-{arch}
 description: "A standalone Home Assistant Core instance (beta-ready) with isolated prod-to-dev sync, MariaDB support, and dev control API."
 url: "https://github.com/home-assistant/home-assistant"
 arch:
@@ -67,6 +67,9 @@ options:
   extra_configuration_yaml: ""
   enable_dev_control_api: false
   dev_control_token: ""
+  enable_dev_branding: true
+  dev_branding_label: "DEV"
+  dev_branding_color: "#d97706"
   ip_ban_enabled: true
   login_attempts_threshold: 5
 schema:
@@ -102,5 +105,8 @@ schema:
   extra_configuration_yaml: str?
   enable_dev_control_api: bool?
   dev_control_token: password?
+  enable_dev_branding: bool?
+  dev_branding_label: str?
+  dev_branding_color: str?
   ip_ban_enabled: bool?
   login_attempts_threshold: int?

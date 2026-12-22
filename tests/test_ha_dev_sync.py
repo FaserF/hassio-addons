@@ -1,8 +1,7 @@
-"""Unit tests for homeassistant-test-instance sync/isolation and dev control API."""
+"""Unit tests for homeassistant-test-instance sync/isolation helpers."""
 
 from __future__ import annotations
 
-import datetime as dt
 import importlib.util
 import io
 import json
@@ -11,7 +10,6 @@ import tarfile
 from pathlib import Path
 
 import pytest
-from aiohttp.test_utils import TestClient, TestServer
 
 LIB_DIR = (
     Path(__file__).resolve().parent.parent
@@ -34,7 +32,6 @@ def _load_module(name: str, filename: str):
 
 
 sync_mod = _load_module("ha_dev_sync", "sync_from_prod.py")
-ctrl_mod = _load_module("ha_dev_ctrl", "dev_control_server.py")
 
 
 def test_build_recorder_db_url_sqlite(tmp_path: Path) -> None:
@@ -178,53 +175,6 @@ def test_snapshot_and_restore_dev_auth(tmp_path: Path) -> None:
     assert [e["entry_id"] for e in entries["data"]["entries"]] == ["mcp1"]
 
 
-def test_cron_matches() -> None:
-    assert ctrl_mod.cron_matches("0 3 * * *", dt.datetime(2026, 12, 21, 3, 0))
-    assert not ctrl_mod.cron_matches("0 3 * * *", dt.datetime(2026, 12, 21, 3, 1))
-
-
-def test_extract_integration(tmp_path: Path) -> None:
-    buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
-        payload = b"DOMAIN = 'demo'\n"
-        info = tarfile.TarInfo("repo-main/custom_components/demo/const.py")
-        info.size = len(payload)
-        tf.addfile(info, io.BytesIO(payload))
-    dest = tmp_path / "custom_components" / "demo"
-    assert ctrl_mod._extract_integration(buf.getvalue(), "demo", dest) is True
-    assert (dest / "const.py").read_bytes() == b"DOMAIN = 'demo'\n"
-
-
-@pytest.mark.asyncio
-async def test_dev_control_api_auth_and_allowlist() -> None:
-    app = ctrl_mod.create_app(control_token="secret-token")
-    async with TestClient(TestServer(app)) as client:
-        r_health = await client.get("/health")
-        assert r_health.status == 200
-
-        r_unauth = await client.post("/sync")
-        assert r_unauth.status == 401
-
-        r_bad_repo = await client.post(
-            "/deploy-integration",
-            headers={"Authorization": "Bearer secret-token"},
-            json={"repo": "evil/repo", "ref": "main", "domain": "demo"},
-        )
-        assert r_bad_repo.status == 400
-
-        r_act_unauth = await client.post("/activity")
-        assert r_act_unauth.status == 401
-
-        r_act_ok = await client.post(
-            "/activity",
-            headers={"Authorization": "Bearer secret-token"},
-        )
-        assert r_act_ok.status == 200
-
-        r_stop_unauth = await client.post("/stop")
-        assert r_stop_unauth.status == 401
-
-
 def test_http_storage_v3_updates_stable(tmp_path: Path) -> None:
     storage = tmp_path / ".storage"
     storage.mkdir()
@@ -317,20 +267,6 @@ def test_http_storage_v3_merges_proxies_and_cors(tmp_path: Path) -> None:
     ]
 
 
-@pytest.mark.asyncio
-async def test_sync_endpoint_schedules_atomic_sync(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    pending = tmp_path / "sync.pending"
-    monkeypatch.setattr(ctrl_mod, "SYNC_PENDING_FILE", pending)
-    monkeypatch.setattr(ctrl_mod, "_restart_hass", lambda: True)
-    app = ctrl_mod.create_app(control_token="secret-token")
-    async with TestClient(TestServer(app)) as client:
-        resp = await client.post("/sync", headers={"Authorization": "Bearer secret-token"})
-        assert resp.status == 200
-        body = await resp.json()
-        assert body["scheduled_sync"] is True
-        assert pending.is_file()
-
-
 def test_apply_extra_configuration_yaml_idempotent(tmp_path: Path) -> None:
     cfg = tmp_path / "configuration.yaml"
     cfg.write_text("homeassistant:\n  name: Dev\n", encoding="utf-8")
@@ -386,9 +322,3 @@ def test_extract_custom_component_zip_flat_hacs_asset(tmp_path: Path) -> None:
     dest = tmp_path / "custom_components" / "auth_oidc"
     assert sync_mod._extract_custom_component_zip(buf.getvalue(), "auth_oidc", dest) is True
     assert (dest / "static" / "style.css").read_text(encoding="utf-8") == "body { color: #fff; }\n"
-
-
-def test_has_meaningful_traffic_ignores_keepalives() -> None:
-    assert ctrl_mod.has_meaningful_traffic(None, 10000) is False
-    assert ctrl_mod.has_meaningful_traffic(10000, 10512) is False
-    assert ctrl_mod.has_meaningful_traffic(10000, 15000) is True

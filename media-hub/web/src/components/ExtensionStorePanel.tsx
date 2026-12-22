@@ -1,36 +1,20 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowDown,
   ArrowUp,
-  Download,
   ExternalLink,
   Info,
-  Plus,
   Puzzle,
-  RefreshCw,
   Settings2,
-  Store,
   Trash2,
 } from "lucide-react";
 import { BASE, type AvailableExtension, type ExtensionSummary, apiFetch } from "../lib/api";
-import { ModalSheet, SchemaSettingsForm, UpdateBanner, type SchemaField } from "../shared/addon_ui";
+import { UpdateBanner } from "../shared/addon_ui";
+import { ExtensionDetailModal, type ExtDetailState } from "./ExtensionDetailModal";
+import { ExtensionRepoCard, type StoreRepoInfo, repoHref } from "./ExtensionRepoCard";
 
-const RECOMMENDED_REPOS = [
-  { label: "Melzo-Extension", url: "https://github.com/prakha194/Melzo-Extension" },
-  { label: "scadify-soundcloud", url: "https://github.com/TScadden/scadify-soundcloud" },
-  { label: "solid-source-myspoti", url: "https://gitlab.com/solidsnakeater/solid-source-myspoti" },
-  { label: "lossless-flac-myspoti", url: "https://gitlab.com/solidsnakeater/lossless-flac-myspoti" },
-  { label: "youtubemusic-myspoti", url: "https://gitlab.com/solidsnakeater/youtubemusic-myspoti" },
-  { label: "orpheon-fresh-home", url: "https://github.com/VanshBhardwaj24/orpheon-fresh-home" },
-  { label: "ha-revera", url: "https://raw.githubusercontent.com/FaserF/ha-revera/main/revera_extensions/index.json" },
-];
-
-export interface StoreRepoInfo {
-  url: string;
-  extensions?: unknown[];
-  error?: string | null;
-}
+export type { StoreRepoInfo } from "./ExtensionRepoCard";
 
 interface StorePanelProps {
   extensions: ExtensionSummary[];
@@ -42,27 +26,9 @@ interface StorePanelProps {
   onInstallExtension?: (id: string) => Promise<void>;
   onToggleExtension: (id: string, enabled: boolean) => Promise<void>;
   onApproveUpdate: (id: string) => Promise<void>;
+  onSkipUpdate?: (id: string) => Promise<void>;
+  onToggleAutoUpdate?: (id: string, enabled: boolean) => Promise<void>;
   onMoveExtension?: (id: string, delta: -1 | 1) => Promise<void>;
-}
-
-interface ExtDetailState {
-  id: string;
-  name: string;
-  version?: string;
-  author?: string;
-  description?: string;
-  homepage?: string;
-  repo_url?: string;
-  has_icon?: boolean;
-  actions?: string[];
-  permissions?: string[];
-  sha256?: string;
-  settings: Record<string, unknown>;
-  schema: SchemaField[];
-}
-
-function repoHref(url: string): string {
-  return url.startsWith("http://") || url.startsWith("https://") ? url : "";
 }
 
 export function ExtensionStorePanel({
@@ -75,15 +41,21 @@ export function ExtensionStorePanel({
   onInstallExtension,
   onToggleExtension,
   onApproveUpdate,
+  onSkipUpdate,
+  onToggleAutoUpdate,
   onMoveExtension,
 }: StorePanelProps) {
   const [repoInput, setRepoInput] = useState("");
   const [checkingUpdates, setCheckingUpdates] = useState(false);
+  const [lastCheckedAt, setLastCheckedAt] = useState<string | null>(null);
   const [updatingAll, setUpdatingAll] = useState(false);
+  const [updatingIds, setUpdatingIds] = useState<Record<string, boolean>>({});
   const [detailTab, setDetailTab] = useState<"settings" | "overview">("settings");
   const [detailModal, setDetailModal] = useState<ExtDetailState | null>(null);
+  const [loadingFreshDetail, setLoadingFreshDetail] = useState(false);
   const [savingSettings, setSavingSettings] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const inFlightDetailRef = useRef<Set<string>>(new Set());
 
   const normalizedRepos: StoreRepoInfo[] = repos
     .map((r) => (typeof r === "string" ? { url: r } : r))
@@ -98,16 +70,29 @@ export function ExtensionStorePanel({
       currentVersion: e.version,
       nextVersion: e.pending_update?.version || "latest",
       escalated: Boolean(e.pending_update?.escalated || (e.pending_update?.added_permissions?.length ?? 0) > 0),
+      addedPermissions: e.pending_update?.added_permissions || [],
       summary: e.description,
+      updating: Boolean(updatingIds[e.id]),
+      autoUpdate: Boolean(e.settings?._auto_update),
     }));
 
   const checkUpdates = async () => {
     setCheckingUpdates(true);
     try {
       await apiFetch("/api/v1/extensions/check-updates", { method: "POST" });
+      setLastCheckedAt(new Date().toISOString());
       onRefresh();
     } finally {
       setCheckingUpdates(false);
+    }
+  };
+
+  const updateOne = async (id: string) => {
+    setUpdatingIds((prev) => ({ ...prev, [id]: true }));
+    try {
+      await onApproveUpdate(id);
+    } finally {
+      setUpdatingIds((prev) => ({ ...prev, [id]: false }));
     }
   };
 
@@ -121,28 +106,37 @@ export function ExtensionStorePanel({
     }
   };
 
-  const openDetails = async (ext: ExtensionSummary, initialTab: "settings" | "overview" = "settings") => {
+  const openDetails = (ext: ExtensionSummary, initialTab: "settings" | "overview" = "settings") => {
     setDetailTab(initialTab);
-    try {
-      const res = await apiFetch<ExtDetailState>(`/api/v1/extensions/${ext.id}/settings`);
-      setDetailModal(res);
-    } catch {
-      setDetailModal({
-        id: ext.id,
-        name: ext.name,
-        version: ext.version,
-        author: ext.author,
-        description: ext.description,
-        homepage: ext.homepage,
-        repo_url: ext.repo_url,
-        has_icon: ext.has_icon,
-        actions: ext.actions,
-        permissions: ext.permissions,
-        sha256: ext.sha256,
-        settings: {},
-        schema: [],
+    setDetailModal({
+      id: ext.id,
+      name: ext.name,
+      version: ext.version,
+      author: ext.author,
+      description: ext.description,
+      homepage: ext.homepage,
+      repo_url: ext.repo_url,
+      has_icon: ext.has_icon,
+      actions: ext.actions,
+      permissions: ext.permissions,
+      sha256: ext.sha256,
+      settings: (ext.settings as Record<string, unknown>) || {},
+      schema: ext.schema || [],
+    });
+    if (inFlightDetailRef.current.has(ext.id)) return;
+    inFlightDetailRef.current.add(ext.id);
+    setLoadingFreshDetail(true);
+    void apiFetch<ExtDetailState>(`/api/v1/extensions/${ext.id}/settings`)
+      .then((res) => {
+        setDetailModal((prev) => (prev?.id === ext.id ? res : prev));
+      })
+      .catch(() => {
+        // Keep instant optimistic details visible
+      })
+      .finally(() => {
+        inFlightDetailRef.current.delete(ext.id);
+        setLoadingFreshDetail(false);
       });
-    }
   };
 
   const saveExtSettings = async () => {
@@ -183,106 +177,24 @@ export function ExtensionStorePanel({
         updates={pendingUpdates}
         checking={checkingUpdates}
         updatingAll={updatingAll}
+        lastCheckedAt={lastCheckedAt}
         onCheckUpdates={() => void checkUpdates()}
-        onUpdateOne={(id) => void onApproveUpdate(id)}
+        onUpdateOne={(id) => void updateOne(id)}
         onUpdateAll={() => void updateAll()}
+        onSkipVersion={onSkipUpdate ? (id) => void onSkipUpdate(id) : undefined}
+        onToggleAutoUpdate={onToggleAutoUpdate ? (id, enabled) => void onToggleAutoUpdate(id, enabled) : undefined}
       />
 
-      <div className="glass-panel space-y-3 rounded-2xl p-4">
-        <div className="flex items-center justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-bold">
-            <Store className="h-4 w-4 text-[#1ed760]" /> Extension Repositories
-          </h3>
-          <button
-            type="button"
-            onClick={onRefresh}
-            className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs hover:bg-white/15"
-          >
-            <RefreshCw className="h-3 w-3" /> Sync
-          </button>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <input
-            value={repoInput}
-            onChange={(e) => setRepoInput(e.target.value)}
-            placeholder="Add GitHub, GitLab, or index.json repo URL..."
-            className="min-w-[180px] flex-1 rounded-full border border-white/10 bg-white/[0.06] px-4 py-2 text-xs text-white outline-none placeholder:text-white/40"
-          />
-          <button
-            type="button"
-            onClick={async () => {
-              if (!repoInput.trim()) return;
-              await onAddRepo(repoInput.trim());
-              setRepoInput("");
-            }}
-            className="rounded-full bg-[#1ed760] px-4 py-2 text-xs font-bold text-black"
-          >
-            Add Repo
-          </button>
-          <label className="flex cursor-pointer items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-xs font-medium hover:bg-white/15">
-            <Download className="h-3.5 w-3.5" /> .zip
-            <input
-              type="file"
-              accept=".zip"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) void onUploadZip(f);
-              }}
-            />
-          </label>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {RECOMMENDED_REPOS.filter((r) => !repoUrls.includes(r.url)).map((rec) => (
-            <button
-              key={rec.url}
-              type="button"
-              onClick={() => void onAddRepo(rec.url)}
-              className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] text-white/75 hover:bg-white/10"
-            >
-              <Plus className="h-2.5 w-2.5 text-[#1ed760]" /> {rec.label}
-            </button>
-          ))}
-        </div>
-        {normalizedRepos.length > 0 && (
-          <div className="space-y-1.5 pt-1">
-            {normalizedRepos.map((r) => (
-              <div
-                key={r.url}
-                className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/25 px-3 py-1.5 text-[11px]"
-              >
-                <a
-                  href={repoHref(r.url)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-w-0 items-center gap-1.5 truncate text-white/80 hover:text-[#1ed760]"
-                >
-                  <ExternalLink className="h-3 w-3 shrink-0" />
-                  <span className="truncate">{r.url}</span>
-                </a>
-                <div className="flex shrink-0 items-center gap-2">
-                  {Array.isArray(r.extensions) && (
-                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-white/60">
-                      {r.extensions.length} ext
-                    </span>
-                  )}
-                  {r.error && (
-                    <span className="rounded-full bg-red-500/20 px-2 py-0.5 text-[10px] text-red-200">Error</span>
-                  )}
-                  <button
-                    type="button"
-                    aria-label="Remove repository"
-                    onClick={() => void removeRepo(r.url)}
-                    className="rounded-full p-1 text-white/45 hover:bg-red-500/20 hover:text-red-200"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <ExtensionRepoCard
+        repoInput={repoInput}
+        normalizedRepos={normalizedRepos}
+        repoUrls={repoUrls}
+        onRepoInputChange={setRepoInput}
+        onRefresh={onRefresh}
+        onAddRepo={onAddRepo}
+        onUploadZip={onUploadZip}
+        onRemoveRepo={removeRepo}
+      />
 
       {availableExtensions.length > 0 && onInstallExtension && (
         <div className="space-y-2">
@@ -453,106 +365,18 @@ export function ExtensionStorePanel({
         })}
       </div>
 
-      <ModalSheet
-        open={Boolean(detailModal)}
+      <ExtensionDetailModal
+        detailModal={detailModal}
+        detailTab={detailTab}
+        loadingFresh={loadingFreshDetail}
+        savingSettings={savingSettings}
+        onTabChange={setDetailTab}
         onClose={() => setDetailModal(null)}
-        title={detailModal ? detailModal.name : "Extension Details"}
-        subtitle={detailModal ? `v${detailModal.version || "1.0.0"} · by ${detailModal.author || "Community"}` : undefined}
-      >
-        {detailModal && (
-          <div className="space-y-4">
-            <div className="flex gap-1.5 rounded-full bg-white/[0.06] p-1">
-              {(["settings", "overview"] as const).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setDetailTab(t)}
-                  className={`flex-1 rounded-full py-1.5 text-xs font-semibold capitalize transition ${
-                    detailTab === t ? "bg-white text-black" : "text-white/70 hover:text-white"
-                  }`}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-
-            {detailTab === "settings" ? (
-              <>
-                <SchemaSettingsForm
-                  schema={detailModal.schema}
-                  values={detailModal.settings}
-                  onChange={(k, v) =>
-                    setDetailModal((prev) => (prev ? { ...prev, settings: { ...prev.settings, [k]: v } } : prev))
-                  }
-                  emptyText="This extension does not declare any configurable settings."
-                />
-                {detailModal.schema.length > 0 && (
-                  <button
-                    type="button"
-                    disabled={savingSettings}
-                    onClick={() => void saveExtSettings()}
-                    className="w-full rounded-full bg-[#1ed760] py-2.5 text-xs font-bold text-black disabled:opacity-60"
-                  >
-                    {savingSettings ? "Saving…" : "Save Extension Settings"}
-                  </button>
-                )}
-              </>
-            ) : (
-              <div className="space-y-3 text-xs">
-                <p className="leading-relaxed text-white/80">
-                  {detailModal.description || "No description provided in manifest."}
-                </p>
-                {(detailModal.homepage || detailModal.repo_url) && (
-                  <div className="flex flex-wrap gap-2">
-                    {repoHref(detailModal.homepage || detailModal.repo_url || "") && (
-                      <a
-                        href={repoHref(detailModal.homepage || detailModal.repo_url || "")}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#1ed760]/15 px-3 py-1.5 text-[11px] font-semibold text-[#1ed760] hover:bg-[#1ed760]/25"
-                      >
-                        <ExternalLink className="h-3 w-3" /> Open Repository
-                      </a>
-                    )}
-                  </div>
-                )}
-                {detailModal.actions && detailModal.actions.length > 0 && (
-                  <div className="space-y-1">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-white/50">Declared Hooks</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {detailModal.actions.map((a) => (
-                        <span key={a} className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] text-white/80">
-                          {a}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {detailModal.permissions && detailModal.permissions.length > 0 && (
-                  <div className="space-y-1">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-white/50">Permissions &amp; Hosts</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {detailModal.permissions.map((p) => (
-                        <span key={p} className="rounded-full bg-amber-500/15 px-2.5 py-0.5 font-mono text-[10px] text-amber-200">
-                          {p}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {detailModal.sha256 && (
-                  <div className="space-y-1">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-white/50">SHA-256</div>
-                    <div className="break-all rounded-xl bg-black/40 p-2 font-mono text-[10px] text-white/55">
-                      {detailModal.sha256}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-      </ModalSheet>
+        onSettingChange={(k, v) =>
+          setDetailModal((prev) => (prev ? { ...prev, settings: { ...prev.settings, [k]: v } } : prev))
+        }
+        onSaveSettings={saveExtSettings}
+      />
     </div>
   );
 }

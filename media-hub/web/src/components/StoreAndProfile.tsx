@@ -60,12 +60,17 @@ export function ProfileSheet({
     spotify?: LinkedProviderStatus;
     youtube_music?: LinkedProviderStatus;
   }>({});
+  const [providerError, setProviderError] = useState("");
 
   useEffect(() => {
     if (!open) return;
+    setProviderError("");
     void apiFetch<{ spotify?: LinkedProviderStatus; youtube_music?: LinkedProviderStatus }>("/api/v1/auth/providers")
       .then((res) => setProviders(res || {}))
-      .catch(() => setProviders({}));
+      .catch((err) => {
+        setProviders({});
+        setProviderError((err as Error).message || "Could not load linked providers");
+      });
   }, [open]);
 
   if (!open) return null;
@@ -109,6 +114,11 @@ export function ProfileSheet({
           <div className="text-[11px] font-bold uppercase tracking-wider text-white/55">
             Linked Server Media Accounts
           </div>
+          {providerError && (
+            <div className="rounded-xl border border-amber-400/25 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200">
+              {providerError} — tap a provider below to retry or import a cookie.
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
