@@ -10,7 +10,6 @@ import base64
 import hashlib
 import hmac
 import json
-import logging
 import os
 import secrets
 import time
@@ -27,8 +26,6 @@ from .addon_auth_config import (
     load_addon_options,
 )
 from .addon_auth_supervisor import SupervisorOidcAutoConfigurator
-
-_LOGGER = logging.getLogger("ha_addon_base.addon_auth")
 
 __all__ = [
     "INGRESS_ALLOWED_PEERS",
@@ -104,8 +101,8 @@ class AddonAuthManager:
         try:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(generated, encoding="utf-8")
-        except OSError as exc:
-            _LOGGER.warning("Could not persist generated session secret to %s: %s", p, exc)
+        except OSError:
+            pass
         self._secret_cache = generated.encode("utf-8")
         return self._secret_cache
 
