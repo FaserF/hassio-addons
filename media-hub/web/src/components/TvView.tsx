@@ -4,7 +4,6 @@ import {
   Disc3,
   Home,
   Library,
-  Loader2,
   Music2,
   Pause,
   Play,
@@ -15,7 +14,7 @@ import {
   Smartphone,
 } from "lucide-react";
 import { BASE, HomeShelf, TrackItem, apiFetch } from "../lib/api";
-import { HorizontalShelf, TvShell } from "../shared/addon_ui";
+import { HorizontalShelf, NonLinearLoader, TvShell } from "../shared/addon_ui";
 import { MeshBackdrop } from "./MeshBackdrop";
 import { TvNowPlaying } from "./TvNowPlaying";
 
@@ -214,7 +213,7 @@ export function TvView({
                     onClick={() => void runSearch()}
                     className="tv-focus flex items-center gap-2 rounded-2xl bg-[#1ed760] px-7 py-3.5 text-base font-bold text-black"
                   >
-                    {searching && <Loader2 className="h-4 w-4 animate-spin" />} Search
+                    {searching && <NonLinearLoader size="xs" label="Searching" />} Search
                   </button>
                 </div>
                 <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">

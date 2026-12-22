@@ -92,11 +92,20 @@ class AddonAuthConfig:
                 return cached_val
             return default
 
+        raw_mode = str(_get("ui_auth_mode", "")).strip().lower()
+        oidc_raw = _get("oidc_enabled", None)
+        if oidc_raw is None:
+            oidc_enabled = raw_mode in ("oidc", "both")
+        elif isinstance(oidc_raw, bool):
+            oidc_enabled = oidc_raw
+        else:
+            oidc_enabled = str(oidc_raw).strip().lower() in ("1", "true", "yes", "on")
+
         return cls(
             cookie_name=cookie_name,
             secret_file=secret_file,
             options_file=options_file,
-            oidc_enabled=bool(_get("oidc_enabled", False)),
+            oidc_enabled=oidc_enabled,
             oidc_force_sso=bool(_get("oidc_force_sso", False)),
             oidc_seamless_sso=bool(_get("oidc_seamless_sso", True)),
             oidc_provider_name=str(_get("oidc_provider_name", "SSO via OIDC")),

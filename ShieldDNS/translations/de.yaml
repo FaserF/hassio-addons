@@ -8,6 +8,33 @@ configuration:
   log_level:
     name: Log Level
     description: "Steuert die Detailgenauigkeit der Protokolle."
+  ui_auth_mode:
+    name: UI Authentifizierungsmodus
+    description: "Wähle den Schutz für die Admin-UI: OIDC SSO (Standard), Nur Passwort, Beides oder Deaktiviert."
+  oidc_force_sso:
+    name: OIDC SSO erzwingen
+    description: "Nicht angemeldete Nutzer automatisch zum OIDC-Provider weiterleiten."
+  oidc_provider_name:
+    name: OIDC Provider-Name
+    description: "Anzeigename auf dem SSO-Login-Button."
+  oidc_issuer_url:
+    name: OIDC Issuer URL
+    description: "Basis-Issuer-URL deines OIDC-Providers (z. B. https://ha.example.com/oidc)."
+  oidc_client_id:
+    name: OIDC Client ID
+    description: "Im OIDC-Provider registrierte Client-ID."
+  oidc_client_secret:
+    name: OIDC Client Secret
+    description: "Optionales Client Secret für vertrauliche Clients (leer lassen für Public PKCE)."
+  oidc_redirect_uri:
+    name: OIDC Redirect URI (Optional)
+    description: "Optionale explizite Callback-URL (Standard ist <origin>/api/auth/oidc/callback)."
+  oidc_allowed_users:
+    name: Erlaubte OIDC-Benutzer
+    description: "Kommagetrennte Liste erlaubter Benutzernamen/Subjects (z. B. Fabian). Leer lassen, um alle authentifizierten OIDC-Nutzer zuzulassen."
+  oidc_user_mapping:
+    name: OIDC-Benutzerzuordnung
+    description: "Kommagetrennte Zuordnung vom OIDC-Claim zum lokalen ShieldDNS-Benutzer (z. B. fabian=Fabian)."
   dot_port:
     name: DoT Port
     description: "Port für DNS-over-TLS (Standard: 853 - erforderlich für Android Privates DNS)."

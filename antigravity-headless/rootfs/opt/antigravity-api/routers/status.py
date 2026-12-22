@@ -13,7 +13,7 @@ from agy_generate_api import prune_orphaned_summaries, run_generate
 from agy_quota_probe import load_family_config, save_family_config
 from agy_watchdog import get_resume_state, inspect_unfinished_tasks, resume_conversation, set_auto_resume_enabled
 from cli_capabilities import build_capabilities_snapshot
-from cli_updater import get_cli_version, install_latest_cli
+from cli_updater import get_cached_cli_version, get_cli_version, install_latest_cli
 from cluster_sync import (
     get_cluster_snapshot,
     import_accounts_map,
@@ -33,24 +33,89 @@ from quota_service import (
     probe_all_accounts_quota,
     switch_active_account,
 )
+
 from routers.usage import collect_usage_summary
 
 logger = logging.getLogger("antigravity.routers.status")
 
 router = APIRouter(tags=["status"])
 _START_TS = time.time()
+_LAST_QUOTAS: dict[str, Any] = {}
+_LAST_USAGE: dict[str, Any] = {}
+_QUOTA_REFRESH_TASK: asyncio.Task[None] | None = None
+_CLI_VER_REFRESH_TASK: asyncio.Task[None] | None = None
+
+
+def _schedule_quota_refresh() -> None:
+    """Start a deduplicated background quota probe without blocking /status."""
+    global _QUOTA_REFRESH_TASK
+    if _QUOTA_REFRESH_TASK is not None and not _QUOTA_REFRESH_TASK.done():
+        return
+
+    async def _run() -> None:
+        global _LAST_QUOTAS
+        try:
+            quotas = await asyncio.wait_for(asyncio.to_thread(probe_all_accounts_quota), timeout=30.0)
+            if isinstance(quotas, dict):
+                _LAST_QUOTAS = quotas
+        except Exception as exc:
+            logger.debug("Background quota probe skipped (%s): %s", type(exc).__name__, exc)
+
+    _QUOTA_REFRESH_TASK = asyncio.create_task(_run())
+
+
+def _schedule_cli_version_refresh() -> None:
+    """Start a deduplicated background CLI version check without blocking /health."""
+    global _CLI_VER_REFRESH_TASK
+    if _CLI_VER_REFRESH_TASK is not None and not _CLI_VER_REFRESH_TASK.done():
+        return
+
+    async def _run() -> None:
+        try:
+            await asyncio.to_thread(get_cli_version)
+        except Exception as exc:
+            logger.debug("Background CLI version probe skipped (%s): %s", type(exc).__name__, exc)
+
+    _CLI_VER_REFRESH_TASK = asyncio.create_task(_run())
 
 
 async def _collect_status_payload(request: Request) -> dict[str, Any]:
     """Assemble full node status, quota, CLI version, watchdog, and SDK availability."""
+    global _LAST_QUOTAS, _LAST_USAGE
     acp = request.app.state.acp_client
     sdk = request.app.state.sdk_runner
     hc = request.app.state.http_client
-    quotas = await asyncio.to_thread(probe_all_accounts_quota)
-    cli_ver = await asyncio.to_thread(get_cli_version)
-    unfinished = await asyncio.to_thread(inspect_unfinished_tasks, CLI_DATA_DIR)
-    resume_state = await asyncio.to_thread(get_resume_state)
-    usage = await collect_usage_summary(hc)
+    if _LAST_QUOTAS:
+        quotas = _LAST_QUOTAS
+        _schedule_quota_refresh()
+    else:
+        try:
+            quotas = await asyncio.wait_for(asyncio.to_thread(probe_all_accounts_quota), timeout=15.0)
+            if isinstance(quotas, dict):
+                _LAST_QUOTAS = quotas
+        except Exception as exc:
+            logger.debug("Initial status quota probe timed out (%s), using empty snapshot", type(exc).__name__)
+            _schedule_quota_refresh()
+            quotas = _LAST_QUOTAS or {"ok": True, "accounts": [], "account_quotas": {}}
+    cli_ver = get_cached_cli_version()
+    _schedule_cli_version_refresh()
+    try:
+        unfinished = await asyncio.wait_for(asyncio.to_thread(inspect_unfinished_tasks, CLI_DATA_DIR), timeout=2.0)
+    except Exception as exc:
+        logger.debug("inspect_unfinished_tasks timed out or failed: %s", exc)
+        unfinished = {}
+    try:
+        resume_state = await asyncio.wait_for(asyncio.to_thread(get_resume_state), timeout=2.0)
+    except Exception as exc:
+        logger.debug("get_resume_state timed out or failed: %s", exc)
+        resume_state = {}
+    try:
+        usage = await asyncio.wait_for(collect_usage_summary(hc), timeout=3.0)
+        if isinstance(usage, dict):
+            _LAST_USAGE = usage
+    except Exception as exc:
+        logger.debug("collect_usage_summary timed out or failed: %s", exc)
+        usage = _LAST_USAGE or {"available": False}
 
     return {
         "ok": True,
@@ -82,10 +147,20 @@ async def _collect_status_payload(request: Request) -> dict[str, Any]:
 async def health(request: Request) -> dict[str, Any]:
     acp = request.app.state.acp_client
     sdk = request.app.state.sdk_runner
+    cli_ver = get_cached_cli_version()
+    _schedule_cli_version_refresh()
+    running = bool(getattr(acp, "is_running", False))
     return {
         "ok": True,
         "status": "healthy",
+        "state": "running" if running else "idle",
+        "running": running,
+        "reachable": True,
         "node": os.environ.get("AGY_NODE", platform.node()),
+        "runtime": os.environ.get("AGY_RUNTIME", "antigravity-headless"),
+        "arch": "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64",
+        "version": os.environ.get("APP_VERSION", "2.0.0"),
+        "cli_version": cli_ver,
         "port": 7681,
         "acp_connected": bool(getattr(acp, "connected", False)),
         "sdk_available": sdk.is_available(),
@@ -165,13 +240,45 @@ async def api_set_family_groups(request: Request) -> dict[str, Any]:
 @router.post("/accounts/login")
 @router.post("/api/accounts/login")
 async def api_login_account(request: Request) -> JSONResponse:
-    body = await request.json()
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
     mgr: LoginManager = request.app.state.login_manager
+    broadcast = request.app.state.broadcast
     action = str((body or {}).get("action") or "start")
     if action == "status":
-        return JSONResponse(mgr.status())
-    res = await asyncio.to_thread(mgr.start)
-    return JSONResponse(res)
+        return JSONResponse({"ok": True, **mgr.snapshot()})
+    if action == "cancel":
+        await mgr.cancel(broadcast)
+        return JSONResponse({"ok": True, **mgr.snapshot()})
+    res = await mgr.start(broadcast)
+    return JSONResponse({"ok": res.get("status") != "error", **res})
+
+
+@router.post("/accounts/login/code")
+@router.post("/api/accounts/login/code")
+async def api_login_account_code(request: Request) -> JSONResponse:
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    code = str((body or {}).get("code") or "").strip()
+    mgr: LoginManager = request.app.state.login_manager
+    broadcast = request.app.state.broadcast
+    acp = request.app.state.acp_client
+
+    async def _on_login_success() -> None:
+        from quota_service import sync_current_oauth_to_accounts
+
+        await asyncio.to_thread(sync_current_oauth_to_accounts)
+        if getattr(acp, "connected", False):
+            await acp.restart()
+        data = await asyncio.to_thread(probe_all_accounts_quota, force=True)
+        await broadcast({"type": "accounts_quota", "data": data})
+
+    res = await mgr.submit_code(code, broadcast, on_success=_on_login_success)
+    return JSONResponse({"ok": res.get("status") != "error", **res})
 
 
 @router.get("/api/capabilities")
@@ -307,11 +414,15 @@ async def api_cleanup_orphans() -> dict[str, Any]:
 @router.post("/api/update-cli")
 async def api_update_cli(request: Request) -> JSONResponse:
     res = await asyncio.to_thread(install_latest_cli)
+    audit = getattr(request.app.state, "audit_log", None)
     if res.get("ok"):
         res["cli_version"] = res.get("version")
-        audit = getattr(request.app.state, "audit_log", None)
         if audit is not None:
             audit.record("cli_update", "ok", {"version": res.get("version")})
+    else:
+        logger.warning("CLI update failed: %s", res.get("error") or "unknown error")
+        if audit is not None:
+            audit.record("cli_update", "error", {"error": str(res.get("error") or "unknown")})
     return JSONResponse(res, status_code=200 if res.get("ok") else 500)
 
 

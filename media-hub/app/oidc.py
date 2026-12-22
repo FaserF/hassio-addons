@@ -49,17 +49,24 @@ def verify_rs256_id_token(token: str, jwks: dict[str, Any], *, issuer: str, audi
     return mgr.verify_rs256_id_token(token, jwks)
 
 
-async def build_authorize_url(options: dict[str, Any], default_redirect: str) -> str:
+async def build_authorize_url(options: dict[str, Any], default_redirect: str, *, redirect_after: str = "/") -> str:
     cfg = _build_config(options)
     _MANAGER.config = cfg
     redir = cfg.oidc_redirect_uri or default_redirect
-    state_tok, nonce = _MANAGER.create_oidc_state(redirect_uri=redir)
+    state_tok, nonce = _MANAGER.create_oidc_state(redirect_after=redirect_after, redirect_uri=redir)
     async with aiohttp.ClientSession() as session:
         disco = await _MANAGER.discover_oidc(session)
     return _MANAGER.build_authorize_url(disco["authorization_endpoint"], state_tok, nonce)
 
 
 async def exchange_callback_code(options: dict[str, Any], code: str, state_tok: str) -> dict[str, Any] | None:
+    claims, _ = await exchange_callback_code_with_redirect(options, code, state_tok)
+    return claims
+
+
+async def exchange_callback_code_with_redirect(
+    options: dict[str, Any], code: str, state_tok: str
+) -> tuple[dict[str, Any] | None, str]:
     _MANAGER.config = _build_config(options)
     async with aiohttp.ClientSession() as session:
-        return await _MANAGER.exchange_code(session, code, state_tok)
+        return await _MANAGER.exchange_code_with_redirect(session, code, state_tok)

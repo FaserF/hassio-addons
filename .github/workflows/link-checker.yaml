@@ -12,9 +12,14 @@ on:
       - "**/*.md"
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
+
 permissions:
   contents: read
 
 jobs:
   link-checker:
-    uses: FaserF/repo-template/.github/workflows/reusable-link-checker.yml@v1
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft != true
+    uses: FaserF/repo-template/.github/workflows/reusable-link-checker.yml@v8

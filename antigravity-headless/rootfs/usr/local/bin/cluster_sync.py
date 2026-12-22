@@ -184,45 +184,70 @@ def select_best_account(
         if isinstance(fg, str) and fg:
             busy_families.add(fg)
 
+    from datetime import datetime
+
+    def _to_ts(val: Any) -> float | None:
+        if val in (None, "", 0):
+            return None
+        if isinstance(val, (int, float)):
+            f = float(val)
+            return f / 1000.0 if f > 1e12 else f
+        try:
+            s = str(val).strip()
+            if s.endswith("Z"):
+                s = s[:-1] + "+00:00"
+            return datetime.fromisoformat(s).timestamp()
+        except ValueError:
+            return None
+
     candidates: list[dict[str, Any]] = []
     for em in local_accounts:
         q = account_quotas.get(em) or peer_quotas.get(em) or {}
-        if q.get("tos_healthy") is False:
+        if q.get("tos_healthy") is False or str(q.get("status") or "") == "tos_violation":
             continue
-        if not q.get("eligible", True) or q.get("quota_exhausted"):
-            rst = q.get("gemini_reset") or 0
-            if rst and now < float(rst):
-                continue
-            if q.get("quota_exhausted"):
-                continue
-
         rem_5h = q.get("gemini_rem")
         rem_wk = q.get("gemini_weekly_rem")
-        pct_5h = float(rem_5h) * 100.0 if isinstance(rem_5h, (int, float)) else 50.0
+        no_data = rem_5h is None and rem_wk is None
+        exhausted = bool(q.get("quota_exhausted")) or str(q.get("status") or "") == "quota_exhausted"
+        if no_data and not exhausted:
+            continue
+        if exhausted:
+            rst = _to_ts(q.get("available_at") or q.get("gemini_reset") or q.get("gemini_weekly_reset"))
+            if rst and now < rst:
+                continue
+            continue
+
+        pct_5h = float(rem_5h) * 100.0 if isinstance(rem_5h, (int, float)) else 0.0
         pct_wk = float(rem_wk) * 100.0 if isinstance(rem_wk, (int, float)) else pct_5h
         if pct_5h <= 5.0 or pct_wk <= 2.0:
             continue
 
-        # Weight 5h headroom + weekly reserve; penalize accounts (or family siblings) busy on another node
-        score = (0.65 * pct_5h) + (0.35 * pct_wk)
+        wk_reset_ts = _to_ts(q.get("gemini_weekly_reset"))
+        # Tier 0: 7d refresh NOT started yet; Tier 1: 7d started (soonest reset first)
+        rank_tier = 0 if wk_reset_ts is None else 1
         peers_using = busy_accounts.get(em, [])
         fg = q.get("family_group")
-        if peers_using or (isinstance(fg, str) and fg in busy_families):
-            score -= 45.0
-        if em == current_account:
-            score += 3.0  # slight hysteresis to avoid unnecessary switches
+        peer_collision = 1 if (peers_using or (isinstance(fg, str) and fg in busy_families)) else 0
+        # Slight preference for keeping current account only within same tier & non-collision
+        keep_cur = 0 if em == current_account else 1
 
         candidates.append(
             {
                 "account": em,
-                "score": round(score, 2),
+                "rank_tier": rank_tier,
+                "peer_collision": peer_collision,
+                "weekly_reset_ts": wk_reset_ts or 0.0,
+                "keep_cur": keep_cur,
+                "score": round((0.65 * pct_5h) + (0.35 * pct_wk) - (45.0 * peer_collision), 2),
                 "gemini_5h_pct": round(pct_5h, 1),
                 "gemini_weekly_pct": round(pct_wk, 1),
                 "busy_on_peers": peers_using,
             }
         )
 
-    candidates.sort(key=lambda c: c["score"], reverse=True)
+    candidates.sort(
+        key=lambda c: (c["rank_tier"], c["peer_collision"], c["weekly_reset_ts"], c["keep_cur"], c["account"].lower())
+    )
     return {
         "recommended": candidates[0]["account"] if candidates else None,
         "candidates": candidates,

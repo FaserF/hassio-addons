@@ -2,14 +2,24 @@ name: PR Reviewer
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, review_requested]
+    types: [opened, synchronize, reopened, ready_for_review, review_requested]
+    paths-ignore:
+      - "**/*.lock"
+      - "package-lock.json"
+      - ".github/ISSUE_TEMPLATE/**"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
+  packages: write
   pull-requests: write
   issues: write
 
 jobs:
   review:
-    uses: FaserF/repo-template/.github/workflows/reusable-pr-reviewer.yml@v1
+    if: github.event.action == 'review_requested' || github.event.pull_request.draft != true
+    uses: FaserF/repo-template/.github/workflows/reusable-pr-reviewer.yml@v8
     secrets: inherit

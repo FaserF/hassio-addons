@@ -4,7 +4,7 @@
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_whatsapp)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-2.3.1-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-whatsapp)
+[![Docker Image](https://img.shields.io/badge/docker-2.3.2-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-whatsapp)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
 > Home Assistant WhatsApp App (Baileys/Node.js).
@@ -106,7 +106,6 @@ mask_sensitive_data: false
 media_folder: ''
 message_send_interval: 1000
 oauth2_proxy_bypass_paths: /api/webhook,/webhook,/health
-oauth2_proxy_enabled: false
 oauth2_proxy_url: http://127.0.0.1:4180
 oidc_admin_groups:
   - owner
@@ -115,7 +114,6 @@ oidc_allowed_emails: []
 oidc_allowed_groups: []
 oidc_client_id: ''
 oidc_client_secret: ''
-oidc_enabled: false
 oidc_force_sso: false
 oidc_issuer_url: ''
 oidc_provider_name: SSO via OIDC
@@ -125,7 +123,7 @@ reject_unauthorized: true
 reset_session: false
 send_message_timeout: 25000
 sync_full_history: false
-ui_auth_enabled: false
+ui_auth_mode: oidc
 ui_auth_password: ''
 webhook_enabled: false
 webhook_token: ''

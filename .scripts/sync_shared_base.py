@@ -10,6 +10,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SHARED_PY_SRC = REPO_ROOT / ".shared" / "ha_addon_base"
 SHARED_UI_SRC = REPO_ROOT / ".shared" / "addon_ui"
+SHARED_PWA_SRC = REPO_ROOT / ".shared" / "pwa-core" / "src"
 SHARED_SH_SRC = REPO_ROOT / ".scripts" / "shared" / "10-integration-install.sh"
 
 PYTHON_BASE_TARGETS = [
@@ -18,6 +19,10 @@ PYTHON_BASE_TARGETS = [
 
 ADDON_UI_TARGETS = [
     REPO_ROOT / "media-hub" / "web" / "src" / "shared" / "addon_ui",
+]
+
+PWA_CORE_TARGETS = [
+    REPO_ROOT / "media-hub" / "web" / "src" / "shared" / "pwa-core",
 ]
 
 SHELL_INSTALL_TARGETS = [
@@ -49,8 +54,20 @@ def _sync_file(src: Path, dst: Path, check_only: bool) -> list[str]:
     return [str(dst.relative_to(REPO_ROOT))]
 
 
-def sync_all(*, check_only: bool = False) -> list[str]:
+def sync_all(*, check_only: bool = False, template_root: Path | None = None) -> list[str]:
     drifts: list[str] = []
+    if template_root is not None:
+        ft = template_root / "frontend-template"
+        if (ft / "addon-ui").is_dir():
+            drifts.extend(_sync_dir(ft / "addon-ui", SHARED_UI_SRC, check_only, ("*.ts", "*.tsx", "*.css")))
+        if (ft / "shared-tokens").is_dir():
+            drifts.extend(_sync_dir(ft / "shared-tokens", SHARED_UI_SRC, check_only, ("*.css", "*.json")))
+            if (ft / "shared-tokens" / "fonts").is_dir():
+                drifts.extend(
+                    _sync_dir(ft / "shared-tokens" / "fonts", SHARED_UI_SRC / "fonts", check_only, ("*.woff2", "*.txt"))
+                )
+        if (ft / "pwa-core" / "src").is_dir():
+            drifts.extend(_sync_dir(ft / "pwa-core" / "src", SHARED_PWA_SRC, check_only, ("*.ts", "*.js")))
     for target in PYTHON_BASE_TARGETS:
         if target.parent.parent.is_dir():
             drifts.extend(_sync_dir(SHARED_PY_SRC, target, check_only))
@@ -58,6 +75,14 @@ def sync_all(*, check_only: bool = False) -> list[str]:
         for target in ADDON_UI_TARGETS:
             if target.parents[2].is_dir():
                 drifts.extend(_sync_dir(SHARED_UI_SRC, target, check_only, ("*.ts", "*.tsx", "*.css")))
+                if (SHARED_UI_SRC / "fonts").is_dir():
+                    drifts.extend(
+                        _sync_dir(SHARED_UI_SRC / "fonts", target / "fonts", check_only, ("*.woff2", "*.txt"))
+                    )
+    if SHARED_PWA_SRC.is_dir():
+        for target in PWA_CORE_TARGETS:
+            if target.parents[2].is_dir():
+                drifts.extend(_sync_dir(SHARED_PWA_SRC, target, check_only, ("*.ts", "*.js")))
     for target in SHELL_INSTALL_TARGETS:
         if target.parents[4].is_dir():
             drifts.extend(_sync_file(SHARED_SH_SRC, target, check_only))
@@ -67,8 +92,11 @@ def sync_all(*, check_only: bool = False) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="Exit non-zero if shared files are out of sync")
+    parser.add_argument(
+        "--from-template", type=Path, default=None, help="Path to local FaserF/repo-template clone to update .shared/"
+    )
     args = parser.parse_args()
-    drifts = sync_all(check_only=args.check)
+    drifts = sync_all(check_only=args.check, template_root=args.from_template)
     if args.check and drifts:
         print(f"Shared base drift detected: {drifts}")
         return 1

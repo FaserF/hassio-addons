@@ -56,4 +56,16 @@ if bashio::config.has_value 'webhook_token'; then
 fi
 export WEBHOOK_TOKEN
 
-bashio::log.info "Environment configured (KeepAlive: ${KEEP_ALIVE_INTERVAL}s, LogLevel: ${LOG_LEVEL}, HA_Config: ${HA_CONFIG_ROOT}, Webhook: ${WEBHOOK_ENABLED})"
+API_TOKEN=""
+if bashio::config.has_value 'api_token'; then
+	API_TOKEN=$(bashio::config 'api_token')
+fi
+export API_TOKEN
+
+WS_KEEPALIVE_ENABLED="true"
+if bashio::config.false 'ws_keepalive_enabled'; then
+	WS_KEEPALIVE_ENABLED="false"
+fi
+export WS_KEEPALIVE_ENABLED
+
+bashio::log.info "Environment configured (KeepAlive: ${KEEP_ALIVE_INTERVAL}s, WsKeepAlive: ${WS_KEEPALIVE_ENABLED}, LogLevel: ${LOG_LEVEL}, HA_Config: ${HA_CONFIG_ROOT}, Webhook: ${WEBHOOK_ENABLED})"

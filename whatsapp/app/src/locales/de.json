@@ -97,7 +97,8 @@
   "languages": {
     "en": "Englisch",
     "de": "Deutsch",
-    "it": "Italienisch"
+    "it": "Italienisch",
+    "fr": "Französisch"
   },
   "header": {
     "title": "WhatsApp Web Gateway",

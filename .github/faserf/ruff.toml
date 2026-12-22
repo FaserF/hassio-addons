@@ -1,0 +1,43 @@
+# FaserF fleet-wide Ruff baseline (centrally managed by FaserF/repo-template).
+# Synced into child repos as `.github/faserf/ruff.toml` - do NOT edit in children.
+# Children extend it from pyproject.toml:
+#
+#   [tool.ruff]
+#   extend = ".github/faserf/ruff.toml"
+#
+# Repo-specific overrides go below the `extend` line in the child's own [tool.ruff.*] tables.
+
+target-version = "py314"
+line-length = 88
+extend-exclude = [
+    ".venv",
+    "node_modules",
+    "scratch",
+    "testing_config",
+]
+
+[lint]
+select = [
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "W",   # pycodestyle warnings
+]
+ignore = [
+    "B008",  # function calls in argument defaults (vol.Schema / HA patterns)
+    "B017",  # pytest.raises(Exception) in tests
+    "B904",  # raise ... from within except (enforced via review, not lint)
+    "E402",  # module-level import not at top (conftest / HA stubs)
+    "E501",  # line length handled by formatter
+]
+
+[lint.per-file-ignores]
+"tests/**" = ["B011"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"

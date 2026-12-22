@@ -293,65 +293,114 @@ log INFO "Versions: Home Assistant ${hass_version} | ${python_version}"
 # Ensure config directory exists
 mkdir -p "$CONFIG_DIR"
 
-if bashio::config.true 'copy_host_data'; then
-	if [ -d "/config" ]; then
-		log INFO "Copying host configuration from /config to $CONFIG_DIR..."
-		find /config -mindepth 1 -maxdepth 1 ! -name "*.db*" ! -name "backups" -exec cp -r -p {} "$CONFIG_DIR/" \; || log WARNING "Some files could not be copied."
+# Read configuration options
+INSTANCE_NAME=$(bashio::config 'instance_name' 'Home Assistant (Dev)')
+EXTERNAL_URL=$(bashio::config 'external_url' '')
+INTERNAL_URL=$(bashio::config 'internal_url' '')
+TRUSTED_PROXIES=$(bashio::config 'trusted_proxies | join(",")' '127.0.0.1,::1,172.30.32.0/23,100.64.0.0/10')
+DATABASE_TYPE=$(bashio::config 'database_type' 'sqlite')
+MARIADB_DATABASE=$(bashio::config 'mariadb_database' 'homeassistant_dev')
+MARIADB_USERNAME=$(bashio::config 'mariadb_username' '')
+MARIADB_PASSWORD=$(bashio::config 'mariadb_password' '')
+CUSTOM_DB_URL=$(bashio::config 'custom_db_url' '')
+SYNC_MODE=$(bashio::config 'sync_mode' 'off')
+SYNC_SCHEDULE=$(bashio::config 'sync_schedule' '0 3 * * *')
+SYNC_MAX_AGE_HOURS=$(bashio::config 'sync_max_age_hours' '24')
+IDLE_TIMEOUT_MINUTES=$(bashio::config 'idle_timeout_minutes' '0')
+ENABLE_AUTOMATIONS=$(bashio::config 'enable_automations' 'false')
+ISOLATE_RECORDER=$(bashio::config 'isolate_recorder' 'true')
+DISABLE_INTEGRATIONS=$(bashio::config 'disable_integrations | join(",")' '')
+PRESERVE_DEV_AUTH=$(bashio::config 'preserve_dev_auth' 'true')
+DEV_ADMIN_ENABLED=$(bashio::config 'dev_admin_enabled' 'true')
+DEV_ADMIN_USERNAME=$(bashio::config 'dev_admin_username' 'devadmin')
+DISABLE_DOMAIN_BOUND_MFA=$(bashio::config 'disable_domain_bound_mfa' 'true')
+DISABLE_PASSWORD_AUTH=$(bashio::config 'disable_password_auth' 'false')
+CUSTOM_INTEGRATIONS_JSON=$(jq -c '.custom_integrations // []' /data/options.json 2>/dev/null || echo '[]')
+EXTRA_CONFIGURATION_YAML=$(jq -r '.extra_configuration_yaml // ""' /data/options.json 2>/dev/null || echo '')
+ENABLE_DEV_CONTROL_API=$(bashio::config 'enable_dev_control_api' 'false')
+DEV_CONTROL_TOKEN=$(bashio::config 'dev_control_token' '')
+ENABLE_DEV_BRANDING=$(bashio::config 'enable_dev_branding' 'true')
+DEV_BRANDING_LABEL=$(bashio::config 'dev_branding_label' 'DEV')
+DEV_BRANDING_COLOR=$(bashio::config 'dev_branding_color' '#d97706')
+IP_BAN_ENABLED=$(bashio::config 'ip_ban_enabled' 'true')
+LOGIN_ATTEMPTS_THRESHOLD=$(bashio::config 'login_attempts_threshold' '5')
+
+MARIADB_HOST=""
+MARIADB_PORT="3306"
+if [ "$DATABASE_TYPE" = "mariadb_addon" ]; then
+	if bashio::services.available "mysql" 2>/dev/null; then
+		MARIADB_HOST=$(bashio::services "mysql" "host" 2>/dev/null || echo "core-mariadb")
+		MARIADB_PORT=$(bashio::services "mysql" "port" 2>/dev/null || echo "3306")
+		if [ -z "$MARIADB_USERNAME" ]; then
+			MARIADB_USERNAME=$(bashio::services "mysql" "username" 2>/dev/null || echo "")
+		fi
+		if [ -z "$MARIADB_PASSWORD" ]; then
+			MARIADB_PASSWORD=$(bashio::services "mysql" "password" 2>/dev/null || echo "")
+		fi
 	else
-		log WARNING "Host configuration /config directory not found or not mapped."
+		log WARNING "MariaDB Supervisor service not available; falling back to host core-mariadb"
+		MARIADB_HOST="core-mariadb"
 	fi
+	log INFO "Database mode: mariadb_addon (${MARIADB_HOST}:${MARIADB_PORT}/${MARIADB_DATABASE})"
+else
+	log INFO "Database mode: ${DATABASE_TYPE}"
 fi
 
-if ! bashio::config.true 'enable_automations'; then
-	log INFO "Ensuring automations are disabled (enable_automations=false)..."
-	python3 -c "
-import os
-import json
-import yaml
+if [ -f "/homeassistant/configuration.yaml" ]; then
+	export HA_PROD_CONFIG_DIR="/homeassistant"
+else
+	export HA_PROD_CONFIG_DIR="/config"
+fi
+export HA_DEV_CONFIG_DIR="$CONFIG_DIR"
+export INSTANCE_NAME EXTERNAL_URL INTERNAL_URL TRUSTED_PROXIES
+export DATABASE_TYPE MARIADB_HOST MARIADB_PORT MARIADB_DATABASE MARIADB_USERNAME MARIADB_PASSWORD CUSTOM_DB_URL
+export SYNC_MODE SYNC_SCHEDULE SYNC_MAX_AGE_HOURS IDLE_TIMEOUT_MINUTES ENABLE_AUTOMATIONS ISOLATE_RECORDER DISABLE_INTEGRATIONS PRESERVE_DEV_AUTH
+export DEV_ADMIN_ENABLED DEV_ADMIN_USERNAME DISABLE_DOMAIN_BOUND_MFA DISABLE_PASSWORD_AUTH CUSTOM_INTEGRATIONS_JSON EXTRA_CONFIGURATION_YAML
+export ENABLE_DEV_CONTROL_API DEV_CONTROL_TOKEN ENABLE_DEV_BRANDING DEV_BRANDING_LABEL DEV_BRANDING_COLOR IP_BAN_ENABLED LOGIN_ATTEMPTS_THRESHOLD
+export DEV_CONTROL_PORT="8125"
+export HA_CORE_URL="http://127.0.0.1:8123"
 
-# 1. Disable in automations.yaml
-path_yaml = '${CONFIG_DIR}/automations.yaml'
-if os.path.exists(path_yaml):
-    try:
-        with open(path_yaml, 'r', encoding='utf-8') as f:
-            content = yaml.safe_load(f) or []
-        if isinstance(content, list):
-            modified = False
-            for auto in content:
-                if isinstance(auto, dict):
-                    if auto.get('initial_state') is not False:
-                        auto['initial_state'] = False
-                        modified = True
-            if modified:
-                with open(path_yaml, 'w', encoding='utf-8') as f:
-                    yaml.safe_dump(content, f, allow_unicode=True, sort_keys=False)
-                print('Successfully set initial_state to false in automations.yaml')
-    except Exception as e:
-        print(f'Error updating automations.yaml: {e}')
+SHOULD_SYNC="false"
+if bashio::config.true 'copy_host_data' || [ "$SYNC_MODE" = "on_startup" ]; then
+	SHOULD_SYNC="true"
+elif [ "$SYNC_MODE" = "daily_on_start" ]; then
+	if python3 -c "
+import datetime as dt, os, pathlib, sys
+p = pathlib.Path('/data/.last_sync')
+max_h = int(os.getenv('SYNC_MAX_AGE_HOURS', '24'))
+if not p.is_file():
+    sys.exit(0)
+try:
+    ts = dt.datetime.fromisoformat(p.read_text().strip())
+    if ts.tzinfo is None:
+        ts = ts.replace(tzinfo=dt.UTC)
+    age_h = (dt.datetime.now(dt.UTC) - ts).total_seconds() / 3600.0
+    sys.exit(0 if age_h >= max_h else 1)
+except Exception:
+    sys.exit(0)
+"; then
+		log INFO "daily_on_start: last sync missing or older than ${SYNC_MAX_AGE_HOURS}h -> syncing..."
+		SHOULD_SYNC="true"
+	else
+		log INFO "daily_on_start: last sync is fresh (< ${SYNC_MAX_AGE_HOURS}h) -> skip rsync."
+	fi
+elif [ "$SYNC_MODE" = "scheduled" ] && [ ! -f "$CONFIG_DIR/.storage/core.config" ]; then
+	log INFO "Initial dev instance bootstrap: running first prod->dev sync..."
+	SHOULD_SYNC="true"
+fi
 
-# 2. Disable in core.restore_state
-path_restore = '${CONFIG_DIR}/.storage/core.restore_state'
-if os.path.exists(path_restore):
-    try:
-        with open(path_restore, 'r', encoding='utf-8') as f:
-            data = json.load(f)
-        modified = False
-        if isinstance(data, dict) and 'data' in data:
-            for item in data['data']:
-                state_obj = item.get('state')
-                if isinstance(state_obj, dict):
-                    entity_id = state_obj.get('entity_id', '')
-                    if entity_id.startswith('automation.'):
-                        if state_obj.get('state') != 'off':
-                            state_obj['state'] = 'off'
-                            modified = True
-        if modified:
-            with open(path_restore, 'w', encoding='utf-8') as f:
-                json.dump(data, f, indent=2)
-            print('Successfully set restored state of all automations to off in core.restore_state')
-    except Exception as e:
-        print(f'Error updating core.restore_state: {e}')
-" 2>&1 | log INFO
+if [ "$SHOULD_SYNC" = "true" ]; then
+	python3 /usr/local/lib/ha-dev/sync_from_prod.py --sync 2>&1 | log INFO
+else
+	python3 /usr/local/lib/ha-dev/sync_from_prod.py --sanitize-only 2>&1 | log INFO
+fi
+
+# Start Dev Control API / scheduler / idle watchdog sidecar when enabled
+CONTROL_PID=""
+if [ "$ENABLE_DEV_CONTROL_API" = "true" ] || [ "$SYNC_MODE" = "scheduled" ] || [ "${IDLE_TIMEOUT_MINUTES:-0}" -gt 0 ]; then
+	log INFO "Starting Dev Control sidecar (api=${ENABLE_DEV_CONTROL_API}, sync_mode=${SYNC_MODE}, idle=${IDLE_TIMEOUT_MINUTES}m)..."
+	python3 /usr/local/lib/ha-dev/dev_control_server.py 2>&1 | log INFO &
+	CONTROL_PID=$!
 fi
 
 # Ensure log file exists so tail doesn't fail
@@ -362,8 +411,44 @@ log INFO "----------------- Home Assistant Core Logs -----------------"
 # Stream logs to stdout in background
 # Using -F to follow filename (handles rotation)
 tail -n 0 -F "$CONFIG_DIR/home-assistant.log" &
+TAIL_PID=$!
 
-# Execute Home Assistant Core
-# Using exec so hass becomes PID 1 and receives signals properly
-# We let HA log to file (handling rotation) and stream it via tail
-exec hass -c "$CONFIG_DIR"
+STOP_REQUESTED=0
+HASS_PID=""
+_shutdown() {
+	STOP_REQUESTED=1
+	if [ -n "$HASS_PID" ]; then
+		kill -TERM "$HASS_PID" 2>/dev/null || true
+		wait "$HASS_PID" 2>/dev/null || true
+	fi
+	if [ -n "$CONTROL_PID" ]; then
+		kill -TERM "$CONTROL_PID" 2>/dev/null || true
+	fi
+	kill -TERM "$TAIL_PID" 2>/dev/null || true
+	exit 0
+}
+trap _shutdown TERM INT
+
+# Supervised loop: allows /sync and /deploy-integration to restart hass without killing the container
+while [ "$STOP_REQUESTED" -eq 0 ]; do
+	hass -c "$CONFIG_DIR" &
+	HASS_PID=$!
+	echo "$HASS_PID" >/run/hass.pid
+	set +e
+	wait "$HASS_PID"
+	RC=$?
+	set -e
+	rm -f /run/hass.pid
+	if [ "$STOP_REQUESTED" -eq 1 ]; then
+		break
+	fi
+	if [ -f /run/sync.pending ]; then
+		rm -f /run/sync.pending
+		log INFO "Running atomic prod->dev sync while Home Assistant Core is stopped..."
+		python3 /usr/local/lib/ha-dev/sync_from_prod.py --sync 2>&1 | log INFO || log WARNING "Sync exited with non-zero status"
+		log INFO "Sync complete; starting Home Assistant Core..."
+		continue
+	fi
+	log INFO "Home Assistant Core exited (code=${RC}); restarting in 2s..."
+	sleep 2
+done

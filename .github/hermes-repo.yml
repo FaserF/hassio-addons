@@ -1,39 +1,11 @@
-# Hermes Fleet Configuration
-type: ha-addon
-profile: full
-openhands:
-  enabled: true
-  auto_triage: true
-  interactive_commands: true
-code_review:
-  enabled: true
-releases:
-  enabled: true
-  post_dev_bump: false
-  auto_beta: false
-  app_release_sync:
-    whatsapp:
-      enabled: true
-      counterpart_repo: FaserF/ha-whatsapp
-      counterpart_type: ha-integration
-    traderepublic:
-      enabled: true
-      counterpart_repo: FaserF/ha-traderepublic
-      counterpart_type: ha-integration
-    antigravity-headless:
-      enabled: true
-      counterpart_repo: FaserF/ha-agy-headless
-      counterpart_type: ha-integration
-permissions:
-  # admins: (optional — omit to auto-detect from repo owner + collaborator write/admin permissions)
-  # admins:
-  #   - FaserF
-  #   - Eidolf
-  allow_collaborators: true
-  public_actions:
-    - review
-    - help
-  restricted_actions:
-    - resolve
-    - autofix
-    - pause
+# Hermes repository configuration (file line limit guard)
+line_limit:
+  exclude:
+    - path: imapsync/imapsync_script.pl
+      reason: "Vendored upstream imapsync Perl script (v2.229); kept unmodified for upstream parity."
+    - path: imapsync/imapsync_ref
+      reason: "Vendored upstream imapsync reference Perl script (v2.229); kept unmodified for upstream parity."
+    - path: project_connections.json
+      reason: "Auto-generated repository dependency/connection manifest maintained by fleet automation."
+    - path: .shared/addon_ui/faserf-tokens.json
+      reason: "Auto-generated design token data table synced from FaserF/repo-template."

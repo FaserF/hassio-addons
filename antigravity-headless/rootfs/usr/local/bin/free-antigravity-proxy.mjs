@@ -52,6 +52,30 @@ function isPortListening(port, host = '127.0.0.1', timeoutMs = 400) {
   });
 }
 
+const SIG_FILE = '/tmp/.agy-bin-patched.sig';
+
+function getBinSig(binPath) {
+  const st = fs.statSync(binPath);
+  return `${st.size}:${Math.trunc(st.mtimeMs)}`;
+}
+
+function isSigCurrent(binPath) {
+  try {
+    if (!fs.existsSync(SIG_FILE)) return false;
+    return fs.readFileSync(SIG_FILE, 'utf-8').trim() === getBinSig(binPath);
+  } catch {
+    return false;
+  }
+}
+
+function writeSig(binPath) {
+  try {
+    fs.writeFileSync(SIG_FILE, getBinSig(binPath), { encoding: 'utf-8', mode: 0o600 });
+  } catch {
+    // Best effort cache
+  }
+}
+
 async function main() {
   const mode = process.argv[2] || '--serve';
   const agyBin = process.env.AGY_BIN || '/usr/local/bin/agy-bin';
@@ -61,6 +85,7 @@ async function main() {
   const port = Number(process.env.FREE_ANTIGRAVITY_PORT || PATCH_PORT || 50998);
 
   if (mode === '--restore') {
+    try { fs.rmSync(SIG_FILE, { force: true }); } catch {}
     if (fs.existsSync(agyBin)) {
       const res = restoreAgy(agyBin);
       if (res.status === 'failed' || res.status === 'no-backup') {
@@ -76,10 +101,13 @@ async function main() {
     process.exit(1);
   }
 
-  const patchRes = ensureAgyPatched(agyBin);
-  if (patchRes.status === 'failed' || patchRes.status === 'unsupported') {
-    console.error(`[free-antigravity-proxy] patch ${patchRes.status}: ${patchRes.message || ''}`);
-    process.exit(1);
+  if (!isSigCurrent(agyBin)) {
+    const patchRes = ensureAgyPatched(agyBin);
+    if (patchRes.status === 'failed' || patchRes.status === 'unsupported') {
+      console.error(`[free-antigravity-proxy] patch ${patchRes.status}: ${patchRes.message || ''}`);
+      process.exit(1);
+    }
+    writeSig(agyBin);
   }
 
   if (mode === '--ensure-patch') {

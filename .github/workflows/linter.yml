@@ -3,12 +3,25 @@ name: Linter
 on:
   push:
     branches: [main, master]
+    paths-ignore:
+      - "LICENSE"
+      - ".github/ISSUE_TEMPLATE/**"
   pull_request:
     branches: [main, master]
+    paths-ignore:
+      - "LICENSE"
+      - ".github/ISSUE_TEMPLATE/**"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   lint:
-    uses: FaserF/repo-template/.github/workflows/reusable-linter.yml@v1
+    uses: FaserF/repo-template/.github/workflows/reusable-linter.yml@v8
+    with:
+      template_ref: "v8"

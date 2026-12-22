@@ -96,8 +96,16 @@ def _is_ingress_or_local(request: web.Request) -> bool:
     return False
 
 
+def _is_oidc_enabled() -> bool:
+    raw_mode = str(_cfg("ui_auth_mode", "") or "").strip().lower()
+    explicit = _cfg("oidc_enabled", None)
+    if explicit is not None and explicit != "":
+        return bool(explicit)
+    return raw_mode in ("oidc", "both")
+
+
 def _is_auth_active() -> bool:
-    oidc_on = bool(_cfg("oidc_enabled", False) and _cfg("oidc_issuer_url", "") and _cfg("oidc_client_id", ""))
+    oidc_on = bool(_is_oidc_enabled() and _cfg("oidc_issuer_url", "") and _cfg("oidc_client_id", ""))
     local_pwd = str(_cfg("local_admin_password", "") or "")
     return oidc_on or bool(local_pwd)
 
@@ -220,7 +228,7 @@ def install_oidc_auth(app: web.Application) -> None:
     app.middlewares.append(auth_middleware)
 
     async def handle_login_page(_request: web.Request) -> web.Response:
-        oidc_on = bool(_cfg("oidc_enabled", False) and _cfg("oidc_issuer_url", "") and _cfg("oidc_client_id", ""))
+        oidc_on = bool(_is_oidc_enabled() and _cfg("oidc_issuer_url", "") and _cfg("oidc_client_id", ""))
         return web.Response(
             text=_login_html(
                 str(_cfg("oidc_provider_name", "SSO via OIDC")),
@@ -234,7 +242,7 @@ def install_oidc_auth(app: web.Application) -> None:
         )
 
     async def handle_oidc_config(_request: web.Request) -> web.Response:
-        oidc_on = bool(_cfg("oidc_enabled", False) and _cfg("oidc_issuer_url", "") and _cfg("oidc_client_id", ""))
+        oidc_on = bool(_is_oidc_enabled() and _cfg("oidc_issuer_url", "") and _cfg("oidc_client_id", ""))
         return web.json_response(
             {
                 "enabled": oidc_on,
@@ -247,7 +255,7 @@ def install_oidc_auth(app: web.Application) -> None:
     async def handle_oidc_login(request: web.Request) -> web.Response:
         issuer = str(_cfg("oidc_issuer_url", "")).rstrip("/")
         client_id = str(_cfg("oidc_client_id", ""))
-        if not (_cfg("oidc_enabled", False) and issuer and client_id):
+        if not (_is_oidc_enabled() and issuer and client_id):
             return web.json_response({"error": "OIDC disabled"}, status=404)
         disco = await _get_discovery(app["http_client"], issuer)
         redir = str(_cfg("oidc_redirect_uri", "")) or f"{request.scheme}://{request.host}/api/auth/oidc/callback"

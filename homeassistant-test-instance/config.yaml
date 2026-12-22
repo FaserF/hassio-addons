@@ -1,25 +1,112 @@
 name: "Home Assistant Test Instance"
-version: "1.0.18"
+version: "1.4.0"
 slug: "ha_test_instance"
-image: ghcr.io/faserf/hassio-addons-homeassistant-test-instance-{arch}
-description: "A standalone Home Assistant Core instance for testing purposes."
+image: ghcr.io/faserf/hassio-addons-ha_test_instance-{arch}
+description: "A standalone Home Assistant Core instance (beta-ready) with isolated prod-to-dev sync, MariaDB support, and dev control API."
 url: "https://github.com/home-assistant/home-assistant"
 arch:
   - aarch64
   - amd64
 ports:
   8123/tcp: 8124
+  8125/tcp: null
+ports_description:
+  8123/tcp: "Web interface"
+  8125/tcp: "Dev Control API (optional; Bearer token authenticated)"
 map:
-  - homeassistant_config:rw
+  - homeassistant_config:ro
+services:
+  - "mysql:want"
 ingress: true
 ingress_port: 8123
 hassio_api: true
 init: false
 options:
   log_level: "info"
+  instance_name: "Home Assistant (Dev)"
+  external_url: ""
+  internal_url: ""
+  trusted_proxies:
+    - "127.0.0.1"
+    - "::1"
+    - "172.30.32.0/23"
+    - "100.64.0.0/10"
+  database_type: "sqlite"
+  mariadb_database: "homeassistant_dev"
+  mariadb_username: ""
+  mariadb_password: ""
+  custom_db_url: ""
   copy_host_data: false
+  sync_mode: "off"
+  sync_schedule: "0 3 * * *"
+  sync_max_age_hours: 24
+  idle_timeout_minutes: 0
   enable_automations: false
+  isolate_recorder: true
+  disable_integrations:
+    - "telegram_bot"
+    - "whatsapp"
+    - "mobile_app"
+    - "cloud"
+    - "smtp"
+    - "mail"
+    - "oidc_provider"
+    - "rclone_backup"
+    - "cloudflare"
+    - "cloudflare_advanced"
+    - "hermes"
+    - "hermes_agent"
+    - "ha_sentinel"
+    - "webauthn_mfa"
+  preserve_dev_auth: true
+  dev_admin_enabled: true
+  dev_admin_username: "devadmin"
+  disable_domain_bound_mfa: true
+  disable_password_auth: false
+  custom_integrations: []
+  extra_configuration_yaml: ""
+  enable_dev_control_api: false
+  dev_control_token: ""
+  enable_dev_branding: true
+  dev_branding_label: "DEV"
+  dev_branding_color: "#d97706"
+  ip_ban_enabled: true
+  login_attempts_threshold: 5
 schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
+  instance_name: str?
+  external_url: str?
+  internal_url: str?
+  trusted_proxies:
+    - str?
+  database_type: list(sqlite|mariadb_addon|custom_db_url)?
+  mariadb_database: str?
+  mariadb_username: str?
+  mariadb_password: password?
+  custom_db_url: password?
   copy_host_data: bool?
+  sync_mode: list(off|on_startup|daily_on_start|scheduled)?
+  sync_schedule: str?
+  sync_max_age_hours: int?
+  idle_timeout_minutes: int?
   enable_automations: bool?
+  isolate_recorder: bool?
+  disable_integrations:
+    - str?
+  preserve_dev_auth: bool?
+  dev_admin_enabled: bool?
+  dev_admin_username: str?
+  disable_domain_bound_mfa: bool?
+  disable_password_auth: bool?
+  custom_integrations:
+    - repo: str
+      ref: str?
+      domain: str
+  extra_configuration_yaml: str?
+  enable_dev_control_api: bool?
+  dev_control_token: password?
+  enable_dev_branding: bool?
+  dev_branding_label: str?
+  dev_branding_color: str?
+  ip_ban_enabled: bool?
+  login_attempts_threshold: int?

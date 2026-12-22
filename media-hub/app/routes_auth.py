@@ -3,129 +3,70 @@
 from __future__ import annotations
 
 import asyncio
-import json
+import logging
 import os
 import uuid
 from typing import TYPE_CHECKING, Any
 
-from fastapi import APIRouter, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
-from fastapi.responses import RedirectResponse
-from pydantic import BaseModel
+import aiohttp
+from fastapi import APIRouter, HTTPException, Request, Response, WebSocket
+from fastapi.responses import HTMLResponse, RedirectResponse
 
 from .auth import SESSION_COOKIE_NAME, AuthPrincipal, is_account_allowed
-from .oidc import build_authorize_url, exchange_callback_code, oidc_config_summary
+from .cdp_stream import handle_provider_login_stream
+from .oidc import build_authorize_url, exchange_callback_code_with_redirect, oidc_config_summary
+from .routes_auth_helpers import (
+    NO_CACHE_HEADERS,
+    LoginRequest,
+    ProviderCookieLoginRequest,
+    ProviderLoginStartRequest,
+    TvPairApproveRequest,
+    build_native_intent_link,
+    detect_cdp_profile,
+    extract_native_handoff_next,
+    import_provider_cookie,
+    normalize_provider,
+    render_native_handoff_html,
+    request_base_url,
+    sanitize_redirect_after,
+)
+from .tv_pairing import NativeAuthHandoffStore, TvPairingStore
 
 if TYPE_CHECKING:
     from .main import MediaHubState
 
+_LOGGER = logging.getLogger("media_hub.routes_auth")
 
-class LoginRequest(BaseModel):
-    provider: str = "spotify"
-    account: str
-    display_name: str = ""
-    avatar_url: str = ""
-
-
-class ProviderLoginStartRequest(BaseModel):
-    provider: str = "spotify"
-
-
-class ProviderCookieLoginRequest(BaseModel):
-    provider: str = "spotify"
-    cookie_value: str
-
-
-def _normalize_provider(raw: str) -> str:
-    val = raw.lower().strip()
-    return "youtube_music" if val in ("youtube", "youtube_music", "ytm") else "spotify"
+_sanitize_redirect_after = sanitize_redirect_after
+_request_base_url = request_base_url
+_normalize_provider = normalize_provider
 
 
 async def _detect_cdp_profile(state: MediaHubState, norm_prov: str) -> dict[str, Any] | None:
-    if not await state.cdp.ensure_connected():
-        return None
-    target_url = "https://open.spotify.com" if norm_prov == "spotify" else "https://music.youtube.com"
-    try:
-        cookies_res = await state.cdp.send("Network.getCookies", {"urls": [target_url]}, timeout_s=3.0)
-    except Exception:  # noqa: BLE001
-        return None
-    cookies = {c.get("name"): c.get("value") for c in cookies_res.get("cookies") or [] if isinstance(c, dict)}
-
-    if norm_prov == "spotify" and cookies.get("sp_dc"):
-        try:
-            eval_res = await state.cdp.send(
-                "Runtime.evaluate",
-                {
-                    "expression": (
-                        "(async () => {"
-                        "  try {"
-                        "    const tokR = await fetch('/get_access_token?reason=transport&productType=web_player');"
-                        "    const tok = await tokR.json();"
-                        "    if (!tok || !tok.accessToken) return null;"
-                        "    const meR = await fetch('https://api.spotify.com/v1/me', {headers: {Authorization: 'Bearer ' + tok.accessToken}});"
-                        "    if (!meR.ok) return null;"
-                        "    const me = await meR.json();"
-                        "    return {provider:'spotify', id:me.id, display_name:me.display_name || me.id, avatar_url:(me.images&&me.images[0]&&me.images[0].url)||'', profile_url:'https://open.spotify.com/user/' + me.id};"
-                        "  } catch (e) { return null; }"
-                        "})()"
-                    ),
-                    "awaitPromise": True,
-                    "returnByValue": True,
-                },
-                timeout_s=4.0,
-            )
-            val = (eval_res.get("result") or {}).get("value")
-            if isinstance(val, dict) and val.get("id"):
-                return val
-        except Exception:  # noqa: BLE001
-            return None
-
-    if norm_prov == "youtube_music" and (cookies.get("SAPISID") or cookies.get("__Secure-3PAPISID")):
-        try:
-            eval_res = await state.cdp.send(
-                "Runtime.evaluate",
-                {
-                    "expression": (
-                        "(() => {"
-                        "  try {"
-                        "    const img = document.querySelector('ytmusic-settings-button img, #avatar-btn img');"
-                        "    const btn = document.querySelector('ytmusic-settings-button, #avatar-btn');"
-                        "    const name = (btn && (btn.getAttribute('aria-label') || btn.title)) || '';"
-                        "    const handleMatch = document.body.innerHTML.match(/@[A-Za-z0-9_.-]{3,30}/);"
-                        "    const handle = handleMatch ? handleMatch[0] : (name || 'ytm_user');"
-                        "    return {provider:'youtube_music', id:handle, display_name:name || handle, avatar_url:(img && img.src) || '', profile_url:'https://music.youtube.com/' + handle};"
-                        "  } catch (e) { return null; }"
-                        "})()"
-                    ),
-                    "returnByValue": True,
-                },
-                timeout_s=3.0,
-            )
-            val = (eval_res.get("result") or {}).get("value")
-            if isinstance(val, dict) and val.get("id"):
-                return val
-        except Exception:  # noqa: BLE001
-            return None
-
-    prof = state.extensions.call_ordered("user-profile", {"provider": norm_prov})
-    if prof and isinstance(prof.get("result"), dict):
-        res_info = prof["result"]
-        if res_info.get("id") or res_info.get("profile_url"):
-            return res_info
-    return None
+    return await detect_cdp_profile(state, norm_prov)
 
 
 def build_auth_router(state: MediaHubState) -> APIRouter:
     router = APIRouter()
+    tv_pairing = TvPairingStore()
+    native_handoff = NativeAuthHandoffStore()
+
+    def _guest_enabled() -> bool:
+        fn = getattr(state, "effective_guest_mode_enabled", None)
+        if callable(fn):
+            return bool(fn())
+        return bool(getattr(state, "public_guest_mode_enabled", False))
 
     @router.get("/api/v1/auth/me")
     async def auth_me(request: Request) -> dict[str, Any]:
         sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
         principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
         oidc_info = oidc_config_summary(state.options)
+        guest_enabled = _guest_enabled()
         if not principal:
             return {
                 "authenticated": False,
-                "public_guest_mode_enabled": state.public_guest_mode_enabled,
+                "public_guest_mode_enabled": guest_enabled,
                 "providers": ["spotify", "youtube_music"],
                 "oidc": oidc_info,
             }
@@ -138,7 +79,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             "display_name": principal.display_name,
             "avatar_url": principal.avatar_url,
             "is_admin": principal.is_admin,
-            "public_guest_mode_enabled": state.public_guest_mode_enabled,
+            "public_guest_mode_enabled": guest_enabled,
             "oidc": oidc_info,
         }
 
@@ -147,31 +88,175 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         return oidc_config_summary(state.options)
 
     @router.get("/api/v1/auth/oidc/login")
-    async def oidc_login(request: Request) -> dict[str, Any]:
+    async def oidc_login(request: Request, response: Response, redirect_after: str = "/") -> dict[str, Any]:
         cfg = oidc_config_summary(state.options)
         if not cfg["enabled"]:
             raise HTTPException(status_code=404, detail="OIDC SSO is not configured")
-        proto = request.headers.get("X-Forwarded-Proto") or request.url.scheme or "https"
-        host = request.headers.get("X-Forwarded-Host") or request.headers.get("Host") or request.url.netloc
-        base = (state.public_url or f"{proto}://{host}").rstrip("/")
-        url = await build_authorize_url(state.options, f"{base}/api/v1/auth/oidc/callback")
+        base = _request_base_url(state, request)
+        safe_redir = _sanitize_redirect_after(redirect_after)
+        try:
+            url = await build_authorize_url(
+                state.options, f"{base}/api/v1/auth/oidc/callback", redirect_after=safe_redir
+            )
+        except (aiohttp.ClientError, TimeoutError, ValueError) as exc:
+            raise HTTPException(status_code=502, detail=f"OIDC discovery failed: {exc}") from exc
+        response.headers.update(NO_CACHE_HEADERS)
         return {"url": url}
 
     @router.get("/api/v1/auth/oidc/callback")
-    async def oidc_callback(code: str = "", state_param: str = "", request: Request = None) -> RedirectResponse:
+    async def oidc_callback(code: str = "", state_param: str = "", request: Request = None) -> Response:
         state_tok = state_param or (request.query_params.get("state", "") if request else "")
-        claims = await exchange_callback_code(state.options, code, state_tok)
+        try:
+            claims, redirect_after = await exchange_callback_code_with_redirect(state.options, code, state_tok)
+        except (aiohttp.ClientError, TimeoutError, ValueError):
+            return RedirectResponse(url="/?oidc_error=oidc_network_error", status_code=302, headers=NO_CACHE_HEADERS)
         if not claims:
-            return RedirectResponse(url="/?oidc_error=invalid_oidc_response", status_code=302)
+            return RedirectResponse(url="/?oidc_error=invalid_oidc_response", status_code=302, headers=NO_CACHE_HEADERS)
         sub = str(claims.get("sub") or claims.get("preferred_username") or "oidc_user")
         name = str(claims.get("name") or claims.get("preferred_username") or claims.get("email") or sub)
         user_id = f"oidc:{sub}"
         principal = AuthPrincipal(user_id=user_id, role="owner", provider="oidc", account_handle=sub, display_name=name)
         await state.users.get_state(user_id, role="owner", provider="oidc", account_handle=sub, display_name=name)
         cookie = state.auth.issue_session_cookie(principal)
-        resp = RedirectResponse(url="/", status_code=302)
-        resp.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", max_age=30 * 86400)
+        safe_redir = _sanitize_redirect_after(redirect_after)
+        handoff_next = extract_native_handoff_next(safe_redir)
+        resp: Response
+        if handoff_next is not None:
+            handoff_code = native_handoff.create(principal, handoff_next)
+            deep_link = f"revera://auth-callback?code={handoff_code}"
+            intent_link = build_native_intent_link(handoff_code)
+            resp = HTMLResponse(
+                content=render_native_handoff_html(deep_link, intent_link),
+                headers=NO_CACHE_HEADERS,
+            )
+        else:
+            resp = RedirectResponse(url=safe_redir, status_code=302, headers=NO_CACHE_HEADERS)
+        resp.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400)
         return resp
+
+    @router.get("/api/v1/auth/native-handoff")
+    async def native_auth_handoff(request: Request, next: str = "/") -> Any:
+        """Issue a single-use code to hand off an external-browser SSO session back to the APK."""
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
+        if not principal:
+            return RedirectResponse(url="/", status_code=302, headers=NO_CACHE_HEADERS)
+        code = native_handoff.create(principal, _sanitize_redirect_after(next))
+        deep_link = f"revera://auth-callback?code={code}"
+        intent_link = build_native_intent_link(code)
+        return HTMLResponse(
+            content=render_native_handoff_html(deep_link, intent_link),
+            headers=NO_CACHE_HEADERS,
+        )
+
+    @router.get("/api/v1/auth/native-claim")
+    async def native_auth_claim(code: str = "") -> RedirectResponse:
+        """Consume a single-use handoff code inside the APK WebView and set the session cookie."""
+        claimed = native_handoff.consume(code)
+        if not claimed:
+            return RedirectResponse(url="/?oidc_error=handoff_expired", status_code=302, headers=NO_CACHE_HEADERS)
+        principal, next_path = claimed
+        cookie = state.auth.issue_session_cookie(principal)
+        resp = RedirectResponse(url=_sanitize_redirect_after(next_path), status_code=302, headers=NO_CACHE_HEADERS)
+        resp.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400)
+        return resp
+
+    @router.get("/api/v1/auth/providers")
+    async def auth_providers(request: Request) -> dict[str, Any]:
+        """Return merged live CDP + persisted SSO-bound connection status for Spotify & YouTube Music."""
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
+        if not principal:
+            raise HTTPException(status_code=401, detail="Authentication required")
+        sp_info, yt_info = await asyncio.gather(
+            _detect_cdp_profile(state, "spotify"),
+            _detect_cdp_profile(state, "youtube_music"),
+        )
+        saved_map: dict[str, dict[str, Any]] = {}
+        if hasattr(state, "users") and principal.role != "guest":
+            user_st = await state.users.get_state(principal.user_id, role=principal.role)
+            if hasattr(user_st, "public_linked_providers"):
+                saved_map = user_st.public_linked_providers()
+
+        def _merge(prov: str, live: dict[str, Any] | None) -> dict[str, Any]:
+            if live:
+                return {
+                    "connected": True,
+                    "live": True,
+                    "id": str(live.get("id") or ""),
+                    "display_name": str(live.get("display_name") or ""),
+                    "avatar_url": str(live.get("avatar_url") or ""),
+                }
+            saved = saved_map.get(prov)
+            if saved and saved.get("connected"):
+                return {
+                    "connected": True,
+                    "live": False,
+                    "id": str(saved.get("id") or ""),
+                    "display_name": str(saved.get("display_name") or ""),
+                    "avatar_url": str(saved.get("avatar_url") or ""),
+                }
+            return {"connected": False, "live": False, "id": "", "display_name": "", "avatar_url": ""}
+
+        return {
+            "spotify": _merge("spotify", sp_info),
+            "youtube_music": _merge("youtube_music", yt_info),
+        }
+
+    @router.post("/api/v1/auth/providers/restore")
+    async def restore_linked_providers(request: Request) -> dict[str, Any]:
+        """Re-inject persisted SSO-bound Spotify/YouTube Music cookies into Chromium CDP."""
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
+        if not principal or principal.role == "guest":
+            raise HTTPException(status_code=401, detail="Authenticated owner session required")
+        if not await state.cdp.ensure_connected():
+            raise HTTPException(status_code=503, detail="Chromium CDP is not connected")
+        cookies = await state.users.get_linked_provider_cookies(principal.user_id)
+        restored: list[str] = []
+        for prov, cval in cookies.items():
+            try:
+                await import_provider_cookie(state.cdp, normalize_provider(prov), cval)
+                restored.append(prov)
+            except Exception as exc:  # noqa: BLE001
+                _LOGGER.warning("Failed restoring %s cookie for %s: %s", prov, principal.user_id, exc)
+        return {"ok": True, "restored": restored}
+
+    @router.post("/api/v1/auth/tv-qr/create")
+    async def tv_qr_create(request: Request) -> dict[str, Any]:
+        """Public endpoint allowing unauthenticated TVs to display a scannable login QR code."""
+        return tv_pairing.create(_request_base_url(state, request))
+
+    @router.get("/api/v1/auth/tv-qr/poll")
+    async def tv_qr_poll(token: str = "", response: Response = None) -> dict[str, Any]:
+        """Public endpoint polled by the TV; sets the session cookie once approved on mobile."""
+        status, principal = tv_pairing.poll(token)
+        if status != "approved" or principal is None:
+            return {"status": status}
+        cookie = state.auth.issue_session_cookie(principal)
+        if response is not None:
+            response.set_cookie(
+                SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400
+            )
+        return {
+            "status": "approved",
+            "user_id": principal.user_id,
+            "display_name": principal.display_name,
+        }
+
+    @router.post("/api/v1/auth/tv-qr/approve")
+    async def tv_qr_approve(req: TvPairApproveRequest, request: Request) -> dict[str, Any]:
+        """Approve a pending TV QR login session using an already-authenticated browser/phone session."""
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
+        if not principal:
+            raise HTTPException(status_code=401, detail="Authentication required to approve TV sign-in")
+        if not principal.is_admin:
+            raise HTTPException(status_code=403, detail="Only owner or admin accounts can approve TV sign-in")
+        sess = tv_pairing.approve(principal, token=req.token, user_code=req.user_code)
+        if not sess:
+            raise HTTPException(status_code=404, detail="TV pairing code is invalid or expired")
+        return {"ok": True, "approved_as": principal.display_name}
 
     @router.post("/api/v1/auth/login")
     async def auth_login(req: LoginRequest, response: Response) -> dict[str, Any]:
@@ -197,18 +282,21 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             avatar_url=principal.avatar_url,
         )
         cookie = state.auth.issue_session_cookie(principal)
-        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", max_age=30 * 86400)
+        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400)
         return {"ok": True, "user_id": user_id, "role": principal.role, "display_name": principal.display_name}
 
     @router.post("/api/v1/auth/guest")
     async def auth_guest(response: Response) -> dict[str, Any]:
-        if not state.public_guest_mode_enabled:
-            raise HTTPException(status_code=403, detail="Public guest mode is disabled")
+        if not _guest_enabled():
+            raise HTTPException(
+                status_code=403,
+                detail="Public guest mode is disabled (enable it in Settings or install a YouTube/SoundCloud plugin)",
+            )
         guest_id = f"guest:{uuid.uuid4().hex[:10]}"
         principal = AuthPrincipal(user_id=guest_id, role="guest", provider="anonymous", display_name="Guest Listener")
         await state.users.get_state(guest_id, role="guest", provider="anonymous", display_name="Guest Listener")
         cookie = state.auth.issue_session_cookie(principal)
-        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", max_age=86400)
+        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=86400)
         return {"ok": True, "user_id": guest_id, "role": "guest", "anonymous_only": True}
 
     @router.post("/api/v1/auth/logout")
@@ -245,7 +333,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             avatar_url=principal.avatar_url,
         )
         cookie = state.auth.issue_session_cookie(principal)
-        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", max_age=30 * 86400)
+        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400)
         return {"ok": True, "user_id": user_id, "display_name": principal.display_name}
 
     @router.post("/api/v1/auth/provider-login/start")
@@ -258,8 +346,15 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         )
 
         async def _nav() -> None:
-            if await state.cdp.ensure_connected():
-                await state.cdp.send("Page.navigate", {"url": login_url}, timeout_s=5.0)
+            try:
+                if await state.cdp.ensure_connected():
+                    try:
+                        await state.cdp.send("Page.bringToFront", {}, timeout_s=3.0)
+                    except Exception as exc:  # noqa: BLE001
+                        _LOGGER.debug("Page.bringToFront failed: %s", exc)
+                    await state.cdp.send("Page.navigate", {"url": login_url}, timeout_s=8.0)
+            except Exception as exc:  # noqa: BLE001
+                _LOGGER.warning("Provider login background navigation failed for %s: %s", norm_prov, exc)
 
         asyncio.create_task(_nav())
         ticket = state.auth.sign_payload({"purpose": "provider_login", "provider": norm_prov}, ttl_seconds=600)
@@ -274,7 +369,9 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         }
 
     @router.post("/api/v1/auth/provider-login/cookies")
-    async def provider_login_cookies(req: ProviderCookieLoginRequest, response: Response) -> dict[str, Any]:
+    async def provider_login_cookies(
+        req: ProviderCookieLoginRequest, request: Request, response: Response
+    ) -> dict[str, Any]:
         """Instant cookie import (e.g., sp_dc for Spotify) without VNC."""
         norm_prov = _normalize_provider(req.provider)
         val = req.cookie_value.strip()
@@ -282,133 +379,32 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             raise HTTPException(status_code=400, detail="Cookie value cannot be empty")
         if not await state.cdp.ensure_connected():
             raise HTTPException(status_code=503, detail="Chromium CDP is not connected")
-        if norm_prov == "spotify":
-            clean_val = val.split("sp_dc=", 1)[1].split(";", 1)[0].strip() if "sp_dc=" in val else val
-            await state.cdp.send(
-                "Network.setCookie",
-                {
-                    "name": "sp_dc",
-                    "value": clean_val,
-                    "domain": ".spotify.com",
-                    "path": "/",
-                    "secure": True,
-                    "httpOnly": True,
-                },
-            )
-            await state.cdp.send("Page.navigate", {"url": "https://open.spotify.com"}, timeout_s=5.0)
-        else:
-            clean_val = val.split("SAPISID=", 1)[1].split(";", 1)[0].strip() if "SAPISID=" in val else val
-            await state.cdp.send(
-                "Network.setCookie",
-                {
-                    "name": "SAPISID",
-                    "value": clean_val,
-                    "domain": ".youtube.com",
-                    "path": "/",
-                    "secure": True,
-                },
-            )
-            await state.cdp.send("Page.navigate", {"url": "https://music.youtube.com"}, timeout_s=5.0)
+        await import_provider_cookie(state.cdp, norm_prov, val)
         await asyncio.sleep(1.5)
-        return await provider_login_poll(response=response, provider=norm_prov)
+        result = await provider_login_poll(request=request, response=response, provider=norm_prov)
+        if result.get("authenticated") and hasattr(state, "users") and hasattr(state.users, "link_provider_account"):
+            sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+            existing = state.auth.resolve_request(request, supervisor_token=sup_tok)
+            target_uid = (
+                existing.user_id if (existing and existing.role != "guest") else str(result.get("user_id") or "")
+            )
+            if target_uid:
+                await state.users.link_provider_account(
+                    target_uid,
+                    norm_prov,
+                    result,
+                    cookie_value=val,
+                    role="owner",
+                )
+        return result
 
     @router.websocket("/api/v1/auth/provider-login/stream")
     async def provider_login_stream(websocket: WebSocket) -> None:
-        """Lightweight CDP Screencast + Input WebSocket replacing clunky full-desktop noVNC."""
-        ticket = websocket.cookies.get("revera_login_ticket", "")
-        ticket_data = state.auth.verify_token(ticket)
-        allowed = bool(ticket_data and ticket_data.get("purpose") == "provider_login")
-        if not allowed:
-            sess = websocket.cookies.get("revera_session", "")
-            allowed = bool(state.auth.verify_token(sess))
-        if not allowed and websocket.headers.get("X-Ingress-Path"):
-            allowed = True
-        if not allowed:
-            await websocket.close(code=1008)
-            return
-
-        if not await state.cdp.ensure_connected():
-            await websocket.close(code=1013)
-            return
-
-        await websocket.accept()
-        await state.cdp.send(
-            "Emulation.setDeviceMetricsOverride",
-            {"width": 980, "height": 720, "deviceScaleFactor": 1, "mobile": False},
-        )
-
-        async def _on_frame(params: dict[str, Any]) -> None:
-            data = params.get("data")
-            sid = params.get("sessionId")
-            meta = params.get("metadata") or {}
-            if data:
-                try:
-                    await websocket.send_json(
-                        {
-                            "type": "frame",
-                            "data": data,
-                            "width": meta.get("deviceWidth", 980),
-                            "height": meta.get("deviceHeight", 720),
-                        }
-                    )
-                except Exception:  # noqa: BLE001
-                    return
-            if sid is not None:
-                try:
-                    await state.cdp.send("Page.screencastFrameAck", {"sessionId": sid}, timeout_s=2.0)
-                except Exception:  # noqa: BLE001
-                    pass
-
-        state.cdp.add_event_listener("Page.screencastFrame", _on_frame)
-        try:
-            await state.cdp.send(
-                "Page.startScreencast",
-                {"format": "jpeg", "quality": 78, "maxWidth": 980, "maxHeight": 720, "everyNthFrame": 1},
-            )
-            while True:
-                raw = await websocket.receive_text()
-                ev = json.loads(raw)
-                kind = ev.get("type")
-                if kind == "mouse":
-                    await state.cdp.send(
-                        "Input.dispatchMouseEvent",
-                        {
-                            "type": str(ev.get("action") or "mouseMoved"),
-                            "x": float(ev.get("x") or 0),
-                            "y": float(ev.get("y") or 0),
-                            "button": str(ev.get("button") or "left"),
-                            "clickCount": int(ev.get("clickCount") or 1),
-                            "deltaX": float(ev.get("deltaX") or 0),
-                            "deltaY": float(ev.get("deltaY") or 0),
-                        },
-                        timeout_s=2.0,
-                    )
-                elif kind == "text":
-                    await state.cdp.send("Input.insertText", {"text": str(ev.get("text") or "")}, timeout_s=2.0)
-                elif kind == "key":
-                    await state.cdp.send(
-                        "Input.dispatchKeyEvent",
-                        {
-                            "type": str(ev.get("action") or "keyDown"),
-                            "key": str(ev.get("key") or ""),
-                            "code": str(ev.get("code") or ""),
-                            "windowsVirtualKeyCode": int(ev.get("keyCode") or 0),
-                        },
-                        timeout_s=2.0,
-                    )
-        except WebSocketDisconnect:
-            pass
-        except Exception:  # noqa: BLE001
-            pass
-        finally:
-            state.cdp.remove_event_listener("Page.screencastFrame", _on_frame)
-            try:
-                await state.cdp.send("Page.stopScreencast", {}, timeout_s=2.0)
-            except Exception:  # noqa: BLE001
-                pass
+        """Lightweight CDP Screencast + screenshot fallback WebSocket for interactive login."""
+        await handle_provider_login_stream(state, websocket)
 
     @router.get("/api/v1/auth/provider-login/poll")
-    async def provider_login_poll(response: Response, provider: str = "spotify") -> dict[str, Any]:
+    async def provider_login_poll(request: Request, response: Response, provider: str = "spotify") -> dict[str, Any]:
         norm_prov = _normalize_provider(provider)
         info = await _detect_cdp_profile(state, norm_prov)
         if not info:
@@ -419,6 +415,22 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
                 status_code=403,
                 detail=f"Signed-in {norm_prov} account ({account}) is not in the configured allowlist",
             )
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        existing = state.auth.resolve_request(request, supervisor_token=sup_tok)
+        if existing and existing.is_authenticated and existing.role != "guest":
+            # Keep the user's HA SSO / Ingress session intact when linking a server media account.
+            if hasattr(state, "users") and hasattr(state.users, "link_provider_account"):
+                await state.users.link_provider_account(existing.user_id, norm_prov, info, role=existing.role)
+            response.delete_cookie("revera_login_ticket", path="/")
+            return {
+                "authenticated": True,
+                "linked": True,
+                "user_id": existing.user_id,
+                "provider": norm_prov,
+                "account_handle": account,
+                "display_name": str(info.get("display_name") or account),
+                "avatar_url": str(info.get("avatar_url") or ""),
+            }
         user_id = f"{norm_prov}:{str(info.get('id') or account).lower()}"
         principal = AuthPrincipal(
             user_id=user_id,
@@ -437,10 +449,11 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             avatar_url=principal.avatar_url,
         )
         cookie = state.auth.issue_session_cookie(principal)
-        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", max_age=30 * 86400)
-        response.delete_cookie("revera_login_ticket")
+        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400)
+        response.delete_cookie("revera_login_ticket", path="/")
         return {
             "authenticated": True,
+            "linked": False,
             "user_id": user_id,
             "provider": norm_prov,
             "display_name": principal.display_name,

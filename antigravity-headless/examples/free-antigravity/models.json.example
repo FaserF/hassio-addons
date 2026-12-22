@@ -1,30 +1,6 @@
 {
   "models": [
     {
-      "name": "models/omniroute-smart",
-      "displayName": "OmniRoute Smart",
-      "provider": "custom",
-      "apiKey": "${OMNIROUTE_API_KEY}",
-      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-      "externalModelName": "smart"
-    },
-    {
-      "name": "models/omniroute-coding",
-      "displayName": "OmniRoute Coding",
-      "provider": "custom",
-      "apiKey": "${OMNIROUTE_API_KEY}",
-      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-      "externalModelName": "coding"
-    },
-    {
-      "name": "models/omniroute-fast",
-      "displayName": "OmniRoute Fast",
-      "provider": "custom",
-      "apiKey": "${OMNIROUTE_API_KEY}",
-      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-      "externalModelName": "fast"
-    },
-    {
       "name": "models/omniroute-auto-smart",
       "displayName": "OmniRoute Auto Smart",
       "provider": "custom",
@@ -49,28 +25,36 @@
       "externalModelName": "auto/fast"
     },
     {
-      "name": "models/gweb-gemini",
-      "displayName": "Gemini Web (gweb)",
+      "name": "models/local-qwen4",
+      "displayName": "Local Qwen4",
       "provider": "custom",
       "apiKey": "${OMNIROUTE_API_KEY}",
       "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-      "externalModelName": "gweb"
+      "externalModelName": "local/qwen4"
     },
     {
-      "name": "models/copilot-m365-web",
-      "displayName": "Copilot M365 Web (E5 Dev)",
+      "name": "models/agx-gemini-4-carbon-max",
+      "displayName": "AGX Gemini 4 Carbon (Max)",
       "provider": "custom",
-      "apiKey": "${OMNIROUTE_API_KEY}",
-      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-      "externalModelName": "copilot-m365-web"
+      "apiKey": "${AGX_API_KEY}",
+      "apiUrl": "${AGX_URL}/v1/chat/completions",
+      "externalModelName": "gemini-4-carbon-max"
     },
     {
-      "name": "models/copilot-web",
-      "displayName": "Copilot Web (Personal)",
+      "name": "models/agx-gemini-4-neon-xhigh",
+      "displayName": "AGX Gemini 4 Neon (Extra High)",
       "provider": "custom",
-      "apiKey": "${OMNIROUTE_API_KEY}",
-      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-      "externalModelName": "copilot-web"
+      "apiKey": "${AGX_API_KEY}",
+      "apiUrl": "${AGX_URL}/v1/chat/completions",
+      "externalModelName": "gemini-4-neon-xhigh"
+    },
+    {
+      "name": "models/agx-gemini-4-hydrogen",
+      "displayName": "AGX Gemini 4 Hydrogen (Fast)",
+      "provider": "custom",
+      "apiKey": "${AGX_API_KEY}",
+      "apiUrl": "${AGX_URL}/v1/chat/completions",
+      "externalModelName": "gemini-4-hydrogen"
     }
   ]
 }

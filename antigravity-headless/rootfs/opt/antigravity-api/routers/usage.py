@@ -11,8 +11,11 @@ from pathlib import Path
 from typing import Any
 
 import aiohttp
+from cache_monitor import collect_cache_snapshot
+from cli_history import compute_cli_usage_stats, list_sessions
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
+from insights_collector import collect_insights, render_insights_html
 
 logger = logging.getLogger("antigravity.routers.usage")
 
@@ -33,8 +36,8 @@ async def _fetch_um_json(hc: aiohttp.ClientSession, path: str) -> dict[str, Any]
                 data = await resp.json(content_type=None)
                 if isinstance(data, dict):
                     return data
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("usage-monitor HTTP %s failed: %s", path, exc)
     return None
 
 
@@ -83,18 +86,84 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
     consumption = raw.get("consumption") or {}
     presets = consumption.get("presets") or {}
     active_conv = raw.get("activeConversation") or {}
-    today = raw.get("today") or presets.get("today") or presets.get("day") or {}
+    today_raw = raw.get("today") or presets.get("today") or presets.get("day") or {}
+    today = (
+        today_raw.get("account")
+        if isinstance(today_raw.get("account"), dict)
+        else (today_raw if isinstance(today_raw, dict) else {})
+    )
+    cons_acct = consumption.get("account") if isinstance(consumption.get("account"), dict) else {}
     ctx = raw.get("context") or active_conv.get("context") or {}
+
+    raw_models = raw.get("models") or raw.get("top_models") or raw.get("modelBreakdown") or []
+    if isinstance(raw_models, dict):
+        raw_models = [{"name": k, **(v if isinstance(v, dict) else {"totalTokens": v})} for k, v in raw_models.items()]
+    norm_models: list[dict[str, Any]] = []
+    for m in raw_models if isinstance(raw_models, list) else []:
+        if not isinstance(m, dict):
+            continue
+        norm_models.append(
+            {
+                **m,
+                "name": m.get("name") or m.get("label") or m.get("model") or m.get("shortName") or "unknown",
+            }
+        )
+
+    # Compute weighted TPS / TTFT / cache hit from modelBreakdown when top-level perf is absent
+    total_model_calls = sum(int(m.get("calls") or 0) for m in norm_models)
+    weighted_tps_num = sum(
+        float(m["avgTokPerSec"]) * int(m.get("calls") or 0)
+        for m in norm_models
+        if isinstance(m.get("avgTokPerSec"), (int, float))
+    )
+    weighted_tps_den = sum(
+        int(m.get("calls") or 0) for m in norm_models if isinstance(m.get("avgTokPerSec"), (int, float))
+    )
+    weighted_ttft_num = sum(
+        float(m["avgTtftSec"]) * 1000.0 * int(m.get("calls") or 0)
+        for m in norm_models
+        if isinstance(m.get("avgTtftSec"), (int, float))
+    )
+    weighted_ttft_den = sum(
+        int(m.get("calls") or 0) for m in norm_models if isinstance(m.get("avgTtftSec"), (int, float))
+    )
+    fallback_tps = round(weighted_tps_num / weighted_tps_den, 1) if weighted_tps_den > 0 else None
+    fallback_ttft = round(weighted_ttft_num / weighted_ttft_den, 0) if weighted_ttft_den > 0 else None
+    fallback_cache = (
+        cons_acct.get("cacheHitPct")
+        if cons_acct.get("cacheHitPct") is not None
+        else (
+            round(
+                sum(
+                    float(m["cacheHitPct"]) * int(m.get("calls") or 0)
+                    for m in norm_models
+                    if isinstance(m.get("cacheHitPct"), (int, float))
+                )
+                / total_model_calls,
+                1,
+            )
+            if total_model_calls > 0 and any(isinstance(m.get("cacheHitPct"), (int, float)) for m in norm_models)
+            else None
+        )
+    )
 
     tps = (
         perf.get("tps")
         if perf.get("tps") is not None
-        else (active_conv.get("tps") if active_conv.get("tps") is not None else raw.get("tps"))
+        else (
+            active_conv.get("tps")
+            if active_conv.get("tps") is not None
+            else (raw.get("tps") if raw.get("tps") is not None else fallback_tps)
+        )
     )
     ttft = (
         perf.get("ttftMs")
         if perf.get("ttftMs") is not None
-        else (active_conv.get("ttftMs") if active_conv.get("ttftMs") is not None else raw.get("ttft_ms"))
+        else (
+            active_conv.get("ttftMs")
+            if active_conv.get("ttftMs") is not None
+            else (raw.get("ttft_ms") if raw.get("ttft_ms") is not None else fallback_ttft)
+        )
     )
     cache_hit = (
         perf.get("cacheHitRate")
@@ -102,7 +171,7 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
         else (
             active_conv.get("cacheHitRate")
             if active_conv.get("cacheHitRate") is not None
-            else raw.get("cache_hit_rate_pct")
+            else (raw.get("cache_hit_rate_pct") if raw.get("cache_hit_rate_pct") is not None else fallback_cache)
         )
     )
     ctx_pct = (
@@ -114,10 +183,17 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
             else raw.get("context_usage_pct")
         )
     )
-    models = raw.get("models") or raw.get("top_models") or raw.get("modelBreakdown") or []
-    if isinstance(models, dict):
-        models = [{"name": k, **(v if isinstance(v, dict) else {"totalTokens": v})} for k, v in models.items()]
-    projects = raw.get("projects") or raw.get("top_projects") or consumption.get("topWorkspaces") or []
+    projects_raw = raw.get("projects") or raw.get("top_projects") or consumption.get("topWorkspaces") or []
+    projects: list[dict[str, Any]] = []
+    for p in projects_raw if isinstance(projects_raw, list) else []:
+        if not isinstance(p, dict):
+            continue
+        projects.append(
+            {
+                **p,
+                "name": p.get("name") or p.get("project") or p.get("workspace") or p.get("label") or "CLI Project",
+            }
+        )
 
     return {
         "available": True,
@@ -131,8 +207,8 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
         ),
         "usage_7d": raw.get("last7d") or raw.get("usage_7d") or presets.get("7d") or presets.get("week") or {},
         "usage_30d": raw.get("last30d") or raw.get("usage_30d") or presets.get("30d") or presets.get("month") or {},
-        "top_models": list(models)[:10],
-        "top_projects": list(projects)[:10],
+        "top_models": norm_models[:10],
+        "top_projects": projects[:10],
         "subagent_stats": raw.get("subagents")
         or raw.get("subagent_stats")
         or consumption.get("sourcesBreakdown")
@@ -145,13 +221,102 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
 
 
 async def collect_usage_summary(hc: aiohttp.ClientSession) -> dict[str, Any]:
-    """Fetch usage summary from internal usage-monitor daemon or cli-usage.mjs."""
+    """Fetch usage summary from internal usage-monitor daemon or cli-usage.mjs + local cache monitor."""
     raw = (
         await _fetch_um_json(hc, "/api/telemetry")
         or await _fetch_um_json(hc, "/api/summary")
         or await _run_cli_usage_json()
     )
-    return normalize_usage_summary(raw)
+    summary = normalize_usage_summary(raw)
+    cm = await asyncio.to_thread(collect_cache_snapshot)
+    if cm.get("available"):
+        if summary.get("cache_hit_rate_pct") is None and cm.get("cache_hit_rate_pct") is not None:
+            summary["cache_hit_rate_pct"] = cm["cache_hit_rate_pct"]
+        if summary.get("context_usage_pct") is None and cm.get("context_usage_pct") is not None:
+            summary["context_usage_pct"] = cm["context_usage_pct"]
+        if not summary.get("active_session_tokens") and cm.get("context_tokens_used"):
+            summary["active_session_tokens"] = cm["context_tokens_used"]
+        summary["available"] = True
+    summary["prompt_cache_hit_pct"] = summary.get("cache_hit_rate_pct")
+    summary["cache_freshness"] = cm.get("cache_freshness", "unknown")
+    summary["cache_ttl_remaining_sec"] = cm.get("cache_ttl_remaining_sec")
+    summary["session_cache_hit_pct"] = cm.get("session_cache_hit_pct")
+    summary["warm_cache_avg_pct"] = cm.get("warm_cache_avg_pct")
+    summary["cached_tokens"] = cm.get("cached_tokens", 0)
+    summary["fresh_tokens"] = cm.get("fresh_tokens", 0)
+    summary["context_tokens_used"] = cm.get("context_tokens_used", 0)
+    summary["context_limit"] = cm.get("context_limit", 0)
+    summary["last_step_delta"] = cm.get("last_step_delta", 0)
+    summary["compaction_count"] = cm.get("compaction_count", 0)
+    summary["compaction_detected"] = bool(cm.get("compaction_detected", False))
+    summary["largest_tool_bytes"] = cm.get("largest_tool_bytes", 0)
+    summary["cache_monitor"] = cm
+    ins = await asyncio.to_thread(collect_insights)
+    if ins.get("available"):
+        totals = ins.get("totals") or {}
+        if not summary.get("top_models") and ins.get("models"):
+            summary["top_models"] = list(ins["models"])[:10]
+        if summary.get("cache_hit_rate_pct") is None and ins.get("cache_hit_pct"):
+            summary["cache_hit_rate_pct"] = ins["cache_hit_pct"]
+            summary["prompt_cache_hit_pct"] = ins["cache_hit_pct"]
+        summary["total_sessions"] = int(totals.get("sessions") or 0)
+        summary["days_active"] = int(ins.get("days_active") or 0)
+        summary["longest_streak_days"] = int(ins.get("longest_streak_days") or 0)
+        summary["tool_calls_total"] = int(totals.get("tool_calls") or 0)
+        summary["errors_total"] = int(totals.get("errors") or 0)
+        summary["output_tokens"] = int(totals.get("output_tokens") or 0)
+        summary["available"] = True
+    cli_stats = await asyncio.to_thread(compute_cli_usage_stats)
+    if cli_stats.get("available"):
+        summary["total_conversations"] = int(cli_stats.get("total_conversations") or 0)
+        summary["empty_conversations"] = int(cli_stats.get("empty_conversations") or 0)
+        summary["total_steps"] = int(cli_stats.get("total_steps") or 0)
+        summary["total_projects"] = int(cli_stats.get("total_projects") or 0)
+        summary["total_sessions"] = max(
+            int(summary.get("total_sessions") or 0),
+            int(cli_stats.get("total_sessions") or 0),
+        )
+        summary["days_active"] = max(
+            int(summary.get("days_active") or 0),
+            int(cli_stats.get("days_active") or 0),
+        )
+        summary["longest_streak_days"] = max(
+            int(summary.get("longest_streak_days") or 0),
+            int(cli_stats.get("longest_streak_days") or 0),
+        )
+        if not summary.get("top_projects") and cli_stats.get("top_projects"):
+            summary["top_projects"] = list(cli_stats["top_projects"])[:10]
+        if cli_stats.get("daily_activity"):
+            summary["daily_activity"] = cli_stats["daily_activity"]
+        summary["available"] = True
+    summary["data_source"] = (
+        "usage_monitor"
+        if raw
+        else "cli_db+transcripts"
+        if (cli_stats.get("available") or ins.get("available"))
+        else "cache_monitor"
+        if cm.get("available")
+        else "none"
+    )
+    return summary
+
+
+@router.get("/insights")
+async def usage_insights(force: int = 0) -> dict[str, Any]:
+    data = await asyncio.to_thread(collect_insights, force=bool(force))
+    return {"ok": True, **data}
+
+
+@router.get("/insights/report", response_class=HTMLResponse)
+async def usage_insights_report(force: int = 0) -> HTMLResponse:
+    stats = await asyncio.to_thread(collect_insights, force=bool(force))
+    return HTMLResponse(render_insights_html(stats))
+
+
+@router.get("/cache-monitor")
+async def usage_cache_monitor() -> dict[str, Any]:
+    data = await asyncio.to_thread(collect_cache_snapshot)
+    return {"ok": True, **data}
 
 
 @router.get("/summary")
@@ -163,7 +328,10 @@ async def usage_summary(request: Request) -> dict[str, Any]:
 @router.get("/sessions")
 async def usage_sessions(request: Request) -> dict[str, Any]:
     data = await _fetch_um_json(request.app.state.http_client, "/api/sessions/list")
-    return {"ok": data is not None, "sessions": (data or {}).get("sessions", (data or {}).get("items", []))}
+    if data is not None:
+        return {"ok": True, "sessions": data.get("sessions", data.get("items", []))}
+    cli_data = await asyncio.to_thread(list_sessions, include_empty=False, limit=100)
+    return {"ok": True, "sessions": cli_data.get("sessions", []), "source": "cli_db"}
 
 
 @router.post("/sessions/migrate")

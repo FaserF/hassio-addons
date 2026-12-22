@@ -1,0 +1,30 @@
+name: Notify fabiseitz.de HA Catalog
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "*/config.yaml"
+      - "*/config.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger catalog refresh on FaserF/fabiseitz.de
+        env:
+          DISPATCH_TOKEN: ${{ secrets.GH_PAT || secrets.FLEET_DISPATCH_TOKEN || '' }}
+        run: |
+          if [ -z "$DISPATCH_TOKEN" ]; then
+            echo "No cross-repo dispatch token configured; fabiseitz.de will refresh via daily cron."
+            exit 0
+          fi
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $DISPATCH_TOKEN" \
+            https://api.github.com/repos/FaserF/fabiseitz.de/dispatches \
+            -d '{"event_type":"ha-catalog-update","client_payload":{"source":"hassio-addons"}}'

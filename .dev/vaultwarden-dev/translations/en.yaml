@@ -1,0 +1,76 @@
+---
+configuration:
+  log_level:
+    name: Log level
+    description: >-
+      Controls the level of log details the app provides.
+  ssl:
+    name: SSL
+    description: >-
+      Enables/Disables SSL (HTTPS) on the web interface.
+  certfile:
+    name: Certificate file
+    description: >-
+      The certificate file to use for SSL. Note that this file must exist in the /ssl/ folder.
+  keyfile:
+    name: Private key file
+    description: >-
+      The private key file to use for SSL. Note that this file must exist in the /ssl/ folder.
+  request_size_limit:
+    name: Size limit of HTTP requests
+    description: >-
+      Optionally set the size limit of HTTP requests on the API of Vaultwarden.
+  vaultwarden_version:
+    name: Base Vaultwarden Release
+    description: >-
+      Desired upstream Vaultwarden release tag (default: 1.38.0). Effective when rebuilding the app image via build.yaml.
+  sso_trusted_device_encryption:
+    name: SSO Trusted Device Encryption
+    description: >-
+      Enables native Trusted Device Encryption for SSO (SSO_TRUSTED_DEVICE_ENCRYPTION=true, Vaultwarden 1.38.0+). On trusted devices, logging in with SSO unlocks the vault without a master password.
+  use_key_connector_fork:
+    name: Use Key Connector Fork Preset
+    description: >-
+      Enables preset metadata for ghcr.io/acul021/vaultwarden:testing (PR #7419 SSO Key Connector support).
+  custom_fork_image:
+    name: Custom Fork Image
+    description: >-
+      Optional container image reference of a Vaultwarden fork to test instead of upstream (e.g., ghcr.io/user/vaultwarden:tag). Effective on rebuild via build.yaml.
+  database_url:
+    name: External Database URL
+    description: >-
+      Optional PostgreSQL or MariaDB/MySQL connection URL (exported as DATABASE_URL). Leave empty to use SQLite in /data/db.sqlite3.
+  key_connector_enabled:
+    name: Enable Key Connector
+    description: >-
+      Enables Bitwarden Key Connector support for master-passwordless SSO login (PR #7419).
+  key_connector_url:
+    name: Key Connector URL
+    description: >-
+      Public HTTPS URL of your Vaultwarden Key Connector instance (e.g., https://dev.kc.tailnet.fabiseitz.de).
+  key_connector_org_name:
+    name: Key Connector Organization Name
+    description: >-
+      Organization name shown on the Key Connector enrollment confirmation screen in Bitwarden clients.
+  key_connector_exempt_admins:
+    name: Exempt Admins from Key Connector
+    description: >-
+      If enabled (upstream default), org owners and admins keep master passwords instead of using Key Connector. Disable to test passwordless Key Connector for admins.
+  reset_database:
+    name: Reset Database
+    description: >-
+      Deletes the local SQLite database in /data on next start (requires reset_database_confirm: true).
+  reset_database_confirm:
+    name: Confirm Database Reset
+    description: >-
+      Safety confirmation required when reset_database is enabled.
+  overwrite_from_official_app:
+    name: Overwrite Data from Official Vaultwarden App
+    description: >-
+      Intent flag to replace dev /data with a backup from the stable official Vaultwarden app (a0d7b954_bitwarden) instead of starting empty. Note: HA Supervisor isolates /data between apps, so copy via host/SSH migration script.
+  env_vars:
+    name: Extra Environment Variables
+    description: >-
+      Optional list of KEY=VALUE environment variables passed to Vaultwarden.
+network:
+  7278/tcp: Web interface

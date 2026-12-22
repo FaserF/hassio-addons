@@ -1,4 +1,4 @@
-ARG HA_VERSION=2026.12.2
+ARG HA_VERSION=2026.12.3
 ARG BUILD_FROM=ghcr.io/home-assistant/home-assistant:${HA_VERSION}
 # hadolint ignore=DL3006
 FROM ghcr.io/hassio-addons/base:21.1.1 AS addon-base
@@ -23,7 +23,7 @@ ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 ENV APP_UNSUPPORTED="false"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.0.18"
+ENV APP_VERSION="1.4.0"
 ENV APP_NAME="Home Assistant Test Instance"
 ENV APP_SLUG="ha_test_instance"
 ENV APP_UNSUPPORTED="false"
@@ -35,6 +35,7 @@ RUN \
         bash \
         curl \
         jq \
+        rsync \
         sed \
         libssl3 \
         libcrypto3
@@ -59,8 +60,9 @@ ENV \
     ADDON_SLUG="${ADDON_SLUG}" \
     ADDON_UNSUPPORTED="${ADDON_UNSUPPORTED}"
 
+COPY rootfs/usr/local/lib/ha-dev/ /usr/local/lib/ha-dev/
 COPY run.sh /run.sh
-RUN chmod a+x /run.sh
+RUN chmod a+x /run.sh /usr/local/lib/ha-dev/*.py
 
 EXPOSE 8123
 

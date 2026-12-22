@@ -1,19 +1,23 @@
 import { useEffect, useState } from "react";
-import { BookOpen, ExternalLink, FileText, Terminal, Trash2 } from "lucide-react";
-import { GlassCard } from "@shared/index";
-import { apiFetch } from "../lib/api";
+import { BookOpen, Download, ExternalLink, FileText, Info, Terminal, Trash2 } from "lucide-react";
+import { AboutModal, ChangelogModal, CopyableCell, GlassCard } from "@shared/index";
+import { apiFetch, getBasePath } from "../lib/api";
 import type { DashboardData, LogEntry } from "../lib/types";
 
 interface MoreSheetViewProps {
   data: DashboardData | null;
   sessionId: string;
   onNotify: (msg: string, isError?: boolean) => void;
+  pwa: { canInstall: boolean; isInstalled: boolean; isIos: boolean };
+  onInstallPwa: () => void;
   t: (k: string, fb?: string) => string;
 }
 
-export function MoreSheetView({ data, sessionId, onNotify, t }: MoreSheetViewProps) {
+export function MoreSheetView({ data, sessionId, onNotify, pwa, onInstallPwa, t }: MoreSheetViewProps) {
   const [subTab, setSubTab] = useState<"logs" | "system">("logs");
   const [logs, setLogs] = useState<LogEntry[]>([]);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [changelogOpen, setChangelogOpen] = useState(false);
 
   const loadLogs = () => {
     apiFetch<LogEntry[]>(`logs?session_id=${encodeURIComponent(sessionId)}`)
@@ -34,6 +38,8 @@ export function MoreSheetView({ data, sessionId, onNotify, t }: MoreSheetViewPro
       onNotify("Failed to clear logs", true);
     }
   };
+
+  const basePath = getBasePath();
 
   return (
     <div className="space-y-4">
@@ -83,7 +89,7 @@ export function MoreSheetView({ data, sessionId, onNotify, t }: MoreSheetViewPro
               {t("common.clear", "Clear")}
             </button>
           </div>
-          <div className="max-h-72 overflow-y-auto rounded-xl border border-[var(--faserf-glass-border)] bg-black/30 p-3 font-mono text-[11px] leading-relaxed">
+          <div className="max-h-[55dvh] overflow-y-auto rounded-xl border border-[var(--faserf-glass-border)] bg-black/30 p-3 font-mono text-[11px] leading-relaxed">
             {logs.length === 0 ? (
               <div className="text-[var(--secondary-text-color)]">No logs available.</div>
             ) : (
@@ -98,6 +104,29 @@ export function MoreSheetView({ data, sessionId, onNotify, t }: MoreSheetViewPro
         </div>
       ) : (
         <div className="space-y-3">
+          {(pwa.canInstall || pwa.isIos) && !pwa.isInstalled && (
+            <GlassCard className="flex flex-wrap items-center justify-between gap-2 p-3">
+              <div className="min-w-0 text-xs">
+                <div className="font-semibold">{t("pwa.install_btn", "Install as App (PWA)")}</div>
+                <div className="text-[11px] text-[var(--secondary-text-color)]">
+                  {pwa.isIos
+                    ? "On iOS Safari: tap Share -> Add to Home Screen."
+                    : "Launch WhatsApp Gateway standalone with offline shell caching."}
+                </div>
+              </div>
+              {pwa.canInstall && (
+                <button
+                  type="button"
+                  onClick={onInstallPwa}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--faserf-accent)] px-3 py-1.5 text-xs font-semibold text-white"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  {t("pwa.install_btn", "Install App")}
+                </button>
+              )}
+            </GlassCard>
+          )}
+
           <GlassCard className="p-3.5">
             <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--secondary-text-color)]">
               {t("shell.system_properties", "System Properties")}
@@ -113,18 +142,40 @@ export function MoreSheetView({ data, sessionId, onNotify, t }: MoreSheetViewPro
               ].map(([k, v]) => (
                 <div key={String(k)} className="rounded-lg bg-white/[0.04] px-2.5 py-2">
                   <div className="text-[10px] text-[var(--secondary-text-color)]">{k}</div>
-                  <div className="truncate font-semibold">{v || "—"}</div>
+                  <CopyableCell value={v || "—"} className="truncate font-semibold" />
                 </div>
               ))}
             </div>
           </GlassCard>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setAboutOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--faserf-glass-border)] bg-white/[0.05] px-3 py-2 text-xs font-semibold hover:bg-white/[0.1]"
+            >
+              <Info className="h-3.5 w-3.5 text-[var(--faserf-accent)]" />
+              About
+            </button>
+            <button
+              type="button"
+              onClick={() => setChangelogOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--faserf-glass-border)] bg-white/[0.05] px-3 py-2 text-xs font-semibold hover:bg-white/[0.1]"
+            >
+              <FileText className="h-3.5 w-3.5 text-[var(--faserf-accent)]" />
+              Changelog
+            </button>
+          </div>
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {[
               { label: t("nav.docs", "Documentation"), href: "https://faserf.github.io/ha-whatsapp/" },
               { label: t("shell.integration_repo", "Integration Repo"), href: "https://github.com/FaserF/ha-whatsapp" },
               { label: t("shell.ha_app_repo", "HA App Repo"), href: "https://github.com/FaserF/hassio-addons" },
-              { label: t("shell.raw_connection_logs", "Raw Connection Logs"), href: `logs?session_id=${encodeURIComponent(sessionId)}` },
+              {
+                label: t("shell.raw_connection_logs", "Raw Connection Logs"),
+                href: `${basePath}logs?session_id=${encodeURIComponent(sessionId)}`,
+              },
             ].map((item) => (
               <a
                 key={item.label}
@@ -143,6 +194,30 @@ export function MoreSheetView({ data, sessionId, onNotify, t }: MoreSheetViewPro
           </div>
         </div>
       )}
+
+      <AboutModal
+        open={aboutOpen}
+        onClose={() => setAboutOpen(false)}
+        title="WhatsApp Gateway"
+        version={data?.addonVersion || "—"}
+        githubRepo="FaserF/hassio-addons"
+      />
+
+      <ChangelogModal
+        open={changelogOpen}
+        onClose={() => setChangelogOpen(false)}
+        title="WhatsApp Gateway — Release Notes"
+        entries={[
+          {
+            version: data?.addonVersion || "Current",
+            highlights: [
+              "Aligned with FaserF repo-template v3.0.0 PWA & mobile UI standards.",
+              "Added vite-plugin-pwa with HA Ingress-safe relative scope and offline banner.",
+              "Ported modular Moderation, Telegram CRUD, New Chat/Group, and message actions.",
+            ],
+          },
+        ]}
+      />
     </div>
   );
 }

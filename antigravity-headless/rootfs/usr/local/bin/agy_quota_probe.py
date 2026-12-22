@@ -2,150 +2,69 @@
 
 from __future__ import annotations
 
-import json
 import logging
-import os
-import platform
-import re
-import shutil
-import subprocess
-import tempfile
-import time
-import urllib.error
-import urllib.request
-from datetime import datetime
+import sys
 from pathlib import Path
 from typing import Any
 
+_BIN_DIR = str(Path(__file__).resolve().parent)
+if _BIN_DIR not in sys.path:
+    sys.path.insert(0, _BIN_DIR)
+
+from _agy_quota_probe.cloudcode import (  # noqa: E402
+    _build_user_agent,
+    _refresh_local_token,
+    probe_oauth_cloudcode,
+)
+from _agy_quota_probe.family import (  # noqa: E402
+    _NON_TOS_STATUSES,
+    load_family_config,
+    reconcile_family_accounts,
+    save_family_config,
+)
+from _agy_quota_probe.tiers import (  # noqa: E402
+    _AUTH_ERROR_TOKENS,
+    _RATE_LIMIT_TOKENS,
+    _SEMVER_RE,
+    _TIER_LIMITS,
+    _TOS_REASON_TOKENS,
+    _as_ts,
+    _tier_cache_path,
+    detect_cli_tos_error,
+    lookup_cached_tier,
+    normalize_subscription_tier,
+    parse_cli_version,
+    parse_iso_ts,
+    store_cached_tier,
+)
+
 LOG = logging.getLogger("agy-status-server")
 
-_SEMVER_RE = re.compile(r"\b(\d+\.\d+\.\d+(?:[-+._a-zA-Z0-9]*)?)\b")
-
-_TOS_REASON_TOKENS = (
-    "tos_violation",
-    "terms of service",
-    "terms_of_service",
-    "account_ineligible",
-    "ineligible",
-    "validation_required",
-    "verification_required",
-    "verify your account",
-    "http 403",
-    "403 forbidden",
-    "suspended",
-    "account disabled",
-    "banned",
-)
-_AUTH_ERROR_TOKENS = (
-    "invalid_grant",
-    "token expired",
-    "unauthenticated",
-    "401 unauthorized",
-    "not signed in",
-    "auth_expired",
-)
-_RATE_LIMIT_TOKENS = (
-    "resource_exhausted",
-    "http 429",
-    "429 too many requests",
-    "quota exceeded",
-    "rate_limit",
-    "rate limit",
-)
-_NON_TOS_STATUSES = frozenset(
-    {"ok", "disabled", "rate_limited", "auth_expired", "missing_token", "unauthenticated", "family_quota_exhausted"}
-)
-
-_TIER_LIMITS: dict[str, tuple[str, float, float]] = {
-    "ultra": ("Ultra", 250.0, 25.0),
-    "pro": ("Pro", 100.0, 15.0),
-    "pro_trial": ("Pro Trial", 35.0, 5.0),
-    "free": ("Free", 10.0, 2.0),
-}
-
-
-def normalize_subscription_tier(raw_sub: str | None) -> tuple[str, str, float, float]:
-    """Return (plan_tier, display_label, weekly_budget_usd, five_hour_budget_usd)."""
-    text = str(raw_sub or "").strip()
-    low = text.lower()
-    if not low:
-        return "unknown", "Unknown", 0.0, 0.0
-    if "ultra" in low:
-        return "ultra", *_TIER_LIMITS["ultra"]
-    if "trial" in low and ("pro" in low or "g1" in low or "ai" in low):
-        return "pro_trial", *_TIER_LIMITS["pro_trial"]
-    if "pro" in low or "standard" in low:
-        return "pro", *_TIER_LIMITS["pro"]
-    if "free" in low or "trial" in low:
-        return "free", *_TIER_LIMITS["free"]
-    return "unknown", text, 0.0, 0.0
-
-
-def detect_cli_tos_error(returncode: int, stdout: str, stderr: str) -> dict[str, Any]:
-    """Detect ToS bans, auth errors, or rate limits from CLI stdout/stderr (even on non-zero exit)."""
-    combined = f"{stdout or ''}\n{stderr or ''}".strip()
-    if stdout and stdout.strip().startswith("{"):
-        try:
-            parsed = json.loads(stdout)
-            if isinstance(parsed, dict):
-                tiers = parsed.get("ineligibleTiers")
-                if isinstance(tiers, list) and tiers:
-                    first = tiers[0] if isinstance(tiers[0], dict) else {}
-                    reason = str(first.get("reasonCode") or "account_ineligible").strip().lower()
-                    return {"tos_healthy": False, "tos_status": reason, "eligible": False}
-                err_obj = parsed.get("error") or (parsed.get("command") or {}).get("error")
-                if err_obj:
-                    combined = f"{combined}\n{json.dumps(err_obj)}"
-        except json.JSONDecodeError:
-            pass
-    if returncode == 0 and not any(tok in combined.lower() for tok in _TOS_REASON_TOKENS):
-        return {}
-    low = combined.lower()
-    for tok in _TOS_REASON_TOKENS:
-        if tok in low:
-            status = tok.replace(" ", "_")
-            if tok in ("terms of service", "terms_of_service"):
-                status = "tos_violation"
-            elif tok in ("http 403", "403 forbidden", "verify your account"):
-                status = "verification_required"
-            elif tok in ("account disabled",):
-                status = "account_ineligible"
-            return {"tos_healthy": False, "tos_status": status, "eligible": False}
-    for tok in _AUTH_ERROR_TOKENS:
-        if tok in low:
-            return {"tos_healthy": False, "tos_status": "auth_expired", "eligible": False}
-    for tok in _RATE_LIMIT_TOKENS:
-        if tok in low:
-            return {"quota_exhausted": True, "tos_status": "rate_limited", "eligible": False}
-    return {}
-
-
-def parse_cli_version(stdout: str) -> str | None:
-    """Extract clean SemVer string from `agy --version` output."""
-    text = (stdout or "").strip()
-    if not text:
-        return None
-    m = _SEMVER_RE.search(text.splitlines()[0])
-    if m:
-        return m.group(1)
-    first = text.splitlines()[0].split()
-    return first[-1] if first else None
-
-
-def parse_iso_ts(ts_str: str) -> float | None:
-    """Parse ISO-8601 timestamp into UTC epoch seconds or None."""
-    if not ts_str:
-        return None
-    try:
-        return datetime.fromisoformat(ts_str.replace("Z", "+00:00")).timestamp()
-    except ValueError:
-        return None
-
-
-def _build_user_agent(cli_ver: str | None = None) -> str:
-    ver = cli_ver or "1.5.30"
-    arch = "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64"
-    return f"antigravity/{ver} {platform.system().lower()}/{arch}"
+__all__ = [
+    "LOG",
+    "_AUTH_ERROR_TOKENS",
+    "_NON_TOS_STATUSES",
+    "_RATE_LIMIT_TOKENS",
+    "_SEMVER_RE",
+    "_TIER_LIMITS",
+    "_TOS_REASON_TOKENS",
+    "_as_ts",
+    "_build_user_agent",
+    "_refresh_local_token",
+    "_tier_cache_path",
+    "detect_cli_tos_error",
+    "extract_context_metrics",
+    "extract_quota_buckets",
+    "load_family_config",
+    "lookup_cached_tier",
+    "normalize_subscription_tier",
+    "parse_cli_version",
+    "parse_iso_ts",
+    "probe_oauth_cloudcode",
+    "reconcile_family_accounts",
+    "save_family_config",
+    "store_cached_tier",
+]
 
 
 def _classify_group_name(name: str, buckets: list[dict[str, Any]]) -> str:
@@ -204,7 +123,6 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(payload, dict):
         return out
 
-    # Subscription / plan calibration (from context-tui --json)
     cal = payload.get("quotaCalibration")
     if isinstance(cal, dict) and cal.get("detectedPlan"):
         tier_key, tier_label, wk_usd, fh_usd = normalize_subscription_tier(str(cal["detectedPlan"]))
@@ -214,14 +132,12 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
             out["weekly_budget_usd"] = wk_usd
             out["five_hour_budget_usd"] = fh_usd
 
-    # Family ID / group if explicitly provided
     fam_id = (
         payload.get("familyGroup") or payload.get("family_group") or payload.get("familyId") or payload.get("family_id")
     )
     if isinstance(fam_id, str) and fam_id.strip():
         out["family_group"] = fam_id.strip()
 
-    # Ineligible / ToS fields if present in payload
     tiers = payload.get("ineligibleTiers")
     if isinstance(tiers, list) and tiers:
         first = tiers[0] if isinstance(tiers[0], dict) else {}
@@ -233,7 +149,6 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
         out["tos_status"] = str(payload.get("tos_status") or "tos_violation").strip().lower()
         out["eligible"] = False
 
-    # Unwrap `agy usage --json` (`command.data.groups`) or `context-tui --json` (`liveQuota.groups`)
     cmd_data = (payload.get("command") or {}).get("data") if isinstance(payload.get("command"), dict) else None
     q = (
         payload.get("liveQuota")
@@ -258,28 +173,19 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
                 continue
             rem_f, rst, wk_rem_f, wk_rst = _pick_bucket_window(buckets)
             if rem_f is not None or wk_rem_f is not None or rst is not None:
-                if rem_f is not None and wk_rem_f is not None:
-                    eff_rem: float | None = min(rem_f, wk_rem_f)
-                else:
-                    eff_rem = rem_f if rem_f is not None else wk_rem_f
-                if kind == "gemini":
-                    out.update(
-                        {
-                            "gemini_rem": eff_rem,
-                            "gemini_weekly_rem": wk_rem_f,
-                            "gemini_reset": rst,
-                            "gemini_weekly_reset": wk_rst,
-                        }
-                    )
-                elif kind == "claude":
-                    out.update(
-                        {
-                            "claude_rem": eff_rem,
-                            "claude_weekly_rem": wk_rem_f,
-                            "claude_reset": rst,
-                            "claude_weekly_reset": wk_rst,
-                        }
-                    )
+                eff_rem: float | None = (
+                    min(rem_f, wk_rem_f)
+                    if (rem_f is not None and wk_rem_f is not None)
+                    else (rem_f if rem_f is not None else wk_rem_f)
+                )
+                out.update(
+                    {
+                        f"{kind}_rem": eff_rem,
+                        f"{kind}_weekly_rem": wk_rem_f,
+                        f"{kind}_reset": rst,
+                        f"{kind}_weekly_reset": wk_rst,
+                    }
+                )
     else:
         for kind, group_keys in (
             ("gemini", ("gemini", "Gemini")),
@@ -297,13 +203,7 @@ def extract_quota_buckets(payload: dict[str, Any]) -> dict[str, Any]:
                 rem_f = (float(rem) / 100.0 if float(rem) > 1.0 else float(rem)) if rem is not None else None
                 rst = parse_iso_ts(str((five_h or {}).get("resetTime") or ""))
                 wk_rst = parse_iso_ts(str((weekly or {}).get("resetTime") or ""))
-                out.update(
-                    {
-                        f"{kind}_rem": rem_f,
-                        f"{kind}_reset": rst,
-                        f"{kind}_weekly_reset": wk_rst,
-                    }
-                )
+                out.update({f"{kind}_rem": rem_f, f"{kind}_reset": rst, f"{kind}_weekly_reset": wk_rst})
                 break
 
     g_wk = out.get("gemini_weekly_rem")
@@ -351,7 +251,6 @@ def extract_context_metrics(snap: dict[str, Any] | None) -> dict[str, Any]:
     """Extract local context, cache, efficiency, burn-rate & cost metrics from AGY-Context-Plugin."""
     if not isinstance(snap, dict):
         return {"context_plugin_available": False}
-    # If context-tui exited with found: false (no sessions yet), don't emit empty/None metrics unless cost/quota exist
     if snap.get("found") is False and not snap.get("totalCost") and not snap.get("efficiency"):
         return {"context_plugin_available": False}
 
@@ -450,303 +349,3 @@ def extract_context_metrics(snap: dict[str, Any] | None) -> dict[str, Any]:
     if isinstance(cal, dict) and cal.get("detectedPlan"):
         out["subscription"] = tier_label
     return out
-
-
-def _refresh_local_token(oauth_payload: dict[str, Any], cli_ver: str | None = None) -> str:
-    """Return valid OAuth access_token, refreshing locally via isolated `agy models` if expired."""
-    tok_obj = oauth_payload.get("token") if isinstance(oauth_payload.get("token"), dict) else {}
-    access_tok = str(tok_obj.get("access_token") or "").strip()
-    exp = parse_iso_ts(str(tok_obj.get("expiry") or "")) or 0.0
-    if access_tok and exp > time.time() + 120:
-        return access_tok
-    if not shutil.which("agy"):
-        return access_tok
-    try:
-        with tempfile.TemporaryDirectory(prefix="agy_tok_") as tmpdir:
-            gdir = Path(tmpdir) / ".gemini" / "antigravity-cli"
-            gdir.mkdir(parents=True, exist_ok=True)
-            tf = gdir / "antigravity-oauth-token"
-            payload_str = json.dumps(oauth_payload)
-            if os.name != "nt":
-                fd = os.open(tf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-                with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                    handle.write(payload_str)
-            else:
-                tf.write_text(payload_str, encoding="utf-8")
-            env = {
-                **os.environ,
-                "HOME": tmpdir,
-                "XDG_CONFIG_HOME": tmpdir,
-                "XDG_CACHE_HOME": tmpdir,
-                "XDG_RUNTIME_DIR": tmpdir,
-            }
-            subprocess.run(["agy", "models"], env=env, capture_output=True, text=True, timeout=20, check=False)
-            refreshed = json.loads(tf.read_text(encoding="utf-8"))
-            if isinstance(refreshed, dict) and isinstance(refreshed.get("token"), dict):
-                return str(refreshed["token"].get("access_token") or access_tok).strip()
-    except Exception as exc:  # noqa: BLE001
-        LOG.debug("Local isolated token refresh failed (%s)", type(exc).__name__)
-    return access_tok
-
-
-def probe_oauth_cloudcode(oauth_payload: dict[str, Any], cli_ver: str | None = None) -> dict[str, Any]:
-    """Optional direct CloudCode probe (disabled by default for strict ToS safety)."""
-    if os.environ.get("AGY_ALLOW_DIRECT_CLOUDCODE", "false").strip().lower() != "true":
-        return {}
-    token = _refresh_local_token(oauth_payload, cli_ver=cli_ver)
-    if not token:
-        return {}
-    ua = _build_user_agent(cli_ver)
-    out: dict[str, Any] = {}
-    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json", "User-Agent": ua}
-
-    # 1. Quota & reset windows via fetchAvailableModels (0 chats, 0 tokens)
-    for base in ("https://daily-cloudcode-pa.googleapis.com", "https://cloudcode-pa.googleapis.com"):
-        try:
-            req = urllib.request.Request(
-                f"{base}/v1internal:fetchAvailableModels", data=b"{}", headers=headers, method="POST"
-            )
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                data = json.loads(resp.read().decode("utf-8", errors="replace"))
-            models = data.get("models") if isinstance(data, dict) else None
-            if not isinstance(models, dict):
-                continue
-            for kind, keys, substr in (
-                (
-                    "gemini",
-                    ("gemini-4-hydrogen-sonar", "gemini-3.8-flash-tiered", "gemini-2.5-pro", "gemini-3-flash"),
-                    "gemini",
-                ),
-                ("claude", ("claude-sonnet-4-6", "claude-opus-4-6-thinking", "gpt-oss-120b-medium"), "claude"),
-            ):
-                matched = [
-                    models[k]["quotaInfo"]
-                    for k in keys
-                    if isinstance(models.get(k), dict) and isinstance(models[k].get("quotaInfo"), dict)
-                ]
-                if not matched:
-                    matched = [
-                        v["quotaInfo"]
-                        for k, v in models.items()
-                        if substr in k and isinstance(v, dict) and isinstance(v.get("quotaInfo"), dict)
-                    ]
-                if matched:
-                    worst = min(matched, key=lambda q: float(q.get("remainingFraction") or 0.0))
-                    rem = worst.get("remainingFraction")
-                    if rem is not None:
-                        out[f"{kind}_rem"] = float(rem)
-                    rst = parse_iso_ts(str(worst.get("resetTime") or ""))
-                    if rst:
-                        out[f"{kind}_reset"] = rst
-            break
-        except Exception as exc:  # noqa: BLE001
-            LOG.debug("CloudCode fetchAvailableModels failed on %s: %s", base, exc)
-
-    # 2. Subscription tier & eligibility via loadCodeAssist
-    for base in ("https://daily-cloudcode-pa.googleapis.com", "https://cloudcode-pa.googleapis.com"):
-        try:
-            req = urllib.request.Request(
-                f"{base}/v1internal:loadCodeAssist",
-                data=json.dumps({"metadata": {"ideType": "ANTIGRAVITY"}}).encode("utf-8"),
-                headers=headers,
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                data = json.loads(resp.read().decode("utf-8", errors="replace"))
-            if isinstance(data, dict):
-                if isinstance(data.get("currentTier"), dict):
-                    tier = data["currentTier"]
-                    sub = str(tier.get("name") or tier.get("id") or "").strip()
-                    if sub:
-                        t_key, t_label, wk_usd, fh_usd = normalize_subscription_tier(sub)
-                        out["subscription"] = t_label
-                        out["plan_tier"] = t_key
-                        if wk_usd > 0:
-                            out["weekly_budget_usd"] = wk_usd
-                            out["five_hour_budget_usd"] = fh_usd
-                tiers = data.get("ineligibleTiers")
-                if isinstance(tiers, list) and tiers:
-                    first = tiers[0] if isinstance(tiers[0], dict) else {}
-                    out["tos_healthy"] = False
-                    out["tos_status"] = str(first.get("reasonCode") or "ineligible").lower()
-                break
-        except urllib.error.HTTPError as exc:
-            if exc.code in (401, 403):
-                out["tos_healthy"] = False
-                out["tos_status"] = "verification_required" if exc.code == 403 else "auth_expired"
-                break
-        except Exception as exc:  # noqa: BLE001
-            LOG.debug("CloudCode loadCodeAssist failed on %s: %s", base, exc)
-
-    if isinstance(out.get("gemini_rem"), (int, float)) and out["gemini_rem"] <= 0.05:
-        out["quota_exhausted"] = True
-    return out
-
-
-def _as_ts(val: Any) -> float | None:
-    if isinstance(val, (int, float)) and float(val) > 0:
-        f = float(val)
-        return f / 1000.0 if f > 1e12 else f
-    if isinstance(val, str) and val.strip():
-        return parse_iso_ts(val.strip())
-    return None
-
-
-def load_family_config() -> dict[str, Any]:
-    """Load optional manual family group overrides from AGY_FAMILY_GROUPS_FILE."""
-    cfg_path = Path(os.environ.get("AGY_FAMILY_GROUPS_FILE", "/data/family_groups.json"))
-    if not cfg_path.is_file():
-        return {"groups": {}, "unlinked": []}
-    try:
-        data = json.loads(cfg_path.read_text(encoding="utf-8"))
-        if not isinstance(data, dict):
-            return {"groups": {}, "unlinked": []}
-        return {
-            "groups": data.get("groups") if isinstance(data.get("groups"), dict) else {},
-            "unlinked": data.get("unlinked") if isinstance(data.get("unlinked"), list) else [],
-        }
-    except (OSError, json.JSONDecodeError):
-        return {"groups": {}, "unlinked": []}
-
-
-def save_family_config(groups: dict[str, list[str]], unlinked: list[str]) -> dict[str, Any]:
-    """Persist manual family group overrides to AGY_FAMILY_GROUPS_FILE."""
-    cfg_path = Path(os.environ.get("AGY_FAMILY_GROUPS_FILE", "/data/family_groups.json"))
-    cfg_path.parent.mkdir(parents=True, exist_ok=True)
-    payload = {"groups": groups, "unlinked": sorted({e.strip().lower() for e in unlinked if e.strip()})}
-    cfg_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    return payload
-
-
-def reconcile_family_accounts(account_quotas: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
-    """Group Google Family accounts by manual config, explicit ID, or shared reset, propagating ToS & quota."""
-    cfg = load_family_config()
-    unlinked_set = {str(e).strip().lower() for e in cfg.get("unlinked", [])}
-    explicit_groups: dict[str, list[str]] = {}
-    manual_assigned: set[str] = set()
-    for gid, members in (cfg.get("groups") or {}).items():
-        if isinstance(members, list):
-            clean_m = [str(m).strip() for m in members if str(m).strip() in account_quotas]
-            if len(clean_m) > 1:
-                explicit_groups[str(gid)] = clean_m
-                manual_assigned.update(m.lower() for m in clean_m)
-
-    reset_buckets: list[tuple[float, list[str]]] = []
-
-    for email in sorted(account_quotas):
-        info = account_quotas[email]
-        if not isinstance(info, dict):
-            continue
-        if email.lower() in unlinked_set or email.lower() in manual_assigned:
-            continue
-        fg = info.get("family_group")
-        if isinstance(fg, str) and fg.strip():
-            explicit_groups.setdefault(fg.strip(), []).append(email)
-            continue
-        rst = _as_ts(info.get("gemini_weekly_reset")) or _as_ts(info.get("claude_weekly_reset"))
-        if rst is None:
-            continue
-        matched = False
-        for bucket_ts, members in reset_buckets:
-            if abs(bucket_ts - rst) <= 2.0:
-                members.append(email)
-                matched = True
-                break
-        if not matched:
-            reset_buckets.append((rst, [email]))
-
-    groups: dict[str, list[str]] = {}
-    for gid, members in explicit_groups.items():
-        if len(members) > 1:
-            groups[gid] = members
-    idx = 1
-    for _, members in reset_buckets:
-        if len(members) > 1:
-            while f"family_{idx}" in groups:
-                idx += 1
-            groups[f"family_{idx}"] = members
-            idx += 1
-
-    quota_fields = (
-        "gemini_rem",
-        "gemini_weekly_rem",
-        "claude_rem",
-        "claude_weekly_rem",
-        "gemini_reset",
-        "claude_reset",
-        "gemini_weekly_reset",
-        "claude_weekly_reset",
-    )
-
-    for gid, members in groups.items():
-        # 1. Find any member with a ToS / ineligibility ban (propagates to entire family)
-        banned_source: tuple[str, str] | None = None
-        for em in members:
-            inf = account_quotas[em]
-            st = str(inf.get("tos_status") or "ok").strip().lower()
-            if inf.get("tos_healthy") is False and st not in _NON_TOS_STATUSES:
-                banned_source = (em, st)
-                break
-
-        # 2. Find freshest member with quota data and any exhausted member
-        freshest_info: dict[str, Any] | None = None
-        freshest_ts = -1.0
-        any_exhausted = False
-        for em in members:
-            inf = account_quotas[em]
-            if inf.get("quota_exhausted"):
-                any_exhausted = True
-            ts = float(inf.get("last_checked") or 0)
-            has_q = inf.get("gemini_rem") is not None or inf.get("claude_rem") is not None
-            if has_q and ts >= freshest_ts:
-                freshest_ts = ts
-                freshest_info = inf
-
-        # 3. Sync family metadata, shared quota, and ToS status across all members
-        for em in members:
-            inf = account_quotas[em]
-            inf["family_group"] = gid
-            inf["family_members"] = members
-            if freshest_info is not None:
-                cur_ts = float(inf.get("last_checked") or 0)
-                for qk in quota_fields:
-                    if inf.get(qk) is None or cur_ts < freshest_ts:
-                        if freshest_info.get(qk) is not None:
-                            inf[qk] = freshest_info[qk]
-            if any_exhausted:
-                inf["quota_exhausted"] = True
-                inf["eligible"] = False
-                if inf.get("gemini_rem") is None or float(inf.get("gemini_rem") or 0) > 0.05:
-                    inf["gemini_rem"] = 0.0
-                if str(inf.get("tos_status") or "ok").lower() == "ok":
-                    inf["tos_status"] = "family_quota_exhausted"
-            if banned_source is not None:
-                src_em, src_st = banned_source
-                inf["tos_healthy"] = False
-                inf["eligible"] = False
-                inf["quota_exhausted"] = True
-                inf["gemini_rem"] = 0.0
-                inf["gemini_weekly_rem"] = 0.0
-                inf["claude_rem"] = 0.0
-                inf["claude_weekly_rem"] = 0.0
-                if em != src_em:
-                    inf["tos_source_account"] = src_em
-                    if str(inf.get("tos_status") or "ok").lower() in ("ok", "family_quota_exhausted"):
-                        inf["tos_status"] = "family_tos_ban"
-                else:
-                    inf["tos_status"] = src_st
-            else:
-                gw = inf.get("gemini_weekly_rem")
-                gr = inf.get("gemini_rem")
-                if isinstance(gw, (int, float)):
-                    if isinstance(gr, (int, float)):
-                        inf["gemini_rem"] = min(float(gr), float(gw))
-                    if float(gw) <= 0.05:
-                        inf["quota_exhausted"] = True
-                        inf["eligible"] = False
-                cw = inf.get("claude_weekly_rem")
-                cr = inf.get("claude_rem")
-                if isinstance(cw, (int, float)) and isinstance(cr, (int, float)):
-                    inf["claude_rem"] = min(float(cr), float(cw))
-
-    return groups

@@ -91,10 +91,10 @@ async def _proxy_ws(ws: WebSocket, tail: str = "") -> None:
             pass
 
 
-@router.api_route("/terminal", methods=["GET", "POST", "HEAD", "OPTIONS"])
-@router.api_route("/terminal/{tail:path}", methods=["GET", "POST", "HEAD", "OPTIONS"])
-@router.api_route("/ttyd", methods=["GET", "POST", "HEAD", "OPTIONS"])
-@router.api_route("/ttyd/{tail:path}", methods=["GET", "POST", "HEAD", "OPTIONS"])
+@router.api_route("/terminal", methods=["GET", "POST", "HEAD", "OPTIONS"], include_in_schema=False)
+@router.api_route("/terminal/{tail:path}", methods=["GET", "POST", "HEAD", "OPTIONS"], include_in_schema=False)
+@router.api_route("/ttyd", methods=["GET", "POST", "HEAD", "OPTIONS"], include_in_schema=False)
+@router.api_route("/ttyd/{tail:path}", methods=["GET", "POST", "HEAD", "OPTIONS"], include_in_schema=False)
 async def terminal_http(request: Request, tail: str = "") -> Response:
     return await _proxy_http(request, tail)
 

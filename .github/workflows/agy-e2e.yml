@@ -45,7 +45,7 @@ permissions:
 
 jobs:
   e2e:
-    uses: FaserF/repo-template/.github/workflows/reusable-agy-e2e.yml@main
+    uses: FaserF/repo-template/.github/workflows/reusable-agy-e2e.yml@v5
     with:
       mode: ${{ inputs.mode || 'ci' }}
       build_addon_docker: ${{ github.event_name != 'workflow_dispatch' || inputs.build_addon_docker }}

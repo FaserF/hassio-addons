@@ -2,13 +2,9 @@
 
 from __future__ import annotations
 
-import hashlib
-import io
 import json
 import logging
 import shutil
-import zipfile
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -20,12 +16,21 @@ from .extensions import (
     ManifestError,
     NormalizedManifest,
     compose_active_looks,
-    detect_permission_escalation,
     parse_manifest,
     parse_ui_look,
 )
 from .repo_resolver import fetch_repo_feed
 from .store_models import InstalledExtension
+from .store_ops import (
+    build_private_capabilities_status,
+    extract_extension_zip,
+    inspect_extension_zip,
+    load_store_state,
+    read_saved_ext_meta,
+    run_extension_race,
+    save_store_state,
+    summarize_extensions,
+)
 
 _LOGGER = logging.getLogger("media_hub.store")
 
@@ -75,51 +80,13 @@ class ExtensionManager:
                 _LOGGER.debug("Extension change callback error: %s", exc)
 
     def _load_state(self) -> None:
-        if not self.state_file.is_file():
-            return
-        try:
-            state = json.loads(self.state_file.read_text(encoding="utf-8"))
-            self.order = list(state.get("order") or [])
-            self.area_priorities = {
-                str(k): [str(x) for x in v]
-                for k, v in (state.get("area_priorities") or {}).items()
-                if isinstance(v, list)
-            }
-            for url in state.get("repos") or []:
-                self.repos.setdefault(str(url), {"url": str(url), "extensions": [], "error": None})
-        except (OSError, ValueError) as exc:
-            _LOGGER.warning("Could not read extension state: %s", exc)
+        self.order, self.area_priorities, self.repos = load_store_state(self.state_file)
 
     def _save_state(self) -> None:
-        payload = {
-            "order": self.order,
-            "area_priorities": self.area_priorities,
-            "repos": list(self.repos.keys()),
-            "extensions": {
-                eid: {
-                    "enabled": ext.enabled,
-                    "repo_url": ext.repo_url,
-                    "settings": ext.settings,
-                    "snapshot": ext.manifest.to_snapshot(),
-                    "pending_update": ext.pending_update,
-                    "sha256": ext.sha256,
-                    "error_count": ext.error_count,
-                    "last_error": ext.last_error,
-                }
-                for eid, ext in self.extensions.items()
-                if not ext.is_private
-            },
-        }
-        self.state_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        save_store_state(self.state_file, self.order, self.area_priorities, self.repos, self.extensions)
 
     def _read_saved_ext_meta(self, ext_id: str) -> dict[str, Any]:
-        if not self.state_file.is_file():
-            return {}
-        try:
-            state = json.loads(self.state_file.read_text(encoding="utf-8"))
-            return dict((state.get("extensions") or {}).get(ext_id) or {})
-        except (OSError, ValueError):
-            return {}
+        return read_saved_ext_meta(self.state_file, ext_id)
 
     def _build_runtime(self, manifest: NormalizedManifest, ext_dir: Path, settings: dict[str, Any]) -> ExtensionRuntime:
         host = ExtensionHostContext(
@@ -135,36 +102,7 @@ class ExtensionManager:
         return ExtensionRuntime(manifest, ext_dir / manifest.main, host)
 
     def _run_race(self, ext_id: str, hook: str, query: Any, lanes: list[str]) -> Any:
-        ext = self.extensions.get(ext_id)
-        if not ext or not lanes:
-            return None
-        bounded = [str(lane) for lane in lanes[:4]]
-
-        def _invoke_lane(lane: str) -> Any:
-            lane_rt = self._build_runtime(ext.manifest, ext.directory, ext.settings)
-            try:
-                q = dict(query) if isinstance(query, dict) else {}
-                q["source"] = lane
-                res = lane_rt.call_hook(hook, q, timeout_s=15.0)
-                val = res.get("result")
-                if isinstance(val, dict) and val.get("url"):
-                    return val
-                if isinstance(val, list) and val:
-                    return val
-                return None
-            finally:
-                lane_rt.close()
-
-        with ThreadPoolExecutor(max_workers=len(bounded)) as pool:
-            futs = [pool.submit(_invoke_lane, lane) for lane in bounded]
-            for fut in futs:
-                try:
-                    ans = fut.result(timeout=15.0)
-                    if ans:
-                        return ans
-                except Exception:  # noqa: BLE001
-                    continue
-        return None
+        return run_extension_race(self.extensions.get(ext_id), hook, query, lanes, self._build_runtime)
 
     def load_installed_and_private(self) -> None:
         """Load installed public extensions and detect optional private plugins cleanly."""
@@ -225,29 +163,7 @@ class ExtensionManager:
 
     def preview_zip_bytes(self, zip_bytes: bytes) -> dict[str, Any]:
         """Inspect a Revera/Orpheon .zip package before installing (permissions, ID collision, sha256)."""
-        sha = hashlib.sha256(zip_bytes).hexdigest()
-        with zipfile.ZipFile(io.BytesIO(zip_bytes), "r") as zf:
-            members = [n for n in zf.namelist() if not n.endswith("/")]
-            manifest_member = next(
-                (m for m in members if m == "manifest.json" or m.endswith("/manifest.json")),
-                None,
-            )
-            if manifest_member is None:
-                raise ManifestError("Extension zip missing manifest.json")
-            raw_manifest = json.loads(zf.read(manifest_member).decode("utf-8"))
-            manifest = parse_manifest(raw_manifest)
-        existing = self.extensions.get(manifest.id)
-        return {
-            "id": manifest.id,
-            "name": manifest.name,
-            "version": manifest.version,
-            "versionCode": manifest.version_code,
-            "author": manifest.author,
-            "sha256": sha,
-            "id_collision": existing is not None,
-            "existing_version": existing.manifest.version if existing else None,
-            "actions": [{"name": name, "why": act.why, "hosts": act.hosts} for name, act in manifest.actions.items()],
-        }
+        return inspect_extension_zip(zip_bytes, self.extensions)
 
     def install_zip_bytes(
         self,
@@ -258,50 +174,14 @@ class ExtensionManager:
         expected_sha256: str = "",
     ) -> InstalledExtension:
         """Install or update an extension from an in-memory .zip bundle."""
-        sha = hashlib.sha256(zip_bytes).hexdigest()
-        if expected_sha256 and sha.lower() != expected_sha256.strip().lower():
-            raise ManifestError(f"SHA-256 mismatch: expected {expected_sha256}, got {sha}")
-        with zipfile.ZipFile(io.BytesIO(zip_bytes), "r") as zf:
-            members = [n for n in zf.namelist() if not n.endswith("/")]
-            prefix = ""
-            manifest_member = next((m for m in members if m == "manifest.json"), None)
-            if manifest_member is None:
-                manifest_member = next((m for m in members if m.endswith("/manifest.json")), None)
-                if manifest_member is None:
-                    raise ManifestError("Extension zip missing manifest.json")
-                prefix = manifest_member.rsplit("/", 1)[0] + "/"
-            raw_manifest = json.loads(zf.read(manifest_member).decode("utf-8"))
-            manifest = parse_manifest(raw_manifest)
-            script_member = prefix + manifest.main
-            if script_member not in members:
-                raise ManifestError(f"Extension zip missing script {manifest.main}")
-
-            existing = self.extensions.get(manifest.id)
-            if existing and not approve_escalations:
-                reasons = detect_permission_escalation(existing.manifest.to_snapshot(), manifest)
-                if reasons:
-                    existing.pending_update = {
-                        "version": manifest.version,
-                        "versionCode": manifest.version_code,
-                        "reasons": reasons,
-                    }
-                    self._save_state()
-                    raise PermissionError(f"Update requires approval: {'; '.join(reasons)}")
-
-            target_dir = self.ext_root / manifest.id
-            if target_dir.exists():
-                shutil.rmtree(target_dir)
-            target_dir.mkdir(parents=True, exist_ok=True)
-            for member in members:
-                if prefix and not member.startswith(prefix):
-                    continue
-                rel = member[len(prefix) :]
-                if not rel or ".." in rel or rel.startswith("/"):
-                    continue
-                dest = target_dir / rel
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                dest.write_bytes(zf.read(member))
-
+        target_dir, sha, existing = extract_extension_zip(
+            zip_bytes,
+            self.ext_root,
+            self.extensions,
+            approve_escalations=approve_escalations,
+            expected_sha256=expected_sha256,
+            on_pending_update=self._save_state,
+        )
         if existing and existing.runtime:
             existing.runtime.close()
         rec = self._load_directory(target_dir, is_private=False)
@@ -352,6 +232,24 @@ class ExtensionManager:
         self._save_state()
         self._notify_change("toggled")
         return ext
+
+    def uninstall_extension(self, ext_id: str) -> bool:
+        ext = self.extensions.get(ext_id)
+        if not ext or ext.is_private:
+            return False
+        if ext.runtime is not None:
+            ext.runtime.close()
+        self.extensions.pop(ext_id, None)
+        if ext_id in self.order:
+            self.order.remove(ext_id)
+        for area, ids in list(self.area_priorities.items()):
+            if ext_id in ids:
+                self.area_priorities[area] = [x for x in ids if x != ext_id]
+        if ext.directory.is_dir():
+            shutil.rmtree(ext.directory, ignore_errors=True)
+        self._save_state()
+        self._notify_change("uninstalled")
+        return True
 
     def update_settings(self, ext_id: str, settings: dict[str, Any]) -> InstalledExtension | None:
         ext = self.extensions.get(ext_id)
@@ -523,43 +421,7 @@ class ExtensionManager:
         return compose_active_looks(looks)
 
     def private_capabilities_status(self) -> dict[str, Any]:
-        has_spotify_cdp = any(
-            ext.enabled and ext.load_error is None and "spotify.cdp" in ext.manifest.actions
-            for ext in self.extensions.values()
-        )
-        state = "available" if has_spotify_cdp else "unavailable"
-        return {
-            "spotify_cdp": state,
-            "ad_mute": state,
-            "connect_control": state,
-            "private_plugins_loaded": list(self.private_plugins_loaded),
-            "guide_available": not has_spotify_cdp,
-        }
+        return build_private_capabilities_status(self.extensions, self.private_plugins_loaded)
 
     def list_extensions_summary(self) -> list[dict[str, Any]]:
-        out: list[dict[str, Any]] = []
-        for eid in self.order:
-            ext = self.extensions.get(eid)
-            if not ext:
-                continue
-            out.append(
-                {
-                    "id": ext.manifest.id,
-                    "name": ext.manifest.name,
-                    "version": ext.manifest.version,
-                    "versionCode": ext.manifest.version_code,
-                    "author": ext.manifest.author,
-                    "category": ext.manifest.category,
-                    "enabled": ext.enabled,
-                    "private": ext.is_private,
-                    "actions": list(ext.manifest.actions.keys()),
-                    "pending_update": ext.pending_update,
-                    "load_error": ext.load_error,
-                    "error_count": ext.error_count,
-                    "last_error": ext.last_error,
-                    "settings": ext.settings,
-                    "engine": ext.runtime.engine_name if ext.runtime else None,
-                    "live": ext.runtime.live if ext.runtime else False,
-                }
-            )
-        return out
+        return summarize_extensions(self.order, self.extensions)

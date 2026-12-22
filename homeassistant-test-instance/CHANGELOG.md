@@ -1,5 +1,65 @@
 # Changelog
 
+## 1.4.0 (2026-12-21)
+
+### ✨ New Features
+
+- **ha-test-instance:** Add non-destructive /verify-flows and /restart endpoints (v1.4.0) ([232bb0609](https://github.com/FaserF/hassio-addons/commit/232bb0609))
+- **homeassistant-test-instance:** Add automated theme-independent DEV visual branding ([0618ae05f](https://github.com/FaserF/hassio-addons/commit/0618ae05f))
+- **ha-test-instance:** Add deploy mutex, private repo auth, rollback, verify, and check-config (v1.3.0) ([46ea90a30](https://github.com/FaserF/hassio-addons/commit/46ea90a30))
+
+### 🐛 Bug Fixes
+
+- **homeassistant-test-instance:** Derive DEV name dynamically and remove Smart Life references ([f6c6d88ca](https://github.com/FaserF/hassio-addons/commit/f6c6d88ca))
+
+### ♻️ Code Improvements
+
+- Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
+
+## 1.3.0 (2026-12-21)
+
+### ✨ New Features
+
+- **ha-test-instance:** Add deploy mutex, private repo auth, rollback, verify, and check-config (v1.3.0) ([46ea90a30](https://github.com/FaserF/hassio-addons/commit/46ea90a30))
+
+### 🐛 Bug Fixes
+
+- **homeassistant-test-instance:** Use /proc/net/dev byte-delta for idle auto-stop watchdog ([c65c87b17](https://github.com/FaserF/hassio-addons/commit/c65c87b17))
+- **homeassistant-test-instance:** Support HACS zip_release assets for custom_integrations ([b67408dc0](https://github.com/FaserF/hassio-addons/commit/b67408dc0))
+
+## 1.2.1 (2026-12-21)
+
+### 🐛 Bug Fixes
+
+- **homeassistant-test-instance:** Use /proc/net/dev byte-delta for idle auto-stop watchdog ([c65c87b17](https://github.com/FaserF/hassio-addons/commit/c65c87b17))
+- **homeassistant-test-instance:** Support HACS zip_release assets for custom_integrations ([b67408dc0](https://github.com/FaserF/hassio-addons/commit/b67408dc0))
+
+## 1.2.0 (2026-12-21)
+
+### ✨ New Features
+
+- **homeassistant-test-instance:** Add custom_integrations auto-install, extra_configuration_yaml, and disable_password_auth ([ccf494b8a](https://github.com/FaserF/hassio-addons/commit/ccf494b8a))
+
+## 1.1.0 (2026-12-21)
+
+### ✨ New Features
+
+- **homeassistant-test-instance:** Auto-rotate devadmin user on startup and strip domain-bound WebAuthn MFA ([1af249512](https://github.com/FaserF/hassio-addons/commit/1af249512))
+- **homeassistant-test-instance:** Add idle auto-stop, daily_on_start sync, and fix reusable workflow caller ([9fdbd27e7](https://github.com/FaserF/hassio-addons/commit/9fdbd27e7))
+- **homeassistant-test-instance:** Add isolated prod-to-dev sync, MariaDB support, dev control API, Renovate beta auto-release, and reusable CI live-test ([f81c1b716](https://github.com/FaserF/hassio-addons/commit/f81c1b716))
+
+### 🐛 Bug Fixes
+
+- **homeassistant-test-instance:** Rebind orphaned dev refresh token user_id to prod owner ([79e1c7062](https://github.com/FaserF/hassio-addons/commit/79e1c7062))
+- **homeassistant-test-instance:** Atomic stop-before-sync, unique dev UUID, CORS/proxy merge ([1fe5185d0](https://github.com/FaserF/hassio-addons/commit/1fe5185d0))
+- **homeassistant-test-instance:** Detect /homeassistant mount for prod config sync ([e05b88db2](https://github.com/FaserF/hassio-addons/commit/e05b88db2))
+
+## 1.0.19 (2026-12-20)
+
+### 🔧 Maintenance
+
+- ⬆️ Update ghcr.io/home-assistant/home-assistant Docker tag to v[2026.12.3](https://github.com/home-assistant/core/releases/tag/2026.12.3) ([#1579](https://github.com/FaserF/hassio-addons/issues/1579)) ([6515ca9e8](https://github.com/FaserF/hassio-addons/commit/6515ca9e8))
+
 ## 1.0.18 (2026-12-11)
 
 ### 🔧 Maintenance

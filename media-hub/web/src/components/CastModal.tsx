@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Airplay, Cast, Copy, Loader2, Radio, RefreshCw, Speaker, Tv } from "lucide-react";
+import { Airplay, Cast, Copy, Radio, RefreshCw, Speaker, Tv } from "lucide-react";
 import { CastDevice, TrackItem, apiFetch } from "../lib/api";
-import { ModalSheet } from "../shared/addon_ui";
+import { ModalSheet, NonLinearLoader } from "../shared/addon_ui";
 
 interface CastModalProps {
   open: boolean;
@@ -29,17 +29,27 @@ export function CastModal({
   onNotify,
 }: CastModalProps) {
   const [devices, setDevices] = useState<CastDevice[]>([]);
+  const [virtualHidden, setVirtualHidden] = useState(0);
+  const [showVirtual, setShowVirtual] = useState(false);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [remoteUrl, setRemoteUrl] = useState("");
 
-  const loadDevices = async () => {
+  const loadDevices = async (opts?: { refresh?: boolean; includeVirtual?: boolean }) => {
     setLoading(true);
+    const params = new URLSearchParams();
+    if (opts?.refresh) params.set("refresh", "true");
+    const incVirt = opts?.includeVirtual ?? showVirtual;
+    if (incVirt) params.set("include_virtual", "true");
     try {
-      const res = await apiFetch<{ devices?: CastDevice[] }>("/api/v1/cast/devices");
+      const res = await apiFetch<{ devices?: CastDevice[]; virtual_hidden_count?: number }>(
+        `/api/v1/cast/devices${params.toString() ? `?${params.toString()}` : ""}`
+      );
       setDevices(res.devices || []);
+      setVirtualHidden(res.virtual_hidden_count || 0);
     } catch {
       setDevices([]);
+      setVirtualHidden(0);
     } finally {
       setLoading(false);
     }
@@ -51,6 +61,9 @@ export function CastModal({
       void loadDevices();
     }
   }, [open]);
+
+  const localCastDevices = devices.filter((d) => d.kind !== "home_assistant");
+  const haDevices = devices.filter((d) => d.kind === "home_assistant");
 
   const el = audioElement as AirPlayAudioElement | null;
   const hasAirPlay = typeof el?.webkitShowPlaybackTargetPicker === "function";
@@ -174,52 +187,109 @@ export function CastModal({
             </span>
             <button
               type="button"
-              onClick={() => void loadDevices()}
+              onClick={() => void loadDevices({ refresh: true })}
               className="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/80 hover:bg-white/15"
             >
-              <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> Refresh
+              <RefreshCw className={`h-3 w-3 ${loading ? "opacity-50" : ""}`} /> Refresh
             </button>
           </div>
 
           {loading ? (
             <div className="flex items-center justify-center gap-2 rounded-2xl bg-white/[0.04] py-6 text-xs text-white/55">
-              <Loader2 className="h-4 w-4 animate-spin text-[#1ed760]" /> Scanning Chromecasts &amp; HA media players...
+              <NonLinearLoader size="xs" label="Scanning" /> Scanning Chromecasts &amp; HA media players...
             </div>
           ) : devices.length === 0 ? (
             <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-4 text-center text-xs text-white/55">
               No LAN Chromecast or HA media_player targets discovered. Ensure host networking / mDNS is active or use TV Mode.
             </div>
           ) : (
-            <div className="space-y-1.5">
-              {devices.map((dev) => (
-                <button
-                  key={dev.id}
-                  type="button"
-                  disabled={busyId === dev.id}
-                  onClick={() => void castToDevice(dev)}
-                  className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.05] px-4 py-3 text-left transition hover:bg-white/[0.11] disabled:opacity-60"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 text-[#1ed760]">
-                      {dev.kind === "home_assistant" ? <Radio className="h-4 w-4" /> : <Speaker className="h-4 w-4" />}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-white">{dev.name}</div>
-                      <div className="truncate text-[11px] text-white/50">
-                        {dev.kind === "home_assistant" ? "Home Assistant Speaker" : "Chromecast"} · {dev.model || "Ready"}
-                      </div>
-                    </div>
+            <div className="space-y-3">
+              {localCastDevices.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="px-1 text-[10px] font-bold uppercase tracking-wider text-[#1ed760]">
+                    Local Cast Devices ({localCastDevices.length})
                   </div>
-                  {busyId === dev.id ? (
-                    <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#1ed760]" />
-                  ) : (
-                    <span className="shrink-0 rounded-full bg-[#1ed760]/15 px-3 py-1 text-[11px] font-bold text-[#1ed760]">
-                      Cast
-                    </span>
-                  )}
-                </button>
-              ))}
+                  {localCastDevices.map((dev) => (
+                    <button
+                      key={dev.id}
+                      type="button"
+                      disabled={busyId === dev.id}
+                      onClick={() => void castToDevice(dev)}
+                      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#1ed760]/20 bg-[#1ed760]/[0.06] px-4 py-3 text-left transition hover:bg-[#1ed760]/[0.12] disabled:opacity-60"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#1ed760]/20 text-[#1ed760]">
+                          <Speaker className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-semibold text-white">{dev.name}</div>
+                          <div className="truncate text-[11px] text-white/55">
+                            Direct Cast · {dev.model || "Ready"}{dev.host ? ` · ${dev.host}` : ""}
+                          </div>
+                        </div>
+                      </div>
+                      {busyId === dev.id ? (
+                        <NonLinearLoader size="xs" label="Casting" />
+                      ) : (
+                        <span className="shrink-0 rounded-full bg-[#1ed760]/20 px-3 py-1 text-[11px] font-bold text-[#1ed760]">
+                          Direct Cast
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {haDevices.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="px-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
+                    Home Assistant Players ({haDevices.length})
+                  </div>
+                  {haDevices.map((dev) => (
+                    <button
+                      key={dev.id}
+                      type="button"
+                      disabled={busyId === dev.id}
+                      onClick={() => void castToDevice(dev)}
+                      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.05] px-4 py-3 text-left transition hover:bg-white/[0.11] disabled:opacity-60"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 text-white/75">
+                          <Radio className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-semibold text-white">{dev.name}</div>
+                          <div className="truncate text-[11px] text-white/50">
+                            Home Assistant · {dev.model || "Ready"}
+                          </div>
+                        </div>
+                      </div>
+                      {busyId === dev.id ? (
+                        <NonLinearLoader size="xs" label="Casting" />
+                      ) : (
+                        <span className="shrink-0 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white/80">
+                          Cast
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
+          )}
+
+          {(virtualHidden > 0 || showVirtual) && (
+            <button
+              type="button"
+              onClick={() => {
+                const next = !showVirtual;
+                setShowVirtual(next);
+                void loadDevices({ includeVirtual: next });
+              }}
+              className="w-full rounded-full border border-white/10 bg-white/[0.03] py-1.5 text-[11px] font-medium text-white/60 hover:bg-white/[0.08] hover:text-white"
+            >
+              {showVirtual ? "Hide virtual HA entities" : `Show virtual HA entities (${virtualHidden})`}
+            </button>
           )}
         </div>
 

@@ -5,13 +5,17 @@ from .app_factory import create_addon_app
 from .config import configure_logging, get_supervisor_token, load_addon_options
 from .events import WebSocketBus
 from .ha_addon_discovery import SupervisorDiscoveryClient, build_mcp_config
+from .heartbeat_mutex import HeartbeatMutex
 from .middleware import IngressPrefixMiddleware, require_internal_or_token_auth
+from .release_cache import ETagReleaseCache
 from .supervisor import SupervisorClient
 from .terminal_bridge import TerminalBridge, TerminalTarget
 
 __all__ = [
     "AddonAuthConfig",
     "AddonAuthManager",
+    "ETagReleaseCache",
+    "HeartbeatMutex",
     "IngressPrefixMiddleware",
     "SupervisorClient",
     "SupervisorDiscoveryClient",

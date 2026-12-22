@@ -1,20 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
-  ],
-  "rebaseWhen": "conflicted",
-  "prConcurrentLimit": 10,
-  "dependencyDashboard": {
-    "enabled": true
-  },
-  "labels": [
-    "dependencies",
-    "no-stale"
-  ],
-  "commitMessagePrefix": "\u2b06\ufe0f",
-  "ignorePaths": [
-    ".unsupported/sap-abap-cloud-dev/**"
+    "github>FaserF/repo-template//renovate/default"
   ],
   "customManagers": [
     {
@@ -49,6 +36,7 @@
       "matchStringsStrategy": "any",
       "matchStrings": [
         "ARG BUILD_FROM=(?<depName>.*?):(?<currentValue>.*?)\\s+",
+        "VAULTWARDEN_IMAGE:\\s*[\"']?(?<depName>.*?):(?<currentValue>.*?)[\"']?\\s",
         "(aarch64|amd64):\\s[\"']?(?<depName>.*?):(?<currentValue>.*?)[\"']?\\s"
       ],
       "datasourceTemplate": "docker"
@@ -238,8 +226,8 @@
       ],
       "matchStringsStrategy": "any",
       "matchStrings": [
-        "ARG HA_VERSION=(?<currentValue>[\\d.]+)",
-        "(aarch64|amd64):\\s*[\"']?ghcr.io/home-assistant/home-assistant:(?<currentValue>[\\d.]+)[\"']?"
+        "ARG HA_VERSION=(?<currentValue>[\\d.b]+)",
+        "(aarch64|amd64):\\s*[\"']?ghcr.io/home-assistant/home-assistant:(?<currentValue>[\\d.b]+)[\"']?"
       ],
       "datasourceTemplate": "docker",
       "depNameTemplate": "ghcr.io/home-assistant/home-assistant"
@@ -395,341 +383,17 @@
     },
     {
       "customType": "regex",
-      "description": "Track FaserF/repo-template release version in .github/template-sync.json",
+      "description": "Track tokrim (tkr) release version in antigravity-headless Dockerfiles and installer",
       "managerFilePatterns": [
-        "/^\\.github/template-sync\\.json$/"
+        "/antigravity-headless/Dockerfile(-standalone)?$/",
+        "/antigravity-headless/rootfs/usr/local/bin/install-tokrim\\.sh$/"
       ],
       "matchStrings": [
-        "\"template_ref\":\\s*\"(?<currentValue>v[^\"]+)\""
+        "ARG TOKRIM_VERSION=[\"']?v?(?<currentValue>[^\"'\\s]+)[\"']?",
+        "TOKRIM_PINNED_VERSION=\"\\$\\{TOKRIM_PINNED_VERSION:-(?<currentValue>[^}\"]+)\\}\""
       ],
-      "depNameTemplate": "FaserF/repo-template",
-      "datasourceTemplate": "github-releases"
-    }
-  ],
-  "customDatasources": {
-    "antigravity-cli": {
-      "defaultRegistryUrlTemplate": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json",
-      "format": "json",
-      "transformTemplates": [
-        "{\"releases\": [{\"version\": version}]}"
-      ]
-    }
-  },
-  "packageRules": [
-    {
-      "description": "Keep pydantic compatible with aiogram in AegisBot",
-      "matchFileNames": [
-        "AegisBot/**"
-      ],
-      "matchPackageNames": [
-        "pydantic",
-        "pydantic[email]"
-      ],
-      "allowedVersions": "<2.14"
-    },
-    {
-      "description": "PHP Version Update - restrict to <8.6 until Alpine ships php86",
-      "matchDepNames": [
-        "php/php-src"
-      ],
-      "extractVersion": "^php-(?<version>\\d+\\.\\d+)",
-      "allowedVersions": "<8.6"
-    },
-    {
-      "matchManagers": [
-        "github-actions"
-      ],
-      "automerge": true,
-      "ignoreTests": true
-    },
-    {
-      "groupName": "Add-on base images",
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchDepNames": [
-        "ghcr.io/hassio-addons/base",
-        "ghcr.io/hassio-addons/debian-base",
-        "ghcr.io/hassio-addons/base-python"
-      ],
-      "automerge": true
-    },
-    {
-      "groupName": "Development Tools",
-      "matchDepNames": [
-        "nodejs/node",
-        "yarnpkg/yarn",
-        "eslint"
-      ],
-      "automerge": true,
-      "matchPackageNames": [
-        "/^@eslint//",
-        "/^eslint/"
-      ]
-    },
-    {
-      "groupName": "ER-Startseite",
-      "matchDepNames": [
-        "ghcr.io/eidolf/er-startseite/backend",
-        "ghcr.io/eidolf/er-startseite/frontend"
-      ],
-      "automerge": true
-    },
-    {
-      "groupName": "Add-on Softwares",
-      "matchDepNames": [
-        "42wim/matterbridge",
-        "netbootxyz/webapp",
-        "requarks/wiki",
-        "ghcr.io/requarks/wiki",
-        "FaserF/AegisBot",
-        "FaserF/EntraMirror",
-        "FaserF/Solumati",
-        "spacemeowx2/switch-lan-play",
-        "Eidolf/Docker-AntiGravity",
-        "WordPress/WordPress",
-        "n8n",
-        "FaserF/SwitchCraft",
-        "imapsync/imapsync",
-        "FaserF/ShieldDNS",
-        "coredns/coredns",
-        "derf/db-fakedisplay"
-      ],
-      "automerge": false
-    },
-    {
-      "description": "Solumati - automerge enabled",
-      "matchDepNames": [
-        "FaserF/Solumati"
-      ],
-      "automerge": true
-    },
-    {
-      "description": "Netboot.xyz - automerge enabled",
-      "matchDepNames": [
-        "netbootxyz/webapp"
-      ],
-      "automerge": true
-    },
-    {
-      "description": "Pterodactyl Wings - automerge enabled",
-      "matchDepNames": [
-        "pterodactyl/wings"
-      ],
-      "automerge": true
-    },
-    {
-      "description": "Matterbridge - automerge enabled",
-      "matchDepNames": [
-        "42wim/matterbridge"
-      ],
-      "automerge": true
-    },
-    {
-      "description": "Restrict Wiki.js stable addon to v2.x (<3.0.0) because v3 removes /wiki/server entrypoint",
-      "matchDepNames": [
-        "requarks/wiki",
-        "ghcr.io/requarks/wiki"
-      ],
-      "matchFileNames": [
-        "wiki.js/Dockerfile"
-      ],
-      "allowedVersions": "<3.0.0"
-    },
-    {
-      "description": "Allow pre-releases for Wiki.js V3",
-      "matchDepNames": [
-        "requarks/wiki",
-        "ghcr.io/requarks/wiki"
-      ],
-      "matchFileNames": [
-        "wiki.js3/Dockerfile",
-        ".dev/wiki.js3/Dockerfile"
-      ],
-      "ignoreUnstable": false
-    },
-    {
-      "description": "NGINX - auto-update Alpine package version",
-      "matchDepNames": [
-        "alpine_edge/nginx"
-      ],
-      "matchFileNames": [
-        "nginx/Dockerfile"
-      ],
-      "automerge": true,
-      "ignoreTests": false
-    },
-    {
-      "description": "Apache2 - auto-update Alpine package version",
-      "matchDepNames": [
-        "alpine_3_21/apache2"
-      ],
-      "automerge": true,
-      "ignoreTests": false
-    },
-    {
-      "description": "Home Assistant - auto-update Home Assistant version",
-      "matchDepNames": [
-        "ghcr.io/home-assistant/home-assistant"
-      ],
-      "matchFileNames": [
-        "homeassistant-test-instance/Dockerfile",
-        "homeassistant-test-instance/build.yaml"
-      ],
-      "automerge": true,
-      "ignoreTests": false
-    },
-    {
-      "matchManagers": [
-        "pip_requirements"
-      ],
-      "addLabels": [
-        "python"
-      ],
-      "rangeStrategy": "pin",
-      "automerge": true
-    },
-    {
-      "description": "Ignore pre-releases for Antigravity-Server",
-      "matchDepNames": [
-        "Eidolf/Docker-AntiGravity"
-      ],
-      "ignoreUnstable": true
-    },
-    {
-      "description": "Allow pre-releases for SwitchCraft",
-      "matchDepNames": [
-        "FaserF/SwitchCraft"
-      ],
-      "ignoreUnstable": false
-    },
-    {
-      "description": "Baileys base policy: semver versioning, allow Stable and RC only (block alpha/beta/dev/next pre-releases)",
-      "matchDepNames": [
-        "@whiskeysockets/baileys"
-      ],
-      "versioning": "semver",
-      "ignoreUnstable": false,
-      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+(-rc\\.?\\d+)?$/"
-    },
-    {
-      "description": "Baileys Stable (x.y.z): auto-merge and allow WhatsApp auto-release",
-      "matchDepNames": [
-        "@whiskeysockets/baileys"
-      ],
-      "matchNewValue": "/^\\d+\\.\\d+\\.\\d+$/",
-      "addLabels": [
-        "baileys-stable"
-      ],
-      "automerge": true
-    },
-    {
-      "description": "Baileys Release Candidates (-rc*): manual review PR only (no automerge, no auto-release)",
-      "matchDepNames": [
-        "@whiskeysockets/baileys"
-      ],
-      "matchNewValue": "/-rc\\.?\\d+$/",
-      "addLabels": [
-        "baileys-rc",
-        "no-release",
-        "needs-review"
-      ],
-      "branchTopic": "baileys-rc-{{newVersion}}",
-      "prHeader": "\u26a0\ufe0f **Baileys Release Candidate (RC)** \u2014 manual testing required. Auto-merge and WhatsApp auto-release are disabled.",
-      "automerge": false
-    },
-    {
-      "description": "Antigravity Headless major/minor updates: automerge + auto-release",
-      "matchFileNames": [
-        "antigravity-headless/Dockerfile"
-      ],
-      "matchUpdateTypes": [
-        "major",
-        "minor"
-      ],
-      "automerge": true
-    },
-    {
-      "description": "Antigravity Headless patch updates: automerge without auto-release (manual release only)",
-      "matchFileNames": [
-        "antigravity-headless/Dockerfile"
-      ],
-      "matchUpdateTypes": [
-        "patch"
-      ],
-      "addLabels": [
-        "no-release"
-      ],
-      "automerge": true
-    },
-    {
-      "description": "Restrict websockets to <17.0.0 for AegisBot due to google-genai dependency compatibility",
-      "matchDepNames": [
-        "websockets"
-      ],
-      "matchFileNames": [
-        "AegisBot/requirements.txt",
-        "aegisbot/requirements.txt",
-        "AegisBot/backend/requirements.txt"
-      ],
-      "allowedVersions": "<17.0.0"
-    },
-    {
-      "description": "Restrict SQLAlchemy to <2.1.0 in Alivro and EntraMirror \u2014 sqlmodel (latest 0.0.47) requires SQLAlchemy<2.1.0. Remove this rule once sqlmodel releases a version supporting SQLAlchemy 2.1.x.",
-      "matchDepNames": [
-        "SQLAlchemy",
-        "sqlalchemy"
-      ],
-      "matchFileNames": [
-        ".dev/Alivro/requirements.txt",
-        "alivro/requirements.txt",
-        "EntraMirror/requirements.txt",
-        "entramirror/requirements.txt"
-      ],
-      "allowedVersions": "<2.1.0"
-    },
-    {
-      "description": "Keep GitHub Actions at @Major or @Major.Minor (disable patch & digest PRs to reduce runner/review load)",
-      "matchManagers": [
-        "github-actions"
-      ],
-      "matchUpdateTypes": [
-        "patch",
-        "pin",
-        "digest"
-      ],
-      "enabled": false
-    },
-    {
-      "description": "Pin FaserF/repo-template reusable workflows to @major only (e.g. @v1); skip minor/patch PRs",
-      "matchManagers": [
-        "github-actions"
-      ],
-      "matchPackageNames": [
-        "/^FaserF\\/repo-template/"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch",
-        "pin",
-        "digest"
-      ],
-      "enabled": false
-    },
-    {
-      "description": "Group FaserF/repo-template script & template sync updates into one PR per release",
-      "matchManagers": [
-        "custom.regex"
-      ],
-      "matchPackageNames": [
-        "/^FaserF\\/repo-template/"
-      ],
-      "groupName": "FaserF/repo-template",
-      "pinDigests": false,
-      "automerge": false,
-      "addLabels": [
-        "template-sync"
-      ]
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "devxdh/tokrim"
     }
   ]
 }

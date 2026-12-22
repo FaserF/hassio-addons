@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import logging
 import os
-import re
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from typing import Any
@@ -14,13 +12,12 @@ from typing import Any
 import aiohttp
 import config as _cfg  # noqa: F401 - ensures sys.path includes mobile/bin dirs
 from acp_client import ACPClient
-from agy_watchdog import inspect_unfinished_tasks, is_auto_resume_enabled, resume_conversation
+from agy_watchdog import inspect_unfinished_tasks, is_auto_resume_enabled, resume_conversation, try_claim_resume
 from auth import build_auth_router, create_auth_manager, is_request_authorized
 from cluster_sync import authorize_cluster_request, sync_accounts_from_peers, sync_with_peers
-from config import ACCOUNTS_DIR, CLI_DATA_DIR, PORT, STATIC_DIR
+from config import ACCOUNTS_DIR, CLI_DATA_DIR, PORT
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
-from fastapi.staticfiles import StaticFiles
 from goal_manager import AuditLog, GoalManager
 from login_manager import LoginManager
 from proactive_engine import ProactiveEngine
@@ -28,9 +25,11 @@ from quota_service import probe_all_accounts_quota
 from quotanap_engine import QuotaNapEngine
 from remote_gpu import RemoteGpuManager
 from routers.blackice import router as blackice_router
+from routers.hub_proxy import router as hub_proxy_router
 from routers.quotanap import router as quotanap_router
 from routers.runtime import router as runtime_router
 from routers.scrum import router as scrum_router
+from routers.sessions import router as sessions_router
 from routers.status import router as status_router
 from routers.ttyd_proxy import router as ttyd_router
 from routers.usage import router as usage_router
@@ -38,25 +37,13 @@ from runtime_store import get_runtime_store
 from scrum_orchestrator import ScrumOrchestrator
 from scrum_store import get_scrum_store
 from sdk_runner import SDKRunner
+from settings_manager import SettingsManager
 
 logging.basicConfig(
     level=os.environ.get("LOG_LEVEL", "INFO").upper(),
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 logger = logging.getLogger("antigravity.api")
-
-_STATIC_ASSET_ATTR_RE = re.compile(r'((?:href|src)="\./static/[^"?]+\.(?:css|js))(")')
-
-
-def _compute_asset_version() -> str:
-    if not STATIC_DIR.is_dir():
-        return "0"
-    h = hashlib.sha256()
-    paths = sorted(p for p in STATIC_DIR.rglob("*") if p.is_file() and p.suffix in (".js", ".css"))
-    for p in paths:
-        h.update(str(p.relative_to(STATIC_DIR)).encode("utf-8"))
-        h.update(p.read_bytes())
-    return h.hexdigest()[:10]
 
 
 async def _supervised_loop(
@@ -110,6 +97,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     scrum_store = get_scrum_store()
     runtime_store = get_runtime_store()
     login_manager = LoginManager()
+    settings_manager = SettingsManager(agy_command=[acp_client._agy_binary()], env=acp_client.env)
     scrum_orchestrator = ScrumOrchestrator(scrum_store, acp_client, http_client, broadcast)
 
     async def _proactive_run(title: str, prompt: str, parent_sid: str | None) -> str:
@@ -127,7 +115,22 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         tick_seconds=30.0,
         scrum_tick_cb=scrum_orchestrator.tick,
     )
-    quotanap_engine = QuotaNapEngine(work_dir)
+    qn_overrides: dict[str, Any] = {}
+    for env_key, cfg_key, cast in (
+        ("QUOTANAP_ENABLED", "enabled", lambda v: v.lower() == "true"),
+        ("QUOTANAP_MAX_TURN_PCT", "max_turn_pct", float),
+        ("QUOTANAP_MAX_SESSION_WEEKLY_PCT", "max_session_weekly_pct", float),
+        ("QUOTANAP_MAX_BURN_RATE_PCT_HR", "max_burn_rate_pct_hr", float),
+        ("QUOTANAP_CARBON_BURN_RATE_PCT_HR", "carbon_burn_rate_pct_hr", float),
+        ("QUOTANAP_AUTO_GIT_WIP", "auto_git_wip", lambda v: v.lower() == "true"),
+    ):
+        raw_val = os.environ.get(env_key, "").strip()
+        if raw_val and raw_val != "null":
+            try:
+                qn_overrides[cfg_key] = cast(raw_val)
+            except ValueError:
+                logger.warning("Invalid %s=%r for QuotaNap config", env_key, raw_val)
+    quotanap_engine = QuotaNapEngine(work_dir, overrides=qn_overrides or None)
     await quotanap_engine.start_ipc_server()
     remote_gpu = RemoteGpuManager()
     goal_manager = GoalManager()
@@ -141,6 +144,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.scrum_store = scrum_store
     app.state.runtime_store = runtime_store
     app.state.login_manager = login_manager
+    app.state.settings_manager = settings_manager
     app.state.scrum_orchestrator = scrum_orchestrator
     app.state.proactive_engine = proactive_engine
     app.state.quotanap_engine = quotanap_engine
@@ -149,11 +153,23 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.audit_log = audit_log
 
     async def _watchdog_tick() -> None:
-        if await asyncio.to_thread(is_auto_resume_enabled):
-            unfinished = await asyncio.to_thread(inspect_unfinished_tasks, CLI_DATA_DIR)
-            sid = unfinished.get("unfinished_task_id") if isinstance(unfinished, dict) else None
-            if sid and not acp_client.is_running:
-                await asyncio.to_thread(resume_conversation, conv_id=str(sid), trigger="watchdog")
+        if not await asyncio.to_thread(is_auto_resume_enabled):
+            return
+        if acp_client.is_running:
+            return
+        quota_state = await asyncio.to_thread(probe_all_accounts_quota)
+        if isinstance(quota_state, dict) and (
+            quota_state.get("quota_exhausted")
+            or str(quota_state.get("tos_status") or "").lower() in {"rate_limited", "tos_violation", "family_tos_ban"}
+        ):
+            return
+        unfinished = await asyncio.to_thread(inspect_unfinished_tasks, CLI_DATA_DIR)
+        if not isinstance(unfinished, dict):
+            return
+        sid = unfinished.get("unfinished_task_id")
+        age_min = unfinished.get("unfinished_task_age_minutes")
+        if sid and try_claim_resume(str(sid), age_min):
+            await asyncio.to_thread(resume_conversation, conv_id=str(sid), trigger="watchdog")
 
     local_cluster_state = {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT}
 
@@ -164,7 +180,25 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     async def _quota_probe_tick() -> None:
         state = await asyncio.to_thread(probe_all_accounts_quota)
+        g5 = state.get("gemini_rem")
+        gw = state.get("gemini_weekly_rem")
+        rem_5h = float(g5) * 100.0 if isinstance(g5, (int, float)) else None
+        rem_wk = float(gw) * 100.0 if isinstance(gw, (int, float)) else None
+        quotanap_engine.record_quota_sample(remaining_5h_pct=rem_5h, remaining_weekly_pct=rem_wk)
+        if quotanap_engine.state.traffic_light == "red" and getattr(quotanap_engine.cfg, "auto_git_wip", False):
+            quotanap_engine.trigger_checkpoint(
+                current_phase="quotanap_red_floor",
+                next_action="Auto-switch to highest priority healthy account",
+                reason="red_floor",
+            )
         await broadcast({"type": "accounts_quota", "data": state})
+        await broadcast({"type": "quotanap_status", "data": quotanap_engine.to_status_dict()})
+
+    async def _acp_warmup() -> None:
+        try:
+            await acp_client.ensure_connected()
+        except Exception as exc:
+            logger.debug("ACP background warmup deferred: %s", exc)
 
     async def _blackice_guard_tick() -> None:
         stop_reason = await asyncio.to_thread(remote_gpu.check_auto_stop)
@@ -175,6 +209,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             audit_log.record("goal_deadline", "ok")
 
     tasks = [
+        asyncio.create_task(_acp_warmup()),
         asyncio.create_task(_supervised_loop("scrum_tick", 15.0, scrum_orchestrator.tick, stop_event)),
         asyncio.create_task(_supervised_loop("proactive_tick", 30.0, proactive_engine.run_due_routines, stop_event)),
         asyncio.create_task(_supervised_loop("quota_probe", 120.0, _quota_probe_tick, stop_event)),
@@ -216,7 +251,9 @@ def create_app() -> FastAPI:
             if authorize_cluster_request(dict(request.headers)):
                 return await call_next(request)
         if not is_request_authorized(request, auth_mgr):
-            if request.url.path.startswith("/api/") or request.url.path.startswith("/cluster/"):
+            if request.url.path.startswith(
+                ("/api/", "/cluster/", "/status", "/update", "/update-cli", "/restart", "/accounts/")
+            ):
                 return JSONResponse({"ok": False, "error": "unauthorized"}, status_code=401)
             if auth_mgr.config.oidc_enabled and auth_mgr.config.oidc_seamless_sso:
                 return RedirectResponse(url=f"/auth/oidc/login?next={request.url.path}", status_code=302)
@@ -226,24 +263,27 @@ def create_app() -> FastAPI:
     app.include_router(build_auth_router(auth_mgr))
     app.include_router(status_router)
     app.include_router(scrum_router)
+    app.include_router(sessions_router)
     app.include_router(runtime_router)
     app.include_router(usage_router)
     app.include_router(quotanap_router)
     app.include_router(blackice_router)
     app.include_router(ttyd_router)
-
-    if STATIC_DIR.is_dir():
-        app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+    app.include_router(hub_proxy_router)
 
     @app.get("/", response_class=HTMLResponse)
     async def index() -> Response:
-        index_file = STATIC_DIR / "index.html"
-        if not index_file.is_file():
-            return HTMLResponse("<h1>Antigravity Headless FastAPI</h1><p>OpenAPI: <a href='/docs'>/docs</a></p>")
-        ver = _compute_asset_version()
-        html = index_file.read_text(encoding="utf-8")
-        html = _STATIC_ASSET_ATTR_RE.sub(rf"\1?v={ver}\2", html)
-        return HTMLResponse(html)
+        return HTMLResponse(
+            "<!doctype html><html><head><meta charset='utf-8'><title>Antigravity Headless API</title></head>"
+            "<body style='font-family:system-ui,sans-serif;padding:2rem;background:#0b1020;color:#e6edf7'>"
+            "<h1>Antigravity Headless (Headless API)</h1>"
+            "<p>UI is managed centrally via the Home Assistant <strong>Antigravity</strong> integration panel.</p>"
+            "<ul>"
+            "<li><a style='color:#60a5fa' href='/health'>/health</a></li>"
+            "<li><a style='color:#60a5fa' href='/docs'>/docs (OpenAPI)</a></li>"
+            "<li><a style='color:#60a5fa' href='/terminal/'>/terminal/ (Web Terminal)</a></li>"
+            "</ul></body></html>"
+        )
 
     return app
 

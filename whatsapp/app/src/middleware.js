@@ -1,6 +1,6 @@
 import { rateLimit } from 'express-rate-limit';
 import { logger } from './logger.js';
-import { UI_AUTH_ENABLED, UI_AUTH_PASSWORD, API_TOKEN, OIDC_FORCE_SSO } from './config.js';
+import { UI_AUTH_PASSWORD, UI_AUTH_PASSWORD_ENABLED, API_TOKEN, OIDC_FORCE_SSO } from './config.js';
 import { isOidcConfigured } from './oidc.js';
 import { getSession, addLog } from './session.js';
 import { SYSTEM_STATE, saveSystemState } from './state.js';
@@ -20,8 +20,8 @@ export const ipFilterMiddleware = (req, res, next) => {
   // Always allow Ingress
   if (userRole.isIngress) return next();
 
-  // If UI Auth password or OIDC is specified, allow request to proceed to auth middleware
-  if (UI_AUTH_ENABLED || UI_AUTH_PASSWORD || isOidcConfigured()) return next();
+  // If UI Auth password or OIDC is configured, allow request to proceed to auth middleware
+  if ((UI_AUTH_PASSWORD_ENABLED && UI_AUTH_PASSWORD) || isOidcConfigured()) return next();
 
   // Local private IP is allowed auto superadmin when no password set
   if (userRole.authMethod === 'local_trusted') return next();
@@ -103,8 +103,8 @@ export const uiAuthMiddleware = (req, res, next) => {
   // Active 2FA session -> allowed
   if (userRole.role !== 'unauthenticated') return next();
 
-  // Basic auth check if password configured
-  if (UI_AUTH_ENABLED || UI_AUTH_PASSWORD) {
+  // Basic auth check if password mode is enabled and password is configured
+  if (UI_AUTH_PASSWORD_ENABLED && UI_AUTH_PASSWORD) {
     const authHeader = req.headers.authorization;
     if (authHeader) {
       let user = '';

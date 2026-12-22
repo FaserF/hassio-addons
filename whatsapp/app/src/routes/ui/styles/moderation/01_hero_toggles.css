@@ -1,0 +1,217 @@
+/* ===============================================================
+   MODERATION TAB -- Premium UI Components
+   =============================================================== */
+
+.mod-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: linear-gradient(135deg, var(--bg-card) 0%, rgba(0, 168, 132, 0.06) 100%);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 20px 24px;
+  margin-bottom: 16px;
+}
+.mod-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.mod-hero-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--primary-glow);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.mod-hero-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 4px 0;
+}
+.mod-hero-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0;
+}
+.mod-hero-controls {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.mod-toggle-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.mod-toggle-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.mod-toggle-track {
+  display: flex;
+  align-items: center;
+  width: 44px;
+  height: 24px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+  padding: 2px;
+}
+.mod-toggle-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition:
+    transform 0.2s,
+    background 0.2s;
+  flex-shrink: 0;
+}
+.mod-toggle-switch input:checked ~ .mod-toggle-track {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.mod-toggle-switch input:checked ~ .mod-toggle-track .mod-toggle-thumb {
+  transform: translateX(20px);
+  background: #fff;
+}
+.mod-toggle-sm .mod-toggle-track {
+  width: 36px;
+  height: 20px;
+}
+.mod-toggle-sm .mod-toggle-thumb {
+  width: 14px;
+  height: 14px;
+}
+.mod-toggle-sm input:checked ~ .mod-toggle-track .mod-toggle-thumb {
+  transform: translateX(16px);
+}
+.mod-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mod-toggle-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+.mod-group-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+.mod-select {
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+}
+.mod-select option {
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+.mod-select-sm {
+  font-size: 12px;
+  padding: 2px 4px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+.mod-settings-card {
+  padding: 0;
+  overflow: hidden;
+}
+.mod-card-header {
+  padding: 20px 24px 0;
+  background: var(--bg-card);
+}
+.mod-card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.mod-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mod-subtab-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--border-color);
+  margin: 0 -24px;
+  padding: 0 24px;
+}
+.mod-subtab-bar::-webkit-scrollbar {
+  display: none;
+}
+.mod-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px 8px 0 0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-bottom: -1px;
+}
+.mod-pill:hover {
+  color: var(--text-main);
+  background: var(--bg-input);
+}
+.mod-pill.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  background: var(--primary-glow);
+}
+.mod-subpanel {
+  padding: 24px;
+}

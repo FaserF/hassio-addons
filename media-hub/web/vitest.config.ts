@@ -1,0 +1,19 @@
+import path from "node:path";
+import { defineConfig } from "vitest/config";
+import react from "@vitejs/plugin-react";
+
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: "jsdom",
+    globals: true,
+  },
+  resolve: {
+    alias: {
+      "@faserf/pwa-core": path.resolve(__dirname, "src/shared/pwa-core"),
+      "@faserf/ui-core/theme": path.resolve(__dirname, "src/shared/ui-core/theme.ts"),
+      "@faserf/ui-core": path.resolve(__dirname, "src/shared/ui-core/pure.ts"),
+      "@shared": path.resolve(__dirname, "src/shared/addon_ui"),
+    },
+  },
+});

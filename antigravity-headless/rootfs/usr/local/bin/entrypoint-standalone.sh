@@ -7,6 +7,12 @@ trace | debug) TTYD_LOG_LEVEL="7" ;;
 info | notice) TTYD_LOG_LEVEL="3" ;;
 *) TTYD_LOG_LEVEL="1" ;;
 esac
+case "${LOG_LEVEL}" in
+notice) UVICORN_LOG_LEVEL="info" ;;
+fatal) UVICORN_LOG_LEVEL="critical" ;;
+trace | debug | info | warning | error) UVICORN_LOG_LEVEL="${LOG_LEVEL}" ;;
+*) UVICORN_LOG_LEVEL="info" ;;
+esac
 export AGY_LOG_LEVEL="${LOG_LEVEL}"
 export AGY_AUTO_RESUME="${AGY_AUTO_RESUME:-true}"
 
@@ -62,12 +68,20 @@ export AGY_WORK_DIR="${AGY_WORK_DIR:-/root/workspaces}"
 export AGY_ENABLE_TERMINAL="${AGY_ENABLE_TERMINAL:-true}"
 export AGY_GEMINI_DIR="/root/.gemini"
 export AGY_BIN="/usr/local/bin/agy-bin"
-export OMNIROUTE_URL="${OMNIROUTE_URL:-https://omniroute.tailnet.fabiseitz.de/v1}"
+export OMNIROUTE_URL="${OMNIROUTE_URL:-}"
 export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY:-}"
-if command -v python3 >/dev/null 2>&1 && [ -x /usr/local/bin/sync_omniroute_models.py ]; then
+export OMNIROUTE_DISCOVER_ALL="${OMNIROUTE_DISCOVER_ALL:-false}"
+export OMNIROUTE_MODELS="${OMNIROUTE_MODELS:-}"
+export ENABLE_MODEL_BRIDGE="${ENABLE_MODEL_BRIDGE:-false}"
+export AGX_URL="${AGX_URL:-}"
+export AGX_API_KEY="${AGX_API_KEY:-}"
+export ENABLE_AGX_RELAY="${ENABLE_AGX_RELAY:-true}"
+export AGY_ENABLE_HA_HARNESS="${ENABLE_HA_HARNESS:-false}"
+export MCPHUB_SMART_ROUTING="${MCPHUB_SMART_ROUTING:-true}"
+if [ "${ENABLE_MODEL_BRIDGE}" = "true" ] && command -v python3 >/dev/null 2>&1 && [ -x /usr/local/bin/sync_omniroute_models.py ]; then
 	python3 /usr/local/bin/sync_omniroute_models.py >/dev/null 2>&1 || true
 fi
-if [ -x /usr/local/bin/free-antigravity-proxy.mjs ] && command -v node >/dev/null 2>&1; then
+if [ "${ENABLE_MODEL_BRIDGE}" = "true" ] && [ -x /usr/local/bin/free-antigravity-proxy.mjs ] && command -v node >/dev/null 2>&1; then
 	_fac_home=""
 	for _cand in "/tmp/.free-antigravity-runtime" "${FREE_ANTIGRAVITY_HOME:-}" "/config/free-antigravity" "/data/free-antigravity" "/root/.free-antigravity"; do
 		if [ -n "${_cand}" ] && [ -s "${_cand}/models.json" ] && jq -e '(.models | type == "array") and (.models | length > 0)' "${_cand}/models.json" >/dev/null 2>&1; then
@@ -90,6 +104,9 @@ fi
 if [ -x /usr/local/bin/setup-ha-harness.sh ]; then
 	/usr/local/bin/setup-ha-harness.sh || echo "[entrypoint] Warning: setup-ha-harness.sh failed"
 fi
+if [ -x /usr/local/bin/setup-agy-governance.sh ]; then
+	/usr/local/bin/setup-agy-governance.sh || echo "[entrypoint] Warning: setup-agy-governance.sh failed"
+fi
 # shellcheck disable=SC1091
 [ -f /etc/profile.d/antigravity-ha.sh ] && source /etc/profile.d/antigravity-ha.sh
 
@@ -109,6 +126,15 @@ if [ "${AUTO_START_REMOTE_CONTROL:-false}" = "true" ]; then
 	agy remote-control start --name "${AGY_REMOTE_NAME}" >/dev/null 2>&1 || true
 	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
 fi
+
+agy --add-dir "${AGY_WORK_DIR}" server start >/tmp/agy-server.log 2>&1 || true
+(
+	_hub_args=(--hub --hub-port 4400 --add-dir "${AGY_WORK_DIR}")
+	while true; do
+		agy "${_hub_args[@]}" >/tmp/agy-hub.log 2>&1 || true
+		sleep 3
+	done
+) &
 
 if [ "${AGY_ENABLE_TERMINAL}" = "true" ]; then
 	(
@@ -137,7 +163,7 @@ PY_BIN="${AGY_API_VENV:-/opt/agy-api-venv}/bin/python"
 [ -x "${PY_BIN}" ] || PY_BIN="python3"
 cd /opt/antigravity-api
 while true; do
-	"${PY_BIN}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${LOG_LEVEL}" || true
+	"${PY_BIN}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${UVICORN_LOG_LEVEL}" || true
 	echo "[antigravity-headless] FastAPI uvicorn exited; restarting in 2s..."
 	sleep 2
 done

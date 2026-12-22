@@ -17,7 +17,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # hadolint ignore=DL3008
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.2.1"
+ENV APP_VERSION="1.4.0"
 ENV APP_NAME="Antigravity Headless"
 ENV APP_SLUG="antigravity-headless"
 ENV APP_UNSUPPORTED="false"
@@ -92,7 +92,7 @@ RUN python3 -m venv "${HA_DEV_VENV}" \
 RUN echo 'Dpkg::Options { "--force-confdef"; "--force-confold"; };' > /etc/apt/apt.conf.d/99noninteractive
 
 # Install Google Antigravity CLI (agy) pinned/verified via official manifest + optional Herdr
-ARG ANTIGRAVITY_VERSION="1.5.32"
+ARG ANTIGRAVITY_VERSION="1.6.1"
 RUN ARCH="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" \
     && MANIFEST="$(curl -fsSL "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_${ARCH}.json")" \
     && M_VER="$(echo "${MANIFEST}" | jq -r '.version')" \
@@ -119,7 +119,17 @@ RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
 # Pre-install yuhuan-dev/antigravity-usage-monitor (unmodified upstream clone for easy updates)
 ARG USAGE_MONITOR_REF="main"
 RUN git clone --depth 1 --branch "${USAGE_MONITOR_REF}" https://github.com/yuhuan-dev/antigravity-usage-monitor.git /usr/local/share/antigravity/usage-monitor \
-    && rm -rf /usr/local/share/antigravity/usage-monitor/.git
+    && rm -rf /usr/local/share/antigravity/usage-monitor/.git \
+    && if [ -f /usr/local/share/antigravity/usage-monitor/package.json ]; then \
+         (cd /usr/local/share/antigravity/usage-monitor && (npm ci --omit=dev || npm install --omit=dev) && (npm run build || true) && npm cache clean --force); \
+       fi
+
+# Pin version for Renovate custom tracking
+# renovate: datasource=github-releases depName=devxdh/tokrim
+ARG TOKRIM_VERSION="1.14.1"
+COPY rootfs/usr/local/bin/install-tokrim.sh /usr/local/bin/install-tokrim.sh
+RUN chmod +x /usr/local/bin/install-tokrim.sh \
+    && TOKRIM_PINNED_VERSION="${TOKRIM_VERSION}" /usr/local/bin/install-tokrim.sh
 
 # Pre-install zackruce/antigravity-token-guard (5-layer token-saving & prompt-cache pipeline)
 RUN git clone --depth 1 https://github.com/zackruce/antigravity-token-guard.git /usr/local/share/antigravity/antigravity-token-guard \
@@ -137,6 +147,7 @@ POLICY=ALL_INSTALLS_AND_SYSTEM_CRITICAL_CHANGES_MUST_STAY_INSIDE_DOCKER
 EOF
 
 COPY examples/free-antigravity /usr/local/share/antigravity/free-antigravity
+COPY ha_addon_base /usr/lib/python3/dist-packages/ha_addon_base
 COPY rootfs /
 RUN chmod a+x /usr/local/bin/* /opt/ha-agy-harness/hooks/*.sh /opt/ha-agy-harness/skills/ha-diagnostics/scripts/*.sh || true
 RUN chmod 0644 /etc/cron.d/antigravity-token-guard || true
@@ -162,7 +173,7 @@ LABEL \
     org.opencontainers.image.version="${BUILD_VERSION}"
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=45s --retries=3 \
-    CMD ["sh", "-c", "curl -fsS http://127.0.0.1:7681/api/health >/dev/null && curl -fsS http://127.0.0.1:8091/health >/dev/null || exit 1"]
+    CMD ["sh", "-c", "curl -fsS http://127.0.0.1:7681/api/health >/dev/null || exit 1"]
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 

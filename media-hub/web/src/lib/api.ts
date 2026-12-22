@@ -1,3 +1,5 @@
+import type { SchemaField } from "../shared/addon_ui";
+
 export interface TrackItem {
   title: string;
   artist: string;
@@ -6,6 +8,7 @@ export interface TrackItem {
   uri?: string;
   provider?: string;
   album?: string;
+  type?: string;
   duration_s?: number;
   isrc?: string;
   objectUrl?: string;
@@ -18,14 +21,33 @@ export interface UiPrefs {
   crossfade_s: number;
   amoled_mode: boolean;
   accent_color: string;
+  glass_blur: number;
+  mesh_backdrop: boolean;
+  density: "comfortable" | "compact";
+  animation_intensity: "full" | "reduced" | "off";
+  default_tab: "home" | "search" | "library" | "store" | "settings";
+  language: "en" | "de";
+  gapless_preload: boolean;
   builtin_fallback: boolean;
   normalize_volume: boolean;
+  auto_update_plugins: boolean;
+  cache_max_mb: number;
+  cache_ttl_days: number;
+  public_guest_mode_enabled: boolean;
+  novnc_enabled: boolean;
+  default_deduplication_enabled: boolean;
+  allowed_spotify_accounts: string[];
+  allowed_youtube_accounts: string[];
+  local_cli_bridge_enabled: boolean;
+  allowed_cli_commands: string[];
 }
 
 export interface CastDevice {
   id: string;
   name: string;
   model?: string;
+  host?: string;
+  virtual?: boolean;
   kind?: "chromecast" | "home_assistant" | string;
 }
 
@@ -66,7 +88,22 @@ export interface ExtensionSummary {
   private: boolean;
   error_count: number;
   last_error: string;
-  pending_update?: { version: string; reasons: string[] } | null;
+  description?: string;
+  homepage?: string;
+  repo_url?: string;
+  has_icon?: boolean;
+  actions?: string[];
+  permissions?: string[];
+  settings_count?: number;
+  settings?: Record<string, unknown>;
+  schema?: SchemaField[];
+  sha256?: string;
+  pending_update?: {
+    version: string;
+    reasons?: string[];
+    escalated?: boolean;
+    added_permissions?: string[];
+  } | null;
 }
 
 export function getBasePrefix(): string {

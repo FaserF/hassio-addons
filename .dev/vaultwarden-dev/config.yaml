@@ -1,0 +1,55 @@
+---
+name: "Vaultwarden (Dev / Custom)"
+version: "0.1.0-dev"
+slug: "vaultwarden-dev"
+description: "Flexible edge/dev Vaultwarden app for testing custom forks, upstream PRs, Key Connector SSO, and external DBs"
+url: "https://github.com/FaserF/hassio-addons/tree/edge/vaultwarden-dev"
+stage: experimental
+init: false
+arch:
+  - amd64
+ports:
+  7278/tcp: 7278
+ports_description:
+  7278/tcp: Vaultwarden (Dev / Custom) Web interface
+map:
+  - ssl
+options:
+  log_level: info
+  ssl: true
+  certfile: fullchain.pem
+  keyfile: privkey.pem
+  request_size_limit: 10485760
+  vaultwarden_version: "1.38.0"
+  sso_trusted_device_encryption: false
+  use_key_connector_fork: false
+  custom_fork_image: ""
+  database_url: ""
+  key_connector_enabled: false
+  key_connector_url: ""
+  key_connector_org_name: ""
+  key_connector_exempt_admins: true
+  reset_database: false
+  reset_database_confirm: false
+  overwrite_from_official_app: false
+  env_vars: []
+schema:
+  log_level: list(trace|debug|info|notice|warning|error|fatal)?
+  ssl: bool
+  certfile: str
+  keyfile: str
+  request_size_limit: int?
+  vaultwarden_version: str?
+  sso_trusted_device_encryption: bool?
+  use_key_connector_fork: bool?
+  custom_fork_image: str?
+  database_url: password?
+  key_connector_enabled: bool?
+  key_connector_url: str?
+  key_connector_org_name: str?
+  key_connector_exempt_admins: bool?
+  reset_database: bool?
+  reset_database_confirm: bool?
+  overwrite_from_official_app: bool?
+  env_vars:
+    - str?

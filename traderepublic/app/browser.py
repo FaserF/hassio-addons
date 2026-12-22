@@ -6,26 +6,28 @@ import subprocess
 import time
 from typing import Any
 
+from browser_auth_flow import (
+    build_chromium_cmd,
+    get_qr_code,
+    poll_for_app_approval,
+    poll_for_qr_approval,
+    start_login,
+    submit_2fa,
+)
+from browser_auth_flow import (
+    normalize_phone as _normalize_phone,
+)
 from core.auth import AuthHelper
 from core.cdp import CDPClient
-from core.constants import CDP_PORT, DATA_DIR, KEEP_ALIVE_INTERVAL, USER_AGENT
+from core.constants import CDP_PORT, DATA_DIR, KEEP_ALIVE_INTERVAL
 from core.session_manager import SessionManager
 from core.verifier import verify_tr_token
 from core.ws_keeper import TRWebSocketKeeper
 
+__all__ = ["TradeRepublicBrowserService", "_normalize_phone", "browser_service"]
+
 _LOGGER = logging.getLogger(__name__)
 _AUTH_EXPIRED_MSG = "Session expired or rejected by Trade Republic (HTTP 401). Please re-authenticate."
-
-
-def _normalize_phone(phone: str) -> str:
-    raw = (phone or "").strip().replace(" ", "").replace("-", "").replace("/", "")
-    if raw.startswith("00"):
-        return "+" + raw[2:]
-    if raw.startswith("+"):
-        return raw
-    if raw.startswith("0") and len(raw) >= 9:
-        return "+49" + raw[1:]
-    return "+" + raw
 
 
 class TradeRepublicBrowserService:
@@ -85,28 +87,7 @@ class TradeRepublicBrowserService:
         return bool(self.login_started_at and not self.is_logged_in and (time.time() - self.login_started_at) < 120)
 
     def _build_chromium_cmd(self, start_url: str = "about:blank") -> list[str]:
-        user_data_dir = os.path.join(DATA_DIR, "chromium_profile")
-        os.makedirs(user_data_dir, exist_ok=True)
-        return [
-            "/usr/bin/chromium-browser",
-            "--headless=new",
-            f"--remote-debugging-port={CDP_PORT}",
-            f"--user-data-dir={user_data_dir}",
-            "--no-sandbox",
-            "--disable-setuid-sandbox",
-            "--disable-dev-shm-usage",
-            "--disable-gpu",
-            "--disable-software-rasterizer",
-            "--disable-extensions",
-            "--disable-background-networking",
-            "--disable-default-apps",
-            "--disable-sync",
-            "--mute-audio",
-            "--no-first-run",
-            "--disable-blink-features=AutomationControlled",
-            f"--user-agent={USER_AGENT}",
-            start_url,
-        ]
+        return build_chromium_cmd(start_url)
 
     async def start(self) -> None:
         """Start headless Chromium with remote debugging port."""
@@ -298,206 +279,21 @@ class TradeRepublicBrowserService:
 
     async def start_login(self, phone: str, pin: str) -> dict[str, Any]:
         """Navigate and input credentials via CDP + trigger push/SMS."""
-        async with self._lock:
-            try:
-                clean_phone = _normalize_phone(phone)
-                digits_only = "".join(filter(str.isdigit, clean_phone))
-                if not clean_phone.startswith("+") or not (7 <= len(digits_only) <= 15):
-                    return {
-                        "success": False,
-                        "error": "Invalid international phone number. Please include your country code (e.g. +49..., +33..., +34..., +43..., +41..., +31...).",
-                    }
-
-                clean_pin = (pin or "").strip()
-                if not clean_pin.isdigit() or not (4 <= len(clean_pin) <= 6):
-                    return {"success": False, "error": "Invalid PIN. PIN must be 4 to 6 digits (numbers only)."}
-
-                self._cancel_poll_tasks(exclude_current=True)
-                self.phone_number = clean_phone
-                self.is_logged_in = False
-                self._last_invalidated_token = self.session_token
-                self.session_token = None
-                self.login_started_at = time.time()
-                self._ws_keeper.stop(shutdown=False)
-
-                try:
-                    await self.cdp.send_cmd("Network.clearBrowserCookies", {})
-                    clear_storage = (
-                        "(() => { try { ['sessionToken','tr_session','tr_session_id','auth_token']"
-                        ".forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); }); } catch(e) {} })()"
-                    )
-                    await self.cdp.send_cmd("Runtime.evaluate", {"expression": clear_storage})
-                except Exception as clear_err:  # noqa: BLE001
-                    _LOGGER.debug("Could not clear cookies before login: %s", clear_err)
-
-                self.status_message = "Navigating to Trade Republic login..."
-                login_res = await self.auth_helper.execute_login(clean_phone, clean_pin)
-                if not login_res.get("success"):
-                    err_msg = login_res.get("error") or login_res.get("message") or "Login rejected by Trade Republic."
-                    self.status_message = f"Login failed: {err_msg}"
-                    self.last_error = err_msg
-                    self.login_started_at = None
-                    return {"success": False, "error": err_msg, "message": self.status_message}
-
-                self.status_message = login_res.get("message", "Credentials submitted. Please confirm on smartphone.")
-                self._approval_poll_task = asyncio.create_task(self._poll_for_app_approval())
-                return {
-                    "success": True,
-                    "step": "2fa_required",
-                    "flow": login_res.get("flow", "confirmInApp"),
-                    "message": self.status_message,
-                }
-            except Exception as e:
-                _LOGGER.error("Login init error: %s", e)
-                return {"success": False, "error": f"Internal browser error: {e}"}
+        return await start_login(self, phone, pin)
 
     async def get_qr_code(self, force_refresh: bool = False) -> dict[str, Any]:
         """Navigate to login, ensure QR challenge is present and extract it."""
-        async with self._lock:
-            try:
-                if self.is_logged_in and not force_refresh:
-                    return {"success": False, "qr_code": None, "is_logged_in": True}
-                if self.is_login_in_progress and not force_refresh:
-                    return {"success": False, "qr_code": None, "is_logged_in": False, "login_in_progress": True}
-                if not self.is_logged_in:
-                    self.last_error = None
-                    if self._is_logged_in_override is False:
-                        self._is_logged_in_override = None
-
-                url_res = await self.cdp.send_cmd(
-                    "Runtime.evaluate", {"expression": "window.location.href", "returnByValue": True}
-                )
-                current_url = url_res and url_res.get("result", {}).get("value", "")
-                if force_refresh or "login" not in str(current_url):
-                    _LOGGER.info("Navigating to Trade Republic login page for fresh QR code...")
-                    await self.cdp.send_cmd("Page.navigate", {"url": "https://app.traderepublic.com/login"})
-                    await asyncio.sleep(3.0)
-
-                banner_script = (
-                    "(() => { const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent && "
-                    "(x.textContent.includes('Accept') || x.textContent.includes('Akzeptieren') || x.textContent.includes('Allow'))); "
-                    "if (b) b.click(); })()"
-                )
-                await self.cdp.send_cmd("Runtime.evaluate", {"expression": banner_script})
-
-                qr_data = await self.auth_helper.extract_qr_code()
-                for _ in range(6):
-                    if qr_data:
-                        break
-                    await asyncio.sleep(1.5)
-                    qr_data = await self.auth_helper.extract_qr_code()
-                if qr_data and not self._qr_polling_active:
-                    self._qr_polling_active = True
-                    self._qr_poll_task = asyncio.create_task(self._poll_for_qr_approval())
-
-                return {"success": bool(qr_data), "qr_code": qr_data, "is_logged_in": self.is_logged_in}
-            except Exception as e:
-                _LOGGER.debug("Error getting QR code: %s", e)
-                return {"success": False, "error": str(e), "qr_code": None}
+        return await get_qr_code(self, force_refresh=force_refresh)
 
     async def _poll_for_qr_approval(self) -> None:
-        """Poll in background for successful QR code scan without racing submit_2fa."""
-        try:
-            invalid_tokens = {self._last_invalidated_token} if self._last_invalidated_token else set()
-            for _ in range(60):
-                await asyncio.sleep(3)
-                if self.is_logged_in or self.is_login_in_progress:
-                    break
-                if self._lock.locked():
-                    continue
-                async with self._lock:
-                    if self.is_logged_in or self.is_login_in_progress:
-                        break
-                    token = await self.auth_helper.extract_token_from_cookies()
-                    if not token or token in invalid_tokens:
-                        continue
-                    if await verify_tr_token(token):
-                        await self._finalize_login(token, "qr_poller")
-                        break
-                    invalid_tokens.add(token)
-        except asyncio.CancelledError:
-            return
-        except Exception as e:
-            _LOGGER.debug("Error in QR approval poller: %s", e)
-        finally:
-            self._qr_polling_active = False
+        await poll_for_qr_approval(self)
 
     async def _poll_for_app_approval(self) -> None:
-        """Poll for session token in background for 120s after credentials submission."""
-        try:
-            invalid_tokens = {self._last_invalidated_token} if self._last_invalidated_token else set()
-            for _ in range(40):
-                await asyncio.sleep(3)
-                if self.is_logged_in:
-                    break
-                if self.login_started_at and time.time() - self.login_started_at > 120:
-                    _LOGGER.warning("2FA login challenge timed out after 2 minutes")
-                    self.status_message = "Login challenge timed out (2 minutes expired). Please start a new login."
-                    self.last_error = "Authentication timed out. The 2FA confirmation window has expired."
-                    break
-                if self._lock.locked():
-                    continue
-                async with self._lock:
-                    if self.is_logged_in:
-                        break
-                    token = await self.auth_helper.extract_token_from_cookies()
-                    if not token or token in invalid_tokens:
-                        continue
-                    if await verify_tr_token(token):
-                        await self._finalize_login(token, "app_poller")
-                        break
-                    invalid_tokens.add(token)
-        except asyncio.CancelledError:
-            return
-        except Exception as e:
-            _LOGGER.debug("Error in app approval poller: %s", e)
+        await poll_for_app_approval(self)
 
     async def submit_2fa(self, code: str) -> dict[str, Any]:
         """Submit 2FA code or check In-App approval via CDP."""
-        async with self._lock:
-            try:
-                if self.is_logged_in and self.session_token:
-                    await self._ws_keeper.wait_until_connected(timeout=5.0)
-                    return {
-                        "success": True,
-                        "session_token": self.session_token,
-                        "message": "Login successful! Session token active.",
-                    }
-                if self.login_started_at and (time.time() - self.login_started_at > 120):
-                    self.status_message = "Login challenge timed out (2 minutes expired). Please start a new login."
-                    self.last_error = "Authentication timed out. The 2FA confirmation window has expired."
-                    return {
-                        "success": False,
-                        "error": "Authentication request expired (2 minutes exceeded). Please start a new login.",
-                    }
-
-                invalid_tokens = {self._last_invalidated_token} if self._last_invalidated_token else set()
-                clean_code = (code or "").strip()
-                if clean_code:
-                    await self.auth_helper.submit_2fa_code(clean_code)
-
-                for _ in range(4):
-                    await asyncio.sleep(1.0)
-                    token = await self.auth_helper.extract_token_from_cookies()
-                    if not token or token in invalid_tokens:
-                        continue
-                    if await verify_tr_token(token):
-                        await self._finalize_login(token, "submit_2fa")
-                        return {
-                            "success": True,
-                            "session_token": token,
-                            "message": "Login successful! Session token active.",
-                        }
-                    invalid_tokens.add(token)
-
-                if clean_code:
-                    return {"success": False, "error": "2FA code submitted. Verification in progress or invalid code."}
-                return {
-                    "success": False,
-                    "error": "In-App approval not yet confirmed. Please tap Confirm in your Trade Republic smartphone app and retry.",
-                }
-            except Exception as e:
-                return {"success": False, "error": str(e)}
+        return await submit_2fa(self, code)
 
     async def refresh_session(self) -> str | None:
         """Sync keeper auth state or attempt a single Chromium rotation if auth failed."""
@@ -590,7 +386,8 @@ class TradeRepublicBrowserService:
             self.proc.terminate()
             try:
                 self.proc.wait(timeout=3)
-            except Exception:  # noqa: BLE001
+            except Exception as exc:  # noqa: BLE001
+                _LOGGER.debug("Chromium did not terminate cleanly, killing process: %s", exc)
                 self.proc.kill()
 
 

@@ -1,7 +1,7 @@
 name: Build & Release Revera Android AIO APK
 
 permissions:
-  contents: read
+  contents: write
 
 on:
   workflow_call:
@@ -20,13 +20,36 @@ on:
     types: [published]
 
 jobs:
+  prepare-version:
+    runs-on: ubuntu-latest
+    outputs:
+      version_name: ${{ steps.ver.outputs.version_name }}
+      version_code: ${{ steps.ver.outputs.version_code }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: ver
+        shell: bash
+        run: |
+          RAW_TAG="${{ inputs.tag || github.event.release.tag_name }}"
+          if [ -z "$RAW_TAG" ]; then
+            RAW_TAG=$(grep -E '^version:' media-hub/config.yaml | head -n1 | sed -E 's/version:\s*"?([^"]+)"?/\1/' | tr -d '[:space:]')
+          fi
+          VER="${RAW_TAG#v}"
+          IFS='.' read -r MAJ MIN PAT <<< "${VER%%-*}"
+          MAJ=${MAJ:-1}; MIN=${MIN:-0}; PAT=${PAT:-0}
+          CODE=$((MAJ * 10000 + MIN * 100 + PAT))
+          echo "version_name=${VER}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${CODE}" >> "$GITHUB_OUTPUT"
+
   android-aio-apk:
-    uses: FaserF/repo-template/.github/workflows/reusable-android-apk.yml@v1.5.3
+    needs: prepare-version
+    uses: FaserF/repo-template/.github/workflows/reusable-android-apk.yml@v5
     with:
       project_dir: "media-hub/android-tv"
       apk_filename: "revera-media-hub-aio.apk"
       artifact_name: "revera-aio-android-apk"
-      gradle_args: "-PBASE_URL=http://homeassistant.local:8198"
+      gradle_version: "8.14.2"
+      gradle_args: "-PBASE_URL=http://homeassistant.local:8198 -PVERSION_NAME=${{ needs.prepare-version.outputs.version_name }} -PVERSION_CODE=${{ needs.prepare-version.outputs.version_code }}"
       sync_repo: "FaserF/ha-revera"
       sync_tag: ${{ inputs.tag }}
     secrets: inherit

@@ -4,7 +4,7 @@
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_dbf)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-1.1.16-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-dbf)
+[![Docker Image](https://img.shields.io/badge/docker-1.1.18-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-dbf)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
 > Railway departure display (formerly db-fakescreen) as a Home Assistant App.
@@ -57,9 +57,9 @@ imprint_name: ''
 log_level: info
 lookahead: 180
 privacy_policy_url: ''
-worker_accepts: 50
-worker_clients: 10
-worker_spare: 0
+worker_accepts: 1000
+worker_clients: 100
+worker_spare: 1
 workers: 0
 ```
 

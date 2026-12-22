@@ -12,11 +12,12 @@ concurrency:
 
 permissions:
   contents: write
+  packages: write
   pull-requests: write
 
 jobs:
   ci:
-    uses: FaserF/repo-template/.github/workflows/reusable-ci.yml@v1.3.5
+    uses: FaserF/repo-template/.github/workflows/reusable-ci.yml@v7
     with:
       project_type: "ha-addon"
     secrets: inherit

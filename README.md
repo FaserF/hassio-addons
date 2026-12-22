@@ -1,20 +1,28 @@
 <!-- readme:header-start -->
-# hassio-addons
+<!-- ha-marketplace:exclude-start -->
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=41bdf5&height=200&section=header&text=FaserF%20Home%20Assistant%20Apps%20%28Add-ons%29&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Curated%20Home%20Assistant%20Supervisor%20Add-ons%20%E2%80%94%20browse%20the%20full%20catalog%20of%20all%20integrations...&descAlignY=68&descSize=18" alt="FaserF Home Assistant Apps (Add-ons) Banner" width="100%">
+</p>
+<!-- ha-marketplace:exclude-end -->
+
+# FaserF Home Assistant Apps (Add-ons)
 
 <!-- ha-marketplace:exclude-start -->
 [![CI](https://github.com/FaserF/hassio-addons/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/hassio-addons/actions/workflows/ci.yml)
-[![GitHub Release](https://img.shields.io/github/v/release/FaserF/hassio-addons?style=flat-square)](https://github.com/FaserF/hassio-addons/releases)
+[![Last Commit](https://img.shields.io/github/last-commit/FaserF/hassio-addons?style=flat-square)](https://github.com/FaserF/hassio-addons/commits)
 [![License](https://img.shields.io/github/license/FaserF/hassio-addons.svg?style=flat-square)](LICENSE)
 [![Hermes Agent](https://img.shields.io/badge/managed_by-Hermes_Fleet_AI-blue.svg)](https://github.com/apps/faserf-hermes-agent)
-[![Documentation](https://img.shields.io/badge/docs-Material--MkDocs-blue.svg?style=flat-square)](https://faserf.github.io/hassio-addons/)
+[![Documentation](https://img.shields.io/badge/docs-Astro_Starlight-blue.svg?style=flat-square)](https://github.com/apps/faserf-hermes-agent)
 <!-- ha-marketplace:exclude-end -->
+
+Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & add-ons at fabiseitz.de/ha.
 
 ## 🧭 Quick Links
 
 | | | | |
 | :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/hassio-addons/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/hassio-addons/issues) |
-| [🛡️ Security](SECURITY.md) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+| [📖 Docs](https://github.com/apps/faserf-hermes-agent) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/hassio-addons/issues) |
+| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
 <!-- readme:header-end -->
 
 <!-- readme:custom-start -->
@@ -22,53 +30,10 @@ This repository contains a collection of custom **Home Assistant Apps** (formerl
 maintained by FaserF.
 
 > [!IMPORTANT]
-> **Detailed documentation for all apps can be found here:** [hassio-addons.fabiseitz.de](https://hassio-addons.fabiseitz.de/)
+> **Detailed documentation for all apps can be found here:** [fabiseitz.de/ha](https://fabiseitz.de/ha)
 
 > [!NOTE]
 > These apps are primarily intended for my own private use. I strive to fix bugs or implement feature requests, but I cannot guarantee it. Apps that I no longer use myself receive poorer support from me.
-
-## Installation 🚀
-
-### 📦 Stable Channel (Recommended)
-
-Pre-built Docker images from official releases. Best for general use.
-_Note: In-development Apps are excluded from the stable channel._
-
-1. Click to add the stable repository:
-
-2. Or manually add in Home Assistant (**Settings** → **Apps** → **App Store** → **⋮** → **Repositories**):
-
-   ```text
-   https://github.com/FaserF/hassio-addons
-   ```
-
-### 🚧 Edge Channel (Development & Bleeding-Edge)
-
-Required for **in-development Apps** (such as Alivro, Solumati, SwitchCraft, Wiki.js V3) and bleeding-edge builds.
-
-1. Click to add the Edge repository:
-
-2. Or manually add in Home Assistant:
-   - Navigate to **Settings** → **Apps** → **App Store** → **⋮** → **Repositories**
-   - Enter repository URL:
-
-     ```text
-     https://github.com/FaserF/hassio-addons#edge
-     ```
-
-   - Click **Add** and refresh the App Store (**⋮** → **Check for updates**).
-   - Find the App under **FaserF's Home Assistant Apps (Edge)** and click **Install**.
-
-> [!WARNING]
-> **Edge builds are built locally on your device** directly from the Dockerfile source code.
-> This takes longer and uses more resources than pre-built images.
-> In-development Apps may contain experimental features or undergo rapid changes.
-
-| Channel         | Included Apps                  | Pre-built Images    | Update Speed | Stability |
-| --------------- | ------------------------------ | ------------------- | ------------ | --------- |
-| **Stable**      | Stable Releases only           | ✅ Yes              | Fast         | 🟢 High   |
-| **Edge**        | **All Apps** (Stable + In-Dev) | ❌ No (local build) | Slow         | 🟡 Medium |
-| **Unsupported** | Archived & Deprecated only     | ❌ No (local build) | N/A          | 🔴 None   |
 
 ## Apps List 📦
 
@@ -78,7 +43,7 @@ The table below shows **all apps** in this repository, including unsupported one
 
 | Name                                                            | Description                                                                      | Status | Added   |
 | :-------------------------------------------------------------- | :------------------------------------------------------------------------------- | :----- | :------ |
-| **[AegisBot](AegisBot)**                                        | Telegram Bot Management Server                                                   | ⚠️     | 2026-01 |
+| **[AegisBot](AegisBot)**                                        | Telegram Bot Management Server                                                   | ✅     | 2026-01 |
 | **[Alivro](.dev/Alivro)**                                       | AI-Powered Mental Health & Well-being Companion                                  | ⚠️     | 2026-08 |
 | **[Antigravity Headless](antigravity-headless)**                | Headless Google Antigravity CLI (`agy`) with Remote Control, tmux & ttyd Ingress | ⚠️     | 2026-12 |
 | **[Apache2](apache2)**                                          | Webserver with PHP and MariaDB                                                   | ✅     | 2023-03 |
@@ -86,23 +51,23 @@ The table below shows **all apps** in this repository, including unsupported one
 | **[Apache2 Minimal + MariaDB](apache2-minimal-mariadb)**        | Webserver with MariaDB and PHP                                                   | ✅     | 2023-03 |
 | **[BentoPDF](bentopdf)**                                        | Self-hosted PDF toolkit (Privacy-First)                                          | ⚠️     | 2026-01 |
 | **[DBF (DB-Infoscreen)](dbf)**                                  | Railway departure display board                                                  | ✅     | 2026-04 |
-| **[EntraMirror](EntraMirror)**                                  | Entra ID Backup, Restore & Sync                                                  | ⚠️     | 2026-08 |
+| **[EntraMirror](EntraMirror)**                                  | Entra ID Backup, Restore & Sync                                                  | ✅     | 2026-08 |
 | **[ER-Startseite (Dashboard)](er-dashboard)**                   | Modern Dashboard with Neon Aesthetic                                             | ⚠️     | 2026-01 |
-| **[NGINX](nginx)**                                              | High-performance NGINX App (PHP 8.5, MariaDB & Stream Gateway)                   | ⚠️     | 2026-01 |
+| **[NGINX](nginx)**                                              | High-performance NGINX App (PHP 8.5, MariaDB & Stream Gateway)                   | ✅     | 2026-01 |
 | **[Bash Script Executer](bash_script_executer)**                | Execute bash scripts in HA OS                                                    | ✅     | 2023-05 |
 | **[BT MQTT Gateway](.unsupported/bt-mqtt-gateway)**             | Bluetooth MQTT Gateway (Unsupported)                                             | ❌     | 2023-05 |
 | **[Freenom DNS Updater](.unsupported/freenom-dns-updater)**     | Dynamic DNS Updater (Unsupported)                                                | ❌     | 2023-05 |
-| **[Google Auth Hub](googlehome)**                               | Unified Google Auth, Master Token & Find My E2EE Hub                             | ❌     | 2026-08 |
+| **[Google Auth Hub](https://github.com/FaserF/ha-googlehome)**                               | Unified Google Auth, Master Token & Find My E2EE Hub                             | ❌     | 2026-08 |
 | **[Home Assistant Test Instance](homeassistant-test-instance)** | Nested Home Assistant for Testing                                                | ⚠️     | 2026-01 |
 | **[Imapsync](imapsync)**                                        | Sync IMAP accounts easily and reliably.                                          | ⚠️     | 2026-02 |
-| **[Komodo](komodo)**                                            | Build and deploy software on many servers                                        | ⚠️     | 2026-01 |
+| **[Komodo](komodo)**                                            | Build and deploy software on many servers                                        | ✅     | 2026-01 |
 | **[Matterbridge](.unsupported/matterbridge)**                   | Simple chat bridge (Unsupported)                                                 | ❌     | 2023-05 |
 | **[Netboot.xyz](netboot-xyz)**                                  | PXE Booting Service                                                              | ✅     | 2023-05 |
 | **[OpenSSL](openssl)**                                          | Self-signed certificate generator                                                | ❌     | 2023-05 |
 | **[Pterodactyl Panel](pterodactyl-panel)**                      | GameServer Panel (Beta)                                                          | ⚠️     | 2023-05 |
 | **[Pterodactyl Wings](pterodactyl-wings)**                      | GameServer Wings Daemon                                                          | ✅     | 2023-05 |
 | **[Planka](planka)**                                            | Project Tracking Tool                                                            | ⚠️     | 2026-01 |
-| **[Paseo](paseo)**                                              | Autonomous AI Code Studio & Web IDE                                              | ⚠️     | 2026-10 |
+| **[Paseo](paseo)**                                              | Autonomous AI Code Studio & Web IDE                                              | ✅     | 2026-10 |
 | **[SAP ABAP Cloud Dev](.unsupported/sap-abap-cloud-dev)**       | SAP ABAP Platform Trial (deprecated by vendor)                                   | ❌     | 2026-01 |
 | **[ShieldDNS](ShieldDNS)**                                      | DNS-over-HTTPS & TLS Server                                                      | ✅     | 2026-01 |
 | **[ShieldFile](ShieldFile)**                                    | Secure File Sharing                                                              | ✅     | 2026-01 |
@@ -134,25 +99,6 @@ The table below shows **all apps** in this repository, including unsupported one
 <!-- markdownlint-enable MD028 -->
 
 ---
-
-## ❤️ Support This Project
-
-> I maintain all these add-ons in my **free time alongside a regular job**. Test devices cost money, and every donation helps me stay independent and invest more time into open-source work.
->
-> Donations are completely voluntary — but the more support I receive, the less I depend on other income and the more time I can dedicate to these projects.
-
-<div align="center">
-
-</div>
-
----
-
-Found a bug? [Open an issue](https://github.com/FaserF/hassio-addons/issues).
-Tested on **amd64** architecture.
-
----
-
-<!-- START_HA_INTEGRATIONS -->
 
 ## 🧩 Other Home Assistant Integrations
 
@@ -276,28 +222,6 @@ To test apps locally and mirror the GitHub Actions CI pipeline, we provide a ded
 This script performs full validation, linting, Docker builds, and runs the container to ensure the app functions identically to the automated CI checks.
 
 ---
-
-## 📄 License
-
-This project is licensed under the MIT License (c) 2019–2026 FaserF.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 <!-- readme:custom-end -->
 
 <!-- readme:install-start -->
@@ -312,6 +236,8 @@ Or add `https://github.com/FaserF/hassio-addons` under **Settings → Apps → A
 ### Edge Channel (Beta / Dev)
 
 Add `https://github.com/FaserF/hassio-addons#edge` for pre-release builds.
+
+> 💡 **Browse all FaserF Home Assistant integrations & add-ons:** [https://fabiseitz.de/ha](https://fabiseitz.de/ha)
 <!-- readme:install-end -->
 
 <!-- readme:support-start -->
@@ -325,6 +251,8 @@ Add `https://github.com/FaserF/hassio-addons#edge` for pre-release builds.
 [![PayPal](https://img.shields.io/badge/Donate%20via-PayPal-%2300457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/FaserF)
 
 </div>
+
+More sponsorship options: [https://github.com/sponsors/FaserF](https://github.com/sponsors/FaserF)
 <!-- readme:support-end -->
 
 <!-- readme:footer-start -->

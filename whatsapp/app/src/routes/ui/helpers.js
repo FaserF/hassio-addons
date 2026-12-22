@@ -207,14 +207,14 @@ const getInitialTheme = () => {
 };
 
 const setTheme = (theme) => {
-  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.setAttribute('data-faserf-theme', theme);
   localStorage.setItem('ha-whatsapp-theme', theme);
   const toggleBtn = document.getElementById('theme-toggle');
   if (toggleBtn) toggleBtn.innerHTML = theme === 'dark' ? '☀️' : '🌙';
 };
 
 const toggleTheme = () => {
-  const current = document.documentElement.getAttribute('data-theme');
+  const current = document.documentElement.getAttribute('data-faserf-theme');
   setTheme(current === 'dark' ? 'light' : 'dark');
 };
 
@@ -235,7 +235,7 @@ const getInitialLanguage = () => {
     const browserLang = (navigator.language || navigator.userLanguage || '')
       .split('-')[0]
       .toLowerCase();
-    if (browserLang && ['de', 'en', 'it'].includes(browserLang)) return browserLang;
+    if (browserLang && ['de', 'en', 'it', 'fr'].includes(browserLang)) return browserLang;
   }
   return 'en';
 };
@@ -314,7 +314,7 @@ window.applyI18nDOM = applyI18nDOM;
 /**
  * Switches the UI language, reloads the dictionary, refreshes the dashboard
  * and shows a confirmation toast with the language name.
- * @param {string} lang - Two-letter language code (de, en, it).
+ * @param {string} lang - Two-letter language code (de, en, it, fr).
  * @returns {Promise<void>}
  */
 async function setAppLanguage(lang) {
@@ -323,7 +323,8 @@ async function setAppLanguage(lang) {
     if (typeof window.updateDashboard === 'function') {
       window.updateDashboard();
     }
-    const langName = { de: '🇩🇪 Deutsch', it: '🇮🇹 Italiano' }[lang] || '🇬🇧 English';
+    const langName =
+      { de: '🇩🇪 Deutsch', it: '🇮🇹 Italiano', fr: '🇫🇷 Français' }[lang] || '🇬🇧 English';
     showToast(t('common.language_switched', { lang: langName }), 'success');
   } catch (err) {
     console.error('setAppLanguage failed:', err);

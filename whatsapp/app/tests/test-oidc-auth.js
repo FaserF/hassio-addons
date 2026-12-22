@@ -10,6 +10,7 @@ import {
   getOidcPublicConfig,
 } from '../src/oidc.js';
 import { createOidcSessionToken, determineUserRole, destroySessionToken } from '../src/rbac.js';
+import { resolveUiAuthMode } from '../src/config.js';
 
 function b64u(input) {
   return Buffer.from(input)
@@ -199,5 +200,21 @@ describe('WhatsApp Native OIDC SSO Tests', () => {
     assert.strictEqual(userRole.isSuperAdmin, false);
     assert.strictEqual(userRole.authMethod, 'oidc');
     destroySessionToken(userToken);
+  });
+
+  it('Resolves ui_auth_mode with explicit mode and legacy env fallback', () => {
+    assert.strictEqual(resolveUiAuthMode({ UI_AUTH_MODE: 'oidc' }), 'oidc');
+    assert.strictEqual(resolveUiAuthMode({ UI_AUTH_MODE: 'password' }), 'password');
+    assert.strictEqual(resolveUiAuthMode({ UI_AUTH_MODE: 'oauth2_proxy' }), 'oauth2_proxy');
+    assert.strictEqual(resolveUiAuthMode({ UI_AUTH_MODE: 'both' }), 'both');
+    assert.strictEqual(resolveUiAuthMode({ UI_AUTH_MODE: 'disabled' }), 'disabled');
+    assert.strictEqual(resolveUiAuthMode({ OAUTH2_PROXY_ENABLED: 'true' }), 'oauth2_proxy');
+    assert.strictEqual(
+      resolveUiAuthMode({ UI_AUTH_ENABLED: 'true', OIDC_ENABLED: 'true' }),
+      'both'
+    );
+    assert.strictEqual(resolveUiAuthMode({ OIDC_ENABLED: 'true' }), 'oidc');
+    assert.strictEqual(resolveUiAuthMode({ UI_AUTH_ENABLED: 'true' }), 'password');
+    assert.strictEqual(resolveUiAuthMode({}), 'disabled');
   });
 });

@@ -140,8 +140,8 @@ class CdpBridge:
         if self._ws is not None:
             try:
                 await self._ws.close()
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception as exc:  # noqa: BLE001
+                _LOGGER.debug("mDNS stop skipped: %s", exc)
         self._connected = False
         self._ws = None
 
@@ -213,7 +213,7 @@ class MdnsAdvertiser:
             ip = host_ip or self._local_ip()
             if not ip:
                 return
-            self._zc = Zeroconf()
+            self._zc = Zeroconf(interfaces=[ip])
             self._info = ServiceInfo(
                 "_revera-hub._tcp.local.",
                 f"Revera Media Hub ({socket.gethostname()})._revera-hub._tcp.local.",
@@ -231,8 +231,8 @@ class MdnsAdvertiser:
             try:
                 self._zc.unregister_service(self._info)
                 self._zc.close()
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception as exc:  # noqa: BLE001
+                _LOGGER.debug("mDNS stop skipped: %s", exc)
 
     @staticmethod
     def _local_ip() -> str | None:

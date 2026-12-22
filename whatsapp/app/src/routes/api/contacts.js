@@ -86,7 +86,20 @@ export function registerContactRoutes(app) {
         if (!connected) return res.status(503).json({ detail: 'Not connected' });
 
         const jid = getJid(number);
-        await session.sock.readMessages([{ remoteJid: jid, id: req.body.messageId || '' }]);
+        const key = {
+          remoteJid: jid,
+          id: req.body.messageId || '',
+        };
+        if (req.body.participant) {
+          key.participant = getJid(req.body.participant);
+        } else if (
+          jid.endsWith('@g.us') &&
+          Array.isArray(req.body.participants) &&
+          req.body.participants.length > 0
+        ) {
+          key.participant = getJid(req.body.participants[0]);
+        }
+        await session.sock.readMessages([key]);
         res.json({ status: 'marked_as_read' });
       } catch (err) {
         res.status(500).json({ detail: err.message });

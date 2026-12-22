@@ -21,8 +21,31 @@ from agy_quota_probe import (
     reconcile_family_accounts,
 )
 from config import ACCOUNTS_DIR, OAUTH_FILE
+from quota_ranking import (
+    TOS_BAD_STATUSES,
+    _iso_reset,
+    _iso_to_epoch,
+    _present_account,
+    account_rank_key,
+    rank_accounts,
+)
 
 logger = logging.getLogger("antigravity.quota_service")
+
+__all__ = [
+    "TOS_BAD_STATUSES",
+    "_iso_reset",
+    "_iso_to_epoch",
+    "_present_account",
+    "account_rank_key",
+    "export_accounts_map",
+    "list_accounts",
+    "logout_active_account",
+    "probe_all_accounts_quota",
+    "rank_accounts",
+    "switch_active_account",
+    "sync_current_oauth_to_accounts",
+]
 
 _QUOTA_CACHE_TTL = 120.0
 _TOS_PROBE_TTL = 1800.0
@@ -90,9 +113,25 @@ def export_accounts_map() -> dict[str, dict[str, Any]]:
     return out
 
 
+def _resolve_unpatched_agy_bin() -> str | None:
+    """Resolve an unpatched native agy binary so quota/ToS probes never hit a stopped local proxy."""
+    native = shutil.which("agy-native")
+    if native:
+        return native
+    bin_path = shutil.which("agy-bin")
+    if bin_path:
+        parent = Path(bin_path).parent
+        backups = sorted(parent.glob("agy-bin.bak-*"), key=lambda p: p.stat().st_mtime, reverse=True)
+        for bak in backups:
+            if bak.is_file() and os.access(bak, os.X_OK):
+                return str(bak)
+        return bin_path
+    return shutil.which("agy")
+
+
 def _run_agy_usage_json(oauth_data: dict[str, Any]) -> dict[str, Any] | None:
     """Run `agy usage --json` in an isolated temporary HOME for the given OAuth payload."""
-    agy_bin = shutil.which("agy-bin") or shutil.which("agy")
+    agy_bin = _resolve_unpatched_agy_bin()
     if not agy_bin:
         return None
     try:
@@ -108,7 +147,7 @@ def _run_agy_usage_json(oauth_data: dict[str, Any]) -> dict[str, Any] | None:
                 env=env,
                 capture_output=True,
                 text=True,
-                timeout=20,
+                timeout=35,
                 check=False,
             )
             if proc.returncode == 0 and proc.stdout.strip():
@@ -125,7 +164,7 @@ def _probe_tos_via_cli(oauth_data: dict[str, Any], email: str, *, force: bool = 
     cached = _TOS_CACHE.get(email)
     if not force and cached and (now - cached[0]) < _TOS_PROBE_TTL:
         return cached[1]
-    agy_bin = shutil.which("agy-bin") or shutil.which("agy")
+    agy_bin = _resolve_unpatched_agy_bin()
     if not agy_bin:
         return True, "ok"
     try:
@@ -140,7 +179,7 @@ def _probe_tos_via_cli(oauth_data: dict[str, Any], email: str, *, force: bool = 
                 env={**os.environ, "HOME": tmp_home},
                 capture_output=True,
                 text=True,
-                timeout=20,
+                timeout=35,
                 check=False,
             )
             combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
@@ -191,9 +230,34 @@ def _probe_account_payload(oauth_data: dict[str, Any], email: str, *, force: boo
         isinstance(g_rem, (int, float)) and float(g_rem) <= 0.01
     )
 
-    # Probe live ToS status via CLI for any account that appears to have remaining quota (or on force)
     if tos_ok and (force or (isinstance(g_rem, (int, float)) and float(g_rem) > 0.01)):
         tos_ok, tos_status = _probe_tos_via_cli(oauth_data, email, force=force)
+
+    sub_label = buckets.get("subscription")
+    plan_tier = buckets.get("plan_tier")
+    if not sub_label or not plan_tier or str(plan_tier).lower() == "unknown":
+        try:
+            from agy_quota_probe import lookup_cached_tier
+
+            cached_tier = lookup_cached_tier(email)
+            if cached_tier:
+                sub_label = sub_label or cached_tier.get("subscription")
+                plan_tier = cached_tier.get("plan_tier") if (not plan_tier or plan_tier == "unknown") else plan_tier
+        except Exception as exc:
+            logger.debug("Tier cache lookup failed for %s: %s", email, exc)
+    else:
+        try:
+            from agy_quota_probe import store_cached_tier
+
+            store_cached_tier(
+                email,
+                str(plan_tier),
+                str(sub_label),
+                float(buckets.get("weekly_budget_usd") or 0.0),
+                float(buckets.get("five_hour_budget_usd") or 0.0),
+            )
+        except Exception as exc:
+            logger.debug("Tier cache store failed for %s: %s", email, exc)
 
     info: dict[str, Any] = {
         "email": email,
@@ -213,11 +277,12 @@ def _probe_account_payload(oauth_data: dict[str, Any], email: str, *, force: boo
         "tos_status": tos_status,
         "quota_exhausted": exhausted,
         "eligible": tos_ok and not exhausted,
-        "subscription": buckets.get("subscription"),
-        "plan_tier": buckets.get("plan_tier"),
+        "subscription": sub_label,
+        "plan_tier": plan_tier,
         "last_checked": int(now),
     }
-    _QUOTA_CACHE[email] = (now, info)
+    if g_rem is not None or g_wk is not None or not tos_ok:
+        _QUOTA_CACHE[email] = (now, info)
     return info
 
 
@@ -249,8 +314,18 @@ def probe_all_accounts_quota(*, force: bool = False) -> dict[str, Any]:
             account_quotas[em] = info
 
     family_groups = reconcile_family_accounts(account_quotas)
+    account_quotas = {em: _present_account(info) for em, info in account_quotas.items()}
+    ranked = rank_accounts(account_quotas)
+    for idx, em in enumerate(ranked, start=1):
+        account_quotas[em]["priority_rank"] = idx
     active_info = account_quotas.get(active_email, {}) if active_email else {}
     healthy_count = sum(1 for v in account_quotas.values() if v.get("eligible"))
+    status_counts = {
+        "ok": sum(1 for v in account_quotas.values() if v.get("status") == "ok"),
+        "exhausted": sum(1 for v in account_quotas.values() if v.get("status") == "quota_exhausted"),
+        "tos_violation": sum(1 for v in account_quotas.values() if v.get("status") == "tos_violation"),
+        "unknown": sum(1 for v in account_quotas.values() if v.get("status") == "unknown"),
+    }
 
     return {
         "ok": True,
@@ -260,6 +335,7 @@ def probe_all_accounts_quota(*, force: bool = False) -> dict[str, Any]:
         "accounts_count": len(accounts),
         "total_accounts": len(accounts),
         "healthy_accounts": healthy_count,
+        "status_counts": status_counts,
         "account_quotas": account_quotas,
         "family_groups": family_groups,
         "gemini_rem": active_info.get("gemini_rem"),

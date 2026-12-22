@@ -16,7 +16,34 @@ close $fh;
 
 my $hook_code = <<'EOF';
 
-	# --- Ingress Patch Start (v12: Dynamic Ingress Engine) ---
+	# --- Ingress Patch Start (v13: Dynamic Ingress Engine + Tx/Timeout Guard) ---
+	# Guard controller response methods against destroyed transactions (prevents
+	# "Unhandled rejected promise: Transaction already destroyed" when clients disconnect)
+	{
+		no warnings 'redefine';
+		no strict 'refs';
+		for my $method (qw(render redirect_to respond_to rendered finish)) {
+			my $orig = Mojolicious::Controller->can($method) or next;
+			*{"Mojolicious::Controller::$method"} = sub {
+				my $c = shift;
+				return $c unless $c->tx;
+				return $c->$orig(@_);
+			};
+		}
+		if (my $orig_rts = Mojolicious::Controller->can('render_to_string')) {
+			*{"Mojolicious::Controller::render_to_string"} = sub {
+				my $c = shift;
+				return '' unless $c->tx;
+				return $c->$orig_rts(@_);
+			};
+		}
+	}
+
+	# Bound default UserAgent timeouts to avoid stalled upstream connections
+	$self->ua->connect_timeout(5);
+	$self->ua->inactivity_timeout(15);
+	$self->ua->request_timeout(20);
+
 	# Wrap url_for to ensure paths generated have leading slashes when under Ingress
 	my $orig_url_for = \&Mojolicious::Controller::url_for;
 	{
@@ -111,9 +138,24 @@ if ($content !~ /Ingress Patch Start/) {
         open my $wh, '>', $file or die "Can't open $file for writing: $!\n";
         print $wh $content;
         close $wh;
-        print "Successfully applied Ingress Patch v12 to $file.\n";
+        print "Successfully applied Ingress Patch v13 to $file.\n";
     } else {
         die "Error: Startup method signature not found in $file.\n";
+    }
+}
+
+# 1b. Fix blocking ->wait inside async Stationboard::get_results_p
+my $sb_file = $file;
+$sb_file =~ s{DBInfoscreen\.pm$}{DBInfoscreen/Controller/Stationboard.pm};
+if (-f $sb_file) {
+    open my $sfh, '<', $sb_file or die "Can't open $sb_file: $!\n";
+    my $sb_content = do { local $/; <$sfh> };
+    close $sfh;
+    if ($sb_content =~ s/(\)\->catch\(\s*sub\s*\{.*?\}\s*\))->wait;/$1;/s) {
+        open my $swh, '>', $sb_file or die "Can't write $sb_file: $!\n";
+        print $swh $sb_content;
+        close $swh;
+        print "Removed blocking ->wait in $sb_file.\n";
     }
 }
 

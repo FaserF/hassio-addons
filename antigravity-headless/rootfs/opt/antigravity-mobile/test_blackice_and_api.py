@@ -7,7 +7,8 @@ from pathlib import Path
 
 MOBILE_DIR = Path(__file__).resolve().parent
 API_DIR = MOBILE_DIR.parent / "antigravity-api"
-for p in (str(MOBILE_DIR), str(API_DIR)):
+BIN_DIR = MOBILE_DIR.parent.parent / "usr" / "local" / "bin"
+for p in (str(MOBILE_DIR), str(API_DIR), str(BIN_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
@@ -46,3 +47,27 @@ def test_goal_manager_and_audit_log(tmp_path: Path) -> None:
     gm.start("Finish integration tests", done_when=["pytest passes"], turn_limit=2)
     assert gm.record_turn("ran 1")["goal"]["status"] == "running"
     assert gm.record_turn("ran 2")["goal"]["status"] == "limit_reached"
+
+
+def test_quota_reset_times_are_iso_and_available_at() -> None:
+    from quota_service import _present_account
+
+    out = _present_account(
+        {"gemini_rem": 0.0, "gemini_weekly_rem": 0.0, "gemini_reset": None, "gemini_weekly_reset": 1797817861.0}
+    )
+    assert out["gemini_weekly_reset"].endswith("Z")
+    assert out["gemini_reset"] is None  # no 7d quota -> no 5h quota/reset shown
+    assert out["available_at"] == out["gemini_weekly_reset"]
+    assert out["status"] == "quota_exhausted"
+    assert out["eligible"] is False
+
+    tos = _present_account(
+        {"gemini_rem": 1.0, "gemini_weekly_rem": 1.0, "tos_healthy": False, "tos_status": "tos_violation"}
+    )
+    assert tos["gemini_rem"] == tos["gemini_weekly_rem"] == 0.0
+    assert tos["status"] == "tos_violation"
+    assert tos["available_at"] is None
+
+    unknown = _present_account({"gemini_rem": None, "gemini_weekly_rem": None, "tos_healthy": True, "tos_status": "ok"})
+    assert unknown["status"] == "unknown"
+    assert unknown["eligible"] is False

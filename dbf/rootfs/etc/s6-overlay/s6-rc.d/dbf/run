@@ -264,23 +264,24 @@ if [ -n "$CONFIG_WORKERS" ] && [ "$CONFIG_WORKERS" -gt 0 ] 2>/dev/null; then
     NUM_WORKERS="$CONFIG_WORKERS"
 else
     CPU_CORES=$(nproc 2>/dev/null || echo "2")
-    # Use 1 async worker on <= 2 core hosts to avoid Perl process thrashing and CPU starvation
     if [ "$CPU_CORES" -le 2 ]; then
-        NUM_WORKERS=1
+        NUM_WORKERS=2
     else
         NUM_WORKERS=2
     fi
 fi
-CONFIG_ACCEPTS=$(bashio::config 'worker_accepts' '250')
-[ -z "$CONFIG_ACCEPTS" ] || [ "$CONFIG_ACCEPTS" = "null" ] && CONFIG_ACCEPTS=250
-CONFIG_CLIENTS=$(bashio::config 'worker_clients' '10')
-[ -z "$CONFIG_CLIENTS" ] || [ "$CONFIG_CLIENTS" = "null" ] && CONFIG_CLIENTS=10
-CONFIG_SPARE=$(bashio::config 'worker_spare' '0')
-[ -z "$CONFIG_SPARE" ] || [ "$CONFIG_SPARE" = "null" ] && CONFIG_SPARE=0
+CONFIG_ACCEPTS=$(bashio::config 'worker_accepts' '1000')
+[ -z "$CONFIG_ACCEPTS" ] || [ "$CONFIG_ACCEPTS" = "null" ] && CONFIG_ACCEPTS=1000
+CONFIG_CLIENTS=$(bashio::config 'worker_clients' '100')
+[ -z "$CONFIG_CLIENTS" ] || [ "$CONFIG_CLIENTS" = "null" ] && CONFIG_CLIENTS=100
+CONFIG_SPARE=$(bashio::config 'worker_spare' '1')
+[ -z "$CONFIG_SPARE" ] || [ "$CONFIG_SPARE" = "null" ] && CONFIG_SPARE=1
 export DBFAKEDISPLAY_WORKERS="$NUM_WORKERS"
 export DBFAKEDISPLAY_ACCEPTS="$CONFIG_ACCEPTS"
 export DBFAKEDISPLAY_CLIENTS="$CONFIG_CLIENTS"
 export DBFAKEDISPLAY_SPARE="$CONFIG_SPARE"
+export MOJO_CONNECT_TIMEOUT="${MOJO_CONNECT_TIMEOUT:-5}"
+export MOJO_INACTIVITY_TIMEOUT="${MOJO_INACTIVITY_TIMEOUT:-15}"
 export HYPNOTOAD_HEARTBEAT_TIMEOUT="${HYPNOTOAD_HEARTBEAT_TIMEOUT:-120}"
 bashio::log.info "Configured Hypnotoad workers=${DBFAKEDISPLAY_WORKERS}, spare=${DBFAKEDISPLAY_SPARE}, accepts=${DBFAKEDISPLAY_ACCEPTS}, clients=${DBFAKEDISPLAY_CLIENTS}"
 LOOKAHEAD=$(bashio::config 'lookahead' '180')

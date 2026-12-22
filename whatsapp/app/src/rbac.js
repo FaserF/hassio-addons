@@ -2,7 +2,14 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { logger } from './logger.js';
-import { DATA_DIR, UI_AUTH_PASSWORD, UI_AUTH_ENABLED, OIDC_ENABLED } from './config.js';
+import {
+  DATA_DIR,
+  UI_AUTH_PASSWORD,
+  UI_AUTH_PASSWORD_ENABLED,
+  OIDC_ENABLED,
+  OIDC_ISSUER_URL,
+  OIDC_CLIENT_ID,
+} from './config.js';
 import { t } from './locales/loader.js';
 
 const RBAC_FILE = path.join(DATA_DIR, 'rbac.json');
@@ -94,8 +101,11 @@ export function determineUserRole(req) {
   }
 
   // 2. Local network / IP access
-  // Auto Super Admin UNLESS UI_AUTH_PASSWORD or OIDC_ENABLED is set in Addon Settings
-  const hasPasswordConfigured = Boolean(UI_AUTH_ENABLED || UI_AUTH_PASSWORD || OIDC_ENABLED);
+  // Auto Super Admin UNLESS UI password auth or OIDC is actively configured
+  const hasPasswordConfigured = Boolean(
+    (UI_AUTH_PASSWORD_ENABLED && UI_AUTH_PASSWORD) ||
+    (OIDC_ENABLED && OIDC_ISSUER_URL && OIDC_CLIENT_ID)
+  );
   if (isPrivate && !hasPasswordConfigured) {
     return {
       role: 'superadmin',

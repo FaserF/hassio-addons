@@ -114,8 +114,15 @@ class AudioPipeline:
                 except TimeoutError:
                     proc.kill()
 
-    def discover_chromecasts(self, timeout: float = 3.0) -> list[dict[str, Any]]:
-        """Discover Cast targets on the LAN using pychromecast."""
+    def discover_chromecasts(self, timeout: float = 3.5, *, force_refresh: bool = False) -> list[dict[str, Any]]:
+        """Discover Cast targets on the LAN using pychromecast (>=14 safe, 30s cache)."""
+        import time
+
+        now = time.monotonic()
+        cached = getattr(self, "_cast_cache", None)
+        cache_ts = float(getattr(self, "_cast_cache_ts", 0.0))
+        if not force_refresh and cached is not None and (now - cache_ts) < 30.0:
+            return list(cached)
         try:
             import pychromecast
 
@@ -124,21 +131,28 @@ class AudioPipeline:
             self._cast_devices.clear()
             for cc in chromecasts:
                 uuid_str = str(cc.uuid)
+                info = getattr(cc, "cast_info", None)
+                name = str(getattr(info, "friendly_name", None) or getattr(cc, "name", None) or uuid_str).strip()
+                model = str(
+                    getattr(info, "model_name", None) or getattr(cc, "model_name", None) or "Chromecast"
+                ).strip()
                 self._cast_devices[uuid_str] = cc
                 devices.append(
                     {
                         "id": uuid_str,
-                        "name": cc.name,
-                        "model": cc.model_name,
-                        "host": getattr(cc.cast_info, "host", ""),
-                        "port": getattr(cc.cast_info, "port", 8009),
+                        "name": name,
+                        "model": model,
+                        "host": str(getattr(info, "host", "") or ""),
+                        "port": int(getattr(info, "port", 8009) or 8009),
                     }
                 )
             browser.stop_discovery()
+            self._cast_cache = list(devices)
+            self._cast_cache_ts = now
             return devices
         except Exception as exc:  # noqa: BLE001
-            _LOGGER.debug("Chromecast discovery unavailable: %s", exc)
-            return []
+            _LOGGER.warning("Chromecast discovery unavailable: %s", exc)
+            return list(cached) if cached else []
 
     def cast_url(self, device_id: str, stream_url: str, *, title: str = "Revera Media Hub") -> bool:
         """Cast an authenticated audio stream URL to a discovered Chromecast device."""
