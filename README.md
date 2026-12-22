@@ -1,4 +1,3 @@
-<!-- markdownlint-disable MD041 -->
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
