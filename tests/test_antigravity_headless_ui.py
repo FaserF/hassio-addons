@@ -61,7 +61,7 @@ def test_sync_current_oauth_to_accounts(tmp_path: Path, monkeypatch: pytest.Monk
 async def test_web_ui_health_and_accounts_quotas_routes(monkeypatch: pytest.MonkeyPatch) -> None:
     if sys.platform == "win32" and "pty" not in sys.modules:
         monkeypatch.setitem(sys.modules, "pty", MagicMock())
-    import server
+    server = pytest.importorskip("server", reason="legacy antigravity-mobile server.py replaced by antigravity-api/main.py")
 
     mock_acp = MagicMock()
     mock_acp.connected = True
