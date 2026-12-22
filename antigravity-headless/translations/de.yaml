@@ -86,3 +86,102 @@ configuration:
   log_level:
     name: Log-Level
     description: Log-Detailgrad des Add-ons.
+  auto_sync_integrations:
+    name: Integrationen automatisch synchronisieren
+    description: Synchronisiert konfigurierte Integrationen automatisch beim Start.
+  cluster_peers:
+    name: Cluster-Peers
+    description: Optionale kommaseparierte Peer-URLs fuer die Cluster-Koordination.
+  db_backend:
+    name: Datenbank-Backend
+    description: Datenbank-Backend fuer persistente Daten (sqlite oder mariadb).
+  enable_faserf_theme:
+    name: FaserF-Theme aktivieren
+    description: Aktiviert das FaserF-Design-Preset in der Web-Oberflaeche.
+  github_token:
+    name: GitHub-Token
+    description: Optionales GitHub Personal Access Token fuer Repository-Aktionen.
+  local_admin_password:
+    name: Lokales Admin-Passwort
+    description: Optionales lokales Administratorpasswort fuer die Web-UI.
+  mariadb_database:
+    name: MariaDB-Datenbank
+    description: Datenbankname bei Verwendung des MariaDB-Backends.
+  mariadb_host:
+    name: MariaDB-Host
+    description: Hostname oder IP-Adresse des MariaDB-Servers.
+  mariadb_password:
+    name: MariaDB-Passwort
+    description: Passwort fuer den MariaDB-Benutzer.
+  mariadb_port:
+    name: MariaDB-Port
+    description: TCP-Port des MariaDB-Servers.
+  mariadb_user:
+    name: MariaDB-Benutzer
+    description: Benutzername fuer die MariaDB-Verbindung.
+  mcphub_api_key:
+    name: MCPHub-API-Key
+    description: Bearer-API-Key fuer die Authentifizierung an MCPHub.
+  mcphub_url:
+    name: MCPHub-URL
+    description: Basis-URL des MCPHub-Gateways.
+  oidc_client_id:
+    name: OIDC-Client-ID
+    description: Beim OIDC-Anbieter registrierte Client-Kennung.
+  oidc_client_secret:
+    name: OIDC-Client-Secret
+    description: Beim OIDC-Anbieter registriertes Client-Secret.
+  oidc_force_sso:
+    name: OIDC-SSO erzwingen
+    description: Deaktiviert lokales Passwort-Login und erzwingt OIDC-Anmeldung.
+  oidc_issuer_url:
+    name: OIDC-Issuer-URL
+    description: Issuer- oder Discovery-URL des OIDC-Anbieters.
+  oidc_provider_name:
+    name: OIDC-Anbietername
+    description: Anzeigename fuer den OIDC-Anbieter.
+  oidc_redirect_uri:
+    name: OIDC-Redirect-URI
+    description: Optionale Callback-URL fuer die OIDC-Authentifizierung.
+  oidc_seamless_sso:
+    name: Nahtloses OIDC-SSO
+    description: Leitet nicht angemeldete Benutzer automatisch zum OIDC-Anbieter weiter.
+  omniroute_api_key:
+    name: OmniRoute-API-Key
+    description: API-Key fuer die Authentifizierung an OmniRoute.
+  omniroute_discover_all:
+    name: Alle OmniRoute-Modelle erkennen
+    description: Stellt alle vom OmniRoute-Endpunkt gemeldeten Modelle bereit.
+  omniroute_models:
+    name: OmniRoute-Modelle
+    description: Optionale kommaseparierte Liste von OmniRoute-Modell-IDs.
+  omniroute_url:
+    name: OmniRoute-URL
+    description: Basis-URL des OmniRoute OpenAI-kompatiblen Routers.
+  paseo_api_key:
+    name: Paseo-API-Key
+    description: API-Key fuer die Authentifizierung an Paseo.
+  paseo_url:
+    name: Paseo-URL
+    description: Basis-URL des Paseo-Orchestrators.
+  quotanap_auto_git_wip:
+    name: QuotaNap Auto-Git-WIP
+    description: Sichert unfertige Aenderungen automatisch vor dem Pausieren.
+  quotanap_carbon_burn_rate_pct_hr:
+    name: QuotaNap Carbon-Verbrauchsrate (%/Std.)
+    description: Maximale stuendliche Quota-Verbrauchsrate fuer Carbon-Modelle.
+  quotanap_enabled:
+    name: QuotaNap aktivieren
+    description: Aktiviert Quota-basierte Drosselung und automatisches Checkpointing.
+  quotanap_max_burn_rate_pct_hr:
+    name: QuotaNap Max. Verbrauchsrate (%/Std.)
+    description: Maximaler stuendlicher Quota-Verbrauchsschwellenwert.
+  quotanap_max_session_weekly_pct:
+    name: QuotaNap Max. Woechentliches Sitzungslimit (%)
+    description: Woechentliche Quota-Obergrenze pro Sitzung vor Drosselung.
+  quotanap_max_turn_pct:
+    name: QuotaNap Max. pro Zug (%)
+    description: Maximal zulaessiger Quota-Anteil fuer einen einzelnen Durchlauf.
+  ui_auth_mode:
+    name: UI-Authentifizierungsmodus
+    description: Authentifizierungsmodus fuer die Web-Oberflaeche.

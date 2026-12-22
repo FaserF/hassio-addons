@@ -10,8 +10,6 @@ import subprocess
 import tempfile
 import threading
 import time
-
-_AGY_USAGE_LOCK = threading.Lock()
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
@@ -34,6 +32,7 @@ from quota_ranking import (
 )
 
 logger = logging.getLogger("antigravity.quota_service")
+_AGY_USAGE_LOCK = threading.Lock()
 
 __all__ = [
     "TOS_BAD_STATUSES",

@@ -86,3 +86,102 @@ configuration:
   log_level:
     name: Log Level
     description: Add-on log verbosity.
+  auto_sync_integrations:
+    name: Auto-sync Integrations
+    description: Automatically synchronize configured integrations on startup.
+  cluster_peers:
+    name: Cluster Peers
+    description: Optional comma-separated peer node URLs for cluster coordination.
+  db_backend:
+    name: Database Backend
+    description: Database backend used for persistent state (sqlite or mariadb).
+  enable_faserf_theme:
+    name: Enable FaserF Theme
+    description: Enable the FaserF UI theme preset in the web interface.
+  github_token:
+    name: GitHub Token
+    description: Optional GitHub personal access token for repository operations.
+  local_admin_password:
+    name: Local Admin Password
+    description: Optional local administrator password for web UI authentication.
+  mariadb_database:
+    name: MariaDB Database
+    description: Database name when using the MariaDB backend.
+  mariadb_host:
+    name: MariaDB Host
+    description: Hostname or IP address of the MariaDB server.
+  mariadb_password:
+    name: MariaDB Password
+    description: Password for the MariaDB user.
+  mariadb_port:
+    name: MariaDB Port
+    description: TCP port of the MariaDB server.
+  mariadb_user:
+    name: MariaDB User
+    description: Username for connecting to MariaDB.
+  mcphub_api_key:
+    name: MCPHub API Key
+    description: Bearer API key for authenticating against MCPHub.
+  mcphub_url:
+    name: MCPHub URL
+    description: Base URL of the MCPHub gateway.
+  oidc_client_id:
+    name: OIDC Client ID
+    description: Client identifier registered with the OIDC provider.
+  oidc_client_secret:
+    name: OIDC Client Secret
+    description: Client secret registered with the OIDC provider.
+  oidc_force_sso:
+    name: Force OIDC SSO
+    description: Disable local password login and enforce OIDC sign-in.
+  oidc_issuer_url:
+    name: OIDC Issuer URL
+    description: Issuer or discovery URL of the OIDC provider.
+  oidc_provider_name:
+    name: OIDC Provider Name
+    description: Display name for the OIDC sign-in provider.
+  oidc_redirect_uri:
+    name: OIDC Redirect URI
+    description: Optional callback URL override for OIDC authentication.
+  oidc_seamless_sso:
+    name: Seamless OIDC SSO
+    description: Automatically redirect unauthenticated users to the OIDC provider.
+  omniroute_api_key:
+    name: OmniRoute API Key
+    description: API key for authenticating against OmniRoute.
+  omniroute_discover_all:
+    name: Discover All OmniRoute Models
+    description: Expose all models reported by the OmniRoute endpoint.
+  omniroute_models:
+    name: OmniRoute Models
+    description: Optional comma-separated list of OmniRoute model IDs.
+  omniroute_url:
+    name: OmniRoute URL
+    description: Base URL of the OmniRoute OpenAI-compatible router.
+  paseo_api_key:
+    name: Paseo API Key
+    description: API key for authenticating against Paseo.
+  paseo_url:
+    name: Paseo URL
+    description: Base URL of the Paseo orchestrator endpoint.
+  quotanap_auto_git_wip:
+    name: QuotaNap Auto Git WIP
+    description: Automatically commit work-in-progress changes before pausing.
+  quotanap_carbon_burn_rate_pct_hr:
+    name: QuotaNap Carbon Burn Rate (%/hr)
+    description: Maximum hourly quota burn rate allowed for Carbon models.
+  quotanap_enabled:
+    name: Enable QuotaNap
+    description: Enable quota-aware throttling and automatic checkpointing.
+  quotanap_max_burn_rate_pct_hr:
+    name: QuotaNap Max Burn Rate (%/hr)
+    description: Maximum overall hourly quota burn rate threshold.
+  quotanap_max_session_weekly_pct:
+    name: QuotaNap Max Session Weekly (%)
+    description: Weekly quota usage ceiling per session before throttling.
+  quotanap_max_turn_pct:
+    name: QuotaNap Max Turn (%)
+    description: Maximum quota percentage permitted for a single turn.
+  ui_auth_mode:
+    name: UI Auth Mode
+    description: Authentication mode used for the web interface.
