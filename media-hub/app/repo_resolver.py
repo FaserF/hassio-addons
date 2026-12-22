@@ -14,6 +14,7 @@ from .ha_addon_base.release_cache import ETagReleaseCache
 
 _GH_REPO_RE = re.compile(r"^https?://github\.com/([^/]+)/([^/#?]+?)(?:\.git)?/?$")
 _GL_REPO_RE = re.compile(r"^https?://gitlab\.com/([^/]+)/([^/#?]+?)(?:\.git)?/?$")
+_SINGLE_EXT_REPOS: set[str] = set()
 
 _DATA_DIR = Path(os.getenv("DATA_DIR", "/data"))
 _DEFAULT_CACHE = ETagReleaseCache(
@@ -90,20 +91,21 @@ async def _resolve_github_repo(
     cache: ETagReleaseCache | None = None,
     force: bool = False,
 ) -> dict[str, Any] | None:
-    idx = await _fetch_json(
-        client,
-        f"https://raw.githubusercontent.com/{owner}/{repo}/HEAD/index.json",
-        headers,
-        cache=cache,
-        force=force,
-    )
-    if idx and isinstance(idx.get("extensions"), list):
-        return {
-            "url": repo_url,
-            "name": str(idx.get("name") or repo_url),
-            "extensions": list(idx["extensions"]),
-            "error": None,
-        }
+    if repo_url not in _SINGLE_EXT_REPOS:
+        idx = await _fetch_json(
+            client,
+            f"https://raw.githubusercontent.com/{owner}/{repo}/HEAD/index.json",
+            headers,
+            cache=cache,
+            force=force,
+        )
+        if idx and isinstance(idx.get("extensions"), list):
+            return {
+                "url": repo_url,
+                "name": str(idx.get("name") or repo_url),
+                "extensions": list(idx["extensions"]),
+                "error": None,
+            }
     manifest = await _fetch_json(
         client,
         f"https://raw.githubusercontent.com/{owner}/{repo}/HEAD/manifest.json",
@@ -113,6 +115,7 @@ async def _resolve_github_repo(
     )
     if not manifest or not manifest.get("id"):
         return None
+    _SINGLE_EXT_REPOS.add(repo_url)
     zip_url = f"https://github.com/{owner}/{repo}/archive/HEAD.zip"
     rel = await _fetch_json(
         client,
@@ -139,20 +142,21 @@ async def _resolve_gitlab_repo(
     force: bool = False,
 ) -> dict[str, Any] | None:
     for branch in ("HEAD", "main", "master"):
-        idx = await _fetch_json(
-            client,
-            f"https://gitlab.com/{owner}/{repo}/-/raw/{branch}/index.json",
-            headers,
-            cache=cache,
-            force=force,
-        )
-        if idx and isinstance(idx.get("extensions"), list):
-            return {
-                "url": repo_url,
-                "name": str(idx.get("name") or repo_url),
-                "extensions": list(idx["extensions"]),
-                "error": None,
-            }
+        if repo_url not in _SINGLE_EXT_REPOS:
+            idx = await _fetch_json(
+                client,
+                f"https://gitlab.com/{owner}/{repo}/-/raw/{branch}/index.json",
+                headers,
+                cache=cache,
+                force=force,
+            )
+            if idx and isinstance(idx.get("extensions"), list):
+                return {
+                    "url": repo_url,
+                    "name": str(idx.get("name") or repo_url),
+                    "extensions": list(idx["extensions"]),
+                    "error": None,
+                }
         manifest = await _fetch_json(
             client,
             f"https://gitlab.com/{owner}/{repo}/-/raw/{branch}/manifest.json",
@@ -161,6 +165,7 @@ async def _resolve_gitlab_repo(
             force=force,
         )
         if manifest and manifest.get("id"):
+            _SINGLE_EXT_REPOS.add(repo_url)
             zip_url = f"https://gitlab.com/{owner}/{repo}/-/archive/{branch}/{repo}-{branch}.zip"
             return _synthesized_feed(repo_url, owner, manifest, zip_url)
     return None

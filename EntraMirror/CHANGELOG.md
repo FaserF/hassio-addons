@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 (2026-12-21)
+
+### Changes
+
+- Graduate add-on from experimental to stable.
+
 ## 0.3.0 (2026-12-17)
 
 ### 🔧 Maintenance

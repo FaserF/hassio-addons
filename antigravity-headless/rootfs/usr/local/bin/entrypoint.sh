@@ -70,6 +70,12 @@ if [ -f "${OPTIONS_FILE}" ]; then
 	OMNIROUTE_API_KEY_OPT="$(jq -r '.omniroute_api_key // ""' "${OPTIONS_FILE}")"
 	OMNIROUTE_DISCOVER_ALL_OPT="$(jq -r '.omniroute_discover_all // false' "${OPTIONS_FILE}")"
 	OMNIROUTE_MODELS_OPT="$(jq -c '.omniroute_models // []' "${OPTIONS_FILE}")"
+	ENABLE_MODEL_BRIDGE_OPT="$(jq -r '.enable_model_bridge // false' "${OPTIONS_FILE}")"
+	AGX_URL_OPT="$(jq -r '.agx_url // ""' "${OPTIONS_FILE}")"
+	AGX_API_KEY_OPT="$(jq -r '.agx_api_key // ""' "${OPTIONS_FILE}")"
+	ENABLE_AGX_RELAY_OPT="$(jq -r '.enable_agx_relay // true' "${OPTIONS_FILE}")"
+	ENABLE_HA_HARNESS_OPT="$(jq -r '.enable_ha_harness // true' "${OPTIONS_FILE}")"
+	MCPHUB_SMART_ROUTING_OPT="$(jq -r '.mcphub_smart_routing // true' "${OPTIONS_FILE}")"
 	GITHUB_TOKEN_OPT="$(jq -r '.github_token // ""' "${OPTIONS_FILE}")"
 	ENABLE_TERMINAL_OPT="$(jq -r '.enable_terminal_tab // true' "${OPTIONS_FILE}")"
 	GEMINI_API_KEY_OPT="$(jq -r '.gemini_api_key // ""' "${OPTIONS_FILE}")"
@@ -235,6 +241,12 @@ export OMNIROUTE_URL="${OMNIROUTE_URL_OPT:-${OMNIROUTE_URL:-}}"
 export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY_OPT:-${OMNIROUTE_API_KEY:-}}"
 export OMNIROUTE_DISCOVER_ALL="${OMNIROUTE_DISCOVER_ALL_OPT:-${OMNIROUTE_DISCOVER_ALL:-false}}"
 export OMNIROUTE_MODELS="${OMNIROUTE_MODELS_OPT:-${OMNIROUTE_MODELS:-}}"
+export ENABLE_MODEL_BRIDGE="${ENABLE_MODEL_BRIDGE_OPT:-${ENABLE_MODEL_BRIDGE:-false}}"
+export AGX_URL="${AGX_URL_OPT:-${AGX_URL:-}}"
+export AGX_API_KEY="${AGX_API_KEY_OPT:-${AGX_API_KEY:-}}"
+export ENABLE_AGX_RELAY="${ENABLE_AGX_RELAY_OPT:-${ENABLE_AGX_RELAY:-true}}"
+export AGY_ENABLE_HA_HARNESS="${ENABLE_HA_HARNESS_OPT:-${AGY_ENABLE_HA_HARNESS:-true}}"
+export MCPHUB_SMART_ROUTING="${MCPHUB_SMART_ROUTING_OPT:-${MCPHUB_SMART_ROUTING:-true}}"
 if [ -n "${GITHUB_TOKEN_OPT:-}" ] && [ "${GITHUB_TOKEN_OPT}" != "null" ]; then
 	if curl -fsS -m 5 -H "Authorization: Bearer ${GITHUB_TOKEN_OPT}" https://api.github.com/user >/dev/null 2>&1; then
 		export GH_TOKEN="${GITHUB_TOKEN_OPT}"
@@ -310,10 +322,10 @@ EOF
 # shellcheck disable=SC1091
 [ -f /etc/profile.d/antigravity-ha.sh ] && source /etc/profile.d/antigravity-ha.sh
 
-if command -v python3 >/dev/null 2>&1 && [ -x /usr/local/bin/sync_omniroute_models.py ]; then
+if [ "${ENABLE_MODEL_BRIDGE}" = "true" ] && command -v python3 >/dev/null 2>&1 && [ -x /usr/local/bin/sync_omniroute_models.py ]; then
 	python3 /usr/local/bin/sync_omniroute_models.py >/dev/null 2>&1 || true
 fi
-if [ -x /usr/local/bin/free-antigravity-proxy.mjs ] && command -v node >/dev/null 2>&1; then
+if [ "${ENABLE_MODEL_BRIDGE}" = "true" ] && [ -x /usr/local/bin/free-antigravity-proxy.mjs ] && command -v node >/dev/null 2>&1; then
 	_fac_home=""
 	for _cand in "/tmp/.free-antigravity-runtime" "${FREE_ANTIGRAVITY_HOME:-}" "/config/free-antigravity" "/data/free-antigravity" "/root/.free-antigravity"; do
 		if [ -n "${_cand}" ] && [ -s "${_cand}/models.json" ] && jq -e '(.models | type == "array") and (.models | length > 0)' "${_cand}/models.json" >/dev/null 2>&1; then
@@ -352,26 +364,48 @@ if [ "${AUTO_RC}" = "true" ]; then
 	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
 fi
 
+STOPPING=0
+HUB_LOOP_PID=""
+TTYD_LOOP_PID=""
+UVICORN_PID=""
+
+cleanup_children() {
+	STOPPING=1
+	log_info "Shutdown signal received; stopping child services gracefully..."
+	[ -n "${UVICORN_PID}" ] && kill -TERM "${UVICORN_PID}" 2>/dev/null || true
+	[ -n "${HUB_LOOP_PID}" ] && kill -TERM "${HUB_LOOP_PID}" 2>/dev/null || true
+	[ -n "${TTYD_LOOP_PID}" ] && kill -TERM "${TTYD_LOOP_PID}" 2>/dev/null || true
+	pkill -TERM -f "agy --hub" 2>/dev/null || true
+	pkill -TERM -x ttyd 2>/dev/null || true
+	wait 2>/dev/null || true
+	exit 0
+}
+trap cleanup_children SIGTERM SIGINT
+
 # Start shared Antigravity 1.6.0 local CLI server and native --hub Web UI (:4400)
 agy --add-dir "${AGY_WORK_DIR}" server start >/tmp/agy-server.log 2>&1 || true
 (
 	_hub_args=(--hub --hub-port 4400 --add-dir "${AGY_WORK_DIR}")
-	while true; do
+	while [ "${STOPPING}" -eq 0 ]; do
 		agy "${_hub_args[@]}" >/tmp/agy-hub.log 2>&1 || true
+		[ "${STOPPING}" -eq 1 ] && break
 		sleep 3
 	done
 ) &
+HUB_LOOP_PID=$!
 
 python3_bin="${HA_DEV_VENV:-/opt/ha-dev-venv}/bin/python"
 [ -x "${python3_bin}" ] || python3_bin="python3"
 
 if [ "${ENABLE_TERMINAL_OPT}" = "true" ]; then
 	(
-		while true; do
+		while [ "${STOPPING}" -eq 0 ]; do
 			ttyd -W -i 127.0.0.1 -p 7682 -d "${TTYD_LOG_LEVEL}" -t titleFixed="Antigravity Terminal" /usr/local/bin/terminal-entrypoint || true
+			[ "${STOPPING}" -eq 1 ] && break
 			sleep 2
 		done
 	) &
+	TTYD_LOOP_PID=$!
 fi
 
 log_info "Antigravity Headless HA App started (FastAPI=:7681, log_level=${LOG_LEVEL}, mode=${EXEC_MODE_OPT}, terminal=${ENABLE_TERMINAL_OPT})"
@@ -380,8 +414,12 @@ log_debug "HA Dev Tools: ruff, mypy, pytest, yamllint, shellcheck, ha-dev"
 export PORT=7681
 export PYTHONPATH="/opt/antigravity-api:/opt/antigravity-mobile:/usr/local/bin"
 cd /opt/antigravity-api
-while true; do
-	"${python3_bin}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${UVICORN_LOG_LEVEL}" || true
+while [ "${STOPPING}" -eq 0 ]; do
+	"${python3_bin}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${UVICORN_LOG_LEVEL}" &
+	UVICORN_PID=$!
+	wait "${UVICORN_PID}" || true
+	UVICORN_PID=""
+	[ "${STOPPING}" -eq 1 ] && break
 	log_warn "FastAPI uvicorn exited; restarting in 2s..."
 	sleep 2
 done

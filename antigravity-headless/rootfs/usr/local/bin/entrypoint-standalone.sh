@@ -72,10 +72,16 @@ export OMNIROUTE_URL="${OMNIROUTE_URL:-}"
 export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY:-}"
 export OMNIROUTE_DISCOVER_ALL="${OMNIROUTE_DISCOVER_ALL:-false}"
 export OMNIROUTE_MODELS="${OMNIROUTE_MODELS:-}"
-if command -v python3 >/dev/null 2>&1 && [ -x /usr/local/bin/sync_omniroute_models.py ]; then
+export ENABLE_MODEL_BRIDGE="${ENABLE_MODEL_BRIDGE:-false}"
+export AGX_URL="${AGX_URL:-}"
+export AGX_API_KEY="${AGX_API_KEY:-}"
+export ENABLE_AGX_RELAY="${ENABLE_AGX_RELAY:-true}"
+export AGY_ENABLE_HA_HARNESS="${ENABLE_HA_HARNESS:-false}"
+export MCPHUB_SMART_ROUTING="${MCPHUB_SMART_ROUTING:-true}"
+if [ "${ENABLE_MODEL_BRIDGE}" = "true" ] && command -v python3 >/dev/null 2>&1 && [ -x /usr/local/bin/sync_omniroute_models.py ]; then
 	python3 /usr/local/bin/sync_omniroute_models.py >/dev/null 2>&1 || true
 fi
-if [ -x /usr/local/bin/free-antigravity-proxy.mjs ] && command -v node >/dev/null 2>&1; then
+if [ "${ENABLE_MODEL_BRIDGE}" = "true" ] && [ -x /usr/local/bin/free-antigravity-proxy.mjs ] && command -v node >/dev/null 2>&1; then
 	_fac_home=""
 	for _cand in "/tmp/.free-antigravity-runtime" "${FREE_ANTIGRAVITY_HOME:-}" "/config/free-antigravity" "/data/free-antigravity" "/root/.free-antigravity"; do
 		if [ -n "${_cand}" ] && [ -s "${_cand}/models.json" ] && jq -e '(.models | type == "array") and (.models | length > 0)' "${_cand}/models.json" >/dev/null 2>&1; then

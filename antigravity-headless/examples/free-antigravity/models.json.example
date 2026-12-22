@@ -26,19 +26,35 @@
     },
     {
       "name": "models/local-qwen4",
-      "displayName": "Local Qwen4 (local-qwen4-node1/local:src-iq4_xs:3d3efb3ae8a8)",
+      "displayName": "Local Qwen4",
       "provider": "custom",
       "apiKey": "${OMNIROUTE_API_KEY}",
       "apiUrl": "${OMNIROUTE_URL}/chat/completions",
       "externalModelName": "local/qwen4"
     },
     {
-      "name": "models/gweb-gemini",
-      "displayName": "Gemini Web (gweb)",
+      "name": "models/agx-gemini-4-carbon-max",
+      "displayName": "AGX Gemini 4 Carbon (Max)",
       "provider": "custom",
-      "apiKey": "${OMNIROUTE_API_KEY}",
-      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-      "externalModelName": "gweb"
+      "apiKey": "${AGX_API_KEY}",
+      "apiUrl": "${AGX_URL}/v1/chat/completions",
+      "externalModelName": "gemini-4-carbon-max"
+    },
+    {
+      "name": "models/agx-gemini-4-neon-xhigh",
+      "displayName": "AGX Gemini 4 Neon (Extra High)",
+      "provider": "custom",
+      "apiKey": "${AGX_API_KEY}",
+      "apiUrl": "${AGX_URL}/v1/chat/completions",
+      "externalModelName": "gemini-4-neon-xhigh"
+    },
+    {
+      "name": "models/agx-gemini-4-hydrogen",
+      "displayName": "AGX Gemini 4 Hydrogen (Fast)",
+      "provider": "custom",
+      "apiKey": "${AGX_API_KEY}",
+      "apiUrl": "${AGX_URL}/v1/chat/completions",
+      "externalModelName": "gemini-4-hydrogen"
     }
   ]
 }

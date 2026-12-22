@@ -13,24 +13,24 @@ template-sync:
 
 documentation:
   - changed-files:
-    - any-glob-to-any-file: ['**/*.md', 'docs/**', 'pages-template/**']
+      - any-glob-to-any-file: ['**/*.md', 'docs/**', 'pages-template/**']
 
 area:ci:
   - changed-files:
-    - any-glob-to-any-file: ['.github/**', 'scripts/**']
+      - any-glob-to-any-file: ['.github/**', 'scripts/**']
 
 area:tests:
   - changed-files:
-    - any-glob-to-any-file: ['tests/**', '**/*test*.py', '**/*test*.ts']
+      - any-glob-to-any-file: ['tests/**', '**/*test*.py', '**/*test*.ts']
 
 area:frontend:
   - changed-files:
-    - any-glob-to-any-file: ['**/frontend/**', 'web/**', 'frontend-template/**', '**/*.css', '**/*.tsx', '**/*.ts']
+      - any-glob-to-any-file: ['**/frontend/**', 'web/**', 'frontend-template/**', '**/*.css', '**/*.tsx', '**/*.ts']
 
 area:backend:
   - changed-files:
-    - any-glob-to-any-file: ['custom_components/**/*.py', 'app/**/*.py', '*.go']
+      - any-glob-to-any-file: ['custom_components/**/*.py', 'app/**/*.py', '*.go']
 
 area:docker:
   - changed-files:
-    - any-glob-to-any-file: ['**/Dockerfile*', '**/compose.y*ml', '**/config.yaml', '**/build.yaml']
+      - any-glob-to-any-file: ['**/Dockerfile*', '**/compose.y*ml', '**/config.yaml', '**/build.yaml']

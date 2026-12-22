@@ -6,6 +6,10 @@ on:
   pull_request_target:
     types: [opened, reopened]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   issues: write
@@ -13,5 +17,5 @@ permissions:
 
 jobs:
   guard:
-    uses: FaserF/repo-template/.github/workflows/reusable-deprecated-guard.yml@v6
+    uses: FaserF/repo-template/.github/workflows/reusable-deprecated-guard.yml@v8
     secrets: inherit

@@ -104,4 +104,3 @@ def test_ha_addon_base_lazy_import_and_cli_version_fallback() -> None:
             os.environ.pop("AGY_CLI_VERSION", None)
         else:
             os.environ["AGY_CLI_VERSION"] = old_env
-

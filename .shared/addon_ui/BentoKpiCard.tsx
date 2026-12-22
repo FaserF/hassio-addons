@@ -23,20 +23,20 @@ export function BentoKpiCard({
   className = "",
 }: BentoKpiCardProps) {
   const pillColors: Record<string, string> = {
-    pos: "bg-emerald-500/15 text-emerald-400 border-emerald-500/25",
-    neg: "bg-rose-500/15 text-rose-400 border-rose-500/25",
-    warn: "bg-amber-500/15 text-amber-400 border-amber-500/25",
-    accent: "bg-sky-500/15 text-sky-400 border-sky-500/25",
-    neutral: "bg-white/10 text-slate-300 border-white/10",
+    pos: "bg-[var(--faserf-ok-soft)] text-[var(--faserf-ok)] border-[var(--faserf-ok)]/25",
+    neg: "bg-[var(--faserf-err-soft)] text-[var(--faserf-err)] border-[var(--faserf-err)]/25",
+    warn: "bg-[var(--faserf-warn-soft)] text-[var(--faserf-warn)] border-[var(--faserf-warn)]/25",
+    accent: "bg-[var(--faserf-accent-soft)] text-[var(--faserf-accent-text)] border-[var(--faserf-accent)]/25",
+    neutral: "bg-[var(--faserf-surface-2)] text-[var(--faserf-text-muted)] border-[var(--faserf-border)]",
   };
   const strokeColor =
     deltaTone === "pos"
-      ? "#10b981"
+      ? "var(--faserf-ok)"
       : deltaTone === "neg"
-        ? "#ef4444"
+        ? "var(--faserf-err)"
         : deltaTone === "warn"
-          ? "#f59e0b"
-          : "#03a9f4";
+          ? "var(--faserf-warn)"
+          : "var(--faserf-accent)";
 
   let poly = "";
   if (sparkline && sparkline.length >= 2) {
