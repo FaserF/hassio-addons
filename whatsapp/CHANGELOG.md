@@ -35,6 +35,7 @@
 - ⬆️ Update dependency playwright to v1.66.1 ([#1577](https://github.com/FaserF/hassio-addons/issues/1577)) ([57409540d](https://github.com/FaserF/hassio-addons/commit/57409540d))
 - ⬆️ Update dependency fastapi to v0.168.3 ([#1566](https://github.com/FaserF/hassio-addons/issues/1566)) ([5e5d92967](https://github.com/FaserF/hassio-addons/commit/5e5d92967))
 - **v5:** Sync template workflows to @v5 and apply v5 token foundation ([96ce0533e](https://github.com/FaserF/hassio-addons/commit/96ce0533e))
+
 ## 2.3.1 (2026-12-17)
 
 ### ✨ New Features

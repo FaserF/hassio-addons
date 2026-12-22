@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-22T05:32:01.808887",
+  "timestamp": "2026-12-22T11:08:03.793857",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -426,7 +426,7 @@
     },
     "media-hub": {
       "name": "Revera Media Hub",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "description": "Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-media-hub-{arch}",
