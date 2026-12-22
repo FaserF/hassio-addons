@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.3.3 (2026-12-22)
+
+### 🐛 Bug Fixes
+
+- **whatsapp:** Keep mDNS discovery active until HA integration connects (Fixes [#1617](https://github.com/FaserF/hassio-addons/issues/1617)) ([eb08efc3b](https://github.com/FaserF/hassio-addons/commit/eb08efc3b))
+
+### 🔧 Maintenance
+
+- **deps:** Update dependency @whiskeysockets/baileys to v7.3.0 ([#1570](https://github.com/FaserF/hassio-addons/issues/1570)) ([3e75eb483](https://github.com/FaserF/hassio-addons/commit/3e75eb483))
+- **deps:** Update dependency lucide-react to v1 ([#1602](https://github.com/FaserF/hassio-addons/issues/1602)) ([69205c542](https://github.com/FaserF/hassio-addons/commit/69205c542))
+- ⬆️ Update dependency brace-expansion to v5.1.6 ([#1558](https://github.com/FaserF/hassio-addons/issues/1558)) ([5e456d1ff](https://github.com/FaserF/hassio-addons/commit/5e456d1ff))
+
+### 📦 Other Changes
+
+- Bump parse5 ([#1616](https://github.com/FaserF/hassio-addons/issues/1616)) ([7a8c9d374](https://github.com/FaserF/hassio-addons/commit/7a8c9d374))
+
 ## 2.3.2 (2026-12-22)
 
 ### ✨ New Features
