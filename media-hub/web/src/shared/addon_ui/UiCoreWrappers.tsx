@@ -1,12 +1,15 @@
 import { createElement, useEffect, useRef, type ReactNode } from "react";
 import "@faserf/ui-core";
-import type {
-  FaserfDataTableColumn,
-  FaserfThemePreference,
-  FaserfThemeState,
-  StatTrend,
-  StatusBannerMode,
-  ToastTone,
+import {
+  matchAsyncView,
+  type AsyncViewInput,
+  type AsyncViewState,
+  type FaserfDataTableColumn,
+  type FaserfThemePreference,
+  type FaserfThemeState,
+  type StatTrend,
+  type StatusBannerMode,
+  type ToastTone,
 } from "@faserf/ui-core";
 
 export interface ThemeSwitchProps {
@@ -223,5 +226,56 @@ export function DataTable({
     "empty-title": emptyTitle,
     "empty-description": emptyDescription,
     caption,
+  });
+}
+
+export interface AsyncViewProps<T> {
+  state: AsyncViewState<T> | AsyncViewInput<T>;
+  onRetry?: () => void;
+  onEmptyAction?: () => void;
+  skeletonCount?: number;
+  skeletonHeight?: string;
+  skeletonLabel?: string;
+  emptyHeading?: string;
+  emptyDescription?: string;
+  emptyActionLabel?: string;
+  errorHeading?: string;
+  retryLabel?: string;
+  children: (data: T) => ReactNode;
+}
+
+/** React wrapper enforcing the 4-state contract: Skeleton | EmptyState | ErrorState | data. */
+export function AsyncView<T>({
+  state,
+  onRetry,
+  onEmptyAction,
+  skeletonCount = 3,
+  skeletonHeight = "1.25rem",
+  skeletonLabel = "Loading…",
+  emptyHeading,
+  emptyDescription,
+  emptyActionLabel,
+  errorHeading,
+  retryLabel,
+  children,
+}: AsyncViewProps<T>): ReactNode {
+  return matchAsyncView<T, ReactNode>(state, {
+    loading: () => createElement(Skeleton, { count: skeletonCount, height: skeletonHeight, label: skeletonLabel }),
+    error: (message, st) =>
+      createElement(ErrorState, {
+        heading: st.heading ?? errorHeading ?? "Something went wrong",
+        message,
+        retryLabel: st.retryLabel ?? retryLabel ?? "Retry",
+        hideRetry: !onRetry,
+        onRetry,
+      }),
+    empty: (st) =>
+      createElement(EmptyState, {
+        heading: st.heading ?? emptyHeading ?? "No data available",
+        description: st.description ?? emptyDescription,
+        actionLabel: st.actionLabel ?? emptyActionLabel,
+        onAction: onEmptyAction,
+      }),
+    data: (data) => children(data),
   });
 }
