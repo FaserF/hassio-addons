@@ -23,6 +23,7 @@
 - Sync local updates and template configs ([023fb6fae](https://github.com/FaserF/hassio-addons/commit/023fb6fae))
 - **antigravity-headless:** Align Dockerfile-standalone APP_VERSION to 1.3.4 ([20f36a417](https://github.com/FaserF/hassio-addons/commit/20f36a417))
 - Commit pending local quota_service and web dist updates ([071868504](https://github.com/FaserF/hassio-addons/commit/071868504))
+
 ## 1.3.5 (2026-12-21)
 
 ### Changes

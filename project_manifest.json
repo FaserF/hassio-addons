@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-22T06:49:07.201626",
+  "timestamp": "2026-12-22T06:53:05.609640",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -1549,7 +1549,6 @@
     ],
     "whatsapp/web": ["index.html", "package.json", "tsconfig.json"],
     "whatsapp/web/public": ["sw-custom.js"],
-    "whatsapp/web/src/shared/ui-core/styles": ["ui-core.css"],
     "whatsapp/web/src/shared/addon_ui": [
       "faserf-base.css",
       "faserf-meta.json",
