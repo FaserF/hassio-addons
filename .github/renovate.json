@@ -380,6 +380,20 @@
       "datasourceTemplate": "repology",
       "depNameTemplate": "alpine_3_21/apache2",
       "versioningTemplate": "loose"
+    },
+    {
+      "customType": "regex",
+      "description": "Track tokrim (tkr) release version in antigravity-headless Dockerfiles and installer",
+      "managerFilePatterns": [
+        "/antigravity-headless/Dockerfile(-standalone)?$/",
+        "/antigravity-headless/rootfs/usr/local/bin/install-tokrim\\.sh$/"
+      ],
+      "matchStrings": [
+        "ARG TOKRIM_VERSION=[\"']?v?(?<currentValue>[^\"'\\s]+)[\"']?",
+        "TOKRIM_PINNED_VERSION=\"\\$\\{TOKRIM_PINNED_VERSION:-(?<currentValue>[^}\"]+)\\}\""
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "devxdh/tokrim"
     }
   ]
 }

@@ -75,6 +75,14 @@ def get_cli_version(*, force: bool = False) -> str | None:
         resolved = ver or _cli_version_cache[1] or _fallback_cli_version(agy_bin)
         _cli_version_cache = (now, resolved)
         return resolved
+    except OSError as exc:
+        fallback = _cli_version_cache[1] or _fallback_cli_version(agy_bin)
+        if fallback:
+            logger.debug("agy CLI version probe using %s hit OS error (%s); using %s", agy_bin, exc, fallback)
+        else:
+            logger.warning("agy CLI binary %s is unreadable/unavailable (%s); skipping version check", agy_bin, exc)
+        _cli_version_cache = (now, fallback)
+        return fallback
     except Exception as exc:
         fallback = _cli_version_cache[1] or _fallback_cli_version(agy_bin)
         if fallback:

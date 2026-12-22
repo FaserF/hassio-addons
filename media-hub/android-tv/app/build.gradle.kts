@@ -11,10 +11,12 @@ android {
         applicationId = "de.fabiseitz.mediahub"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = (project.findProperty("VERSION_CODE") as String?)?.toIntOrNull() ?: 1
+        versionName = (project.findProperty("VERSION_NAME") as String?) ?: "1.0.0"
         val baseUrl = (project.findProperty("BASE_URL") as String?) ?: "http://homeassistant.local:8198"
         buildConfigField("String", "DEFAULT_BASE_URL", "\"$baseUrl\"")
+        buildConfigField("String", "UPDATE_REPO", "\"FaserF/ha-revera\"")
+        buildConfigField("String", "UPDATE_ASSET_NAME", "\"revera-media-hub-aio.apk\"")
     }
 
     buildFeatures {
@@ -58,8 +60,9 @@ kotlin {
 }
 
 dependencies {
-    implementation("androidx.core:core-ktx:1.20.0")
-    implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("androidx.webkit:webkit:1.18.0")
-    implementation("androidx.media:media:1.7.0")
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.appcompat:appcompat:1.8.0")
+    implementation("androidx.webkit:webkit:1.12.1")
+    implementation("androidx.media:media:1.8.0")
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
 }

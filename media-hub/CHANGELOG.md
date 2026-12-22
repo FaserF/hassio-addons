@@ -1,5 +1,77 @@
 # Changelog
 
+## 1.4.0 (2026-12-22)
+
+### ✨ New Features
+
+- **media-hub:** Add MQTT mutual discovery, Jellyfin/IPTV/Seerr broker, and launcher backups ([c01abeada](https://github.com/FaserF/hassio-addons/commit/c01abeada))
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Transcode HLS streams via ffmpeg, unify mobile player/dock stack, persist SSO-bound providers ([34113f523](https://github.com/FaserF/hassio-addons/commit/34113f523))
+
+### 🔧 Maintenance
+
+- **deps:** Update dependency androidx.appcompat:appcompat to v1.8.0 ([#1593](https://github.com/FaserF/hassio-addons/issues/1593)) ([0918e987f](https://github.com/FaserF/hassio-addons/commit/0918e987f))
+- **deps:** Update dependency androidx.media:media to v1.8.0 ([#1594](https://github.com/FaserF/hassio-addons/issues/1594)) ([4d40ebd89](https://github.com/FaserF/hassio-addons/commit/4d40ebd89))
+
+### 📦 Other Changes
+
+- Bump parse5 ([#1616](https://github.com/FaserF/hassio-addons/issues/1616)) ([7a8c9d374](https://github.com/FaserF/hassio-addons/commit/7a8c9d374))
+
+## 1.3.2 (2026-12-22)
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Transcode HLS streams via ffmpeg, unify mobile player/dock stack, persist SSO-bound providers ([34113f523](https://github.com/FaserF/hassio-addons/commit/34113f523))
+
+### 🔧 Maintenance
+
+- **deps:** Update dependency androidx.appcompat:appcompat to v1.8.0 ([#1593](https://github.com/FaserF/hassio-addons/issues/1593)) ([0918e987f](https://github.com/FaserF/hassio-addons/commit/0918e987f))
+- **deps:** Update dependency androidx.media:media to v1.8.0 ([#1594](https://github.com/FaserF/hassio-addons/issues/1594)) ([4d40ebd89](https://github.com/FaserF/hassio-addons/commit/4d40ebd89))
+
+### 📦 Other Changes
+
+- Bump parse5 ([#1616](https://github.com/FaserF/hassio-addons/issues/1616)) ([7a8c9d374](https://github.com/FaserF/hassio-addons/commit/7a8c9d374))
+
+## 1.3.1 (2026-12-22)
+
+### ✨ New Features
+
+- **media-hub:** Integrate centralized AIO Android auto-updater, WorkManager, and full ADB control router ([9b527935c](https://github.com/FaserF/hassio-addons/commit/9b527935c))
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Accept dotted audio.source for auto guest mode, animate NonLinearLoader, backoff TV QR poll ([144bd8114](https://github.com/FaserF/hassio-addons/commit/144bd8114))
+- **media-hub:** Pin core-ktx 1.15.0 and webkit 1.12.1 for compileSdk 35 / AGP 8.13 ([8c05841b6](https://github.com/FaserF/hassio-addons/commit/8c05841b6))
+
+### 🔧 Maintenance
+
+- **media-hub:** Rebuild dist bundle with v8.0.6 tokens ([eebf297d9](https://github.com/FaserF/hassio-addons/commit/eebf297d9))
+- **addons:** Sync vendored FaserF tokens to v8.0.6 in media-hub and whatsapp ([2dee92d70](https://github.com/FaserF/hassio-addons/commit/2dee92d70))
+
+## 1.3.0 (2026-12-21)
+
+### ✨ New Features
+
+- **media-hub:** Tabbed Settings with Store, 3-tab glass dock, upgraded UpdateBanner, NCS defaults, auto guest mode ([f1e760096](https://github.com/FaserF/hassio-addons/commit/f1e760096))
+- **addons:** Graduate 5 addons to stable, move epicgamesfree to .dev, sync v6.2 UI, fix whatsapp LID and antigravity cli_updater ([454277ac5](https://github.com/FaserF/hassio-addons/commit/454277ac5))
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Vendor pure @faserf/ui-core entry into web/src/shared for Docker build ([43b46774c](https://github.com/FaserF/hassio-addons/commit/43b46774c))
+- **media-hub:** Align vitest @faserf/ui-core aliases with vite config ([9b466011d](https://github.com/FaserF/hassio-addons/commit/9b466011d))
+- **media-hub:** Return native SSO handoff directly with Android intent fallback and dedupe login ([2b1af7666](https://github.com/FaserF/hassio-addons/commit/2b1af7666))
+
+### ♻️ Code Improvements
+
+- **media-hub:** Split SettingsView and exempt generated manifests (<=500L) ([c38bd09de](https://github.com/FaserF/hassio-addons/commit/c38bd09de))
+- Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
+
+### 🔧 Maintenance
+
+- Commit pending local quota_service and web dist updates ([071868504](https://github.com/FaserF/hassio-addons/commit/071868504))
+
 ## 1.2.6 (2026-12-21)
 
 ### ✨ New Features
@@ -15,6 +87,7 @@
 
 - ⬆️ Update dependency androidx.webkit:webkit to v1.18.0 ([#1582](https://github.com/FaserF/hassio-addons/issues/1582)) ([694e9d961](https://github.com/FaserF/hassio-addons/commit/694e9d961))
 - ⬆️ Update dependency androidx.core:core-ktx to v1.20.0 ([#1581](https://github.com/FaserF/hassio-addons/issues/1581)) ([9eb77ec49](https://github.com/FaserF/hassio-addons/commit/9eb77ec49))
+
 ## 1.2.5 (2026-12-21)
 
 ### ✨ New Features

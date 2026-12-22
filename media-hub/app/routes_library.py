@@ -10,6 +10,29 @@ from fastapi import APIRouter, Depends
 from .auth import AuthPrincipal
 from .search_normalizer import normalize_search_entries
 
+DEFAULT_NCS_TRACKS: list[dict[str, Any]] = [
+    {
+        "title": "On & On (feat. Daniel Levi)",
+        "artist": "Cartoon",
+        "subtitle": "NCS Release · Default Test Track",
+        "album": "NoCopyrightSounds",
+        "provider": "ncs_default",
+        "type": "track",
+        "duration_s": 208,
+        "artwork": "https://i.ytimg.com/vi/K4DyBUG242c/hqdefault.jpg",
+    },
+    {
+        "title": "Invincible",
+        "artist": "DEAF KEV",
+        "subtitle": "NCS Release · Default Test Track",
+        "album": "NoCopyrightSounds",
+        "provider": "ncs_default",
+        "type": "track",
+        "duration_s": 273,
+        "artwork": "https://i.ytimg.com/vi/J2X5mJ3HDYE/hqdefault.jpg",
+    },
+]
+
 
 def build_library_router(state: Any, get_user: Any, get_admin: Any) -> APIRouter:
     router = APIRouter()
@@ -74,6 +97,17 @@ def build_library_router(state: Any, get_user: Any, get_admin: Any) -> APIRouter
         if not shelves:
             await state.warm_extensions()
             shelves = await asyncio.to_thread(state.home_shelves)
+        has_ncs_shelf = any(str(s.get("id") or "") == "default-ncs-test" for s in shelves)
+        if not has_ncs_shelf and len(shelves) < 2:
+            shelves = [
+                {
+                    "id": "default-ncs-test",
+                    "title": "Quick Test · NCS Favorites",
+                    "layout": "featured",
+                    "items": [dict(t) for t in DEFAULT_NCS_TRACKS],
+                },
+                *shelves,
+            ]
         return {
             "shelves": shelves,
             "ui_look": state.extensions.active_ui_look(),

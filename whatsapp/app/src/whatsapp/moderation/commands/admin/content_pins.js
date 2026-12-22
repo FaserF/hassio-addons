@@ -1,0 +1,304 @@
+import { loadModerationStore, getGroupModerationConfig, saveModerationStore } from '../../store.js';
+import { reply } from '../../../actions.js';
+import { logger } from '../../../../logger.js';
+import {
+  syncWhatsAppPinToTelegram,
+  syncWhatsAppUnpinAllToTelegram,
+} from '../../../telegram/listener.js';
+import { gt } from '../../engine/translations.js';
+
+// Persist pinned messages to disk so !unpinall works across bot restarts.
+// Storage: moderation_store -> groups[groupId].pinned_messages -> { [msgId]: { id, participant, fromMe } }
+
+export function trackPinnedMessage(
+  groupId,
+  waMsgId,
+  participant = null,
+  fromMe = false,
+  text = ''
+) {
+  if (!groupId || !waMsgId) return;
+  try {
+    const store = loadModerationStore();
+    if (!store.groups[groupId]) store.groups[groupId] = getGroupModerationConfig(groupId);
+    if (!store.groups[groupId].pinned_messages) store.groups[groupId].pinned_messages = {};
+    store.groups[groupId].pinned_messages[waMsgId] = {
+      id: waMsgId,
+      participant: participant || null,
+      fromMe: Boolean(fromMe),
+      text: text || store.groups[groupId].pinned_messages[waMsgId]?.text || '',
+    };
+    saveModerationStore(store);
+  } catch (e) {
+    logger.debug(
+      { error: e.message, groupId, waMsgId },
+      'Failed to persist pinned message tracking'
+    );
+  }
+}
+
+export function untrackPinnedMessage(groupId, waMsgId) {
+  if (!groupId || !waMsgId) return;
+  try {
+    const store = loadModerationStore();
+    if (store.groups[groupId]?.pinned_messages) {
+      delete store.groups[groupId].pinned_messages[waMsgId];
+      saveModerationStore(store);
+    }
+  } catch (e) {
+    logger.debug(
+      { error: e.message, groupId, waMsgId },
+      'Failed to remove pinned message tracking'
+    );
+  }
+}
+
+export function getTrackedPinnedMessages(groupId) {
+  if (!groupId) return {};
+  try {
+    const store = loadModerationStore();
+    return store.groups[groupId]?.pinned_messages || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+export function clearTrackedPinnedMessages(groupId) {
+  if (!groupId) return;
+  try {
+    const store = loadModerationStore();
+    if (store.groups[groupId]) {
+      store.groups[groupId].pinned_messages = {};
+      saveModerationStore(store);
+    }
+  } catch (e) {
+    logger.debug({ error: e.message, groupId }, 'Failed to clear pinned message tracking');
+  }
+}
+
+export function registerPinCommands(registry) {
+  registry.register(
+    'pin',
+    async (session, groupId, userId, args, config, isAdminUser, rawMsg) => {
+      const quoted = rawMsg.message?.extendedTextMessage?.contextInfo;
+      if (!quoted?.stanzaId) {
+        await reply(
+          session,
+          groupId,
+          { text: gt(config, 'bot_replies.pin_reply_required') },
+          rawMsg
+        );
+        return;
+      }
+      try {
+        const pinKey = {
+          remoteJid: groupId,
+          id: quoted.stanzaId,
+          fromMe: quoted.participant ? false : true,
+          participant: quoted.participant,
+        };
+        await session.sock.sendMessage(groupId, {
+          pin: pinKey,
+          type: 1,
+          time: 604800,
+        });
+        const quotedText =
+          quoted.conversation ||
+          quoted.text ||
+          quoted.matchedText ||
+          quoted.caption ||
+          quoted.body ||
+          '';
+        trackPinnedMessage(
+          groupId,
+          quoted.stanzaId,
+          quoted.participant,
+          quoted.participant ? false : true,
+          quotedText
+        );
+        syncWhatsAppPinToTelegram(quoted.stanzaId, groupId, true, quotedText);
+        await reply(session, groupId, { text: gt(config, 'bot_replies.pin_success') }, rawMsg);
+      } catch (e) {
+        try {
+          await session.sock.sendMessage(groupId, {
+            pin: {
+              key: {
+                remoteJid: groupId,
+                id: quoted.stanzaId,
+                fromMe: quoted.participant ? false : true,
+                participant: quoted.participant,
+              },
+              type: 1,
+              time: 604800,
+            },
+          });
+          const quotedText =
+            quoted.conversation ||
+            quoted.text ||
+            quoted.matchedText ||
+            quoted.caption ||
+            quoted.body ||
+            '';
+          trackPinnedMessage(
+            groupId,
+            quoted.stanzaId,
+            quoted.participant,
+            quoted.participant ? false : true,
+            quotedText
+          );
+          syncWhatsAppPinToTelegram(quoted.stanzaId, groupId, true, quotedText);
+          await reply(session, groupId, { text: gt(config, 'bot_replies.pin_success') }, rawMsg);
+        } catch (e2) {
+          logger.warn({ error: e2.message, groupId }, 'Failed to pin message');
+          await reply(
+            session,
+            groupId,
+            { text: gt(config, 'bot_replies.pin_failed', { error: e2.message }) },
+            rawMsg
+          );
+        }
+      }
+    },
+    { adminOnly: true, help: 'Pin the replied-to message' }
+  );
+
+  registry.register(
+    'unpin',
+    async (session, groupId, userId, args, config, isAdminUser, rawMsg) => {
+      const quoted = rawMsg.message?.extendedTextMessage?.contextInfo;
+      if (!quoted?.stanzaId) {
+        await reply(
+          session,
+          groupId,
+          { text: gt(config, 'bot_replies.unpin_reply_required') },
+          rawMsg
+        );
+        return;
+      }
+      try {
+        const pinKey = {
+          remoteJid: groupId,
+          id: quoted.stanzaId,
+          fromMe: quoted.participant ? false : true,
+          participant: quoted.participant,
+        };
+        await session.sock.sendMessage(groupId, {
+          pin: pinKey,
+          type: 2,
+          time: 0,
+        });
+        untrackPinnedMessage(groupId, quoted.stanzaId);
+        syncWhatsAppPinToTelegram(quoted.stanzaId, groupId, false);
+        await reply(session, groupId, { text: gt(config, 'bot_replies.unpin_success') }, rawMsg);
+      } catch (e) {
+        try {
+          await session.sock.sendMessage(groupId, {
+            pin: {
+              key: {
+                remoteJid: groupId,
+                id: quoted.stanzaId,
+                fromMe: quoted.participant ? false : true,
+                participant: quoted.participant,
+              },
+              type: 2,
+              time: 0,
+            },
+          });
+          untrackPinnedMessage(groupId, quoted.stanzaId);
+          syncWhatsAppPinToTelegram(quoted.stanzaId, groupId, false);
+          await reply(session, groupId, { text: gt(config, 'bot_replies.unpin_success') }, rawMsg);
+        } catch (e2) {
+          logger.warn({ error: e2.message, groupId }, 'Failed to unpin message');
+          await reply(
+            session,
+            groupId,
+            { text: gt(config, 'bot_replies.unpin_failed', { error: e2.message }) },
+            rawMsg
+          );
+        }
+      }
+    },
+    { adminOnly: true, help: 'Unpin the replied-to message' }
+  );
+
+  registry.register(
+    'unpinall',
+    async (session, groupId, userId, args, config, isAdminUser, rawMsg) => {
+      try {
+        let unpinnedCount = 0;
+        const tracked = getTrackedPinnedMessages(groupId);
+        const pinnedEntries = Object.entries(tracked);
+        logger.info(
+          { groupId, pinnedCount: pinnedEntries.length },
+          '📌 unpinall: found tracked pins'
+        );
+
+        for (const [msgId, item] of pinnedEntries) {
+          try {
+            // Use pinInChatMessage proto format (type 2 = unpin) via sendMessage flat format
+            await session.sock.sendMessage(groupId, {
+              pin: {
+                remoteJid: groupId,
+                id: item.id || msgId,
+                fromMe: Boolean(item.fromMe),
+                ...(item.participant ? { participant: item.participant } : {}),
+              },
+              type: 2,
+              time: 0,
+            });
+            unpinnedCount++;
+            logger.info({ msgId, groupId }, '📌 unpinall: unpinned message');
+          } catch (err) {
+            // Fallback: nested key format
+            try {
+              await session.sock.sendMessage(groupId, {
+                pin: {
+                  key: {
+                    remoteJid: groupId,
+                    id: item.id || msgId,
+                    fromMe: Boolean(item.fromMe),
+                    ...(item.participant ? { participant: item.participant } : {}),
+                  },
+                  type: 2,
+                  time: 0,
+                },
+              });
+              unpinnedCount++;
+              logger.info({ msgId, groupId }, '📌 unpinall: unpinned message (fallback format)');
+            } catch (_e) {
+              logger.warn(
+                { msgId, error: _e?.message, groupId },
+                '📌 unpinall: failed to unpin message'
+              );
+            }
+          }
+          await new Promise((r) => setTimeout(r, 200));
+        }
+        clearTrackedPinnedMessages(groupId);
+
+        // Sync unpin-all to Telegram
+        syncWhatsAppUnpinAllToTelegram(groupId);
+        await reply(
+          session,
+          groupId,
+          {
+            text:
+              unpinnedCount > 0
+                ? gt(config, 'bot_replies.unpinall_success_count', { count: unpinnedCount })
+                : gt(config, 'bot_replies.unpinall_success'),
+          },
+          rawMsg
+        );
+      } catch (e) {
+        logger.warn({ error: e.message, groupId }, 'Failed to unpin all messages');
+        await reply(
+          session,
+          groupId,
+          { text: gt(config, 'bot_replies.unpinall_failed', { error: e.message }) },
+          rawMsg
+        );
+      }
+    },
+    { adminOnly: true, help: 'Unpin all pinned messages in the group' }
+  );
+}

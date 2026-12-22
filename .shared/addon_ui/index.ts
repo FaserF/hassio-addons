@@ -130,8 +130,36 @@ export {
   type FaserfRelativeOptions,
 } from "@faserf/ui-core";
 export { BentoKpiCard, type BentoKpiCardProps } from "./BentoKpiCard";
+export {
+  AreaTimeChart,
+  BarComparisonChart,
+  DonutAllocationChart,
+  Sparkline,
+  type AreaTimeChartProps,
+  type BarComparisonChartProps,
+  type DonutAllocationChartProps,
+  type SparklineProps,
+} from "./Charts";
 export { CommandPalette, type AddonCommandItem, type CommandPaletteProps } from "./CommandPalette";
+export { ConfirmModal, type ConfirmModalProps } from "./ConfirmModal";
+export { ErrorBoundary, type ErrorBoundaryProps } from "./ErrorBoundary";
+export {
+  IssueReporterModal,
+  redactReportText,
+  type IssueReporterModalProps,
+} from "./IssueReporterModal";
+export {
+  LogViewer,
+  type AddonLogEntry,
+  type AddonLogLevel,
+  type LogViewerProps,
+} from "./LogViewer";
+export { MeshBackdrop, type MeshBackdropProps } from "./MeshBackdrop";
 export { PrivacyValue, type PrivacyValueProps } from "./PrivacyValue";
+export { SecretTokenField, type SecretTokenFieldProps } from "./SecretTokenField";
 export { ToastBar, type ToastBarProps } from "./ToastBar";
+export { TreeExplorer, type TreeExplorerProps, type TreeNode } from "./TreeExplorer";
 export { TvShell, type TvNavItem } from "./TvShell";
+export { UnsavedChangesBanner, type UnsavedChangesBannerProps } from "./UnsavedChangesBanner";
 export { UpdateBanner, type PendingUpdateItem, type UpdateBannerProps } from "./UpdateBanner";
+export { initTelegramMiniAppChrome, usePwaInstall } from "./usePwaInstall";

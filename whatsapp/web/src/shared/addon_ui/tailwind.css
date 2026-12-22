@@ -1,0 +1,38 @@
+@import "tailwindcss";
+@source "./dist";
+@source "./";
+
+@theme inline {
+  --color-bg: var(--faserf-bg);
+  --color-surface: var(--faserf-surface);
+  --color-surface-2: var(--faserf-surface-2);
+  --color-surface-3: var(--faserf-surface-3);
+  --color-overlay: var(--faserf-overlay);
+  --color-text: var(--faserf-text);
+  --color-text-muted: var(--faserf-text-muted);
+  --color-text-subtle: var(--faserf-text-subtle);
+  --color-border: var(--faserf-border);
+  --color-border-strong: var(--faserf-border-strong);
+  --color-accent: var(--faserf-accent);
+  --color-accent-hover: var(--faserf-accent-hover);
+  --color-accent-active: var(--faserf-accent-active);
+  --color-accent-soft: var(--faserf-accent-soft);
+  --color-on-accent: var(--faserf-on-accent);
+  --color-accent-text: var(--faserf-accent-text);
+  --color-ok: var(--faserf-ok);
+  --color-warn: var(--faserf-warn);
+  --color-err: var(--faserf-err);
+  --color-info: var(--faserf-info);
+  --font-sans: var(--faserf-font-sans);
+  --font-mono: var(--faserf-font-mono);
+  --radius-xs: var(--faserf-radius-xs);
+  --radius-sm: var(--faserf-radius-sm);
+  --radius-md: var(--faserf-radius-md);
+  --radius-lg: var(--faserf-radius-lg);
+  --radius-xl: var(--faserf-radius-xl);
+  --radius-full: var(--faserf-radius-full);
+  --shadow-1: var(--faserf-shadow-1);
+  --shadow-2: var(--faserf-shadow-2);
+  --shadow-3: var(--faserf-shadow-3);
+  --shadow-4: var(--faserf-shadow-4);
+}

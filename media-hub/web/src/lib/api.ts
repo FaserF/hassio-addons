@@ -1,3 +1,5 @@
+import type { SchemaField } from "../shared/addon_ui";
+
 export interface TrackItem {
   title: string;
   artist: string;
@@ -23,7 +25,7 @@ export interface UiPrefs {
   mesh_backdrop: boolean;
   density: "comfortable" | "compact";
   animation_intensity: "full" | "reduced" | "off";
-  default_tab: "home" | "search" | "library" | "store";
+  default_tab: "home" | "search" | "library" | "store" | "settings";
   language: "en" | "de";
   gapless_preload: boolean;
   builtin_fallback: boolean;
@@ -93,6 +95,8 @@ export interface ExtensionSummary {
   actions?: string[];
   permissions?: string[];
   settings_count?: number;
+  settings?: Record<string, unknown>;
+  schema?: SchemaField[];
   sha256?: string;
   pending_update?: {
     version: string;

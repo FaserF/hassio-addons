@@ -46,8 +46,16 @@ if data.get("enableTerminalSandbox") is not False:
     tmp_path.replace(cfg_path)
 PY
 
-# Install HA smart-home harness without clobbering token-guard or config_sync_repo GEMINI.md
-if [ -d "${HARNESS_DIR}" ]; then
+# Install HA smart-home harness ONLY when enabled (default: true on HA node / Supervisor, false in standalone Docker)
+ENABLE_HA_HARNESS_VAL="${AGY_ENABLE_HA_HARNESS:-}"
+if [ -z "${ENABLE_HA_HARNESS_VAL}" ]; then
+	if [ -n "${SUPERVISOR_TOKEN:-}" ] || [ "${AGY_NODE:-}" = "ha" ]; then
+		ENABLE_HA_HARNESS_VAL="true"
+	else
+		ENABLE_HA_HARNESS_VAL="false"
+	fi
+fi
+if [ "${ENABLE_HA_HARNESS_VAL}" = "true" ] && [ -d "${HARNESS_DIR}" ]; then
 	[ -f "${HARNESS_DIR}/GEMINI.md" ] && cp -f "${HARNESS_DIR}/GEMINI.md" "${GEMINI_DIR}/config/rules/ha-harness.md"
 	[ -d "${HARNESS_DIR}/rules" ] && cp -Rf "${HARNESS_DIR}/rules/." "${GEMINI_DIR}/config/rules/"
 	[ -d "${HARNESS_DIR}/skills" ] && cp -Rf "${HARNESS_DIR}/skills/." "${GEMINI_DIR}/config/skills/"
@@ -57,6 +65,11 @@ if [ -d "${HARNESS_DIR}" ]; then
 	elif [ "${ENABLE_HOOKS_VAL}" != "true" ]; then
 		rm -f "${GEMINI_DIR}/config/hooks.json"
 	fi
+elif [ "${ENABLE_HA_HARNESS_VAL}" != "true" ]; then
+	rm -f "${GEMINI_DIR}/config/rules/ha-harness.md" "${GEMINI_DIR}/config/rules/ha-yaml-standards.md"
+	for _ha_skill in ha-automations ha-dashboards ha-device-control ha-diagnostics ha-helpers ha-notifications; do
+		rm -rf "${GEMINI_DIR}/config/skills/${_ha_skill}"
+	done
 fi
 
 # Auto-wire HA built-in MCP (/api/mcp) AND custom HA MCP / MCPHub without overwriting existing servers
@@ -161,7 +174,7 @@ elif enabled and sup_token and ha_mcp_tools_dir.is_dir():
             },
         }
         changed = True
-if "mcphub-ha" not in servers and _probe_mcp("http://mcphub:3000/mcp/home-assistant") in (200, 400, 405):
+if "mcphub-ha" not in servers and not os.environ.get("MCPHUB_URL", "").strip() and _probe_mcp("http://mcphub:3000/mcp/home-assistant") in (200, 400, 405):
     servers["mcphub-ha"] = {"disabled": False, "serverUrl": "http://mcphub:3000/mcp/home-assistant"}
     changed = True
 
@@ -169,18 +182,32 @@ if "mcphub-ha" not in servers and _probe_mcp("http://mcphub:3000/mcp/home-assist
 if os.environ.get("AGY_AUTO_SYNC_INTEGRATIONS", "true").lower() == "true":
     mcphub_url = os.environ.get("MCPHUB_URL", "").strip().rstrip("/")
     mcphub_key = os.environ.get("MCPHUB_API_KEY", "").strip()
+    smart_routing = os.environ.get("MCPHUB_SMART_ROUTING", "true").lower() == "true"
+    enable_agx_relay = os.environ.get("ENABLE_AGX_RELAY", "true").lower() == "true"
     if not mcphub_url and _probe_mcp("http://mcphub:3000/mcp") in (200, 400, 401, 405):
-        mcphub_url = "http://mcphub:3000/mcp"
+        mcphub_url = "http://mcphub:3000/mcp/$smart" if smart_routing else "http://mcphub:3000/mcp"
     if mcphub_url:
-        m_entry: dict = {"disabled": False, "serverUrl": mcphub_url if mcphub_url.endswith("/mcp") else f"{mcphub_url}/mcp"}
+        if "/mcp" in mcphub_url:
+            resolved_mcp = mcphub_url
+            mcphub_base = mcphub_url.split("/mcp", 1)[0]
+        else:
+            mcphub_base = mcphub_url
+            resolved_mcp = f"{mcphub_base}/mcp/$smart" if smart_routing else f"{mcphub_base}/mcp"
+        m_entry: dict = {"disabled": False, "serverUrl": resolved_mcp}
         if mcphub_key:
             m_entry["headers"] = {"Authorization": f"Bearer {mcphub_key}"}
         servers["mcphub"] = m_entry
+        if enable_agx_relay:
+            a_entry: dict = {"disabled": False, "serverUrl": f"{mcphub_base}/mcp/agx"}
+            if mcphub_key:
+                a_entry["headers"] = {"Authorization": f"Bearer {mcphub_key}"}
+            servers["agx"] = a_entry
         changed = True
 
     paseo_url = os.environ.get("PASEO_URL", "").strip().rstrip("/")
     paseo_key = os.environ.get("PASEO_API_KEY", "").strip()
-    if not paseo_url:
+    # Skip auto-adding redundant direct paseo when MCPHub is already configured
+    if not paseo_url and not mcphub_url:
         for cand in ("http://605cee21-paseo:6767", "http://edfe50eb-paseo:6767", "http://127.0.0.1:6767"):
             if _probe_mcp(f"{cand}/health") in (200, 401, 404):
                 paseo_url = cand

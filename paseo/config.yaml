@@ -1,6 +1,6 @@
 ---
 name: "Paseo"
-version: "0.4.0"
+version: "0.4.1"
 slug: "paseo"
 description: "Autonomous AI Code Studio & Web IDE powered by OmniRoute and OpenCode."
 url: "https://github.com/FaserF/hassio-addons/tree/master/paseo"
@@ -66,5 +66,5 @@ schema:
   max_memory_mb: "int?"
   cpu_priority: "list(normal|low|idle)?"
   log_level: "list(trace|debug|info|notice|warning|error|fatal)?"
-stage: "experimental"
+stage: experimental
 image: "ghcr.io/faserf/hassio-addons-paseo-{arch}"

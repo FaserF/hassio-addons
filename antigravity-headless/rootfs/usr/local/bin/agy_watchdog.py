@@ -164,6 +164,36 @@ def resume_conversation(
     }
 
 
+def try_claim_resume(
+    conv_id: str | None,
+    age_minutes: float | None,
+    *,
+    max_retries: int = 3,
+    cooldown_seconds: float = 600.0,
+    min_age_minutes: float = 2.0,
+    now: float | None = None,
+) -> bool:
+    """Atomically guard auto-resume with min-age, cooldown, and retry-cap limits."""
+    if not conv_id or age_minutes is None or float(age_minutes) < min_age_minutes:
+        return False
+    ts = time.time() if now is None else now
+    with _LOCK:
+        retries, last_ts = _RESUME_HISTORY.get(conv_id, (0, 0.0))
+        if retries >= max_retries or (ts - last_ts) < cooldown_seconds:
+            return False
+        _RESUME_HISTORY[conv_id] = (retries + 1, ts)
+        return True
+
+
+def reset_resume_history(conv_id: str | None = None) -> None:
+    """Clear auto-resume retry tracking (all entries or a single conversation)."""
+    with _LOCK:
+        if conv_id is None:
+            _RESUME_HISTORY.clear()
+        else:
+            _RESUME_HISTORY.pop(conv_id, None)
+
+
 def start_watchdog(
     cli_data_dir: Path,
     agent_activity_fn: Any,
@@ -194,13 +224,8 @@ def start_watchdog(
                 tasks = inspect_unfinished_tasks(cli_data_dir)
                 conv_id = tasks.get("unfinished_task_id")
                 age_min = tasks.get("unfinished_task_age_minutes")
-                if not conv_id or age_min is None or float(age_min) < 2.0:
+                if not try_claim_resume(conv_id, age_min):
                     continue
-                retries, last_ts = _RESUME_HISTORY.get(conv_id, (0, 0.0))
-                now = time.time()
-                if retries >= 3 or (now - last_ts) < 600:
-                    continue
-                _RESUME_HISTORY[conv_id] = (retries + 1, now)
                 resume_conversation(conv_id, trigger="watchdog")
             except Exception as exc:
                 LOG.debug("Watchdog iteration error: %s", exc)
