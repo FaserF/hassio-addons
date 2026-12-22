@@ -18,6 +18,7 @@
 ### 📦 Other Changes
 
 - Bump parse5 ([#1616](https://github.com/FaserF/hassio-addons/issues/1616)) ([7a8c9d374](https://github.com/FaserF/hassio-addons/commit/7a8c9d374))
+
 ## 1.3.2 (2026-12-22)
 
 ### 🐛 Bug Fixes
