@@ -21,6 +21,7 @@
 ### ♻️ Code Improvements
 
 - Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
+
 ## 3.2.1 (2026-12-20)
 
 > [!CAUTION]
