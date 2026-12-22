@@ -32,13 +32,13 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 ### Options
 
 ```yaml
-admin_email: ""
-admin_password: ""
+admin_email: ''
+admin_password: ''
 certfile: fullchain.pem
-db_host: ""
+db_host: ''
 db_mode: internal
 db_name: wiki
-db_password: ""
+db_password: ''
 db_port: 5432
 db_schema: wiki
 db_ssl: false

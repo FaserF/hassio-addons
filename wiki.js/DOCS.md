@@ -18,7 +18,7 @@ db_name: wiki
 db_user: wikijs
 db_schema: wiki
 admin_email: admin@example.com
-admin_password: "change-me"
+admin_password: 'change-me'
 log_level: info
 ssl: false
 ```
@@ -29,15 +29,15 @@ If `db_password` is left empty in `internal` mode, a random password is generate
 
 ```yaml
 db_mode: external
-db_host: "postgres.example.local"
+db_host: 'postgres.example.local'
 db_port: 5432
 db_name: wiki
 db_user: wikijs
-db_password: "your-db-password"
+db_password: 'your-db-password'
 db_schema: wiki
 db_ssl: false
 admin_email: admin@example.com
-admin_password: "change-me"
+admin_password: 'change-me'
 log_level: info
 ssl: false
 ```
