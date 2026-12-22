@@ -1,4 +1,37 @@
 configuration:
+  jellyfin_api_key:
+    name: Jellyfin API-Schlüssel
+    description: API-Schlüssel zur Authentifizierung bei Jellyfin.
+  jellyfin_iptv_enabled:
+    name: Jellyfin IPTV aktiviert
+    description: IPTV-Integration mit Jellyfin aktivieren.
+  jellyfin_url:
+    name: Jellyfin-URL
+    description: Basis-URL deines Jellyfin-Servers.
+  launcher_backup_max_count:
+    name: Maximale Anzahl Launcher-Backups
+    description: Maximale Anzahl aufzubewahrender Launcher-Konfigurationsbackups.
+  mqtt_discovery_enabled:
+    name: MQTT-Discovery aktiviert
+    description: Automatische Home Assistant MQTT-Erkennung aktivieren.
+  mqtt_topic_prefix:
+    name: MQTT-Topic-Präfix
+    description: Topic-Präfix für MQTT-Discovery- und Statusnachrichten.
+  oidc_allowed_emails:
+    name: Erlaubte OIDC-E-Mails
+    description: Kommagetrennte Liste erlaubter E-Mail-Adressen für OIDC.
+  oidc_allowed_groups:
+    name: Erlaubte OIDC-Gruppen
+    description: Kommagetrennte Liste erlaubter Gruppen für OIDC.
+  oidc_scopes:
+    name: OIDC-Scopes
+    description: Angeforderte OAuth/OIDC-Scopes beim Login.
+  seerr_api_key:
+    name: Seerr API-Schlüssel
+    description: API-Schlüssel zur Authentifizierung bei Overseerr/Jellyseerr.
+  seerr_url:
+    name: Seerr-URL
+    description: Basis-URL deiner Overseerr/Jellyseerr-Instanz.
   log_level:
     name: Log-Level
     description: Protokollierungsstufe für Media Hub und QuickJS-Worker.
