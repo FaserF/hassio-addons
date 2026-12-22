@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DependencyList } from "react";
 import {
   FaserfPerformanceEngine,
   NetworkSupervisor,
@@ -8,6 +8,12 @@ import {
   type NetworkSupervisorSnapshot,
   type PerformancePreference,
 } from "@faserf/pwa-core";
+import {
+  errorMessage,
+  resolveAsyncViewState,
+  type AsyncViewState,
+  type AsyncViewStatus,
+} from "@faserf/ui-core";
 
 export function usePerformanceEngine(initialPreference?: PerformancePreference) {
   const engine = useMemo(() => new FaserfPerformanceEngine({ initialPreference }), [initialPreference]);
@@ -323,4 +329,116 @@ export function useTableScrollIndicators(containerSelector = ".overflow-x-auto")
       globalThis.window?.removeEventListener("resize", attach);
     };
   }, [containerSelector]);
+}
+
+export interface UseAsyncViewOptions<T> {
+  isEmpty?: (data: T) => boolean;
+  immediate?: boolean;
+  emptyHeading?: string;
+  emptyDescription?: string;
+  emptyActionLabel?: string;
+  errorHeading?: string;
+  retryLabel?: string;
+}
+
+export interface UseAsyncViewResult<T> {
+  state: AsyncViewState<T>;
+  status: AsyncViewStatus;
+  loading: boolean;
+  error: string | null;
+  data: T | undefined;
+  retry: () => void;
+  reload: () => void;
+  setData: (next: T | null) => void;
+}
+
+/**
+ * Unified async data-view hook enforcing the 4-state contract:
+ * `loading` | `empty` | `error` (with `retry()`) | `data`.
+ */
+export function useAsyncView<T>(
+  fetcher: (signal: AbortSignal) => Promise<T>,
+  deps: DependencyList = [],
+  options: UseAsyncViewOptions<T> = {},
+): UseAsyncViewResult<T> {
+  const {
+    isEmpty,
+    immediate = true,
+    emptyHeading,
+    emptyDescription,
+    emptyActionLabel,
+    errorHeading,
+    retryLabel,
+  } = options;
+  const fetcherRef = useRef(fetcher);
+  fetcherRef.current = fetcher;
+  const isEmptyRef = useRef(isEmpty);
+  isEmptyRef.current = isEmpty;
+
+  const [loading, setLoading] = useState(immediate);
+  const [rawError, setRawError] = useState<unknown>(null);
+  const [data, setDataState] = useState<T | null | undefined>(undefined);
+  const [nonce, setNonce] = useState(0);
+
+  const retry = useCallback(() => {
+    setNonce((n) => n + 1);
+  }, []);
+
+  const setData = useCallback((next: T | null) => {
+    setRawError(null);
+    setLoading(false);
+    setDataState(next);
+  }, []);
+
+  useEffect(() => {
+    if (!immediate && nonce === 0) return;
+    const ctrl = new AbortController();
+    let active = true;
+    setLoading(true);
+    setRawError(null);
+    Promise.resolve()
+      .then(() => fetcherRef.current(ctrl.signal))
+      .then((result) => {
+        if (!active || ctrl.signal.aborted) return;
+        setDataState(result);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!active || ctrl.signal.aborted) return;
+        setRawError(err);
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+      ctrl.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [immediate, nonce, ...deps]);
+
+  const state = useMemo(
+    () =>
+      resolveAsyncViewState<T>({
+        loading,
+        error: rawError,
+        data,
+        isEmpty: isEmptyRef.current,
+        emptyHeading,
+        emptyDescription,
+        emptyActionLabel,
+        errorHeading,
+        retryLabel,
+      }),
+    [loading, rawError, data, emptyHeading, emptyDescription, emptyActionLabel, errorHeading, retryLabel],
+  );
+
+  return {
+    state,
+    status: state.status,
+    loading: state.status === "loading",
+    error: state.status === "error" ? errorMessage(state.error) : null,
+    data: state.status === "data" ? state.data : undefined,
+    retry,
+    reload: retry,
+    setData,
+  };
 }
