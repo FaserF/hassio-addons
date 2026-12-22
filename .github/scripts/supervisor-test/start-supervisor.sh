@@ -243,7 +243,7 @@ docker exec ha-supervisor-test ha resolution health-check ignore docker_gateway_
 docker exec ha-supervisor-test ha jobs options --ignore-conditions healthy || true
 
 # Dependencies
-if echo "$INGRESS_APPS" | grep -qE "wiki.js|wiki.js3|pterodactyl-panel|wordpress"; then
+if echo "$INGRESS_APPS" | grep -qE "wiki.js|pterodactyl-panel|wordpress"; then
 	echo "Installing Dependency: MariaDB (core_mariadb)..."
 	if ! docker exec ha-supervisor-test ha apps install core_mariadb; then
 		echo "⚠️ Failed to install core_mariadb"

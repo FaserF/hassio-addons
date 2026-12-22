@@ -6,7 +6,6 @@ Used across CI scripts, documentation generators, and README formatters.
 DEV_ADDONS: set[str] = {
     "solumati",
     "alivro",
-    "wiki.js3",
     "switchcraft",
     "epicgamesfree",
 }

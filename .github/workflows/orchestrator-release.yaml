@@ -60,7 +60,6 @@ env:
     solumati
     alivro
     Alivro
-    wiki.js3
     switchcraft
     vaultwarden-dev
   SAFE_LABELS: dependencies automerge

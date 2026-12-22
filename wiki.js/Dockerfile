@@ -1,53 +1,79 @@
 ARG BUILD_FROM=ghcr.io/hassio-addons/base:21.1.1
-ARG WIKIJS_VERSION=2.5.317
-FROM ghcr.io/requarks/wiki:${WIKIJS_VERSION} AS wiki_release
-
+ARG WIKIJS_VERSION=3.11.0
 # hadolint ignore=DL3006
-FROM ${BUILD_FROM}
+FROM ${BUILD_FROM} AS ha_base
+
+# Use official Wiki.js v3 image (Debian glibc + Node 26 + Puppeteer + tini)
+FROM ghcr.io/requarks/wiki:${WIKIJS_VERSION}
 ARG BUILD_DATE="unknown"
 
-# Install Node.js, Yarn and MariaDB client via APK
-# hadolint ignore=DL3018
+USER root
 
-ENV S6_CMD_WAIT_FOR_SERVICES=1
-
-# App metadata (injected by CI)
-ENV APP_VERSION="3.6.0"
+ENV APP_VERSION="4.0.0"
 ENV APP_NAME="Wiki.JS"
 ENV APP_SLUG="wiki.js"
 ENV APP_UNSUPPORTED="false"
+ENV WIKIJS_VERSION="3.11.0"
+ENV NODE_ENV="production"
+ENV PUPPETEER_CACHE_DIR="/wiki/.cache/puppeteer"
 
-RUN \
-    echo "https://dl-cdn.alpinelinux.org/alpine/v3.23/main" > /etc/apk/repositories \
-    && echo "https://dl-cdn.alpinelinux.org/alpine/v3.23/community" >> /etc/apk/repositories \
-    && apk add --no-cache musl musl-dev \
-    && apk upgrade --no-cache --available \
-    && apk add --no-cache libssl3 libcrypto3 nodejs npm yarn wget dos2unix mariadb-client git openssh-client pandoc libc6-compat
+# Copy bashio from Home Assistant base image so Supervisor helpers work cleanly
+COPY --from=ha_base /usr/bin/bashio /usr/bin/bashio
+COPY --from=ha_base /usr/lib/bashio /usr/lib/bashio
 
-WORKDIR /wiki
-COPY --from=wiki_release /wiki .
-
-# Extract and persist Wiki.js version for runtime banner
-RUN WIKIJS_VERSION=$(node -p "require('./package.json').version" 2>/dev/null || echo "unknown") && \
-    echo "WIKIJS_VERSION=${WIKIJS_VERSION}" >> /etc/environment && \
+# Install PostgreSQL 18 (via PGDG), MariaDB client (for v2 migration/backup), jq, gosu, dos2unix, wget
+# hadolint ignore=DL3008,DL4006
+RUN set -eux; \
+    apt-get update; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        dos2unix \
+        gnupg \
+        gosu \
+        jq \
+        lsb-release \
+        mariadb-client \
+        wget; \
+    install -d /usr/share/postgresql-common/pgdg; \
+    curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc; \
+    CODENAME="$(. /etc/os-release && echo "${VERSION_CODENAME}")"; \
+    echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${CODENAME}-pgdg main" \
+        > /etc/apt/sources.list.d/pgdg.list; \
+    apt-get update; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        postgresql-18 \
+        postgresql-client-18; \
+    rm -rf /var/lib/apt/lists/*; \
+    mkdir -p /run/postgresql /var/lib/postgresql/data /config /data; \
+    chown -R postgres:postgres /run/postgresql /var/lib/postgresql; \
+    chmod 2775 /run/postgresql; \
+    echo "WIKIJS_VERSION=$(node -p "require('/wiki/backend/package.json').version" 2>/dev/null || echo '3.11.0')" >> /etc/environment; \
     rm -f /wiki/config.sample.yml
 
-# Copy rootfs
-COPY rootfs /
+# Ensure PostgreSQL 18 binaries are on PATH
+ENV PATH="/usr/lib/postgresql/18/bin:${PATH}"
 
-COPY run.sh /
-RUN chmod a+x /run.sh \
-    && dos2unix /run.sh
-# Healthcheck (use wget since it's available in base image)
-HEALTHCHECK --interval=30s --timeout=15s --start-period=30s --retries=3 \
+# Copy rootfs (bashio helpers + modular startup & migration scripts)
+COPY rootfs /
+COPY run.sh /run.sh
+
+RUN find /usr/local/lib/wikijs /usr/lib/bashio -type f \( -name "*.sh" -o -name "*.mjs" \) -exec dos2unix {} + \
+    && find /usr/local/lib/wikijs -type f -name "*.sh" -exec chmod a+x {} + \
+    && dos2unix /run.sh \
+    && chmod a+x /run.sh
+
+WORKDIR /wiki
+
+HEALTHCHECK --interval=30s --timeout=15s --start-period=120s --retries=5 \
     CMD ["/bin/sh", "-c", "wget --spider -q http://127.0.0.1:3010/ || exit 1"]
 
-CMD [ "/run.sh" ]
+ENTRYPOINT ["tini", "-s", "--"]
+CMD ["/run.sh"]
 
-# Labels
 LABEL \
     org.opencontainers.image.title="Wiki.JS" \
-    org.opencontainers.image.description="The most powerful and extensible open source Wiki software" \
+    org.opencontainers.image.description="The most powerful and extensible open source Wiki software (Wiki.js v3 with PostgreSQL)" \
     org.opencontainers.image.vendor="FaserF's Home Assistant Apps" \
     org.opencontainers.image.authors="FaserF <https://github.com/FaserF>" \
     org.opencontainers.image.licenses="MIT" \

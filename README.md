@@ -80,8 +80,7 @@ The table below shows **all apps** in this repository, including unsupported one
 | **[Trade Republic](traderepublic)**                             | Headless Browser & Session Provider                                              | ❌     | 2026-08 |
 | **[Tuya Convert](.unsupported/tuya-convert)**                   | Flash Tuya devices OTA (Unsupported/Beta)                                        | ❌     | 2023-05 |
 | **[WhatsApp](whatsapp)**                                        | Home Assistant WhatsApp Backend                                                  | ✅     | 2026-01 |
-| **[Wiki.js](wiki.js)**                                          | Wiki.js (Stable)                                                                 | ✅     | 2023-05 |
-| **[Wiki.js V3](.dev/wiki.js3)**                                 | Wiki.js V3 (Beta)                                                                | ⚠️     | 2026-01 |
+| **[Wiki.js](wiki.js)**                                          | Wiki.js V3 (PostgreSQL, auto-migration from V2)                                  | ✅     | 2026-12 |
 | **[Wordpress](wordpress)**                                      | The most popular publication platform                                            | ⚠️     | 2026-01 |
 | **[xqrepack](.unsupported/xqrepack)**                           | MiWifi Firmware Modifier (Unsupported)                                           | ❌     | 2023-05 |
 

@@ -4,16 +4,46 @@ configuration:
     description: "Enables encrypted HTTPS connections."
   certfile:
     name: "Certificate File"
-    description: "Path to the SSL certificate file."
+    description: "Path to the SSL certificate file inside /ssl."
   keyfile:
     name: "Key File"
-    description: "Path to the private key file."
+    description: "Path to the private key file inside /ssl."
   log_level:
-    name: Log Level
+    name: "Log Level"
     description: "Controls the verbosity of the app logs."
+  db_mode:
+    name: "Database Mode"
+    description: "Choose 'internal' for the embedded PostgreSQL 18 server or 'external' for a remote PostgreSQL 17/18/19 database."
+  db_host:
+    name: "External PostgreSQL Host"
+    description: "Hostname or IP address of the external PostgreSQL server (required when db_mode is 'external')."
+  db_port:
+    name: "PostgreSQL Port"
+    description: "TCP port of the PostgreSQL server (default: 5432)."
+  db_name:
+    name: "Database Name"
+    description: "PostgreSQL database name for Wiki.js (default: wiki)."
+  db_user:
+    name: "Database User"
+    description: "PostgreSQL username for Wiki.js (default: wikijs)."
+  db_password:
+    name: "Database Password"
+    description: "PostgreSQL password. Required for external mode; auto-generated and persisted if empty in internal mode."
+  db_schema:
+    name: "Database Schema"
+    description: "PostgreSQL schema used by Wiki.js v3 (default: wiki)."
+  db_ssl:
+    name: "Database SSL"
+    description: "Enable TLS/SSL when connecting to an external PostgreSQL server."
+  admin_email:
+    name: "Initial Admin Email"
+    description: "Email address for the initial Wiki.js v3 administrator account (used on first boot)."
+  admin_password:
+    name: "Initial Admin Password"
+    description: "Password for the initial Wiki.js v3 administrator account (used on first boot)."
   reset_database:
     name: "Reset Database"
-    description: "Resets the database. CAUTION! Requires 'reset_database_confirm' to be enabled as well."
+    description: "Resets the database/schema after taking a backup. CAUTION! Requires 'reset_database_confirm'."
   reset_database_confirm:
     name: "Confirm Database Reset"
     description: "Additional confirmation for database reset. Must be enabled together with 'reset_database'."
