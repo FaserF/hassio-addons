@@ -122,5 +122,8 @@ configuration:
   local_admin_password:
     name: Lokales Admin-Passwort
     description: Optionales Fallback-Passwort für die Besitzer-Anmeldung in der eigenständigen PWA.
+  allow_guest_mode:
+    name: "Gastmodus erlauben"
+    description: "Erlaubt schreibgeschützten Gastzugriff ohne Authentifizierung."
 network:
   8198/tcp: Media Hub API, WebSocket & Audio-Stream
