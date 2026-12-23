@@ -29,5 +29,11 @@ configuration:
   log_level:
     name: "Log Level"
     description: "Controls the verbosity of add-on logging (info, debug, warning, error)."
+  mcphub_url:
+    name: "MCPHub URL"
+    description: "Optional base URL of an external MCPHub instance."
+  mcphub_api_key:
+    name: "MCPHub API Key"
+    description: "Optional API key for authenticating with the external MCPHub instance."
 network:
   6767/tcp: "Direct Web & MCP Agent API Port"
