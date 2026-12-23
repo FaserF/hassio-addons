@@ -15,7 +15,7 @@ android {
         versionName = (project.findProperty("VERSION_NAME") as String?) ?: "1.0.0"
         val baseUrl = (project.findProperty("BASE_URL") as String?) ?: "http://homeassistant.local:8198"
         buildConfigField("String", "DEFAULT_BASE_URL", "\"$baseUrl\"")
-        buildConfigField("String", "UPDATE_REPO", "\"FaserF/ha-revera\"")
+        buildConfigField("String", "UPDATE_REPO", "\"FaserF/ha-smarthome-launcher\"")
         buildConfigField("String", "UPDATE_ASSET_NAME", "\"revera-media-hub-aio.apk\"")
     }
 

@@ -265,7 +265,7 @@ export AUTO_INSTALL_INTEGRATION="$(bashio::config 'auto_install_integration' 'tr
 export GITHUB_TOKEN="$(bashio::config 'github_token' '')"
 export LOG_LEVEL="$(bashio::config 'log_level' 'info')"
 
-# Auto-install/update FaserF/ha-revera custom component
+# Auto-install/update FaserF/ha-smarthome-launcher custom component
 if [ -f "/etc/s6-overlay/s6-rc.d/media-hub/scripts/10-integration.sh" ]; then
     bash /etc/s6-overlay/s6-rc.d/media-hub/scripts/10-integration.sh || true
 fi

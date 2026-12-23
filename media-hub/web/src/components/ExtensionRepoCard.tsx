@@ -7,7 +7,7 @@ export const RECOMMENDED_REPOS = [
   { label: "lossless-flac-myspoti", url: "https://gitlab.com/solidsnakeater/lossless-flac-myspoti" },
   { label: "youtubemusic-myspoti", url: "https://gitlab.com/solidsnakeater/youtubemusic-myspoti" },
   { label: "orpheon-fresh-home", url: "https://github.com/VanshBhardwaj24/orpheon-fresh-home" },
-  { label: "ha-revera", url: "https://raw.githubusercontent.com/FaserF/ha-revera/main/revera_extensions/index.json" },
+  { label: "ha-smarthome-launcher", url: "https://raw.githubusercontent.com/FaserF/ha-smarthome-launcher/main/revera_extensions/index.json" },
 ];
 
 export interface StoreRepoInfo {
