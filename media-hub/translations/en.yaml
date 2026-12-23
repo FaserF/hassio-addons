@@ -64,7 +64,7 @@ configuration:
     description: Logging verbosity for Media Hub and QuickJS workers.
   auto_install_integration:
     name: Auto-install Integration
-    description: Automatically install and update the FaserF/ha-revera custom component.
+    description: Automatically install and update the FaserF/ha-smarthome-launcher custom component.
   github_token:
     name: GitHub Token
     description: Optional GitHub personal access token for higher API rate limits when checking extension repositories.

@@ -1,4 +1,4 @@
-"""Auto-installer/updater for FaserF/ha-revera custom integration in Home Assistant."""
+"""Auto-installer/updater for FaserF/ha-smarthome-launcher custom integration in Home Assistant."""
 
 from __future__ import annotations
 
@@ -13,7 +13,8 @@ import httpx
 
 _LOGGER = logging.getLogger("media_hub.integration_installer")
 
-_REPO = "FaserF/ha-revera"
+_REPO = "FaserF/ha-smarthome-launcher"
+_DOMAIN = "smarthome_launcher"
 _CANDIDATE_ROOTS = (Path("/config"), Path("/homeassistant"))
 
 
@@ -41,7 +42,7 @@ def _read_local_version(dest_dir: Path) -> str:
 
 
 async def ensure_ha_revera_integration(*, enabled: bool = True) -> dict[str, str]:
-    """Install or update FaserF/ha-revera into /config/custom_components/revera when enabled."""
+    """Install or update FaserF/ha-smarthome-launcher into /config/custom_components/smarthome_launcher."""
     if not enabled:
         return {"status": "disabled"}
 
@@ -49,7 +50,7 @@ async def ensure_ha_revera_integration(*, enabled: bool = True) -> dict[str, str
     if cc_dir is None:
         return {"status": "skipped", "reason": "No writable /config or /homeassistant directory"}
 
-    dest_dir = cc_dir / "revera"
+    dest_dir = cc_dir / _DOMAIN
     local_ver = _read_local_version(dest_dir)
     headers: dict[str, str] = {
         "Accept": "application/vnd.github+json",
@@ -85,16 +86,17 @@ async def ensure_ha_revera_integration(*, enabled: bool = True) -> dict[str, str
             dl = await client.get(zip_url, headers=headers)
             dl.raise_for_status()
 
+        prefix = f"/custom_components/{_DOMAIN}/"
         with zipfile.ZipFile(io.BytesIO(dl.content), "r") as zf:
-            members = [n for n in zf.namelist() if "/custom_components/revera/" in n and not n.endswith("/")]
+            members = [n for n in zf.namelist() if prefix in n and not n.endswith("/")]
             if not members:
-                return {"status": "skipped", "reason": "Archive missing custom_components/revera"}
-            tmp_dir = cc_dir / ".revera_tmp"
+                return {"status": "skipped", "reason": f"Archive missing custom_components/{_DOMAIN}"}
+            tmp_dir = cc_dir / f".{_DOMAIN}_tmp"
             if tmp_dir.exists():
                 shutil.rmtree(tmp_dir)
             tmp_dir.mkdir(parents=True, exist_ok=True)
             for member in members:
-                rel_path = member.split("/custom_components/revera/", 1)[1]
+                rel_path = member.split(prefix, 1)[1]
                 out_path = tmp_dir / rel_path
                 out_path.parent.mkdir(parents=True, exist_ok=True)
                 out_path.write_bytes(zf.read(member))
@@ -104,8 +106,8 @@ async def ensure_ha_revera_integration(*, enabled: bool = True) -> dict[str, str
             tmp_dir.rename(dest_dir)
 
         new_ver = _read_local_version(dest_dir)
-        _LOGGER.info("Installed/updated ha-revera integration (v%s) at %s", new_ver or "main", dest_dir)
+        _LOGGER.info("Installed/updated ha-smarthome-launcher integration (v%s) at %s", new_ver or "main", dest_dir)
         return {"status": "installed", "version": new_ver or tag or "main"}
     except Exception as exc:  # noqa: BLE001
-        _LOGGER.debug("ha-revera auto-install skipped: %s", exc)
+        _LOGGER.debug("ha-smarthome-launcher auto-install skipped: %s", exc)
         return {"status": "error", "detail": str(exc)}

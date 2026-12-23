@@ -10,7 +10,7 @@ from typing import Any
 
 import yaml
 
-__version__ = "1.0.0"
+__version__ = "8.8.0"
 
 _ECOSYSTEM_CONNECTOR_HINTS: tuple[tuple[str, str, str], ...] = (
     (
@@ -204,6 +204,7 @@ def _extract_cli_and_routes(repo_root: Path) -> tuple[list[str], list[str]]:
     routes: set[str] = set()
     skip_dirs = {
         ".git",
+        ".repo-template",
         ".venv",
         "venv",
         "node_modules",

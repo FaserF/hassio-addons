@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { apiFetch } from "../lib/api";
 
-export { ExtensionStorePanel as StorePanel, type StoreRepoInfo } from "./ExtensionStorePanel";
+export { LauncherStoreRedirectCard as StorePanel, type StoreRepoInfo } from "./LauncherStoreRedirectCard";
 
 interface LinkedProviderStatus {
   connected: boolean;
@@ -174,7 +174,7 @@ export function ProfileSheet({
             }}
             className="flex items-center justify-center gap-2 rounded-2xl bg-white/[0.08] px-3 py-3 text-xs font-semibold hover:bg-white/[0.14]"
           >
-            <Store className="h-4 w-4 text-[#1ed760]" /> Extension Store
+            <Store className="h-4 w-4 text-[#1ed760]" /> Launcher Store
           </button>
           <button
             onClick={() => {

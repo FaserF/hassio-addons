@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-23T16:57:51.041558",
+  "timestamp": "2026-12-23T20:14:15.896189",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -127,6 +127,9 @@
           "antigravity-headless/rootfs/opt/antigravity-api/config.py",
           "antigravity-headless/rootfs/opt/antigravity-api/insights_collector.py",
           "antigravity-headless/rootfs/opt/antigravity-api/main.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/mcp_core.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/mcp_server.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/mcp_tools.py",
           "antigravity-headless/rootfs/opt/antigravity-api/quota_cache_store.py",
           "antigravity-headless/rootfs/opt/antigravity-api/quota_cli_probe.py",
           "antigravity-headless/rootfs/opt/antigravity-api/quota_ranking.py",
@@ -134,6 +137,7 @@
           "antigravity-headless/rootfs/opt/antigravity-api/routers/__init__.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/blackice.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/hub_proxy.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/routers/mcp.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/quotanap.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/runtime.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/scrum.py",
@@ -149,6 +153,7 @@
           "antigravity-headless/rootfs/opt/antigravity-api/test_cluster_primary.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_fastapi_app.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_insights_collector.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/test_mcp_server.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_node_naming.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_omniroute_sync.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_quota_service.py",
@@ -444,15 +449,16 @@
       }
     },
     "media-hub": {
-      "name": "Revera Media Hub",
-      "version": "1.5.0",
-      "description": "Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI.",
+      "name": "Smart Home Launcher Hub",
+      "version": "2.0.0",
+      "description": "Unified Smart Home Launcher Super-App Hub (Web PWA, Telegram Mini App, Media Hub, Cinema, Smart Home, TV Remote, Hermes AI & Webhooks).",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-media-hub-{arch}",
       "files": {
         "core": [
           "media-hub/config.yaml",
           "media-hub/Dockerfile",
+          "media-hub/run.sh",
           "media-hub/build.yaml",
           "media-hub/CHANGELOG.md",
           "media-hub/README.md",

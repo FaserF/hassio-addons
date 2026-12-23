@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.0.0 (2026-12-23)
+
+### ✨ New Features
+
+- **media-hub:** Rebuild as thin Smart Home Launcher Hub wrapper v2.0.0 ([9932ca2f9](https://github.com/FaserF/hassio-addons/commit/9932ca2f9))
+- **media-hub:** Integrate OmniRoute AI music recommendations and playlist API ([fc250cc5a](https://github.com/FaserF/hassio-addons/commit/fc250cc5a))
+- **media-hub:** Add audio-prefs, tv/pair, and handoff routes with launcher hardening ([65e02026f](https://github.com/FaserF/hassio-addons/commit/65e02026f))
+- **media-hub:** Add offline sync outbox, extension bundle manifest, and android-tv deprecation ([#1623](https://github.com/FaserF/hassio-addons/issues/1623)) ([5ce6bead6](https://github.com/FaserF/hassio-addons/commit/5ce6bead6))
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Format AI music files, add pytest sys.path, and drop sk- prefix in tests ([dd446d659](https://github.com/FaserF/hassio-addons/commit/dd446d659))
+- **update:** Sync bash version normalizer fix from repo-template ([9218cea18](https://github.com/FaserF/hassio-addons/commit/9218cea18))
+- **media-hub:** Handle paho-mqtt v2 ReasonCode in _on_connect ([#1631](https://github.com/FaserF/hassio-addons/issues/1631)) ([4d468e6c4](https://github.com/FaserF/hassio-addons/commit/4d468e6c4))
+- **media-hub:** Copy web/package*.json in Dockerfile ([fe9d9c052](https://github.com/FaserF/hassio-addons/commit/fe9d9c052))
+- **media-hub:** Add missing allow_guest_mode German translation ([e31e373b7](https://github.com/FaserF/hassio-addons/commit/e31e373b7))
+- **media-hub:** Add missing allow_guest_mode English translation ([3749c5121](https://github.com/FaserF/hassio-addons/commit/3749c5121))
+- **update:** Source-safe integration installer honouring HA_CONFIG_ROOT ([7f977c526](https://github.com/FaserF/hassio-addons/commit/7f977c526))
+
+### 🎨 UI / Translations
+
+- **ui:** Migrate media-hub/web and whatsapp/web off vendored .shared to @faserf/* packages ([76e9e86ef](https://github.com/FaserF/hassio-addons/commit/76e9e86ef))
+
+### ♻️ Code Improvements
+
+- **update:** Unify companion integration installer and release cache ([9e70ce66b](https://github.com/FaserF/hassio-addons/commit/9e70ce66b))
+
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([0c2be7bf1](https://github.com/FaserF/hassio-addons/commit/0c2be7bf1))
+
 ## 1.5.0 (2026-12-23)
 
 - Manual release via Orchestrator

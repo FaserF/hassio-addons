@@ -132,9 +132,9 @@ export function HomeView({
                   <Sparkles className="h-4 w-4" />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-white">Enhance Home with Extensions</div>
+                  <div className="text-xs font-semibold text-white">Managed in SmartHome Launcher Store</div>
                   <div className="text-[11px] text-white/55">
-                    Install or sync <span className="text-white/80">orpheon-fresh-home</span> in Store for dynamic shelves
+                    Open Store to manage plugins, shelves &amp; audio extension sync
                   </div>
                 </div>
               </button>
@@ -154,7 +154,7 @@ export function HomeView({
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
                   {[
                     { title: "Search Any Song", sub: "Find tracks across plugins", action: onOpenSearch || onOpenStore, icon: Search },
-                    { title: "Extension Store", sub: "Manage Home & Audio sources", action: onOpenStore, icon: Disc3 },
+                    { title: "Launcher Store", sub: "Open SmartHome Launcher Store", action: onOpenStore, icon: Disc3 },
                   ].map((card) => {
                     const Icon = card.icon;
                     return (

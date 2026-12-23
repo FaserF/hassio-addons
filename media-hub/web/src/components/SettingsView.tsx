@@ -18,7 +18,7 @@ import {
   SettingToggle,
   SettingsSection,
 } from "@faserf/addon-ui";
-import { ExtensionStorePanel, type StoreRepoInfo } from "./ExtensionStorePanel";
+import { LauncherStoreRedirectCard, type StoreRepoInfo } from "./LauncherStoreRedirectCard";
 import { SettingsSystemTab } from "./SettingsSystemTab";
 
 export type SettingsSubTab = "appearance" | "playback" | "accounts" | "store" | "system";
@@ -370,55 +370,12 @@ export function SettingsView({
       )}
 
       {subTab === "store" && (
-        <ExtensionStorePanel
+        <LauncherStoreRedirectCard
           extensions={extensions}
           availableExtensions={availableExtensions}
           repos={repos}
           onRefresh={() => void onRefreshData()}
-          onAddRepo={async (url) => {
-            await apiFetch("/api/v1/extensions/repos", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ url }),
-            });
-            onNotify("Repository synced");
-            await onRefreshData();
-          }}
-          onUploadZip={async (file) => {
-            const fd = new FormData();
-            fd.append("file", file);
-            await apiFetch("/api/v1/extensions/upload", { method: "POST", body: fd });
-            onNotify("Extension installed");
-            await onRefreshData();
-          }}
-          onInstallExtension={async (id) => {
-            await apiFetch("/api/v1/extensions/install", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ id }),
-            });
-            onNotify(`Installed ${id}`);
-            await onRefreshData();
-          }}
-          onToggleExtension={async (id, enabled) => {
-            await apiFetch(`/api/v1/extensions/${id}/toggle?enabled=${enabled}`, { method: "POST" });
-            await onRefreshData();
-          }}
-          onApproveUpdate={async (id) => {
-            await apiFetch(`/api/v1/extensions/${id}/approve-update`, { method: "POST" });
-            onNotify("Extension updated");
-            await onRefreshData();
-          }}
-          onSkipUpdate={async (id) => {
-            await apiFetch(`/api/v1/extensions/${id}/skip-update`, { method: "POST" });
-            onNotify("Update skipped");
-            await onRefreshData();
-          }}
-          onToggleAutoUpdate={async (id, enabled) => {
-            await apiFetch(`/api/v1/extensions/${id}/auto-update?enabled=${enabled}`, { method: "POST" });
-            onNotify(enabled ? "Auto-update enabled" : "Auto-update disabled");
-            await onRefreshData();
-          }}
+          onNotify={onNotify}
         />
       )}
 

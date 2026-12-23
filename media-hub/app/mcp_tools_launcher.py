@@ -134,7 +134,12 @@ def register_launcher_and_ecosystem_tools(core: Any, state: Any) -> None:
                 "configured": True,
                 "query": query,
                 "items": [
-                    {"id": it.get("Id"), "name": it.get("Name"), "type": it.get("Type"), "year": it.get("ProductionYear")}
+                    {
+                        "id": it.get("Id"),
+                        "name": it.get("Name"),
+                        "type": it.get("Type"),
+                        "year": it.get("ProductionYear"),
+                    }
                     for it in items
                 ],
             }

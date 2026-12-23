@@ -31,7 +31,9 @@ def _fake_state(*, enabled: bool, token: str, read_only: bool = False) -> Simple
         dispatch_playback_command=AsyncMock(return_value={"ok": True}),
         query_private_bridge=AsyncMock(return_value=[]),
         cast=SimpleNamespace(list_devices=lambda: [{"name": "Living Room TV"}]),
-        together_rooms=SimpleNamespace(list_rooms=lambda: [], create_room=lambda *_a, **_k: SimpleNamespace(to_dict=lambda: {"id": "r1"})),
+        together_rooms=SimpleNamespace(
+            list_rooms=lambda: [], create_room=lambda *_a, **_k: SimpleNamespace(to_dict=lambda: {"id": "r1"})
+        ),
         group_sessions=SimpleNamespace(sessions={}),
         pass_receiver=SimpleNamespace(last_transfer=None),
         mqtt_companion=SimpleNamespace(status=lambda: {"connected": True}),

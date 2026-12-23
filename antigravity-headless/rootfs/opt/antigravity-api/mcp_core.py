@@ -53,8 +53,7 @@ class McpToolSpec:
         return {
             "name": self.name,
             "description": self.description,
-            "inputSchema": self.input_schema
-            or {"type": "object", "properties": {}, "additionalProperties": False},
+            "inputSchema": self.input_schema or {"type": "object", "properties": {}, "additionalProperties": False},
             "annotations": {
                 "readOnlyHint": self.read_only,
                 "destructiveHint": not self.read_only,
@@ -105,9 +104,7 @@ def _jsonrpc_result(req_id: Any, result: Any) -> dict[str, Any]:
     return {"jsonrpc": JSONRPC_VERSION, "id": req_id, "result": result}
 
 
-def _jsonrpc_error(
-    req_id: Any, code: int, message: str, data: Any = None
-) -> dict[str, Any]:
+def _jsonrpc_error(req_id: Any, code: int, message: str, data: Any = None) -> dict[str, Any]:
     err: dict[str, Any] = {"code": code, "message": redact_secrets(message)}
     if data is not None:
         err["data"] = data
@@ -169,11 +166,7 @@ class McpServerCore:
 
     def list_tools(self, *, read_only: bool = False) -> list[dict[str, Any]]:
         """Return tool descriptors, hiding mutating tools when read_only is True."""
-        return [
-            spec.to_descriptor()
-            for spec in self._tools.values()
-            if not read_only or spec.read_only
-        ]
+        return [spec.to_descriptor() for spec in self._tools.values() if not read_only or spec.read_only]
 
     @property
     def tool_names(self) -> list[str]:
@@ -242,9 +235,7 @@ class McpServerCore:
 
         if method == "tools/list":
             tools = self.list_tools(read_only=read_only)
-            return (
-                None if is_notification else _jsonrpc_result(req_id, {"tools": tools})
-            )
+            return None if is_notification else _jsonrpc_result(req_id, {"tools": tools})
 
         if method == "tools/call":
             return await self._call_tool(req_id, params, read_only=read_only)
@@ -265,9 +256,7 @@ class McpServerCore:
         if arguments is None:
             arguments = {}
         if not isinstance(arguments, dict):
-            return _jsonrpc_error(
-                req_id, -32602, "Invalid params: arguments must be an object"
-            )
+            return _jsonrpc_error(req_id, -32602, "Invalid params: arguments must be an object")
         spec = self._tools.get(name)
         if spec is None:
             return _jsonrpc_error(req_id, -32602, f"Unknown tool: {name}")
@@ -293,11 +282,7 @@ class McpServerCore:
             outcome = spec.handler(arguments)
             if inspect.isawaitable(outcome):
                 outcome = await outcome
-            text = (
-                outcome
-                if isinstance(outcome, str)
-                else json.dumps(outcome, ensure_ascii=False, default=str)
-            )
+            text = outcome if isinstance(outcome, str) else json.dumps(outcome, ensure_ascii=False, default=str)
             return _jsonrpc_result(
                 req_id,
                 {"content": [{"type": "text", "text": text}], "isError": False},

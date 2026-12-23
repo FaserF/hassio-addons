@@ -80,7 +80,7 @@ export function SettingsSystemTab({
           />
           <SettingRow
             title={hasUpdate ? `Update to ${nativeStatus?.latest_version}` : "Check GitHub Releases"}
-            subtitle={nativeStatus?.error || "Checks FaserF/ha-revera every 24 hours automatically"}
+            subtitle={nativeStatus?.error || "Checks FaserF/ha-smarthome-launcher every 24 hours automatically"}
             right={
               <div className="flex items-center gap-1.5">
                 <button
