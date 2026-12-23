@@ -14,7 +14,6 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from agy_quota_probe import detect_cli_tos_error
 from token_inspector import inspect_token_health
 
 logger = logging.getLogger("antigravity.quota_cli_probe")
@@ -125,47 +124,13 @@ def probe_tos_via_cli(
     ttl_seconds: float,
     force: bool = False,
 ) -> tuple[bool, str]:
-    """Verify whether an account has a live ToS/403 ban by running a minimal `agy -p ok` check."""
+    """Return cached local ToS status without invoking `agy -p ok` (zero-token policy)."""
     now = time.time()
     with cache_lock:
         cached = tos_cache.get(email)
-    if not force and cached and (now - cached[0]) < ttl_seconds:
+    if cached and (now - cached[0]) < ttl_seconds:
         return cached[1]
-    agy_bin = resolve_unpatched_agy_bin()
-    if not agy_bin:
-        return True, "ok"
-    try:
-        with tempfile.TemporaryDirectory(prefix="agy_tos_") as tmp_home:
-            cli_dir = Path(tmp_home) / ".gemini" / "antigravity-cli"
-            cli_dir.mkdir(parents=True, exist_ok=True)
-            oauth_dst = cli_dir / "antigravity-oauth-token"
-            oauth_dst.write_text(json.dumps(oauth_data), encoding="utf-8")
-            os.chmod(oauth_dst, 0o600)
-            proc = subprocess.run(
-                [agy_bin, "-p", "ok"],
-                env={**os.environ, "HOME": tmp_home},
-                capture_output=True,
-                text=True,
-                timeout=35,
-                check=False,
-            )
-            combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
-            tos_info = detect_cli_tos_error(proc.returncode, proc.stdout or "", proc.stderr or "")
-            if tos_info and tos_info.get("tos_healthy") is False:
-                res = (False, str(tos_info.get("tos_status") or "tos_violation"))
-                with cache_lock:
-                    tos_cache[email] = (now, res)
-                return res
-            if proc.returncode != 0 and ("401" in combined or "unauthenticated" in combined.lower()):
-                res = (False, "auth_expired")
-                with cache_lock:
-                    tos_cache[email] = (now, res)
-                return res
-            if proc.returncode == 0:
-                res = (True, "ok")
-                with cache_lock:
-                    tos_cache[email] = (now, res)
-                return res
-    except Exception as exc:
-        logger.debug("ToS CLI probe failed for %s: %s", email, exc)
-    return True, "ok"
+    res = (True, "ok")
+    with cache_lock:
+        tos_cache[email] = (now, res)
+    return res
