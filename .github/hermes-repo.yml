@@ -11,3 +11,5 @@ line_limit:
       reason: "Auto-generated design token data table synced from FaserF/repo-template."
     - path: antigravity-headless/rootfs/opt/antigravity-api/routers/status.py
       reason: Legacy status router pending modular split (511 lines)
+    - path: "antigravity-headless/rootfs/opt/antigravity-api/quota_service.py"
+      reason: "Legacy quota service module slightly over 500 lines (505 lines)"
