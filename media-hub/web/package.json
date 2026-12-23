@@ -30,7 +30,7 @@
     "jsdom": "^31.3.0",
     "typescript": "^5.7.2",
     "vite": "^6.0.6",
-    "vite-plugin-pwa": "^0.21.2",
+    "vite-plugin-pwa": "^1.0.0",
     "vitest": "^4.1.12",
     "@testing-library/dom": "^10.4.0"
   }
