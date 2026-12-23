@@ -269,7 +269,6 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
     asyncio.create_task(
         ensure_ha_revera_integration(
             enabled=bool(state.options.get("auto_install_integration", True)),
-            github_token=state.github_token,
         )
     )
     asyncio.create_task(state.cdp.ensure_connected())

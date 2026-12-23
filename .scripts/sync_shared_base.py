@@ -33,6 +33,13 @@ PWA_CORE_TARGETS = [
 SHELL_INSTALL_TARGETS = [
     REPO_ROOT / "media-hub" / "rootfs" / "usr" / "lib" / "bashio" / "10-integration-install.sh",
     REPO_ROOT / "whatsapp" / "rootfs" / "usr" / "lib" / "bashio" / "10-integration-install.sh",
+    REPO_ROOT / "ShieldDNS" / "rootfs" / "usr" / "lib" / "bashio" / "10-integration-install.sh",
+    REPO_ROOT / "AegisBot" / "rootfs" / "usr" / "lib" / "bashio" / "10-integration-install.sh",
+    REPO_ROOT / "apache2" / "rootfs" / "usr" / "lib" / "bashio" / "10-integration-install.sh",
+    REPO_ROOT / "apache2-minimal" / "rootfs" / "usr" / "lib" / "bashio" / "10-integration-install.sh",
+    REPO_ROOT / "apache2-minimal-mariadb" / "rootfs" / "usr" / "lib" / "bashio" / "10-integration-install.sh",
+    REPO_ROOT / "nginx" / "rootfs" / "usr" / "lib" / "bashio" / "10-integration-install.sh",
+    REPO_ROOT / ".dev" / "Alivro" / "rootfs" / "usr" / "lib" / "bashio" / "10-integration-install.sh",
 ]
 
 
