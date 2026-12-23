@@ -40,7 +40,7 @@ def _read_local_version(dest_dir: Path) -> str:
         return ""
 
 
-async def ensure_ha_revera_integration(*, enabled: bool = True, github_token: str = "") -> dict[str, str]:
+async def ensure_ha_revera_integration(*, enabled: bool = True) -> dict[str, str]:
     """Install or update FaserF/ha-revera into /config/custom_components/revera when enabled."""
     if not enabled:
         return {"status": "disabled"}
@@ -51,9 +51,11 @@ async def ensure_ha_revera_integration(*, enabled: bool = True, github_token: st
 
     dest_dir = cc_dir / "revera"
     local_ver = _read_local_version(dest_dir)
-    headers: dict[str, str] = {"Accept": "application/vnd.github+json", "User-Agent": "Revera-Media-Hub"}
-    if github_token:
-        headers["Authorization"] = f"Bearer {github_token}"
+    headers: dict[str, str] = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "faserf-update/8.4.0 (media-hub)",
+    }
 
     try:
         async with httpx.AsyncClient(timeout=20.0, follow_redirects=True) as client:

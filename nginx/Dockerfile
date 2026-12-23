@@ -31,6 +31,7 @@ RUN mkdir -p /run/nginx /var/log/nginx /var/lib/nginx \
     nginx${NGINX_VERSION:+=$NGINX_VERSION} \
     curl \
     jq \
+    unzip \
     rclone \
     fuse3 \
     samba \
