@@ -25,7 +25,7 @@ configuration:
     description: "Enable outbound webhook notifications for order executions, dividend payouts, and price threshold alerts."
   webhook_url:
     name: "Webhook URL"
-    description: "Target URL to send event payloads to (e.g. http://100.64.0.1:8090/api/webhook/traderepublic)."
+    description: "Target URL to send event payloads to (e.g. http://192.168.1.100:8090/api/webhook/traderepublic)."
   webhook_token:
     name: "Webhook Bearer Token"
     description: "Optional authorization token sent with webhook payloads."
