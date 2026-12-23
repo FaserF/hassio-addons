@@ -41,5 +41,20 @@ configuration:
   mcphub_api_key:
     name: "MCPHub API-Schlüssel"
     description: "Optionaler API-Schlüssel für die externe MCPHub-Instanz."
+  agy_url:
+    name: "Antigravity Gateway URL"
+    description: "Optionale URL des Antigravity-Gateways."
+  agy_api_key:
+    name: "Antigravity API-Schlüssel"
+    description: "Optionaler API-Schlüssel für das Antigravity-Gateway."
+  auto_sync_integrations:
+    name: "Integrationen automatisch synchronisieren"
+    description: "Synchronisiert Integrationen beim Start automatisch."
+  enable_ha_mcp:
+    name: "Home Assistant MCP aktivieren"
+    description: "Aktiviert die Integration des Home Assistant MCP-Servers."
+  github_token:
+    name: "GitHub Token"
+    description: "Optionales GitHub-Token für Repository-Zugriffe."
 network:
   6767/tcp: "Direkter Web- & MCP-Agent-API-Port"
