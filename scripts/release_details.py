@@ -72,7 +72,7 @@ def is_tag_prerelease(tag: str, channel: str, override_flag: str) -> bool:
         return override_flag == "true"
     if channel in ("rc", "beta", "nightly", "dev"):
         return True
-    return bool(re.search(r"(?:\d(?:b|a|rc)\d*$|-(?:beta|alpha|rc|dev|nightly))", tag, re.IGNORECASE))
+    return bool(re.search(r"(?:\d(?:b|a|rc)\d*$|[-.](?:beta|alpha|rc|dev|nightly))", tag, re.IGNORECASE))
 
 
 def choose_changelog_base(tags: list[str], target_tag: str, channel: str, re_release: bool) -> tuple[str, str]:

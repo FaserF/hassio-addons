@@ -48,8 +48,6 @@ jobs:
           node-version: "26"
           registry-url: "https://npm.pkg.github.com"
           scope: "@faserf"
-          cache: "npm"
-          cache-dependency-path: media-hub/web/package-lock.json
       - name: Typecheck, test & build 120Hz React 19 PWA
         working-directory: media-hub/web
         env:
@@ -69,8 +67,6 @@ jobs:
           node-version: "26"
           registry-url: "https://npm.pkg.github.com"
           scope: "@faserf"
-          cache: "npm"
-          cache-dependency-path: media-hub/web/package-lock.json
       - name: Install web deps & Playwright Chromium
         working-directory: media-hub/web
         env:

@@ -10,14 +10,16 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@faserf/addon-ui": "^8.2.0",
-    "@faserf/pwa-core": "^8.2.0",
-    "@faserf/tokens": "^8.2.0",
-    "@faserf/ui-core": "^8.2.0",
+    "@faserf/addon-ui": "^8.4.0",
+    "@faserf/pwa-core": "^8.4.0",
+    "@faserf/tokens": "^8.4.0",
+    "@faserf/ui-core": "^8.4.0",
+    "@faserf/update-client": "^8.4.0",
     "motion": "^15.0.3",
     "lucide-react": "^1.0.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "lit": "^3.3.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
@@ -28,7 +30,8 @@
     "jsdom": "^31.3.0",
     "typescript": "^5.7.2",
     "vite": "^6.0.6",
-    "vite-plugin-pwa": "^0.21.2",
-    "vitest": "^4.1.12"
+    "vite-plugin-pwa": "^1.0.0",
+    "vitest": "^4.1.12",
+    "@testing-library/dom": "^10.4.0"
   }
 }
