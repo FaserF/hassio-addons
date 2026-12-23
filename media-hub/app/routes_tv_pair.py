@@ -22,9 +22,7 @@ def build_tv_pair_router(state: Any, tv_pairing: TvPairingStore) -> APIRouter:
             return {"status": status}
         cookie = state.auth.issue_session_cookie(principal)
         device_token = state.auth.issue_device_token(principal, device_name="TV/Launcher")
-        response.set_cookie(
-            SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400
-        )
+        response.set_cookie(SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400)
         return {
             "status": "approved",
             "user_id": principal.user_id,

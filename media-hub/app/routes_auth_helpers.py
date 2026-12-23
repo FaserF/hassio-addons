@@ -74,11 +74,15 @@ def request_base_url(state: MediaHubState, request: Request) -> str:
         parsed_pub = urlparse(pub)
         if parsed_pub.scheme in ("http", "https") and parsed_pub.netloc:
             return pub
-    raw_proto = (request.headers.get("X-Forwarded-Proto") or request.url.scheme or "https").split(",")[0].strip().lower()
+    raw_proto = (
+        (request.headers.get("X-Forwarded-Proto") or request.url.scheme or "https").split(",")[0].strip().lower()
+    )
     proto = raw_proto if raw_proto in ("http", "https") else "https"
     raw_host = (
-        request.headers.get("X-Forwarded-Host") or request.headers.get("Host") or request.url.netloc or ""
-    ).split(",")[0].strip()
+        (request.headers.get("X-Forwarded-Host") or request.headers.get("Host") or request.url.netloc or "")
+        .split(",")[0]
+        .strip()
+    )
     host = raw_host.replace("\r", "").replace("\n", "").strip("/")
     if not host:
         port = int(getattr(state, "port", 8198) or 8198)
