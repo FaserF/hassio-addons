@@ -47,6 +47,7 @@ auto_sync_integrations: true
 auto_update_on_start: false
 check_update_on_start: true
 cluster_peers: ''
+cluster_primary_node: ''
 config_sync_repo: https://github.com/FaserF/Jarvis
 config_sync_subpath: fleet/antigravity-config
 cpu_priority: low
