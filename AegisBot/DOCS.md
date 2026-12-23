@@ -130,15 +130,15 @@ For dashboard authentication via GitHub:
 
 ```yaml
 version: 'latest'
-github_token: 'ghp_your_github_token_here'
-telegram_bot_token: '123456789:ABCdefGHIjklMNOpqrsTUVwxyz'
+github_token: '<your-github-token>'
+telegram_bot_token: '<your-telegram-bot-token>'
 telegram_bot_username: 'YourBotName'
 log_level: info
 database:
   postgresql_host: 'postgres'
   postgresql_port: 5432
   postgresql_user: 'aegisbot'
-  postgresql_password: 'change_me'
+  postgresql_password: '<your-db-password>'
   postgresql_database: 'aegisbot'
 omniroute_base_url: 'http://omniroute:20128/v1'
 project_name: 'AegisBot'
@@ -158,7 +158,7 @@ database:
   postgresql_host: 'postgres'
   postgresql_port: 5432
   postgresql_user: 'aegisbot'
-  postgresql_password: 'change_me'
+  postgresql_password: '<your-db-password>'
   postgresql_database: 'aegisbot'
 debug: true
 ```
