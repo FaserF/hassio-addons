@@ -1,6 +1,6 @@
 import { LitElement, css, html } from "lit";
 import { property, state } from "lit/decorators.js";
-import "./connector-badge";
+import "./connector-badge.js";
 
 export interface DiscoveredPeer {
   service: string;

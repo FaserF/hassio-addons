@@ -13,8 +13,16 @@ import yaml
 __version__ = "1.0.0"
 
 _ECOSYSTEM_CONNECTOR_HINTS: tuple[tuple[str, str, str], ...] = (
-    ("mqtt", "MQTT Discovery", "Zero-touch MQTT retained announcements (`mqtt-discovery-spec.json`)"),
-    ("zeroconf", "mDNS / Zeroconf", "Local service auto-discovery (`mutual-discovery-spec.json`)"),
+    (
+        "mqtt",
+        "MQTT Discovery",
+        "Zero-touch MQTT retained announcements (`mqtt-discovery-spec.json`)",
+    ),
+    (
+        "zeroconf",
+        "mDNS / Zeroconf",
+        "Local service auto-discovery (`mutual-discovery-spec.json`)",
+    ),
     ("ssdp", "SSDP", "Local UPnP/SSDP discovery"),
     ("hermes", "Hermes Agent", "Autonomous triage, chat & webhook bridge"),
     ("omniroute", "OmniRoute", "Unified LLM routing upstream"),
@@ -58,7 +66,9 @@ def detect_version(repo_root: Path) -> str:
                 return ver
     version_file = repo_root / "VERSION"
     if version_file.is_file():
-        ver = version_file.read_text(encoding="utf-8-sig").strip().splitlines()[0].strip()
+        ver = (
+            version_file.read_text(encoding="utf-8-sig").strip().splitlines()[0].strip()
+        )
         if ver:
             return ver
     addon_cfg = _read_yaml(repo_root / "config.yaml")
@@ -69,7 +79,9 @@ def detect_version(repo_root: Path) -> str:
         return str(pkg["version"]).strip()
     pyproj = repo_root / "pyproject.toml"
     if pyproj.is_file():
-        m = re.search(r'(?m)^\s*version\s*=\s*"([^"]+)"', pyproj.read_text(encoding="utf-8-sig"))
+        m = re.search(
+            r'(?m)^\s*version\s*=\s*"([^"]+)"', pyproj.read_text(encoding="utf-8-sig")
+        )
         if m:
             return m.group(1).strip()
     return ""
@@ -145,7 +157,11 @@ def _extract_ha_metadata(repo_root: Path) -> dict[str, Any]:
 
     service_names = sorted(services.keys()) if isinstance(services, dict) else []
     errors_map = (strings.get("config") or {}).get("error") or {}
-    error_notes = [f"`{k}`: {v}" for k, v in sorted(errors_map.items()) if isinstance(v, str) and v.strip()]
+    error_notes = [
+        f"`{k}`: {v}"
+        for k, v in sorted(errors_map.items())
+        if isinstance(v, str) and v.strip()
+    ]
     return {
         "domain": str(manifest.get("domain") or comp_dir.name),
         "name": str(manifest.get("name") or comp_dir.name),
@@ -164,10 +180,8 @@ def _extract_addon_metadata(repo_root: Path) -> dict[str, Any]:
     cfg = _read_yaml(cfg_path)
     if not cfg or "slug" not in cfg:
         return {}
-    raw_options = cfg.get("options")
-    options: dict[str, Any] = raw_options if isinstance(raw_options, dict) else {}
-    raw_schema = cfg.get("schema")
-    schema: dict[str, Any] = raw_schema if isinstance(raw_schema, dict) else {}
+    options = cfg.get("options") if isinstance(cfg.get("options"), dict) else {}
+    schema = cfg.get("schema") if isinstance(cfg.get("schema"), dict) else {}
     rows: list[dict[str, str]] = []
     for key in sorted(set(options.keys()) | set(schema.keys())):
         rows.append(
@@ -175,7 +189,9 @@ def _extract_addon_metadata(repo_root: Path) -> dict[str, Any]:
                 "key": str(key),
                 "scope": "addon",
                 "type": str(schema.get(key, "auto")),
-                "description": f"Default: `{options[key]}`" if key in options else "Required add-on option",
+                "description": f"Default: `{options[key]}`"
+                if key in options
+                else "Required add-on option",
             }
         )
     ports = cfg.get("ports") if isinstance(cfg.get("ports"), dict) else {}
@@ -232,7 +248,9 @@ def _extract_cli_and_routes(repo_root: Path) -> tuple[list[str], list[str]]:
     return sorted(flags)[:20], sorted(routes)[:25]
 
 
-def _detect_connectors(repo_root: Path, cfg: dict[str, Any], ha_meta: dict[str, Any]) -> list[dict[str, str]]:
+def _detect_connectors(
+    repo_root: Path, cfg: dict[str, Any], ha_meta: dict[str, Any]
+) -> list[dict[str, str]]:
     explicit = cfg.get("connectors")
     if isinstance(explicit, list) and explicit:
         out: list[dict[str, str]] = []
@@ -253,7 +271,9 @@ def _detect_connectors(repo_root: Path, cfg: dict[str, Any], ha_meta: dict[str, 
     found: list[dict[str, str]] = []
     for needle, label, desc in _ECOSYSTEM_CONNECTOR_HINTS:
         if needle in corpus:
-            found.append({"name": label, "protocol": "auto-discovery", "description": desc})
+            found.append(
+                {"name": label, "protocol": "auto-discovery", "description": desc}
+            )
     if not found and str(cfg.get("type") or "") in ("ha-integration", "ha-addon"):
         found.append(
             {
@@ -278,12 +298,23 @@ def introspect_repo(repo_root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
     if isinstance(cfg.get("prerequisites"), list) and cfg["prerequisites"]:
         prereqs = [str(p) for p in cfg["prerequisites"]]
     elif repo_type == "ha-integration":
-        min_ha = str((cfg.get("ha_integration") or {}).get("min_ha_version") or "2025.1.0")
-        prereqs = [f"Home Assistant `{min_ha}+`", "HACS / Home Assistant Marketplace (recommended) or manual copy"]
+        min_ha = str(
+            (cfg.get("ha_integration") or {}).get("min_ha_version") or "2025.1.0"
+        )
+        prereqs = [
+            f"Home Assistant `{min_ha}+`",
+            "HACS / Home Assistant Marketplace (recommended) or manual copy",
+        ]
     elif repo_type == "ha-addon":
-        prereqs = ["Home Assistant OS or Supervised installation", "Supervisor Add-on Repository access"]
+        prereqs = [
+            "Home Assistant OS or Supervised installation",
+            "Supervisor Add-on Repository access",
+        ]
     elif repo_type == "jellyfin-plugin":
-        prereqs = ["Jellyfin Server 10.9+ (or compatible fork)", ".NET 8 SDK (only when building from source)"]
+        prereqs = [
+            "Jellyfin Server 10.9+ (or compatible fork)",
+            ".NET 8 SDK (only when building from source)",
+        ]
     elif repo_type == "go":
         prereqs = ["Go 1.22+ (when building from source)"]
     elif repo_type == "python":
