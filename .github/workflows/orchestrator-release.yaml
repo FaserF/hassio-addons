@@ -50,7 +50,6 @@ on:
     branches:
       - master
     paths:
-      - "**/config.yaml"
       - ".github/workflows/orchestrator-release.yaml"
 
 env:
