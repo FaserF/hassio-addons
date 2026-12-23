@@ -25,7 +25,20 @@ Curated Home Assistant Supervisor Add-ons — browse the full catalog of all int
 | [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
 <!-- readme:header-end -->
 
-<!-- readme:auto-start -->
+<!-- readme:custom-start -->
+<!-- readme:header-start -->
+<!-- ha-marketplace:exclude-start -->
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=41bdf5&height=200&section=header&text=FaserF%20Home%20Assistant%20Apps%20%28Add-ons%29&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Curated%20Home%20Assistant%20Supervisor%20Add-ons%20%E2%80%94%20browse%20the%20full%20catalog%20of%20all%20integrations...&descAlignY=68&descSize=18" alt="FaserF Home Assistant Apps (Add-ons) Banner" width="100%">
+</p>
+<!-- ha-marketplace:exclude-end -->
+
+# FaserF Home Assistant Apps (Add-ons)
+
+<!-- ha-marketplace:exclude-start -->
+<!-- ha-marketplace:exclude-end -->
+
+Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & add-ons at fabiseitz.de/ha.
 
 ## 🏗️ Architecture Overview
 
@@ -88,6 +101,9 @@ Curated Home Assistant Supervisor Add-ons — browse the full catalog of all int
 - Open an issue at `https://github.com/FaserF/hassio-addons/issues` with redacted diagnostics.
 
 <!-- readme:auto-end -->
+
+<!-- readme:install-start -->
+<!-- readme:custom-end -->
 
 <!-- readme:install-start -->
 ## 📦 Installation
