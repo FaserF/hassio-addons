@@ -76,18 +76,27 @@ easy-to-install Home Assistant App.
 
 ### Database Configuration
 
-**database.type**: Database backend (default: `sqlite`)
+**PostgreSQL + `pgvector` is required exclusively** (SQLite is no longer supported).
 
-- `sqlite`: Simple embedded database (recommended for most users)
-- `postgresql`: External PostgreSQL server (for advanced setups)
-
-When using PostgreSQL, configure:
+Configure external PostgreSQL credentials under `database`:
 
 - **postgresql_host**: Database server hostname
-- **postgresql_port**: Database server port (default: 5432)
+- **postgresql_port**: Database server port (default: `5432`)
 - **postgresql_user**: Database username
 - **postgresql_password**: Database password
-- **postgresql_database**: Database name
+- **postgresql_database**: Database name (default: `aegisbot`)
+
+### OmniRoute AI Cascades & Safety
+
+- **omniroute_base_url**: OpenAI-compatible OmniRoute gateway URL
+- **omniroute_api_key**: API key for OmniRoute
+- **ai_cascade_***: Model cascade aliases (`auto/fast`, `auto/smart`, `reasoning-latest`, `auto/coding`, `security-threat-cascade`, `vision-cascade`, `stt-latest`, `embed-latest`)
+- **mcp_enabled**: Enable built-in MCP server (default: `true`)
+- **outbound_blocked_chat_ids**: Comma-separated chat IDs blocked from automated outbound actions
+
+### Zero-Token Frontend Build Fallback
+
+During image builds, if `NODE_AUTH_TOKEN` / `github_token` is not supplied, the frontend build automatically falls back to public `FaserF/repo-template@v8` for `@faserf/*` UI assets.
 
 ### Application Settings
 
@@ -126,7 +135,12 @@ telegram_bot_token: '123456789:ABCdefGHIjklMNOpqrsTUVwxyz'
 telegram_bot_username: 'YourBotName'
 log_level: info
 database:
-  type: sqlite
+  postgresql_host: 'postgres'
+  postgresql_port: 5432
+  postgresql_user: 'aegisbot'
+  postgresql_password: 'change_me'
+  postgresql_database: 'aegisbot'
+omniroute_base_url: 'http://omniroute:20128/v1'
 project_name: 'AegisBot'
 debug: false
 ```
@@ -141,7 +155,11 @@ telegram_bot_token: '123456789:ABCdefGHIjklMNOpqrsTUVwxyz'
 telegram_bot_username: 'YourBotName'
 log_level: debug
 database:
-  type: sqlite
+  postgresql_host: 'postgres'
+  postgresql_port: 5432
+  postgresql_user: 'aegisbot'
+  postgresql_password: 'change_me'
+  postgresql_database: 'aegisbot'
 debug: true
 ```
 
@@ -167,7 +185,7 @@ This Add-on uses **`host_network: true`** by default.
 This app uses the following folders:
 
 - `/data`: Used for persistent storage of the AegisBot application data, including:
-  - `database/`: SQLite database file.
+  - `logs/`: Application log files (`aegisbot.log`).
   - `plugins/`: Custom plugins for the bot.
   - `uploads/`: Files uploaded through the bot.
   - `.secret_key`: Automatically generated encryption key.

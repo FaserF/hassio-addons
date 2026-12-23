@@ -25,6 +25,8 @@
 
 Professional Telegram Group Defender powered by **PostgreSQL + pgvector** (hybrid semantic + full-text knowledge base) and **OmniRoute AI cascades** for automated moderation, antispam, and community management.
 
+Builds support a **zero-token `FaserF/repo-template@v8` fallback** for `@faserf/*` frontend assets when `NODE_AUTH_TOKEN` / `github_token` is not provided.
+
 ---
 
 ## ⚙️ Configuration

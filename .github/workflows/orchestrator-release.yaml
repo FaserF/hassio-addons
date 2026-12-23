@@ -456,7 +456,7 @@ jobs:
     name: 🧪 HA Dev Live Test
     needs: [detect, release]
     if: always() && needs.release.result == 'success'
-    uses: ./.github/workflows/reusable-ha-dev-live-test.yml
+    uses: FaserF/repo-template/.github/workflows/reusable-ha-dev-live-test.yml@v8
     with:
       target_type: addon
       repo_name: ${{ github.repository }}

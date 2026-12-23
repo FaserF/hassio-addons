@@ -39,7 +39,6 @@ frontend:
   mode: addon-ui
 keep_local_workflows:
   - agy-e2e.yml
-  - codeql.yaml
   - media-hub-ci.yaml
   - notify-fabiseitz-catalog.yml
   - orchestrator-autofix.yaml
@@ -64,7 +63,6 @@ keep_local_workflows:
   - orchestrator-workflow-monitor.yaml
   - orchestrator-yearly-update.yaml
   - release-tv-apk.yaml
-  - reusable-ha-dev-live-test.yml
   - revera-spec-sync.yaml
   - sync-readme.yaml
   - toggle-addon-support.yaml
