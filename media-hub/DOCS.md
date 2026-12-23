@@ -24,3 +24,12 @@
 ## Optional OIDC SSO
 
 HA Ingress remains untouched. For external exposure, set `oidc_enabled: true`, `oidc_force_sso: false`, `oidc_seamless_sso: true`, `oidc_issuer_url`, `oidc_client_id`, `oidc_client_secret`, and `local_admin_password` for local break-glass fallback.
+
+## Android TV & Mobile Client (Deprecation Notice)
+
+> **Deprecated**: The standalone `media-hub/android-tv/` companion APK (`de.fabiseitz.mediahub`) is superseded by **`FaserF/smarthome-launcher`** (`de.fabiseitz.launcher`), which provides the unified 6-tab Google TV + Pixel Phone shell, Dual-Deck Media3 engine, autonomous QuickJS runtime, Android Auto `CarAppService`, and native Hermes suite.
+
+## Offline Outbox & Extension Sync APIs
+
+- `POST /api/v1/sync/outbox` — Idempotent batch replay for queued client mutations (`LIKE`, `UNLIKE`, `PLAYLIST_ADD`, `PLAYLIST_REMOVE`, `HISTORY_SCROBBLE`, `QUEUE_SAVE`, `EQ_PRESET`).
+- `GET /api/v1/extensions/bundle-manifest` — Exports enabled extension scripts, action lists, SHA-256 hashes, and area priorities for offline client execution.
