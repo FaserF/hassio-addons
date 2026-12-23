@@ -33,7 +33,7 @@ db_host: 'postgres.example.local'
 db_port: 5432
 db_name: wiki
 db_user: wikijs
-db_password: 'your-db-password'
+db_password: 'REDACTED_SECRET_6ee4c873'
 db_schema: wiki
 db_ssl: false
 admin_email: admin@example.com
