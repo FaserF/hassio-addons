@@ -3,6 +3,7 @@
 ## 1.5.0 (2026-12-23)
 
 - Manual release via Orchestrator
+
 ## 1.4.0 (2026-12-22)
 
 ### ✨ New Features
