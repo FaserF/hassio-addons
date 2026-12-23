@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.4.1 (2026-12-23)
+
+### ✨ New Features
+
+- **ha-test-instance:** Add non-destructive /verify-flows and /restart endpoints (v1.4.0) ([232bb0609](https://github.com/FaserF/hassio-addons/commit/232bb0609))
+- **homeassistant-test-instance:** Add automated theme-independent DEV visual branding ([0618ae05f](https://github.com/FaserF/hassio-addons/commit/0618ae05f))
+
+### 🐛 Bug Fixes
+
+- **addons:** Resolve mypy, wiki.js SIGTERM, ha-test role, and DBF promise/worker loop ([4bb70543c](https://github.com/FaserF/hassio-addons/commit/4bb70543c))
+- **homeassistant-test-instance:** Derive DEV name dynamically and remove Smart Life references ([f6c6d88ca](https://github.com/FaserF/hassio-addons/commit/f6c6d88ca))
+
+### ♻️ Code Improvements
+
+- **ha-dev:** Split dev_control_server helpers under 500-line limit ([c6a9dcbad](https://github.com/FaserF/hassio-addons/commit/c6a9dcbad))
+- Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
+
+### 🔧 Maintenance
+
+- **deps:** Update ghcr.io/hassio-addons/base docker tag to v22 ([#1597](https://github.com/FaserF/hassio-addons/issues/1597)) ([7ac59f742](https://github.com/FaserF/hassio-addons/commit/7ac59f742))
+
 ## 1.4.0 (2026-12-21)
 
 ### ✨ New Features
