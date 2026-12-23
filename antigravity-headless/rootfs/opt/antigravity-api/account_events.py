@@ -257,7 +257,9 @@ def build_accounts_overview(
             if nf not in nodes:
                 continue
         if qf:
-            hay = " ".join(str(it.get(k) or "") for k in ("email", "name", "plan_tier", "tier_badge", "provider")).lower()
+            hay = " ".join(
+                str(it.get(k) or "") for k in ("email", "name", "plan_tier", "tier_badge", "provider")
+            ).lower()
             if qf not in hay:
                 continue
         filtered.append(it)
