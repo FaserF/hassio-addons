@@ -33,8 +33,7 @@ Curated Home Assistant Supervisor Add-ons — browse the full catalog of all int
 
 - **Type:** `ha-addon`
 - **Repository:** `https://github.com/FaserF/hassio-addons`
-- **Detected API Endpoints:** 2 route(s)
-- **Detected CLI Flags:** 20 option(s)
+- **Detected CLI Flags:** 10 option(s)
 
 ## 📋 Prerequisites
 
@@ -50,30 +49,16 @@ Curated Home Assistant Supervisor Add-ons — browse the full catalog of all int
 
 | Flag | Scope | Type | Description |
 | :--- | :--- | :--- | :--- |
-| `--addon` | `cli` | `option` | Detected CLI option |
-| `--addon-slug` | `cli` | `option` | Detected CLI option |
-| `--app` | `cli` | `option` | Detected CLI option |
-| `--changelog` | `cli` | `option` | Detected CLI option |
-| `--changelog-only` | `cli` | `option` | Detected CLI option |
-| `--check` | `cli` | `option` | Detected CLI option |
-| `--dev` | `cli` | `option` | Detected CLI option |
-| `--dry-run` | `cli` | `option` | Detected CLI option |
-| `--fix` | `cli` | `option` | Detected CLI option |
-| `--from-template` | `cli` | `option` | Detected CLI option |
-| `--list` | `cli` | `option` | Detected CLI option |
-| `--mcp-config` | `cli` | `option` | Detected CLI option |
-| `--message` | `cli` | `option` | Detected CLI option |
-| `--no-api` | `cli` | `option` | Detected CLI option |
-| `--out-file` | `cli` | `option` | Detected CLI option |
-| `--port` | `cli` | `option` | Detected CLI option |
-| `--publish` | `cli` | `option` | Detected CLI option |
-| `--reason` | `cli` | `option` | Detected CLI option |
-| `--replacement-url` | `cli` | `option` | Detected CLI option |
-| `--service-name` | `cli` | `option` | Detected CLI option |
-
-## 🔌 Services & Endpoints
-
-**HTTP Routes:** `/api/health`, `/health`
+| `--all` | `cli` | `option` | Detected CLI option |
+| `--files` | `cli` | `option` | Detected CLI option |
+| `--json` | `cli` | `option` | Detected CLI option |
+| `--json-out` | `cli` | `option` | Detected CLI option |
+| `--max-lines` | `cli` | `option` | Detected CLI option |
+| `--repo-root` | `cli` | `option` | Detected CLI option |
+| `--root` | `cli` | `option` | Detected CLI option |
+| `--self-test` | `cli` | `option` | Detected CLI option |
+| `--version` | `cli` | `option` | Detected CLI option |
+| `--workspace` | `cli` | `option` | Detected CLI option |
 
 ## 🔗 Automatic FaserF Ecosystem Connectors
 
