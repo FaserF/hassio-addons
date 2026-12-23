@@ -1,23 +1,18 @@
-name: Build & Release Revera Android AIO APK
+name: Build & Release Revera Android AIO APK (Deprecated)
+
+# DEPRECATED: de.fabiseitz.mediahub is superseded by native FaserF/smarthome-launcher (de.fabiseitz.launcher).
+# Manual workflow_dispatch retained for historical archive rebuilds only.
 
 permissions:
   contents: write
 
 on:
-  workflow_call:
-    inputs:
-      tag:
-        description: "Release tag to attach APK to"
-        type: string
-        default: ""
   workflow_dispatch:
     inputs:
       tag:
-        description: "Optional release tag in FaserF/ha-revera to attach APK to"
+        description: "Optional release tag in FaserF/ha-revera to attach archived APK to"
         type: string
         default: ""
-  release:
-    types: [published]
 
 jobs:
   prepare-version:
@@ -30,7 +25,7 @@ jobs:
       - id: ver
         shell: bash
         run: |
-          RAW_TAG="${{ inputs.tag || github.event.release.tag_name }}"
+          RAW_TAG="${{ inputs.tag }}"
           if [ -z "$RAW_TAG" ]; then
             RAW_TAG=$(grep -E '^version:' media-hub/config.yaml | head -n1 | sed -E 's/version:\s*"?([^"]+)"?/\1/' | tr -d '[:space:]')
           fi

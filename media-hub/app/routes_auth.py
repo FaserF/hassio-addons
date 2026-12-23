@@ -234,6 +234,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         if status != "approved" or principal is None:
             return {"status": status}
         cookie = state.auth.issue_session_cookie(principal)
+        device_token = state.auth.issue_device_token(principal, device_name="TV/Mobile")
         if response is not None:
             response.set_cookie(
                 SESSION_COOKIE_NAME, cookie, httponly=True, samesite="lax", path="/", max_age=30 * 86400
@@ -242,6 +243,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             "status": "approved",
             "user_id": principal.user_id,
             "display_name": principal.display_name,
+            "device_token": device_token,
         }
 
     @router.post("/api/v1/auth/tv-qr/approve")
@@ -257,6 +259,29 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
         if not sess:
             raise HTTPException(status_code=404, detail="TV pairing code is invalid or expired")
         return {"ok": True, "approved_as": principal.display_name}
+
+    @router.get("/api/v1/auth/devices")
+    async def list_paired_devices(request: Request) -> dict[str, Any]:
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
+        if not principal:
+            raise HTTPException(status_code=401, detail="Authentication required")
+        if not principal.is_admin:
+            raise HTTPException(status_code=403, detail="Admin access required")
+        return {"devices": state.auth.list_device_tokens()}
+
+    @router.delete("/api/v1/auth/devices/{token_id}")
+    async def revoke_paired_device(token_id: str, request: Request) -> dict[str, Any]:
+        sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
+        principal = state.auth.resolve_request(request, supervisor_token=sup_tok)
+        if not principal:
+            raise HTTPException(status_code=401, detail="Authentication required")
+        if not principal.is_admin:
+            raise HTTPException(status_code=403, detail="Admin access required")
+        ok = state.auth.revoke_device_token(token_id)
+        if not ok:
+            raise HTTPException(status_code=404, detail="Device token not found")
+        return {"ok": True, "revoked_token_id": token_id}
 
     @router.post("/api/v1/auth/login")
     async def auth_login(req: LoginRequest, response: Response) -> dict[str, Any]:

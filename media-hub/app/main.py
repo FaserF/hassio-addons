@@ -221,6 +221,8 @@ class MediaHubState:
         res = self.extensions.call_ordered("playback-command", cmd)
         state = self.playback_state()
         await self.ws_bus.broadcast("playback_state", state)
+        if hasattr(self, "playback_hub"):
+            await self.playback_hub.broadcast_state()
         return {"ok": True, "bridge_result": res, "state": state}
 
     async def query_private_bridge(self, hook: str, payload: dict[str, Any]) -> Any:

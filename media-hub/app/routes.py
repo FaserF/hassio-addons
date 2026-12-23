@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSo
 from fastapi.responses import Response
 
 from .auth import AuthPrincipal, require_principal
+from .playback_ws import build_playback_ws_router
 from .routes_backups import build_backups_router
 from .routes_cast import build_cast_router
 from .routes_ecosystem import build_ecosystem_router
@@ -44,6 +45,7 @@ def build_router(state: Any) -> APIRouter:
     admin_auth = [Depends(_get_admin)]
 
     router.include_router(build_playback_router(state, _get_user))
+    router.include_router(build_playback_ws_router(state))
     router.include_router(build_library_router(state, _get_user, _get_admin))
     router.include_router(build_extensions_router(state, _get_admin))
     router.include_router(build_settings_router(state, _get_user, _get_admin))

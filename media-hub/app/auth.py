@@ -80,7 +80,56 @@ class AuthManager:
 
     def __init__(self, data_dir: Path) -> None:
         self.secret_file = data_dir / ".session_secret"
+        self.devices_file = data_dir / "device_tokens.json"
         self._secret = self._load_or_create_secret()
+        self._devices: dict[str, dict[str, Any]] = self._load_devices()
+
+    def _load_devices(self) -> dict[str, dict[str, Any]]:
+        if not self.devices_file.is_file():
+            return {}
+        try:
+            raw = json.loads(self.devices_file.read_text(encoding="utf-8"))
+            return raw if isinstance(raw, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def _save_devices(self) -> None:
+        self.devices_file.parent.mkdir(parents=True, exist_ok=True)
+        self.devices_file.write_text(json.dumps(self._devices, indent=2), encoding="utf-8")
+
+    def issue_device_token(self, principal: AuthPrincipal, device_name: str = "TV/Mobile") -> str:
+        token_id = secrets.token_hex(12)
+        self._devices[token_id] = {
+            "token_id": token_id,
+            "user_id": principal.user_id,
+            "device_name": device_name[:64],
+            "created_at": int(time.time()),
+            "revoked": False,
+        }
+        self._save_devices()
+        return self.sign_payload(
+            {
+                "kind": "device",
+                "jti": token_id,
+                "user_id": principal.user_id,
+                "role": principal.role,
+                "provider": principal.provider,
+                "account_handle": principal.account_handle,
+                "display_name": principal.display_name,
+            },
+            ttl_seconds=365 * 86400,
+        )
+
+    def revoke_device_token(self, token_id: str) -> bool:
+        entry = self._devices.get(token_id)
+        if not entry:
+            return False
+        entry["revoked"] = True
+        self._save_devices()
+        return True
+
+    def list_device_tokens(self) -> list[dict[str, Any]]:
+        return list(self._devices.values())
 
     def _load_or_create_secret(self) -> bytes:
         if self.secret_file.is_file():
@@ -118,6 +167,11 @@ class AuthManager:
             return None
         if int(data.get("exp") or 0) < int(time.time()):
             return None
+        if data.get("kind") == "device":
+            jti = str(data.get("jti") or "")
+            entry = self._devices.get(jti)
+            if not entry or entry.get("revoked"):
+                return None
         return data
 
     def issue_session_cookie(self, principal: AuthPrincipal) -> str:

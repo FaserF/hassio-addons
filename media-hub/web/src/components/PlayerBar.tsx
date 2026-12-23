@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import type { TrackItem } from "../lib/api";
 import { EqualizerBars } from "../shared/addon_ui";
+import { FASERF_SPRINGS } from "../shared/ui-core/motion";
 
 function fmt(sec: number): string {
   if (!Number.isFinite(sec) || sec <= 0) return "0:00";
@@ -58,11 +59,12 @@ export function DesktopPlayerBar(p: PlayerBarProps) {
       <div className="flex w-[28%] min-w-0 items-center gap-3">
         <motion.button
           type="button"
+          layoutId="player-artwork"
           onClick={p.onExpand}
           animate={{ scale: p.playing ? 1 : 0.94 }}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 420, damping: 28 }}
+          transition={FASERF_SPRINGS.fluid}
           className="h-13 w-13 shrink-0 overflow-hidden rounded-xl bg-white/[0.08] shadow-lg"
         >
           {p.track.artwork ? (
@@ -222,8 +224,9 @@ export function MobileMiniPlayer({
       />
       <button type="button" onClick={onExpand} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
         <motion.div
+          layoutId="player-artwork-mobile"
           animate={{ scale: playing ? 1 : 0.93 }}
-          transition={{ type: "spring", stiffness: 380, damping: 28 }}
+          transition={FASERF_SPRINGS.fluid}
           className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-white/10"
         >
           {track.artwork ? (

@@ -7,6 +7,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { usePlaybackSocketSync } from "../lib/usePlaybackSocketSync";
+import type { ConnectionPhase } from "../shared/ui-core/media-connector";
 import {
   BASE,
   apiFetch,
@@ -56,6 +58,7 @@ interface PlayerContextValue {
   toggleRepeat: () => void;
   toggleLike: () => Promise<void>;
   downloadCurrent: () => Promise<void>;
+  wsPhase: ConnectionPhase;
 }
 
 const PlayerContext = createContext<PlayerContextValue | null>(null);
@@ -222,14 +225,20 @@ export function PlayerProvider({
 
   const toggleLike = useCallback(async () => {
     if (!currentTrack) return;
-    const next = !liked;
+    const prev = liked;
+    const next = !prev;
     setLiked(next);
-    await apiFetch(`/api/v1/user/like?liked=${next}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(currentTrack),
-    }).catch(() => undefined);
-    onNotify(next ? "Saved to Liked Songs" : "Removed from Liked Songs");
+    try {
+      await apiFetch(`/api/v1/user/like?liked=${next}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(currentTrack),
+      });
+      onNotify(next ? "Saved to Liked Songs" : "Removed from Liked Songs");
+    } catch {
+      setLiked(prev);
+      onNotify("Could not save favorite — reverted");
+    }
   }, [currentTrack, liked, onNotify]);
 
   const downloadCurrent = useCallback(async () => {
@@ -251,6 +260,55 @@ export function PlayerProvider({
       void extractDominantColors(currentTrack.artwork).then(setColors);
     }
   }, [currentTrack?.artwork]);
+
+  const handleRemotePlaybackState = useCallback((st: { is_playing: boolean; volume: number }) => {
+    if (typeof st.volume === "number" && Number.isFinite(st.volume)) {
+      const clamped = Math.max(0, Math.min(1, st.volume));
+      setVolume(clamped);
+      if (audioRef.current) audioRef.current.volume = clamped;
+    }
+  }, []);
+
+  const { phase: wsPhase, sendOptimisticCommand } = usePlaybackSocketSync({
+    authenticated,
+    colors,
+    onRemoteState: handleRemotePlaybackState,
+    onNotify,
+  });
+
+  const optimisticTogglePlay = useCallback(() => {
+    const el = audioRef.current;
+    if (!el || !currentTrack) return;
+    const wasPlaying = !el.paused;
+    togglePlay();
+    void sendOptimisticCommand({ action: wasPlaying ? "pause" : "play" }, () => {
+      if (wasPlaying) void el.play().catch(() => undefined);
+      else el.pause();
+      setPlaying(wasPlaying);
+    });
+  }, [currentTrack, sendOptimisticCommand, togglePlay]);
+
+  const optimisticSeek = useCallback((sec: number) => {
+    const prev = currentTime;
+    seek(sec);
+    void sendOptimisticCommand({ action: "seek", position_ms: Math.round(sec * 1000) }, () => seek(prev));
+  }, [currentTime, seek, sendOptimisticCommand]);
+
+  const optimisticVolume = useCallback((v: number) => {
+    const prev = volume;
+    setVolume(v);
+    void sendOptimisticCommand({ action: "volume", volume: v }, () => setVolume(prev));
+  }, [sendOptimisticCommand, volume]);
+
+  const optimisticNext = useCallback(() => {
+    nextTrack();
+    void sendOptimisticCommand({ action: "next" });
+  }, [nextTrack, sendOptimisticCommand]);
+
+  const optimisticPrev = useCallback(() => {
+    prevTrack();
+    void sendOptimisticCommand({ action: "previous" });
+  }, [prevTrack, sendOptimisticCommand]);
 
   useEffect(() => {
     if (!authenticated || queue.length === 0) return;
@@ -316,15 +374,16 @@ export function PlayerProvider({
         removeFromQueue,
         clearQueue,
         audioElement: audioRef.current,
-        togglePlay,
-        nextTrack,
-        prevTrack,
-        seek,
-        setVolume,
+        togglePlay: optimisticTogglePlay,
+        nextTrack: optimisticNext,
+        prevTrack: optimisticPrev,
+        seek: optimisticSeek,
+        setVolume: optimisticVolume,
         toggleShuffle: () => setShuffle((v) => !v),
         toggleRepeat: () => setRepeat((v) => !v),
         toggleLike,
         downloadCurrent,
+        wsPhase,
       }}
     >
       <audio

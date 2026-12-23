@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.0 (2026-12-23)
+
+### ✨ New Features
+
+- **media-hub:** Add real-time `/api/ws/playback` WebSocket hub with snapshot, monotonic state diffs, device reporting, and `request_id` command acknowledgements.
+- **media-hub:** Dual-advertise `_faserf-media._tcp.local.` alongside `_revera-hub._tcp.local.` with full mutual-discovery TXT properties; align MQTT `ws_url` to `/api/ws/playback` and `auth_modes` to include `tv_qr`/`bearer`.
+- **media-hub:** Issue revocable 365-day `device_token` from `/api/v1/auth/tv-qr/poll` for native Smart Home Launcher pairing.
+- **media-hub:** Add idempotent `POST /api/v1/sync/outbox` and `GET /api/v1/extensions/bundle-manifest` (Wave 6A Phase 4.1).
+- **media-hub:** Wire web PWA to `/api/ws/playback` via shared `@faserf/ui-core` `media-connector` + `motion` primitives with artwork-driven CSS variables and optimistic command rollback.
+
+### ♻️ Deprecations
+
+- **android-tv:** Deprecated standalone `de.fabiseitz.mediahub` TV WebView wrapper APK in favor of native `FaserF/smarthome-launcher` (`de.fabiseitz.launcher`).
+
 ## 1.4.0 (2026-12-22)
 
 ### ✨ New Features

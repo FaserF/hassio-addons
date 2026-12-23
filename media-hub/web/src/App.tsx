@@ -240,12 +240,12 @@ function MediaHubShell({ onNotify }: { onNotify: (msg: string) => void }) {
         density={prefs.density}
         amoled={prefs.amoled_mode}
         banners={
-          !isOnline ? (
+          !isOnline || player.wsPhase === "reconnecting" || player.wsPhase === "connecting" ? (
             <OfflineStatusBanner
-              status="offline"
+              status={!isOnline ? "offline" : "connecting"}
               queuedCount={0}
               secondsToRetry={5}
-              isRetrying={false}
+              isRetrying={player.wsPhase === "connecting" || player.wsPhase === "reconnecting"}
               onRetryNow={() => void refreshData()}
             />
           ) : undefined

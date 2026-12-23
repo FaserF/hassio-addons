@@ -198,13 +198,28 @@ class CdpBridge:
 
 
 class MdnsAdvertiser:
-    """Advertise Revera Media Hub on LAN via Zeroconf (_revera-hub._tcp.local.)."""
+    """Advertise Revera Media Hub on LAN via Zeroconf (_revera-hub._tcp.local. and _faserf-media._tcp.local.)."""
 
     def __init__(self, port: int = 8098, version: str = "1.0.0") -> None:
         self.port = port
         self.version = version
         self._zc: Any = None
-        self._info: Any = None
+        self._infos: list[Any] = []
+
+    @staticmethod
+    def build_txt_properties(ip: str, port: int, version: str, instance_id: str | None = None) -> dict[str, str]:
+        inst = instance_id or socket.gethostname()
+        return {
+            "service": "media_hub",
+            "instance_id": inst,
+            "version": version,
+            "slug": "media-hub",
+            "base_url": f"http://{ip}:{port}",
+            "capabilities": "media_hub,audio,ws,backups",
+            "auth_modes": "tv_qr,bearer",
+            "bootstrap_api": "/api/v1/ecosystem/bootstrap",
+            "backup_api": "/api/v1/launcher/backups",
+        }
 
     def start(self, host_ip: str | None = None) -> None:
         try:
@@ -214,25 +229,39 @@ class MdnsAdvertiser:
             if not ip:
                 return
             self._zc = Zeroconf(interfaces=[ip])
-            self._info = ServiceInfo(
-                "_revera-hub._tcp.local.",
-                f"Revera Media Hub ({socket.gethostname()})._revera-hub._tcp.local.",
-                addresses=[socket.inet_aton(ip)],
-                port=self.port,
-                properties={"version": self.version, "slug": "media-hub"},
-            )
-            self._zc.register_service(self._info)
-            _LOGGER.info("Registered mDNS _revera-hub._tcp.local. at %s:%d", ip, self.port)
+            host_label = socket.gethostname()
+            props = self.build_txt_properties(ip, self.port, self.version, host_label)
+            self._infos = [
+                ServiceInfo(
+                    "_revera-hub._tcp.local.",
+                    f"Revera Media Hub ({host_label})._revera-hub._tcp.local.",
+                    addresses=[socket.inet_aton(ip)],
+                    port=self.port,
+                    properties=props,
+                ),
+                ServiceInfo(
+                    "_faserf-media._tcp.local.",
+                    f"FaserF Media Hub ({host_label})._faserf-media._tcp.local.",
+                    addresses=[socket.inet_aton(ip)],
+                    port=self.port,
+                    properties=props,
+                ),
+            ]
+            for info in self._infos:
+                self._zc.register_service(info)
+            _LOGGER.info("Registered mDNS _revera-hub & _faserf-media._tcp.local. at %s:%d", ip, self.port)
         except Exception as exc:  # noqa: BLE001
             _LOGGER.debug("mDNS advertisement skipped: %s", exc)
 
     def stop(self) -> None:
-        if self._zc and self._info:
+        if self._zc and self._infos:
             try:
-                self._zc.unregister_service(self._info)
+                for info in self._infos:
+                    self._zc.unregister_service(info)
                 self._zc.close()
             except Exception as exc:  # noqa: BLE001
                 _LOGGER.debug("mDNS stop skipped: %s", exc)
+            self._infos.clear()
 
     @staticmethod
     def _local_ip() -> str | None:

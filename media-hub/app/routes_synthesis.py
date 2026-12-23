@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import io
+import zipfile
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from .catalog_hybrid import deduplicate_catalog_tracks, export_m3u_playlist
+from .outbox import OutboxStore, apply_outbox_batch
 from .sponsorblock import SponsorSegment, evaluate_sponsor_action
 
 
@@ -176,5 +180,56 @@ def build_synthesis_router(state: Any, get_user: Any, get_admin: Any) -> APIRout
         name = str(payload.get("name") or "Media Hub Playlist")
         tracks = payload.get("tracks") if isinstance(payload.get("tracks"), list) else []
         return {"playlist_m3u": export_m3u_playlist(name, tracks)}
+
+    # --- Incremental Outbox & Extension Bundle Manifest (Wave 6A Phase 4.1) ---
+    if not hasattr(state, "outbox_store"):
+        state.outbox_store = OutboxStore()
+
+    @router.post("/api/v1/sync/outbox", dependencies=user_auth)
+    async def sync_outbox(payload: dict[str, Any], principal: Any = Depends(get_user)) -> dict[str, Any]:
+        ops = payload.get("ops") if isinstance(payload.get("ops"), list) else []
+        return await apply_outbox_batch(state, state.outbox_store, principal, ops)
+
+    @router.get("/api/v1/extensions/bundle-manifest", dependencies=user_auth)
+    async def extension_bundle_manifest() -> dict[str, Any]:
+        items = state.extensions.list_extensions_summary() if hasattr(state, "extensions") else []
+        manifest = []
+        for item in items:
+            ext_id = str(item.get("id") or "")
+            ext_obj = state.extensions.extensions.get(ext_id) if hasattr(state.extensions, "extensions") else None
+            manifest.append(
+                {
+                    "id": ext_id,
+                    "version": str(item.get("version") or "0.0.0"),
+                    "enabled": bool(item.get("enabled", True)),
+                    "sha256": str(getattr(ext_obj, "sha256", "") or ""),
+                    "download_url": f"/api/v1/extensions/{ext_id}/bundle" if ext_id else "",
+                }
+            )
+        return {"count": len(manifest), "extensions": manifest}
+
+    @router.get("/api/v1/extensions/{ext_id}/bundle", dependencies=user_auth)
+    async def download_extension_bundle(ext_id: str) -> StreamingResponse:
+        if "/" in ext_id or "\\" in ext_id or ".." in ext_id:
+            raise HTTPException(status_code=400, detail="Invalid extension id")
+        ext_obj = state.extensions.extensions.get(ext_id) if hasattr(state, "extensions") else None
+        if not ext_obj or not getattr(ext_obj, "directory", None) or not ext_obj.directory.is_dir():
+            raise HTTPException(status_code=404, detail="Extension bundle not found")
+        base_dir = ext_obj.directory.resolve()
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+            for file_path in sorted(base_dir.rglob("*")):
+                if not file_path.is_file():
+                    continue
+                resolved = file_path.resolve()
+                if base_dir not in resolved.parents:
+                    continue
+                zf.write(resolved, arcname=str(resolved.relative_to(base_dir)))
+        buf.seek(0)
+        return StreamingResponse(
+            buf,
+            media_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="{ext_id}.zip"'},
+        )
 
     return router

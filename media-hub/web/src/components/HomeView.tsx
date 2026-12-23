@@ -117,8 +117,8 @@ export function HomeView({
           <div>
             <div className="revera-skeleton mb-3 h-5 w-36 rounded-md" />
             <div className="no-scrollbar flex gap-3.5 overflow-hidden">
-              {[0, 1].map((i) => (
-                <div key={i} className="revera-skeleton h-72 w-[74vw] max-w-[300px] shrink-0 rounded-2xl" />
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="revera-skeleton aspect-[4/5] w-[74vw] max-w-[300px] shrink-0 rounded-2xl" />
               ))}
             </div>
           </div>

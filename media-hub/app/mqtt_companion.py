@@ -63,11 +63,11 @@ class MediaHubMqttCompanion:
             "instance_id": self.instance_id,
             "version": self.version,
             "base_url": base,
-            "ws_url": f"{ws_base}/ws",
+            "ws_url": f"{ws_base}/api/ws/playback",
             "bootstrap_api": "/api/v1/ecosystem/bootstrap",
             "backup_api": "/api/v1/launcher/backups",
             "capabilities": self.capabilities(),
-            "auth_modes": ["oidc_pkce", "tv_qr_pairing", "ha_llat_token"],
+            "auth_modes": ["tv_qr", "bearer", "oidc_pkce", "tv_qr_pairing", "ha_llat_token"],
             "mqtt_prefix": self.topic_prefix,
             "updated_at": int(time.time()),
         }

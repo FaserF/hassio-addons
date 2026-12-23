@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { BASE, type TrackInfoEntry, type TrackItem } from "../lib/api";
 import { MeshBackdrop } from "./MeshBackdrop";
+import { FASERF_SPRINGS } from "../shared/ui-core/motion";
 
 interface Props {
   open: boolean;
@@ -168,11 +169,12 @@ export function ImmersivePlayer({
                 />
                 <motion.img
                   key={track?.uri || track?.title || "cover"}
+                  layoutId="player-artwork"
                   src={track?.artwork || `${BASE}/icon.png`}
                   alt={track?.title || "Cover"}
                   initial={{ opacity: 0.65, scale: 0.86 }}
                   animate={{ opacity: 1, scale: isPlaying ? 1 : 0.88 }}
-                  transition={{ type: "spring", stiffness: 280, damping: 24 }}
+                  transition={FASERF_SPRINGS.fluid}
                   drag="x"
                   dragConstraints={{ left: 0, right: 0 }}
                   dragElastic={0.22}
