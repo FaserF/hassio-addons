@@ -157,10 +157,36 @@ def test_parse_llm_json_object_variants() -> None:
 
 def test_score_and_blend_tracks_40_60_ratio_and_dedup() -> None:
     candidates = [
-        {"id": f"t{i}", "title": f"Taste {i}", "artist": "Fav Artist", "album": "A", "genre": "synthwave", "mood": "late_night_synth", "bucket": "taste_match", "source": "taste_match", "reason": "r", "artwork_url": "", "spotify_uri": "spotify:search:x", "stream_url": ""}
+        {
+            "id": f"t{i}",
+            "title": f"Taste {i}",
+            "artist": "Fav Artist",
+            "album": "A",
+            "genre": "synthwave",
+            "mood": "late_night_synth",
+            "bucket": "taste_match",
+            "source": "taste_match",
+            "reason": "r",
+            "artwork_url": "",
+            "spotify_uri": "spotify:search:x",
+            "stream_url": "",
+        }
         for i in range(8)
     ] + [
-        {"id": f"d{i}", "title": f"Fresh {i}", "artist": f"New Artist {i}", "album": "B", "genre": "ambient", "mood": "late_night_synth", "bucket": "discovery", "source": "spotify_discovery", "reason": "r", "artwork_url": "", "spotify_uri": "spotify:search:y", "stream_url": ""}
+        {
+            "id": f"d{i}",
+            "title": f"Fresh {i}",
+            "artist": f"New Artist {i}",
+            "album": "B",
+            "genre": "ambient",
+            "mood": "late_night_synth",
+            "bucket": "discovery",
+            "source": "spotify_discovery",
+            "reason": "r",
+            "artwork_url": "",
+            "spotify_uri": "spotify:search:y",
+            "stream_url": "",
+        }
         for i in range(8)
     ]
     # Add duplicate title+artist
@@ -213,7 +239,9 @@ async def test_omniroute_recommendations_and_playlist_success_and_fallback(monke
             }
         ]
     }
-    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: _CaptureAsyncClient(_MockResponse(ai_rec_payload), calls, **kw))
+    monkeypatch.setattr(
+        httpx, "AsyncClient", lambda **kw: _CaptureAsyncClient(_MockResponse(ai_rec_payload), calls, **kw)
+    )
 
     cfg = {
         "omniroute_url": "https://ai.example.test/v1",
@@ -237,7 +265,9 @@ async def test_omniroute_recommendations_and_playlist_success_and_fallback(monke
     assert pl_res["items"][0]["spotify_uri"] in ("spotify:track:demo123", "spotify:search:Kira+Nova+Hidden+Dawn")
 
     # Failure falls back cleanly without raising
-    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: _CaptureAsyncClient(httpx.ReadTimeout("timeout"), calls, **kw))
+    monkeypatch.setattr(
+        httpx, "AsyncClient", lambda **kw: _CaptureAsyncClient(httpx.ReadTimeout("timeout"), calls, **kw)
+    )
     fb = await fetch_omniroute_music_recommendations(cfg, {"mood": "evening_chill"}, limit=12, hour=19)
     assert fb["ok"] is True
     assert fb["source"] == "offline_fallback"
@@ -262,14 +292,18 @@ def test_offline_routes_time_of_day_shelves(tmp_path: Path) -> None:
     assert body["source"] == "offline_fallback"
     shelf_ids = [s["id"] for s in body["shelves"]]
     assert shelf_ids[0] == "late_night_synth"
-    assert {"morning_focus", "afternoon_flow", "evening_chill", "late_night_synth", "spotify_discovery"}.issubset(shelf_ids)
+    assert {"morning_focus", "afternoon_flow", "evening_chill", "late_night_synth", "spotify_discovery"}.issubset(
+        shelf_ids
+    )
     assert REQUIRED_ITEM_KEYS.issubset(body["hero"].keys())
     for shelf in body["shelves"]:
         assert shelf["items"]
         for it in shelf["items"]:
             assert REQUIRED_ITEM_KEYS.issubset(it.keys())
 
-    pl = client.post("/api/v1/ecosystem/music/ai-playlist", json={"mood": "morning_focus", "prompt": "synth", "limit": 6})
+    pl = client.post(
+        "/api/v1/ecosystem/music/ai-playlist", json={"mood": "morning_focus", "prompt": "synth", "limit": 6}
+    )
     assert pl.status_code == 200
     pl_body = pl.json()
     assert pl_body["ok"] is True

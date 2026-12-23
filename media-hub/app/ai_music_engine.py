@@ -132,7 +132,9 @@ def score_and_blend_tracks(
         is_discovery = (item.get("bucket") == "discovery") or (
             not artist_hit and str(item.get("source") or "").endswith("discovery")
         )
-        taste_score = round(0.45 * artist_hit + 0.30 * genre_hit + 0.25 * mood_hit + (0.2 if not is_discovery else 0.0), 3)
+        taste_score = round(
+            0.45 * artist_hit + 0.30 * genre_hit + 0.25 * mood_hit + (0.2 if not is_discovery else 0.0), 3
+        )
         disc_score = round((0.6 if not artist_hit else 0.1) + (0.25 if is_discovery else 0.0) + 0.15 * mood_hit, 3)
 
         enriched = dict(item)
@@ -207,7 +209,9 @@ def _extract_ai_tracks(parsed: dict[str, Any] | None, default_mood: str) -> list
         if not isinstance(raw, dict):
             continue
         bucket = str(raw.get("bucket") or ("discovery" if idx % 5 in (1, 3) else "taste_match"))
-        norm = normalize_track(raw, default_mood=default_mood, default_source=f"omniroute_{bucket}", default_bucket=bucket)
+        norm = normalize_track(
+            raw, default_mood=default_mood, default_source=f"omniroute_{bucket}", default_bucket=bucket
+        )
         if norm:
             out.append(norm)
     return out
@@ -235,7 +239,9 @@ async def fetch_omniroute_music_recommendations(
             '"spotify_query":str,"spotify_uri":str,"artwork_url":str,"stream_url":str}]}. '
             "Mix 40% fresh discovery and 60% familiar taste-matched picks."
         )
-        ai_parsed = await _call_omniroute_json(cfg, sys_msg, json.dumps({"mood": default_mood, "limit": safe_limit, "context": ctx}))
+        ai_parsed = await _call_omniroute_json(
+            cfg, sys_msg, json.dumps({"mood": default_mood, "limit": safe_limit, "context": ctx})
+        )
 
     ai_tracks = _extract_ai_tracks(ai_parsed, default_mood)
     if ai_tracks:
@@ -271,7 +277,9 @@ async def generate_ai_playlist(
             '"bucket":"discovery"|"taste_match","spotify_query":str,"spotify_uri":str,'
             '"artwork_url":str,"stream_url":str}]}.'
         )
-        ai_parsed = await _call_omniroute_json(cfg, sys_msg, json.dumps({"mood": norm_mood, "prompt": str(prompt or "").strip(), "limit": safe_limit}))
+        ai_parsed = await _call_omniroute_json(
+            cfg, sys_msg, json.dumps({"mood": norm_mood, "prompt": str(prompt or "").strip(), "limit": safe_limit})
+        )
 
     items = _extract_ai_tracks(ai_parsed, norm_mood)
     if items:
@@ -282,14 +290,23 @@ async def generate_ai_playlist(
             "title": str((ai_parsed or {}).get("title") or default_title).strip(),
             "badge": str((ai_parsed or {}).get("badge") or "OmniRoute AI").strip(),
             "mood": norm_mood,
-            "description": str((ai_parsed or {}).get("description") or prompt or f"Curated {default_title} mix").strip(),
+            "description": str(
+                (ai_parsed or {}).get("description") or prompt or f"Curated {default_title} mix"
+            ).strip(),
             "items": blended,
         }
 
     pool = offline_candidates()
     keywords = [w for w in re.split(r"[^a-z0-9]+", str(prompt or "").lower()) if len(w) >= 3]
     if keywords:
-        matching = [it for it in pool if any(k in f"{it['title']} {it['artist']} {it['album']} {it['genre']} {it['reason']}".lower() for k in keywords)]
+        matching = [
+            it
+            for it in pool
+            if any(
+                k in f"{it['title']} {it['artist']} {it['album']} {it['genre']} {it['reason']}".lower()
+                for k in keywords
+            )
+        ]
         pool = matching + [it for it in pool if it not in matching]
     blended = score_and_blend_tracks(pool, {"mood": norm_mood}, safe_limit)
     return {
