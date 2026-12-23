@@ -1,10 +1,19 @@
 # Changelog
 
-## 0.5.4 (2026-12-21)
+## 0.5.4 (2026-12-23)
 
-### Changes
+### ✨ New Features
 
-- Graduate add-on from experimental to stable.
+- **addons:** Graduate 5 addons to stable, move epicgamesfree to .dev, sync v6.2 UI, fix whatsapp LID and antigravity cli_updater ([454277ac5](https://github.com/FaserF/hassio-addons/commit/454277ac5))
+
+### ♻️ Code Improvements
+
+- Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
+
+### 🔧 Maintenance
+
+- **version:** Downgrade 5 unbuilt addon versions before release rebuild ([734e9717e](https://github.com/FaserF/hassio-addons/commit/734e9717e))
+- **deps:** Update ghcr.io/hassio-addons/base docker tag to v22 ([#1597](https://github.com/FaserF/hassio-addons/issues/1597)) ([7ac59f742](https://github.com/FaserF/hassio-addons/commit/7ac59f742))
 
 ## 0.5.3 (2026-12-17)
 

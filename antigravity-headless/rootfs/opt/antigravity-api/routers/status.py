@@ -16,6 +16,7 @@ from cli_capabilities import build_capabilities_snapshot
 from cli_updater import get_cached_cli_version, get_cli_version, install_latest_cli
 from cluster_sync import (
     get_cluster_snapshot,
+    get_cluster_summary,
     import_accounts_map,
     record_peer_snapshot,
     save_peers,
@@ -29,6 +30,7 @@ from fastapi.responses import JSONResponse
 from login_manager import LoginManager
 from quota_service import (
     export_accounts_map,
+    get_cached_accounts_snapshot,
     logout_active_account,
     probe_all_accounts_quota,
     switch_active_account,
@@ -44,10 +46,49 @@ _LAST_QUOTAS: dict[str, Any] = {}
 _LAST_USAGE: dict[str, Any] = {}
 _QUOTA_REFRESH_TASK: asyncio.Task[None] | None = None
 _CLI_VER_REFRESH_TASK: asyncio.Task[None] | None = None
+_AUTO_SWITCH_STATE: dict[str, Any] = {
+    "enabled": os.environ.get("AGY_LOCAL_AUTO_SWITCH", "true").strip().lower() == "true",
+    "last_ha_control_ts": 0.0,
+    "last_switch_ts": 0.0,
+    "last_switch_from": None,
+    "last_switch_to": None,
+    "last_switch_reason": None,
+    "last_decision": "idle",
+}
+
+
+def record_ha_control_heartbeat() -> None:
+    """Record that HA central coordinator recently communicated with this node."""
+    _AUTO_SWITCH_STATE["last_ha_control_ts"] = time.time()
+
+
+def record_local_switch(from_email: str | None, to_email: str, reason: str, decision: str) -> None:
+    """Record outcome of a local or HA-triggered account switch for diagnostics."""
+    _AUTO_SWITCH_STATE["last_switch_ts"] = time.time()
+    _AUTO_SWITCH_STATE["last_switch_from"] = from_email
+    _AUTO_SWITCH_STATE["last_switch_to"] = to_email
+    _AUTO_SWITCH_STATE["last_switch_reason"] = reason
+    _AUTO_SWITCH_STATE["last_decision"] = decision
+
+
+def get_auto_switch_diagnostics() -> dict[str, Any]:
+    """Return compact local auto-switch diagnostics for /api/status."""
+    now = time.time()
+    ha_ts = float(_AUTO_SWITCH_STATE.get("last_ha_control_ts") or 0.0)
+    sw_ts = float(_AUTO_SWITCH_STATE.get("last_switch_ts") or 0.0)
+    return {
+        "enabled": bool(_AUTO_SWITCH_STATE.get("enabled", True)),
+        "last_ha_control_age_sec": round(now - ha_ts, 1) if ha_ts > 0 else None,
+        "last_switch_age_sec": round(now - sw_ts, 1) if sw_ts > 0 else None,
+        "last_switch_from": _AUTO_SWITCH_STATE.get("last_switch_from"),
+        "last_switch_to": _AUTO_SWITCH_STATE.get("last_switch_to"),
+        "last_switch_reason": _AUTO_SWITCH_STATE.get("last_switch_reason"),
+        "last_decision": _AUTO_SWITCH_STATE.get("last_decision"),
+    }
 
 
 def _schedule_quota_refresh() -> None:
-    """Start a deduplicated background quota probe without blocking /status."""
+    """Start a deduplicated staggered background quota probe without blocking /status."""
     global _QUOTA_REFRESH_TASK
     if _QUOTA_REFRESH_TASK is not None and not _QUOTA_REFRESH_TASK.done():
         return
@@ -55,7 +96,7 @@ def _schedule_quota_refresh() -> None:
     async def _run() -> None:
         global _LAST_QUOTAS
         try:
-            quotas = await asyncio.wait_for(asyncio.to_thread(probe_all_accounts_quota), timeout=30.0)
+            quotas = await asyncio.wait_for(asyncio.to_thread(probe_all_accounts_quota), timeout=120.0)
             if isinstance(quotas, dict):
                 _LAST_QUOTAS = quotas
         except Exception as exc:
@@ -82,21 +123,15 @@ def _schedule_cli_version_refresh() -> None:
 async def _collect_status_payload(request: Request) -> dict[str, Any]:
     """Assemble full node status, quota, CLI version, watchdog, and SDK availability."""
     global _LAST_QUOTAS, _LAST_USAGE
+    if str(request.headers.get("X-Agy-Coordinator") or "").lower() == "ha":
+        record_ha_control_heartbeat()
     acp = request.app.state.acp_client
     sdk = request.app.state.sdk_runner
     hc = request.app.state.http_client
-    if _LAST_QUOTAS:
-        quotas = _LAST_QUOTAS
-        _schedule_quota_refresh()
-    else:
-        try:
-            quotas = await asyncio.wait_for(asyncio.to_thread(probe_all_accounts_quota), timeout=15.0)
-            if isinstance(quotas, dict):
-                _LAST_QUOTAS = quotas
-        except Exception as exc:
-            logger.debug("Initial status quota probe timed out (%s), using empty snapshot", type(exc).__name__)
-            _schedule_quota_refresh()
-            quotas = _LAST_QUOTAS or {"ok": True, "accounts": [], "account_quotas": {}}
+    quotas = await asyncio.to_thread(get_cached_accounts_snapshot)
+    if isinstance(quotas, dict):
+        _LAST_QUOTAS = quotas
+    _schedule_quota_refresh()
     cli_ver = get_cached_cli_version()
     _schedule_cli_version_refresh()
     try:
@@ -117,6 +152,7 @@ async def _collect_status_payload(request: Request) -> dict[str, Any]:
         logger.debug("collect_usage_summary timed out or failed: %s", exc)
         usage = _LAST_USAGE or {"available": False}
 
+    cluster_summary = await asyncio.to_thread(get_cluster_summary)
     return {
         "ok": True,
         "status": "online",
@@ -138,6 +174,8 @@ async def _collect_status_payload(request: Request) -> dict[str, Any]:
         else 0,
         "unfinished_tasks": unfinished,
         "auto_resume": resume_state,
+        "auto_switch_diagnostics": get_auto_switch_diagnostics(),
+        "cluster_summary": cluster_summary,
         "usage": usage,
     }
 
@@ -187,16 +225,23 @@ async def accounts_quotas(request: Request, force: int = 0) -> dict[str, Any]:
 @router.post("/switch")
 @router.post("/api/accounts/switch")
 async def api_switch_account(request: Request) -> JSONResponse:
+    global _LAST_QUOTAS
+    if str(request.headers.get("X-Agy-Coordinator") or "").lower() == "ha":
+        record_ha_control_heartbeat()
     body = await request.json()
     email = str((body or {}).get("account") or (body or {}).get("email") or "").strip()
     if not email:
         return JSONResponse({"ok": False, "error": "missing_email"}, status_code=400)
+    prev_email = (_LAST_QUOTAS or {}).get("active_account")
     res = await asyncio.to_thread(switch_active_account, email)
     if res.get("ok"):
+        record_local_switch(prev_email, email, "manual_or_ha_switch", "switched")
         acp = request.app.state.acp_client
         if getattr(acp, "connected", False):
             await acp.restart()
-        data = await asyncio.to_thread(probe_all_accounts_quota)
+        data = await asyncio.to_thread(get_cached_accounts_snapshot)
+        _LAST_QUOTAS = data
+        _schedule_quota_refresh()
         broadcast = getattr(request.app.state, "broadcast", None)
         if callable(broadcast):
             await broadcast({"type": "accounts_quota", "data": data})
@@ -309,11 +354,10 @@ async def cluster_sync(request: Request) -> dict[str, Any]:
         body = await request.json()
     except Exception:
         body = None
+    state = await asyncio.to_thread(get_cached_accounts_snapshot)
     if isinstance(body, dict) and body.get("node_id"):
         await asyncio.to_thread(record_peer_snapshot, body)
-        state = await asyncio.to_thread(probe_all_accounts_quota)
         return {"ok": True, "node_id": os.environ.get("AGY_NODE", "standalone"), "port": PORT, **state}
-    state = await asyncio.to_thread(probe_all_accounts_quota)
     res = await asyncio.to_thread(
         sync_with_peers, {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT, **state}
     )
@@ -324,13 +368,46 @@ async def cluster_sync(request: Request) -> dict[str, Any]:
 @router.get("/cluster/select")
 @router.post("/cluster/select")
 async def cluster_select() -> dict[str, Any]:
-    state = await asyncio.to_thread(probe_all_accounts_quota)
+    state = await asyncio.to_thread(get_cached_accounts_snapshot)
     return await asyncio.to_thread(
         select_best_account,
         list(state.get("accounts") or []),
         dict(state.get("account_quotas") or {}),
         state.get("active_account"),
     )
+
+
+@router.post("/cluster/rebalance")
+@router.post("/api/cluster/rebalance")
+async def cluster_rebalance(request: Request) -> dict[str, Any]:
+    global _LAST_QUOTAS
+    state = await asyncio.to_thread(get_cached_accounts_snapshot)
+    cur = state.get("active_account")
+    selection = await asyncio.to_thread(
+        select_best_account,
+        list(state.get("accounts") or []),
+        dict(state.get("account_quotas") or {}),
+        cur,
+    )
+    target = selection.get("recommended")
+    if not target or (cur and str(target).lower() == str(cur).lower()):
+        return {"ok": True, "switched": False, "active_account": cur, **selection}
+    sw = await asyncio.to_thread(switch_active_account, str(target))
+    if sw.get("ok"):
+        record_local_switch(cur, str(target), str(selection.get("decision_reason") or "rebalance"), "switched")
+        acp = request.app.state.acp_client
+        if getattr(acp, "connected", False):
+            await acp.restart()
+        _LAST_QUOTAS = await asyncio.to_thread(get_cached_accounts_snapshot)
+        broadcast = getattr(request.app.state, "broadcast", None)
+        if callable(broadcast):
+            await broadcast({"type": "accounts_quota", "data": _LAST_QUOTAS})
+    return {
+        "ok": bool(sw.get("ok")),
+        "switched": bool(sw.get("ok")),
+        "active_account": target if sw.get("ok") else cur,
+        **selection,
+    }
 
 
 @router.post("/cluster/accounts-sync")

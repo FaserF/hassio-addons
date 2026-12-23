@@ -10,6 +10,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SHARED_PY_SRC = REPO_ROOT / ".shared" / "ha_addon_base"
 SHARED_UI_SRC = REPO_ROOT / ".shared" / "addon_ui"
+SHARED_UI_CORE_SRC = REPO_ROOT / ".shared" / "ui-core" / "src"
 SHARED_PWA_SRC = REPO_ROOT / ".shared" / "pwa-core" / "src"
 SHARED_SH_SRC = REPO_ROOT / ".scripts" / "shared" / "10-integration-install.sh"
 
@@ -19,6 +20,10 @@ PYTHON_BASE_TARGETS = [
 
 ADDON_UI_TARGETS = [
     REPO_ROOT / "media-hub" / "web" / "src" / "shared" / "addon_ui",
+]
+
+UI_CORE_TARGETS = [
+    REPO_ROOT / "media-hub" / "web" / "src" / "shared" / "ui-core",
 ]
 
 PWA_CORE_TARGETS = [
@@ -45,6 +50,28 @@ def _sync_dir(src: Path, dst: Path, check_only: bool, patterns: tuple[str, ...] 
     return drifts
 
 
+PURE_UI_CORE_FILES = (
+    "pure.ts",
+    "theme.ts",
+    "format.ts",
+    "view-state-core.ts",
+    "charts-core.ts",
+    "logger.ts",
+    "palette-extractor.ts",
+    "ambient-ribbon.ts",
+    "spoiler-veil.ts",
+)
+
+
+def _sync_pure_ui_core(src: Path, dst: Path, check_only: bool) -> list[str]:
+    drifts: list[str] = []
+    for name in PURE_UI_CORE_FILES:
+        src_file = src / name
+        if src_file.is_file():
+            drifts.extend(_sync_file(src_file, dst / name, check_only))
+    return drifts
+
+
 def _sync_file(src: Path, dst: Path, check_only: bool) -> list[str]:
     if dst.is_file() and dst.read_bytes() == src.read_bytes():
         return []
@@ -68,6 +95,8 @@ def sync_all(*, check_only: bool = False, template_root: Path | None = None) -> 
                 )
         if (ft / "pwa-core" / "src").is_dir():
             drifts.extend(_sync_dir(ft / "pwa-core" / "src", SHARED_PWA_SRC, check_only, ("*.ts", "*.js")))
+        if (ft / "ui-core" / "src").is_dir():
+            drifts.extend(_sync_dir(ft / "ui-core" / "src", SHARED_UI_CORE_SRC, check_only, ("*.ts", "*.js")))
     for target in PYTHON_BASE_TARGETS:
         if target.parent.parent.is_dir():
             drifts.extend(_sync_dir(SHARED_PY_SRC, target, check_only))
@@ -79,6 +108,10 @@ def sync_all(*, check_only: bool = False, template_root: Path | None = None) -> 
                     drifts.extend(
                         _sync_dir(SHARED_UI_SRC / "fonts", target / "fonts", check_only, ("*.woff2", "*.txt"))
                     )
+    if SHARED_UI_CORE_SRC.is_dir():
+        for target in UI_CORE_TARGETS:
+            if target.parents[2].is_dir():
+                drifts.extend(_sync_pure_ui_core(SHARED_UI_CORE_SRC, target, check_only))
     if SHARED_PWA_SRC.is_dir():
         for target in PWA_CORE_TARGETS:
             if target.parents[2].is_dir():

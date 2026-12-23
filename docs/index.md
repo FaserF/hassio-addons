@@ -6,8 +6,8 @@ Curated, production-grade Home Assistant Apps (Add-ons) with Glassmorphic Ingres
 
 ## Quick Navigation
 
-- [App Requests & Roadmap](requests.html)
-- [Support & Sponsors](support.html)
+- [App Requests & Roadmap](requests.md)
+- [Support & Sponsors](support.md)
 - [Log Level Best Practices](https://github.com/FaserF/hassio-addons/blob/master/.docs/log_level_best_practices.md)
 
 ## Available Home Assistant Apps

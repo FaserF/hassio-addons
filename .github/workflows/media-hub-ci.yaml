@@ -32,7 +32,11 @@ jobs:
           python .scripts/check_compliance.py media-hub
       - name: Run pytest suite
         working-directory: media-hub
-        run: pytest tests/ -v
+        env:
+          DATA_DIR: ${{ runner.temp }}/media-hub-data
+        run: |
+          mkdir -p "$DATA_DIR"
+          pytest tests/ -v
 
   frontend-build:
     runs-on: ubuntu-latest
@@ -64,6 +68,7 @@ jobs:
         working-directory: media-hub/web
         run: |
           npm ci --no-audit --no-fund
+          npm install --no-save @playwright/test
           npx playwright install --with-deps chromium
       - name: Run Playwright media UX tests
         working-directory: media-hub/web

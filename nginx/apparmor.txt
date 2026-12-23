@@ -1,6 +1,6 @@
 #include <tunables/global>
 
-profile nginx flags=(attach_disconnected,mediate_delegation) {
+profile nginx flags=(attach_disconnected,mediate_deleted) {
   #include <abstractions/base>
 
   # Capabilities required for NGINX, PHP-FPM, Samba, and FUSE rclone mount

@@ -2,8 +2,8 @@
   "$schema": "https://design-tokens.github.io/community-group/format/",
   "meta": {
     "name": "@faserf/tokens",
-    "version": "5.0.0",
-    "description": "Single source of truth for FaserF v5 design tokens (W3C DTCG format)"
+    "version": "8.0.6",
+    "description": "Single source of truth for FaserF v8.0 design tokens (W3C DTCG format)"
   },
   "color": {
     "theme": {
@@ -157,6 +157,11 @@
           "$type": "color",
           "$value": "oklch(1 0 0 / 0.80)",
           "$description": "Inner glass top highlight"
+        },
+        "glass-specular": {
+          "$type": "color",
+          "$value": "oklch(1 0 0 / 0.92)",
+          "$description": "YDS 2.1 directional 1px top-left specular border"
         }
       },
       "dark": {
@@ -309,6 +314,11 @@
           "$type": "color",
           "$value": "oklch(1 0 0 / 0.09)",
           "$description": "Inner glass top highlight"
+        },
+        "glass-specular": {
+          "$type": "color",
+          "$value": "oklch(1 0 0 / 0.22)",
+          "$description": "YDS 2.1 directional 1px top-left specular border"
         }
       },
       "oled": {
@@ -401,6 +411,11 @@
           "$type": "color",
           "$value": "oklch(1 0 0 / 0.10)",
           "$description": "Inner OLED glass highlight"
+        },
+        "glass-specular": {
+          "$type": "color",
+          "$value": "oklch(1 0 0 / 0.26)",
+          "$description": "YDS 2.1 OLED directional 1px top-left specular border"
         }
       }
     },
@@ -546,7 +561,10 @@
     "ease": {
       "standard": { "$type": "cubicBezier", "$value": "cubic-bezier(0.2, 0, 0, 1)" },
       "emphasized": { "$type": "cubicBezier", "$value": "cubic-bezier(0.22, 1, 0.36, 1)" },
-      "spring": { "$type": "cubicBezier", "$value": "cubic-bezier(0.34, 1.56, 0.64, 1)" }
+      "spring": { "$type": "cubicBezier", "$value": "cubic-bezier(0.34, 1.56, 0.64, 1)" },
+      "spring-snappy": { "$type": "cubicBezier", "$value": "cubic-bezier(0.2, 1.15, 0.3, 1)" },
+      "spring-fluid": { "$type": "cubicBezier", "$value": "cubic-bezier(0.22, 1, 0.36, 1)" },
+      "spring-bouncy": { "$type": "cubicBezier", "$value": "cubic-bezier(0.34, 1.56, 0.64, 1)" }
     }
   },
   "z": {

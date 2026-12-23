@@ -13,6 +13,7 @@ import json
 import os
 import secrets
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -193,6 +194,40 @@ class AddonAuthManager:
         if not expected or not password:
             return False
         return hmac.compare_digest(password.encode("utf-8"), expected.encode("utf-8"))
+
+    def verify_bearer_token(self, headers: Mapping[str, str], expected_token: str) -> bool:
+        """Constant-time check of Bearer, X-Api-Key, or X-Auth-Token header."""
+        expected = expected_token.strip()
+        if not expected:
+            return False
+        lower = {str(k).lower(): str(v).strip() for k, v in headers.items()}
+        auth = lower.get("authorization", "")
+        candidate = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+        if not candidate:
+            candidate = lower.get("x-api-key") or lower.get("x-auth-token") or ""
+        return bool(candidate) and hmac.compare_digest(candidate.encode("utf-8"), expected.encode("utf-8"))
+
+    @staticmethod
+    def should_redirect_to_oidc(
+        method: str,
+        path: str,
+        *,
+        api_prefixes: tuple[str, ...] = (
+            "/api/",
+            "/cluster/",
+            "/status",
+            "/accounts/",
+            "/switch",
+            "/resume",
+            "/config/",
+            "/update",
+            "/restart",
+        ),
+    ) -> bool:
+        """Return False for non-GET/HEAD requests or API/control paths (never 302 API calls)."""
+        if method.upper() not in ("GET", "HEAD"):
+            return False
+        return not path.startswith(api_prefixes)
 
     async def discover_oidc(self, session: aiohttp.ClientSession) -> dict[str, Any]:
         """Fetch and cache OIDC OpenID Connect discovery metadata."""

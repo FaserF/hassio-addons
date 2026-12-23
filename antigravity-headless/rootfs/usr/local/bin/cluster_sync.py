@@ -111,12 +111,43 @@ def authorize_cluster_request(headers: Any) -> bool:
 
 
 def record_peer_snapshot(snapshot: dict[str, Any]) -> None:
-    """Store an inbound peer cluster snapshot."""
+    """Store an inbound peer cluster snapshot and merge fresh peer quotas into disk cache."""
     nid = str(snapshot.get("node_id") or "").strip()
     if not nid or nid == NODE_ID:
         return
     with _LOCK:
         _PEER_STATES[nid] = {**snapshot, "received_at": int(time.time())}
+    peer_quotas = snapshot.get("account_quotas")
+    if isinstance(peer_quotas, dict) and peer_quotas:
+        try:
+            from quota_cache_store import merge_peer_quotas
+
+            merge_peer_quotas(peer_quotas, max_age_sec=300)
+        except ImportError:
+            LOG.debug("quota_cache_store unavailable; peer quotas kept in memory only")
+
+
+def get_cluster_summary() -> dict[str, Any]:
+    """Return compact peer sync summary for /api/status."""
+    now = int(time.time())
+    with _LOCK:
+        active_peers = {nid: st for nid, st in _PEER_STATES.items() if now - int(st.get("received_at") or 0) < 900}
+    last_sync_ts = max((int(st.get("received_at") or 0) for st in active_peers.values()), default=0)
+    return {
+        "node_id": NODE_ID,
+        "peer_count": len(active_peers),
+        "configured_count": len(_load_peers()),
+        "last_sync_ts": last_sync_ts or None,
+        "peers": [
+            {
+                "id": nid,
+                "active_account": st.get("active_account"),
+                "busy": bool(st.get("busy")) or int(st.get("agents_running") or 0) > 0,
+                "received_at": st.get("received_at"),
+            }
+            for nid, st in sorted(active_peers.items())
+        ],
+    }
 
 
 def get_cluster_snapshot(local_state: dict[str, Any]) -> dict[str, Any]:
@@ -165,12 +196,17 @@ def select_best_account(
         peer_list = [st for st in _PEER_STATES.values() if now - int(st.get("received_at") or 0) < 900]
 
     busy_accounts: dict[str, list[str]] = {}
+    idle_accounts: dict[str, list[str]] = {}
     peer_quotas: dict[str, dict[str, Any]] = {}
     for p in peer_list:
         p_id = str(p.get("node_id") or "peer")
         p_act = str(p.get("active_account") or "").strip()
-        if p_act and (bool(p.get("busy")) or int(p.get("agents_running") or 0) > 0):
-            busy_accounts.setdefault(p_act, []).append(p_id)
+        is_busy = bool(p.get("busy")) or int(p.get("agents_running") or 0) > 0
+        if p_act:
+            if is_busy:
+                busy_accounts.setdefault(p_act, []).append(p_id)
+            else:
+                idle_accounts.setdefault(p_act, []).append(p_id)
         for em, q in (p.get("account_quotas") or {}).items():
             if isinstance(q, dict):
                 prev = peer_quotas.get(em)
@@ -201,34 +237,46 @@ def select_best_account(
             return None
 
     candidates: list[dict[str, Any]] = []
+    skipped_reasons: dict[str, str] = {}
     for em in local_accounts:
         q = account_quotas.get(em) or peer_quotas.get(em) or {}
         if q.get("tos_healthy") is False or str(q.get("status") or "") == "tos_violation":
+            skipped_reasons[em] = str(q.get("tos_status") or "tos_violation")
+            continue
+        if str(q.get("token_status") or "") in ("expired_no_refresh", "corrupt"):
+            skipped_reasons[em] = str(q.get("token_status"))
             continue
         rem_5h = q.get("gemini_rem")
         rem_wk = q.get("gemini_weekly_rem")
         no_data = rem_5h is None and rem_wk is None
         exhausted = bool(q.get("quota_exhausted")) or str(q.get("status") or "") == "quota_exhausted"
         if no_data and not exhausted:
+            skipped_reasons[em] = "unknown_quota"
             continue
         if exhausted:
             rst = _to_ts(q.get("available_at") or q.get("gemini_reset") or q.get("gemini_weekly_reset"))
-            if rst and now < rst:
-                continue
+            skipped_reasons[em] = "exhausted" if (rst and now < rst) else "exhausted_pending_probe"
             continue
 
         pct_5h = float(rem_5h) * 100.0 if isinstance(rem_5h, (int, float)) else 0.0
         pct_wk = float(rem_wk) * 100.0 if isinstance(rem_wk, (int, float)) else pct_5h
         if pct_5h <= 5.0 or pct_wk <= 2.0:
+            skipped_reasons[em] = "low_quota"
             continue
 
         wk_reset_ts = _to_ts(q.get("gemini_weekly_reset"))
         # Tier 0: 7d refresh NOT started yet; Tier 1: 7d started (soonest reset first)
         rank_tier = 0 if wk_reset_ts is None else 1
-        peers_using = busy_accounts.get(em, [])
+        peers_busy = busy_accounts.get(em, [])
+        peers_idle = idle_accounts.get(em, [])
+        peers_using = sorted(set([*peers_busy, *peers_idle]))
         fg = q.get("family_group")
-        peer_collision = 1 if (peers_using or (isinstance(fg, str) and fg in busy_families)) else 0
-        # Slight preference for keeping current account only within same tier & non-collision
+        if peers_busy or (isinstance(fg, str) and fg in busy_families):
+            peer_collision = 2
+        elif peers_idle:
+            peer_collision = 1
+        else:
+            peer_collision = 0
         keep_cur = 0 if em == current_account else 1
 
         candidates.append(
@@ -238,18 +286,32 @@ def select_best_account(
                 "peer_collision": peer_collision,
                 "weekly_reset_ts": wk_reset_ts or 0.0,
                 "keep_cur": keep_cur,
-                "score": round((0.65 * pct_5h) + (0.35 * pct_wk) - (45.0 * peer_collision), 2),
+                "score": round((0.65 * pct_5h) + (0.35 * pct_wk) - (25.0 * peer_collision), 2),
                 "gemini_5h_pct": round(pct_5h, 1),
                 "gemini_weekly_pct": round(pct_wk, 1),
-                "busy_on_peers": peers_using,
+                "busy_on_peers": peers_busy,
+                "active_on_peers": peers_using,
             }
         )
 
     candidates.sort(
-        key=lambda c: (c["rank_tier"], c["peer_collision"], c["weekly_reset_ts"], c["keep_cur"], c["account"].lower())
+        key=lambda c: (c["peer_collision"], c["rank_tier"], c["weekly_reset_ts"], c["keep_cur"], c["account"].lower())
     )
+    recommended = candidates[0] if candidates else None
+    shared_last_survivor = bool(recommended and len(candidates) == 1 and recommended["peer_collision"] > 0)
+    if not recommended:
+        decision_reason = "no_healthy_candidates"
+    elif shared_last_survivor:
+        decision_reason = "shared_last_survivor"
+    elif recommended["peer_collision"] == 0:
+        decision_reason = "smart_spread"
+    else:
+        decision_reason = "best_available_collision"
     return {
-        "recommended": candidates[0]["account"] if candidates else None,
+        "recommended": recommended["account"] if recommended else None,
+        "shared_last_survivor": shared_last_survivor,
+        "decision_reason": decision_reason,
+        "skipped_reasons": skipped_reasons,
         "candidates": candidates,
     }
 
@@ -271,23 +333,60 @@ def export_local_accounts(accounts_dir: Path) -> dict[str, dict[str, Any]]:
     return exported
 
 
-def import_accounts_map(accounts_dir: Path, accounts_map: dict[str, Any]) -> list[str]:
-    """Write missing OAuth account JSONs from a peer into accounts_dir (chmod 0600)."""
+def _is_token_newer(existing: dict[str, Any] | None, incoming: dict[str, Any]) -> bool:
+    try:
+        from token_inspector import is_incoming_token_newer
+
+        return is_incoming_token_newer(existing, incoming)
+    except ImportError:
+        return existing is None
+
+
+def import_accounts_map(accounts_dir: Path, accounts_map: dict[str, Any], oauth_file: Path | None = None) -> list[str]:
+    """Import missing or strictly fresher OAuth account JSONs from a peer (chmod 0600)."""
     imported: list[str] = []
     if not isinstance(accounts_map, dict):
         return imported
     accounts_dir.mkdir(parents=True, exist_ok=True)
+    active_path = oauth_file or (accounts_dir.parent / "antigravity-oauth-token")
+    active_data: dict[str, Any] | None = None
+    active_email = ""
+    if active_path.is_file():
+        try:
+            loaded = json.loads(active_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                active_data = loaded
+                active_email = str(loaded.get("id_token_email") or "").strip()
+        except (OSError, json.JSONDecodeError) as exc:
+            LOG.debug("Active OAuth file unreadable during sync: %s", exc)
+
     for em, data in accounts_map.items():
         email = str(em or "").strip()
         if not email or not isinstance(data, dict):
             continue
         target = accounts_dir / f"{email}.json"
+        existing: dict[str, Any] | None = None
         if target.is_file():
+            try:
+                loaded_ex = json.loads(target.read_text(encoding="utf-8"))
+                if isinstance(loaded_ex, dict):
+                    existing = loaded_ex
+            except (OSError, json.JSONDecodeError) as exc:
+                LOG.debug("Existing account file %s unreadable; replacing: %s", target, exc)
+        if existing is not None and not _is_token_newer(existing, data):
             continue
         try:
-            target.write_text(json.dumps(data), encoding="utf-8")
-            os.chmod(target, 0o600)
+            tmp_path = target.with_suffix(".json.tmp")
+            tmp_path.write_text(json.dumps(data), encoding="utf-8")
+            os.chmod(tmp_path, 0o600)
+            os.replace(str(tmp_path), str(target))
             imported.append(email)
+            if active_email and email.lower() == active_email.lower() and _is_token_newer(active_data, data):
+                act_tmp = active_path.with_suffix(".tmp")
+                act_tmp.write_text(json.dumps(data), encoding="utf-8")
+                os.chmod(act_tmp, 0o600)
+                os.replace(str(act_tmp), str(active_path))
+                LOG.info("Updated active OAuth token from fresher peer copy for %s", email)
         except OSError as exc:
             LOG.debug("Failed writing synced account %s: %s", email, exc)
     return imported
