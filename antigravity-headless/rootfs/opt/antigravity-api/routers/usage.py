@@ -365,3 +365,33 @@ async def usage_heatmap(request: Request) -> dict[str, Any]:
 async def usage_export(request: Request, format: str = "json") -> JSONResponse:
     summary = await collect_usage_summary(request.app.state.http_client)
     return JSONResponse({"ok": True, "format": format, "data": summary})
+
+
+@router.get("/accounts/overview")
+async def usage_accounts_overview(
+    provider: str = "all",
+    status: str = "all",
+    node: str = "",
+    q: str = "",
+    sort: str = "priority",
+    events_limit: int = 30,
+) -> JSONResponse:
+    """Return filterable central account health/quota overview with switch & re-auth events (0 API calls)."""
+    from account_events import build_accounts_overview
+    from quota_service import get_cached_accounts_snapshot
+
+    snap = await asyncio.to_thread(get_cached_accounts_snapshot)
+    items = list((snap.get("account_quotas") or {}).values())
+    overview = await asyncio.to_thread(
+        build_accounts_overview,
+        items,
+        provider=provider,
+        status_filter=status,
+        node_filter=node,
+        search=q,
+        sort_by=sort,
+        events_limit=events_limit,
+    )
+    overview["active_account"] = snap.get("active_account")
+    overview["last_probe"] = snap.get("last_probe")
+    return JSONResponse(overview)

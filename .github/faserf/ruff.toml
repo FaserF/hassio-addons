@@ -7,7 +7,7 @@
 #
 # Repo-specific overrides go below the `extend` line in the child's own [tool.ruff.*] tables.
 
-target-version = "py314"
+target-version = "py313"
 line-length = 88
 extend-exclude = [
     ".venv",
