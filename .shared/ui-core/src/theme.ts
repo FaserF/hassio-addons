@@ -1,10 +1,18 @@
 export type FaserfThemePreference = "auto" | "light" | "dark";
 export type FaserfResolvedTheme = "light" | "dark";
 export type FaserfEco = "ha" | "jellyfin" | "infra" | "app";
+export type FaserfBrand =
+  | "default"
+  | "indigo-emerald"
+  | "navy-cyan"
+  | "fintech"
+  | "media"
+  | "infra";
 
 export const FASERF_THEME_STORAGE_KEY = "faserf-theme";
 export const FASERF_OLED_STORAGE_KEY = "faserf-oled";
 export const FASERF_ECO_ATTR = "data-faserf-eco";
+export const FASERF_BRAND_ATTR = "data-faserf-brand";
 export const FASERF_THEME_ATTR = "data-faserf-theme";
 export const FASERF_OLED_ATTR = "data-faserf-oled";
 
@@ -161,12 +169,47 @@ export function getStoredThemeState(
   };
 }
 
+function safeStorageRemove(key: string): void {
+  try {
+    globalThis.localStorage?.removeItem(key);
+  } catch {
+    // Storage unavailable (private mode, sandboxed iframe)
+  }
+}
+
+/**
+ * One-time migration from legacy storage keys (e.g. `theme`, `faserf_theme`)
+ * into the canonical `faserf-theme` / `faserf-oled` keys, removing old keys.
+ */
+export function migrateLegacyThemeKey(extraKeys: readonly string[] = []): FaserfThemePreference | null {
+  const existing = normalizeLegacyValue(safeStorageGet(FASERF_THEME_STORAGE_KEY));
+  const keys = [...LEGACY_THEME_KEYS, ...extraKeys];
+  let migrated: FaserfThemePreference | null = existing?.theme ?? null;
+
+  for (const key of keys) {
+    if (key === FASERF_THEME_STORAGE_KEY || key === FASERF_OLED_STORAGE_KEY) continue;
+    const raw = safeStorageGet(key);
+    if (raw === null) continue;
+    const parsed = normalizeLegacyValue(raw);
+    if (!existing && parsed && migrated === null) {
+      safeStorageSet(FASERF_THEME_STORAGE_KEY, parsed.theme);
+      if (parsed.oled !== undefined) {
+        safeStorageSet(FASERF_OLED_STORAGE_KEY, parsed.oled ? "1" : "0");
+      }
+      migrated = parsed.theme;
+    }
+    safeStorageRemove(key);
+  }
+  return migrated;
+}
+
 export function applyTheme(
   theme: FaserfThemePreference,
   oled: boolean,
   options?: {
     root?: HTMLElement | null;
     eco?: FaserfEco;
+    brand?: FaserfBrand;
     hass?: HaHassThemeLike | null;
     persist?: boolean;
   },
@@ -190,6 +233,9 @@ export function applyTheme(
     }
     if (options?.eco) {
       root.setAttribute(FASERF_ECO_ATTR, options.eco);
+    }
+    if (options?.brand) {
+      root.setAttribute(FASERF_BRAND_ATTR, options.brand);
     }
     root.dispatchEvent(
       new CustomEvent<FaserfThemeState>("faserf:theme-change", {
@@ -224,6 +270,10 @@ export function setEco(eco: FaserfEco, root: HTMLElement | null = globalThis.doc
   if (root) root.setAttribute(FASERF_ECO_ATTR, eco);
 }
 
+export function setBrand(brand: FaserfBrand, root: HTMLElement | null = globalThis.document?.documentElement ?? null): void {
+  if (root) root.setAttribute(FASERF_BRAND_ATTR, brand);
+}
+
 export function watchSystemTheme(
   onChange: (state: FaserfThemeState) => void,
   options?: { root?: HTMLElement | null; hass?: HaHassThemeLike | null },
@@ -243,9 +293,14 @@ export function watchSystemTheme(
 export function initFaserfTheme(options?: {
   defaultTheme?: FaserfThemePreference;
   eco?: FaserfEco;
+  brand?: FaserfBrand;
+  migrateLegacy?: boolean;
   root?: HTMLElement | null;
   hass?: HaHassThemeLike | null;
 }): FaserfThemeState {
+  if (options?.migrateLegacy !== false) {
+    migrateLegacyThemeKey();
+  }
   const stored = getStoredThemeState(options?.root);
   const theme =
     safeStorageGet(FASERF_THEME_STORAGE_KEY) !== null
@@ -254,6 +309,7 @@ export function initFaserfTheme(options?: {
   return applyTheme(theme, stored.oled, {
     root: options?.root,
     eco: options?.eco,
+    brand: options?.brand,
     hass: options?.hass,
     persist: false,
   });

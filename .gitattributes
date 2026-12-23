@@ -1,3 +1,8 @@
 * text=auto eol=lf
 *.bat text eol=crlf
 *.ps1 text eol=crlf
+
+# Prevent compiled bundles, lockfiles, and synced template assets from skewing GitHub Linguist
+custom_components/*/static/panel/*.js linguist-generated=true
+frontend/shared/** linguist-vendored=true
+frontend/package-lock.json linguist-generated=true
