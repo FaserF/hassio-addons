@@ -43,6 +43,9 @@ ALLOWED_RUNTIME_KEYS = {
     "allowed_youtube_accounts",
     "local_cli_bridge_enabled",
     "allowed_cli_commands",
+    # AI Music (non-secret settings only; API key lives in ProviderVault)
+    "omniroute_url",
+    "omniroute_model",
 }
 
 
@@ -73,6 +76,8 @@ def load_runtime_settings(data_dir: Path, options: dict[str, Any]) -> dict[str, 
         "allowed_youtube_accounts": list(options.get("allowed_youtube_accounts") or []),
         "local_cli_bridge_enabled": bool(options.get("local_cli_bridge_enabled", False)),
         "allowed_cli_commands": list(options.get("allowed_cli_commands") or []),
+        "omniroute_url": str(options.get("omniroute_url") or "").strip().rstrip("/"),
+        "omniroute_model": str(options.get("omniroute_model") or "auto/fast").strip() or "auto/fast",
     }
     for fname in ("runtime_settings.json", "ui_settings.json"):
         path = data_dir / fname

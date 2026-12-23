@@ -21,6 +21,7 @@ SUPPORTED_PROVIDERS = frozenset(
         "qbdlx_flac",
         "jellyfin",
         "subsonic",
+        "omniroute",
     }
 )
 
@@ -140,6 +141,14 @@ class ProviderVault:
         data[prov] = entry
         self._save(data)
         return {"provider": prov, "configured": bool(value), "preview": mask_secret(value)}
+
+    def get_secret(self, provider: str) -> str:
+        """Return the raw stored secret for internal server-side outbound calls only."""
+        prov = provider.strip().lower()
+        entry = self._load().get(prov)
+        if not isinstance(entry, dict):
+            return ""
+        return str(entry.get("value") or "")
 
     def delete_secret(self, provider: str) -> bool:
         prov = provider.strip().lower()

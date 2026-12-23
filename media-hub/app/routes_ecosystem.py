@@ -10,6 +10,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from .auth import AuthPrincipal
+from .routes_ecosystem_ai import build_ecosystem_ai_router
 
 _LOGGER = logging.getLogger("media_hub.ecosystem")
 
@@ -319,4 +320,5 @@ def build_ecosystem_router(state: Any, get_user: Any) -> APIRouter:
         prefs = _read_audio_prefs(state)
         return {"ok": True, **prefs, "settings": dict(prefs)}
 
+    router.include_router(build_ecosystem_ai_router(state, get_user))
     return router
