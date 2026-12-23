@@ -62,7 +62,7 @@ else:
                 f"https://raw.githubusercontent.com/FaserF/repo-template/{os.environ.get('TPL_REF') or 'v8'}/scripts/readme_sections.py",
                 _dest,
             )
-        from readme_sections import (
+        from readme_sections import (  # type: ignore[no-redef]
             DOC_LABEL_MAP,
             HA_OVERVIEW_URL,
             PRIORITY_DOC_KEYS,
