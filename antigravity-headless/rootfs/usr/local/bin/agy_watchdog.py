@@ -210,9 +210,21 @@ def start_watchdog(
                 if shutil.which("tmux") and os.environ.get("AUTO_START_REMOTE_CONTROL", "true") == "true":
                     has = subprocess.run(["tmux", "has-session", "-t", "agy"], capture_output=True, check=False)
                     if has.returncode != 0:
-                        LOG.warning("Watchdog: tmux session 'agy' missing; restarting agy --remote-control")
-                        subprocess.run(["tmux", "new-session", "-d", "-s", "agy", "agy --remote-control"], check=False)
-                        continue
+                        agy_bin = shutil.which("agy") or shutil.which("agy-bin")
+                        daemon_active = False
+                        if agy_bin:
+                            st = subprocess.run(
+                                [agy_bin, "remote-control", "status"],
+                                capture_output=True,
+                                text=True,
+                                timeout=8,
+                                check=False,
+                            )
+                            daemon_active = "daemon status: active" in f"{st.stdout}\n{st.stderr}".lower()
+                        if not daemon_active:
+                            LOG.warning("Watchdog: tmux session 'agy' missing; restarting agy --remote-control")
+                            subprocess.run(["tmux", "new-session", "-d", "-s", "agy", "agy --remote-control"], check=False)
+                            continue
                 if not is_auto_resume_enabled() or not is_authenticated_fn():
                     continue
                 limited, _ = is_rate_limited_fn()

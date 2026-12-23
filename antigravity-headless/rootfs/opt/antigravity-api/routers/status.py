@@ -230,8 +230,11 @@ async def api_switch_account(request: Request) -> JSONResponse:
     global _LAST_QUOTAS
     if str(request.headers.get("X-Agy-Coordinator") or "").lower() == "ha":
         record_ha_control_heartbeat()
-    body = await request.json()
-    email = str((body or {}).get("account") or (body or {}).get("email") or "").strip()
+    try:
+        body = await request.json()
+    except (ValueError, TypeError):
+        return JSONResponse({"ok": False, "error": "invalid_json"}, status_code=400)
+    email = str((body or {}).get("account") or (body or {}).get("email") or "").strip() if isinstance(body, dict) else ""
     if not email:
         return JSONResponse({"ok": False, "error": "missing_email"}, status_code=400)
     prev_email = (_LAST_QUOTAS or {}).get("active_account")
@@ -241,6 +244,7 @@ async def api_switch_account(request: Request) -> JSONResponse:
         acp = request.app.state.acp_client
         if getattr(acp, "connected", False):
             await acp.restart()
+        await asyncio.to_thread(_restart_remote_control_with_name, _get_remote_name(), True)
         data = await asyncio.to_thread(get_cached_accounts_snapshot)
         _LAST_QUOTAS = data
         _schedule_quota_refresh()
@@ -256,8 +260,11 @@ async def api_switch_account(request: Request) -> JSONResponse:
 @router.post("/accounts/logout")
 @router.post("/api/accounts/logout")
 async def api_logout_account(request: Request) -> JSONResponse:
-    body = await request.json()
-    email = str((body or {}).get("account") or (body or {}).get("email") or "").strip()
+    try:
+        body = await request.json()
+    except (ValueError, TypeError):
+        return JSONResponse({"ok": False, "error": "invalid_json"}, status_code=400)
+    email = str((body or {}).get("account") or (body or {}).get("email") or "").strip() if isinstance(body, dict) else ""
     res = await asyncio.to_thread(logout_active_account, email)
     if res.get("ok"):
         data = await asyncio.to_thread(probe_all_accounts_quota)
@@ -400,6 +407,7 @@ async def cluster_rebalance(request: Request) -> dict[str, Any]:
         acp = request.app.state.acp_client
         if getattr(acp, "connected", False):
             await acp.restart()
+        await asyncio.to_thread(_restart_remote_control_with_name, _get_remote_name(), True)
         _LAST_QUOTAS = await asyncio.to_thread(get_cached_accounts_snapshot)
         broadcast = getattr(request.app.state, "broadcast", None)
         if callable(broadcast):
@@ -514,7 +522,7 @@ def _get_remote_name() -> str:
         return os.environ.get("AGY_REMOTE_NAME") or os.environ.get("AGY_NODE") or platform.node()
 
 
-def _restart_remote_control_with_name(name: str) -> bool:
+def _restart_remote_control_with_name(name: str, stop_first: bool = False) -> bool:
     import shutil
     import subprocess
 
@@ -522,6 +530,14 @@ def _restart_remote_control_with_name(name: str) -> bool:
     if not agy_bin:
         return False
     try:
+        if stop_first:
+            subprocess.run(
+                [agy_bin, "remote-control", "stop"],
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
         res = subprocess.run(
             [agy_bin, "remote-control", "start", "--name", name],
             capture_output=True,
@@ -529,6 +545,10 @@ def _restart_remote_control_with_name(name: str) -> bool:
             timeout=15,
             check=False,
         )
+        if res.returncode == 0:
+            tmux_bin = shutil.which("tmux")
+            if tmux_bin:
+                subprocess.run([tmux_bin, "kill-session", "-t", "agy"], capture_output=True, check=False)
         return res.returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
@@ -552,7 +572,7 @@ async def api_rename_node(request: Request) -> JSONResponse:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(new_name + "\n", encoding="utf-8")
     os.environ["AGY_REMOTE_NAME"] = new_name
-    restarted = await asyncio.to_thread(_restart_remote_control_with_name, new_name)
+    restarted = await asyncio.to_thread(_restart_remote_control_with_name, new_name, True)
     return JSONResponse({"ok": True, "remote_name": new_name, "remote_control_restarted": restarted})
 
 
