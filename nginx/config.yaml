@@ -1,6 +1,6 @@
 ---
 name: NGINX
-version: 0.5.4
+version: 0.5.3
 slug: nginx
 description: Open Source Webserver with PHP and MariaDB (with optional OIDC SSO, Rclone Cloud Mount, and Media Stream Gateway).
 url: https://github.com/FaserF/hassio-addons/tree/master/nginx
