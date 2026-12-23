@@ -8,7 +8,7 @@ import {
   SettingSlider,
   SettingToggle,
   SettingsSection,
-} from "../shared/addon_ui";
+} from "@faserf/addon-ui";
 
 const ACCENT_PRESETS = ["#1ed760", "#4f46e5", "#f43f72", "#0ea5e9", "#f59e0b", "#a855f7"];
 

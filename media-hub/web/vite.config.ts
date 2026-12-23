@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
-import { createFaserfPwaConfig } from "./src/shared/pwa-core/vite-pwa-preset";
+import { createFaserfPwaConfig } from "@faserf/pwa-core";
 
 const pwaBase = createFaserfPwaConfig({
   name: "Revera Media Hub",
@@ -29,15 +29,6 @@ export default defineConfig({
     }),
   ],
   base: "./",
-  resolve: {
-    alias: {
-      "@faserf/pwa-core": path.resolve(__dirname, "src/shared/pwa-core"),
-      "@faserf/ui-core/pure": path.resolve(__dirname, "src/shared/ui-core/pure.ts"),
-      "@faserf/ui-core/theme": path.resolve(__dirname, "src/shared/ui-core/theme.ts"),
-      "@faserf/ui-core": path.resolve(__dirname, "src/shared/ui-core/pure.ts"),
-      "@shared": path.resolve(__dirname, "src/shared/addon_ui"),
-    },
-  },
   build: {
     outDir: "dist",
     assetsDir: "assets",

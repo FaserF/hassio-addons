@@ -17,7 +17,7 @@ import {
   SettingSlider,
   SettingToggle,
   SettingsSection,
-} from "../shared/addon_ui";
+} from "@faserf/addon-ui";
 import { ExtensionStorePanel, type StoreRepoInfo } from "./ExtensionStorePanel";
 import { SettingsSystemTab } from "./SettingsSystemTab";
 

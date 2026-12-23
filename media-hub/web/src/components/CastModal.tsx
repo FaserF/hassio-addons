@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Airplay, Cast, Copy, Radio, RefreshCw, Speaker, Tv } from "lucide-react";
 import { CastDevice, TrackItem, apiFetch } from "../lib/api";
-import { ModalSheet, NonLinearLoader } from "../shared/addon_ui";
+import { ModalSheet, NonLinearLoader } from "@faserf/addon-ui";
 
 interface CastModalProps {
   open: boolean;

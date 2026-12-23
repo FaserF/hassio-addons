@@ -10,7 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { BASE, type AvailableExtension, type ExtensionSummary, apiFetch } from "../lib/api";
-import { UpdateBanner } from "../shared/addon_ui";
+import { UpdateBanner } from "@faserf/addon-ui";
 import { ExtensionDetailModal, type ExtDetailState } from "./ExtensionDetailModal";
 import { ExtensionRepoCard, type StoreRepoInfo, repoHref } from "./ExtensionRepoCard";
 

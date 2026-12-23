@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { CheckCircle2, KeyRound, QrCode, ShieldCheck, UserCheck, X } from "lucide-react";
 import { BASE, apiFetch } from "../lib/api";
-import { NonLinearLoader } from "../shared/addon_ui";
+import { NonLinearLoader } from "@faserf/addon-ui";
 import { ProviderActiveLoginView } from "./ProviderActiveLoginView";
 
 export interface OidcConfig {

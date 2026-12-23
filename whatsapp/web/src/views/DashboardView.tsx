@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { RefreshCw, RotateCcw, Trash2, QrCode, CheckCircle2, WifiOff, Umbrella, Download } from "lucide-react";
-import { GlassCard, InfoTooltip, SettingsSection, SettingRow, SettingToggle, SettingSelect } from "@shared/index";
+import { GlassCard, InfoTooltip, SettingsSection, SettingRow, SettingToggle, SettingSelect } from "@faserf/addon-ui";
 import { apiFetch } from "../lib/api";
 import type { AutoResponderConfig, DashboardData } from "../lib/types";
 

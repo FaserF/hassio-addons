@@ -20,10 +20,10 @@ import {
   useUrlState,
   type DockTabItem,
   type LangOption,
-} from "@shared/index";
+} from "@faserf/addon-ui";
 import { apiFetch } from "./lib/api";
 import { useI18n } from "./lib/i18n";
-import { usePwaInstall } from "@shared/usePwaInstall";
+import { usePwaInstall } from "@faserf/addon-ui";
 import type { DashboardData, TabId } from "./lib/types";
 import { DashboardView } from "./views/DashboardView";
 import { ChatsView } from "./views/ChatsView";

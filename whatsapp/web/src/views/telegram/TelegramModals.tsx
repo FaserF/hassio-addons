@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ModalSheet } from "@shared/index";
+import { ModalSheet } from "@faserf/addon-ui";
 import { apiFetch } from "../../lib/api";
 
 export interface TelegramBot {

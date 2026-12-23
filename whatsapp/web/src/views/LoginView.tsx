@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { KeyRound, MessageCircle } from "lucide-react";
-import { GlassCard } from "@shared/index";
+import { GlassCard } from "@faserf/addon-ui";
 import { apiFetch, getBasePath } from "../lib/api";
 
 export function LoginView() {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, MessageSquare, Plus, Smile, Users, X } from "lucide-react";
-import { ChatStream, GlassCard, useUrlState, type AddonChatMessage } from "@shared/index";
+import { ChatStream, GlassCard, useUrlState, type AddonChatMessage } from "@faserf/addon-ui";
 import { apiFetch } from "../lib/api";
 import type { ChatMsg, ChatThread } from "../lib/types";
 import { NewChatModal } from "./chats/NewChatModal";

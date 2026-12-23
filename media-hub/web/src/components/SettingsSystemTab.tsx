@@ -6,7 +6,7 @@ import {
   SettingSlider,
   SettingToggle,
   SettingsSection,
-} from "../shared/addon_ui";
+} from "@faserf/addon-ui";
 
 interface NativeUpdateStatus {
   current_version?: string;
