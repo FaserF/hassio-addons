@@ -35,7 +35,7 @@ if __package__:
     )
 else:
     try:
-        from readme_sections import (
+        from readme_sections import (  # type: ignore[no-redef]
             DOC_LABEL_MAP,
             HA_OVERVIEW_URL,
             PRIORITY_DOC_KEYS,
