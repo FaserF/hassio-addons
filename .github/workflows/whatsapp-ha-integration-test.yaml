@@ -40,18 +40,18 @@ jobs:
           nohup npm start > whatsapp_app.log 2>&1 &
           sleep 5
 
-      - name: Set up Python (3.15 preferred)
+      - name: Set up Python (3.13 HA-compatible)
         id: setup-python-primary
         uses: actions/setup-python@v7
         continue-on-error: true
         with:
-          python-version: "3.15"
+          python-version: "3.13"
 
-      - name: Set up Python (3.14 fallback)
+      - name: Set up Python (3.13 fallback)
         if: steps.setup-python-primary.outcome != 'success'
         uses: actions/setup-python@v7
         with:
-          python-version: "3.15"
+          python-version: "3.13"
 
       - name: Install Python Dependencies
         run: |
