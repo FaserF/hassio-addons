@@ -1,5 +1,24 @@
 # Changelog
 
+## 4.0.1 (2026-12-23)
+
+### ✨ New Features
+
+- **wiki.js:** Upgrade to v3.11.0 with internal/external PostgreSQL and auto-migration ([fbf04c09f](https://github.com/FaserF/hassio-addons/commit/fbf04c09f))
+
+### 🐛 Bug Fixes
+
+- **addons:** Resolve mypy, wiki.js SIGTERM, ha-test role, and DBF promise/worker loop ([4bb70543c](https://github.com/FaserF/hassio-addons/commit/4bb70543c))
+
+### 📚 Documentation
+
+- **docs:** Fix markdownlint blank lines and move fastapi import below skip ([af7aca01e](https://github.com/FaserF/hassio-addons/commit/af7aca01e))
+
+### 🔧 Maintenance
+
+- **deps:** Update ghcr.io/hassio-addons/base docker tag to v22 ([#1597](https://github.com/FaserF/hassio-addons/issues/1597)) ([7ac59f742](https://github.com/FaserF/hassio-addons/commit/7ac59f742))
+- **deps:** Update ghcr.io/requarks/wiki docker tag to v3 ([#1598](https://github.com/FaserF/hassio-addons/issues/1598)) ([d51f4a3c3](https://github.com/FaserF/hassio-addons/commit/d51f4a3c3))
+
 ## 4.0.0 (2026-12-22)
 
 ### ✨ New Features
