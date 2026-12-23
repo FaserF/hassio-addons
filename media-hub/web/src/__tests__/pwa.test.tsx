@@ -17,9 +17,37 @@ describe("SmartHome Launcher Media Hub PWA components", () => {
     render(
       <StorePanel
         extensions={[
-          { id: "ext-a", name: "Audio A", version: "1.0.0", enabled: true },
-          { id: "ext-b", name: "Audio B", version: "1.0.0", enabled: false },
-          { id: "ext-c", name: "Audio C", version: "1.1.0", enabled: true, pending_update: "1.2.0" },
+          {
+            id: "ext-a",
+            name: "Audio A",
+            version: "1.0.0",
+            author: "FaserF",
+            enabled: true,
+            private: false,
+            error_count: 0,
+            last_error: "",
+          },
+          {
+            id: "ext-b",
+            name: "Audio B",
+            version: "1.0.0",
+            author: "FaserF",
+            enabled: false,
+            private: false,
+            error_count: 0,
+            last_error: "",
+          },
+          {
+            id: "ext-c",
+            name: "Audio C",
+            version: "1.1.0",
+            author: "FaserF",
+            enabled: true,
+            private: false,
+            error_count: 0,
+            last_error: "",
+            pending_update: { version: "1.2.0" },
+          },
         ]}
         repos={[{ url: "https://example.com/index.json" }]}
         onRefresh={onRefresh}

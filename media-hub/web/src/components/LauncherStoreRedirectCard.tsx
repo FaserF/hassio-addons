@@ -125,7 +125,7 @@ export function LauncherStoreRedirectCard({
           disabled={syncing}
           className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs font-semibold text-white/90 transition hover:bg-white/[0.12] disabled:opacity-60 sm:text-sm"
         >
-          <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
+          <RefreshCw className={`h-4 w-4 ${syncing ? "faserf-nonlinear-spin" : ""}`} />
           {syncing ? "Syncing..." : "Sync Installed Audio Extensions"}
         </button>
       </div>
