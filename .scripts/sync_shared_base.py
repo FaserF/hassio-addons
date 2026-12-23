@@ -39,6 +39,7 @@ SHELL_INSTALL_TARGETS = [
     REPO_ROOT / "apache2-minimal" / "rootfs" / "usr" / "lib" / "bashio" / "10-integration-install.sh",
     REPO_ROOT / "apache2-minimal-mariadb" / "rootfs" / "usr" / "lib" / "bashio" / "10-integration-install.sh",
     REPO_ROOT / "nginx" / "rootfs" / "usr" / "lib" / "bashio" / "10-integration-install.sh",
+    REPO_ROOT / "traderepublic" / "rootfs" / "usr" / "lib" / "bashio" / "10-integration-install.sh",
     REPO_ROOT / ".dev" / "Alivro" / "rootfs" / "usr" / "lib" / "bashio" / "10-integration-install.sh",
 ]
 

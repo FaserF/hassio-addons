@@ -7,8 +7,7 @@
 # - Staged extraction + atomic mv swap + rollback backup
 # - Ownership guard (never overwrites non-FaserF custom integrations)
 # - Safe jq-encoded Supervisor persistent notifications
-
-set -euo pipefail
+# - Source-safe: never sets global shell options or caller traps
 
 FASERF_CACHE_DIR="${FASERF_CACHE_DIR:-/data/.faserf_update}"
 FASERF_TTL_SECONDS="${FASERF_TTL_SECONDS:-86400}"
@@ -214,18 +213,27 @@ faserf_fetch_releases() {
   return 1
 }
 
-faserf_install_integration() {
+faserf_install_integration() (
+  set -euo pipefail
   local repo="$1" domain="$2"
   local asset_name="${3:-${domain}.zip}" channel="${4:-stable}"
-  local target_dir="/config/custom_components/${domain}"
+  local root="${HA_CONFIG_ROOT:-}"
+  if [ -z "$root" ]; then
+    if [ -d "/homeassistant" ] && { [ -f "/homeassistant/configuration.yaml" ] || [ -d "/homeassistant/custom_components" ]; }; then
+      root="/homeassistant"
+    else
+      root="/config"
+    fi
+  fi
+  local target_dir="${root}/custom_components/${domain}"
   local tmp_dir
   tmp_dir=$(mktemp -d)
   # shellcheck disable=SC2064
-  trap "rm -rf '$tmp_dir'" RETURN
+  trap "rm -rf '$tmp_dir'" EXIT
 
   if ! faserf_is_owned_integration "$target_dir"; then
     faserf_log WARN "Refusing to overwrite non-FaserF integration at ${target_dir}"
-    return 0
+    exit 0
   fi
 
   local installed_ver=""
@@ -236,7 +244,7 @@ faserf_install_integration() {
   local rel_json="${tmp_dir}/releases.json"
   if ! faserf_fetch_releases "$repo" "$rel_json"; then
     faserf_log WARN "Could not fetch releases for ${repo}"
-    return 0
+    exit 0
   fi
 
   local chosen_tag="" chosen_url="" chosen_sha="" sums_url=""
@@ -266,7 +274,7 @@ faserf_install_integration() {
     [$t, ($p|tostring), ($asset.browser_download_url // ""), ($asset.digest // ""), ($s.browser_download_url // "")] | @tsv
   ' "$rel_json")
 
-  [ -z "$chosen_tag" ] && { faserf_log INFO "${domain} is up to date (${installed_ver:-none})"; return 0; }
+  [ -z "$chosen_tag" ] && { faserf_log INFO "${domain} is up to date (${installed_ver:-none})"; exit 0; }
 
   if [ -z "$chosen_sha" ] && [ -n "$sums_url" ]; then
     if curl -fsSL -m 10 "$sums_url" -o "${tmp_dir}/SHA256SUMS.txt"; then
@@ -278,7 +286,7 @@ faserf_install_integration() {
   fi
   if [ -z "$chosen_sha" ] || [ ${#chosen_sha} -ne 64 ]; then
     faserf_log WARN "Refusing install of ${domain} ${chosen_tag}: missing valid SHA-256"
-    return 1
+    exit 1
   fi
 
   local zip_path="${tmp_dir}/${asset_name}"
@@ -287,7 +295,7 @@ faserf_install_integration() {
   actual_sha=$(sha256sum "$zip_path" | awk '{print tolower($1)}')
   if [ "$actual_sha" != "$(printf '%s' "$chosen_sha" | tr '[:upper:]' '[:lower:]')" ]; then
     faserf_log ERROR "SHA-256 mismatch for ${domain} ${chosen_tag}"
-    return 1
+    exit 1
   fi
 
   local stage="${tmp_dir}/stage"
@@ -302,11 +310,11 @@ faserf_install_integration() {
     src_dir="${stage}"
   else
     faserf_log ERROR "Archive for ${domain} missing manifest.json"
-    return 1
+    exit 1
   fi
 
-  local rollback="/config/.faserf_update/${domain}/rollback"
-  mkdir -p "$(dirname "$rollback")" "/config/custom_components"
+  local rollback="${root}/.faserf_update/${domain}/rollback"
+  mkdir -p "$(dirname "$rollback")" "${root}/custom_components"
   [ -d "$rollback" ] && rm -rf "$rollback"
   if [ -d "$target_dir" ]; then
     mv "$target_dir" "$rollback"
@@ -314,13 +322,14 @@ faserf_install_integration() {
   if ! mv "$src_dir" "$target_dir"; then
     [ -d "$rollback" ] && mv "$rollback" "$target_dir"
     faserf_log ERROR "Atomic swap failed for ${domain}; rolled back"
-    return 1
+    exit 1
   fi
   faserf_log INFO "Updated ${domain} ${installed_ver:-none} -> ${chosen_tag}"
   faserf_notify "${domain} updated" "Updated ${domain} to ${chosen_tag}. Please restart Home Assistant." "faserf_${domain}_updated"
-}
+)
 
 if [ "${BASH_SOURCE[0]}" = "${0}" ] && [ "$#" -ge 2 ]; then
+  set -euo pipefail
   faserf_install_integration "$@"
 fi
 
@@ -346,8 +355,5 @@ ha_addon_ensure_integration() {
   local domain="${INTEGRATION_DOMAIN:-}"
   local asset="${ZIP_ASSET_NAME:-${domain}.zip}"
   [ -z "$repo" ] || [ -z "$domain" ] && { faserf_log WARN "Missing INTEGRATION_REPO or INTEGRATION_DOMAIN"; return 0; }
-  if [ -n "${HA_CONFIG_ROOT:-}" ] && [ "${HA_CONFIG_ROOT}" != "/config" ]; then
-    faserf_log INFO "Using HA_CONFIG_ROOT=${HA_CONFIG_ROOT} for ${domain}"
-  fi
   faserf_install_integration "$repo" "$domain" "$asset" "$channel"
 }
