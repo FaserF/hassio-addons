@@ -14,6 +14,7 @@
     "check_ecosystem_contracts.py": "1.0.0",
     "check_encoding.py": "1.5.0",
     "check_file_line_limit.py": "1.0.0",
+    "check_i18n.py": "1.0.0",
     "check_private_data.py": "1.5.0",
     "check_readme_parity.py": "1.0.0",
     "check_template_drift.py": "2.0.0",
@@ -26,12 +27,14 @@
     "fleet_sweep.py": "1.0.0",
     "generate_changelog.py": "1.5.0",
     "generate_manifest.py": "3.0.0",
-    "generate_morphe_portal.py": "1.0.0",
+    "generate_morphe_portal.py": "1.1.0",
     "generate_pwa_assets.py": "5.0.0",
     "ha_config_flow_sync.py": "2.0.0",
     "ha_dev_live_verify.py": "1.0.0",
     "ha_health_audit.py": "1.0.0",
     "ha_update_sync.py": "1.1.0",
+    "i18n_code_scan.py": "legacy",
+    "i18n_formats.py": "legacy",
     "jellyfin_live_e2e.py": "1.0.0",
     "manual_version_bump_guard.py": "1.0.0",
     "mcphub_adb_deploy.py": "5.0.0",
@@ -58,7 +61,7 @@
     "version_manager.py": "1.5.0",
     "workflow_error_reporter.py": "1.5.0"
   },
-  "sync_tool_version": "8.4.0",
+  "sync_tool_version": "8.5.1",
   "template_ref": "v8",
   "template_repo": "FaserF/repo-template"
 }
