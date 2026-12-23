@@ -379,7 +379,7 @@ def main(argv: list[str] | None = None) -> int:
     ensure_unique_dev_uuid(target_dir)
 
     cors_origins = [u.rstrip("/") for u in (ext_url, int_url) if u.startswith(("http://", "https://"))]
-    proxies = _split_csv(os.getenv("TRUSTED_PROXIES", "127.0.0.1,::1,172.30.32.0/23,100.64.0.0/10"))
+    proxies = _split_csv(os.getenv("TRUSTED_PROXIES", "127.0.0.1,::1,172.30.32.0/23"))
     update_http_storage(
         target_dir,
         trusted_proxies=proxies,
