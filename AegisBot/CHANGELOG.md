@@ -1,11 +1,27 @@
 # Changelog
 
-## 0.8.1 (2026-12-21)
+## 0.8.1 (2026-12-23)
 
-### Changes
+### ✨ New Features
 
-- Graduate add-on from experimental to stable.
+- **addons:** Graduate 5 addons to stable, move epicgamesfree to .dev, sync v6.2 UI, fix whatsapp LID and antigravity cli_updater ([454277ac5](https://github.com/FaserF/hassio-addons/commit/454277ac5))
 
+### 🐛 Bug Fixes
+
+- **addons:** Fix EntraMirror SC2164 and AegisBot missing translations ([4dfa7279e](https://github.com/FaserF/hassio-addons/commit/4dfa7279e))
+
+### ♻️ Code Improvements
+
+- Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
+
+### 🔧 Maintenance
+
+- **version:** Downgrade 5 unbuilt addon versions before release rebuild ([734e9717e](https://github.com/FaserF/hassio-addons/commit/734e9717e))
+- **deps:** Update dependency openai to v3.74.1 ([#1588](https://github.com/FaserF/hassio-addons/issues/1588)) ([b9a5e7768](https://github.com/FaserF/hassio-addons/commit/b9a5e7768))
+- ⬆️ Update dependency python-multipart to v0.0.37 ([#1559](https://github.com/FaserF/hassio-addons/issues/1559)) ([743903e10](https://github.com/FaserF/hassio-addons/commit/743903e10))
+- **deps:** Update dependency webauthn to v3.1.0 ([#1591](https://github.com/FaserF/hassio-addons/issues/1591)) ([7280ef8f8](https://github.com/FaserF/hassio-addons/commit/7280ef8f8))
+- ⬆️ Update dependency google-genai to v3.12.0 ([#1556](https://github.com/FaserF/hassio-addons/issues/1556)) ([f82d66d22](https://github.com/FaserF/hassio-addons/commit/f82d66d22))
+- ⬆️ Update dependency fastapi to v0.168.3 ([#1566](https://github.com/FaserF/hassio-addons/issues/1566)) ([5e5d92967](https://github.com/FaserF/hassio-addons/commit/5e5d92967))
 ## 0.8.0 (2026-12-17)
 
 ### 🔧 Maintenance
