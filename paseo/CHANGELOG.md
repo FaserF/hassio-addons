@@ -13,6 +13,7 @@
 ### 🔧 Maintenance
 
 - **version:** Downgrade 5 unbuilt addon versions before release rebuild ([734e9717e](https://github.com/FaserF/hassio-addons/commit/734e9717e))
+
 ## 0.4.0 (2026-12-17)
 
 ### ✨ New Features

@@ -22,6 +22,7 @@
 - **deps:** Update dependency webauthn to v3.1.0 ([#1591](https://github.com/FaserF/hassio-addons/issues/1591)) ([7280ef8f8](https://github.com/FaserF/hassio-addons/commit/7280ef8f8))
 - ⬆️ Update dependency google-genai to v3.12.0 ([#1556](https://github.com/FaserF/hassio-addons/issues/1556)) ([f82d66d22](https://github.com/FaserF/hassio-addons/commit/f82d66d22))
 - ⬆️ Update dependency fastapi to v0.168.3 ([#1566](https://github.com/FaserF/hassio-addons/issues/1566)) ([5e5d92967](https://github.com/FaserF/hassio-addons/commit/5e5d92967))
+
 ## 0.8.0 (2026-12-17)
 
 ### 🔧 Maintenance
