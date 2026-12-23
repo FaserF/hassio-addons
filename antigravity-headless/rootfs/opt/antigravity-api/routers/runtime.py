@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Any
 
@@ -160,11 +161,24 @@ async def api_get_settings(request: Request) -> JSONResponse:
     if mgr is None:
         return JSONResponse({"ok": False, "error": "settings_unavailable"}, status_code=503)
     try:
-        data = await asyncio.to_thread(mgr.snapshot)
+        data = await mgr.snapshot()
     except Exception as exc:
         logger.warning("Settings snapshot failed: %s", exc)
         data = {}
-    return JSONResponse({"ok": True, "settings": data, "acp": acp.snapshot() if hasattr(acp, "snapshot") else {}})
+    try:
+        from ha_addon_base.node_naming import resolve_remote_name
+
+        remote_name = resolve_remote_name()
+    except ImportError:
+        remote_name = os.environ.get("AGY_REMOTE_NAME") or os.environ.get("AGY_NODE") or ""
+    return JSONResponse(
+        {
+            "ok": True,
+            "remote_name": remote_name,
+            "settings": data if isinstance(data, dict) else {},
+            "acp": acp.snapshot() if hasattr(acp, "snapshot") else {},
+        }
+    )
 
 
 @router.post("/api/settings")
@@ -176,13 +190,40 @@ async def api_update_settings(request: Request) -> JSONResponse:
         body = await request.json()
     except Exception:
         body = {}
-    updates = (body or {}).get("updates") if isinstance(body, dict) and isinstance(body.get("updates"), dict) else body
+    payload = body if isinstance(body, dict) else {}
+    updates = payload.get("updates") if isinstance(payload.get("updates"), dict) else payload
+    result: dict[str, Any] = {}
     try:
-        if hasattr(mgr, "update"):
-            res = await asyncio.to_thread(mgr.update, updates or {})
-        else:
-            res = updates or {}
-        return JSONResponse({"ok": True, "settings": res})
+        if payload.get("action"):
+            action_out = await mgr.run_action(
+                str(payload["action"]),
+                payload.get("args") if isinstance(payload.get("args"), dict) else {},
+            )
+            result["action_output"] = action_out
+        if isinstance(updates, dict) and updates.get("remote_name"):
+            new_name = " ".join(str(updates["remote_name"]).strip().split())
+            try:
+                from config import CLI_DATA_DIR
+                from ha_addon_base.node_naming import persist_remote_name
+
+                persist_remote_name(new_name, CLI_DATA_DIR / "remote_name")
+            except ImportError:
+                pass
+            os.environ["AGY_REMOTE_NAME"] = new_name
+            result["remote_name"] = new_name
+        agy_patch = updates.get("agy_settings") if isinstance(updates.get("agy_settings"), dict) else None
+        if agy_patch is not None:
+            result["agy_settings"] = await asyncio.to_thread(mgr.update_agy_settings, agy_patch)
+        elif isinstance(updates, dict) and any(
+            k not in ("remote_name", "addon_options", "action", "args") for k in updates
+        ):
+            filtered = {k: v for k, v in updates.items() if k not in ("remote_name", "addon_options", "action", "args")}
+            if filtered:
+                result["agy_settings"] = await asyncio.to_thread(mgr.update_agy_settings, filtered)
+        addon_patch = updates.get("addon_options") if isinstance(updates.get("addon_options"), dict) else None
+        if addon_patch is not None:
+            result["addon_options"] = await mgr.update_addon_options(addon_patch)
+        return JSONResponse({"ok": True, "settings": result})
     except Exception as exc:
         logger.warning("Settings update failed: %s", exc)
         return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)

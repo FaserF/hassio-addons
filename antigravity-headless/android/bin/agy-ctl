@@ -134,15 +134,36 @@ def cmd_join(args: argparse.Namespace) -> int:
     token = (args.cluster_token or env.get("AGY_CLUSTER_TOKEN") or env.get("AGY_HA_TOKEN") or "").strip()
     import platform
 
-    node_id = (args.node_id or env.get("AGY_NODE_ID") or platform.node() or "agy-android").strip()
+    if not ha_url and env.get("AGY_AUTO_DISCOVER_HA", "true").lower() in ("1", "true", "yes"):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        try:
+            from agy_android_api import discover_ha_on_lan
+
+            ha_url = (discover_ha_on_lan() or "").rstrip("/")
+        except ImportError:
+            pass
+    node_id = (args.node_id or env.get("AGY_NODE_ID") or platform.node() or "pixel").strip()
+    cluster_enabled = env.get("AGY_CLUSTER_ENABLED", "false").lower() in ("1", "true", "yes")
+    if getattr(args, "cluster_enabled", None) is not None:
+        cluster_enabled = str(args.cluster_enabled).lower() in ("1", "true", "yes")
+    remote_name = (env.get("AGY_REMOTE_NAME") or "").strip()
+    if not remote_name:
+        try:
+            from ha_addon_base.node_naming import resolve_remote_name
+
+            remote_name = resolve_remote_name(node=node_id, runtime_target="android17_debian")
+        except ImportError:
+            remote_name = "Pixel Android"
     if not ha_url or not token:
-        print(json.dumps({"ok": False, "reason": "missing_ha_url_or_cluster_token"}))
+        print(json.dumps({"ok": False, "reason": "missing_ha_url_or_cluster_token", "remote_name": remote_name}))
         return 1
     lines = [
         'AGY_RUNTIME_TARGET="android17_debian"',
         f'AGY_HA_URL="{ha_url}"',
         f'AGY_CLUSTER_TOKEN="{token}"',
         f'AGY_NODE_ID="{node_id}"',
+        f'AGY_REMOTE_NAME="{remote_name}"',
+        f'AGY_CLUSTER_ENABLED="{"true" if cluster_enabled else "false"}"',
     ]
     if not args.dry_run:
         CONFIG_ENV.parent.mkdir(parents=True, exist_ok=True)
@@ -310,125 +331,106 @@ def cmd_sleep(_args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_update(_args: argparse.Namespace) -> int:
-    sys.path.insert(0, str(INSTALL_ROOT / "current"))
-    from ha_addon_base.release_cache import AndroidOTAManager
+def cmd_update(args: argparse.Namespace) -> int:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from agy_android_updater import update_headless
 
-    mgr = AndroidOTAManager(INSTALL_ROOT)
+    res = update_headless(
+        INSTALL_ROOT,
+        apply=bool(getattr(args, "apply", False)),
+        dry_run=bool(getattr(args, "dry_run", False)),
+    )
+    print(json.dumps(res, indent=2))
+    return 0 if res.get("ok") else 1
 
-    async def _do_update() -> int:
-        import httpx
 
-        async with httpx.AsyncClient() as client:
-            resp = await client.get(mgr.latest_release_url(), timeout=15.0)
-            if resp.status_code != 200:
-                print(json.dumps({"ok": False, "reason": f"github_http_{resp.status_code}"}))
-                return 1
-            rel = resp.json()
-            tag = str(rel.get("tag_name") or "").lstrip("v")
-            assets = {a["name"]: a["browser_download_url"] for a in rel.get("assets", []) if isinstance(a, dict)}
-            if mgr.asset_name not in assets:
-                print(json.dumps({"ok": False, "reason": "asset_missing", "tag": tag}))
-                return 1
-            print(json.dumps({"ok": True, "available_version": tag, "asset_url": assets[mgr.asset_name]}))
-            return 0
+def cmd_update_cli(args: argparse.Namespace) -> int:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from agy_android_updater import update_cli
 
-    return asyncio.run(_do_update())
+    res = update_cli(auto_install=True, dry_run=bool(getattr(args, "dry_run", False)))
+    print(json.dumps(res, indent=2))
+    return 0 if res.get("ok") else 1
 
 
 def _detect_cli_version() -> str | None:
-    """Resolve the installed `agy` CLI version across standard user and system paths."""
-    candidates = [
-        shutil.which("agy"),
-        shutil.which("agy-bin"),
-        "/home/droid/.local/bin/agy",
-        str(Path.home() / ".local" / "bin" / "agy"),
-    ]
-    seen: set[str] = set()
-    for cand in candidates:
-        if not cand or cand in seen or not Path(cand).is_file():
-            continue
-        seen.add(cand)
-        res = subprocess.run([cand, "--version"], capture_output=True, text=True, timeout=10, check=False)
-        if res.returncode == 0:
-            ver = (res.stdout or res.stderr).strip().splitlines()[0].strip().lstrip("v")
-            if ver:
-                return ver
-    return None
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from agy_android_updater import detect_cli_version
+
+    return detect_cli_version()
 
 
 def cmd_check_update(args: argparse.Namespace) -> int:
-    """Run universal non-blocking agy CLI update check (optional --auto-install)."""
-    import platform
-
+    """Run universal non-blocking agy CLI update check (supports --auto-install)."""
     env = _load_env_map()
-    ver_file = INSTALL_ROOT / "current" / "VERSION"
-    bundle_ver = ver_file.read_text(encoding="utf-8").strip() if ver_file.is_file() else "unknown"
-    cli_ver = _detect_cli_version()
-    current_cmp = cli_ver or bundle_ver
     auto_install = bool(args.auto_install or env.get("AGY_AUTO_UPDATE_ON_START", "false").lower() in ("1", "true", "yes"))
-    arch = "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64"
-    url = f"https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_{arch}.json"
-    result: dict[str, Any] = {
-        "ok": True,
-        "installed_cli_version": cli_ver,
-        "installed_bundle_version": bundle_ver,
-        "arch": arch,
-        "auto_install": auto_install,
-        "update_available": False,
-        "latest": None,
-    }
-    if not args.dry_run:
-        try:
-            with urllib.request.urlopen(url, timeout=8) as resp:
-                manifest = json.loads(resp.read().decode("utf-8", errors="replace"))
-            latest = str(manifest.get("version") or "").strip().lstrip("v")
-            result["latest"] = latest or None
-            result["update_available"] = bool(latest and current_cmp and latest != current_cmp)
-        except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
-            result["ok"] = False
-            result["error"] = str(exc)
-    print(json.dumps(result, indent=2))
-    return 0
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from agy_android_updater import update_cli
+
+    res = update_cli(auto_install=auto_install, dry_run=bool(args.dry_run))
+    print(json.dumps(res, indent=2))
+    return 0 if res.get("ok") else 1
+
+
+def _ensure_default_workspace(env: dict[str, str]) -> Path | None:
+    """Shallow-clone configured default workspace repo and keep chats clean on bootstrap."""
+    repo = env.get("AGY_DEFAULT_WORKSPACE_REPO", "").strip()
+    if not repo:
+        return None
+    repo_name = repo.rstrip("/").split("/")[-1].removesuffix(".git")
+    dest = WORKSPACE_DIR / repo_name
+    if not dest.exists():
+        WORKSPACE_DIR.mkdir(parents=True, exist_ok=True)
+        url = repo if "://" in repo or repo.startswith("git@") else f"https://github.com/{repo}.git"
+        subprocess.run(["git", "clone", "--depth=1", url, str(dest)], check=False)
+    if env.get("AGY_CLEAN_CHATS_ON_BOOTSTRAP", "false").lower() in ("1", "true", "yes"):
+        for sub in ("conversations", "brain"):
+            d = Path.home() / ".gemini" / "antigravity" / sub
+            if d.is_dir():
+                for child in list(d.iterdir()):
+                    if child.is_dir():
+                        shutil.rmtree(child, ignore_errors=True)
+                    else:
+                        child.unlink(missing_ok=True)
+    return dest if dest.is_dir() else None
 
 
 def cmd_run_remote(_args: argparse.Namespace) -> int:
     env = _load_env_map()
     if env.get("AGY_CHECK_UPDATE_ON_START", "true").lower() in ("1", "true", "yes"):
         cmd_check_update(argparse.Namespace(auto_install=False, dry_run=False))
+    default_ws = _ensure_default_workspace(env)
+    try:
+        from ha_addon_base.node_naming import resolve_remote_name
+
+        remote_name = resolve_remote_name(
+            remote_name=env.get("AGY_REMOTE_NAME", ""),
+            node=env.get("AGY_NODE_ID") or env.get("AGY_NODE", ""),
+            runtime_target="android17_debian",
+        )
+    except ImportError:
+        remote_name = env.get("AGY_REMOTE_NAME") or "Pixel Android"
     agy_bin = shutil.which("agy") or shutil.which("agy-bin")
     if agy_bin:
-        os.execv(agy_bin, [agy_bin, "remote-control", "--headless"])
+        args = [agy_bin]
+        if default_ws is not None:
+            args.extend(["--add-dir", str(default_ws)])
+        args.extend(["remote-control", "start", "--name", remote_name])
+        res = subprocess.run(args, check=False)
+        if res.returncode == 0:
+            while True:
+                time.sleep(60)
+        os.execv(agy_bin, [agy_bin, "--remote-control"])
     print("agy binary not installed yet; staying alive for cluster sync", flush=True)
     while True:
         time.sleep(60)
 
 
 def cmd_serve_webui(_args: argparse.Namespace) -> int:
-    from http.server import BaseHTTPRequestHandler, HTTPServer
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from agy_android_api import serve_api
 
-    class _Handler(BaseHTTPRequestHandler):
-        def do_GET(self) -> None:
-            if self.path == "/health":
-                body = json.dumps({"status": "ok", "runtime": "android17_debian"}).encode("utf-8")
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json")
-                self.end_headers()
-                self.wfile.write(body)
-                return
-            ver_file = INSTALL_ROOT / "current" / "VERSION"
-            ver = ver_file.read_text(encoding="utf-8").strip() if ver_file.is_file() else "1.4.0"
-            html = f"<h1>Antigravity Headless (Android 17 AVF)</h1><p>Version: {ver}</p>".encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.end_headers()
-            self.wfile.write(html)
-
-        def log_message(self, format: str, *args: Any) -> None:
-            pass
-
-    HTTPServer(("127.0.0.1", 7681), _Handler).serve_forever()
-    return 0
+    return serve_api(INSTALL_ROOT, WORKSPACE_DIR, host="0.0.0.0", port=7681)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -439,6 +441,7 @@ def main(argv: list[str] | None = None) -> int:
     p_join.add_argument("--ha-url", default="")
     p_join.add_argument("--cluster-token", default="")
     p_join.add_argument("--node-id", default="")
+    p_join.add_argument("--cluster-enabled", default=None)
     p_join.add_argument("--dry-run", action="store_true")
     p_join.set_defaults(func=cmd_join)
 
@@ -463,7 +466,13 @@ def main(argv: list[str] | None = None) -> int:
     p_sleep.set_defaults(func=cmd_sleep)
 
     p_update = sub.add_parser("update")
+    p_update.add_argument("--apply", action="store_true")
+    p_update.add_argument("--dry-run", action="store_true")
     p_update.set_defaults(func=cmd_update)
+
+    p_upd_cli = sub.add_parser("update-cli")
+    p_upd_cli.add_argument("--dry-run", action="store_true")
+    p_upd_cli.set_defaults(func=cmd_update_cli)
 
     p_chk = sub.add_parser("check-update")
     p_chk.add_argument("--auto-install", action="store_true")

@@ -159,6 +159,7 @@ async def _collect_status_payload(request: Request) -> dict[str, Any]:
         "running": bool(getattr(acp, "is_running", False)),
         "reachable": True,
         "node": os.environ.get("AGY_NODE", platform.node()),
+        "remote_name": _get_remote_name(),
         "runtime": os.environ.get("AGY_RUNTIME", "antigravity-headless"),
         "arch": "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64",
         "version": os.environ.get("APP_VERSION", "2.0.0"),
@@ -195,6 +196,7 @@ async def health(request: Request) -> dict[str, Any]:
         "running": running,
         "reachable": True,
         "node": os.environ.get("AGY_NODE", platform.node()),
+        "remote_name": _get_remote_name(),
         "runtime": os.environ.get("AGY_RUNTIME", "antigravity-headless"),
         "arch": "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64",
         "version": os.environ.get("APP_VERSION", "2.0.0"),
@@ -501,6 +503,57 @@ async def api_update_cli(request: Request) -> JSONResponse:
         if audit is not None:
             audit.record("cli_update", "error", {"error": str(res.get("error") or "unknown")})
     return JSONResponse(res, status_code=200 if res.get("ok") else 500)
+
+
+def _get_remote_name() -> str:
+    try:
+        from ha_addon_base.node_naming import resolve_remote_name
+
+        return resolve_remote_name()
+    except ImportError:
+        return os.environ.get("AGY_REMOTE_NAME") or os.environ.get("AGY_NODE") or platform.node()
+
+
+def _restart_remote_control_with_name(name: str) -> bool:
+    import shutil
+    import subprocess
+
+    agy_bin = shutil.which("agy") or shutil.which("agy-bin")
+    if not agy_bin:
+        return False
+    try:
+        res = subprocess.run(
+            [agy_bin, "remote-control", "start", "--name", name],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+        return res.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+@router.post("/api/node/rename")
+async def api_rename_node(request: Request) -> JSONResponse:
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse({"ok": False, "error": "invalid_json"}, status_code=400)
+    new_name = " ".join(str((body or {}).get("remote_name") or (body or {}).get("name") or "").strip().split())
+    if not new_name:
+        return JSONResponse({"ok": False, "error": "missing_remote_name"}, status_code=400)
+    try:
+        from ha_addon_base.node_naming import persist_remote_name
+
+        persist_remote_name(new_name, CLI_DATA_DIR / "remote_name")
+    except ImportError:
+        target = CLI_DATA_DIR / "remote_name"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(new_name + "\n", encoding="utf-8")
+    os.environ["AGY_REMOTE_NAME"] = new_name
+    restarted = await asyncio.to_thread(_restart_remote_control_with_name, new_name)
+    return JSONResponse({"ok": True, "remote_name": new_name, "remote_control_restarted": restarted})
 
 
 @router.post("/restart")

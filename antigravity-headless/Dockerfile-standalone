@@ -84,6 +84,7 @@ RUN python3 -m venv "${AGY_API_VENV}" \
     && ln -sf "${AGY_API_VENV}/bin/uvicorn" /usr/local/bin/uvicorn
 
 COPY examples/free-antigravity /usr/local/share/antigravity/free-antigravity
+COPY ha_addon_base /usr/lib/python3/dist-packages/ha_addon_base
 COPY rootfs/opt/antigravity-api /opt/antigravity-api
 COPY rootfs/opt/antigravity-mobile /opt/antigravity-mobile
 COPY rootfs/opt/ha-agy-harness /opt/ha-agy-harness

@@ -112,12 +112,11 @@ fi
 
 AGY_REMOTE_NAME="${AGY_REMOTE_NAME:-}"
 if [ -z "${AGY_REMOTE_NAME}" ]; then
-	_host_short="$(hostname -s 2>/dev/null || hostname 2>/dev/null || echo 'antigravity')"
-	_host_clean="$(printf '%s' "${_host_short}" | sed -E 's/^[0-9a-f]{8}-//')"
-	if [ -n "${AGY_NODE:-}" ] && [ "${AGY_NODE}" != "standalone" ]; then
-		AGY_REMOTE_NAME="${_host_clean}"
+	if command -v python3 >/dev/null 2>&1 && python3 -c "import ha_addon_base.node_naming" >/dev/null 2>&1; then
+		AGY_REMOTE_NAME="$(python3 -m ha_addon_base.node_naming --node "${AGY_NODE:-}" --runtime-target "${AGY_RUNTIME_TARGET:-}")"
 	else
-		AGY_REMOTE_NAME="${_host_clean}"
+		_host_short="$(hostname -s 2>/dev/null || hostname 2>/dev/null || echo 'antigravity')"
+		AGY_REMOTE_NAME="$(printf '%s' "${_host_short}" | sed -E 's/^[0-9a-f]{8}-//')"
 	fi
 fi
 export AGY_REMOTE_NAME

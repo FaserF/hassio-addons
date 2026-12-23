@@ -34,6 +34,11 @@ AGY_CLUSTER_TOKEN="${AGY_CLUSTER_TOKEN:-}"
 AGY_HA_TOKEN="${AGY_HA_TOKEN:-}"
 AGY_GH_TOKEN="${AGY_GH_TOKEN:-${GITHUB_TOKEN:-}}"
 AGY_AUTO_CLONE_REPOS="${AGY_AUTO_CLONE_REPOS:-}"
+AGY_DEFAULT_WORKSPACE_REPO="${AGY_DEFAULT_WORKSPACE_REPO:-}"
+AGY_REMOTE_NAME="${AGY_REMOTE_NAME:-}"
+AGY_AUTO_DISCOVER_HA="${AGY_AUTO_DISCOVER_HA:-true}"
+AGY_CLUSTER_ENABLED="${AGY_CLUSTER_ENABLED:-false}"
+AGY_CLEAN_CHATS_ON_BOOTSTRAP="${AGY_CLEAN_CHATS_ON_BOOTSTRAP:-true}"
 AGY_NODE_ID="${AGY_NODE_ID:-}"
 AGY_JSON_LOGS=false
 AGY_CI_MODE=false
@@ -98,6 +103,26 @@ while [[ $# -gt 0 ]]; do
 		;;
 	--auto-clone-repos)
 		AGY_AUTO_CLONE_REPOS="$2"
+		shift 2
+		;;
+	--default-repo)
+		AGY_DEFAULT_WORKSPACE_REPO="$2"
+		shift 2
+		;;
+	--remote-name)
+		AGY_REMOTE_NAME="$2"
+		shift 2
+		;;
+	--auto-discover-ha)
+		AGY_AUTO_DISCOVER_HA="$2"
+		shift 2
+		;;
+	--cluster-enabled)
+		AGY_CLUSTER_ENABLED="$2"
+		shift 2
+		;;
+	--clean-chats)
+		AGY_CLEAN_CHATS_ON_BOOTSTRAP="$2"
 		shift 2
 		;;
 	--phone-control-mode)

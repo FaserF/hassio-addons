@@ -15,12 +15,15 @@ RUN_DIR = Path(os.environ.get("AGY_RUN_DIR", "/run/agy"))
 IDLE_STATE_FILE = RUN_DIR / "idle_since"
 WAKE_LOCK_FILE = RUN_DIR / "wake_hold.json"
 BOOT_GRACE_SEC = int(os.environ.get("AGY_BOOT_GRACE_SEC", "300"))
-IDLE_BATTERY_SEC = int(os.environ.get("AGY_IDLE_TIMEOUT_BATTERY_SEC", "600"))
-IDLE_CHARGING_SEC = int(os.environ.get("AGY_IDLE_TIMEOUT_CHARGING_SEC", "1800"))
+IDLE_BATTERY_SEC = int(os.environ.get("AGY_IDLE_TIMEOUT_BATTERY_SEC", "300"))
+IDLE_CHARGING_SEC = int(os.environ.get("AGY_IDLE_TIMEOUT_CHARGING_SEC", "1200"))
 DISABLE_ON_CHARGE = os.environ.get("AGY_DISABLE_SHUTDOWN_WHILE_CHARGING", "false").lower() in ("1", "true", "yes")
-CRITICAL_BATTERY_PCT = int(os.environ.get("AGY_CRITICAL_BATTERY_PCT", "15"))
+CRITICAL_BATTERY_PCT = int(os.environ.get("AGY_CRITICAL_BATTERY_PCT", "20"))
 POWER_SAVE_ON_BATTERY = os.environ.get("AGY_POWER_SAVE_ON_BATTERY", "true").lower() in ("1", "true", "yes")
-THERMAL_THROTTLE_C = float(os.environ.get("AGY_THERMAL_THROTTLE_C", "42"))
+THERMAL_THROTTLE_C = float(os.environ.get("AGY_THERMAL_THROTTLE_C", "40"))
+CLUSTER_SYNC_BATTERY_SEC = int(os.environ.get("AGY_CLUSTER_SYNC_INTERVAL_BATTERY_SEC", "900"))
+CLUSTER_SYNC_CHARGING_SEC = int(os.environ.get("AGY_CLUSTER_SYNC_INTERVAL_CHARGING_SEC", "300"))
+DISABLE_IDLE_QUOTA_PROBE = os.environ.get("AGY_DISABLE_IDLE_QUOTA_PROBE", "true").lower() in ("1", "true", "yes")
 
 
 def _uptime_seconds() -> float:
@@ -74,10 +77,10 @@ def _read_battery_status() -> tuple[int | None, bool, float | None]:
 def _apply_power_profile(charging: bool, temp_c: float | None) -> str:
     """Apply runtime CPUQuota throttling on battery or high device temperature."""
     if temp_c is not None and temp_c >= THERMAL_THROTTLE_C:
-        quota = "35%"
+        quota = "25%"
         state = "throttled"
     elif POWER_SAVE_ON_BATTERY and not charging:
-        quota = "50%"
+        quota = "30%"
         state = "power_save"
     else:
         quota = "100%"

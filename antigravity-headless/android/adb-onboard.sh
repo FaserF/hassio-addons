@@ -8,6 +8,8 @@ INSTALLER=""
 HA_URL="${AGY_HA_URL:-}"
 CLUSTER_TOKEN="${AGY_CLUSTER_TOKEN:-}"
 NODE_ID="${AGY_NODE_ID:-}"
+ADB_PROXY_SSH="${AGY_ADB_PROXY_SSH:-}"
+ADB_FALLBACK_HOST="${AGY_ADB_FALLBACK_HOST:-}"
 DRY_RUN=false
 JSON_LOGS=false
 MIN_BATTERY_PCT=15
@@ -34,6 +36,14 @@ while [[ $# -gt 0 ]]; do
 		NODE_ID="$2"
 		shift 2
 		;;
+	--adb-proxy-ssh)
+		ADB_PROXY_SSH="$2"
+		shift 2
+		;;
+	--adb-fallback-host)
+		ADB_FALLBACK_HOST="$2"
+		shift 2
+		;;
 	--min-battery)
 		MIN_BATTERY_PCT="$2"
 		shift 2
@@ -54,8 +64,16 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 INSTALLER="${INSTALLER:-${SCRIPT_DIR}/../dist/agy-headless-android.sh}"
 SHA_FILE="${INSTALLER}.sha256"
 
-ADB_CMD=(adb)
-[[ -n "${SERIAL}" ]] && ADB_CMD+=(-s "${SERIAL}")
+if [[ -n "${ADB_PROXY_SSH}" ]]; then
+	ADB_CMD=(ssh -o BatchMode=yes -o ConnectTimeout=5 "${ADB_PROXY_SSH}" adb)
+	[[ -n "${SERIAL}" ]] && ADB_CMD+=(-s "${SERIAL}")
+	if ! "${ADB_CMD[@]}" get-state >/dev/null 2>&1 && [[ -n "${ADB_FALLBACK_HOST}" ]]; then
+		ADB_CMD=(adb -s "${ADB_FALLBACK_HOST}")
+	fi
+else
+	ADB_CMD=(adb)
+	[[ -n "${SERIAL}" ]] && ADB_CMD+=(-s "${SERIAL}")
+fi
 
 log() {
 	local level="$1"
