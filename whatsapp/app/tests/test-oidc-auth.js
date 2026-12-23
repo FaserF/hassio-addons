@@ -145,25 +145,25 @@ describe('WhatsApp Native OIDC SSO Tests', () => {
       {
         headers: {
           'x-forwarded-proto': 'https',
-          'x-forwarded-host': 'wa.tailnet.fabiseitz.de',
+          'x-forwarded-host': 'wa.example.com',
         },
       },
       ''
     );
-    assert.strictEqual(url, 'https://wa.tailnet.fabiseitz.de/api/auth/oidc/callback');
+    assert.strictEqual(url, 'https://wa.example.com/api/auth/oidc/callback');
 
     const cfg = getOidcPublicConfig({
       enabled: true,
       forceSso: true,
       providerName: 'HA SSO',
-      issuerUrl: 'https://ha.fabiseitz.de/oidc/',
+      issuerUrl: 'https://ha.example.com/oidc/',
       clientId: 'cid',
     });
     assert.deepStrictEqual(cfg, {
       enabled: true,
       force_sso: true,
       provider_name: 'HA SSO',
-      issuer_url: 'https://ha.fabiseitz.de/oidc',
+      issuer_url: 'https://ha.example.com/oidc',
     });
   });
 
