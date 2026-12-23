@@ -8,15 +8,13 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     exclude: ["e2e/**", "node_modules/**", "dist/**"],
+    server: { deps: { inline: [/^@faserf\//] } },
   },
   resolve: {
-    alias: {
-      "@faserf/pwa-core": path.resolve(__dirname, "src/shared/pwa-core"),
-      "@faserf/ui-core/pure": path.resolve(__dirname, "src/shared/ui-core/pure.ts"),
-      "@faserf/ui-core/media-connector": path.resolve(__dirname, "node_modules/@faserf/ui-core/dist/media-connector.js"),
-      "@faserf/ui-core/theme": path.resolve(__dirname, "src/shared/ui-core/theme.ts"),
-      "@faserf/ui-core": path.resolve(__dirname, "src/shared/ui-core/pure.ts"),
-      "@shared": path.resolve(__dirname, "src/shared/addon_ui"),
-    },
+    alias: [
+      { find: /^@faserf\/pwa-core$/, replacement: path.resolve(__dirname, "src/shared/pwa-core") },
+      { find: /^@shared\/(.*)$/, replacement: path.resolve(__dirname, "src/shared/addon_ui/$1") },
+      { find: /^@shared$/, replacement: path.resolve(__dirname, "src/shared/addon_ui") },
+    ],
   },
 });
