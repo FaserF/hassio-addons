@@ -395,5 +395,14 @@
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "devxdh/tokrim"
     }
+  ],
+  "packageRules": [
+    {
+      "description": "Pin PHP below 8.6 until Alpine ships php86 packages",
+      "matchDepNames": [
+        "php/php-src"
+      ],
+      "allowedVersions": "<8.6"
+    }
   ]
 }
