@@ -14,14 +14,38 @@ MIN_BATTERY_PCT=15
 
 while [[ $# -gt 0 ]]; do
 	case "$1" in
-	--serial) SERIAL="$2"; shift 2 ;;
-	--installer) INSTALLER="$2"; shift 2 ;;
-	--ha-url) HA_URL="$2"; shift 2 ;;
-	--cluster-token) CLUSTER_TOKEN="$2"; shift 2 ;;
-	--node-id) NODE_ID="$2"; shift 2 ;;
-	--min-battery) MIN_BATTERY_PCT="$2"; shift 2 ;;
-	--dry-run) DRY_RUN=true; shift ;;
-	--json-logs) JSON_LOGS=true; shift ;;
+	--serial)
+		SERIAL="$2"
+		shift 2
+		;;
+	--installer)
+		INSTALLER="$2"
+		shift 2
+		;;
+	--ha-url)
+		HA_URL="$2"
+		shift 2
+		;;
+	--cluster-token)
+		CLUSTER_TOKEN="$2"
+		shift 2
+		;;
+	--node-id)
+		NODE_ID="$2"
+		shift 2
+		;;
+	--min-battery)
+		MIN_BATTERY_PCT="$2"
+		shift 2
+		;;
+	--dry-run)
+		DRY_RUN=true
+		shift
+		;;
+	--json-logs)
+		JSON_LOGS=true
+		shift
+		;;
 	*) shift ;;
 	esac
 done
@@ -34,7 +58,8 @@ ADB_CMD=(adb)
 [[ -n "${SERIAL}" ]] && ADB_CMD+=(-s "${SERIAL}")
 
 log() {
-	local level="$1"; shift
+	local level="$1"
+	shift
 	local msg="$*"
 	if [[ "${JSON_LOGS}" == "true" ]]; then
 		printf '{"level":"%s","msg":"%s"}\n' "${level}" "${msg//\"/\\\"}"
@@ -54,7 +79,7 @@ CHARGING="false"
 printf '%s\n' "${BAT_RAW}" | grep -qE "(AC|USB|Wireless|Dock) powered: true" && CHARGING="true"
 
 log INFO "Target battery=${BAT_PCT:-unknown}% charging=${CHARGING}"
-if [[ -n "${BAT_PCT:-}" && "${CHARGING}" == "false" ]] && (( BAT_PCT < MIN_BATTERY_PCT )); then
+if [[ -n "${BAT_PCT:-}" && "${CHARGING}" == "false" ]] && ((BAT_PCT < MIN_BATTERY_PCT)); then
 	log ERR "Battery ${BAT_PCT}% < ${MIN_BATTERY_PCT}% while discharging; aborting safely"
 	exit 2
 fi

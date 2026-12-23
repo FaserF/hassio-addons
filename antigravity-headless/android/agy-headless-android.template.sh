@@ -52,25 +52,82 @@ done
 # CLI argument parsing (strictly non-interactive, < /dev/null safe)
 while [[ $# -gt 0 ]]; do
 	case "$1" in
-	--json-logs) AGY_JSON_LOGS=true; shift ;;
-	--ci) AGY_CI_MODE=true; shift ;;
-	--dry-run) AGY_DRY_RUN=true; shift ;;
-	--allow-experimental-sdk) AGY_ALLOW_EXPERIMENTAL_SDK=true; shift ;;
-	--restore-from-cluster) AGY_RESTORE_FROM_CLUSTER=true; shift ;;
-	--web-ui-mode) AGY_WEB_UI_MODE="$2"; shift 2 ;;
-	--workspace-dir) AGY_WORKSPACE_DIR="$2"; shift 2 ;;
-	--ha-url) AGY_HA_URL="$2"; shift 2 ;;
-	--cluster-token) AGY_CLUSTER_TOKEN="$2"; shift 2 ;;
-	--node-id) AGY_NODE_ID="$2"; shift 2 ;;
-	--gh-token) AGY_GH_TOKEN="$2"; shift 2 ;;
-	--auto-clone-repos) AGY_AUTO_CLONE_REPOS="$2"; shift 2 ;;
-	--phone-control-mode) AGY_PHONE_CONTROL_MODE="$2"; shift 2 ;;
-	--no-auto-start) AGY_AUTO_START_ON_BOOT=false; shift ;;
-	--no-update-check) AGY_CHECK_UPDATE_ON_START=false; shift ;;
-	--auto-update-on-start) AGY_AUTO_UPDATE_ON_START=true; shift ;;
-	--adb-bootstrap) AGY_ADB_AUTO_DISPATCH=true; shift ;;
-	--no-tune-host) AGY_TUNE_ANDROID_HOST=false; shift ;;
-	--version) printf '%s\n' "${AGY_VERSION}"; exit 0 ;;
+	--json-logs)
+		AGY_JSON_LOGS=true
+		shift
+		;;
+	--ci)
+		AGY_CI_MODE=true
+		shift
+		;;
+	--dry-run)
+		AGY_DRY_RUN=true
+		shift
+		;;
+	--allow-experimental-sdk)
+		AGY_ALLOW_EXPERIMENTAL_SDK=true
+		shift
+		;;
+	--restore-from-cluster)
+		AGY_RESTORE_FROM_CLUSTER=true
+		shift
+		;;
+	--web-ui-mode)
+		AGY_WEB_UI_MODE="$2"
+		shift 2
+		;;
+	--workspace-dir)
+		AGY_WORKSPACE_DIR="$2"
+		shift 2
+		;;
+	--ha-url)
+		AGY_HA_URL="$2"
+		shift 2
+		;;
+	--cluster-token)
+		AGY_CLUSTER_TOKEN="$2"
+		shift 2
+		;;
+	--node-id)
+		AGY_NODE_ID="$2"
+		shift 2
+		;;
+	--gh-token)
+		AGY_GH_TOKEN="$2"
+		shift 2
+		;;
+	--auto-clone-repos)
+		AGY_AUTO_CLONE_REPOS="$2"
+		shift 2
+		;;
+	--phone-control-mode)
+		AGY_PHONE_CONTROL_MODE="$2"
+		shift 2
+		;;
+	--no-auto-start)
+		AGY_AUTO_START_ON_BOOT=false
+		shift
+		;;
+	--no-update-check)
+		AGY_CHECK_UPDATE_ON_START=false
+		shift
+		;;
+	--auto-update-on-start)
+		AGY_AUTO_UPDATE_ON_START=true
+		shift
+		;;
+	--adb-bootstrap)
+		AGY_ADB_AUTO_DISPATCH=true
+		shift
+		;;
+	--no-tune-host)
+		AGY_TUNE_ANDROID_HOST=false
+		shift
+		;;
+	--version)
+		printf '%s\n' "${AGY_VERSION}"
+		exit 0
+		;;
 	*) shift ;;
 	esac
 done
@@ -117,7 +174,7 @@ fi
 
 if [[ "${USE_TUI}" == "true" ]]; then
 	LINES="${LINES:-$(tput lines 2>/dev/null || echo 24)}"
-	if (( LINES > 10 )); then
+	if ((LINES > 10)); then
 		printf '\033[2J\033[H\033[1;%dr' "$((LINES - 4))"
 	fi
 fi
@@ -128,7 +185,7 @@ if [[ "${MODE}" == "android_host" ]]; then
 	SDK="$(getprop ro.build.version.sdk 2>/dev/null || echo 0)"
 	MODEL="$(getprop ro.product.model 2>/dev/null || echo unknown)"
 	log_event SYNC "Android Host detected: ${MODEL} (SDK ${SDK})"
-	if (( SDK < 37 )) && [[ "${AGY_ALLOW_EXPERIMENTAL_SDK}" != "true" ]]; then
+	if ((SDK < 37)) && [[ "${AGY_ALLOW_EXPERIMENTAL_SDK}" != "true" ]]; then
 		log_event WARN "Android SDK ${SDK} < 37; pass --allow-experimental-sdk to proceed"
 		exit 1
 	fi
