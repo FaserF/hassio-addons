@@ -25,7 +25,20 @@ Curated Home Assistant Supervisor Add-ons — browse the full catalog of all int
 | [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
 <!-- readme:header-end -->
 
-<!-- readme:auto-start -->
+<!-- readme:custom-start -->
+<!-- readme:header-start -->
+<!-- ha-marketplace:exclude-start -->
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=41bdf5&height=200&section=header&text=FaserF%20Home%20Assistant%20Apps%20%28Add-ons%29&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Curated%20Home%20Assistant%20Supervisor%20Add-ons%20%E2%80%94%20browse%20the%20full%20catalog%20of%20all%20integrations...&descAlignY=68&descSize=18" alt="FaserF Home Assistant Apps (Add-ons) Banner" width="100%">
+</p>
+<!-- ha-marketplace:exclude-end -->
+
+# FaserF Home Assistant Apps (Add-ons)
+
+<!-- ha-marketplace:exclude-start -->
+<!-- ha-marketplace:exclude-end -->
+
+Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & add-ons at fabiseitz.de/ha.
 
 ## 🏗️ Architecture Overview
 
@@ -33,7 +46,8 @@ Curated Home Assistant Supervisor Add-ons — browse the full catalog of all int
 
 - **Type:** `ha-addon`
 - **Repository:** `https://github.com/FaserF/hassio-addons`
-- **Detected CLI Flags:** 10 option(s)
+- **Detected API Endpoints:** 2 route(s)
+- **Detected CLI Flags:** 20 option(s)
 
 ## 📋 Prerequisites
 
@@ -49,16 +63,30 @@ Curated Home Assistant Supervisor Add-ons — browse the full catalog of all int
 
 | Flag | Scope | Type | Description |
 | :--- | :--- | :--- | :--- |
-| `--all` | `cli` | `option` | Detected CLI option |
-| `--files` | `cli` | `option` | Detected CLI option |
-| `--json` | `cli` | `option` | Detected CLI option |
-| `--json-out` | `cli` | `option` | Detected CLI option |
-| `--max-lines` | `cli` | `option` | Detected CLI option |
-| `--repo-root` | `cli` | `option` | Detected CLI option |
-| `--root` | `cli` | `option` | Detected CLI option |
-| `--self-test` | `cli` | `option` | Detected CLI option |
-| `--version` | `cli` | `option` | Detected CLI option |
-| `--workspace` | `cli` | `option` | Detected CLI option |
+| `--addon` | `cli` | `option` | Detected CLI option |
+| `--addon-slug` | `cli` | `option` | Detected CLI option |
+| `--app` | `cli` | `option` | Detected CLI option |
+| `--changelog` | `cli` | `option` | Detected CLI option |
+| `--changelog-only` | `cli` | `option` | Detected CLI option |
+| `--check` | `cli` | `option` | Detected CLI option |
+| `--dev` | `cli` | `option` | Detected CLI option |
+| `--dry-run` | `cli` | `option` | Detected CLI option |
+| `--fix` | `cli` | `option` | Detected CLI option |
+| `--from-template` | `cli` | `option` | Detected CLI option |
+| `--list` | `cli` | `option` | Detected CLI option |
+| `--mcp-config` | `cli` | `option` | Detected CLI option |
+| `--message` | `cli` | `option` | Detected CLI option |
+| `--no-api` | `cli` | `option` | Detected CLI option |
+| `--out-file` | `cli` | `option` | Detected CLI option |
+| `--port` | `cli` | `option` | Detected CLI option |
+| `--publish` | `cli` | `option` | Detected CLI option |
+| `--reason` | `cli` | `option` | Detected CLI option |
+| `--replacement-url` | `cli` | `option` | Detected CLI option |
+| `--service-name` | `cli` | `option` | Detected CLI option |
+
+## 🔌 Services & Endpoints
+
+**HTTP Routes:** `/api/health`, `/health`
 
 ## 🔗 Automatic FaserF Ecosystem Connectors
 
@@ -73,6 +101,9 @@ Curated Home Assistant Supervisor Add-ons — browse the full catalog of all int
 - Open an issue at `https://github.com/FaserF/hassio-addons/issues` with redacted diagnostics.
 
 <!-- readme:auto-end -->
+
+<!-- readme:install-start -->
+<!-- readme:custom-end -->
 
 <!-- readme:install-start -->
 ## 📦 Installation
