@@ -10,6 +10,7 @@ Based on [`yottabit42/antigravity_headless`](https://github.com/yottabit42/antig
 - **5-Layer Token & Prompt-Cache Protection via [`zackruce/antigravity-token-guard`](https://github.com/zackruce/antigravity-token-guard)**: Automatically installs fail-open `PreInvocation`/`PreToolUse` hooks, `outline.py` & `run_bounded.py`, global `atg` CLI (`atg report`, `atg doctor`, `atg test`), and a 15-minute `idle_compact.py` cron job while preserving `AGY-Context-Plugin` statusLine and full-resolution Vision inputs.
 - **Pre-installed Search & Dev CLI Tools**: Includes `ripgrep` (`rg`), `fd-find` (`fd`), GitHub CLI (`gh`), `uv`/`uvx`, `herdr`, and `python-is-python3`.
 - **Instant Local Quota Exhaustion Detection**: Watches local transcripts and `tmux` output for `429` / `RESOURCE_EXHAUSTED` without spamming `agy` CLI or APIs.
+- **Opt-In Primary Cluster Server (`cluster_primary_node` / `CLUSTER_PRIMARY_NODE`)**: When enabled, the designated primary node always receives the sole ready account (other peers yield) and the highest-value healthy tier (`Free < Plus < Pro Trial < Pro < Ultra`).
 - Persistent storage under `/data/root/.gemini` and `/data/workspaces` (`/root/GitHub`).
 - Respects `log_level` (`trace`, `debug`, `info`, `notice`, `warning`, `error`, `fatal`) across entrypoint, `ttyd`, and the status server.
 

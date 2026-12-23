@@ -92,6 +92,9 @@ configuration:
   cluster_peers:
     name: Cluster Peers
     description: Optional comma-separated peer node URLs for cluster coordination.
+  cluster_primary_node:
+    name: Primary Cluster Server
+    description: Optional node ID given highest priority for the sole ready account and highest-value tier (Ultra > Pro > Pro Trial > Plus > Free).
   db_backend:
     name: Database Backend
     description: Database backend used for persistent state (sqlite or mariadb).

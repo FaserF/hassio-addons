@@ -13,6 +13,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from cluster_policy import apply_primary_policy, plan_tier_rank
+
 LOG = logging.getLogger("agy-cluster-sync")
 
 CLUSTER_PEERS_FILE = Path(os.environ.get("AGY_CLUSTER_PEERS_FILE", "/data/cluster_peers.json"))
@@ -24,76 +26,58 @@ _LOCK = threading.Lock()
 _PEER_STATES: dict[str, dict[str, Any]] = {}
 
 
+def _norm_peer(item: dict[str, Any]) -> tuple[str, dict[str, str]]:
+    pid = str(item.get("id") or item["url"]).strip()
+    return pid, {
+        "id": pid,
+        "name": str(item.get("name") or pid),
+        "url": str(item["url"]).strip().rstrip("/"),
+        "api_token": str(item.get("api_token") or CLUSTER_API_KEY).strip(),
+    }
+
+
 def _load_peers() -> list[dict[str, str]]:
     """Load configured cluster peers from file and CLUSTER_PEERS env."""
     peers: dict[str, dict[str, str]] = {}
     if CLUSTER_PEERS_FILE.is_file():
         try:
             raw = json.loads(CLUSTER_PEERS_FILE.read_text(encoding="utf-8"))
-            if isinstance(raw, list):
-                for item in raw:
-                    if isinstance(item, dict) and item.get("url"):
-                        pid = str(item.get("id") or item["url"]).strip()
-                        peers[pid] = {
-                            "id": pid,
-                            "name": str(item.get("name") or pid),
-                            "url": str(item["url"]).strip().rstrip("/"),
-                            "api_token": str(item.get("api_token") or CLUSTER_API_KEY).strip(),
-                        }
+            for item in raw if isinstance(raw, list) else ():
+                if isinstance(item, dict) and item.get("url"):
+                    pid, entry = _norm_peer(item)
+                    peers[pid] = entry
         except (OSError, json.JSONDecodeError) as exc:
             LOG.debug("Failed reading cluster peers file: %s", exc)
-
     env_raw = os.environ.get("CLUSTER_PEERS", "").strip()
-    if env_raw:
-        if env_raw.startswith("["):
-            try:
-                parsed = json.loads(env_raw)
-                if isinstance(parsed, list):
-                    for item in parsed:
-                        if isinstance(item, dict) and item.get("url"):
-                            pid = str(item.get("id") or item["url"]).strip()
-                            peers[pid] = {
-                                "id": pid,
-                                "name": str(item.get("name") or pid),
-                                "url": str(item["url"]).strip().rstrip("/"),
-                                "api_token": str(item.get("api_token") or CLUSTER_API_KEY).strip(),
-                            }
-            except json.JSONDecodeError:
-                pass
-        else:
-            for part in env_raw.split(","):
-                part = part.strip()
-                if not part:
-                    continue
-                if "=" in part:
-                    pid, url = part.split("=", 1)
-                else:
-                    pid, url = part, part
-                pid = pid.strip()
-                url = url.strip().rstrip("/")
-                if url:
-                    peers[pid] = {"id": pid, "name": pid, "url": url, "api_token": CLUSTER_API_KEY}
-
+    if env_raw.startswith("["):
+        try:
+            parsed = json.loads(env_raw)
+            for item in parsed if isinstance(parsed, list) else ():
+                if isinstance(item, dict) and item.get("url"):
+                    pid, entry = _norm_peer(item)
+                    peers[pid] = entry
+        except json.JSONDecodeError:
+            pass
+    elif env_raw:
+        for part in (p.strip() for p in env_raw.split(",") if p.strip()):
+            pid, url = part.split("=", 1) if "=" in part else (part, part)
+            if url.strip():
+                peers[pid.strip()] = {
+                    "id": pid.strip(),
+                    "name": pid.strip(),
+                    "url": url.strip().rstrip("/"),
+                    "api_token": CLUSTER_API_KEY,
+                }
     return [p for p in peers.values() if p["id"] != NODE_ID]
 
 
 def save_peers(peers_list: list[dict[str, Any]]) -> list[dict[str, str]]:
     """Persist cluster peer list to disk safely."""
-    clean: list[dict[str, str]] = []
-    for item in peers_list:
-        if not isinstance(item, dict) or not item.get("url"):
-            continue
-        pid = str(item.get("id") or item["url"]).strip()
-        if pid == NODE_ID:
-            continue
-        clean.append(
-            {
-                "id": pid,
-                "name": str(item.get("name") or pid),
-                "url": str(item["url"]).strip().rstrip("/"),
-                "api_token": str(item.get("api_token") or CLUSTER_API_KEY).strip(),
-            }
-        )
+    clean = [
+        _norm_peer(item)[1]
+        for item in peers_list
+        if isinstance(item, dict) and item.get("url") and str(item.get("id") or item["url"]).strip() != NODE_ID
+    ]
     CLUSTER_PEERS_FILE.parent.mkdir(parents=True, exist_ok=True)
     CLUSTER_PEERS_FILE.write_text(json.dumps(clean, indent=2), encoding="utf-8")
     os.chmod(CLUSTER_PEERS_FILE, 0o600)
@@ -135,6 +119,15 @@ def record_peer_snapshot(snapshot: dict[str, Any]) -> None:
             LOG.debug("account_events unavailable; peer events kept in memory only")
 
 
+def _get_primary_node() -> str:
+    return os.environ.get("CLUSTER_PRIMARY_NODE", "").strip().lower()
+
+
+def _is_primary_node() -> bool:
+    primary = _get_primary_node()
+    return bool(primary and NODE_ID.lower() == primary)
+
+
 def get_cluster_summary() -> dict[str, Any]:
     """Return compact peer sync summary for /api/status."""
     now = int(time.time())
@@ -143,6 +136,8 @@ def get_cluster_summary() -> dict[str, Any]:
     last_sync_ts = max((int(st.get("received_at") or 0) for st in active_peers.values()), default=0)
     return {
         "node_id": NODE_ID,
+        "primary_node": _get_primary_node() or None,
+        "is_primary": _is_primary_node(),
         "peer_count": len(active_peers),
         "configured_count": len(_load_peers()),
         "last_sync_ts": last_sync_ts or None,
@@ -176,7 +171,13 @@ def sync_with_peers(local_state: dict[str, Any]) -> dict[str, Any]:
     """Push local cached quota/busy metadata to peers and collect their cached states (zero CLI calls)."""
     peers = _load_peers()
     results: dict[str, Any] = {}
-    outbound = {"node_id": NODE_ID, "ts": int(time.time()), **local_state}
+    outbound = {
+        "node_id": NODE_ID,
+        "primary_node": _get_primary_node() or None,
+        "is_primary": _is_primary_node(),
+        "ts": int(time.time()),
+        **local_state,
+    }
     if "account_events" not in outbound:
         try:
             from account_events import list_account_events
@@ -299,6 +300,7 @@ def select_best_account(
             {
                 "account": em,
                 "rank_tier": rank_tier,
+                "tier_rank": plan_tier_rank(q.get("plan_tier"), q.get("subscription")),
                 "peer_collision": peer_collision,
                 "weekly_reset_ts": wk_reset_ts or 0.0,
                 "keep_cur": keep_cur,
@@ -310,22 +312,19 @@ def select_best_account(
             }
         )
 
-    candidates.sort(
-        key=lambda c: (c["peer_collision"], c["rank_tier"], c["weekly_reset_ts"], c["keep_cur"], c["account"].lower())
+    primary_id = _get_primary_node()
+    recommended, shared_last_survivor, reserved_for_primary, decision_reason = apply_primary_policy(
+        candidates,
+        node_id=NODE_ID,
+        primary_id=primary_id,
+        peer_list=peer_list,
+        configured_peer_ids=[p["id"] for p in _load_peers()],
     )
-    recommended = candidates[0] if candidates else None
-    shared_last_survivor = bool(recommended and len(candidates) == 1 and recommended["peer_collision"] > 0)
-    if not recommended:
-        decision_reason = "no_healthy_candidates"
-    elif shared_last_survivor:
-        decision_reason = "shared_last_survivor"
-    elif recommended["peer_collision"] == 0:
-        decision_reason = "smart_spread"
-    else:
-        decision_reason = "best_available_collision"
     return {
         "recommended": recommended["account"] if recommended else None,
         "shared_last_survivor": shared_last_survivor,
+        "reserved_for_primary": reserved_for_primary,
+        "primary_node": primary_id or None,
         "decision_reason": decision_reason,
         "skipped_reasons": skipped_reasons,
         "candidates": candidates,

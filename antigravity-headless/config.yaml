@@ -93,6 +93,7 @@ options:
   mariadb_password: ""
   mariadb_database: "antigravity_headless"
   cluster_peers: ""
+  cluster_primary_node: ""
   quotanap_enabled: true
   quotanap_max_session_weekly_pct: 15
   quotanap_max_burn_rate_pct_hr: 75
@@ -165,6 +166,7 @@ schema:
   mariadb_password: "password?"
   mariadb_database: "str?"
   cluster_peers: "str?"
+  cluster_primary_node: "str?"
   quotanap_enabled: "bool?"
   quotanap_max_session_weekly_pct: "int(1,100)?"
   quotanap_max_burn_rate_pct_hr: "int(5,500)?"
