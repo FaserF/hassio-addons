@@ -185,3 +185,24 @@ configuration:
   ui_auth_mode:
     name: UI-Authentifizierungsmodus
     description: Authentifizierungsmodus fuer die Web-Oberflaeche.
+  auto_start_on_boot:
+    name: Beim Start automatisch starten
+    description: Startet Antigravity-Headless-Dienste automatisch beim Booten und beim Oeffnen des Terminals.
+  auto_switch_via_cluster:
+    name: Automatischer Wechsel ueber Cluster
+    description: Erlaubt cluster-koordinierten Kontowechsel bei niedrigem Kontingent.
+  auto_update_on_start:
+    name: CLI beim Start automatisch aktualisieren
+    description: Installiert beim Start automatisch neuere Antigravity-CLI-Versionen.
+  check_update_on_start:
+    name: CLI-Updates beim Start pruefen
+    description: Fuehrt beim Start eine nicht-blockierende Antigravity-CLI-Updatepruefung durch.
+  power_save_on_battery:
+    name: Energiesparmodus im Akkubetrieb
+    description: Drosselt die CPU-Last und verkuerzt Leerlauf-Timeouts im Akkubetrieb.
+  sync_accounts_on_start:
+    name: Konten beim Start synchronisieren
+    description: Synchronisiert fehlende OAuth-Konten beim Start von authentifizierten Cluster-Peers.
+  thermal_throttle_c:
+    name: Thermisches Drosselungslimit (°C)
+    description: Temperaturgrenze in Grad Celsius, ab der die CPU-Drosselung aktiviert wird.

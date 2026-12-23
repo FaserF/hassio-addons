@@ -185,3 +185,24 @@ configuration:
   ui_auth_mode:
     name: UI Auth Mode
     description: Authentication mode used for the web interface.
+  auto_start_on_boot:
+    name: Auto-Start on Boot
+    description: Automatically start Antigravity Headless services on boot and terminal launch.
+  auto_switch_via_cluster:
+    name: Auto-Switch via Cluster
+    description: Allow cluster-coordinated account switching when quota runs low.
+  auto_update_on_start:
+    name: Auto-Update CLI on Start
+    description: Automatically install newer Antigravity CLI versions during startup.
+  check_update_on_start:
+    name: Check CLI Updates on Start
+    description: Run a non-blocking Antigravity CLI update check during startup.
+  power_save_on_battery:
+    name: Power Save on Battery
+    description: Throttle CPU usage and shorten idle timeouts when running on battery power.
+  sync_accounts_on_start:
+    name: Sync Accounts on Start
+    description: Synchronize missing OAuth accounts from authenticated cluster peers on startup.
+  thermal_throttle_c:
+    name: Thermal Throttle Threshold (°C)
+    description: Temperature threshold in Celsius at which CPU throttling engages.
