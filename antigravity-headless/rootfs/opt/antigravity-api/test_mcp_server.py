@@ -67,7 +67,12 @@ def test_mcp_auth_tools_list_and_quota_eta(monkeypatch: object, tmp_path: Path) 
         )
         assert r_list.status_code == 200
         names = {t["name"] for t in r_list.json()["result"]["tools"]}
-        assert {"agy_get_health_status", "agy_get_quota_status", "agy_switch_account", "agy_cluster_sync_accounts"} <= names
+        assert {
+            "agy_get_health_status",
+            "agy_get_quota_status",
+            "agy_switch_account",
+            "agy_cluster_sync_accounts",
+        } <= names
 
         r_quota = client.post(
             "/api/mcp?token=test-agy-tok",

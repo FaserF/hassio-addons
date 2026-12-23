@@ -205,7 +205,12 @@ def build_agy_addon_mcp_core(app_state_getter: Any) -> McpServerCore:
         }
         peers_res = await asyncio.to_thread(sync_with_peers, payload)
         imported = await asyncio.to_thread(sync_accounts_from_peers, ACCOUNTS_DIR)
-        return {"ok": True, "peers_sync": peers_res, "accounts_imported": imported, "cluster": await asyncio.to_thread(get_cluster_snapshot)}
+        return {
+            "ok": True,
+            "peers_sync": peers_res,
+            "accounts_imported": imported,
+            "cluster": await asyncio.to_thread(get_cluster_snapshot),
+        }
 
     @core.tool(
         "agy_get_auto_switch_diagnostics",

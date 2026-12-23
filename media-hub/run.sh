@@ -4,13 +4,13 @@ set -euo pipefail
 OPTIONS_FILE="/data/options.json"
 
 read_opt() {
-  local key="$1"
-  local default="${2:-}"
-  if [ -f "$OPTIONS_FILE" ]; then
-    python3 -c "import json,sys; d=json.load(open('$OPTIONS_FILE')); v=d.get('$key'); print('' if v is None else str(v).lower() if isinstance(v, bool) else str(v))" 2>/dev/null || echo "$default"
-  else
-    echo "$default"
-  fi
+	local key="$1"
+	local default="${2:-}"
+	if [ -f "$OPTIONS_FILE" ]; then
+		python3 -c "import json,sys; d=json.load(open('$OPTIONS_FILE')); v=d.get('$key'); print('' if v is None else str(v).lower() if isinstance(v, bool) else str(v))" 2>/dev/null || echo "$default"
+	else
+		echo "$default"
+	fi
 }
 
 export HUB_ENABLE_MEDIA="$(read_opt enable_media true)"

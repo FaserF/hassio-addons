@@ -138,7 +138,7 @@ Enable the standardized Streamable HTTP MCP server (`faserf-addon-sdk`, JSON-RPC
 
 ```yaml
 mcp_enabled: true
-mcp_api_token: "" # Auto-generated in /data/.mcp_api_token when empty
+mcp_api_token: '' # Auto-generated in /data/.mcp_api_token when empty
 mcp_read_only: false
 ```
 

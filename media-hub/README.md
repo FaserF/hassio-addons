@@ -1,4 +1,4 @@
-# Revera Media Hub
+# Smart Home Launcher Hub
 
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/media-hub/logo.png" width="100" alt="Logo" />
 
@@ -7,7 +7,7 @@
 [![Docker Image](https://img.shields.io/badge/docker-1.5.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-media-hub)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
-> Modular Revera/Orpheon/MySpoti compatible Media Hub with synchronous QuickJS runtime, CDP browser host, PulseAudio/ffmpeg pipeline, Chromecast, and Ingress UI.
+> Unified Smart Home Launcher Super-App Hub (Web PWA, Telegram Mini App, Media Hub, Cinema, Smart Home, TV Remote, Hermes AI & Webhooks).
 
 📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/media-hub/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/media-hub/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
@@ -50,6 +50,13 @@ cache_max_mb: 512
 cache_ttl_days: 30
 database_url: ''
 default_deduplication_enabled: true
+enable_calls: true
+enable_finance: false
+enable_hermes: true
+enable_media: true
+enable_ocr: false
+enable_shop: false
+enable_webhooks: true
 github_token: ''
 jellyfin_api_key: ''
 jellyfin_iptv_enabled: true
@@ -58,9 +65,6 @@ launcher_backup_max_count: 10
 local_admin_password: ''
 local_cli_bridge_enabled: false
 log_level: info
-mcp_api_token: ''
-mcp_enabled: false
-mcp_read_only: false
 mqtt_discovery_enabled: true
 mqtt_topic_prefix: faserf
 novnc_enabled: true
@@ -81,6 +85,8 @@ public_url: ''
 seerr_api_key: ''
 seerr_url: ''
 session_inactivity_cleanup_days: 7
+telegram_allowed_user_id: ''
+telegram_bot_token: ''
 ```
 
 ---

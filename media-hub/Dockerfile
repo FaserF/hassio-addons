@@ -19,3 +19,14 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
   CMD curl -fsS http://127.0.0.1:8198/api/health || exit 1
 
 CMD ["/usr/local/bin/run-smarthome-hub.sh"]
+
+# Labels
+LABEL org.opencontainers.image.title="Smart Home Launcher Hub"
+LABEL org.opencontainers.image.description="Unified Smart Home Launcher Super-App Hub (Web PWA, Telegram Mini App, Media Hub, Cinema, Smart Home, TV Remote, Hermes AI & Webhooks)."
+LABEL org.opencontainers.image.vendor="FaserF's Home Assistant Apps"
+LABEL org.opencontainers.image.authors="FaserF <https://github.com/FaserF>"
+LABEL org.opencontainers.image.licenses="MIT"
+LABEL org.opencontainers.image.url="https://github.com/FaserF/smarthome-launcher"
+LABEL org.opencontainers.image.source="https://github.com/FaserF/smarthome-launcher"
+LABEL org.opencontainers.image.documentation="https://github.com/FaserF/smarthome-launcher/blob/master/media-hub/README.md"
+LABEL org.opencontainers.image.created="${BUILD_DATE}"

@@ -77,7 +77,20 @@ def register_media_tools(core: Any, state: Any) -> None:
             "properties": {
                 "action": {
                     "type": "string",
-                    "enum": ["play", "pause", "toggle", "next", "prev", "stop", "seek", "volume", "mute", "unmute", "shuffle", "repeat"],
+                    "enum": [
+                        "play",
+                        "pause",
+                        "toggle",
+                        "next",
+                        "prev",
+                        "stop",
+                        "seek",
+                        "volume",
+                        "mute",
+                        "unmute",
+                        "shuffle",
+                        "repeat",
+                    ],
                 },
                 "volume": {"type": "number", "description": "0.0 to 1.0"},
                 "position_ms": {"type": "integer"},
