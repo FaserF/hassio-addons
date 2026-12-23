@@ -29,5 +29,17 @@ configuration:
   log_level:
     name: "Protokollierungsstufe"
     description: "Steuert die Detailtiefe der Add-on-Logs (info, debug, warning, error)."
+  ha_mcp_url:
+    name: "Home Assistant MCP URL"
+    description: "Optionale URL zum Home Assistant MCP-Server."
+  ha_mcp_token:
+    name: "Home Assistant MCP Token"
+    description: "Optionales Bearer-Token für den Home Assistant MCP-Server."
+  mcphub_url:
+    name: "MCPHub URL"
+    description: "Optionale Basis-URL einer externen MCPHub-Instanz."
+  mcphub_api_key:
+    name: "MCPHub API-Schlüssel"
+    description: "Optionaler API-Schlüssel für die externe MCPHub-Instanz."
 network:
   6767/tcp: "Direkter Web- & MCP-Agent-API-Port"
