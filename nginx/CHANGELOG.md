@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.11 (2026-11-15)
+
+### 🚀 Features
+
+- Add universal, configurable media stream gateway and optional rclone streaming proxy on port 8097
+
 ## 0.4.10 (2026-11-02)
 
 ### 🐛 Bug Fixes

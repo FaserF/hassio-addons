@@ -71,6 +71,9 @@ RUN \
     unzip \
     jq \
     ca-certificates \
+    openvpn \
+    wireguard-tools \
+    iproute2 \
     go
 
 # Copy rootfs
