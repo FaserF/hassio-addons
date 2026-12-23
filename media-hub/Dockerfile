@@ -3,6 +3,7 @@
 ARG BUILD_FROM=ghcr.io/faserf/smarthome-launcher-hub:latest
 FROM ${BUILD_FROM}
 
+# hadolint ignore=DL3002,DL3066
 USER root
 
 ENV APP_NAME="Smart Home Launcher Hub" \
