@@ -142,7 +142,7 @@ export function DemoSandboxView() {
 
               <SecretTokenField
                 label="Spoiler Particle Veil (Tap to Reveal Token)"
-                value="mh_demo_token_9f8a7b6c5d4e3f2a1b"
+                value="demo-preview-placeholder-token"
                 masked
                 spoilerVeil
               />

@@ -13,15 +13,15 @@ import aiohttp
 import config as _cfg  # noqa: F401 - ensures sys.path includes mobile/bin dirs
 from acp_client import ACPClient
 from agy_watchdog import inspect_unfinished_tasks, is_auto_resume_enabled, resume_conversation, try_claim_resume
-from auth import build_auth_router, create_auth_manager, is_request_authorized
-from cluster_sync import authorize_cluster_request, sync_accounts_from_peers, sync_with_peers
+from auth import build_auth_router, create_auth_manager, is_bearer_authorized, is_request_authorized
+from cluster_sync import select_best_account, sync_accounts_from_peers, sync_with_peers
 from config import ACCOUNTS_DIR, CLI_DATA_DIR, PORT
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from goal_manager import AuditLog, GoalManager
 from login_manager import LoginManager
 from proactive_engine import ProactiveEngine
-from quota_service import probe_all_accounts_quota
+from quota_service import get_cached_accounts_snapshot, probe_all_accounts_quota, switch_active_account
 from quotanap_engine import QuotaNapEngine
 from remote_gpu import RemoteGpuManager
 from routers.blackice import router as blackice_router
@@ -30,6 +30,7 @@ from routers.quotanap import router as quotanap_router
 from routers.runtime import router as runtime_router
 from routers.scrum import router as scrum_router
 from routers.sessions import router as sessions_router
+from routers.status import get_auto_switch_diagnostics, record_local_switch
 from routers.status import router as status_router
 from routers.ttyd_proxy import router as ttyd_router
 from routers.usage import router as usage_router
@@ -174,9 +175,55 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     local_cluster_state = {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT}
 
     async def _cluster_sync_tick() -> None:
-        state = await asyncio.to_thread(probe_all_accounts_quota)
-        await asyncio.to_thread(sync_with_peers, {**local_cluster_state, **state})
+        state = await asyncio.to_thread(get_cached_accounts_snapshot)
+        busy = bool(acp_client.is_running)
+        payload = {
+            **local_cluster_state,
+            **state,
+            "busy": busy,
+            "agents_running": 1 if busy else 0,
+        }
+        await asyncio.to_thread(sync_with_peers, payload)
         await asyncio.to_thread(sync_accounts_from_peers, ACCOUNTS_DIR)
+
+    async def _local_auto_switch_tick() -> None:
+        diag = get_auto_switch_diagnostics()
+        if not diag.get("enabled", True):
+            return
+        ha_age = diag.get("last_ha_control_age_sec")
+        sw_age = diag.get("last_switch_age_sec")
+        if sw_age is not None and float(sw_age) < 300.0:
+            return
+        state = await asyncio.to_thread(get_cached_accounts_snapshot)
+        cur = str(state.get("active_account") or "").strip()
+        g5 = state.get("gemini_rem")
+        gw = state.get("gemini_weekly_rem")
+        low_5h = isinstance(g5, (int, float)) and float(g5) <= 0.05
+        low_wk = isinstance(gw, (int, float)) and float(gw) <= 0.02
+        needs_switch = bool(state.get("quota_exhausted")) or low_5h or low_wk or not state.get("tos_healthy", True)
+        if not needs_switch:
+            return
+        # Allow HA central coordinator 5 minutes to orchestrate before local fallback kicks in.
+        if ha_age is not None and float(ha_age) < 300.0:
+            return
+        selection = await asyncio.to_thread(
+            select_best_account,
+            list(state.get("accounts") or []),
+            dict(state.get("account_quotas") or {}),
+            cur or None,
+        )
+        target = selection.get("recommended")
+        if not target or (cur and str(target).lower() == cur.lower()):
+            return
+        res = await asyncio.to_thread(switch_active_account, str(target))
+        if res.get("ok"):
+            reason = f"local_fallback_{selection.get('decision_reason') or 'auto'}"
+            record_local_switch(cur or None, str(target), reason, "switched")
+            if getattr(acp_client, "connected", False):
+                await acp_client.restart()
+            updated = await asyncio.to_thread(get_cached_accounts_snapshot)
+            await broadcast({"type": "accounts_quota", "data": updated})
+            audit_log.record("local_auto_switch", "ok", {"from": cur, "to": target, "reason": reason})
 
     async def _quota_probe_tick() -> None:
         state = await asyncio.to_thread(probe_all_accounts_quota)
@@ -215,11 +262,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         asyncio.create_task(_supervised_loop("quota_probe", 120.0, _quota_probe_tick, stop_event)),
         asyncio.create_task(_supervised_loop("blackice_guard", 30.0, _blackice_guard_tick, stop_event)),
         asyncio.create_task(_supervised_loop("watchdog_tick", 60.0, _watchdog_tick, stop_event)),
-        asyncio.create_task(
-            _supervised_loop(
-                "cluster_sync", 180.0, lambda: asyncio.to_thread(sync_with_peers, local_cluster_state), stop_event
-            )
-        ),
+        asyncio.create_task(_supervised_loop("cluster_sync", 180.0, _cluster_sync_tick, stop_event)),
+        asyncio.create_task(_supervised_loop("local_auto_switch", 60.0, _local_auto_switch_tick, stop_event)),
     ]
 
     logger.info("Unified Antigravity FastAPI started on :%s (sdk_available=%s)", PORT, sdk_runner.is_available())
@@ -247,13 +291,10 @@ def create_app() -> FastAPI:
 
     @app.middleware("http")
     async def auth_middleware(request: Request, call_next: Any) -> Response:
-        if request.url.path.startswith(("/cluster/", "/api/cluster/")):
-            if authorize_cluster_request(dict(request.headers)):
-                return await call_next(request)
+        if is_bearer_authorized(request, auth_mgr):
+            return await call_next(request)
         if not is_request_authorized(request, auth_mgr):
-            if request.url.path.startswith(
-                ("/api/", "/cluster/", "/status", "/update", "/update-cli", "/restart", "/accounts/")
-            ):
+            if not auth_mgr.should_redirect_to_oidc(request.method, request.url.path):
                 return JSONResponse({"ok": False, "error": "unauthorized"}, status_code=401)
             if auth_mgr.config.oidc_enabled and auth_mgr.config.oidc_seamless_sso:
                 return RedirectResponse(url=f"/auth/oidc/login?next={request.url.path}", status_code=302)
