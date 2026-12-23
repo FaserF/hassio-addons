@@ -297,7 +297,7 @@ mkdir -p "$CONFIG_DIR"
 INSTANCE_NAME=$(bashio::config 'instance_name' 'Home Assistant (Dev)')
 EXTERNAL_URL=$(bashio::config 'external_url' '')
 INTERNAL_URL=$(bashio::config 'internal_url' '')
-TRUSTED_PROXIES=$(bashio::config 'trusted_proxies | join(",")' '127.0.0.1,::1,172.30.32.0/23,100.64.0.0/10')
+TRUSTED_PROXIES=$(bashio::config 'trusted_proxies | join(",")' '127.0.0.1,::1,172.30.32.0/23')
 DATABASE_TYPE=$(bashio::config 'database_type' 'sqlite')
 MARIADB_DATABASE=$(bashio::config 'mariadb_database' 'homeassistant_dev')
 MARIADB_USERNAME=$(bashio::config 'mariadb_username' '')

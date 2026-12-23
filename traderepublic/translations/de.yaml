@@ -25,7 +25,7 @@ configuration:
     description: "Aktiviert ausgehende Webhook-Benachrichtigungen für Order-Ausführungen, Dividenden-Ausschüttungen und Kursalarme."
   webhook_url:
     name: "Webhook Ziel-URL"
-    description: "Ziel-URL für Event-Benachrichtigungen (z.B. http://100.64.0.1:8090/api/webhook/traderepublic)."
+    description: "Ziel-URL für Event-Benachrichtigungen (z.B. http://192.168.1.100:8090/api/webhook/traderepublic)."
   webhook_token:
     name: "Webhook Bearer Token"
     description: "Optionales Authentifizierungs-Token für ausgehende Webhook-Aufrufe."

@@ -79,12 +79,12 @@ paseo_write_opencode_config() {
   "mcp": {
     "playwright": {
       "type": "remote",
-      "url": "http://100.64.0.1:8931/mcp",
+      "url": "${PLAYWRIGHT_MCP_URL:-http://127.0.0.1:8931/mcp}",
       "enabled": true
     },
     "mcphub": {
       "type": "remote",
-      "url": "http://100.64.0.1:3000/mcp",
+      "url": "${MCPHUB_URL:-http://127.0.0.1:3000/mcp}",
       "enabled": true
     },
     "openwiki": {
@@ -94,7 +94,7 @@ paseo_write_opencode_config() {
     },
     "dell-paseo": {
       "type": "remote",
-      "url": "http://100.64.0.3:6767/mcp/agents",
+      "url": "${PASEO_REMOTE_MCP_URL:-http://127.0.0.1:6767/mcp/agents}",
       "headers": {
         "Authorization": "Bearer ${OMNIROUTE_API_KEY}"
       },
