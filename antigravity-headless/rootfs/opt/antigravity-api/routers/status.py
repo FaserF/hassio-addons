@@ -234,7 +234,9 @@ async def api_switch_account(request: Request) -> JSONResponse:
         body = await request.json()
     except (ValueError, TypeError):
         return JSONResponse({"ok": False, "error": "invalid_json"}, status_code=400)
-    email = str((body or {}).get("account") or (body or {}).get("email") or "").strip() if isinstance(body, dict) else ""
+    email = (
+        str((body or {}).get("account") or (body or {}).get("email") or "").strip() if isinstance(body, dict) else ""
+    )
     if not email:
         return JSONResponse({"ok": False, "error": "missing_email"}, status_code=400)
     prev_email = (_LAST_QUOTAS or {}).get("active_account")
@@ -264,7 +266,9 @@ async def api_logout_account(request: Request) -> JSONResponse:
         body = await request.json()
     except (ValueError, TypeError):
         return JSONResponse({"ok": False, "error": "invalid_json"}, status_code=400)
-    email = str((body or {}).get("account") or (body or {}).get("email") or "").strip() if isinstance(body, dict) else ""
+    email = (
+        str((body or {}).get("account") or (body or {}).get("email") or "").strip() if isinstance(body, dict) else ""
+    )
     res = await asyncio.to_thread(logout_active_account, email)
     if res.get("ok"):
         data = await asyncio.to_thread(probe_all_accounts_quota)

@@ -223,7 +223,9 @@ def start_watchdog(
                             daemon_active = "daemon status: active" in f"{st.stdout}\n{st.stderr}".lower()
                         if not daemon_active:
                             LOG.warning("Watchdog: tmux session 'agy' missing; restarting agy --remote-control")
-                            subprocess.run(["tmux", "new-session", "-d", "-s", "agy", "agy --remote-control"], check=False)
+                            subprocess.run(
+                                ["tmux", "new-session", "-d", "-s", "agy", "agy --remote-control"], check=False
+                            )
                             continue
                 if not is_auto_resume_enabled() or not is_authenticated_fn():
                     continue
