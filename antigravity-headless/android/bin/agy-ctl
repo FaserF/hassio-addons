@@ -38,13 +38,16 @@ def _parse_duration(spec: str) -> int:
 
 def _load_env_map() -> dict[str, str]:
     env: dict[str, str] = {}
-    if CONFIG_ENV.is_file():
-        for line in CONFIG_ENV.read_text(encoding="utf-8", errors="ignore").splitlines():
-            line = line.strip()
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            k, v = line.split("=", 1)
-            env[k.strip()] = v.strip().strip('"').strip("'")
+    try:
+        if CONFIG_ENV.is_file():
+            for line in CONFIG_ENV.read_text(encoding="utf-8", errors="ignore").splitlines():
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                env[k.strip()] = v.strip().strip('"').strip("'")
+    except OSError:
+        pass
     env.update(os.environ)
     return env
 

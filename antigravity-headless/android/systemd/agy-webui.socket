@@ -2,7 +2,7 @@
 Description=Antigravity Headless Socket-Activated Web UI (0 MB idle)
 
 [Socket]
-ListenStream=127.0.0.1:7681
+ListenStream=0.0.0.0:7681
 ReusePort=true
 NoDelay=true
 

@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import tarfile
@@ -195,25 +196,47 @@ def update_headless(
         api_url,
         headers={"Accept": "application/vnd.github+json", "User-Agent": "agy-android-ota"},
     )
+    tag = ""
+    asset_url = ""
+    sha_url = ""
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             rel = json.loads(resp.read().decode("utf-8", errors="replace"))
+        tag = str(rel.get("tag_name") or "").strip().lstrip("vV")
+        assets = {
+            str(a.get("name") or ""): str(a.get("browser_download_url") or "")
+            for a in (rel.get("assets") or [])
+            if isinstance(a, dict)
+        }
+        asset_url = assets.get(ASSET_NAME, "")
+        sha_url = assets.get(SHA_ASSET_NAME, "")
+    except urllib.error.HTTPError as exc:
+        if exc.code != 404:
+            out["ok"] = False
+            out["error"] = f"release_fetch_failed: {exc}"
+            return out
+        # Fallback to repository config.yaml + compiled dist/ when no Release tag exists yet
+        raw_base = f"https://raw.githubusercontent.com/{release_repo}/master/antigravity-headless"
+        try:
+            with urllib.request.urlopen(f"{raw_base}/config.yaml", timeout=15) as resp:
+                cfg_text = resp.read().decode("utf-8", errors="replace")
+            m = re.search(r'^version:\s*["\']?([^"\'\s]+)["\']?', cfg_text, re.MULTILINE)
+            tag = m.group(1).strip() if m else ""
+            asset_url = f"{raw_base}/dist/{ASSET_NAME}"
+            sha_url = f"{raw_base}/dist/{SHA_ASSET_NAME}"
+            out["source"] = "branch_dist"
+        except (urllib.error.URLError, TimeoutError, OSError) as fb_exc:
+            out["ok"] = False
+            out["error"] = f"release_fetch_failed: {fb_exc}"
+            return out
     except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
         out["ok"] = False
         out["error"] = f"release_fetch_failed: {exc}"
         return out
 
-    tag = str(rel.get("tag_name") or "").strip().lstrip("vV")
-    assets = {
-        str(a.get("name") or ""): str(a.get("browser_download_url") or "")
-        for a in (rel.get("assets") or [])
-        if isinstance(a, dict)
-    }
     out["latest"] = tag or None
     out["version"] = tag or cur_ver
     out["update_available"] = bool(tag and cur_ver and tag != cur_ver)
-    asset_url = assets.get(ASSET_NAME)
-    sha_url = assets.get(SHA_ASSET_NAME)
     if not asset_url:
         out["ok"] = False
         out["error"] = "asset_missing"

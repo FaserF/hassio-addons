@@ -6,6 +6,7 @@ import json
 import os
 import platform
 import shutil
+import socket
 import subprocess
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -19,13 +20,16 @@ SETTINGS_JSON = Path.home() / ".gemini" / "antigravity-cli" / "settings.json"
 
 def load_config_map() -> dict[str, str]:
     env: dict[str, str] = {}
-    if CONFIG_ENV.is_file():
-        for line in CONFIG_ENV.read_text(encoding="utf-8", errors="ignore").splitlines():
-            line = line.strip()
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            k, v = line.split("=", 1)
-            env[k.strip()] = v.strip().strip('"').strip("'")
+    try:
+        if CONFIG_ENV.is_file():
+            for line in CONFIG_ENV.read_text(encoding="utf-8", errors="ignore").splitlines():
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                env[k.strip()] = v.strip().strip('"').strip("'")
+    except OSError:
+        pass
     env.update(os.environ)
     return env
 
@@ -301,8 +305,17 @@ def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", po
         def log_message(self, format: str, *args: Any) -> None:
             pass
 
+    class _ReusableHTTPServer(HTTPServer):
+        allow_reuse_address = True
+
+    listen_fds = int(os.environ.get("LISTEN_FDS") or "0")
     try:
-        HTTPServer((host, port), _Handler).serve_forever()
+        if listen_fds >= 1:
+            httpd = _ReusableHTTPServer((host, port), _Handler, bind_and_activate=False)
+            httpd.socket = socket.fromfd(3, socket.AF_INET, socket.SOCK_STREAM)
+            httpd.serve_forever()
+        else:
+            _ReusableHTTPServer((host, port), _Handler).serve_forever()
     finally:
         if mdns_proc is not None:
             mdns_proc.terminate()
