@@ -145,9 +145,7 @@ def _extract_ha_metadata(repo_root: Path) -> dict[str, Any]:
 
     service_names = sorted(services.keys()) if isinstance(services, dict) else []
     errors_map = (strings.get("config") or {}).get("error") or {}
-    error_notes = [
-        f"`{k}`: {v}" for k, v in sorted(errors_map.items()) if isinstance(v, str) and v.strip()
-    ]
+    error_notes = [f"`{k}`: {v}" for k, v in sorted(errors_map.items()) if isinstance(v, str) and v.strip()]
     return {
         "domain": str(manifest.get("domain") or comp_dir.name),
         "name": str(manifest.get("name") or comp_dir.name),
