@@ -58,7 +58,7 @@
     "version_manager.py": "1.5.0",
     "workflow_error_reporter.py": "1.5.0"
   },
-  "sync_tool_version": "8.4.0",
+  "sync_tool_version": "8.5.1",
   "template_ref": "v8",
   "template_repo": "FaserF/repo-template"
 }
