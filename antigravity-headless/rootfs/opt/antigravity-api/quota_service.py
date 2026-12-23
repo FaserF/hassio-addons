@@ -1,13 +1,13 @@
-"""Direct local multi-account OAuth, quota probing, and account switching service."""
+"""Direct local multi-account OAuth, staggered quota probing, and account switching."""
 
 from __future__ import annotations
 
 import json
 import logging
 import os
-import shutil
-import subprocess
+import platform
 import tempfile
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -15,12 +15,17 @@ from pathlib import Path
 from typing import Any
 
 from agy_quota_probe import (
-    detect_cli_tos_error,
     extract_quota_buckets,
     probe_oauth_cloudcode,
     reconcile_family_accounts,
 )
 from config import ACCOUNTS_DIR, OAUTH_FILE
+from quota_cache_store import load_quota_cache, save_quota_cache
+from quota_cli_probe import (
+    probe_tos_via_cli,
+    refresh_local_token_file,
+    run_agy_usage_json,
+)
 from quota_ranking import (
     TOS_BAD_STATUSES,
     _iso_reset,
@@ -29,6 +34,7 @@ from quota_ranking import (
     account_rank_key,
     rank_accounts,
 )
+from token_inspector import extract_account_email, inspect_token_health
 
 logger = logging.getLogger("antigravity.quota_service")
 
@@ -39,18 +45,24 @@ __all__ = [
     "_present_account",
     "account_rank_key",
     "export_accounts_map",
+    "get_cached_accounts_snapshot",
     "list_accounts",
     "logout_active_account",
     "probe_all_accounts_quota",
     "rank_accounts",
+    "refresh_cache_from_disk",
     "switch_active_account",
     "sync_current_oauth_to_accounts",
 ]
 
 _QUOTA_CACHE_TTL = 120.0
+_PEER_FRESH_TTL = 180.0
 _TOS_PROBE_TTL = 1800.0
+_CACHE_LOCK = threading.Lock()
 _QUOTA_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
 _TOS_CACHE: dict[str, tuple[float, tuple[bool, str]]] = {}
+_LAST_PROBE_ISO: str | None = None
+_CACHE_LOADED = False
 
 
 def _read_json(path: Path) -> dict[str, Any] | None:
@@ -63,149 +75,157 @@ def _read_json(path: Path) -> dict[str, Any] | None:
         return None
 
 
+def _file_mtime(path: Path) -> float | None:
+    try:
+        return path.stat().st_mtime if path.is_file() else None
+    except OSError:
+        return None
+
+
+def _write_json_atomic(path: Path, data: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", dir=str(path.parent), delete=False, encoding="utf-8") as tmp:
+        json.dump(data, tmp)
+        tmp_path = Path(tmp.name)
+    try:
+        os.chmod(tmp_path, 0o600)
+    except OSError as exc:
+        logger.debug("chmod skipped for %s: %s", tmp_path, exc)
+    os.replace(str(tmp_path), str(path))
+
+
+def refresh_cache_from_disk(*, force: bool = False) -> None:
+    """Hydrate in-memory quota & ToS caches from persistent disk store."""
+    global _CACHE_LOADED, _LAST_PROBE_ISO
+    with _CACHE_LOCK:
+        if _CACHE_LOADED and not force:
+            return
+        loaded = load_quota_cache()
+        for em, info in (loaded.get("account_quotas") or {}).items():
+            if not isinstance(em, str) or not isinstance(info, dict):
+                continue
+            ts = float(info.get("last_checked") or 0.0)
+            prev = _QUOTA_CACHE.get(em)
+            if not prev or ts > prev[0]:
+                _QUOTA_CACHE[em] = (ts, dict(info))
+        for em, entry in (loaded.get("tos_cache") or {}).items():
+            if isinstance(em, str) and isinstance(entry, dict) and "ok" in entry:
+                ts = float(entry.get("ts") or 0.0)
+                prev_t = _TOS_CACHE.get(em)
+                if not prev_t or ts > prev_t[0]:
+                    _TOS_CACHE[em] = (ts, (bool(entry["ok"]), str(entry.get("status") or "ok")))
+        if loaded.get("last_probe"):
+            _LAST_PROBE_ISO = str(loaded["last_probe"])
+        _CACHE_LOADED = True
+
+
+def _persist_cache() -> None:
+    with _CACHE_LOCK:
+        quotas = {em: dict(info) for em, (_, info) in _QUOTA_CACHE.items()}
+        tos = dict(_TOS_CACHE)
+        lp = _LAST_PROBE_ISO
+    save_quota_cache(quotas, tos, lp)
+
+
 def sync_current_oauth_to_accounts() -> str | None:
     """Persist the currently active OAuth token into ACCOUNTS_DIR/<email>.json."""
     data = _read_json(OAUTH_FILE)
     if not data:
         return None
-    email = str(data.get("id_token_email") or "").strip()
+    email = extract_account_email(data)
     if not email:
         return None
     try:
-        ACCOUNTS_DIR.mkdir(parents=True, exist_ok=True)
-        target = ACCOUNTS_DIR / f"{email}.json"
-        target.write_text(json.dumps(data), encoding="utf-8")
-        os.chmod(target, 0o600)
+        if not data.get("id_token_email"):
+            data = {**data, "id_token_email": email}
+        _write_json_atomic(ACCOUNTS_DIR / f"{email}.json", data)
         return email
     except OSError as exc:
         logger.debug("Failed syncing OAuth token to accounts dir: %s", exc)
         return None
 
 
-def list_accounts() -> list[str]:
-    """List all known Google account emails from OAUTH_FILE and ACCOUNTS_DIR."""
-    sync_current_oauth_to_accounts()
-    emails: set[str] = set()
-    active = _read_json(OAUTH_FILE)
-    if active and active.get("id_token_email"):
-        emails.add(str(active["id_token_email"]).strip())
-    if ACCOUNTS_DIR.is_dir():
-        for fp in sorted(ACCOUNTS_DIR.glob("*.json")):
-            data = _read_json(fp)
-            em = str((data or {}).get("id_token_email") or fp.stem).strip()
-            if em:
-                emails.add(em)
-    return sorted(emails)
-
-
-def export_accounts_map() -> dict[str, dict[str, Any]]:
-    """Return {email: oauth_json} map for all local accounts (for cluster sync)."""
-    sync_current_oauth_to_accounts()
-    out: dict[str, dict[str, Any]] = {}
+def _account_files_map() -> dict[str, tuple[dict[str, Any], float | None]]:
+    """Return {email: (oauth_dict, mtime)} across active OAUTH_FILE and ACCOUNTS_DIR."""
+    found: dict[str, tuple[dict[str, Any], float | None]] = {}
     if ACCOUNTS_DIR.is_dir():
         for fp in sorted(ACCOUNTS_DIR.glob("*.json")):
             data = _read_json(fp)
             if not data:
                 continue
-            em = str(data.get("id_token_email") or fp.stem).strip()
+            em = extract_account_email(data, fallback_stem=fp.stem)
             if em:
-                out[em] = data
-    return out
+                found[em] = (data, _file_mtime(fp))
+    active = _read_json(OAUTH_FILE)
+    if active:
+        em = extract_account_email(active)
+        if em and em not in found:
+            found[em] = (active, _file_mtime(OAUTH_FILE))
+    return found
 
 
-def _resolve_unpatched_agy_bin() -> str | None:
-    """Resolve an unpatched native agy binary so quota/ToS probes never hit a stopped local proxy."""
-    native = shutil.which("agy-native")
-    if native:
-        return native
-    bin_path = shutil.which("agy-bin")
-    if bin_path:
-        parent = Path(bin_path).parent
-        backups = sorted(parent.glob("agy-bin.bak-*"), key=lambda p: p.stat().st_mtime, reverse=True)
-        for bak in backups:
-            if bak.is_file() and os.access(bak, os.X_OK):
-                return str(bak)
-        return bin_path
-    return shutil.which("agy")
+def list_accounts() -> list[str]:
+    """List all known Google account emails from OAUTH_FILE and ACCOUNTS_DIR."""
+    sync_current_oauth_to_accounts()
+    return sorted(_account_files_map().keys())
+
+
+def export_accounts_map() -> dict[str, dict[str, Any]]:
+    """Return {email: oauth_json} map for all local accounts (for cluster sync)."""
+    sync_current_oauth_to_accounts()
+    return {em: data for em, (data, _) in sorted(_account_files_map().items())}
+
+
+def _refresh_local_token_file(oauth_data: dict[str, Any], email: str, is_active: bool) -> dict[str, Any]:
+    return refresh_local_token_file(
+        oauth_data,
+        email,
+        is_active,
+        accounts_dir=ACCOUNTS_DIR,
+        oauth_file=OAUTH_FILE,
+        write_atomic=_write_json_atomic,
+    )
 
 
 def _run_agy_usage_json(oauth_data: dict[str, Any]) -> dict[str, Any] | None:
-    """Run `agy usage --json` in an isolated temporary HOME for the given OAuth payload."""
-    agy_bin = _resolve_unpatched_agy_bin()
-    if not agy_bin:
-        return None
-    try:
-        with tempfile.TemporaryDirectory(prefix="agy_usage_") as tmp_home:
-            cli_dir = Path(tmp_home) / ".gemini" / "antigravity-cli"
-            cli_dir.mkdir(parents=True, exist_ok=True)
-            oauth_dst = cli_dir / "antigravity-oauth-token"
-            oauth_dst.write_text(json.dumps(oauth_data), encoding="utf-8")
-            os.chmod(oauth_dst, 0o600)
-            env = {**os.environ, "HOME": tmp_home}
-            proc = subprocess.run(
-                [agy_bin, "usage", "--json"],
-                env=env,
-                capture_output=True,
-                text=True,
-                timeout=35,
-                check=False,
-            )
-            if proc.returncode == 0 and proc.stdout.strip():
-                data = json.loads(proc.stdout)
-                return data if isinstance(data, dict) else None
-    except Exception as exc:
-        logger.debug("agy usage --json failed: %s", exc)
-    return None
+    return run_agy_usage_json(oauth_data)
 
 
 def _probe_tos_via_cli(oauth_data: dict[str, Any], email: str, *, force: bool = False) -> tuple[bool, str]:
-    """Verify whether an account has a live ToS/403 ban by running a minimal `agy -p ok` check."""
-    now = time.time()
-    cached = _TOS_CACHE.get(email)
-    if not force and cached and (now - cached[0]) < _TOS_PROBE_TTL:
-        return cached[1]
-    agy_bin = _resolve_unpatched_agy_bin()
-    if not agy_bin:
-        return True, "ok"
-    try:
-        with tempfile.TemporaryDirectory(prefix="agy_tos_") as tmp_home:
-            cli_dir = Path(tmp_home) / ".gemini" / "antigravity-cli"
-            cli_dir.mkdir(parents=True, exist_ok=True)
-            oauth_dst = cli_dir / "antigravity-oauth-token"
-            oauth_dst.write_text(json.dumps(oauth_data), encoding="utf-8")
-            os.chmod(oauth_dst, 0o600)
-            proc = subprocess.run(
-                [agy_bin, "-p", "ok"],
-                env={**os.environ, "HOME": tmp_home},
-                capture_output=True,
-                text=True,
-                timeout=35,
-                check=False,
-            )
-            combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
-            tos_info = detect_cli_tos_error(proc.returncode, proc.stdout or "", proc.stderr or "")
-            if tos_info and tos_info.get("tos_healthy") is False:
-                res = (False, str(tos_info.get("tos_status") or "tos_violation"))
-                _TOS_CACHE[email] = (now, res)
-                return res
-            if proc.returncode != 0 and ("401" in combined or "unauthenticated" in combined.lower()):
-                res = (False, "auth_expired")
-                _TOS_CACHE[email] = (now, res)
-                return res
-            if proc.returncode == 0:
-                res = (True, "ok")
-                _TOS_CACHE[email] = (now, res)
-                return res
-    except Exception as exc:
-        logger.debug("ToS CLI probe failed for %s: %s", email, exc)
-    return True, "ok"
+    return probe_tos_via_cli(
+        oauth_data,
+        email,
+        tos_cache=_TOS_CACHE,
+        cache_lock=_CACHE_LOCK,
+        ttl_seconds=_TOS_PROBE_TTL,
+        force=force,
+    )
 
 
-def _probe_account_payload(oauth_data: dict[str, Any], email: str, *, force: bool = False) -> dict[str, Any]:
+def _merge_token_health(info: dict[str, Any], oauth_data: dict[str, Any], mtime: float | None = None) -> dict[str, Any]:
+    health = inspect_token_health(oauth_data, file_mtime=mtime)
+    return {**info, **health}
+
+
+def _probe_account_payload(
+    oauth_data: dict[str, Any],
+    email: str,
+    *,
+    force: bool = False,
+    is_active: bool = False,
+    file_mtime: float | None = None,
+) -> dict[str, Any]:
     now = time.time()
-    cached = _QUOTA_CACHE.get(email)
+    with _CACHE_LOCK:
+        cached = _QUOTA_CACHE.get(email)
+    prev_info = dict(cached[1]) if cached else {}
+    tok_health = inspect_token_health(oauth_data, file_mtime=file_mtime)
+    if tok_health["token_status"] == "expired_refreshable":
+        oauth_data = _refresh_local_token_file(oauth_data, email, is_active)
+        tok_health = inspect_token_health(oauth_data, file_mtime=_file_mtime(ACCOUNTS_DIR / f"{email}.json"))
+
     if not force and cached and (now - cached[0]) < _QUOTA_CACHE_TTL:
-        return cached[1]
+        return {**cached[1], **tok_health}
 
     usage = _run_agy_usage_json(oauth_data)
     buckets = extract_quota_buckets(usage) if isinstance(usage, dict) else {}
@@ -216,6 +236,10 @@ def _probe_account_payload(oauth_data: dict[str, Any], email: str, *, force: boo
             for k, v in {**cloud, **cc_buckets}.items():
                 if k not in buckets or buckets[k] is None:
                     buckets[k] = v
+
+    if not buckets and prev_info:
+        # Preserve last known quota on timeout/transient CLI failure rather than wiping data.
+        return {**prev_info, **tok_health, "stale": True}
 
     tos_ok = bool(buckets.get("tos_healthy", True))
     tos_status = str(buckets.get("tos_status") or ("ok" if tos_ok else "violation"))
@@ -233,8 +257,8 @@ def _probe_account_payload(oauth_data: dict[str, Any], email: str, *, force: boo
     if tos_ok and (force or (isinstance(g_rem, (int, float)) and float(g_rem) > 0.01)):
         tos_ok, tos_status = _probe_tos_via_cli(oauth_data, email, force=force)
 
-    sub_label = buckets.get("subscription")
-    plan_tier = buckets.get("plan_tier")
+    sub_label = buckets.get("subscription") or prev_info.get("subscription")
+    plan_tier = buckets.get("plan_tier") or prev_info.get("plan_tier")
     if not sub_label or not plan_tier or str(plan_tier).lower() == "unknown":
         try:
             from agy_quota_probe import lookup_cached_tier
@@ -280,53 +304,37 @@ def _probe_account_payload(oauth_data: dict[str, Any], email: str, *, force: boo
         "subscription": sub_label,
         "plan_tier": plan_tier,
         "last_checked": int(now),
+        "quota_source": "local",
+        "stale": False,
+        **tok_health,
     }
     if g_rem is not None or g_wk is not None or not tos_ok:
-        _QUOTA_CACHE[email] = (now, info)
+        with _CACHE_LOCK:
+            _QUOTA_CACHE[email] = (now, info)
     return info
 
 
-def probe_all_accounts_quota(*, force: bool = False) -> dict[str, Any]:
-    """Probe active account + all ACCOUNTS_DIR/*.json accounts and reconcile family groups."""
-    sync_current_oauth_to_accounts()
-    active_data = _read_json(OAUTH_FILE)
-    active_email = str(active_data.get("id_token_email") or "").strip() if active_data else None
-    accounts = list_accounts()
-    account_quotas: dict[str, dict[str, Any]] = {}
-
-    if active_email and active_data:
-        account_quotas[active_email] = _probe_account_payload(active_data, active_email, force=force)
-
-    targets: list[tuple[dict[str, Any], str]] = []
-    if ACCOUNTS_DIR.is_dir():
-        for fp in sorted(ACCOUNTS_DIR.glob("*.json")):
-            data = _read_json(fp)
-            if not data:
-                continue
-            em = str(data.get("id_token_email") or fp.stem).strip()
-            if em and em != active_email:
-                targets.append((data, em))
-
-    if targets:
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            probed = list(pool.map(lambda t: _probe_account_payload(t[0], t[1], force=force), targets))
-        for (_, em), info in zip(targets, probed):
-            account_quotas[em] = info
-
+def _assemble_snapshot(
+    active_email: str | None,
+    accounts: list[str],
+    account_quotas: dict[str, dict[str, Any]],
+    last_probe: str | None,
+    *,
+    cache_warm: bool,
+) -> dict[str, Any]:
     family_groups = reconcile_family_accounts(account_quotas)
-    account_quotas = {em: _present_account(info) for em, info in account_quotas.items()}
-    ranked = rank_accounts(account_quotas)
+    presented = {em: _present_account(info) for em, info in account_quotas.items()}
+    ranked = rank_accounts(presented)
     for idx, em in enumerate(ranked, start=1):
-        account_quotas[em]["priority_rank"] = idx
-    active_info = account_quotas.get(active_email, {}) if active_email else {}
-    healthy_count = sum(1 for v in account_quotas.values() if v.get("eligible"))
+        presented[em]["priority_rank"] = idx
+    active_info = presented.get(active_email, {}) if active_email else {}
+    healthy_count = sum(1 for v in presented.values() if v.get("eligible"))
     status_counts = {
-        "ok": sum(1 for v in account_quotas.values() if v.get("status") == "ok"),
-        "exhausted": sum(1 for v in account_quotas.values() if v.get("status") == "quota_exhausted"),
-        "tos_violation": sum(1 for v in account_quotas.values() if v.get("status") == "tos_violation"),
-        "unknown": sum(1 for v in account_quotas.values() if v.get("status") == "unknown"),
+        "ok": sum(1 for v in presented.values() if v.get("status") == "ok"),
+        "exhausted": sum(1 for v in presented.values() if v.get("status") == "quota_exhausted"),
+        "tos_violation": sum(1 for v in presented.values() if v.get("status") == "tos_violation"),
+        "unknown": sum(1 for v in presented.values() if v.get("status") == "unknown"),
     }
-
     return {
         "ok": True,
         "authenticated": bool(active_email),
@@ -336,7 +344,7 @@ def probe_all_accounts_quota(*, force: bool = False) -> dict[str, Any]:
         "total_accounts": len(accounts),
         "healthy_accounts": healthy_count,
         "status_counts": status_counts,
-        "account_quotas": account_quotas,
+        "account_quotas": presented,
         "family_groups": family_groups,
         "gemini_rem": active_info.get("gemini_rem"),
         "gemini_weekly_rem": active_info.get("gemini_weekly_rem"),
@@ -351,8 +359,97 @@ def probe_all_accounts_quota(*, force: bool = False) -> dict[str, Any]:
         "quota_exhausted": bool(active_info.get("quota_exhausted", False)),
         "subscription": active_info.get("subscription"),
         "plan_tier": active_info.get("plan_tier"),
-        "last_probe": datetime.now(UTC).isoformat(),
+        "last_probe": last_probe,
+        "cache_warm": cache_warm,
     }
+
+
+def get_cached_accounts_snapshot() -> dict[str, Any]:
+    """Instant, zero-subprocess snapshot combining disk/memory quota cache and live token health."""
+    refresh_cache_from_disk()
+    sync_current_oauth_to_accounts()
+    active_data = _read_json(OAUTH_FILE)
+    active_email = extract_account_email(active_data) if active_data else None
+    files = _account_files_map()
+    accounts = sorted(files.keys())
+    account_quotas: dict[str, dict[str, Any]] = {}
+    warm = False
+    with _CACHE_LOCK:
+        cache_copy = {em: dict(info) for em, (_, info) in _QUOTA_CACHE.items()}
+        lp = _LAST_PROBE_ISO
+    for em in accounts:
+        oauth_data, mtime = files[em]
+        base = cache_copy.get(em) or {"email": em, "tos_healthy": True, "tos_status": "ok"}
+        if base.get("last_checked"):
+            warm = True
+        account_quotas[em] = _merge_token_health(base, oauth_data, mtime)
+    return _assemble_snapshot(active_email, accounts, account_quotas, lp, cache_warm=warm)
+
+
+def probe_all_accounts_quota(*, force: bool = False, max_accounts_per_tick: int = 4) -> dict[str, Any]:
+    """Staggered CLI-only quota probe: active first, peer-fresh skipped, persisted to disk."""
+    global _LAST_PROBE_ISO
+    refresh_cache_from_disk(force=not _CACHE_LOADED)
+    # Re-ingest any peer-merged disk updates written by cluster_sync.
+    refresh_cache_from_disk(force=True)
+    sync_current_oauth_to_accounts()
+    active_data = _read_json(OAUTH_FILE)
+    active_email = extract_account_email(active_data) if active_data else None
+    files = _account_files_map()
+    accounts = sorted(files.keys())
+    now = time.time()
+
+    with _CACHE_LOCK:
+        cached_map = {em: (ts, dict(info)) for em, (ts, info) in _QUOTA_CACHE.items()}
+
+    account_quotas: dict[str, dict[str, Any]] = {}
+    if active_email and active_email in files:
+        a_data, a_mtime = files[active_email]
+        account_quotas[active_email] = _probe_account_payload(
+            a_data, active_email, force=force, is_active=True, file_mtime=a_mtime
+        )
+
+    stale_targets: list[tuple[float, str, dict[str, Any], float | None]] = []
+    for em in accounts:
+        if em == active_email:
+            continue
+        data, mtime = files[em]
+        c_entry = cached_map.get(em)
+        c_ts = c_entry[0] if c_entry else 0.0
+        c_info = c_entry[1] if c_entry else {}
+        is_peer = c_info.get("quota_source") == "peer"
+        ttl = _PEER_FRESH_TTL if is_peer else _QUOTA_CACHE_TTL
+        if not force and c_ts > 0 and (now - c_ts) < ttl:
+            account_quotas[em] = _merge_token_health(c_info, data, mtime)
+        else:
+            stale_targets.append((c_ts, em, data, mtime))
+
+    # Probe oldest-checked accounts first; cap per cycle on non-force runs to avoid ARM64 timeouts.
+    stale_targets.sort(key=lambda item: item[0])
+    limit = len(stale_targets) if force else max(1, int(max_accounts_per_tick))
+    to_probe = stale_targets[:limit]
+    deferred = stale_targets[limit:]
+
+    for _, em, data, mtime in deferred:
+        prev = cached_map.get(em)
+        base = dict(prev[1]) if prev else {"email": em, "tos_healthy": True, "tos_status": "ok"}
+        account_quotas[em] = _merge_token_health(base, data, mtime)
+
+    if to_probe:
+        workers = 2 if platform.machine().lower() in ("aarch64", "arm64") else 4
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            probed = list(
+                pool.map(
+                    lambda t: _probe_account_payload(t[2], t[1], force=force, is_active=False, file_mtime=t[3]),
+                    to_probe,
+                )
+            )
+        for (_, em, _, _), info in zip(to_probe, probed):
+            account_quotas[em] = info
+
+    _LAST_PROBE_ISO = datetime.now(UTC).isoformat()
+    _persist_cache()
+    return _assemble_snapshot(active_email, accounts, account_quotas, _LAST_PROBE_ISO, cache_warm=True)
 
 
 def switch_active_account(email: str) -> dict[str, Any]:
@@ -370,8 +467,10 @@ def switch_active_account(email: str) -> dict[str, Any]:
             tmp.write(src.read_text(encoding="utf-8"))
             tmp_path = Path(tmp.name)
         os.chmod(tmp_path, 0o600)
-        shutil.move(str(tmp_path), str(OAUTH_FILE))
-        _QUOTA_CACHE.pop(target_email, None)
+        os.replace(str(tmp_path), str(OAUTH_FILE))
+        with _CACHE_LOCK:
+            _QUOTA_CACHE.pop(target_email, None)
+        _persist_cache()
         return {"ok": True, "active_account": target_email}
     except OSError as exc:
         return {"ok": False, "error": str(exc)}
@@ -383,10 +482,10 @@ def logout_active_account(email: str = "") -> dict[str, Any]:
     removed: list[str] = []
     if not target:
         active = _read_json(OAUTH_FILE)
-        target = str((active or {}).get("id_token_email") or "").strip()
+        target = extract_account_email(active) if active else ""
     if OAUTH_FILE.is_file():
         active = _read_json(OAUTH_FILE)
-        active_em = str((active or {}).get("id_token_email") or "").strip()
+        active_em = extract_account_email(active) if active else ""
         if not target or active_em == target:
             OAUTH_FILE.unlink(missing_ok=True)
             removed.append(active_em or "active")
@@ -395,5 +494,7 @@ def logout_active_account(email: str = "") -> dict[str, Any]:
         if acct_file.is_file():
             acct_file.unlink(missing_ok=True)
             removed.append(target)
-        _QUOTA_CACHE.pop(target, None)
+        with _CACHE_LOCK:
+            _QUOTA_CACHE.pop(target, None)
+        _persist_cache()
     return {"ok": True, "removed": removed}

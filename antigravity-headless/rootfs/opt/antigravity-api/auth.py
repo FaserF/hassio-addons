@@ -22,17 +22,36 @@ _INTERNAL_PEER_PATHS = frozenset(
         "/api/status",
         "/accounts/quotas",
         "/api/accounts/quotas",
+        "/api/accounts/family-groups",
+        "/switch",
+        "/api/accounts/switch",
+        "/accounts/logout",
+        "/api/accounts/logout",
+        "/accounts/login",
+        "/api/accounts/login",
+        "/accounts/login/code",
+        "/api/accounts/login/code",
+        "/resume",
+        "/config/auto-resume",
         "/api/usage/summary",
         "/api/usage/cache-monitor",
         "/api/usage/insights",
         "/api/usage/insights/report",
         "/api/usage/sessions",
+        "/api/settings",
+        "/api/repos",
         "/update",
         "/update-cli",
         "/api/update-cli",
         "/restart",
         "/api/restart",
     }
+)
+_INTERNAL_PEER_PREFIXES = (
+    "/api/quotanap/",
+    "/api/scrum/",
+    "/api/cluster/",
+    "/cluster/",
 )
 
 
@@ -152,12 +171,28 @@ def build_auth_router(auth_mgr: AddonAuthManager) -> APIRouter:
     return router
 
 
+def is_bearer_authorized(request: Request, auth_mgr: AddonAuthManager) -> bool:
+    """Return True when CLUSTER_API_KEY / AGY_API_TOKEN is configured and matches the request."""
+    try:
+        from cluster_sync import CLUSTER_API_KEY
+    except ImportError:
+        return False
+    expected = str(CLUSTER_API_KEY or "").strip()
+    if not expected:
+        return False
+    return auth_mgr.verify_bearer_token(dict(request.headers), expected)
+
+
 def is_request_authorized(request: Request, auth_mgr: AddonAuthManager) -> bool:
-    """Check whether a FastAPI request passes Ingress/OIDC/session auth."""
-    if request.url.path in _PUBLIC_PATHS or request.url.path.startswith("/static/"):
+    """Check whether a FastAPI request passes Bearer, Ingress, OIDC, or session auth."""
+    path = request.url.path
+    if path in _PUBLIC_PATHS or path.startswith("/static/"):
+        return True
+    if is_bearer_authorized(request, auth_mgr):
         return True
     peer = request.client.host if request.client else None
-    if request.url.path in _INTERNAL_PEER_PATHS and auth_mgr.is_ingress_peer(peer):
+    is_internal_route = path in _INTERNAL_PEER_PATHS or path.startswith(_INTERNAL_PEER_PREFIXES)
+    if is_internal_route and auth_mgr.is_ingress_peer(peer):
         return True
     has_ingress = bool(request.headers.get("X-Ingress-Path"))
     if not auth_mgr.is_auth_required(peer, has_ingress_header=has_ingress):
