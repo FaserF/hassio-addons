@@ -2,24 +2,7 @@
 
 ## 1.5.0 (2026-12-23)
 
-### ✨ New Features
-
-- **media-hub:** Add /api/ws/playback, dual mDNS, device tokens, outbox sync, and web UX v1.5.0 ([f40afd71c](https://github.com/FaserF/hassio-addons/commit/f40afd71c))
-- **media-hub:** Sync addon backend, tests, and rebuilt web UI ([b5959acbe](https://github.com/FaserF/hassio-addons/commit/b5959acbe))
-
-### 🐛 Bug Fixes
-
-- **media-hub:** Use explicit base URL in Playwright media-ux e2e spec ([5da7fcfc1](https://github.com/FaserF/hassio-addons/commit/5da7fcfc1))
-- **media-hub:** Add 11 missing en/de option translations ([06593e22c](https://github.com/FaserF/hassio-addons/commit/06593e22c))
-- **media-hub:** Use millisecond timestamp in backup_id to avoid same-second collisions ([258294fac](https://github.com/FaserF/hassio-addons/commit/258294fac))
-
-### 🔧 Maintenance
-
-- **sync:** Integrate local WIP (.shared, media-hub, antigravity-headless, wiki.js3 cleanup) ([#1619](https://github.com/FaserF/hassio-addons/issues/1619)) ([43112a1ea](https://github.com/FaserF/hassio-addons/commit/43112a1ea))
-- **deps:** Replace dependency framer-motion with motion ^12.0.0 ([#1585](https://github.com/FaserF/hassio-addons/issues/1585)) ([a9d0ef361](https://github.com/FaserF/hassio-addons/commit/a9d0ef361))
-- **deps:** Update node.js to v26 ([#1599](https://github.com/FaserF/hassio-addons/issues/1599)) ([7a423c0a6](https://github.com/FaserF/hassio-addons/commit/7a423c0a6))
-- **deps:** Update plugin com.android.application to v9 ([#1600](https://github.com/FaserF/hassio-addons/issues/1600)) ([40a793343](https://github.com/FaserF/hassio-addons/commit/40a793343))
-- **shared:** Sync shared base files across add-ons ([e74933160](https://github.com/FaserF/hassio-addons/commit/e74933160))
+- Manual release via Orchestrator
 ## 1.4.0 (2026-12-22)
 
 ### ✨ New Features
