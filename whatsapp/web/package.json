@@ -17,7 +17,8 @@
     "motion": "^12.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@faserf/update-client": "^8.4.0"
+    "@faserf/update-client": "^8.4.0",
+    "lit": "^3.3.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
