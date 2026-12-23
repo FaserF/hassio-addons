@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-23T05:52:01.338123",
+  "timestamp": "2026-12-23T06:26:19.007707",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -661,7 +661,7 @@
     ],
     "traderepublic/app/templates": ["index.html"],
     "traderepublic/app/templates/partials": ["status_card.html"],
-    "traderepublic/rootfs/usr/lib/bashio": ["banner.sh"],
+    "traderepublic/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
     "traderepublic/rootfs/etc/s6-overlay/s6-rc.d/traderepublic/scripts": [
       "00-env.sh",
       "10-integration.sh"
@@ -764,7 +764,7 @@
     "ShieldDNS": ["CHANGELOG.md", "DOCS.md", "Dockerfile", "README.md", "config.yaml", "run.sh"],
     "ShieldDNS/www": ["index.html"],
     "ShieldDNS/rootfs/usr/local/lib/shielddns": ["config.sh", "dev_mode.sh"],
-    "ShieldDNS/rootfs/usr/lib/bashio": ["banner.sh"],
+    "ShieldDNS/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
     "ShieldDNS/rootfs/usr/bin": ["shielddns_integration.sh"],
     "ShieldDNS/translations": ["de.yaml", "en.yaml"],
     "dbf": ["CHANGELOG.md", "DOCS.md", "Dockerfile", "README.md", "build.yaml", "config.yaml"],
@@ -891,7 +891,7 @@
       "index.html"
     ],
     "apache2-minimal/rootfs": ["run.sh"],
-    "apache2-minimal/rootfs/usr/lib/bashio": ["banner.sh"],
+    "apache2-minimal/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
     "apache2-minimal/rootfs/usr/bin": ["webserver_app_integration.sh"],
     "apache2-minimal/rootfs/etc/cont-init.d": ["apache2.sh"],
     "apache2-minimal/translations": ["de.yaml", "en.yaml"],
@@ -1111,7 +1111,7 @@
     ],
     "nginx/rootfs/usr/local/lib/nginx": ["features.sh", "web_setup.sh"],
     "nginx/rootfs/usr/local/bin": ["setup_cloud_mount.sh", "stream_transcoder.py"],
-    "nginx/rootfs/usr/lib/bashio": ["banner.sh"],
+    "nginx/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
     "nginx/rootfs/usr/bin": ["webserver_app_integration.sh"],
     "nginx/rootfs/etc/cont-init.d": ["nginx.sh"],
     "nginx/translations": ["de.yaml", "en.yaml"],
@@ -1125,7 +1125,7 @@
       "index.html",
       "run.sh"
     ],
-    "apache2/rootfs/usr/lib/bashio": ["banner.sh"],
+    "apache2/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
     "apache2/rootfs/usr/bin": ["webserver_app_integration.sh"],
     "apache2/rootfs/etc/cont-init.d": ["apache2.sh"],
     "apache2/translations": ["de.yaml", "en.yaml"],
@@ -1152,7 +1152,7 @@
       "index.html",
       "run.sh"
     ],
-    "apache2-minimal-mariadb/rootfs/usr/lib/bashio": ["banner.sh"],
+    "apache2-minimal-mariadb/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
     "apache2-minimal-mariadb/rootfs/usr/bin": ["webserver_app_integration.sh"],
     "apache2-minimal-mariadb/rootfs/etc/cont-init.d": ["apache2.sh"],
     "apache2-minimal-mariadb/translations": ["de.yaml", "en.yaml"],
@@ -1223,7 +1223,7 @@
       "run.sh"
     ],
     "AegisBot/rootfs/usr/local/lib/aegisbot": ["bootstrap.sh", "config.sh", "download.sh"],
-    "AegisBot/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
+    "AegisBot/rootfs/usr/lib/bashio": ["10-integration-install.sh", "app.sh", "banner.sh"],
     "AegisBot/rootfs/usr/bin": ["aegisbot_integration.sh"],
     "AegisBot/translations": ["de.yaml", "en.yaml"],
     "pterodactyl-wings": [
