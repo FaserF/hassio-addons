@@ -249,6 +249,7 @@ jobs:
         run: |
           BASE_RAW="https://raw.githubusercontent.com/FaserF/repo-template/v8/scripts"
           curl -fsSL "$BASE_RAW/i18n_formats.py" -o /tmp/i18n_formats.py
+          curl -fsSL "$BASE_RAW/i18n_formats_addons.py" -o /tmp/i18n_formats_addons.py
           curl -fsSL "$BASE_RAW/i18n_code_scan.py" -o /tmp/i18n_code_scan.py
           curl -fsSL "$BASE_RAW/check_i18n.py" -o /tmp/check_i18n.py
           PYTHONPATH=/tmp python3 /tmp/check_i18n.py --repo-root "./${APP_NAME}"
