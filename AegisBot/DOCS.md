@@ -1,114 +1,195 @@
 # Home Assistant App: AegisBot
 
-Professional Telegram Group Defender — PostgreSQL + pgvector, OmniRoute AI Cascades, Automated Moderation, and Community Management for Home Assistant.
+Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.
+for Home Assistant.
 
 ## About
 
-AegisBot is a comprehensive Telegram moderation bot combining advanced antispam, security scanning, autonomous moderation, and a hybrid **PostgreSQL + pgvector** RAG knowledge base powered by **OmniRoute AI cascades**. This app packages both the frontend dashboard and backend API into a single Home Assistant App.
+AegisBot is a comprehensive Telegram moderation bot that combines advanced antispam,
+security scanning, and an AI-driven FAQ system based on group context. This app
+packages the entire application (frontend dashboard and backend) into a single,
+easy-to-install Home Assistant App.
 
 ## Installation
 
-1. Add this repository to your Home Assistant App store.
-1. Install the "AegisBot" app.
-1. Configure PostgreSQL (with `pgvector` and `pg_trgm` extensions), Telegram credentials, and OmniRoute endpoint (see below).
-1. Start the app.
-1. Access AegisBot through Home Assistant Ingress or port `8077`.
+1. Add this repository to your Home Assistant App store
+1. Install the "AegisBot" app
+1. Configure the app (see configuration section below)
+1. Start the app
+1. Access AegisBot through the Home Assistant interface using Ingress
 
 ## Configuration
 
 ### Telegram Setup (Required)
 
-- **telegram_bot_token**: Telegram Bot API Token from [@BotFather](https://t.me/BotFather).
-- **telegram_bot_username**: Bot username without `@` (used for the login widget via `/setdomain`).
+**telegram_bot_token**: Telegram Bot API Token (required)
 
-### Database Configuration (PostgreSQL + pgvector Required)
+- Create a bot via [@BotFather](https://t.me/BotFather)
+- Use `/newbot` and follow the prompts
+- Copy the API token
 
-SQLite is no longer supported. Provide a reachable PostgreSQL instance with `pgvector` and `pg_trgm` extensions enabled:
+**telegram_bot_username**: Telegram Bot Username (required)
 
-- **database.postgresql_host**: Database server hostname or IP address (required).
-- **database.postgresql_port**: PostgreSQL port (default: `5432`).
-- **database.postgresql_user**: Database username (default: `aegisbot`).
-- **database.postgresql_password**: Database password.
-- **database.postgresql_database**: Database name (default: `aegisbot`).
+- The username you set for your bot (without `@`)
+- Configure domain via `/setdomain` in @BotFather for login widget
 
-### OmniRoute AI Cascades
+### GitHub Access
 
-All AI capabilities route through an OpenAI-compatible **OmniRoute** gateway:
+**github_token**: GitHub Personal Access Token (required for private repos)
 
-- **omniroute_base_url**: Base URL of your OmniRoute gateway (e.g. `https://omniroute.example.com/v1`).
-- **omniroute_api_key**: API key for OmniRoute.
-- **ai_cascade_fast**: Fast intent/translation cascade (default: `auto/fast`).
-- **ai_cascade_smart**: Grounded RAG chat cascade (default: `auto/smart`).
-- **ai_cascade_reasoning**: Anti-poisoning self-learning verifier & root-cause cascade (default: `reasoning-latest`).
-- **ai_cascade_coding**: Logcat/stacktrace & regex diagnostics cascade (default: `auto/coding`).
-- **ai_cascade_security**: Threat & gray-zone moderation cascade (default: `security-threat-cascade`).
-- **ai_cascade_vision**: Screenshot OCR & media threat scan cascade (default: `vision-cascade`).
-- **ai_cascade_stt**: Speech-to-text transcription cascade (default: `stt-latest`).
-- **ai_cascade_embed**: Embedding cascade for `pgvector` search (default: `embed-latest`).
+- The AegisBot repository is currently **private**
+- Supports both **Classic** (`ghp_`) and **Fine-grained** (`github_pat_`) tokens
 
-Optional legacy compatibility fields (`openai_base_url`, `openai_api_key`, `ai_model`) are automatically mapped to OmniRoute if the primary fields are empty.
+#### How to Create a GitHub Token
 
-### MCP & Safety Controls
+##### Fine-grained Token (Recommended)
 
-- **mcp_enabled**: Enable the built-in MCP server (default: `true`).
-- **outbound_blocked_chat_ids**: Comma-separated Telegram chat IDs to hard-block from all outbound bot actions at runtime.
+1. Visit: [https://github.com/settings/personal-access-tokens/new](https://github.com/settings/personal-access-tokens/new)
+1. Configure:
+   - **Token name**: `aegisbot-homeassistant-App`
+   - **Repository access**: Select "Only select repositories" → `FaserF/AegisBot`
+   - **Permissions**: "Contents" → "Read-only"
+1. Copy the token (starts with `github_pat_`)
 
-### GitHub Access & Version Control
+##### Classic Token
 
-- **github_token**: Optional GitHub PAT (`Contents: Read-only` for fine-grained or `repo` for classic) required for private repo downloads and npm registry access.
-- **github_repo**: Repository to download from (default: `FaserF/AegisBot`).
-- **version**: `latest` or a pinned release tag such as `v0.1.2`.
-- **developer_mode**: When `true`, downloads and rebuilds `main` on restart.
-- **auto_install_integration**: Auto-installs/updates the `FaserF/ha-aegisbot` custom integration according to **release_type** (`stable`, `pre-release`, `nightly`, `developer`).
+1. Visit: [https://github.com/settings/tokens](https://github.com/settings/tokens)
+1. Generate new token (classic)
+1. Select scope: `repo` (Full control of private repositories)
+1. Copy the token (starts with `ghp_`)
+
+**github_repo**: GitHub Repository (default: `FaserF/AegisBot`)
+
+- Repository to download from (format: `owner/repo`)
+
+### Version Control
+
+**version**: Version to install
+
+- Use `latest` to automatically install the newest release
+- Specify a version tag like `v1.0.0` for a specific version
+
+**developer_mode**: Development mode (default: `false`)
+
+- Downloads the latest code from main branch on every restart
+- ⚠️ **Only for development**: May include unstable features!
+
+### Database Configuration
+
+**database.type**: Database backend (default: `sqlite`)
+
+- `sqlite`: Simple embedded database (recommended for most users)
+- `postgresql`: External PostgreSQL server (for advanced setups)
+
+When using PostgreSQL, configure:
+
+- **postgresql_host**: Database server hostname
+- **postgresql_port**: Database server port (default: 5432)
+- **postgresql_user**: Database username
+- **postgresql_password**: Database password
+- **postgresql_database**: Database name
 
 ### Application Settings
 
-- **project_name**: Display name (default: `AegisBot`).
-- **default_locale**: Default UI/bot language (default: `en`).
-- **log_level**: Logging verbosity (default: `info`). Logs are persisted to `/data/aegisbot/logs/aegisbot.log`.
-- **secret_key**: Optional encryption key (auto-generated in `/data/aegisbot/.secret_key` when empty).
-- **debug**: Enable debug mode (default: `false`).
-- **reset_database** / **reset_database_confirm**: Both must be `true` to wipe persistent app data.
+**project_name**: Display name (default: `AegisBot`)
+
+**debug**: Debug mode (default: `false`)
+
+**secret_key**: Encryption key (optional)
+
+- Leave empty to auto-generate
+
+### GitHub OAuth (Optional)
+
+For dashboard authentication via GitHub:
+
+- **github_client_id**: OAuth App Client ID
+- **github_client_secret**: OAuth App Client Secret
+
+### Advanced Options
+
+**reset_database**: Reset all data (default: `false`)
+
+- ⚠️ **DANGER**: This will DELETE ALL DATA!
+- Action cannot be undone
+
+**log_level**: Logging verbosity (default: `info`)
 
 ## Example Configuration
 
+### Basic Setup
+
 ```yaml
 version: 'latest'
+github_token: 'ghp_your_github_token_here'
 telegram_bot_token: '123456789:ABCdefGHIjklMNOpqrsTUVwxyz'
 telegram_bot_username: 'YourBotName'
 log_level: info
 database:
-  postgresql_host: '192.168.1.50'
-  postgresql_port: 5432
-  postgresql_user: 'aegisbot'
-  postgresql_password: 'your-password'
-  postgresql_database: 'aegisbot'
-omniroute_base_url: 'https://omniroute.example.com/v1'
-omniroute_api_key: 'your-omniroute-key'
-mcp_enabled: true
+  type: sqlite
 project_name: 'AegisBot'
 debug: false
 ```
 
-## Network & Home Assistant Auto-Discovery
+### Developer Mode
 
-This Add-on uses **`host_network: true`** by default for mDNS/Zeroconf discovery (`_ha-aegisbot._tcp.local.` on port `8077`).
+```yaml
+version: 'latest'
+github_token: 'ghp_your_github_token_here'
+developer_mode: true
+telegram_bot_token: '123456789:ABCdefGHIjklMNOpqrsTUVwxyz'
+telegram_bot_username: 'YourBotName'
+log_level: debug
+database:
+  type: sqlite
+debug: true
+```
 
-- Web interface & REST API: port `8077` (Nginx proxying `/api/`, `/bot`, `/file/bot`, `/health`, `/ready`, `/docs/built`, and `/.well-known/oauth-protected-resource` to internal Uvicorn on `127.0.0.1:8001`).
-- Health check endpoint: `http://127.0.0.1:8077/api/v1/health`.
+## 🌐 Network & Home Assistant Auto-Discovery
 
-## Folder Usage
+This Add-on uses **`host_network: true`** by default.
 
-- `/data/aegisbot/logs/`: Persistent application logs (`aegisbot.log`).
-- `/data/aegisbot/plugins/`: Custom plugins.
-- `/data/aegisbot/uploads/`: Uploaded files.
-- `/data/aegisbot/.secret_key`: Auto-generated encryption key.
+### Why is Host Network used?
+
+- **mDNS / Zeroconf Multicast**: Home Assistant auto-discovery relies on link-local mDNS multicast packets (`224.0.0.251:5353` for `_ha-aegisbot._tcp.local.`).
+- **Zero-Configuration Pairing**: Docker Bridge networks isolate multicast traffic from the Home Assistant host. By using host networking, AegisBot announces its presence on the local network so Home Assistant immediately detects it as a discovered device tile under **Settings ➔ Devices & Services**.
+- **Port Usage**: The web interface and REST API listen on port `8077` (HTTP) and `8001` (Internal Uvicorn backend).
+
+### 1-Click Home Assistant Integration Setup
+
+1. Look for the automatically discovered **AegisBot** tile in **Settings ➔ Devices & Services** (or click **Add Integration** and search for **AegisBot**).
+2. The integration automatically connects to the local instance (`http://127.0.0.1:8077` / `http://edfe50eb-aegisbot:8077`).
+3. The secure API token generated at `/data/.api_token` is automatically pre-filled.
+4. Click **Submit** to connect instantly.
+
+## 📂 Folder Usage
+
+This app uses the following folders:
+
+- `/data`: Used for persistent storage of the AegisBot application data, including:
+  - `database/`: SQLite database file.
+  - `plugins/`: Custom plugins for the bot.
+  - `uploads/`: Files uploaded through the bot.
+  - `.secret_key`: Automatically generated encryption key.
+  - `.api_token`: Secure token generated for automated Home Assistant integration pairing.
+- `/share`: Mapped for general use, but not used by the app by default.
+
+## Support
+
+For issues and feature requests:
+
+- [GitHub Issues (Add-on Repository)](https://github.com/FaserF/hassio-addons/issues)
+- [Home Assistant Community Forum](https://community.home-assistant.io/)
+
+## License
+
+This app uses the AegisBot project which is licensed under MIT.
+
+## Authors
+
+- Original AegisBot Project: FaserF
+- Home Assistant App: FaserF
 
 ## Optional OIDC SSO & MCP OAuth 2.1
 
-Enable `oidc_enabled: true` (keeping `oidc_force_sso: false` for local break-glass) and configure `oidc_issuer_url`, `oidc_client_id`, `oidc_client_secret`, and `mcp_auth_mode: hybrid|oidc|apikey` to authenticate both the Web UI and MCP server against an external OIDC provider.
-
-## Support & License
-
-- [GitHub Issues](https://github.com/FaserF/hassio-addons/issues)
-- Licensed under MIT. Maintained by **FaserF**.
+Enable `oidc_enabled: true` (keeping `oidc_force_sso: false` for local break-glass) and configure `oidc_issuer_url`, `oidc_client_id`, `oidc_client_secret`, and `mcp_auth_mode: hybrid|oidc|apikey` to authenticate both the Web UI and the built-in MCP server (`/.well-known/oauth-protected-resource`) against an external OIDC provider.
