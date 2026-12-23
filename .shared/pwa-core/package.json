@@ -1,6 +1,6 @@
 {
   "name": "@faserf/pwa-core",
-  "version": "8.5.1",
+  "version": "8.7.1",
   "description": "Framework-agnostic FaserF v6 PWA preset, SW lifecycle helper, offline template, Offline Mutation Queue, Network Supervisor, Adaptive Performance Engine & Dynamic Status Favicon",
   "license": "MIT",
   "type": "module",
@@ -15,7 +15,7 @@
     "registry": "https://npm.pkg.github.com"
   },
   "peerDependencies": {
-    "@faserf/tokens": "^8.5.1",
+    "@faserf/tokens": "^8.7.1",
     "vite-plugin-pwa": "^1.0.0 || ^2.0.0"
   },
   "peerDependenciesMeta": {

@@ -24,12 +24,15 @@ except ImportError:
         return bool(m and int(m.group(1)) > 0)
 
 
-__version__ = "1.5.0"
+__version__ = "8.7.1"
 
 
 def _parse_ver_tuple(ver: str) -> tuple[int, int, int, int]:
     clean = ver.strip().lstrip("vV").split("-", 1)[0]
-    parts = [int(m.group(1)) if (m := re.match(r"^(\d+)", p)) else 0 for p in clean.split(".")]
+    parts = [
+        int(m.group(1)) if (m := re.match(r"^(\d+)", p)) else 0
+        for p in clean.split(".")
+    ]
     while len(parts) < 4:
         parts.append(0)
     return (parts[0], parts[1], parts[2], parts[3])
@@ -177,10 +180,14 @@ def dispatch_counterpart_sync(
             f"changelog_message=Rebuild add-on with upstream {os.environ.get('GITHUB_REPOSITORY', 'counterpart')} v{clean_ver}",
         ]
     else:
-        remote_ver = fetch_counterpart_version(counterpart_repo, counterpart_type, counterpart_app)
+        remote_ver = fetch_counterpart_version(
+            counterpart_repo, counterpart_type, counterpart_app
+        )
         local_t = _parse_ver_tuple(clean_ver)
         remote_t = _parse_ver_tuple(remote_ver) if remote_ver else None
-        cross_scheme = bool(remote_t and ((local_t[0] >= 2020) != (remote_t[0] >= 2020)))
+        cross_scheme = bool(
+            remote_t and ((local_t[0] >= 2020) != (remote_t[0] >= 2020))
+        )
         if not cross_scheme and remote_t and remote_t >= local_t:
             return (
                 False,
@@ -190,7 +197,11 @@ def dispatch_counterpart_sync(
         if counterpart_type == "ha-addon":
             if not counterpart_app:
                 return False, "counterpart_app missing for ha-addon sync"
-            ver_flag = f"version={bump_level}" if cross_scheme else f"custom_version={clean_ver}"
+            ver_flag = (
+                f"version={bump_level}"
+                if cross_scheme
+                else f"custom_version={clean_ver}"
+            )
             cmd = [
                 "gh",
                 "workflow",
@@ -237,7 +248,9 @@ def dispatch_counterpart_sync(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Paired Release Sync Dispatcher")
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
+    )
     parser.add_argument("--release-version", required=True, help="Released version")
     parser.add_argument("--app", default="", help="Monorepo app slug (if applicable)")
     parser.add_argument("--sync", default="true", help="Enable sync (true/false/auto)")
