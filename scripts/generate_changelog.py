@@ -150,11 +150,7 @@ def categorize_commits(
                     author = author_raw
         else:
             match = re.match(r"^([0-9a-fA-F]+)\s+(.*)$", line)
-            commit_hash, msg = (
-                (match.group(1), match.group(2).strip())
-                if match
-                else ("", line.strip())
-            )
+            commit_hash, msg = (match.group(1), match.group(2).strip()) if match else ("", line.strip())
 
         if commit_hash and (author or author_email):
             commit_authors[commit_hash] = resolve_github_login(
@@ -168,9 +164,7 @@ def categorize_commits(
         if not msg:
             continue
 
-        msg_clean = re.sub(
-            r"\s*\[skip[\s-][^\]]+\]\s*", " ", msg, flags=re.IGNORECASE
-        ).strip()
+        msg_clean = re.sub(r"\s*\[skip[\s-][^\]]+\]\s*", " ", msg, flags=re.IGNORECASE).strip()
         if any(re.search(p, msg, re.IGNORECASE) for p in NOISE_PATTERNS) or any(
             re.search(p, msg_clean, re.IGNORECASE) for p in NOISE_PATTERNS
         ):
@@ -182,16 +176,10 @@ def categorize_commits(
         display = msg_clean
         is_break = False
 
-        conv_match = re.match(
-            r"^([A-Za-z][A-Za-z0-9_-]*)(\([^)]*\))?(!)?:\s*(.+)$", msg_clean
-        )
+        conv_match = re.match(r"^([A-Za-z][A-Za-z0-9_-]*)(\([^)]*\))?(!)?:\s*(.+)$", msg_clean)
         if conv_match:
             raw_type = conv_match.group(1).lower()
-            raw_scope = (
-                re.sub(r"[()]", "", conv_match.group(2)).lower().strip()
-                if conv_match.group(2)
-                else ""
-            )
+            raw_scope = re.sub(r"[()]", "", conv_match.group(2)).lower().strip() if conv_match.group(2) else ""
             is_break = bool(conv_match.group(3))
             desc = conv_match.group(4).strip()
 
@@ -280,12 +268,7 @@ def render_changelog(
 
     contributors: list[str] = []
     all_issues = sorted(
-        {
-            num
-            for cat_items in buckets.values()
-            for entry in cat_items
-            for num in entry.get("issues", [])
-        }
+        {num for cat_items in buckets.values() for entry in cat_items for num in entry.get("issues", [])}
     )
 
     if buckets["breaking"]:
@@ -297,9 +280,7 @@ def render_changelog(
             ]
         )
         for entry in buckets["breaking"]:
-            formatted = get_formatted_item(
-                entry["display"], entry["hashes"], repo, commit_authors, contributors
-            )
+            formatted = get_formatted_item(entry["display"], entry["hashes"], repo, commit_authors, contributors)
             out.append(f"> - {formatted}")
         out.append("")
 
@@ -374,10 +355,7 @@ def render_changelog(
         out.extend(["### 📌 Release Note", f"- {custom_note}", ""])
 
     if all_issues and output_format == "github":
-        issue_links = [
-            f"[#{n}](https://github.com/{repo}/issues/{n})" if repo else f"#{n}"
-            for n in all_issues[:20]
-        ]
+        issue_links = [f"[#{n}](https://github.com/{repo}/issues/{n})" if repo else f"#{n}" for n in all_issues[:20]]
         out.extend(["### 🔗 Resolved Issues", f"- {', '.join(issue_links)}", ""])
 
     if contributors and output_format == "github":
@@ -391,9 +369,7 @@ def render_changelog(
 
     if not has_user and not buckets["breaking"]:
         if output_format == "changelog-md":
-            out.extend(
-                [f"- {custom_note or 'Maintenance and dependency updates.'}", ""]
-            )
+            out.extend([f"- {custom_note or 'Maintenance and dependency updates.'}", ""])
         else:
             out.extend(
                 [
@@ -411,9 +387,7 @@ def render_changelog(
             chg_w = "change" if filtered_count == 1 else "changes"
             cmt_w = "commit" if total_raw == 1 else "commits"
             since_part = f" since `{from_tag}`" if from_tag else " in initial release"
-            out.append(
-                f"*{filtered_count} significant {chg_w} from {total_raw} {cmt_w}{since_part}.*"
-            )
+            out.append(f"*{filtered_count} significant {chg_w} from {total_raw} {cmt_w}{since_part}.*")
         else:
             out.append(f"*Changelog generated from `{range_str}`.*")
 
@@ -422,9 +396,7 @@ def render_changelog(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate structured git changelog.")
-    parser.add_argument(
-        "--version", action="version", version=f"%(prog)s {__version__}"
-    )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--from-tag", default="", help="Git ref to diff against")
     parser.add_argument("--to-ref", default="HEAD", help="Git end ref (default HEAD)")
     parser.add_argument("--total-commits", default="", help="Total commit count input")
@@ -445,14 +417,10 @@ def main() -> int:
         action="store_true",
         help="Highlight the newest trigger commit at the top (auto-enabled for -dev/edge headings)",
     )
-    parser.add_argument(
-        "--no-api", action="store_true", help="Disable GitHub API author lookups"
-    )
+    parser.add_argument("--no-api", action="store_true", help="Disable GitHub API author lookups")
     args = parser.parse_args()
 
-    commit_lines = collect_commits(
-        from_ref=args.from_tag, to_ref=args.to_ref, paths=args.paths
-    )
+    commit_lines = collect_commits(from_ref=args.from_tag, to_ref=args.to_ref, paths=args.paths)
     try:
         total_raw = int(args.total_commits) if args.total_commits else len(commit_lines)
     except ValueError:
@@ -466,9 +434,7 @@ def main() -> int:
     )
     is_edge_heading = "-dev" in args.heading.lower() or "edge" in args.heading.lower()
     latest_highlight = (
-        format_latest_commit(
-            commit_lines, repo=args.repo, commit_authors=commit_authors
-        )
+        format_latest_commit(commit_lines, repo=args.repo, commit_authors=commit_authors)
         if (args.highlight_latest or is_edge_heading)
         else ""
     )
