@@ -124,7 +124,7 @@ class MediaHubMqttCompanion:
         ann_topic = self.announcement_topic()
 
         def _on_connect(c: Any, _ud: Any, _flags: Any, rc: Any, _props: Any = None) -> None:
-            if int(rc) == 0:
+            if getattr(rc, "value", rc) == 0:
                 self._connected = True
                 c.subscribe(pair_topic, qos=1)
                 c.publish(ann_topic, json.dumps(self.build_announcement()), qos=1, retain=True)
