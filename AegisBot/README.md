@@ -7,7 +7,7 @@
 [![Docker Image](https://img.shields.io/badge/docker-0.8.1-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-aegisbot)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
-> Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.
+> Professional Telegram Group Defender — PostgreSQL + pgvector, OmniRoute AI Cascades, Automated Moderation, and Community Management.
 
 📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/AegisBot/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/AegisBot/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
@@ -23,7 +23,7 @@
 
 ## 📖 About
 
-Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.
+Professional Telegram Group Defender powered by **PostgreSQL + pgvector** (hybrid semantic + full-text knowledge base) and **OmniRoute AI cascades** for automated moderation, antispam, and community management.
 
 ---
 
@@ -34,10 +34,21 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 ### Options
 
 ```yaml
-ai_provider: gemini
+ai_cascade_coding: auto/coding
+ai_cascade_embed: embed-latest
+ai_cascade_fast: auto/fast
+ai_cascade_reasoning: reasoning-latest
+ai_cascade_security: security-threat-cascade
+ai_cascade_smart: auto/smart
+ai_cascade_stt: stt-latest
+ai_cascade_vision: vision-cascade
 auto_install_integration: true
 database:
-  type: sqlite
+  postgresql_database: aegisbot
+  postgresql_host: ''
+  postgresql_password: ''
+  postgresql_port: 5432
+  postgresql_user: aegisbot
 debug: false
 default_locale: en
 demo_mode: false
@@ -48,6 +59,7 @@ github_repo: FaserF/AegisBot
 github_token: ''
 log_level: info
 mcp_auth_mode: hybrid
+mcp_enabled: true
 mcp_oidc_default_scope: aegisbot:read
 mcp_resource_uri: ''
 oidc_client_id: ''
@@ -57,6 +69,9 @@ oidc_force_sso: false
 oidc_issuer_url: ''
 oidc_provider_name: SSO via OIDC
 oidc_redirect_uri: ''
+omniroute_api_key: ''
+omniroute_base_url: ''
+outbound_blocked_chat_ids: ''
 project_name: AegisBot
 release_type: stable
 reset_database: false

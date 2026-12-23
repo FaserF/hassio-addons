@@ -346,12 +346,27 @@ ha_addon_version_gt() {
 }
 
 ha_addon_ensure_integration() {
-	if [ "${AUTO_INSTALL_INTEGRATION:-true}" = "false" ]; then
+	local auto_install="${AUTO_INSTALL_INTEGRATION:-true}"
+	if command -v bashio::config.false >/dev/null 2>&1 && bashio::config.false 'auto_install_integration' 2>/dev/null; then
+		auto_install="false"
+	elif command -v bashio::config.true >/dev/null 2>&1 && bashio::config.true 'auto_install_integration' 2>/dev/null; then
+		auto_install="true"
+	fi
+	if [ "$auto_install" = "false" ]; then
 		faserf_log INFO "Auto-installing/updating ${INTEGRATION_TITLE:-${INTEGRATION_DOMAIN:-integration}} integration is disabled."
 		return 0
 	fi
 	local channel="${UPDATE_CHANNEL:-stable}"
-	if command -v bashio::config >/dev/null 2>&1 && bashio::config.has_value 'update_channel' 2>/dev/null; then
+	if command -v bashio::config >/dev/null 2>&1 && bashio::config.has_value 'release_type' 2>/dev/null; then
+		local rtype
+		rtype=$(bashio::config 'release_type' 2>/dev/null || echo "stable")
+		case "$rtype" in
+		stable) channel="stable" ;;
+		pre-release | beta) channel="beta" ;;
+		nightly | developer | dev) channel="dev" ;;
+		*) channel="stable" ;;
+		esac
+	elif command -v bashio::config >/dev/null 2>&1 && bashio::config.has_value 'update_channel' 2>/dev/null; then
 		channel=$(bashio::config 'update_channel' 2>/dev/null || echo "stable")
 	fi
 	case "$channel" in

@@ -94,7 +94,7 @@ aegisbot_ensure_code() {
 		# Download
 		cd /tmp || exit 1
 		if download_file "$DOWNLOAD_URL" "aegisbot.tar.gz" "$GITHUB_TOKEN"; then
-			if install_from_archive "aegisbot.tar.gz" "/tmp/aegisbot-src"; then
+			if install_from_archive "aegisbot.tar.gz" "/tmp/aegisbot-src" "$GITHUB_TOKEN"; then
 				rm -f /tmp/aegisbot.tar.gz
 
 				bashio::log.info "==================================================="
@@ -115,7 +115,7 @@ aegisbot_ensure_code() {
 				DOWNLOAD_URL="https://api.github.com/repos/${GITHUB_REPO_CONFIG}/tarball/main"
 				if download_file "$DOWNLOAD_URL" "aegisbot.tar.gz" "$GITHUB_TOKEN"; then
 					bashio::log.info "✅ Fallback to main branch successful."
-					if install_from_archive "aegisbot.tar.gz" "/tmp/aegisbot-src"; then
+					if install_from_archive "aegisbot.tar.gz" "/tmp/aegisbot-src" "$GITHUB_TOKEN"; then
 						rm -f /tmp/aegisbot.tar.gz
 
 						bashio::log.info "==================================================="
@@ -181,7 +181,7 @@ aegisbot_ensure_code() {
 		DOWNLOAD_URL="https://api.github.com/repos/${GITHUB_REPO_CONFIG}/tarball/main"
 
 		if download_file "$DOWNLOAD_URL" "main.tar.gz" "$GITHUB_TOKEN"; then
-			if install_from_archive "main.tar.gz" "/tmp/aegisbot-main"; then
+			if install_from_archive "main.tar.gz" "/tmp/aegisbot-main" "$GITHUB_TOKEN"; then
 				rm -f /tmp/main.tar.gz
 
 				bashio::log.info "=================================================="
@@ -201,21 +201,54 @@ aegisbot_ensure_code() {
 aegisbot_write_env() {
 	# --- CREATE .ENV FILE FOR BACKEND ---
 	bashio::log.info "Creating .env file for backend..."
+	local _resolved_ver="${APP_VERSION:-}"
+	if [ -z "$_resolved_ver" ] && [ -f "/app/VERSION" ]; then
+		_resolved_ver=$(tr -d '\r\n' </app/VERSION)
+	fi
+	if [ -z "$_resolved_ver" ] && command -v bashio::app.version >/dev/null 2>&1; then
+		_resolved_ver=$(bashio::app.version 2>/dev/null || echo "")
+	fi
+	if [ -z "$_resolved_ver" ] && [ -f "/config.yaml" ]; then
+		_resolved_ver=$(grep -E '^version:' /config.yaml | head -1 | sed 's/version:[[:space:]]*["'"'"']\?\([^"'"'"']*\)["'"'"']\?/\1/')
+	fi
+	_resolved_ver="${_resolved_ver:-${VERSION:-0.8.1}}"
 	{
 		echo "SECRET_KEY=${SECRET_KEY:-}"
 		echo "DATABASE_URL=${DATABASE_URL:-}"
-		echo "DEBUG=${DEBUG:-}"
-		echo "DEMO_MODE=${DEMO_MODE:-}"
-		echo "DEMO_MODE_TYPE=${DEMO_MODE_TYPE:-}"
-		[ -n "${TELEGRAM_BOT_TOKEN:-}" ] && echo "TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}"
-		[ -n "${TELEGRAM_BOT_USERNAME:-}" ] && echo "TELEGRAM_BOT_USERNAME=${TELEGRAM_BOT_USERNAME:-}"
-		[ -n "${OPENAI_API_KEY:-}" ] && echo "OPENAI_API_KEY=${OPENAI_API_KEY:-}"
-		[ -n "${OPENAI_BASE_URL:-}" ] && echo "OPENAI_BASE_URL=${OPENAI_BASE_URL:-}"
-		[ -n "${GEMINI_API_KEY:-}" ] && echo "GEMINI_API_KEY=${GEMINI_API_KEY:-}"
-		[ -n "${SECURITY_SCAN_API_KEY:-}" ] && echo "SECURITY_SCAN_API_KEY=${SECURITY_SCAN_API_KEY:-}"
-		[ -n "${AI_MODEL:-}" ] && echo "AI_MODEL=${AI_MODEL:-}"
-		[ -n "${RELEASE_TYPE:-}" ] && echo "RELEASE_TYPE=${RELEASE_TYPE:-}"
-		[ -n "${FIRST_ADMIN_PASSWORD:-}" ] && echo "FIRST_ADMIN_PASSWORD=${FIRST_ADMIN_PASSWORD:-}"
+		[ -n "${POSTGRES_HOST:-}" ] && echo "POSTGRES_HOST=${POSTGRES_HOST}"
+		[ -n "${POSTGRES_PORT:-}" ] && echo "POSTGRES_PORT=${POSTGRES_PORT}"
+		[ -n "${POSTGRES_USER:-}" ] && echo "POSTGRES_USER=${POSTGRES_USER}"
+		[ -n "${POSTGRES_PASSWORD:-}" ] && echo "POSTGRES_PASSWORD=${POSTGRES_PASSWORD}"
+		[ -n "${POSTGRES_DB:-}" ] && echo "POSTGRES_DB=${POSTGRES_DB}"
+		echo "PORT=${PORT:-8077}"
+		echo "LOG_FILE_PATH=${LOG_FILE_PATH:-/data/aegisbot/logs/aegisbot.log}"
+		echo "LOG_LEVEL=${LOG_LEVEL:-INFO}"
+		echo "PROJECT_NAME=${PROJECT_NAME:-AegisBot}"
+		echo "DEFAULT_LOCALE=${DEFAULT_LOCALE:-en}"
+		echo "MCP_ENABLED=${MCP_ENABLED:-true}"
+		echo "GITHUB_REPO=${GITHUB_REPO:-FaserF/AegisBot}"
+		[ -n "${OUTBOUND_BLOCKED_CHAT_IDS:-}" ] && echo "OUTBOUND_BLOCKED_CHAT_IDS=${OUTBOUND_BLOCKED_CHAT_IDS}"
+		echo "DEBUG=${DEBUG:-false}"
+		echo "DEMO_MODE=${DEMO_MODE:-False}"
+		echo "DEMO_MODE_TYPE=${DEMO_MODE_TYPE:-ephemeral}"
+		[ -n "${TELEGRAM_BOT_TOKEN:-}" ] && echo "TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}"
+		[ -n "${TELEGRAM_BOT_USERNAME:-}" ] && echo "TELEGRAM_BOT_USERNAME=${TELEGRAM_BOT_USERNAME}"
+		[ -n "${OMNIROUTE_BASE_URL:-}" ] && echo "OMNIROUTE_BASE_URL=${OMNIROUTE_BASE_URL}"
+		[ -n "${OMNIROUTE_API_KEY:-}" ] && echo "OMNIROUTE_API_KEY=${OMNIROUTE_API_KEY}"
+		[ -n "${OPENAI_API_KEY:-}" ] && echo "OPENAI_API_KEY=${OPENAI_API_KEY}"
+		[ -n "${OPENAI_BASE_URL:-}" ] && echo "OPENAI_BASE_URL=${OPENAI_BASE_URL}"
+		[ -n "${SECURITY_SCAN_API_KEY:-}" ] && echo "SECURITY_SCAN_API_KEY=${SECURITY_SCAN_API_KEY}"
+		[ -n "${AI_MODEL:-}" ] && echo "AI_MODEL=${AI_MODEL}"
+		echo "AI_CASCADE_FAST=${AI_CASCADE_FAST:-auto/fast}"
+		echo "AI_CASCADE_SMART=${AI_CASCADE_SMART:-auto/smart}"
+		echo "AI_CASCADE_REASONING=${AI_CASCADE_REASONING:-reasoning-latest}"
+		echo "AI_CASCADE_CODING=${AI_CASCADE_CODING:-auto/coding}"
+		echo "AI_CASCADE_SECURITY=${AI_CASCADE_SECURITY:-security-threat-cascade}"
+		echo "AI_CASCADE_VISION=${AI_CASCADE_VISION:-vision-cascade}"
+		echo "AI_CASCADE_STT=${AI_CASCADE_STT:-stt-latest}"
+		echo "AI_CASCADE_EMBED=${AI_CASCADE_EMBED:-embed-latest}"
+		[ -n "${RELEASE_TYPE:-}" ] && echo "RELEASE_TYPE=${RELEASE_TYPE}"
+		[ -n "${FIRST_ADMIN_PASSWORD:-}" ] && echo "FIRST_ADMIN_PASSWORD=${FIRST_ADMIN_PASSWORD}"
 		[ -n "${OIDC_ENABLED:-}" ] && echo "OIDC_ENABLED=${OIDC_ENABLED}"
 		[ -n "${OIDC_FORCE_SSO:-}" ] && echo "OIDC_FORCE_SSO=${OIDC_FORCE_SSO}"
 		[ -n "${OIDC_PROVIDER_NAME:-}" ] && echo "OIDC_PROVIDER_NAME=${OIDC_PROVIDER_NAME}"
@@ -228,8 +261,8 @@ aegisbot_write_env() {
 		[ -n "${MCP_OIDC_DEFAULT_SCOPE:-}" ] && echo "MCP_OIDC_DEFAULT_SCOPE=${MCP_OIDC_DEFAULT_SCOPE}"
 		echo "ENVIRONMENT=${ENVIRONMENT:-production}"
 		echo "API_V1_STR=${API_V1_STR:-/api/v1}"
-		echo "ADDON_VERSION=${APP_VERSION:-${VERSION:-0.6.1}}"
-		echo "APP_VERSION=${APP_VERSION:-${VERSION:-0.6.1}}"
+		echo "ADDON_VERSION=${_resolved_ver}"
+		echo "APP_VERSION=${_resolved_ver}"
 		[ -n "${GIT_COMMIT:-}" ] && echo "GIT_COMMIT=${GIT_COMMIT}"
 	} >/app/backend/.env
 }

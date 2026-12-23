@@ -1,5 +1,8 @@
 ---
 configuration:
+  mcp_enabled:
+    name: MCP Server Enabled
+    description: Enable the built-in MCP server endpoint.
   mcp_auth_mode:
     name: MCP Auth Mode
     description: Authentication mode used for the MCP endpoint.
@@ -9,6 +12,9 @@ configuration:
   mcp_resource_uri:
     name: MCP Resource URI
     description: Canonical resource URI advertised for MCP authentication.
+  outbound_blocked_chat_ids:
+    name: Outbound Blocked Chat IDs
+    description: Optional comma-separated Telegram chat IDs hard-blocked from all outbound bot actions.
   oidc_client_id:
     name: OIDC Client ID
     description: OAuth/OIDC client identifier.
@@ -34,156 +40,127 @@ configuration:
     name: Version
     description: >-
       Version of AegisBot to install. Use 'latest' for the newest release,
-      or specify a version tag like 'v1.0.0'.
-
+      or specify a version tag like 'v0.1.2'.
   github_token:
     name: GitHub Token
     description: >-
-      Optional: Personal Access Token (Classic or Fine-grained) for accessing
-      private repositories. Required if the AegisBot repository is private.
-
+      Optional: Personal Access Token for accessing private repositories
+      and private npm packages during frontend builds.
   github_repo:
     name: GitHub Repository
     description: >-
       GitHub repository to download from (format: owner/repo).
       Default: FaserF/AegisBot
-
   developer_mode:
     name: Developer Mode
     description: >-
       When enabled, the App will always download and use the latest code
-      from the main branch on every restart. WARNING: This may include unstable features!
-
+      from the main branch on every restart. WARNING: May include unstable features!
   reset_database:
     name: Reset Database
     description: >-
-      ⚠️ WARNING: This will DELETE ALL DATA including users, moderation logs,
-      and blacklist entries! This action cannot be undone.
-      Requires 'reset_database_confirm' to be enabled as well.
+      WARNING: Deletes all persistent app data! Requires 'reset_database_confirm'.
   reset_database_confirm:
     name: Confirm Database Reset
     description: >-
       Additional confirmation for database reset. Must be enabled together with 'reset_database'.
-
   log_level:
     name: Log Level
     description: Controls the verbosity of log output.
-
   database:
-    name: Database Configuration
-    description: Configure the database backend for AegisBot.
-
-  database.type:
-    name: Database Type
-    description: Choose between SQLite (simple, embedded) or PostgreSQL (advanced, external).
-
+    name: Database Configuration (PostgreSQL + pgvector)
+    description: Configure the required PostgreSQL server with pgvector and pg_trgm extensions.
   database.postgresql_host:
     name: PostgreSQL Host
-    description: Hostname or IP address of PostgreSQL server.
-
+    description: Hostname or IP address of the PostgreSQL server (required).
   database.postgresql_port:
     name: PostgreSQL Port
-    description: Port number of PostgreSQL server (default 5432).
-
+    description: Port number of the PostgreSQL server (default 5432).
   database.postgresql_user:
     name: PostgreSQL User
     description: Username for PostgreSQL authentication.
-
   database.postgresql_password:
     name: PostgreSQL Password
     description: Password for PostgreSQL authentication.
-
   database.postgresql_database:
     name: PostgreSQL Database
-    description: Name of the PostgreSQL database to use.
-
+    description: Name of the PostgreSQL database to use (default aegisbot).
   secret_key:
     name: Secret Key
     description: >-
-      Secret key for encryption and session management. Leave empty to
-      auto-generate a secure key on first run (recommended).
-
+      Secret key for encryption and session management. Leave empty to auto-generate.
   project_name:
     name: Project Name
     description: Display name for the application.
-
   debug:
     name: Debug Mode
-    description: Enable debug mode for detailed error messages (not recommended for production).
-
+    description: Enable debug mode for detailed error messages.
   demo_mode:
     name: Demo Mode
     description: Enable the showcase mode with simulated data.
-
   demo_mode_type:
     name: Demo Mode Type
     description: Choose between 'ephemeral' (UI-only) or 'persistent' (DB stress test) simulation.
-
   telegram_bot_token:
     name: Telegram Bot Token
-    description: >-
-      API Token for your Telegram Bot. Create one via @BotFather on Telegram.
-      This is REQUIRED for the bot to function.
-
+    description: API Token for your Telegram Bot from @BotFather.
   telegram_bot_username:
     name: Telegram Bot Username
-    description: >-
-      Username of your Telegram bot (without the @ symbol).
-      Used for the login widget. Configure domain via /setdomain in @BotFather.
-
-  github_client_id:
-    name: GitHub OAuth Client ID
-    description: >-
-      Optional: Client ID for GitHub OAuth authentication on the dashboard.
-      Create an OAuth App in GitHub Developer Settings.
-
-  github_client_secret:
-    name: GitHub OAuth Client Secret
-    description: >-
-      Optional: Client Secret for GitHub OAuth authentication on the dashboard.
-
-  ai_provider:
-    name: AI Provider
-    description: Choose the AI provider for advanced security features (OpenAI or Gemini).
-
+    description: Username of your Telegram bot (without @).
+  omniroute_base_url:
+    name: OmniRoute Base URL
+    description: Base URL of your OmniRoute gateway (e.g. https://omniroute.example.com/v1).
+  omniroute_api_key:
+    name: OmniRoute API Key
+    description: API key used to authenticate against OmniRoute.
+  ai_cascade_fast:
+    name: Fast AI Cascade
+    description: Cascade slug for intent gate and translation (default auto/fast).
+  ai_cascade_smart:
+    name: Smart AI Cascade
+    description: Cascade slug for grounded RAG answers (default auto/smart).
+  ai_cascade_reasoning:
+    name: Reasoning AI Cascade
+    description: Cascade slug for self-learning verification and root-cause analysis (default reasoning-latest).
+  ai_cascade_coding:
+    name: Coding AI Cascade
+    description: Cascade slug for logcat/stacktrace and regex diagnostics (default auto/coding).
+  ai_cascade_security:
+    name: Security AI Cascade
+    description: Cascade slug for threat and gray-zone moderation (default security-threat-cascade).
+  ai_cascade_vision:
+    name: Vision AI Cascade
+    description: Cascade slug for image scanning and screenshot OCR (default vision-cascade).
+  ai_cascade_stt:
+    name: STT AI Cascade
+    description: Cascade slug for voice transcription (default stt-latest).
+  ai_cascade_embed:
+    name: Embedding AI Cascade
+    description: Cascade slug for pgvector embeddings (default embed-latest).
   ai_model:
-    name: AI Model
-    description: Specifies the AI model to use for security scans and moderation.
-
+    name: Legacy AI Model Override
+    description: Optional backward-compatibility model override mapped to OmniRoute.
   openai_api_key:
-    name: OpenAI API Key
-    description: API Key for OpenAI services (Required if AI Provider is OpenAI).
-
+    name: Legacy OpenAI API Key
+    description: Optional backward-compatibility key mapped to omniroute_api_key if empty.
   openai_base_url:
-    name: OpenAI / OmniRoute Base URL
-    description: Custom API base URL (e.g. https://omniroute.example.com/v1 or http://192.168.1.100:20128/v1).
-
-  gemini_api_key:
-    name: Gemini API Key
-    description: API Key for Google Gemini services (Required if AI Provider is Gemini).
-
+    name: Legacy OpenAI Base URL
+    description: Optional backward-compatibility URL mapped to omniroute_base_url if empty.
   security_scan_api_key:
     name: Security Scan API Key
-    description: Optional additional API key for specialized security crawling/scanning.
-
+    description: Optional additional API key for specialized security scanning.
   auto_install_integration:
     name: Auto Install Integration
-    description: >-
-      Automatically download and install or update the Home Assistant custom integration on startup.
-
+    description: Automatically install or update the Home Assistant custom integration on startup.
   first_admin_password:
     name: Initial Admin Password
-    description: >-
-      Initial password for the first admin user created on first startup. Leave empty to auto-generate.
-
+    description: Initial password for the first admin user on startup. Leave empty to auto-generate.
   release_type:
     name: Release Type
     description: Choose the update channel (stable, pre-release, nightly, developer).
-
   environment:
     name: Environment
     description: Runtime environment (production, development, staging).
-
   default_locale:
     name: Default Locale
     description: Default language for the bot and dashboard (e.g., en, de).

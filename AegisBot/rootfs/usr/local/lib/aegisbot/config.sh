@@ -102,22 +102,44 @@ aegisbot_load_config() {
 	export LOG_LEVEL
 	bashio::log.info "Log level set to: $LOG_LEVEL"
 
-	# Database Configuration
-	DB_TYPE=$(bashio::config 'database.type')
+	# Database Configuration (PostgreSQL + pgvector exclusive)
+	PG_HOST=""
+	PG_PORT="5432"
+	PG_USER="aegisbot"
+	PG_PASS=""
+	PG_DB="aegisbot"
+	bashio::config.has_value 'database.postgresql_host' && PG_HOST=$(bashio::config 'database.postgresql_host' | xargs)
+	bashio::config.has_value 'database.postgresql_port' && PG_PORT=$(bashio::config 'database.postgresql_port' | xargs)
+	bashio::config.has_value 'database.postgresql_user' && PG_USER=$(bashio::config 'database.postgresql_user' | xargs)
+	bashio::config.has_value 'database.postgresql_password' && PG_PASS=$(bashio::config 'database.postgresql_password')
+	bashio::config.has_value 'database.postgresql_database' && PG_DB=$(bashio::config 'database.postgresql_database' | xargs)
 
-	if [[ "$DB_TYPE" == "postgresql" ]]; then
-		PG_HOST=$(bashio::config 'database.postgresql_host')
-		PG_PORT=$(bashio::config 'database.postgresql_port')
-		PG_USER=$(bashio::config 'database.postgresql_user')
-		PG_PASS=$(bashio::config 'database.postgresql_password')
-		PG_DB=$(bashio::config 'database.postgresql_database')
-
-		export DATABASE_URL="postgresql+asyncpg://$PG_USER:$PG_PASS@$PG_HOST:$PG_PORT/$PG_DB"
-		bashio::log.info "Using PostgreSQL database at $PG_HOST:$PG_PORT"
-	else
-		export DATABASE_URL="sqlite+aiosqlite:///$DB_DIR/aegisbot.db"
-		bashio::log.info "Using SQLite database"
+	if [ -z "$PG_HOST" ]; then
+		bashio::log.error "PostgreSQL host ('database.postgresql_host') is required. SQLite is no longer supported."
+		exit 1
 	fi
+
+	PG_PORT="${PG_PORT:-5432}"
+	PG_DB="${PG_DB:-aegisbot}"
+	PG_USER="${PG_USER:-aegisbot}"
+	export POSTGRES_HOST="$PG_HOST"
+	export POSTGRES_PORT="$PG_PORT"
+	export POSTGRES_USER="$PG_USER"
+	export POSTGRES_PASSWORD="$PG_PASS"
+	export POSTGRES_DB="$PG_DB"
+	export DATABASE_URL
+	DATABASE_URL=$(PG_USER="$PG_USER" PG_PASS="$PG_PASS" PG_HOST="$PG_HOST" PG_PORT="$PG_PORT" PG_DB="$PG_DB" python3 -c '
+import os
+from urllib.parse import quote
+user = quote(os.environ["PG_USER"], safe="")
+pw = quote(os.environ["PG_PASS"], safe="")
+host = os.environ["PG_HOST"]
+port = os.environ["PG_PORT"]
+db = quote(os.environ["PG_DB"], safe="")
+auth = f"{user}:{pw}@" if user or pw else ""
+print(f"postgresql+asyncpg://{auth}{host}:{port}/{db}")
+')
+	bashio::log.info "Using PostgreSQL database at $PG_HOST:$PG_PORT/$PG_DB"
 
 	# Secret Key
 	if bashio::config.has_value 'secret_key' && [ -n "$(bashio::config 'secret_key')" ]; then
@@ -174,38 +196,82 @@ aegisbot_load_config() {
 		export DEMO_MODE_TYPE="ephemeral"
 	fi
 
-	# AI & Security Configurations
+	# AI & OmniRoute Cascade Configurations
+	if bashio::config.has_value 'omniroute_base_url'; then
+		OMNIROUTE_BASE_URL=$(bashio::config 'omniroute_base_url' | xargs)
+		export OMNIROUTE_BASE_URL
+	fi
+	if bashio::config.has_value 'omniroute_api_key'; then
+		OMNIROUTE_API_KEY=$(bashio::config 'omniroute_api_key')
+		export OMNIROUTE_API_KEY
+	fi
+	# Optional backward-compatibility mapping from legacy openai_* options
 	if bashio::config.has_value 'openai_api_key'; then
 		OPENAI_API_KEY=$(bashio::config 'openai_api_key')
 		export OPENAI_API_KEY
+		if [ -z "${OMNIROUTE_API_KEY:-}" ]; then
+			export OMNIROUTE_API_KEY="$OPENAI_API_KEY"
+		fi
 	fi
 	if bashio::config.has_value 'openai_base_url'; then
-		OPENAI_BASE_URL=$(bashio::config 'openai_base_url')
+		OPENAI_BASE_URL=$(bashio::config 'openai_base_url' | xargs)
 		export OPENAI_BASE_URL
+		if [ -z "${OMNIROUTE_BASE_URL:-}" ]; then
+			export OMNIROUTE_BASE_URL="$OPENAI_BASE_URL"
+		fi
 	fi
-	if bashio::config.has_value 'gemini_api_key'; then
-		GEMINI_API_KEY=$(bashio::config 'gemini_api_key')
-		export GEMINI_API_KEY
+	if [ -n "${OMNIROUTE_BASE_URL:-}" ] && [ -z "${OPENAI_BASE_URL:-}" ]; then
+		export OPENAI_BASE_URL="$OMNIROUTE_BASE_URL"
+	fi
+	if [ -n "${OMNIROUTE_API_KEY:-}" ] && [ -z "${OPENAI_API_KEY:-}" ]; then
+		export OPENAI_API_KEY="$OMNIROUTE_API_KEY"
 	fi
 	if bashio::config.has_value 'security_scan_api_key'; then
 		SECURITY_SCAN_API_KEY=$(bashio::config 'security_scan_api_key')
 		export SECURITY_SCAN_API_KEY
 	fi
 	if bashio::config.has_value 'ai_model'; then
-		AI_MODEL=$(bashio::config 'ai_model')
+		AI_MODEL=$(bashio::config 'ai_model' | xargs)
 		export AI_MODEL
 	fi
+	for _cascade in \
+		"ai_cascade_fast:auto/fast" \
+		"ai_cascade_smart:auto/smart" \
+		"ai_cascade_reasoning:reasoning-latest" \
+		"ai_cascade_coding:auto/coding" \
+		"ai_cascade_security:security-threat-cascade" \
+		"ai_cascade_vision:vision-cascade" \
+		"ai_cascade_stt:stt-latest" \
+		"ai_cascade_embed:embed-latest"; do
+		_c_key="${_cascade%%:*}"
+		_c_def="${_cascade#*:}"
+		_c_var="${_c_key^^}"
+		if bashio::config.has_value "${_c_key}"; then
+			_c_val=$(bashio::config "${_c_key}" | xargs)
+			export "${_c_var}=${_c_val:-$_c_def}"
+		else
+			export "${_c_var}=${_c_def}"
+		fi
+	done
 	if bashio::config.has_value 'default_locale'; then
-		DEFAULT_LOCALE=$(bashio::config 'default_locale')
+		DEFAULT_LOCALE=$(bashio::config 'default_locale' | xargs)
 		export DEFAULT_LOCALE
+	else
+		export DEFAULT_LOCALE="en"
 	fi
-
-	if bashio::config.has_value 'ai_provider'; then
-		AI_PROVIDER=$(bashio::config 'ai_provider')
-		export AI_PROVIDER
+	if bashio::config.false 'mcp_enabled'; then
+		export MCP_ENABLED="false"
+	else
+		export MCP_ENABLED="true"
 	fi
+	if bashio::config.has_value 'outbound_blocked_chat_ids'; then
+		OUTBOUND_BLOCKED_CHAT_IDS=$(bashio::config 'outbound_blocked_chat_ids' | xargs)
+		export OUTBOUND_BLOCKED_CHAT_IDS
+	fi
+	export PORT="8077"
+	export LOG_FILE_PATH="/data/aegisbot/logs/aegisbot.log"
 	if bashio::config.has_value 'release_type'; then
-		RELEASE_TYPE=$(bashio::config 'release_type')
+		RELEASE_TYPE=$(bashio::config 'release_type' | xargs)
 		export RELEASE_TYPE
 	fi
 	if bashio::config.has_value 'first_admin_password'; then
@@ -213,7 +279,7 @@ aegisbot_load_config() {
 		export FIRST_ADMIN_PASSWORD
 	fi
 	if bashio::config.has_value 'environment'; then
-		ENVIRONMENT=$(bashio::config 'environment')
+		ENVIRONMENT=$(bashio::config 'environment' | xargs)
 		export ENVIRONMENT
 	fi
 	for _opt in oidc_enabled oidc_force_sso oidc_provider_name oidc_issuer_url oidc_client_id oidc_client_secret oidc_redirect_uri mcp_auth_mode mcp_resource_uri mcp_oidc_default_scope; do
@@ -229,8 +295,12 @@ aegisbot_load_config() {
 	bashio::log.info "Note: Authentication settings are now configured via Web UI."
 
 	# GitHub Repo Configuration
-	if bashio::config.has_value 'github_repo' && [ -n "$(bashio::config 'github_repo')" ]; then
+	if bashio::config.has_value 'github_repo'; then
 		GITHUB_REPO=$(bashio::config 'github_repo' | xargs)
+	else
+		GITHUB_REPO=""
+	fi
+	if [ -n "$GITHUB_REPO" ] && [ "$GITHUB_REPO" != "null" ]; then
 		export GITHUB_REPO
 		bashio::log.info "GitHub Repo set to: $GITHUB_REPO"
 	else

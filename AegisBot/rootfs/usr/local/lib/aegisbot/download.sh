@@ -138,6 +138,7 @@ download_file() {
 install_from_archive() {
 	local archive_path="$1"
 	local extract_dir="$2"
+	local github_token="${3:-${GITHUB_TOKEN:-}}"
 
 	bashio::log.info "Extracting archive..."
 	rm -rf "$extract_dir"
@@ -200,7 +201,10 @@ install_from_archive() {
 		cd "$extract_dir/frontend" || return 1
 
 		bashio::log.info "Running 'npm install'..."
-		if npm install; then
+		if [ -n "$github_token" ]; then
+			export NODE_AUTH_TOKEN="$github_token"
+		fi
+		if npm install --no-audit --no-fund --legacy-peer-deps; then
 			bashio::log.info "Running 'npm run build' with VITE_APP_VERSION=$VITE_APP_VERSION..."
 			if VITE_APP_VERSION="$CALCULATED_VERSION" VITE_GIT_COMMIT="$DETECTED_SHA" npm run build; then
 				bashio::log.info "Frontend build successful. Installing..."

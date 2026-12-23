@@ -257,6 +257,7 @@ set -e
 # --- CONFIGURATION ---
 DATA_DIR="/data/aegisbot"
 DB_DIR="$DATA_DIR/database"
+LOGS_DIR="$DATA_DIR/logs"
 PLUGINS_DIR="$DATA_DIR/plugins"
 UPLOADS_DIR="$DATA_DIR/uploads"
 
@@ -266,6 +267,7 @@ aegisbot_check_reset_database
 
 # --- CREATE DATA DIRECTORIES ---
 mkdir -p "$DB_DIR"
+mkdir -p "$LOGS_DIR"
 mkdir -p "$PLUGINS_DIR"
 mkdir -p "$UPLOADS_DIR"
 
@@ -310,7 +312,7 @@ export PYTHONPATH=/app/backend
 # Ensure uvicorn and zeroconf are installed in Python environment
 if ! python3 -c "import uvicorn" 2>/dev/null; then
 	bashio::log.warning "uvicorn module not found in Python environment. Auto-installing core dependencies..."
-	python3 -m pip install --no-cache-dir "uvicorn[standard]>=0.23.0" "fastapi>=0.100.0" "pydantic-settings>=2.0.0" "sqlalchemy>=2.0.0" "aiosqlite>=0.19.0" "aiogram>=3.0.0" "python-dotenv>=1.0.0" "zeroconf>=0.130.0" || true
+	python3 -m pip install --no-cache-dir "uvicorn[standard]>=0.23.0" "fastapi>=0.100.0" "pydantic-settings>=2.0.0" "sqlalchemy>=2.0.0" "asyncpg>=0.28.0" "pgvector>=0.3.6" "psycopg[binary]>=3.2.0" "aiogram>=3.0.0" "python-dotenv>=1.0.0" "zeroconf>=0.130.0" || true
 	if [ -f "/app/backend/requirements.txt" ]; then
 		python3 -m pip install --no-cache-dir -r /app/backend/requirements.txt || true
 	fi

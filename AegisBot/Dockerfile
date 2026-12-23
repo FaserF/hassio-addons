@@ -13,7 +13,7 @@ ENV APP_UNSUPPORTED="false"
 RUN apk add --no-cache curl tar jq bash
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-ARG AEGISBOT_VERSION="latest"
+ARG AEGISBOT_VERSION="v0.1.2"
 ARG REQUIRE_PREBUILT="false"
 
 WORKDIR /tmp/build
@@ -57,7 +57,7 @@ RUN --mount=type=secret,id=github_token,required=false \
         cp -R /tmp/build/backend/. /out/backend/ && \
         cp /out/meta/VERSION /out/backend/VERSION && \
         if [ -f /out/meta/.git_commit ]; then cp /out/meta/.git_commit /out/backend/.git_commit; fi && \
-        npm --prefix /tmp/build/frontend install --no-audit --no-fund --legacy-peer-deps && \
+        NODE_AUTH_TOKEN="${TOKEN}" npm --prefix /tmp/build/frontend install --no-audit --no-fund --legacy-peer-deps && \
         VITE_APP_VERSION="${APP_VER}" VITE_GIT_COMMIT="${DETECTED_SHA}" npm --prefix /tmp/build/frontend run build && \
         cp -R /tmp/build/frontend/dist/. /out/frontend/ && \
         rm -rf /tmp/build && \
@@ -150,7 +150,7 @@ RUN chmod a+x /run.sh /usr/bin/aegisbot_integration.sh
 
 # Health check - faster detection with startup grace period
 HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=5 \
-    CMD ["/bin/sh", "-c", "curl -fsS http://127.0.0.1:8077/ || exit 1"]
+    CMD ["/bin/sh", "-c", "curl -fsS http://127.0.0.1:8077/api/v1/health || exit 1"]
 
 CMD [ "/run.sh" ]
 

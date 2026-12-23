@@ -3,7 +3,7 @@ name: AegisBot
 version: "0.8.1"
 slug: aegisbot
 image: ghcr.io/faserf/hassio-addons-aegisbot-{arch}
-description: Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.
+description: Professional Telegram Group Defender — PostgreSQL + pgvector, OmniRoute AI Cascades, Automated Moderation, and Community Management.
 url: https://github.com/FaserF/AegisBot
 arch:
   - aarch64
@@ -34,13 +34,28 @@ options:
   reset_database: false
   log_level: "info"
   database:
-    type: sqlite
+    postgresql_host: ""
+    postgresql_port: 5432
+    postgresql_user: "aegisbot"
+    postgresql_password: ""
+    postgresql_database: "aegisbot"
   secret_key: ""
   project_name: "AegisBot"
   debug: false
   demo_mode: false
   demo_mode_type: ephemeral
-  ai_provider: "gemini"
+  omniroute_base_url: ""
+  omniroute_api_key: ""
+  ai_cascade_fast: "auto/fast"
+  ai_cascade_smart: "auto/smart"
+  ai_cascade_reasoning: "reasoning-latest"
+  ai_cascade_coding: "auto/coding"
+  ai_cascade_security: "security-threat-cascade"
+  ai_cascade_vision: "vision-cascade"
+  ai_cascade_stt: "stt-latest"
+  ai_cascade_embed: "embed-latest"
+  mcp_enabled: true
+  outbound_blocked_chat_ids: ""
   release_type: "stable"
   environment: "production"
   default_locale: "en"
@@ -67,7 +82,6 @@ schema:
   reset_database_confirm: bool?
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
   database:
-    type: list(sqlite|postgresql)
     postgresql_host: str?
     postgresql_port: port?
     postgresql_user: str?
@@ -78,12 +92,22 @@ schema:
   debug: bool?
   demo_mode: bool
   demo_mode_type: list(ephemeral|persistent)?
+  omniroute_base_url: str?
+  omniroute_api_key: password?
+  ai_cascade_fast: str?
+  ai_cascade_smart: str?
+  ai_cascade_reasoning: str?
+  ai_cascade_coding: str?
+  ai_cascade_security: str?
+  ai_cascade_vision: str?
+  ai_cascade_stt: str?
+  ai_cascade_embed: str?
   openai_api_key: password?
   openai_base_url: str?
-  gemini_api_key: password?
-  security_scan_api_key: password?
   ai_model: str?
-  ai_provider: list(openai|gemini)?
+  security_scan_api_key: password?
+  mcp_enabled: bool?
+  outbound_blocked_chat_ids: str?
   release_type: list(developer|nightly|pre-release|stable)?
   first_admin_password: password?
   environment: str?
