@@ -53,6 +53,18 @@ for App in "${App_ARRAY[@]}"; do
 			sed -i '/^[[:space:]]*image:/d' "$DEST_DIR/config.yaml"
 			tr -d '\r' <"$DEST_DIR/config.yaml" >"$DEST_DIR/config.yaml.tmp" && mv "$DEST_DIR/config.yaml.tmp" "$DEST_DIR/config.yaml"
 		fi
+		# Inject GH_TOKEN into the ephemeral staged web/.npmrc so Supervisor's
+		# non-BuildKit local build can fetch public @faserf/* packages from npm.pkg.github.com.
+		if [ -n "${GH_TOKEN:-}" ] && [ -f "$DEST_DIR/web/.npmrc" ]; then
+			DEST_NPMRC="$DEST_DIR/web/.npmrc" python3 -c '
+import os, pathlib
+p = pathlib.Path(os.environ["DEST_NPMRC"])
+txt = p.read_text(encoding="utf-8")
+if "${NODE_AUTH_TOKEN}" in txt:
+    p.write_text(txt.replace("${NODE_AUTH_TOKEN}", os.environ["GH_TOKEN"]), encoding="utf-8")
+'
+			echo "Configured ephemeral auth in staged $DEST_DIR/web/.npmrc"
+		fi
 
 		# Remap common ports that might conflict in CI
 		if [ -f "$DEST_DIR/config.yaml" ]; then

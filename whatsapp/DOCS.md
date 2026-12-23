@@ -1,7 +1,7 @@
 # WhatsApp Documentation
 
 > [!TIP]
-> **Rocket.Chat & Webhook Support**: Did you know? You can bridge WhatsApp to **Rocket.Chat** or use **Webhooks** for custom integrations. See the **[Rocket.Chat Guide](https://faserf.github.io/ha-whatsapp/rocketchat.html)** and **[Webhook Guide](https://faserf.github.io/ha-whatsapp/webhooks.html)** for more.
+> **Rocket.Chat & Webhook Support**: Did you know? You can bridge WhatsApp to **Rocket.Chat** or use **Webhooks** for custom integrations. See the **[Rocket.Chat Guide](https://faserf.github.io/ha-whatsapp/rocketchat/)** and **[Webhook Guide](https://faserf.github.io/ha-whatsapp/webhooks/)** for more.
 
 ---
 
@@ -43,10 +43,10 @@ To enable password protection or native OIDC SSO for the Web UI:
 
 Once the App and integration are configured, check out the following resources to start building:
 
-- [Installation](https://faserf.github.io/ha-whatsapp/installation.html)
-- [Automations](https://faserf.github.io/ha-whatsapp/automations.html)
-- [Rocket.Chat Integration](https://faserf.github.io/ha-whatsapp/rocketchat.html)
-- [API Reference](https://faserf.github.io/ha-whatsapp/services.html)
+- [Installation](https://faserf.github.io/ha-whatsapp/installation/)
+- [Automations](https://faserf.github.io/ha-whatsapp/automations/)
+- [Rocket.Chat Integration](https://faserf.github.io/ha-whatsapp/rocketchat/)
+- [API Reference](https://faserf.github.io/ha-whatsapp/services/)
 
 ### Reacting to Polls (Poll Updates)
 
@@ -288,7 +288,7 @@ github_token: ''
 - `github_token`: (Optional) GitHub Personal Access Token to avoid API rate limits when checking for updates.
 
 > [!NOTE]
-> **Standalone Docker Environment Variables**: In Standalone Docker mode, all configuration options can be passed via environment variables (case-insensitive, e.g. `WELCOME_MESSAGE_ENABLED=false` or `welcome_message_enabled=false`). Full variable reference available in the **[Configuration Docs](https://faserf.github.io/ha-whatsapp/configuration.html)**.
+> **Standalone Docker Environment Variables**: In Standalone Docker mode, all configuration options can be passed via environment variables (case-insensitive, e.g. `WELCOME_MESSAGE_ENABLED=false` or `welcome_message_enabled=false`). Full variable reference available in the **[Configuration Docs](https://faserf.github.io/ha-whatsapp/configuration/)**.
 
 > [!CAUTION]
 > **Privacy Consideration for `media_folder`**
@@ -346,7 +346,7 @@ You can configure this app to forward all incoming messages to a webhook URL. Th
 - `webhook_token`: (Optional) A secret token sent in the `X-Webhook-Token` header.
 
 **Payload Format:**
-The webhook will receive a JSON payload for every incoming message. See [Webhook Guide](https://faserf.github.io/ha-whatsapp/webhooks.html) for details.
+The webhook will receive a JSON payload for every incoming message. See [Webhook Guide](https://faserf.github.io/ha-whatsapp/webhooks/) for details.
 
 ## 🚀 Rocket.Chat Support
 
@@ -358,7 +358,7 @@ This app can be used as a bridge for Rocket.Chat using the **Rocket.Chat Apps** 
 2. Configure the App settings in Rocket.Chat with your App URL and API Token.
 3. Enable Webhooks in this App and point them to your Rocket.Chat instance.
 
-See the full **[Rocket.Chat Integration Guide](https://faserf.github.io/ha-whatsapp/rocketchat.html)** for step-by-step instructions.
+See the full **[Rocket.Chat Integration Guide](https://faserf.github.io/ha-whatsapp/rocketchat/)** for step-by-step instructions.
 
 ---
 
