@@ -164,9 +164,7 @@ def build_status_payload(install_root: Path, workspace_dir: Path) -> dict[str, A
     bat = _read_battery_info()
     cluster_enabled = env.get("AGY_CLUSTER_ENABLED", "false").lower() in ("1", "true", "yes")
     repos = (
-        sum(1 for p in workspace_dir.iterdir() if p.is_dir() and (p / ".git").exists())
-        if workspace_dir.is_dir()
-        else 0
+        sum(1 for p in workspace_dir.iterdir() if p.is_dir() and (p / ".git").exists()) if workspace_dir.is_dir() else 0
     )
     return {
         "ok": True,

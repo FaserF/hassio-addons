@@ -143,11 +143,7 @@ def update_cli(
                 with tarfile.open(archive, "r:*") as tf:
                     tf.extractall(extract_dir, filter="data")
                 cand = next(
-                    (
-                        p
-                        for p in extract_dir.rglob("*")
-                        if p.is_file() and p.name in ("agy", "agy-bin", "antigravity")
-                    ),
+                    (p for p in extract_dir.rglob("*") if p.is_file() and p.name in ("agy", "agy-bin", "antigravity")),
                     None,
                 )
             else:
