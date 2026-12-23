@@ -20,4 +20,5 @@ jobs:
     uses: FaserF/repo-template/.github/workflows/reusable-ci.yml@v8
     with:
       project_type: "ha-addon"
+      min_coverage: 1
     secrets: inherit
