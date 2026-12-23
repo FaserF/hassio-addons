@@ -26,7 +26,7 @@
     "fleet_sweep.py": "1.0.0",
     "generate_changelog.py": "1.5.0",
     "generate_manifest.py": "3.0.0",
-    "generate_morphe_portal.py": "1.0.0",
+    "generate_morphe_portal.py": "1.1.0",
     "generate_pwa_assets.py": "5.0.0",
     "ha_config_flow_sync.py": "2.0.0",
     "ha_dev_live_verify.py": "1.0.0",
