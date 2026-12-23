@@ -4,15 +4,6 @@
     "github>FaserF/repo-template//renovate/default",
     "github>FaserF/repo-template//renovate/jellyfin-plugin"
   ],
-  "packageRules": [
-    {
-      "matchDepNames": [
-        "php/php-src"
-      ],
-      "allowedVersions": "<8.6",
-      "description": "Pin PHP below 8.6 until Alpine ships php86 packages"
-    }
-  ],
   "customManagers": [
     {
       "customType": "regex",
