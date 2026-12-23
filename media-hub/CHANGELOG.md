@@ -4,16 +4,22 @@
 
 ### ✨ New Features
 
-- **media-hub:** Add real-time `/api/ws/playback` WebSocket hub with snapshot, monotonic state diffs, device reporting, and `request_id` command acknowledgements.
-- **media-hub:** Dual-advertise `_faserf-media._tcp.local.` alongside `_revera-hub._tcp.local.` with full mutual-discovery TXT properties; align MQTT `ws_url` to `/api/ws/playback` and `auth_modes` to include `tv_qr`/`bearer`.
-- **media-hub:** Issue revocable 365-day `device_token` from `/api/v1/auth/tv-qr/poll` for native Smart Home Launcher pairing.
-- **media-hub:** Add idempotent `POST /api/v1/sync/outbox` and `GET /api/v1/extensions/bundle-manifest` (Wave 6A Phase 4.1).
-- **media-hub:** Wire web PWA to `/api/ws/playback` via shared `@faserf/ui-core` `media-connector` + `motion` primitives with artwork-driven CSS variables and optimistic command rollback.
+- **media-hub:** Add /api/ws/playback, dual mDNS, device tokens, outbox sync, and web UX v1.5.0 ([f40afd71c](https://github.com/FaserF/hassio-addons/commit/f40afd71c))
+- **media-hub:** Sync addon backend, tests, and rebuilt web UI ([b5959acbe](https://github.com/FaserF/hassio-addons/commit/b5959acbe))
 
-### ♻️ Deprecations
+### 🐛 Bug Fixes
 
-- **android-tv:** Deprecated standalone `de.fabiseitz.mediahub` TV WebView wrapper APK in favor of native `FaserF/smarthome-launcher` (`de.fabiseitz.launcher`).
+- **media-hub:** Use explicit base URL in Playwright media-ux e2e spec ([5da7fcfc1](https://github.com/FaserF/hassio-addons/commit/5da7fcfc1))
+- **media-hub:** Add 11 missing en/de option translations ([06593e22c](https://github.com/FaserF/hassio-addons/commit/06593e22c))
+- **media-hub:** Use millisecond timestamp in backup_id to avoid same-second collisions ([258294fac](https://github.com/FaserF/hassio-addons/commit/258294fac))
 
+### 🔧 Maintenance
+
+- **sync:** Integrate local WIP (.shared, media-hub, antigravity-headless, wiki.js3 cleanup) ([#1619](https://github.com/FaserF/hassio-addons/issues/1619)) ([43112a1ea](https://github.com/FaserF/hassio-addons/commit/43112a1ea))
+- **deps:** Replace dependency framer-motion with motion ^12.0.0 ([#1585](https://github.com/FaserF/hassio-addons/issues/1585)) ([a9d0ef361](https://github.com/FaserF/hassio-addons/commit/a9d0ef361))
+- **deps:** Update node.js to v26 ([#1599](https://github.com/FaserF/hassio-addons/issues/1599)) ([7a423c0a6](https://github.com/FaserF/hassio-addons/commit/7a423c0a6))
+- **deps:** Update plugin com.android.application to v9 ([#1600](https://github.com/FaserF/hassio-addons/issues/1600)) ([40a793343](https://github.com/FaserF/hassio-addons/commit/40a793343))
+- **shared:** Sync shared base files across add-ons ([e74933160](https://github.com/FaserF/hassio-addons/commit/e74933160))
 ## 1.4.0 (2026-12-22)
 
 ### ✨ New Features
