@@ -35,11 +35,11 @@ faserf_notify() {
 # Normalize version string per update-check-spec.md section 5.
 faserf_normalize_ver() {
 	awk -v v="${1:-}" 'BEGIN {
-    gsub(/\s*[\(\[][^\)\]]*[\)\]]/, "", v)
+    gsub(/[[:space:]]*[\(\[][^\)\]]*[\)\]]/, "", v)
     sub(/^[[:space:]]+/, "", v); sub(/[[:space:]]+$/, "", v)
     sub(/\+.*/, "", v)
-    if (v !~ /^[Dd][Ee][Vv]-[0-9a-fA-F]{4,}$/) {
-      sub(/^[a-zA-Z][a-zA-Z0-9._-]*-v?/, "", v)
+    while (v !~ /^[vV]?[0-9]/ && v !~ /^[Dd][Ee][Vv]-[0-9a-fA-F]{4,}$/ && v ~ /^[a-zA-Z][a-zA-Z0-9._]*-/) {
+      sub(/^[a-zA-Z][a-zA-Z0-9._]*-/, "", v)
     }
     if (v ~ /^[vV][0-9]/) v = substr(v, 2)
     sub(/-(alpine|slim|bookworm|bullseye|jammy|noble)$/, "", v)
