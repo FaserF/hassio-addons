@@ -1,4 +1,4 @@
-import type { SchemaField } from "../shared/addon_ui";
+import type { SchemaField } from "@faserf/addon-ui";
 
 export interface TrackItem {
   title: string;

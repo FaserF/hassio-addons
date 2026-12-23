@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import { ModalSheet, SchemaSettingsForm, type SchemaField } from "../shared/addon_ui";
+import { ModalSheet, SchemaSettingsForm, type SchemaField } from "@faserf/addon-ui";
 import { repoHref } from "./ExtensionRepoCard";
 
 export interface ExtDetailState {

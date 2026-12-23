@@ -16,8 +16,8 @@ import {
   VolumeX,
 } from "lucide-react";
 import type { TrackItem } from "../lib/api";
-import { EqualizerBars } from "../shared/addon_ui";
-import { FASERF_SPRINGS } from "../shared/ui-core/motion";
+import { EqualizerBars } from "@faserf/addon-ui";
+import { FASERF_SPRINGS } from "@faserf/ui-core/motion";
 
 function fmt(sec: number): string {
   if (!Number.isFinite(sec) || sec <= 0) return "0:00";

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { Disc3, Play, Search, Sparkles, X } from "lucide-react";
 import { HomeShelf, TrackItem } from "../lib/api";
-import { HorizontalShelf } from "../shared/addon_ui";
+import { HorizontalShelf } from "@faserf/addon-ui";
 
 interface HomeViewProps {
   loading: boolean;

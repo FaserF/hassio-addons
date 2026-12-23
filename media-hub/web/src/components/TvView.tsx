@@ -14,7 +14,7 @@ import {
   Smartphone,
 } from "lucide-react";
 import { BASE, HomeShelf, TrackItem, apiFetch } from "../lib/api";
-import { HorizontalShelf, NonLinearLoader, TvShell } from "../shared/addon_ui";
+import { HorizontalShelf, NonLinearLoader, TvShell } from "@faserf/addon-ui";
 import { MeshBackdrop } from "./MeshBackdrop";
 import { TvNowPlaying } from "./TvNowPlaying";
 

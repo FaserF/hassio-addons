@@ -1,5 +1,5 @@
 import { Ban, Copy, Reply } from "lucide-react";
-import { ModalSheet, type AddonChatMessage } from "@shared/index";
+import { ModalSheet, type AddonChatMessage } from "@faserf/addon-ui";
 
 const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 

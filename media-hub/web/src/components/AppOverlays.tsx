@@ -2,7 +2,7 @@ import { Copy } from "lucide-react";
 import type { AuthInfo } from "../context/AuthContext";
 import { usePlayer } from "../context/PlayerContext";
 import type { UiPrefs } from "../lib/api";
-import { KeyboardShortcutsModal, ModalSheet } from "../shared/addon_ui";
+import { KeyboardShortcutsModal, ModalSheet } from "@faserf/addon-ui";
 import { CastModal } from "./CastModal";
 import { ImmersivePlayer } from "./ImmersivePlayer";
 import { ProviderLoginModal } from "./ProviderLoginModal";

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { MessageSquarePlus, Users } from "lucide-react";
-import { ModalSheet } from "@shared/index";
+import { ModalSheet } from "@faserf/addon-ui";
 import { apiFetch } from "../../lib/api";
 
 interface NewChatModalProps {

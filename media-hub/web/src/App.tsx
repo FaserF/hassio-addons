@@ -26,7 +26,7 @@ import {
 } from "./lib/api";
 import { isDemoMode } from "./lib/demoBackend";
 import { useMediaHubEffects, useTvPairToken } from "./lib/useMediaHubEffects";
-import { FaserfFooter, OfflineStatusBanner, ResponsiveAppShell, ToastBar } from "./shared/addon_ui";
+import { FaserfFooter, OfflineStatusBanner, ResponsiveAppShell, ToastBar } from "@faserf/addon-ui";
 
 type Tab = "home" | "search" | "library" | "settings";
 

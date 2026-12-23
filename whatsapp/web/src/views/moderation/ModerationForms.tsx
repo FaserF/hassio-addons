@@ -1,5 +1,5 @@
 import { Download, Upload } from "lucide-react";
-import { GlassCard, SettingRow, SettingsSection, SettingSelect, SettingToggle } from "@shared/index";
+import { GlassCard, SettingRow, SettingsSection, SettingSelect, SettingToggle } from "@faserf/addon-ui";
 import type { ModSubTab } from "./ModerationSubTabs";
 
 export type GroupModConfig = Record<string, unknown>;

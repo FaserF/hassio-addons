@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { Disc3, Play, Plus, Search, X } from "lucide-react";
 import { apiFetch, type TrackItem } from "../lib/api";
-import { NonLinearLoader } from "../shared/addon_ui";
+import { NonLinearLoader } from "@faserf/addon-ui";
 
 const TYPES = ["all", "track", "album", "artist", "playlist"] as const;
 const HISTORY_KEY = "revera_recent_searches";

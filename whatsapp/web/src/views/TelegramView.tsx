@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Edit2, Link2, Plus, Send, Trash2 } from "lucide-react";
-import { GlassCard, InfoTooltip, SettingRow, SettingsSection, SettingToggle } from "@shared/index";
+import { GlassCard, InfoTooltip, SettingRow, SettingsSection, SettingToggle } from "@faserf/addon-ui";
 import { apiFetch } from "../lib/api";
 import {
   AddTelegramBotModal,

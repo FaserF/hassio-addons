@@ -3,8 +3,8 @@ import {
   INITIAL_PLAYBACK_STATE,
   computeBackoffDelay,
   reducePlaybackState,
-} from "../shared/ui-core/media-connector";
-import { FASERF_SPRINGS, dampingFromRatio } from "../shared/ui-core/motion";
+} from "@faserf/ui-core/media-connector";
+import { FASERF_SPRINGS, dampingFromRatio } from "@faserf/ui-core/motion";
 
 describe("playbackSocket sync & motion tokens", () => {
   it("computes bounded reconnect backoff", () => {

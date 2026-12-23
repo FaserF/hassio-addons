@@ -1,7 +1,6 @@
 # Hermes repository configuration (file line limit guard)
 line_limit:
   exclude:
-    - path: whatsapp/web/src/shared/addon_ui/faserf-tokens.json
       reason: Generated FaserF design token bundle synced from repo-template (563 lines)
     - path: imapsync/imapsync_script.pl
       reason: "Vendored upstream imapsync Perl script (v2.229); kept unmodified for upstream parity."
@@ -9,7 +8,6 @@ line_limit:
       reason: "Vendored upstream imapsync reference Perl script (v2.229); kept unmodified for upstream parity."
     - path: project_connections.json
       reason: "Auto-generated repository dependency/connection manifest maintained by fleet automation."
-    - path: .shared/addon_ui/faserf-tokens.json
       reason: "Auto-generated design token data table synced from FaserF/repo-template."
     - path: antigravity-headless/rootfs/opt/antigravity-api/routers/status.py
       reason: Legacy status router pending modular split (511 lines)

@@ -5,7 +5,7 @@ import {
   type ConnectionPhase,
   type PlaybackCommand,
   type PlaybackStateSnapshot,
-} from "../shared/ui-core/media-connector";
+} from "@faserf/ui-core/media-connector";
 
 /**
  * Connects the web PWA to `/api/ws/playback` using the shared `@faserf/ui-core`

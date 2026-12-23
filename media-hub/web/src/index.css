@@ -1,6 +1,6 @@
 @import "tailwindcss";
-@import "./shared/addon_ui/faserf-tokens.css";
-@import "./shared/addon_ui/faserf-themes.css";
+@import "@faserf/tokens/tokens.css";
+@import "@faserf/tokens/themes.css";
 
 @layer base {
   :root {
