@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-23T06:26:19.007707",
+  "timestamp": "2026-12-23T12:33:11.950352",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -813,6 +813,7 @@
       "routes_playback.py",
       "routes_public.py",
       "routes_settings.py",
+      "routes_sync_outbox.py",
       "routes_synthesis.py",
       "scrobbler.py",
       "search_normalizer.py",
@@ -862,6 +863,7 @@
       "test_playback_ws.py",
       "test_repo_resolver_cache.py",
       "test_routes_api.py",
+      "test_sync_outbox.py",
       "test_synthesis_modules.py",
       "test_synthesis_routes.py"
     ],
@@ -869,6 +871,14 @@
     "media-hub/web": ["index.html", "package.json", "tsconfig.json"],
     "media-hub/web/public": ["sw-custom.js"],
     "media-hub/web/src": ["index.css"],
+    "media-hub/web/src/shared/addon_ui": [
+      "faserf-base.css",
+      "faserf-themes.css",
+      "faserf-tokens.css",
+      "tailwind.css"
+    ],
+    "media-hub/web/src/shared/addon_ui/fonts": ["OFL.txt"],
+    "media-hub/web/src/shared/pwa-core": ["sw-custom.js"],
     "media-hub/web/dist": ["index.html", "sw-custom.js", "sw.js", "workbox-4db61445.js"],
     "media-hub/web/dist/assets": [
       "index-C6JlCr3W.js",
