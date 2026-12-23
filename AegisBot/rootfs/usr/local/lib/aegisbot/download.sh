@@ -200,11 +200,14 @@ install_from_archive() {
 	if [ -d "$extract_dir/frontend" ]; then
 		cd "$extract_dir/frontend" || return 1
 
-		bashio::log.info "Running 'npm install'..."
-		if [ -n "$github_token" ]; then
-			export NODE_AUTH_TOKEN="$github_token"
+		bashio::log.info "Running 'npm install' (with zero-token repo-template@v8 fallback)..."
+		local helper_script="/usr/local/lib/aegisbot/install_frontend.sh"
+		if [ ! -f "$helper_script" ]; then
+			helper_script="$(dirname "${BASH_SOURCE[0]}")/install_frontend.sh"
 		fi
-		if npm install --no-audit --no-fund --legacy-peer-deps; then
+		# shellcheck source=/dev/null
+		. "$helper_script"
+		if aegisbot_install_frontend_with_fallback "$extract_dir/frontend" "$github_token"; then
 			bashio::log.info "Running 'npm run build' with VITE_APP_VERSION=$VITE_APP_VERSION..."
 			if VITE_APP_VERSION="$CALCULATED_VERSION" VITE_GIT_COMMIT="$DETECTED_SHA" npm run build; then
 				bashio::log.info "Frontend build successful. Installing..."

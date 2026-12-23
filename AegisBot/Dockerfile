@@ -16,6 +16,9 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ARG AEGISBOT_VERSION="v0.1.2"
 ARG REQUIRE_PREBUILT="false"
 
+COPY rootfs/usr/local/lib/aegisbot/install_frontend.sh /tmp/install_frontend.sh
+RUN chmod a+x /tmp/install_frontend.sh
+
 WORKDIR /tmp/build
 RUN --mount=type=secret,id=github_token,required=false \
     mkdir -p /out/backend /out/frontend /out/meta && \
@@ -57,7 +60,7 @@ RUN --mount=type=secret,id=github_token,required=false \
         cp -R /tmp/build/backend/. /out/backend/ && \
         cp /out/meta/VERSION /out/backend/VERSION && \
         if [ -f /out/meta/.git_commit ]; then cp /out/meta/.git_commit /out/backend/.git_commit; fi && \
-        NODE_AUTH_TOKEN="${TOKEN}" npm --prefix /tmp/build/frontend install --no-audit --no-fund --legacy-peer-deps && \
+        bash /tmp/install_frontend.sh /tmp/build/frontend "${TOKEN}" && \
         VITE_APP_VERSION="${APP_VER}" VITE_GIT_COMMIT="${DETECTED_SHA}" npm --prefix /tmp/build/frontend run build && \
         cp -R /tmp/build/frontend/dist/. /out/frontend/ && \
         rm -rf /tmp/build && \
