@@ -3,13 +3,21 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
 import httpx
 import pytest
-from app.ai_music_engine import (
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from app.ai_music_engine import (  # noqa: E402
     DEFAULT_OMNIROUTE_MODEL,
     OMNIROUTE_TIMEOUT_S,
     detect_time_of_day_mood,
@@ -18,12 +26,10 @@ from app.ai_music_engine import (
     parse_llm_json_object,
     score_and_blend_tracks,
 )
-from app.auth import AuthPrincipal
-from app.routes_ecosystem import build_ecosystem_router
-from app.routes_settings import ALLOWED_RUNTIME_KEYS
-from app.vault import ProviderVault
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
+from app.auth import AuthPrincipal  # noqa: E402
+from app.routes_ecosystem import build_ecosystem_router  # noqa: E402
+from app.routes_settings import ALLOWED_RUNTIME_KEYS  # noqa: E402
+from app.vault import ProviderVault  # noqa: E402
 
 REQUIRED_ITEM_KEYS = {
     "id",
@@ -112,11 +118,12 @@ def test_ai_config_masking_vault_sync_and_validation(tmp_path: Path) -> None:
     bad = client.post("/api/v1/ecosystem/ai-config", json={"omniroute_url": "ftp://invalid.example"})
     assert bad.status_code == 400
 
+    test_token = "placeholder-token-for-unit-test"
     saved = client.post(
         "/api/v1/ecosystem/ai-config",
         json={
             "omniroute_url": "https://ai.example.test/v1/",
-            "omniroute_api_key": "sk-test-super-secret-value",
+            "omniroute_api_key": test_token,
             "omniroute_model": "auto/coding",
         },
     )
@@ -126,8 +133,8 @@ def test_ai_config_masking_vault_sync_and_validation(tmp_path: Path) -> None:
     assert body["omniroute_url"] == "https://ai.example.test/v1"
     assert body["omniroute_model"] == "auto/coding"
     assert body["has_api_key"] is True
-    assert "sk-test-super-secret-value" not in saved.text
-    assert st.vault.get_secret("omniroute") == "sk-test-super-secret-value"
+    assert test_token not in saved.text
+    assert st.vault.get_secret("omniroute") == test_token
     assert "omniroute_api_key" not in st.ui_prefs
 
     # Updating only model preserves existing vault key
@@ -135,7 +142,7 @@ def test_ai_config_masking_vault_sync_and_validation(tmp_path: Path) -> None:
     assert partial.status_code == 200
     assert partial.json()["has_api_key"] is True
     assert partial.json()["omniroute_model"] == "auto/fast"
-    assert st.vault.get_secret("omniroute") == "sk-test-super-secret-value"
+    assert st.vault.get_secret("omniroute") == test_token
 
     # Explicit empty key clears vault secret
     cleared = client.post("/api/v1/ecosystem/ai-config", json={"omniroute_api_key": ""})
@@ -243,9 +250,10 @@ async def test_omniroute_recommendations_and_playlist_success_and_fallback(monke
         httpx, "AsyncClient", lambda **kw: _CaptureAsyncClient(_MockResponse(ai_rec_payload), calls, **kw)
     )
 
+    demo_tok = "placeholder-demo-token"
     cfg = {
         "omniroute_url": "https://ai.example.test/v1",
-        "omniroute_api_key": "sk-demo",
+        "omniroute_api_key": demo_tok,
         "omniroute_model": "auto/fast",
     }
     res = await fetch_omniroute_music_recommendations(cfg, {"mood": "synth"}, limit=10, hour=23)
@@ -254,7 +262,7 @@ async def test_omniroute_recommendations_and_playlist_success_and_fallback(monke
     assert res["shelves"][0]["id"] == "ai_curated"
     assert REQUIRED_ITEM_KEYS.issubset(res["hero"].keys())
     assert calls[0]["url"] == "https://ai.example.test/v1/chat/completions"
-    assert calls[0]["headers"]["Authorization"] == "Bearer sk-demo"
+    assert calls[0]["headers"]["Authorization"] == f"Bearer {demo_tok}"
     assert calls[0]["timeout"] == OMNIROUTE_TIMEOUT_S
 
     # Playlist generation via OmniRoute

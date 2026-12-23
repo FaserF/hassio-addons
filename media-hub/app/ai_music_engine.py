@@ -14,8 +14,8 @@ from .ai_music_catalog import (
     SHELF_META,
     build_shelves,
     detect_time_of_day_mood,
+    extract_ai_tracks,
     normalize_mood_id,
-    normalize_track,
     offline_candidates,
 )
 
@@ -201,22 +201,6 @@ async def _call_omniroute_json(cfg: dict[str, Any], system_prompt: str, user_pro
         return None
 
 
-def _extract_ai_tracks(parsed: dict[str, Any] | None, default_mood: str) -> list[dict[str, Any]]:
-    if not parsed or not isinstance(parsed.get("items"), list):
-        return []
-    out: list[dict[str, Any]] = []
-    for idx, raw in enumerate(parsed["items"]):
-        if not isinstance(raw, dict):
-            continue
-        bucket = str(raw.get("bucket") or ("discovery" if idx % 5 in (1, 3) else "taste_match"))
-        norm = normalize_track(
-            raw, default_mood=default_mood, default_source=f"omniroute_{bucket}", default_bucket=bucket
-        )
-        if norm:
-            out.append(norm)
-    return out
-
-
 async def fetch_omniroute_music_recommendations(
     cfg: dict[str, Any],
     user_context: dict[str, Any] | None = None,
@@ -243,7 +227,7 @@ async def fetch_omniroute_music_recommendations(
             cfg, sys_msg, json.dumps({"mood": default_mood, "limit": safe_limit, "context": ctx})
         )
 
-    ai_tracks = _extract_ai_tracks(ai_parsed, default_mood)
+    ai_tracks = extract_ai_tracks(ai_parsed, default_mood)
     if ai_tracks:
         blended = score_and_blend_tracks(ai_tracks + fallback_pool, ctx, safe_limit)
         hero, shelves = build_shelves(blended, fallback_pool, requested_mood=mood, hour=hour, ai_items=blended)
@@ -281,7 +265,7 @@ async def generate_ai_playlist(
             cfg, sys_msg, json.dumps({"mood": norm_mood, "prompt": str(prompt or "").strip(), "limit": safe_limit})
         )
 
-    items = _extract_ai_tracks(ai_parsed, norm_mood)
+    items = extract_ai_tracks(ai_parsed, norm_mood)
     if items:
         blended = score_and_blend_tracks(items, {"mood": norm_mood}, min(safe_limit, len(items)))
         return {

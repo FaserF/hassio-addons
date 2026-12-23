@@ -325,3 +325,20 @@ def build_shelves(
 
     hero = shelves[0]["items"][0] if shelves and shelves[0]["items"] else None
     return hero, shelves
+
+
+def extract_ai_tracks(parsed: dict[str, Any] | None, default_mood: str) -> list[dict[str, Any]]:
+    """Extract and normalize AI-suggested tracks from a parsed JSON object."""
+    if not parsed or not isinstance(parsed.get("items"), list):
+        return []
+    out: list[dict[str, Any]] = []
+    for idx, raw in enumerate(parsed["items"]):
+        if not isinstance(raw, dict):
+            continue
+        bucket = str(raw.get("bucket") or ("discovery" if idx % 5 in (1, 3) else "taste_match"))
+        norm = normalize_track(
+            raw, default_mood=default_mood, default_source=f"omniroute_{bucket}", default_bucket=bucket
+        )
+        if norm:
+            out.append(norm)
+    return out
