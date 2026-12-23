@@ -174,9 +174,7 @@ def compile_release(output_dir: Path) -> tuple[Path, Path]:
 
     output_dir.mkdir(parents=True, exist_ok=True)
     out_sh = output_dir / "agy-headless-android.sh"
-    payload_b64 = "\n".join(
-        f"# {line}" for line in textwrap.wrap(base64.b64encode(payload).decode("ascii"), width=76)
-    )
+    payload_b64 = "\n".join(f"# {line}" for line in textwrap.wrap(base64.b64encode(payload).decode("ascii"), width=76))
     out_bytes = (
         header.replace(PAYLOAD_MARKER, f"# {PAYLOAD_MARKER}").rstrip("\n")
         + f"\n# {PAYLOAD_MARKER}\n"
