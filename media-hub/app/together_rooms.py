@@ -47,6 +47,8 @@ class TogetherRoomManager:
         self, host_user_id: str, name: str = "Listening Room", queue_mode: str = "open_guest"
     ) -> TogetherRoom:
         room_id = secrets.token_urlsafe(6).replace("-", "").replace("_", "")[:8].upper()
+        while room_id in self._rooms:
+            room_id = secrets.token_urlsafe(6).replace("-", "").replace("_", "")[:8].upper()
         room = TogetherRoom(
             room_id=room_id,
             host_user_id=host_user_id,

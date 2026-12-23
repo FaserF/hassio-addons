@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from .auth import AuthPrincipal
+from .routes_auth_helpers import request_base_url
 
 _LOGGER = logging.getLogger("media_hub.routes_cast")
 
@@ -114,35 +115,36 @@ def build_cast_router(state: Any, get_user: Any) -> APIRouter:
         sup_tok = os.getenv("SUPERVISOR_TOKEN", "")
         if not sup_tok:
             raise HTTPException(status_code=503, detail="Home Assistant Supervisor API unavailable")
-        proto = request.headers.get("X-Forwarded-Proto") or request.url.scheme or "http"
-        host = request.headers.get("X-Forwarded-Host") or request.headers.get("Host") or f"127.0.0.1:{state.port}"
+        base_url = request_base_url(state, request)
         media_url = track_url
         if track_url:
             signed = state.cast.create_signed_stream_url(
                 user_id=principal.user_id,
                 track_url=track_url,
-                base_url=f"{proto}://{host}",
+                base_url=base_url,
             )
             media_url = signed["stream_url"]
-        async with httpx.AsyncClient(timeout=6.0) as client:
-            resp = await client.post(
-                "http://supervisor/core/api/services/media_player/play_media",
-                headers={"Authorization": f"Bearer {sup_tok}", "Content-Type": "application/json"},
-                json={
-                    "entity_id": entity_id,
-                    "media_content_id": media_url,
-                    "media_content_type": "music",
-                    "extra": {"title": title},
-                },
-            )
-            if resp.status_code >= 400:
-                raise HTTPException(status_code=502, detail=f"HA cast failed ({resp.status_code})")
+        try:
+            async with httpx.AsyncClient(timeout=6.0) as client:
+                resp = await client.post(
+                    "http://supervisor/core/api/services/media_player/play_media",
+                    headers={"Authorization": f"Bearer {sup_tok}", "Content-Type": "application/json"},
+                    json={
+                        "entity_id": entity_id,
+                        "media_content_id": media_url,
+                        "media_content_type": "music",
+                        "extra": {"title": title},
+                    },
+                )
+        except httpx.HTTPError as exc:
+            raise HTTPException(status_code=502, detail=f"HA cast error: {exc}") from exc
+        if resp.status_code >= 400:
+            raise HTTPException(status_code=502, detail=f"HA cast failed ({resp.status_code})")
         return {"ok": True, "entity_id": entity_id, "stream_url": media_url}
 
     @router.post("/api/v1/cast/play", dependencies=user_auth)
     async def cast_to_device(req: CastPlayRequest, request: Request) -> dict[str, Any]:
-        host = request.headers.get("host") or f"127.0.0.1:{state.port}"
-        stream_url = f"http://{host}/api/v1/audio/stream"
+        stream_url = f"{request_base_url(state, request)}/api/v1/audio/stream"
         ok = state.audio.cast_url(req.device_id, stream_url, title=req.title)
         if not ok:
             raise HTTPException(status_code=404, detail="Cast target unreachable")
@@ -154,7 +156,7 @@ def build_cast_router(state: Any, get_user: Any) -> APIRouter:
         request: Request,
         principal: AuthPrincipal = Depends(get_user),
     ) -> dict[str, Any]:
-        base = f"{request.url.scheme}://{request.headers.get('host', '')}"
+        base = request_base_url(state, request)
         return state.cast.create_signed_stream_url(
             user_id=principal.user_id,
             track_url=req.track_url,

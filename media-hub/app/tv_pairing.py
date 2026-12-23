@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from .auth import AuthPrincipal
 
 PAIR_TTL_SECONDS = 300
+MAX_PENDING_SESSIONS = 256
 _CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 
@@ -58,6 +59,10 @@ class TvPairingStore:
     def create(self, base_url: str) -> dict[str, Any]:
         now = time.time()
         self._prune(now)
+        if len(self._by_token) >= MAX_PENDING_SESSIONS:
+            oldest = min(self._by_token.values(), key=lambda s: s.created_at)
+            self._by_token.pop(oldest.token, None)
+            self._by_code.pop(oldest.user_code, None)
         token = secrets.token_urlsafe(18)
         user_code = _generate_user_code()
         while user_code in self._by_code:
@@ -70,7 +75,8 @@ class TvPairingStore:
         )
         self._by_token[token] = sess
         self._by_code[user_code] = token
-        approve_url = f"{base_url.rstrip('/')}/?tv_pair={token}"
+        clean_base = base_url.strip().rstrip("/")
+        approve_url = f"{clean_base}/?tv_pair={token}"
         return {
             "token": token,
             "user_code": user_code,

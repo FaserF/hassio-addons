@@ -68,9 +68,22 @@ def sanitize_redirect_after(raw: str) -> str:
 
 
 def request_base_url(state: MediaHubState, request: Request) -> str:
-    proto = request.headers.get("X-Forwarded-Proto") or request.url.scheme or "https"
-    host = request.headers.get("X-Forwarded-Host") or request.headers.get("Host") or request.url.netloc
-    return (state.public_url or f"{proto}://{host}").rstrip("/")
+    """Resolve external base URL safely across LAN, reverse proxy, and Tailnet Serve/Funnel."""
+    pub = str(getattr(state, "public_url", "") or "").strip().rstrip("/")
+    if pub:
+        parsed_pub = urlparse(pub)
+        if parsed_pub.scheme in ("http", "https") and parsed_pub.netloc:
+            return pub
+    raw_proto = (request.headers.get("X-Forwarded-Proto") or request.url.scheme or "https").split(",")[0].strip().lower()
+    proto = raw_proto if raw_proto in ("http", "https") else "https"
+    raw_host = (
+        request.headers.get("X-Forwarded-Host") or request.headers.get("Host") or request.url.netloc or ""
+    ).split(",")[0].strip()
+    host = raw_host.replace("\r", "").replace("\n", "").strip("/")
+    if not host:
+        port = int(getattr(state, "port", 8198) or 8198)
+        host = f"127.0.0.1:{port}"
+    return f"{proto}://{host}".rstrip("/")
 
 
 def normalize_provider(raw: str) -> str:

@@ -26,6 +26,22 @@ def _seerr_cfg(state: Any) -> tuple[str, str]:
     return url, key
 
 
+def _read_audio_prefs(state: Any) -> dict[str, Any]:
+    ui_prefs = getattr(state, "ui_prefs", None)
+    src = ui_prefs if isinstance(ui_prefs, dict) else {}
+    raw_cf = src.get("crossfade_s", 4)
+    try:
+        crossfade_s = max(0, min(int(raw_cf), 12))
+    except (TypeError, ValueError):
+        crossfade_s = 4
+    return {
+        "crossfade_s": crossfade_s,
+        "dj_mix_enabled": bool(src.get("dj_mix_enabled", False)),
+        "gapless_preload": bool(src.get("gapless_preload", True)),
+        "normalize_volume": bool(src.get("normalize_volume", True)),
+    }
+
+
 def build_ecosystem_router(state: Any, get_user: Any) -> APIRouter:
     router = APIRouter(prefix="/api/v1/ecosystem", tags=["ecosystem"])
     user_auth = [Depends(get_user)]
@@ -83,7 +99,9 @@ def build_ecosystem_router(state: Any, get_user: Any) -> APIRouter:
                 users = users_resp.json() or []
                 if not users:
                     return {"configured": True, "items": []}
-                uid = str(users[0]["Id"])
+                uid = str((users[0] or {}).get("Id") or "").strip()
+                if not uid:
+                    return {"configured": True, "items": []}
                 resp = await client.get(
                     f"{jf_url}/Users/{uid}/Items/Resume",
                     headers=headers,
@@ -91,9 +109,10 @@ def build_ecosystem_router(state: Any, get_user: Any) -> APIRouter:
                 )
                 resp.raise_for_status()
                 items = (resp.json() or {}).get("Items") or []
-        except (httpx.HTTPError, ValueError, KeyError) as exc:
+        except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
             raise HTTPException(status_code=502, detail=f"Jellyfin resume error: {exc}") from exc
         out = []
+        key_qs = urlencode({"api_key": jf_key})
         for it in items:
             iid = str(it.get("Id") or "")
             if not iid:
@@ -109,7 +128,7 @@ def build_ecosystem_router(state: Any, get_user: Any) -> APIRouter:
                     "image_url": f"{jf_url}/Items/{iid}/Images/Primary?maxWidth=640",
                     "backdrop_url": f"{jf_url}/Items/{iid}/Images/Backdrop?maxWidth=1280",
                     "stream_url": f"{jf_url}/Videos/{iid}/stream?{qs}",
-                    "hls_url": f"{jf_url}/Videos/{iid}/master.m3u8?api_key={jf_key}",
+                    "hls_url": f"{jf_url}/Videos/{iid}/master.m3u8?{key_qs}",
                     "position_ticks": int((it.get("UserData") or {}).get("PlaybackPositionTicks") or 0),
                     "runtime_ticks": int(it.get("RunTimeTicks") or 0),
                 }
@@ -134,6 +153,7 @@ def build_ecosystem_router(state: Any, get_user: Any) -> APIRouter:
         except (httpx.HTTPError, ValueError) as exc:
             raise HTTPException(status_code=502, detail=f"Jellyfin IPTV channels error: {exc}") from exc
         channels = []
+        key_qs = urlencode({"api_key": jf_key})
         for ch in raw:
             cid = str(ch.get("Id") or "")
             if not cid:
@@ -145,7 +165,7 @@ def build_ecosystem_router(state: Any, get_user: Any) -> APIRouter:
                     "number": str(ch.get("Number") or ""),
                     "name": str(ch.get("Name") or ""),
                     "logo_url": f"{jf_url}/Items/{cid}/Images/Primary?maxWidth=256",
-                    "stream_url": f"{jf_url}/Videos/{cid}/master.m3u8?api_key={jf_key}",
+                    "stream_url": f"{jf_url}/Videos/{cid}/master.m3u8?{key_qs}",
                     "current_program": str(cur.get("Name") or ""),
                     "program_start": str(cur.get("StartDate") or ""),
                     "program_end": str(cur.get("EndDate") or ""),
@@ -190,10 +210,11 @@ def build_ecosystem_router(state: Any, get_user: Any) -> APIRouter:
         seerr_url, seerr_key = _seerr_cfg(state)
         if not seerr_url or not seerr_key:
             return {"configured": False, "results": []}
+        norm_kind = kind.strip().lower()
         endpoint = (
             "/api/v1/discover/movies"
-            if kind == "movies"
-            else ("/api/v1/discover/tv" if kind == "tv" else "/api/v1/discover/trending")
+            if norm_kind == "movies"
+            else ("/api/v1/discover/tv" if norm_kind == "tv" else "/api/v1/discover/trending")
         )
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:
@@ -205,7 +226,7 @@ def build_ecosystem_router(state: Any, get_user: Any) -> APIRouter:
         out = [
             {
                 "id": int(r.get("id") or 0),
-                "media_type": str(r.get("mediaType") or ("tv" if kind == "tv" else "movie")),
+                "media_type": str(r.get("mediaType") or ("tv" if norm_kind == "tv" else "movie")),
                 "title": str(r.get("title") or r.get("name") or ""),
                 "overview": str(r.get("overview") or "")[:240],
                 "poster_url": f"https://image.tmdb.org/t/p/w500{r['posterPath']}" if r.get("posterPath") else "",
@@ -239,9 +260,14 @@ def build_ecosystem_router(state: Any, get_user: Any) -> APIRouter:
         seerr_url, seerr_key = _seerr_cfg(state)
         if not seerr_url or not seerr_key:
             raise HTTPException(status_code=503, detail="Seerr is not configured on Media Hub.")
-        payload = await request.json()
-        media_type = str(payload.get("media_type") or "").strip().lower()
-        media_id = int(payload.get("media_id") or 0)
+        try:
+            payload = await request.json()
+            if not isinstance(payload, dict):
+                raise ValueError("JSON object required")
+            media_type = str(payload.get("media_type") or "").strip().lower()
+            media_id = int(payload.get("media_id") or 0)
+        except (ValueError, TypeError) as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid request payload: {exc}") from exc
         if media_type not in ("movie", "tv") or media_id <= 0:
             raise HTTPException(status_code=400, detail="Invalid media_type or media_id.")
         body: dict[str, Any] = {"mediaType": media_type, "mediaId": media_id}
@@ -258,5 +284,39 @@ def build_ecosystem_router(state: Any, get_user: Any) -> APIRouter:
                 return {"ok": True, "result": resp.json()}
         except (httpx.HTTPError, ValueError) as exc:
             raise HTTPException(status_code=502, detail=f"Seerr request failed: {exc}") from exc
+
+    @router.get("/audio-prefs", dependencies=user_auth)
+    async def get_audio_prefs() -> dict[str, Any]:
+        prefs = _read_audio_prefs(state)
+        return {"ok": True, **prefs, "settings": dict(prefs)}
+
+    @router.post("/audio-prefs", dependencies=user_auth)
+    @router.put("/audio-prefs", dependencies=user_auth)
+    async def update_audio_prefs(request: Request) -> dict[str, Any]:
+        try:
+            payload = await request.json()
+            if not isinstance(payload, dict):
+                raise ValueError("JSON object required")
+        except (ValueError, TypeError) as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid audio prefs payload: {exc}") from exc
+        updates: dict[str, Any] = {}
+        if "crossfade_s" in payload:
+            try:
+                updates["crossfade_s"] = max(0, min(int(payload["crossfade_s"]), 12))
+            except (TypeError, ValueError) as exc:
+                raise HTTPException(status_code=400, detail="crossfade_s must be an integer") from exc
+        for bool_key in ("dj_mix_enabled", "gapless_preload", "normalize_volume"):
+            if bool_key in payload:
+                updates[bool_key] = bool(payload[bool_key])
+        if callable(getattr(state, "save_ui_prefs", None)):
+            state.save_ui_prefs(updates)
+        else:
+            existing = getattr(state, "ui_prefs", None)
+            if not isinstance(existing, dict):
+                existing = {}
+                state.ui_prefs = existing
+            existing.update(updates)
+        prefs = _read_audio_prefs(state)
+        return {"ok": True, **prefs, "settings": dict(prefs)}
 
     return router

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import secrets
 import time
 from typing import Any
 
@@ -13,23 +14,99 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from .auth import SESSION_COOKIE_NAME, AuthPrincipal
 
 _LOGGER = logging.getLogger("media_hub.playback_ws")
+HANDOFF_TTL_MS = 120_000
+MAX_PENDING_HANDOFFS = 50
 
 
 class PlaybackRealtimeHub:
-    """Tracks active WebSocket clients, monotonic revision counter, and reported playback devices."""
+    """Tracks active WebSocket clients, monotonic revision counter, reported devices, and handoffs."""
 
     def __init__(self, state: Any) -> None:
         self.state = state
         self._clients: set[WebSocket] = set()
         self._devices: dict[str, dict[str, Any]] = {}
+        self._handoffs: dict[str, dict[str, Any]] = {}
         self._rev: int = 0
 
     def next_rev(self) -> int:
         self._rev += 1
         return self._rev
 
+    def _prune_handoffs(self, now_ms: int | None = None) -> None:
+        ts = now_ms if now_ms is not None else int(time.time() * 1000)
+        expired = [hid for hid, h in self._handoffs.items() if ts - int(h.get("ts_ms") or 0) > HANDOFF_TTL_MS]
+        for hid in expired:
+            self._handoffs.pop(hid, None)
+
+    def record_handoff(
+        self,
+        *,
+        target_device: str,
+        source_device: str,
+        user_id: str,
+        track: dict[str, Any] | None,
+        position_ms: int,
+        is_playing: bool,
+        room_id: str = "",
+        pass_invite_uri: str = "",
+    ) -> dict[str, Any]:
+        now_ms = int(time.time() * 1000)
+        self._prune_handoffs(now_ms)
+        if len(self._handoffs) >= MAX_PENDING_HANDOFFS:
+            oldest_id = min(self._handoffs, key=lambda k: int(self._handoffs[k].get("ts_ms") or 0))
+            self._handoffs.pop(oldest_id, None)
+        handoff_id = secrets.token_urlsafe(9)
+        rev = self.next_rev()
+        entry: dict[str, Any] = {
+            "handoff_id": handoff_id,
+            "rev": rev,
+            "target_device": target_device,
+            "source_device": source_device,
+            "user_id": user_id,
+            "track": track,
+            "position_ms": max(0, int(position_ms)),
+            "is_playing": bool(is_playing),
+            "room_id": room_id,
+            "ts_ms": now_ms,
+        }
+        if pass_invite_uri:
+            entry["pass_invite_uri"] = pass_invite_uri
+        self._handoffs[handoff_id] = entry
+        return dict(entry)
+
+    def list_handoffs(self, target_device: str = "") -> list[dict[str, Any]]:
+        self._prune_handoffs()
+        norm_target = target_device.strip().lower()
+        items = [
+            dict(h)
+            for h in self._handoffs.values()
+            if not norm_target or str(h.get("target_device") or "").lower() == norm_target
+        ]
+        items.sort(key=lambda h: int(h.get("ts_ms") or 0), reverse=True)
+        return items
+
+    def claim_handoff(self, handoff_id: str) -> dict[str, Any] | None:
+        self._prune_handoffs()
+        return self._handoffs.pop(handoff_id.strip(), None)
+
+    async def broadcast_handoff(self, handoff: dict[str, Any]) -> int:
+        payload = {"type": "handoff", "rev": int(handoff.get("rev") or self._rev), "handoff": handoff}
+        dead: list[WebSocket] = []
+        sent = 0
+        for ws in list(self._clients):
+            try:
+                await ws.send_json(payload)
+                sent += 1
+            except Exception as exc:  # noqa: BLE001
+                _LOGGER.debug("Playback WS handoff send failed: %s", exc)
+                dead.append(ws)
+        for ws in dead:
+            self._clients.discard(ws)
+        return sent
+
     def snapshot(self) -> dict[str, Any]:
-        base = dict(self.state.playback_state())
+        pb_fn = getattr(self.state, "playback_state", None)
+        base = dict(pb_fn()) if callable(pb_fn) else {}
         now_ms = int(time.time() * 1000)
         # Drop devices silent for > 5 minutes
         stale = [k for k, v in self._devices.items() if now_ms - int(v.get("last_seen_ms") or 0) > 300_000]
@@ -170,7 +247,7 @@ def build_playback_ws_router(state: Any) -> APIRouter:
                         _LOGGER.warning("WS playback command error: %s", exc)
                         await websocket.send_json({"type": "ack", "request_id": req_id, "ok": False, "error": str(exc)})
         except (WebSocketDisconnect, RuntimeError):
-            pass
+            _LOGGER.debug("Playback WS disconnected")
         finally:
             hb_task.cancel()
             hub._clients.discard(websocket)

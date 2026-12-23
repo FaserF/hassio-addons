@@ -30,6 +30,7 @@ from .routes_auth_helpers import (
     request_base_url,
     sanitize_redirect_after,
 )
+from .routes_tv_pair import build_tv_pair_router
 from .tv_pairing import NativeAuthHandoffStore, TvPairingStore
 
 if TYPE_CHECKING:
@@ -50,6 +51,7 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
     router = APIRouter()
     tv_pairing = TvPairingStore()
     native_handoff = NativeAuthHandoffStore()
+    router.include_router(build_tv_pair_router(state, tv_pairing))
 
     def _guest_enabled() -> bool:
         fn = getattr(state, "effective_guest_mode_enabled", None)
@@ -243,6 +245,8 @@ def build_auth_router(state: MediaHubState) -> APIRouter:
             "status": "approved",
             "user_id": principal.user_id,
             "display_name": principal.display_name,
+            "role": principal.role,
+            "access_token": device_token,
             "device_token": device_token,
         }
 
