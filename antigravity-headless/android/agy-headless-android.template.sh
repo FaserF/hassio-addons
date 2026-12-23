@@ -271,14 +271,14 @@ fi
 REL_DIR="${AGY_INSTALL_ROOT}/releases/${AGY_VERSION}"
 mkdir -p "${REL_DIR}" "${AGY_ETC_DIR}" "${AGY_RUN_DIR}/locks" "${AGY_WORKSPACE_DIR}"
 
-# Extract payload below marker
-MARKER_LINE="$(awk '/^__AGY_PAYLOAD_BELOW__$/ {print NR + 1; exit}' "$0")"
+# Extract base64-encoded payload below marker (UTF-8 / ShellCheck clean)
+MARKER_LINE="$(awk '/^# __AGY_PAYLOAD_BELOW__$/ {print NR + 1; exit}' "$0")"
 if [[ -z "${MARKER_LINE}" ]]; then
 	log_event ERR "Missing payload marker in installer"
 	exit 1
 fi
 TMP_PAYLOAD="${AGY_RUN_DIR}/payload.tar.gz"
-tail -n +"${MARKER_LINE}" "$0" >"${TMP_PAYLOAD}"
+tail -n +"${MARKER_LINE}" "$0" | sed 's/^# //' | base64 -d >"${TMP_PAYLOAD}"
 ACTUAL_SHA="$(sha256sum "${TMP_PAYLOAD}" | awk '{print $1}')"
 if [[ "${ACTUAL_SHA}" != "${AGY_PAYLOAD_SHA256}" ]]; then
 	rm -f "${TMP_PAYLOAD}"
@@ -366,4 +366,4 @@ fi
 
 log_event OK "agy-headless v${AGY_VERSION} installed cleanly at ${AGY_INSTALL_ROOT}/current"
 exit 0
-__AGY_PAYLOAD_BELOW__
+# __AGY_PAYLOAD_BELOW__

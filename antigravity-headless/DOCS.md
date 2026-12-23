@@ -4,7 +4,7 @@ Based on [`yottabit42/antigravity_headless`](https://github.com/yottabit42/antig
 
 ## Features
 
-- Runs `agy --remote-control` inside a persistent `tmux` session named `agy`.
+- Runs `agy --remote-control` inside a persistent `tmux` session named `agy` with centralized naming via `AGY_REMOTE_NAME` (precedence: explicit env / persisted `remote_name` → canonical node map → smart auto-naming; rename live via `POST /api/node/rename`).
 - Home Assistant Ingress (and Standalone Docker `:7681`) serves `ttyd` attached to `tmux` (`agy-attach`) with an automatic sign-in wizard when no Google account is authenticated.
 - **100% Local Telemetry via [`blx10/AGY-Context-Plugin`](https://github.com/blx10/AGY-Context-Plugin)**: Uses Bun (or Node.js 24 LTS fallback) + local SQLite/transcripts + official `agy usage --json` without direct Google API scraping.
 - **5-Layer Token & Prompt-Cache Protection via [`zackruce/antigravity-token-guard`](https://github.com/zackruce/antigravity-token-guard)**: Automatically installs fail-open `PreInvocation`/`PreToolUse` hooks, `outline.py` & `run_bounded.py`, global `atg` CLI (`atg report`, `atg doctor`, `atg test`), and a 15-minute `idle_compact.py` cron job while preserving `AGY-Context-Plugin` statusLine and full-resolution Vision inputs.
@@ -48,8 +48,16 @@ Onboard an Android 17+ smartphone autonomously via ADB (checks battery safety, p
 bash antigravity-headless/android/adb-onboard.sh \
   --serial <DEVICE_SERIAL> \
   --ha-url "https://your-ha-instance.example" \
-  --cluster-token "<AGY_CLUSTER_TOKEN>"
+  --cluster-token "<AGY_CLUSTER_TOKEN>" \
+  --adb-proxy-ssh <LAN_HOST> \
+  --adb-fallback-host <TAILNET_HOST>
 ```
+
+Android node features (`agy-ctl` + socket-activatable `:7681` API `agy_android_api.py`):
+
+- **OTA & CLI Updates**: `agy-ctl update --apply|--dry-run` (headless bundle OTA with SHA-256 verify, atomic `current` symlink swap, rollback) and `agy-ctl update-cli` / `check-update --auto-install`.
+- **Autodiscovery & Bootstrap**: Publishes `_agy-headless._tcp.local.` via mDNS (`avahi-publish-service`) for zero-config Home Assistant discovery (`cluster_enabled=false` by default). Supports generic `--default-repo <owner/repo>`, `--remote-name <NAME>`, `--auto-discover-ha`, `--cluster-enabled`, and `--clean-chats`.
+- **Battery-Saver Defaults**: `CPUQuota=30%` on battery (`25%` at `>=40°C`), `300s` battery / `1200s` charging idle timeout, `20%` critical battery shutdown, `120s` watchdog timer (`AccuracySec=30s`), and idle background quota probing disabled.
 
 Full integration reference (Reverse-WS `/api/agy_headless/ws/node`, `agy-ctl join`, `agy-phone`, `sleeping_idle`, and `agy_headless.wake_node`): [`FaserF/ha-agy-headless/docs/android17-avf.md`](https://github.com/FaserF/ha-agy-headless/blob/main/docs/android17-avf.md).
 

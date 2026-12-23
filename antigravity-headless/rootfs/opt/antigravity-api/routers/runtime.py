@@ -487,12 +487,8 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                     if not acp.active_session_id:
                         await acp.new_session()
                     await acp.send_prompt(text=prompt, images=msg.get("images") or [])
-            elif action == "cancel":
-                if acp.connected and acp.active_session_id:
-                    if hasattr(acp, "cancel_turn"):
-                        await acp.cancel_turn()
-                    else:
-                        await acp.cancel()
+            elif action == "cancel" and acp.connected and acp.active_session_id:
+                await (acp.cancel_turn() if hasattr(acp, "cancel_turn") else acp.cancel())
     except WebSocketDisconnect:
         pass
     except Exception as exc:

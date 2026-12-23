@@ -11,10 +11,12 @@ templates, then emits:
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import io
 import json
 import tarfile
+import textwrap
 from pathlib import Path
 from typing import Any
 
@@ -172,12 +174,22 @@ def compile_release(output_dir: Path) -> tuple[Path, Path]:
 
     output_dir.mkdir(parents=True, exist_ok=True)
     out_sh = output_dir / "agy-headless-android.sh"
-    out_bytes = header.rstrip("\n").encode() + f"\n{PAYLOAD_MARKER}\n".encode() + payload
-    # Keep only a single marker line right before binary payload.
-    marker_token = f"{PAYLOAD_MARKER}\n".encode()
-    first_idx = out_bytes.find(marker_token)
-    if first_idx != -1 and out_bytes.find(marker_token, first_idx + 1) != -1:
-        out_bytes = header.encode() + payload
+    payload_b64 = "\n".join(
+        f"# {line}" for line in textwrap.wrap(base64.b64encode(payload).decode("ascii"), width=76)
+    )
+    out_bytes = (
+        header.replace(PAYLOAD_MARKER, f"# {PAYLOAD_MARKER}").rstrip("\n")
+        + f"\n# {PAYLOAD_MARKER}\n"
+        + payload_b64
+        + "\n"
+    ).encode("utf-8")
+    # Keep only a single marker line right before base64 payload.
+    marker_token = f"# {PAYLOAD_MARKER}\n"
+    text_out = out_bytes.decode("utf-8")
+    first_idx = text_out.find(marker_token)
+    if first_idx != -1 and text_out.find(marker_token, first_idx + 1) != -1:
+        text_out = header.replace(PAYLOAD_MARKER, f"# {PAYLOAD_MARKER}").rstrip("\n") + "\n" + payload_b64 + "\n"
+        out_bytes = text_out.encode("utf-8")
     out_sh.write_bytes(out_bytes)
     try:
         out_sh.chmod(0o755)

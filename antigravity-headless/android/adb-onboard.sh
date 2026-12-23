@@ -94,7 +94,7 @@ fi
 BAT_RAW="$("${ADB_CMD[@]}" shell "dumpsys battery | grep -E 'level|powered'" 2>/dev/null || true)"
 BAT_PCT="$(printf '%s\n' "${BAT_RAW}" | awk -F: '/level:/ {gsub(/[^0-9]/,"",$2); print $2; exit}')"
 CHARGING="false"
-printf '%s\n' "${BAT_RAW}" | grep -qE "(AC|USB|Wireless|Dock) powered: true" && CHARGING="true"
+grep -qE "(AC|USB|Wireless|Dock) powered: true" <<<"${BAT_RAW}" && CHARGING="true"
 
 log INFO "Target battery=${BAT_PCT:-unknown}% charging=${CHARGING}"
 if [[ -n "${BAT_PCT:-}" && "${CHARGING}" == "false" ]] && ((BAT_PCT < MIN_BATTERY_PCT)); then
