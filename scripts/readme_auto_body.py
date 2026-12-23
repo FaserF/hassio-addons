@@ -72,12 +72,7 @@ def build_auto_body(
             "2. Install and start the add-on, then open the Web UI via Ingress or configured port."
         )
     else:
-        qs_text = (
-            "```bash\n"
-            f"git clone https://github.com/{repo_slug}.git\n"
-            f"cd {repo_name}\n"
-            "```"
-        )
+        qs_text = f"```bash\ngit clone https://github.com/{repo_slug}.git\ncd {repo_name}\n```"
     sections.append(f"## 🚀 Quickstart\n\n{qs_text}")
 
     # 4. Configuration Table
@@ -108,7 +103,9 @@ def build_auto_body(
     if ha.get("services") or info["api_routes"]:
         extra_lines: list[str] = []
         if ha.get("services"):
-            extra_lines.append("**Home Assistant Services:** " + ", ".join(f"`{ha['domain']}.{s}`" for s in ha["services"]))
+            extra_lines.append(
+                "**Home Assistant Services:** " + ", ".join(f"`{ha['domain']}.{s}`" for s in ha["services"])
+            )
         if info["api_routes"]:
             extra_lines.append("**HTTP Routes:** " + ", ".join(f"`{r}`" for r in info["api_routes"][:15]))
         sections.append("## 🔌 Services & Endpoints\n\n" + "\n\n".join(extra_lines))
@@ -120,9 +117,7 @@ def build_auto_body(
     ]
     if info["connectors"]:
         for conn in info["connectors"]:
-            conn_lines.append(
-                f"| **{conn['name']}** | `{conn['protocol']}` | {conn['description']} |"
-            )
+            conn_lines.append(f"| **{conn['name']}** | `{conn['protocol']}` | {conn['description']} |")
     else:
         conn_lines.append(
             "| **FaserF Repo Template** | `github-actions` | Standardized CI, releases, security scanning & parity checks |"
