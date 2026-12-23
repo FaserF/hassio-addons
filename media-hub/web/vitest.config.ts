@@ -8,6 +8,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     exclude: ["e2e/**", "node_modules/**", "dist/**"],
+    server: { deps: { inline: [/^@faserf\//] } },
   },
   resolve: {
     alias: {
