@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SecretTokenField } from "../shared/addon_ui/SecretTokenField";
+import { SecretTokenField } from "@faserf/addon-ui";
 
 export interface VaultEntryView {
   provider: string;

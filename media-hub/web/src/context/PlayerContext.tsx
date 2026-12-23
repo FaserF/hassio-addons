@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { usePlaybackSocketSync } from "../lib/usePlaybackSocketSync";
-import type { ConnectionPhase } from "../shared/ui-core/media-connector";
+import type { ConnectionPhase } from "@faserf/ui-core/media-connector";
 import {
   BASE,
   apiFetch,

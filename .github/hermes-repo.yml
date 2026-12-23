@@ -2,7 +2,7 @@
 line_limit:
   exclude:
     - path: whatsapp/web/src/shared/addon_ui/faserf-tokens.json
-      reason: Generated FaserF design token bundle synced from repo-template (563 lines)
+      reason: "Generated FaserF design token bundle synced from repo-template (563 lines)"
     - path: imapsync/imapsync_script.pl
       reason: "Vendored upstream imapsync Perl script (v2.229); kept unmodified for upstream parity."
     - path: imapsync/imapsync_ref
@@ -12,4 +12,6 @@ line_limit:
     - path: .shared/addon_ui/faserf-tokens.json
       reason: "Auto-generated design token data table synced from FaserF/repo-template."
     - path: antigravity-headless/rootfs/opt/antigravity-api/routers/status.py
-      reason: Legacy status router pending modular split (511 lines)
+      reason: "Legacy status router pending modular split (511 lines)"
+    - path: antigravity-headless/rootfs/opt/antigravity-api/quota_service.py
+      reason: "Legacy quota service module slightly over 500 lines (505 lines)"

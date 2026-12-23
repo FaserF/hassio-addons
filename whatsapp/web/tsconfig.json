@@ -12,16 +12,7 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "strict": true,
-    "baseUrl": ".",
-    "typeRoots": ["./node_modules/@types"],
-    "paths": {
-      "@shared/*": ["./src/shared/addon_ui/*"],
-      "@faserf/pwa-core": ["./src/shared/pwa-core/index.ts"],
-      "@faserf/ui-core": ["./src/shared/ui-core/pure.ts"],
-      "@faserf/ui-core/theme": ["./src/shared/ui-core/theme.ts"],
-      "framer-motion": ["./node_modules/framer-motion"],
-      "lucide-react": ["./node_modules/lucide-react"]
-    }
+    "typeRoots": ["./node_modules/@types"]
   },
   "include": ["src"]
 }

@@ -125,6 +125,14 @@ def record_peer_snapshot(snapshot: dict[str, Any]) -> None:
             merge_peer_quotas(peer_quotas, max_age_sec=300)
         except ImportError:
             LOG.debug("quota_cache_store unavailable; peer quotas kept in memory only")
+    peer_events = snapshot.get("account_events")
+    if isinstance(peer_events, list) and peer_events:
+        try:
+            from account_events import merge_peer_events
+
+            merge_peer_events(peer_events)
+        except ImportError:
+            LOG.debug("account_events unavailable; peer events kept in memory only")
 
 
 def get_cluster_summary() -> dict[str, Any]:
@@ -168,7 +176,15 @@ def sync_with_peers(local_state: dict[str, Any]) -> dict[str, Any]:
     """Push local cached quota/busy metadata to peers and collect their cached states (zero CLI calls)."""
     peers = _load_peers()
     results: dict[str, Any] = {}
-    payload = json.dumps({"node_id": NODE_ID, "ts": int(time.time()), **local_state}).encode("utf-8")
+    outbound = {"node_id": NODE_ID, "ts": int(time.time()), **local_state}
+    if "account_events" not in outbound:
+        try:
+            from account_events import list_account_events
+
+            outbound["account_events"] = list_account_events(limit=40)
+        except ImportError:
+            pass
+    payload = json.dumps(outbound).encode("utf-8")
     for peer in peers:
         headers = {"Content-Type": "application/json"}
         if peer.get("api_token"):

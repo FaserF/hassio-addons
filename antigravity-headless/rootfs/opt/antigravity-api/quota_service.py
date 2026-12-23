@@ -462,6 +462,7 @@ def switch_active_account(email: str) -> dict[str, Any]:
     if not src.is_file():
         return {"ok": False, "error": f"Account not found: {target_email}"}
     try:
+        prev_em = extract_account_email(_read_json(OAUTH_FILE)) if OAUTH_FILE.is_file() else ""
         OAUTH_FILE.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile("w", dir=str(OAUTH_FILE.parent), delete=False, encoding="utf-8") as tmp:
             tmp.write(src.read_text(encoding="utf-8"))
@@ -471,6 +472,10 @@ def switch_active_account(email: str) -> dict[str, Any]:
         with _CACHE_LOCK:
             _QUOTA_CACHE.pop(target_email, None)
         _persist_cache()
+        if prev_em != target_email:
+            from account_events import record_account_event
+
+            record_account_event("account_switch", from_email=prev_em, to_email=target_email, reason="switch")
         return {"ok": True, "active_account": target_email}
     except OSError as exc:
         return {"ok": False, "error": str(exc)}

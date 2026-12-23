@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { BookOpen, Download, ExternalLink, FileText, Info, Terminal, Trash2 } from "lucide-react";
-import { AboutModal, ChangelogModal, CopyableCell, GlassCard } from "@shared/index";
+import { AboutModal, ChangelogModal, CopyableCell, GlassCard } from "@faserf/addon-ui";
 import { apiFetch, getBasePath } from "../lib/api";
 import type { DashboardData, LogEntry } from "../lib/types";
 

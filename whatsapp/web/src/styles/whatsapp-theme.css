@@ -1,9 +1,7 @@
 @import "tailwindcss";
-@import "@shared/faserf-tokens.css";
-@import "@shared/faserf-themes.css";
-@import "@shared/faserf-base.css";
-
-@source "../../../../.shared/addon_ui";
+@import "@faserf/tokens/tokens.css";
+@import "@faserf/tokens/themes.css";
+@import "@faserf/tokens/base.css";
 
 :root,
 [data-faserf-theme="dark"],

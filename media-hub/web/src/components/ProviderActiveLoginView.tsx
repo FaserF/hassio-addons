@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import { Cookie, Monitor, X } from "lucide-react";
-import { NonLinearLoader } from "../shared/addon_ui";
+import { NonLinearLoader } from "@faserf/addon-ui";
 
 interface ProviderActiveLoginViewProps {
   activeProvider: "spotify" | "youtube_music";

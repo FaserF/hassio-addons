@@ -48,9 +48,9 @@ COPY . .
         fi
 
 # 5. Build React Add-on UI (if web/ exists) & Setup App
-RUN \
+RUN --mount=type=secret,id=NODE_AUTH_TOKEN \
     if [ -d "web" ] && [ -f "web/package.json" ]; then \
-        cd web && npm install --no-audit --no-fund && npm run build && cd ..; \
+        cd web && NODE_AUTH_TOKEN="$(cat /run/secrets/NODE_AUTH_TOKEN 2>/dev/null || true)" npm install --no-audit --no-fund --legacy-peer-deps && npm run build && cd ..; \
     fi && \
     if [ -d "app" ]; then \
         mv app/* ./; \

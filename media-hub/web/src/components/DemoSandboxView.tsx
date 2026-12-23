@@ -4,10 +4,10 @@ import { applyEqPreset, buildDefaultAudioLabConfig, type AudioLabConfig } from "
 import { computeBassSwap } from "../audio/smartDjAnalyzer";
 import { startDemoDualStemSynth, type DemoSynthHandle } from "../lib/demoAudioSynth";
 import { DEMO_TRACKS } from "../lib/demoBackend";
-import { EqualizerBars } from "../shared/addon_ui/EqualizerBars";
-import { FloatingDock } from "../shared/addon_ui/FloatingDock";
-import { MeshBackdrop } from "../shared/addon_ui/MeshBackdrop";
-import { SecretTokenField } from "../shared/addon_ui/SecretTokenField";
+import { EqualizerBars } from "@faserf/addon-ui";
+import { FloatingDock } from "@faserf/addon-ui";
+import { MeshBackdrop } from "@faserf/addon-ui";
+import { SecretTokenField } from "@faserf/addon-ui";
 import { AudioLabPanel, SignalPathBadge } from "./AudioLabPanel";
 import { KaraokeLyricsView } from "./KaraokeLyricsView";
 import { ShowcaseViewportSwitcher } from "./ShowcaseViewportSwitcher";

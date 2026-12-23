@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { BASE, type TrackInfoEntry, type TrackItem } from "../lib/api";
 import { MeshBackdrop } from "./MeshBackdrop";
-import { FASERF_SPRINGS } from "../shared/ui-core/motion";
+import { FASERF_SPRINGS } from "@faserf/ui-core/motion";
 
 interface Props {
   open: boolean;

@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
-import { createFaserfPwaConfig } from "./src/shared/pwa-core/vite-pwa-preset";
+import { createFaserfPwaConfig } from "@faserf/pwa-core";
 
 const pwaBase = createFaserfPwaConfig({
   name: "WhatsApp Gateway",
@@ -55,10 +55,6 @@ export default defineConfig({
   base: "./",
   resolve: {
     alias: {
-      "@shared": path.resolve(__dirname, "src/shared/addon_ui"),
-      "@faserf/pwa-core": path.resolve(__dirname, "src/shared/pwa-core"),
-      "@faserf/ui-core/theme": path.resolve(__dirname, "src/shared/ui-core/theme.ts"),
-      "@faserf/ui-core": path.resolve(__dirname, "src/shared/ui-core/pure.ts"),
       react: path.resolve(__dirname, "node_modules/react"),
       "react-dom": path.resolve(__dirname, "node_modules/react-dom"),
       "framer-motion": path.resolve(__dirname, "node_modules/framer-motion"),

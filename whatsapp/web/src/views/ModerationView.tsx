@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Save, Shield } from "lucide-react";
-import { GlassCard, InfoTooltip, SettingRow, SettingsSection, SettingToggle } from "@shared/index";
+import { GlassCard, InfoTooltip, SettingRow, SettingsSection, SettingToggle } from "@faserf/addon-ui";
 import { apiFetch } from "../lib/api";
 import { ModerationSubTabs, type ModSubTab } from "./moderation/ModerationSubTabs";
 import { ModerationForms, type GroupModConfig } from "./moderation/ModerationForms";
