@@ -209,3 +209,12 @@ configuration:
   thermal_throttle_c:
     name: Thermisches Drosselungslimit (°C)
     description: Temperaturgrenze in Grad Celsius, ab der die CPU-Drosselung aktiviert wird.
+  mcp_enabled:
+    name: Integrierten MCP-Server aktivieren
+    description: Optionaler Streamable-HTTP-MCP-Server unter /api/mcp (standardmäßig deaktiviert).
+  mcp_api_token:
+    name: MCP-API-Token
+    description: Dediziertes Bearer-/?token=-Secret zum Schutz von /api/mcp (wird bei Aktivierung automatisch erzeugt, wenn leer).
+  mcp_read_only:
+    name: MCP-Schreibschutzmodus
+    description: Blendet schreibende MCP-Tools aus und blockiert sie bei Aktivierung.

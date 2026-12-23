@@ -100,6 +100,9 @@ options:
   quotanap_carbon_burn_rate_pct_hr: 45
   quotanap_max_turn_pct: 8
   quotanap_auto_git_wip: true
+  mcp_enabled: false
+  mcp_api_token: ""
+  mcp_read_only: false
 schema:
   auto_start_remote_control: "bool"
   auto_start_on_boot: "bool?"
@@ -173,4 +176,7 @@ schema:
   quotanap_carbon_burn_rate_pct_hr: "int(5,500)?"
   quotanap_max_turn_pct: "int(1,100)?"
   quotanap_auto_git_wip: "bool?"
+  mcp_enabled: "bool?"
+  mcp_api_token: "password?"
+  mcp_read_only: "bool?"
 image: "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}"

@@ -14,7 +14,16 @@ from pydantic import BaseModel
 logger = logging.getLogger("antigravity.auth")
 
 _PUBLIC_PATHS = frozenset(
-    {"/health", "/api/health", "/auth/status", "/auth/login", "/auth/logout", "/auth/oidc/login", "/auth/oidc/callback"}
+    {
+        "/health",
+        "/api/health",
+        "/api/mcp",
+        "/auth/status",
+        "/auth/login",
+        "/auth/logout",
+        "/auth/oidc/login",
+        "/auth/oidc/callback",
+    }
 )
 _INTERNAL_PEER_PATHS = frozenset(
     {

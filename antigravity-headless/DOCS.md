@@ -129,3 +129,19 @@ action:
         👤 Active: {{ states('sensor.antigravity_headless_active_account') }} ({{ states('sensor.antigravity_headless_gemini_quota') }}%)
         📊 Healthy Pool: {{ states('sensor.antigravity_headless_healthy_accounts') }}
 ```
+
+---
+
+## Built-in Opt-In MCP Server (`/api/mcp`)
+
+Enable the standardized Streamable HTTP MCP server (`faserf-addon-sdk`, JSON-RPC 2.0) by setting:
+
+```yaml
+mcp_enabled: true
+mcp_api_token: "" # Auto-generated in /data/.mcp_api_token when empty
+mcp_read_only: false
+```
+
+- When `mcp_enabled: false` (default), `/api/mcp` returns HTTP `404`.
+- Authenticate requests with `Authorization: Bearer <token>` or `?token=<token>`.
+- Exposed tools cover node health (`agy_get_health_status`), quota status & ready ETAs (`agy_get_quota_status`, `agy_probe_quota`), accounts (`agy_list_accounts`, `agy_switch_account`, `agy_cluster_sync_accounts`, `agy_get_auto_switch_diagnostics`), sessions & dispatch (`agy_list_sessions`, `agy_resume_task`, `agy_run_prompt`), Scrum (`agy_list_scrum_tasks`, `agy_scrum_action`), and QuotaNap (`agy_get_quotanap_status`, `agy_quotanap_control`).
