@@ -2,10 +2,20 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
 from readme_introspect import introspect_repo
+
+_BARE_URL_RE = re.compile(r"(?<![`(\[<])(https?://[^\s|`>)\]]+)")
+_BARE_EMAIL_RE = re.compile(r"(?<![`\w.+\-])([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})(?![`\w])")
+
+
+def _sanitize_md_text(text: str) -> str:
+    """Wrap bare HTTP(S) URLs and email addresses in backticks to satisfy MD034."""
+    text = _BARE_URL_RE.sub(lambda m: f"`{m.group(1)}`", text)
+    return _BARE_EMAIL_RE.sub(lambda m: f"`{m.group(1)}`", text)
 
 __version__ = "1.0.0"
 
@@ -72,7 +82,12 @@ def build_auto_body(
             "2. Install and start the add-on, then open the Web UI via Ingress or configured port."
         )
     else:
-        qs_text = f"```bash\ngit clone https://github.com/{repo_slug}.git\ncd {repo_name}\n```"
+        qs_text = (
+            "```bash\n"
+            f"git clone https://github.com/{repo_slug}.git\n"
+            f"cd {repo_name}\n"
+            "```"
+        )
     sections.append(f"## 🚀 Quickstart\n\n{qs_text}")
 
     # 4. Configuration Table
@@ -87,7 +102,7 @@ def build_auto_body(
             "| :--- | :--- | :--- | :--- |",
         ]
         for row in rows:
-            desc = row["description"].replace("|", "\\|").replace("\n", " ")
+            desc = _sanitize_md_text(row["description"].replace("|", "\\|").replace("\n", " "))
             table.append(f"| `{row['key']}` | `{row['scope']}` | `{row['type']}` | {desc} |")
         cfg_text = "\n".join(table)
     elif info["cli_flags"]:
@@ -103,9 +118,7 @@ def build_auto_body(
     if ha.get("services") or info["api_routes"]:
         extra_lines: list[str] = []
         if ha.get("services"):
-            extra_lines.append(
-                "**Home Assistant Services:** " + ", ".join(f"`{ha['domain']}.{s}`" for s in ha["services"])
-            )
+            extra_lines.append("**Home Assistant Services:** " + ", ".join(f"`{ha['domain']}.{s}`" for s in ha["services"]))
         if info["api_routes"]:
             extra_lines.append("**HTTP Routes:** " + ", ".join(f"`{r}`" for r in info["api_routes"][:15]))
         sections.append("## 🔌 Services & Endpoints\n\n" + "\n\n".join(extra_lines))
@@ -117,7 +130,9 @@ def build_auto_body(
     ]
     if info["connectors"]:
         for conn in info["connectors"]:
-            conn_lines.append(f"| **{conn['name']}** | `{conn['protocol']}` | {conn['description']} |")
+            conn_lines.append(
+                f"| **{conn['name']}** | `{conn['protocol']}` | {_sanitize_md_text(conn['description'])} |"
+            )
     else:
         conn_lines.append(
             "| **FaserF Repo Template** | `github-actions` | Standardized CI, releases, security scanning & parity checks |"
@@ -130,7 +145,7 @@ def build_auto_body(
     if isinstance(ts_override, list) and ts_override:
         ts_lines.extend(f"- {item}" for item in ts_override)
     elif ha.get("errors"):
-        ts_lines.extend(f"- {err}" for err in ha["errors"])
+        ts_lines.extend(f"- {_sanitize_md_text(err)}" for err in ha["errors"])
     else:
         ts_lines.extend(
             [
