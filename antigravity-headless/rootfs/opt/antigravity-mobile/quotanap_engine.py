@@ -254,7 +254,10 @@ class QuotaNapEngine:
 
         self.state.burn_rate_pct_per_hr = compute_ols_burn_rate(self.state.samples, self.cfg.min_velocity_window_secs)
         self.state.dynamic_red_floor_pct = round(
-            max(self.cfg.static_red_pct, self.state.last_turn_delta_pct * self.cfg.spike_runway_multiplier),
+            min(
+                100.0,
+                max(self.cfg.static_red_pct, self.state.last_turn_delta_pct * self.cfg.spike_runway_multiplier),
+            ),
             2,
         )
 

@@ -65,3 +65,10 @@ def test_quotanap_poll_error_backoff_and_handoff_schema(tmp_path: Path) -> None:
     assert data["goal"] == "Ship UI"
     assert data["next_action"] == "Verify Playwright"
     assert data["completed"] is False
+
+
+def test_quotanap_dynamic_floor_clamped_to_100(tmp_path: Path) -> None:
+    eng = QuotaNapEngine(tmp_path)
+    eng.record_quota_sample(remaining_5h_pct=100.0, remaining_weekly_pct=100.0, now=100.0)
+    s = eng.record_quota_sample(remaining_5h_pct=0.0, remaining_weekly_pct=0.0, now=200.0)
+    assert s.dynamic_red_floor_pct == 100.0
