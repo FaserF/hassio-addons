@@ -1,5 +1,5 @@
 name: "Home Assistant Test Instance"
-version: "1.4.0"
+version: "1.4.1"
 slug: "ha_test_instance"
 image: ghcr.io/faserf/hassio-addons-ha_test_instance-{arch}
 description: "A standalone Home Assistant Core instance (beta-ready) with isolated prod-to-dev sync, MariaDB support, and dev control API."
@@ -20,6 +20,7 @@ services:
 ingress: true
 ingress_port: 8123
 hassio_api: true
+hassio_role: manager
 init: false
 options:
   log_level: "info"

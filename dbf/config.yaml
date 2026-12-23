@@ -1,5 +1,5 @@
 name: "DBF (DB-Infoscreen)"
-version: "1.1.18"
+version: "1.1.19"
 slug: "dbf"
 description: "Railway departure display (formerly db-fakescreen) as a Home Assistant App."
 url: "https://github.com/FaserF/ha-db_infoscreen"
@@ -23,7 +23,7 @@ ports_description:
   8092/tcp: "Web Interface (Required for HA App integration, not needed for Ingress)"
 options:
   log_level: info
-  workers: 0
+  workers: 2
   worker_accepts: 1000
   worker_clients: 100
   worker_spare: 1

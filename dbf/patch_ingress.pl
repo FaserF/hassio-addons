@@ -22,6 +22,13 @@ my $hook_code = <<'EOF';
 	{
 		no warnings 'redefine';
 		no strict 'refs';
+		if (my $orig_rej = Mojo::Promise->can('_unhandled_rejection')) {
+			*Mojo::Promise::_unhandled_rejection = sub {
+				my ($self, @reason) = @_;
+				return if defined $reason[0] && "$reason[0]" =~ /Transaction already destroyed/;
+				return $self->$orig_rej(@reason);
+			};
+		}
 		for my $method (qw(render redirect_to respond_to rendered finish)) {
 			my $orig = Mojolicious::Controller->can($method) or next;
 			*{"Mojolicious::Controller::$method"} = sub {
