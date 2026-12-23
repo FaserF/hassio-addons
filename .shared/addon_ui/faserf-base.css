@@ -1,0 +1,170 @@
+/* FaserF Base Layer v6.0.0 (@layer faserf.base) */
+@layer faserf.base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    color-scheme: light dark;
+    font-family: var(--faserf-font-sans);
+    line-height: var(--faserf-leading-normal);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+    overflow-x: clip;
+    background-color: var(--faserf-bg);
+    color: var(--faserf-text);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    overflow-x: clip;
+    background-color: var(--faserf-bg);
+    color: var(--faserf-text);
+    font-family: var(--faserf-font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  img,
+  picture,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* Accessible focus ring — works in standard and forced-colors modes */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--faserf-focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  select option {
+    background-color: var(--faserf-surface);
+    color: var(--faserf-text);
+  }
+
+  /* Viewport height & safe-area helpers */
+  .faserf-dvh {
+    min-height: 100dvh;
+  }
+
+  .faserf-dvh-exact {
+    height: 100dvh;
+  }
+
+  .faserf-safe-area {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+
+  .faserf-safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .faserf-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .faserf-num,
+  .faserf-tabular {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+  }
+
+  .faserf-glass-refractive {
+    background: var(--faserf-glass-surface-2, var(--faserf-glass-bg));
+    border: 1px solid var(--faserf-glass-border);
+    border-top-color: var(--faserf-glass-specular, var(--faserf-glass-border-strong));
+    border-left-color: var(--faserf-glass-specular, var(--faserf-glass-border-strong));
+    box-shadow: inset 1px 1px 0 var(--faserf-glass-highlight), var(--faserf-shadow-2);
+    backdrop-filter: var(--faserf-glass-blur);
+    -webkit-backdrop-filter: var(--faserf-glass-blur);
+  }
+
+  /* Density tokens (comfortable default | compact) */
+  :root,
+  [data-density="comfortable"],
+  [data-faserf-density="comfortable"] {
+    --faserf-density-pad: var(--faserf-space-md, 1rem);
+    --faserf-density-gap: var(--faserf-space-sm, 0.75rem);
+    --faserf-density-row: 3.25rem;
+  }
+
+  [data-density="compact"],
+  [data-faserf-density="compact"] {
+    --faserf-density-pad: 0.625rem;
+    --faserf-density-gap: var(--faserf-space-xs, 0.5rem);
+    --faserf-density-row: 2.5rem;
+  }
+
+  /* Accessible minimum tap target (44x44px) */
+  .faserf-tap-target {
+    min-width: var(--faserf-tap-min);
+    min-height: var(--faserf-tap-min);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--faserf-text-muted) 35%, transparent);
+    border-radius: var(--faserf-radius-full);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklch, var(--faserf-text-muted) 60%, transparent);
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    .faserf-glass {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+  }
+}
