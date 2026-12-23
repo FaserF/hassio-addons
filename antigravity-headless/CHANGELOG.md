@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.5.0 (2026-12-23)
+
+### ✨ New Features
+
+- **antigravity-headless:** Centralize remote naming, Android OTA/power-save/autodiscovery, and bump to 1.5.0 ([07267cb1f](https://github.com/FaserF/hassio-addons/commit/07267cb1f))
+- **antigravity-headless:** Add local zero-API account events, overview API, and cluster event sync ([44b733edd](https://github.com/FaserF/hassio-addons/commit/44b733edd))
+- **antigravity-headless:** Add native Android 17 AVF installer, ADB onboarding, cluster_sync daemon & CLI version check ([743d8e879](https://github.com/FaserF/hassio-addons/commit/743d8e879))
+- **antigravity-headless:** Auto-refresh FaserF Dark v3 live mascot scene on startup ([83a3d6a06](https://github.com/FaserF/hassio-addons/commit/83a3d6a06))
+- **antigravity-headless:** Default FaserF Dark v2 theme with opt-out and restart auto-update ([5136425c1](https://github.com/FaserF/hassio-addons/commit/5136425c1))
+- **antigravity-headless:** Integrate tokrim, FaserF Dark theme, and Renovate tracking ([d4feef607](https://github.com/FaserF/hassio-addons/commit/d4feef607))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Disable agy -p ok ToS probe for zero-token local checks ([00db3af45](https://github.com/FaserF/hassio-addons/commit/00db3af45))
+- **antigravity-headless:** Clamp dynamic_red_floor_pct to 100.0 ([d2e4ff8c9](https://github.com/FaserF/hassio-addons/commit/d2e4ff8c9))
+- **antigravity-headless:** Read OmniRoute/AGX fallback from options.json in agy wrapper ([49b47be1c](https://github.com/FaserF/hassio-addons/commit/49b47be1c))
+- **antigravity-headless:** Fix E402 import order and add missing EN/DE translations ([c874ed37f](https://github.com/FaserF/hassio-addons/commit/c874ed37f))
+- **antigravity-headless:** Resolve ShellCheck SC2337 in entrypoint.sh ([4194c9cd7](https://github.com/FaserF/hassio-addons/commit/4194c9cd7))
+- **addons:** Add missing EntraMirror OIDC translations and serialize agy usage probes ([8464275ad](https://github.com/FaserF/hassio-addons/commit/8464275ad))
+
+### 📚 Documentation
+
+- **docs:** Fix markdownlint blank lines and move fastapi import below skip ([af7aca01e](https://github.com/FaserF/hassio-addons/commit/af7aca01e))
+
+### ♻️ Code Improvements
+
+- **update:** Unify companion integration installer and release cache ([9e70ce66b](https://github.com/FaserF/hassio-addons/commit/9e70ce66b))
+
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([339b149b2](https://github.com/FaserF/hassio-addons/commit/339b149b2))
+- **sync:** Integrate local WIP (.shared, media-hub, antigravity-headless, wiki.js3 cleanup) ([#1619](https://github.com/FaserF/hassio-addons/issues/1619)) ([43112a1ea](https://github.com/FaserF/hassio-addons/commit/43112a1ea))
+
 ## 1.4.0 (2026-12-22)
 
 ### ✨ New Features
