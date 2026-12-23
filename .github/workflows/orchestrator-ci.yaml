@@ -357,7 +357,9 @@ jobs:
             BUILD_ARCH=amd64
             BUILD_FROM=${{ steps.prep.outputs.build_from }}
             REQUIRE_PREBUILT=${{ steps.upstream_token.outputs.token != '' && 'true' || 'false' }}
-          secrets: ${{ steps.upstream_token.outputs.token != '' && format('github_token={0}', steps.upstream_token.outputs.token) || '' }}
+          secrets: |
+            NODE_AUTH_TOKEN=${{ secrets.GH_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+            ${{ steps.upstream_token.outputs.token != '' && format('github_token={0}', steps.upstream_token.outputs.token) || '' }}
           cache-from: type=gha,scope=${{ matrix.App }}
           cache-to: type=gha,mode=max,scope=${{ matrix.App }},ignore-error=true
 
