@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Optional release tag in FaserF/ha-revera to attach archived APK to"
+        description: "Optional release tag in FaserF/ha-smarthome-launcher to attach archived APK to"
         type: string
         default: ""
 
@@ -45,6 +45,6 @@ jobs:
       artifact_name: "revera-aio-android-apk"
       gradle_version: "8.14.2"
       gradle_args: "-PBASE_URL=http://homeassistant.local:8198 -PVERSION_NAME=${{ needs.prepare-version.outputs.version_name }} -PVERSION_CODE=${{ needs.prepare-version.outputs.version_code }}"
-      sync_repo: "FaserF/ha-revera"
+      sync_repo: "FaserF/ha-smarthome-launcher"
       sync_tag: ${{ inputs.tag }}
     secrets: inherit

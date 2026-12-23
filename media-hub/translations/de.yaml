@@ -64,7 +64,7 @@ configuration:
     description: Protokollierungsstufe für Media Hub und QuickJS-Worker.
   auto_install_integration:
     name: Integration automatisch installieren
-    description: Installiert und aktualisiert automatisch die Integration FaserF/ha-revera.
+    description: Installiert und aktualisiert automatisch die Integration FaserF/ha-smarthome-launcher.
   github_token:
     name: GitHub-Token
     description: Optionales GitHub-Token für höhere API-Limits beim Abrufen von Extension-Repositories.

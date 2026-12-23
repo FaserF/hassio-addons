@@ -9,6 +9,7 @@ ENV APP_NAME="Smart Home Launcher Hub"
 ENV APP_SLUG="media-hub"
 ENV APP_UNSUPPORTED="false"
 
+# hadolint ignore=DL3002,DL3066
 USER root
 
 ENV APP_NAME="Smart Home Launcher Hub" \

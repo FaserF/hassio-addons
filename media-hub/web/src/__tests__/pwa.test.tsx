@@ -5,7 +5,7 @@ import { RightDrawer } from "../components/RightDrawer";
 import { StorePanel } from "../components/StoreAndProfile";
 
 describe("Revera Media Hub PWA components", () => {
-  it("lists all 6 README community plugins plus ha-revera in StorePanel", () => {
+  it("lists all 6 README community plugins plus ha-smarthome-launcher in StorePanel", () => {
     render(
       <StorePanel
         extensions={[]}
@@ -25,7 +25,7 @@ describe("Revera Media Hub PWA components", () => {
       "lossless-flac-myspoti",
       "youtubemusic-myspoti",
       "orpheon-fresh-home",
-      "ha-revera",
+      "ha-smarthome-launcher",
     ]) {
       expect(screen.getByText(new RegExp(label, "i"))).toBeTruthy();
     }
