@@ -52,7 +52,7 @@ else:
             write_version_files,
         )
 
-__version__ = "8.8.0"
+__version__ = "8.9.0"
 
 __all__ = [
     "VER_RE",
@@ -95,11 +95,17 @@ def _read_hermes_config() -> dict[str, object]:
     if m_type := re.search(r"^\s*type:\s*([a-zA-Z0-9_-]+)", text, re.MULTILINE):
         out["type"] = m_type.group(1).lower()
     rel: dict[str, object] = {}
-    if m_scheme := re.search(r"^\s*version_scheme:\s*([a-zA-Z0-9_-]+)", text, re.MULTILINE):
+    if m_scheme := re.search(
+        r"^\s*version_scheme:\s*([a-zA-Z0-9_-]+)", text, re.MULTILINE
+    ):
         rel["version_scheme"] = m_scheme.group(1).lower()
-    if m_pdb := re.search(r"^\s*post_dev_bump:\s*(true|false)", text, re.MULTILINE | re.IGNORECASE):
+    if m_pdb := re.search(
+        r"^\s*post_dev_bump:\s*(true|false)", text, re.MULTILINE | re.IGNORECASE
+    ):
         rel["post_dev_bump"] = m_pdb.group(1).lower() == "true"
-    if m_ab := re.search(r"^\s*auto_beta:\s*(true|false)", text, re.MULTILINE | re.IGNORECASE):
+    if m_ab := re.search(
+        r"^\s*auto_beta:\s*(true|false)", text, re.MULTILINE | re.IGNORECASE
+    ):
         rel["auto_beta"] = m_ab.group(1).lower() == "true"
     if rel:
         out["releases"] = rel
@@ -139,7 +145,9 @@ def classify_channel(version: str | None) -> str:
         return "stable"
     if re.match(r"^\d+\.\d+\.\d+(?:\.\d+)?-?rc(\.?\d+)?$", clean, re.IGNORECASE):
         return "rc"
-    if re.match(r"^\d+\.\d+\.\d+(?:\.\d+)?(?:-[0-9a-zA-Z.-]+|[ab]\d+)$", clean, re.IGNORECASE):
+    if re.match(
+        r"^\d+\.\d+\.\d+(?:\.\d+)?(?:-[0-9a-zA-Z.-]+|[ab]\d+)$", clean, re.IGNORECASE
+    ):
         return "prerelease"
     return "unknown"
 
@@ -196,19 +204,27 @@ def _version_sort_key(ver: str) -> tuple[int, int, int, int, int, int, str]:
     )
 
 
-def get_current_version(manifest_path: str | None = None, *, from_files: bool = False) -> str:
+def get_current_version(
+    manifest_path: str | None = None, *, from_files: bool = False
+) -> str:
     """Resolve highest semantic/CalVer tag or file version."""
     file_ver = get_file_version(manifest_path)
     tag_ver: str | None = None
     try:
-        tags = subprocess.check_output(["git", "tag"], stderr=subprocess.DEVNULL, text=True).splitlines()
+        tags = subprocess.check_output(
+            ["git", "tag"], stderr=subprocess.DEVNULL, text=True
+        ).splitlines()
         parsed = [_version_sort_key(raw) for raw in tags if VER_RE.match(raw.strip())]
         if parsed:
             tag_ver = max(parsed)[-1]
     except (subprocess.SubprocessError, OSError):
         pass
     if tag_ver and file_ver and VER_RE.match(file_ver.strip()):
-        return tag_ver if _version_sort_key(tag_ver) >= _version_sort_key(file_ver) else file_ver
+        return (
+            tag_ver
+            if _version_sort_key(tag_ver) >= _version_sort_key(file_ver)
+            else file_ver
+        )
     if from_files and file_ver:
         return file_ver
     return tag_ver or file_ver or "1.0.0"
@@ -235,12 +251,18 @@ def calculate_version(
     curr = (curr or get_current_version(from_files=from_files)).lstrip("vV")
     m = VER_RE.match(curr)
     if not m:
-        return {"stable": "1.0.0", "rc": "1.0.0-rc.0", "beta": "1.0.0b0"}.get(channel, "1.0.0-dev0")
+        return {"stable": "1.0.0", "rc": "1.0.0-rc.0", "beta": "1.0.0b0"}.get(
+            channel, "1.0.0-dev0"
+        )
     v1, v2, v3 = int(m.group(1)), int(m.group(2)), int(m.group(3))
     hf = int(m.group(4)) if m.group(4) is not None else 0
-    stype, snum, is_hyphen_beta = _normalize_suffix(m.group(5), m.group(6), m.group(7), m.group(8))
+    stype, snum, is_hyphen_beta = _normalize_suffix(
+        m.group(5), m.group(6), m.group(7), m.group(8)
+    )
     if not scheme:
-        scheme = str(_read_hermes_release_config().get("version_scheme", "auto")).lower()
+        scheme = str(
+            _read_hermes_release_config().get("version_scheme", "auto")
+        ).lower()
     is_calver = (scheme == "calver") or (scheme != "semver" and v1 >= 2020)
 
     if level == "hotfix":
@@ -250,7 +272,11 @@ def calculate_version(
         if channel == "rc":
             return f"{v1}.{v2}.{v3}.{next_hf}-rc.0"
         if channel == "beta":
-            return f"{v1}.{v2}.{v3}.{next_hf}-beta.0" if is_hyphen_beta else f"{v1}.{v2}.{v3}.{next_hf}b0"
+            return (
+                f"{v1}.{v2}.{v3}.{next_hf}-beta.0"
+                if is_hyphen_beta
+                else f"{v1}.{v2}.{v3}.{next_hf}b0"
+            )
         return f"{v1}.{v2}.{v3}.{next_hf}-dev0"
 
     if is_calver:
@@ -269,7 +295,9 @@ def calculate_version(
             return (
                 f"{year}.{month}.{p}rc{snum + 1}"
                 if stype == "rc"
-                else (f"{year}.{month}.{p}rc0" if stype else f"{year}.{month}.{p + 1}rc0")
+                else (
+                    f"{year}.{month}.{p}rc0" if stype else f"{year}.{month}.{p + 1}rc0"
+                )
             )
         if channel == "beta":
             if new_cycle:
@@ -281,13 +309,19 @@ def calculate_version(
             )
         if new_cycle:
             return f"{year}.{month}.0-dev0"
-        return f"{year}.{month}.{p}-dev{snum + 1}" if stype == "-dev" else f"{year}.{month}.{p + 1}-dev0"
+        return (
+            f"{year}.{month}.{p}-dev{snum + 1}"
+            if stype == "-dev"
+            else f"{year}.{month}.{p + 1}-dev0"
+        )
 
     if channel == "stable":
         if stype and level == "patch":
             return f"{v1}.{v2}.{v3}"
         return (
-            f"{v1 + 1}.0.0" if level == "major" else (f"{v1}.{v2 + 1}.0" if level == "minor" else f"{v1}.{v2}.{v3 + 1}")
+            f"{v1 + 1}.0.0"
+            if level == "major"
+            else (f"{v1}.{v2 + 1}.0" if level == "minor" else f"{v1}.{v2}.{v3 + 1}")
         )
     if channel == "rc":
         if stype == "rc" and level == "patch":
@@ -297,15 +331,25 @@ def calculate_version(
         return (
             f"{v1 + 1}.0.0-rc.0"
             if level == "major"
-            else (f"{v1}.{v2 + 1}.0-rc.0" if level == "minor" else f"{v1}.{v2}.{v3 + 1}-rc.0")
+            else (
+                f"{v1}.{v2 + 1}.0-rc.0"
+                if level == "minor"
+                else f"{v1}.{v2}.{v3 + 1}-rc.0"
+            )
         )
     if channel == "beta":
         if stype == "b" and level == "patch":
-            return f"{v1}.{v2}.{v3}-beta.{snum + 1}" if is_hyphen_beta else f"{v1}.{v2}.{v3}b{snum + 1}"
+            return (
+                f"{v1}.{v2}.{v3}-beta.{snum + 1}"
+                if is_hyphen_beta
+                else f"{v1}.{v2}.{v3}b{snum + 1}"
+            )
         if stype in ("-dev", "-nightly", "a") and level == "patch":
             return f"{v1}.{v2}.{v3}-beta.0" if is_hyphen_beta else f"{v1}.{v2}.{v3}b0"
         base = (
-            f"{v1 + 1}.0.0" if level == "major" else (f"{v1}.{v2 + 1}.0" if level == "minor" else f"{v1}.{v2}.{v3 + 1}")
+            f"{v1 + 1}.0.0"
+            if level == "major"
+            else (f"{v1}.{v2 + 1}.0" if level == "minor" else f"{v1}.{v2}.{v3 + 1}")
         )
         return f"{base}-beta.0" if is_hyphen_beta else f"{base}b0"
     if stype == "-dev" and level == "patch":
@@ -313,18 +357,26 @@ def calculate_version(
     return (
         f"{v1 + 1}.0.0-dev0"
         if level == "major"
-        else (f"{v1}.{v2 + 1}.0-dev0" if level == "minor" else f"{v1}.{v2}.{v3 + 1}-dev0")
+        else (
+            f"{v1}.{v2 + 1}.0-dev0" if level == "minor" else f"{v1}.{v2}.{v3 + 1}-dev0"
+        )
     )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="SemVer/CalVer/Hotfix Version Manager")
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("bump", "dry-run"):
         sp = sub.add_parser(name)
-        sp.add_argument("--type", choices=["stable", "rc", "beta", "dev", "nightly"], required=True)
-        sp.add_argument("--level", choices=["major", "minor", "patch", "hotfix"], default="patch")
+        sp.add_argument(
+            "--type", choices=["stable", "rc", "beta", "dev", "nightly"], required=True
+        )
+        sp.add_argument(
+            "--level", choices=["major", "minor", "patch", "hotfix"], default="patch"
+        )
         sp.add_argument("--override", default="")
         sp.add_argument("--scheme", choices=["auto", "semver", "calver"], default="")
         sp.add_argument(

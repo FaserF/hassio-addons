@@ -9,7 +9,9 @@ from typing import Any
 from readme_introspect import introspect_repo
 
 _BARE_URL_RE = re.compile(r"(?<![`(\[<])(https?://[^\s|`>)\]]+)")
-_BARE_EMAIL_RE = re.compile(r"(?<![`\w.+\-])([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})(?![`\w])")
+_BARE_EMAIL_RE = re.compile(
+    r"(?<![`\w.+\-])([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})(?![`\w])"
+)
 
 
 def _sanitize_md_text(text: str) -> str:
@@ -18,7 +20,7 @@ def _sanitize_md_text(text: str) -> str:
     return _BARE_EMAIL_RE.sub(lambda m: f"`{m.group(1)}`", text)
 
 
-__version__ = "8.8.0"
+__version__ = "8.9.0"
 
 
 def build_auto_body(
@@ -52,13 +54,21 @@ def build_auto_body(
             f"- **Repository:** `https://github.com/{repo_slug}`",
         ]
         if ha.get("domain"):
-            arch_lines.append(f"- **HA Domain:** `{ha['domain']}` (`{ha['iot_class']}`)")
+            arch_lines.append(
+                f"- **HA Domain:** `{ha['domain']}` (`{ha['iot_class']}`)"
+            )
         if addon.get("slug"):
-            arch_lines.append(f"- **Add-on Slug:** `{addon['slug']}` (Ingress: `{addon['ingress']}`)")
+            arch_lines.append(
+                f"- **Add-on Slug:** `{addon['slug']}` (Ingress: `{addon['ingress']}`)"
+            )
         if info["api_routes"]:
-            arch_lines.append(f"- **Detected API Endpoints:** {len(info['api_routes'])} route(s)")
+            arch_lines.append(
+                f"- **Detected API Endpoints:** {len(info['api_routes'])} route(s)"
+            )
         if info["cli_flags"]:
-            arch_lines.append(f"- **Detected CLI Flags:** {len(info['cli_flags'])} option(s)")
+            arch_lines.append(
+                f"- **Detected CLI Flags:** {len(info['cli_flags'])} option(s)"
+            )
         arch_text = "\n".join(arch_lines)
     sections.append(f"## 🏗️ Architecture Overview\n\n{arch_text}")
 
@@ -83,7 +93,12 @@ def build_auto_body(
             "2. Install and start the add-on, then open the Web UI via Ingress or configured port."
         )
     else:
-        qs_text = f"```bash\ngit clone https://github.com/{repo_slug}.git\ncd {repo_name}\n```"
+        qs_text = (
+            "```bash\n"
+            f"git clone https://github.com/{repo_slug}.git\n"
+            f"cd {repo_name}\n"
+            "```"
+        )
     sections.append(f"## 🚀 Quickstart\n\n{qs_text}")
 
     # 4. Configuration Table
@@ -98,8 +113,12 @@ def build_auto_body(
             "| :--- | :--- | :--- | :--- |",
         ]
         for row in rows:
-            desc = _sanitize_md_text(row["description"].replace("|", "\\|").replace("\n", " "))
-            table.append(f"| `{row['key']}` | `{row['scope']}` | `{row['type']}` | {desc} |")
+            desc = _sanitize_md_text(
+                row["description"].replace("|", "\\|").replace("\n", " ")
+            )
+            table.append(
+                f"| `{row['key']}` | `{row['scope']}` | `{row['type']}` | {desc} |"
+            )
         cfg_text = "\n".join(table)
     elif info["cli_flags"]:
         table = [
@@ -110,7 +129,9 @@ def build_auto_body(
             table.append(f"| `{flag}` | `cli` | `option` | Detected CLI option |")
         cfg_text = "\n".join(table)
     else:
-        cfg_text = "No extra runtime configuration keys detected — uses repository defaults."
+        cfg_text = (
+            "No extra runtime configuration keys detected — uses repository defaults."
+        )
     sections.append(f"## ⚙️ Configuration\n\n{cfg_text}")
 
     # 5. Services / API Endpoints (when detected)
@@ -118,10 +139,14 @@ def build_auto_body(
         extra_lines: list[str] = []
         if ha.get("services"):
             extra_lines.append(
-                "**Home Assistant Services:** " + ", ".join(f"`{ha['domain']}.{s}`" for s in ha["services"])
+                "**Home Assistant Services:** "
+                + ", ".join(f"`{ha['domain']}.{s}`" for s in ha["services"])
             )
         if info["api_routes"]:
-            extra_lines.append("**HTTP Routes:** " + ", ".join(f"`{r}`" for r in info["api_routes"][:15]))
+            extra_lines.append(
+                "**HTTP Routes:** "
+                + ", ".join(f"`{r}`" for r in info["api_routes"][:15])
+            )
         sections.append("## 🔌 Services & Endpoints\n\n" + "\n\n".join(extra_lines))
 
     # 6. Automatic FaserF Ecosystem Connectors
@@ -138,7 +163,9 @@ def build_auto_body(
         conn_lines.append(
             "| **FaserF Repo Template** | `github-actions` | Standardized CI, releases, security scanning & parity checks |"
         )
-    sections.append("## 🔗 Automatic FaserF Ecosystem Connectors\n\n" + "\n".join(conn_lines))
+    sections.append(
+        "## 🔗 Automatic FaserF Ecosystem Connectors\n\n" + "\n".join(conn_lines)
+    )
 
     # 7. Troubleshooting
     ts_override = readme_cfg.get("troubleshooting")
