@@ -1,6 +1,6 @@
 ---
 name: Wiki.JS
-version: 4.0.0
+version: 4.0.1
 slug: wiki.js
 image: ghcr.io/faserf/hassio-addons-wiki.js-{arch}
 description: The most powerful and extensible open source Wiki software (Wiki.js v3 with PostgreSQL)

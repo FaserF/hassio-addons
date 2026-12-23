@@ -262,7 +262,12 @@ cleanup() {
 	fi
 	stop_internal_postgres
 }
-trap cleanup SIGTERM SIGINT EXIT
+on_signal() {
+	cleanup
+	exit 0
+}
+trap on_signal SIGTERM SIGINT
+trap cleanup EXIT
 
 if [ "$DB_MODE" = "internal" ]; then
 	start_internal_postgres

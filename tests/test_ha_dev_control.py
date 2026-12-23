@@ -9,6 +9,7 @@ import json
 import sys
 import tarfile
 from pathlib import Path
+from typing import Any
 
 import pytest
 from aiohttp.test_utils import TestClient, TestServer
@@ -221,7 +222,7 @@ async def test_deploy_private_token_backup_and_rollback(tmp_path: Path, monkeypa
         ctrl_mod, "rollback_integration", lambda c, d: dev_verify.rollback_integration(c, d, backup_root)
     )
 
-    seen: dict[str, object] = {}
+    seen: dict[str, Any] = {}
 
     class FakeResp:
         status = 200

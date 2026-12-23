@@ -312,8 +312,10 @@ def build_pages(repo_root: Path, out_dir: Path, *, check_links: bool = False) ->
             dest_asset.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(asset, dest_asset)
 
-    pages_cfg = cfg.get("pages") if isinstance(cfg.get("pages"), dict) else {}
-    widgets_cfg = pages_cfg.get("widgets") if isinstance(pages_cfg.get("widgets"), dict) else {}
+    raw_pages_cfg = cfg.get("pages")
+    pages_cfg: dict[str, Any] = raw_pages_cfg if isinstance(raw_pages_cfg, dict) else {}
+    raw_widgets_cfg = pages_cfg.get("widgets")
+    widgets_cfg: dict[str, Any] = raw_widgets_cfg if isinstance(raw_widgets_cfg, dict) else {}
     all_html = "\n".join(p["html"] for p in pages)
     use_tg_embed = bool(widgets_cfg.get("telegram_embed")) or "telegram-widget" in all_html
     use_tg_auth = bool(widgets_cfg.get("telegram_auth")) or "auth-gate" in all_html

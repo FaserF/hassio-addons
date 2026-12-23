@@ -153,7 +153,10 @@ class SuiteRunner:
                 import aiohttp
 
                 ws_url = base.replace("http://", "ws://").replace("https://", "wss://") + "/ws"
-                async with aiohttp.ClientSession() as sess, sess.ws_connect(ws_url, timeout=10) as ws:
+                async with (
+                    aiohttp.ClientSession() as sess,
+                    sess.ws_connect(ws_url, timeout=aiohttp.ClientWSTimeout(ws_close=10)) as ws,
+                ):
                     msg = await asyncio.wait_for(ws.receive(), timeout=5.0)
                     return len(str(msg.data))
 
