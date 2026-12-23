@@ -1,4 +1,31 @@
 configuration:
+  enable_media:
+    name: Medien-Hub-Engine aktivieren
+    description: Aktiviert Musik, Kino, Live-TV, Cast, Together-Räume, Erweiterungen & Launcher-Backups.
+  enable_hermes:
+    name: Hermes-KI-Hub aktivieren
+    description: Aktiviert Hermes-Chat, Agenten, Conductor, A2A, Warteschlange, Topologie & Telemetrie.
+  enable_webhooks:
+    name: Webhooks aktivieren
+    description: Aktiviert eingehende Automatisierungs-Webhooks (WhatsApp, OpenWrt, Kalender, Paperless usw.).
+  enable_calls:
+    name: Sprachanrufe & WebRTC aktivieren
+    description: Aktiviert WebPush-Benachrichtigungen und WebRTC-Sprachanrufe.
+  enable_finance:
+    name: Finanzen- & Depot-Modul aktivieren
+    description: Optionales Modul für Finanzen, Trading-Webhooks und Steuerklassifizierung.
+  enable_ocr:
+    name: Dokumenten-OCR-Modul aktivieren
+    description: Optionales Modul für die Dokumenten-OCR-Anbindung.
+  enable_shop:
+    name: Shop-Studio-Modul aktivieren
+    description: Optionales Modul für Shop-Veröffentlichungen.
+  telegram_bot_token:
+    name: Telegram-Bot-Token
+    description: Optionales Telegram-Bot-Token für Mini-App-Authentifizierung und Benachrichtigungen.
+  telegram_allowed_user_id:
+    name: Erlaubte Telegram-Benutzer-IDs
+    description: Kommagetrennte Telegram-Benutzer-IDs mit Zugriff auf den Hub.
   jellyfin_api_key:
     name: Jellyfin API-Schlüssel
     description: API-Schlüssel zur Authentifizierung bei Jellyfin.

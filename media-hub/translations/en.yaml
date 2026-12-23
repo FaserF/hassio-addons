@@ -1,4 +1,31 @@
 configuration:
+  enable_media:
+    name: Enable Media Hub Engine
+    description: Enable Music, Cinema, Live TV, Cast, Together Rooms, Extensions & Launcher Backups.
+  enable_hermes:
+    name: Enable Hermes AI Hub
+    description: Enable Hermes Chat, Agents, Conductor, A2A, Smart Queue, Topology & Telemetry.
+  enable_webhooks:
+    name: Enable Webhooks
+    description: Enable inbound automation webhooks (WhatsApp, OpenWrt, Calendar, Paperless, etc.).
+  enable_calls:
+    name: Enable Voice Calls & WebRTC
+    description: Enable WebPush VAPID notifications and WebRTC voice call signaling.
+  enable_finance:
+    name: Enable Finance & Portfolio Module
+    description: Opt-in personal finance, trading webhooks, and tax classification endpoints.
+  enable_ocr:
+    name: Enable Document OCR Module
+    description: Opt-in document OCR bridge endpoints.
+  enable_shop:
+    name: Enable Shop Studio Module
+    description: Opt-in shop publishing workflow endpoints.
+  telegram_bot_token:
+    name: Telegram Bot Token
+    description: Optional Telegram bot token for Mini App HMAC authentication and notifications.
+  telegram_allowed_user_id:
+    name: Allowed Telegram User IDs
+    description: Comma-separated Telegram user IDs permitted to access the Hub.
   jellyfin_api_key:
     name: Jellyfin API Key
     description: API key used to authenticate with Jellyfin.
