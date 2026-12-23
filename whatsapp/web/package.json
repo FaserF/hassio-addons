@@ -16,7 +16,8 @@
     "lucide-react": "^1.0.0",
     "motion": "^12.0.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "@faserf/update-client": "^8.4.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
