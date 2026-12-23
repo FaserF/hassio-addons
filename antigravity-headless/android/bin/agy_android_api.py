@@ -250,7 +250,7 @@ def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", po
             html = (
                 f"<h1>Antigravity Headless (Android 17 AVF)</h1>"
                 f"<p>Node: {st['remote_name']} | Version: {st['version']} | CLI: {st['cli_version']}</p>"
-            ).encode("utf-8")
+            ).encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
