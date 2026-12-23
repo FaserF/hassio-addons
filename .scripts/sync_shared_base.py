@@ -62,6 +62,7 @@ PURE_UI_CORE_FILES = (
     "spoiler-veil.ts",
 )
 
+
 def _sync_pure_ui_core(src: Path, dst: Path, check_only: bool) -> list[str]:
     drifts: list[str] = []
     for name in PURE_UI_CORE_FILES:

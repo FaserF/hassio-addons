@@ -212,7 +212,17 @@ class AddonAuthManager:
         method: str,
         path: str,
         *,
-        api_prefixes: tuple[str, ...] = ("/api/", "/cluster/", "/status", "/accounts/", "/switch", "/resume", "/config/", "/update", "/restart"),
+        api_prefixes: tuple[str, ...] = (
+            "/api/",
+            "/cluster/",
+            "/status",
+            "/accounts/",
+            "/switch",
+            "/resume",
+            "/config/",
+            "/update",
+            "/restart",
+        ),
     ) -> bool:
         """Return False for non-GET/HEAD requests or API/control paths (never 302 API calls)."""
         if method.upper() not in ("GET", "HEAD"):

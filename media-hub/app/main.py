@@ -1,4 +1,4 @@
-﻿"""FastAPI entrypoint and state orchestrator for Revera Media Hub Add-on."""
+"""FastAPI entrypoint and state orchestrator for Revera Media Hub Add-on."""
 
 from __future__ import annotations
 

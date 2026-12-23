@@ -1,4 +1,4 @@
-﻿"""API tests for modular routers: settings persistence, search filters, SSRF stream proxy, extensions."""
+"""API tests for modular routers: settings persistence, search filters, SSRF stream proxy, extensions."""
 
 from __future__ import annotations
 

@@ -123,9 +123,7 @@ def inspect_token_health(
         oauth_data, "refresh_token", "refreshToken"
     )
     exp_ts = parse_expiry_epoch(oauth_data)
-    exp_iso = (
-        datetime.fromtimestamp(exp_ts, UTC).isoformat().replace("+00:00", "Z") if exp_ts is not None else None
-    )
+    exp_iso = datetime.fromtimestamp(exp_ts, UTC).isoformat().replace("+00:00", "Z") if exp_ts is not None else None
     updated_at = max(float(exp_ts or 0.0), float(file_mtime or 0.0))
 
     if not has_access and not has_refresh:
@@ -181,7 +179,9 @@ def is_incoming_token_newer(
     return False
 
 
-def validate_and_normalize_oauth(raw: dict[str, Any] | str | None, fallback_stem: str = "") -> tuple[str, dict[str, Any]] | None:
+def validate_and_normalize_oauth(
+    raw: dict[str, Any] | str | None, fallback_stem: str = ""
+) -> tuple[str, dict[str, Any]] | None:
     """Parse and validate an OAuth JSON payload, returning (email, normalized_dict) or None."""
     data: Any = raw
     if isinstance(raw, str):

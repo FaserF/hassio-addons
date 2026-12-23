@@ -34,7 +34,10 @@ def _make_jwt(email: str) -> str:
 def test_extract_account_email_jwt_fallback() -> None:
     assert extract_account_email({"id_token_email": "a@example.com"}, "fallback") == "a@example.com"
     assert extract_account_email({"id_token": _make_jwt("jwt@example.com")}, "fallback") == "jwt@example.com"
-    assert extract_account_email({"token": {"id_token": _make_jwt("nested@example.com")}}, "fallback") == "nested@example.com"
+    assert (
+        extract_account_email({"token": {"id_token": _make_jwt("nested@example.com")}}, "fallback")
+        == "nested@example.com"
+    )
     assert extract_account_email({}, "stem@example.com") == "stem@example.com"
 
 
@@ -113,16 +116,26 @@ def test_cluster_sync_smart_spread_and_last_survivor() -> None:
         "a@example.com": {"gemini_rem": 0.9, "gemini_weekly_rem": 0.9, "tos_healthy": True, "last_checked": now},
         "b@example.com": {"gemini_rem": 0.7, "gemini_weekly_rem": 0.7, "tos_healthy": True, "last_checked": now},
     }
-    spread = cluster_sync.select_best_account(["a@example.com", "b@example.com"], quotas_two, current_account="b@example.com")
+    spread = cluster_sync.select_best_account(
+        ["a@example.com", "b@example.com"], quotas_two, current_account="b@example.com"
+    )
     assert spread["recommended"] == "b@example.com"
     assert spread["decision_reason"] == "smart_spread"
     assert spread["shared_last_survivor"] is False
 
     quotas_one = {
         "a@example.com": {"gemini_rem": 0.9, "gemini_weekly_rem": 0.9, "tos_healthy": True, "last_checked": now},
-        "b@example.com": {"gemini_rem": 0.0, "gemini_weekly_rem": 0.0, "quota_exhausted": True, "tos_healthy": True, "last_checked": now},
+        "b@example.com": {
+            "gemini_rem": 0.0,
+            "gemini_weekly_rem": 0.0,
+            "quota_exhausted": True,
+            "tos_healthy": True,
+            "last_checked": now,
+        },
     }
-    survivor = cluster_sync.select_best_account(["a@example.com", "b@example.com"], quotas_one, current_account="b@example.com")
+    survivor = cluster_sync.select_best_account(
+        ["a@example.com", "b@example.com"], quotas_one, current_account="b@example.com"
+    )
     assert survivor["recommended"] == "a@example.com"
     assert survivor["decision_reason"] == "shared_last_survivor"
     assert survivor["shared_last_survivor"] is True
@@ -136,8 +149,14 @@ def test_cluster_sync_import_updates_fresher_token_and_active(tmp_path: Path) ->
     acc_dir = tmp_path / "accounts"
     acc_dir.mkdir()
     active_file = tmp_path / "antigravity-oauth-token"
-    old_tok = {"id_token_email": "u@example.com", "token": {"access_token": "old", "refresh_token": "r", "expiry": now - 100}}
-    new_tok = {"id_token_email": "u@example.com", "token": {"access_token": "new", "refresh_token": "r", "expiry": now + 3600}}
+    old_tok = {
+        "id_token_email": "u@example.com",
+        "token": {"access_token": "old", "refresh_token": "r", "expiry": now - 100},
+    }
+    new_tok = {
+        "id_token_email": "u@example.com",
+        "token": {"access_token": "new", "refresh_token": "r", "expiry": now + 3600},
+    }
     (acc_dir / "u@example.com.json").write_text(json.dumps(old_tok), encoding="utf-8")
     active_file.write_text(json.dumps(old_tok), encoding="utf-8")
 

@@ -122,7 +122,9 @@ class ProviderVault:
         except OSError:
             return
 
-    def set_secret(self, provider: str, value: str, *, expires_at: float | None = None, note: str = "") -> dict[str, Any]:
+    def set_secret(
+        self, provider: str, value: str, *, expires_at: float | None = None, note: str = ""
+    ) -> dict[str, Any]:
         prov = provider.strip().lower()
         if prov not in SUPPORTED_PROVIDERS:
             raise ValueError(f"Unsupported vault provider: {prov}")

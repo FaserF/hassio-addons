@@ -1,4 +1,4 @@
-﻿"""Authentication, real CDP browser login, OIDC SSO, and account allowlist routes."""
+"""Authentication, real CDP browser login, OIDC SSO, and account allowlist routes."""
 
 from __future__ import annotations
 

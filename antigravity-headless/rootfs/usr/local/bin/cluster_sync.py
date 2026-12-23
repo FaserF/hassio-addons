@@ -131,9 +131,7 @@ def get_cluster_summary() -> dict[str, Any]:
     """Return compact peer sync summary for /api/status."""
     now = int(time.time())
     with _LOCK:
-        active_peers = {
-            nid: st for nid, st in _PEER_STATES.items() if now - int(st.get("received_at") or 0) < 900
-        }
+        active_peers = {nid: st for nid, st in _PEER_STATES.items() if now - int(st.get("received_at") or 0) < 900}
     last_sync_ts = max((int(st.get("received_at") or 0) for st in active_peers.values()), default=0)
     return {
         "node_id": NODE_ID,

@@ -54,9 +54,7 @@ def build_synthesis_router(state: Any, get_user: Any, get_admin: Any) -> APIRout
     @router.put("/api/v1/vault", dependencies=admin_auth)
     async def put_vault(body: VaultSecretBody) -> dict[str, Any]:
         try:
-            saved = state.vault.set_secret(
-                body.provider, body.value, expires_at=body.expires_at, note=body.note
-            )
+            saved = state.vault.set_secret(body.provider, body.value, expires_at=body.expires_at, note=body.note)
             return {"ok": True, "entry": saved}
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc

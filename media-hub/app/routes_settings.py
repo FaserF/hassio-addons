@@ -1,4 +1,4 @@
-﻿"""Global runtime settings routes (instance-wide, persisted to disk overriding config.yaml)."""
+"""Global runtime settings routes (instance-wide, persisted to disk overriding config.yaml)."""
 
 from __future__ import annotations
 

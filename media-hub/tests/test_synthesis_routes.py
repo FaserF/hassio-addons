@@ -54,7 +54,12 @@ def test_synthesis_routes_e2e(tmp_path: Path) -> None:
     room_res = client.post("/api/v1/together/rooms", json={"name": "Test Room"})
     assert room_res.status_code == 200
     room_id = room_res.json()["room"]["room_id"]
-    assert client.post(f"/api/v1/together/rooms/{room_id}/sync", json={"track_id": "t1", "position_sec": 12, "playing": True}).status_code == 200
+    assert (
+        client.post(
+            f"/api/v1/together/rooms/{room_id}/sync", json={"track_id": "t1", "position_sec": 12, "playing": True}
+        ).status_code
+        == 200
+    )
     assert client.post(f"/api/v1/together/rooms/{room_id}/react", json={"emoji": "🎧"}).status_code == 200
 
     # Lyrics offset

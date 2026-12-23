@@ -189,14 +189,20 @@ async def health(request: Request) -> dict[str, Any]:
     _schedule_cli_version_refresh()
     running = bool(getattr(acp, "is_running", False))
     return {
-        "ok": True, "status": "healthy", "state": "running" if running else "idle",
-        "running": running, "reachable": True,
+        "ok": True,
+        "status": "healthy",
+        "state": "running" if running else "idle",
+        "running": running,
+        "reachable": True,
         "node": os.environ.get("AGY_NODE", platform.node()),
         "runtime": os.environ.get("AGY_RUNTIME", "antigravity-headless"),
         "arch": "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64",
-        "version": os.environ.get("APP_VERSION", "2.0.0"), "cli_version": cli_ver,
-        "port": 7681, "acp_connected": bool(getattr(acp, "connected", False)),
-        "sdk_available": sdk.is_available(), "uptime_seconds": int(time.time() - _START_TS),
+        "version": os.environ.get("APP_VERSION", "2.0.0"),
+        "cli_version": cli_ver,
+        "port": 7681,
+        "acp_connected": bool(getattr(acp, "connected", False)),
+        "sdk_available": sdk.is_available(),
+        "uptime_seconds": int(time.time() - _START_TS),
     }
 
 
@@ -352,7 +358,9 @@ async def cluster_sync(request: Request) -> dict[str, Any]:
     if isinstance(body, dict) and body.get("node_id"):
         await asyncio.to_thread(record_peer_snapshot, body)
         return {"ok": True, "node_id": os.environ.get("AGY_NODE", "standalone"), "port": PORT, **state}
-    res = await asyncio.to_thread(sync_with_peers, {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT, **state})
+    res = await asyncio.to_thread(
+        sync_with_peers, {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT, **state}
+    )
     acc_res = await asyncio.to_thread(sync_accounts_from_peers, ACCOUNTS_DIR)
     return {"ok": True, "peers_result": res, "accounts_sync": acc_res}
 
@@ -394,7 +402,12 @@ async def cluster_rebalance(request: Request) -> dict[str, Any]:
         broadcast = getattr(request.app.state, "broadcast", None)
         if callable(broadcast):
             await broadcast({"type": "accounts_quota", "data": _LAST_QUOTAS})
-    return {"ok": bool(sw.get("ok")), "switched": bool(sw.get("ok")), "active_account": target if sw.get("ok") else cur, **selection}
+    return {
+        "ok": bool(sw.get("ok")),
+        "switched": bool(sw.get("ok")),
+        "active_account": target if sw.get("ok") else cur,
+        **selection,
+    }
 
 
 @router.post("/cluster/accounts-sync")

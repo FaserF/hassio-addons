@@ -1,4 +1,4 @@
-﻿"""Auth matrix tests: HMAC sessions, allowlists, OIDC PKCE/claims, and Ingress peer trust."""
+"""Auth matrix tests: HMAC sessions, allowlists, OIDC PKCE/claims, and Ingress peer trust."""
 
 from __future__ import annotations
 
