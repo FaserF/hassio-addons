@@ -9,7 +9,7 @@ ENV APP_SLUG="media-hub"
 ENV APP_UNSUPPORTED="false"
 
 WORKDIR /web
-COPY web/package.json web/package-lock.json web/.npmrc ./
+COPY web/package*.json web/.npmrc ./
 RUN --mount=type=secret,id=NODE_AUTH_TOKEN \
     NODE_AUTH_TOKEN="$(cat /run/secrets/NODE_AUTH_TOKEN 2>/dev/null || true)" \
     npm install --no-audit --no-fund --legacy-peer-deps
