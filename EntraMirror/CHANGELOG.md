@@ -1,11 +1,31 @@
 # Changelog
 
-## 0.3.1 (2026-12-21)
+## 0.3.1 (2026-12-23)
 
-### Changes
+### ✨ New Features
 
-- Graduate add-on from experimental to stable.
+- **addons:** Graduate 5 addons to stable, move epicgamesfree to .dev, sync v6.2 UI, fix whatsapp LID and antigravity cli_updater ([454277ac5](https://github.com/FaserF/hassio-addons/commit/454277ac5))
 
+### 🐛 Bug Fixes
+
+- **addons:** Add missing EntraMirror OIDC translations and serialize agy usage probes ([8464275ad](https://github.com/FaserF/hassio-addons/commit/8464275ad))
+- **addons:** Fix EntraMirror SC2164 and AegisBot missing translations ([4dfa7279e](https://github.com/FaserF/hassio-addons/commit/4dfa7279e))
+
+### ♻️ Code Improvements
+
+- Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
+
+### 🔧 Maintenance
+
+- **version:** Downgrade 5 unbuilt addon versions before release rebuild ([734e9717e](https://github.com/FaserF/hassio-addons/commit/734e9717e))
+- **deps:** Update dependency mcp to v2.4.0 ([#1587](https://github.com/FaserF/hassio-addons/issues/1587)) ([09fd6a3ab](https://github.com/FaserF/hassio-addons/commit/09fd6a3ab))
+- **deps:** Update dependency cryptography to v51 ([#1595](https://github.com/FaserF/hassio-addons/issues/1595)) ([8c81d119a](https://github.com/FaserF/hassio-addons/commit/8c81d119a))
+- ⬆️ Update dependency python-multipart to v0.0.37 ([#1559](https://github.com/FaserF/hassio-addons/issues/1559)) ([743903e10](https://github.com/FaserF/hassio-addons/commit/743903e10))
+- **deps:** Update dependency sqlalchemy to v2.1.10 ([#1590](https://github.com/FaserF/hassio-addons/issues/1590)) ([b0535ec48](https://github.com/FaserF/hassio-addons/commit/b0535ec48))
+- **deps:** Update dependency apscheduler to v3.11.4 ([#1605](https://github.com/FaserF/hassio-addons/issues/1605)) ([5fc3536e4](https://github.com/FaserF/hassio-addons/commit/5fc3536e4))
+- ⬆️ Update dependency pymdown-extensions to v14.0.1 ([#1578](https://github.com/FaserF/hassio-addons/issues/1578)) ([22f12062c](https://github.com/FaserF/hassio-addons/commit/22f12062c))
+- ⬆️ Update dependency fastapi to v0.168.3 ([#1566](https://github.com/FaserF/hassio-addons/issues/1566)) ([5e5d92967](https://github.com/FaserF/hassio-addons/commit/5e5d92967))
+- ⬆️ Update dependency mkdocs-material to v9.8.3 ([#1575](https://github.com/FaserF/hassio-addons/issues/1575)) ([3eae67147](https://github.com/FaserF/hassio-addons/commit/3eae67147))
 ## 0.3.0 (2026-12-17)
 
 ### 🔧 Maintenance
