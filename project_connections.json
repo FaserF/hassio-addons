@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-23T05:33:15.679995",
+  "timestamp": "2026-12-23T06:26:19.736972",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -21,6 +21,7 @@
         ],
         "rootfs": [
           "AegisBot/rootfs/usr/bin/aegisbot_integration.sh",
+          "AegisBot/rootfs/usr/lib/bashio/10-integration-install.sh",
           "AegisBot/rootfs/usr/lib/bashio/app.sh",
           "AegisBot/rootfs/usr/lib/bashio/banner.sh",
           "AegisBot/rootfs/usr/local/lib/aegisbot/bootstrap.sh",
@@ -73,6 +74,7 @@
         ],
         "rootfs": [
           "ShieldDNS/rootfs/usr/bin/shielddns_integration.sh",
+          "ShieldDNS/rootfs/usr/lib/bashio/10-integration-install.sh",
           "ShieldDNS/rootfs/usr/lib/bashio/banner.sh",
           "ShieldDNS/rootfs/usr/local/lib/shielddns/config.sh",
           "ShieldDNS/rootfs/usr/local/lib/shielddns/dev_mode.sh"
@@ -248,6 +250,7 @@
         "rootfs": [
           "apache2/rootfs/etc/cont-init.d/apache2.sh",
           "apache2/rootfs/usr/bin/webserver_app_integration.sh",
+          "apache2/rootfs/usr/lib/bashio/10-integration-install.sh",
           "apache2/rootfs/usr/lib/bashio/banner.sh"
         ],
         "translations": ["apache2/translations/de.yaml", "apache2/translations/en.yaml"]
@@ -272,6 +275,7 @@
           "apache2-minimal/rootfs/etc/cont-init.d/apache2.sh",
           "apache2-minimal/rootfs/run.sh",
           "apache2-minimal/rootfs/usr/bin/webserver_app_integration.sh",
+          "apache2-minimal/rootfs/usr/lib/bashio/10-integration-install.sh",
           "apache2-minimal/rootfs/usr/lib/bashio/banner.sh"
         ],
         "translations": [
@@ -299,6 +303,7 @@
         "rootfs": [
           "apache2-minimal-mariadb/rootfs/etc/cont-init.d/apache2.sh",
           "apache2-minimal-mariadb/rootfs/usr/bin/webserver_app_integration.sh",
+          "apache2-minimal-mariadb/rootfs/usr/lib/bashio/10-integration-install.sh",
           "apache2-minimal-mariadb/rootfs/usr/lib/bashio/banner.sh"
         ],
         "translations": [
@@ -494,6 +499,7 @@
         "rootfs": [
           "nginx/rootfs/etc/cont-init.d/nginx.sh",
           "nginx/rootfs/usr/bin/webserver_app_integration.sh",
+          "nginx/rootfs/usr/lib/bashio/10-integration-install.sh",
           "nginx/rootfs/usr/lib/bashio/banner.sh",
           "nginx/rootfs/usr/local/bin/setup_cloud_mount.sh",
           "nginx/rootfs/usr/local/bin/stream_transcoder.py",
@@ -703,6 +709,7 @@
         "rootfs": [
           "traderepublic/rootfs/etc/s6-overlay/s6-rc.d/traderepublic/scripts/00-env.sh",
           "traderepublic/rootfs/etc/s6-overlay/s6-rc.d/traderepublic/scripts/10-integration.sh",
+          "traderepublic/rootfs/usr/lib/bashio/10-integration-install.sh",
           "traderepublic/rootfs/usr/lib/bashio/banner.sh"
         ],
         "translations": ["traderepublic/translations/de.yaml", "traderepublic/translations/en.yaml"]
@@ -837,6 +844,7 @@
         ],
         "rootfs": [
           ".dev/Alivro/rootfs/usr/bin/alivro_integration.sh",
+          ".dev/Alivro/rootfs/usr/lib/bashio/10-integration-install.sh",
           ".dev/Alivro/rootfs/usr/lib/bashio/app.sh",
           ".dev/Alivro/rootfs/usr/lib/bashio/banner.sh",
           ".dev/Alivro/rootfs/usr/local/lib/alivro/bootstrap.sh",

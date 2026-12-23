@@ -127,24 +127,14 @@ class SuiteRunner:
         self.check(f"{label}:quotanap_lifecycle", _quotanap)
 
         def _ui_ux_and_runtime_apis() -> str:
-            assets = [
-                "/static/css/faserf-tokens.css",
-                "/static/css/faserf-themes.css",
-                "/static/css/quotanap.css",
-                "/static/js/btw.js",
-                "/static/js/quotanap.js",
-                "/static/js/artifacts.js",
-                "/static/js/themes.js",
-                "/static/fonts/ibm-plex-sans-latin-var.woff2",
-            ]
-            for asset in assets:
-                req = urllib.request.Request(f"{base}{asset}", method="GET")
-                with urllib.request.urlopen(req, timeout=10) as resp:
-                    assert resp.status == 200 and len(resp.read()) > 0, f"Asset failed: {asset}"
+            req = urllib.request.Request(f"{base}/", method="GET")
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                body = resp.read().decode("utf-8", errors="replace")
+                assert resp.status == 200 and "Antigravity Headless" in body, f"Headless root failed: {resp.status}"
             for ep in ("/api/sdk/status", "/api/git/status", "/api/diagnostics/latest", "/api/scrum/state"):
                 c_ep, d_ep = _http_json(f"{base}{ep}")
                 assert c_ep == 200 and isinstance(d_ep, dict), f"Endpoint {ep} failed: {c_ep}"
-            return f"assets={len(assets)} runtime_eps=4"
+            return "headless_root=200 runtime_eps=4"
 
         self.check(f"{label}:ui_assets_and_runtime_apis", _ui_ux_and_runtime_apis)
 

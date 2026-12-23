@@ -35,6 +35,7 @@ RUN mkdir /run/apache2 \
     "apache2${APACHE2_VERSION:+=$APACHE2_VERSION}" \
     curl \
     jq \
+    unzip \
     icu-data-en \
     icu-libs \
     && PHP_V=$(echo "${PHP_VERSION}" | cut -d. -f1-2 | tr -d '.') \
