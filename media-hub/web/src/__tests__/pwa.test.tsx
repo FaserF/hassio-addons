@@ -1,34 +1,78 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { CollectionView } from "../components/CollectionView";
 import { RightDrawer } from "../components/RightDrawer";
 import { StorePanel } from "../components/StoreAndProfile";
+import * as api from "../lib/api";
 
-describe("Revera Media Hub PWA components", () => {
-  it("lists all 6 README community plugins plus ha-smarthome-launcher in StorePanel", () => {
+describe("SmartHome Launcher Media Hub PWA components", () => {
+  it("renders SmartHome Launcher Store redirect card and syncs audio extensions", async () => {
+    const onRefresh = vi.fn();
+    const onNotify = vi.fn();
+    const fetchSpy = vi.spyOn(api, "apiFetch").mockResolvedValue({
+      checked_repos: 2,
+      updates_available: 1,
+    });
+
     render(
       <StorePanel
-        extensions={[]}
-        availableExtensions={[]}
-        repos={[]}
-        onRefresh={vi.fn()}
-        onAddRepo={vi.fn().mockResolvedValue(undefined)}
-        onUploadZip={vi.fn().mockResolvedValue(undefined)}
-        onToggleExtension={vi.fn().mockResolvedValue(undefined)}
-        onApproveUpdate={vi.fn().mockResolvedValue(undefined)}
+        extensions={[
+          {
+            id: "ext-a",
+            name: "Audio A",
+            version: "1.0.0",
+            author: "FaserF",
+            enabled: true,
+            private: false,
+            error_count: 0,
+            last_error: "",
+          },
+          {
+            id: "ext-b",
+            name: "Audio B",
+            version: "1.0.0",
+            author: "FaserF",
+            enabled: false,
+            private: false,
+            error_count: 0,
+            last_error: "",
+          },
+          {
+            id: "ext-c",
+            name: "Audio C",
+            version: "1.1.0",
+            author: "FaserF",
+            enabled: true,
+            private: false,
+            error_count: 0,
+            last_error: "",
+            pending_update: { version: "1.2.0" },
+          },
+        ]}
+        repos={[{ url: "https://example.com/index.json" }]}
+        onRefresh={onRefresh}
+        onNotify={onNotify}
       />,
     );
-    for (const label of [
-      "Melzo-Extension",
-      "scadify-soundcloud",
-      "solid-source-myspoti",
-      "lossless-flac-myspoti",
-      "youtubemusic-myspoti",
-      "orpheon-fresh-home",
-      "ha-smarthome-launcher",
-    ]) {
-      expect(screen.getByText(new RegExp(label, "i"))).toBeTruthy();
-    }
+
+    expect(screen.getByText("Managed in SmartHome Launcher Store")).toBeTruthy();
+    expect(screen.getByTestId("active-audio-extensions-badge").textContent).toContain("2 active audio extensions");
+
+    const openLink = screen.getByRole("link", { name: /Open SmartHome Launcher Store/i });
+    expect(openLink.getAttribute("href")).toBe("faserf-app://store");
+
+    const repoLink = screen.getByRole("link", { name: /Official Plugins Repository/i });
+    expect(repoLink.getAttribute("href")).toBe("https://github.com/FaserF/smarthome-launcher/tree/main/plugins");
+
+    fireEvent.click(screen.getByRole("button", { name: /Sync Installed Audio Extensions/i }));
+
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenCalledWith("/api/v1/extensions/check-updates", { method: "POST" });
+      expect(onRefresh).toHaveBeenCalledTimes(1);
+      expect(onNotify).toHaveBeenCalledWith(expect.stringContaining("1 update(s) available"));
+    });
+
+    fetchSpy.mockRestore();
   });
 
   it("renders CollectionView with tracks and play controls", () => {

@@ -77,7 +77,7 @@ export function LibraryView({
           className="revera-spring flex items-center gap-2 rounded-full bg-white/[0.08] px-4 py-2 text-xs font-semibold hover:bg-white/[0.14]"
         >
           <Store className="h-3.5 w-3.5 text-[#1ed760]" />
-          Extension Store
+          Launcher Store
         </button>
       </div>
 
