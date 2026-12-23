@@ -10,3 +10,5 @@ export * from "./logger";
 export * from "./palette-extractor";
 export * from "./ambient-ribbon";
 export * from "./spoiler-veil";
+export * from "./motion";
+export * from "./media-connector";
