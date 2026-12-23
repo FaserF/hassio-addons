@@ -34,6 +34,7 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 ### Options
 
 ```yaml
+github_token: ''
 log_level: info
 website_name: null
 ```

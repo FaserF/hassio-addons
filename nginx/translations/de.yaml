@@ -121,7 +121,7 @@ configuration:
       description: Einzubindendes rclone-Remote oder Unterordner (z. B. mein_crypt_remote:).
     mount_point:
       name: Mount-Pfad im Container
-      description: 'Zielverzeichnis unter /mnt/, /data/ oder /share/ (Standard: /mnt/cloud_mount).'
+      description: "Zielverzeichnis unter /mnt/, /data/ oder /share/ (Standard: /mnt/cloud_mount)."
     vfs_cache_mode:
       name: VFS-Cache-Modus
       description: Rclone VFS-Cache-Modus (für Lese-/Schreib-Apps wird 'full' empfohlen).
@@ -140,7 +140,7 @@ configuration:
       description: Zwischenspeicherzeit für Verzeichnislisten im RAM (z. B. 60s).
     nfs_port:
       name: NFSv3-Server-Port
-      description: 'TCP-Port für den Userspace-NFSv3-Server (Standard: 2049).'
+      description: "TCP-Port für den Userspace-NFSv3-Server (Standard: 2049)."
     nfs_cache_type:
       name: NFS-Handle-Cache-Typ
       description: Speicherort für NFSv3-Filehandles ('disk' für persistente Handles

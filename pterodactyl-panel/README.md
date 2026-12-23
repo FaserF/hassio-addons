@@ -28,6 +28,7 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 ```yaml
 app_url: http://pterodactyl.local
 certfile: fullchain.pem
+github_token: ''
 keyfile: privkey.pem
 log_level: info
 password: ''

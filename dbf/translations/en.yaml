@@ -8,19 +8,19 @@ configuration:
       based on CPU cores).
   worker_accepts:
     name: Worker Max Requests (Accepts)
-    description: 'Maximum requests a worker handles before graceful restart to prevent
-      memory growth (50-100000, default: 250).'
+    description: "Maximum requests a worker handles before graceful restart to prevent
+      memory growth (50-100000, default: 250)."
   worker_clients:
     name: Worker Max Clients
-    description: 'Maximum concurrent connections per worker process (1-200, default:
-      25).'
+    description: "Maximum concurrent connections per worker process (1-200, default:
+      25)."
   worker_spare:
     name: Spare Workers
-    description: 'Number of spare worker processes kept ready during graceful restarts
-      (0-10, default: 1).'
+    description: "Number of spare worker processes kept ready during graceful restarts
+      (0-10, default: 1)."
   lookahead:
     name: Lookahead Window (Minutes)
-    description: 'Departure board lookahead window in minutes (60-1440, default: 180).'
+    description: "Departure board lookahead window in minutes (60-1440, default: 180)."
   imprint_name:
     name: Imprint Name
     description: The name to be displayed on the imprint page (Impressum).

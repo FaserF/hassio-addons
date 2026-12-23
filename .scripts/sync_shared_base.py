@@ -142,7 +142,9 @@ def sync_all(*, check_only: bool = False, template_root: Path | None = None) -> 
                 continue
             base = entry / "root" if entry.name == "netboot-xyz" else entry / "rootfs"
             if base.is_dir():
-                drifts.extend(_sync_file(SHARED_GH_SH_SRC, base / "usr" / "lib" / "bashio" / "faserf_github_api.sh", check_only))
+                drifts.extend(
+                    _sync_file(SHARED_GH_SH_SRC, base / "usr" / "lib" / "bashio" / "faserf_github_api.sh", check_only)
+                )
     return drifts
 
 

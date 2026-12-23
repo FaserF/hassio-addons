@@ -34,6 +34,7 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 
 ```yaml
 dhcp_range: 192.168.1.200
+github_token: ''
 log_level: info
 menu_version: latest
 path: /media/netboot/image

@@ -16,31 +16,31 @@ configuration:
     name: Source Username
     description: The username/email for the source server.
   source_auth_type:
-    name: 'Source: Authentication Method'
+    name: "Source: Authentication Method"
     description: REQUIRED. Choose 'password' for traditional login or 'oauth2' for
       modern authentication (Google/Microsoft).
   source_password:
-    name: 'Source: Password'
+    name: "Source: Password"
     description: REQUIRED for 'password' method. Enter your primary password or an
       App Password.
   source_oauth2_client_id:
-    name: 'Source: OAuth2 Client ID'
+    name: "Source: OAuth2 Client ID"
     description: REQUIRED for 'oauth2' method. Obtain this from the Google Cloud Console
       or Azure Portal.
   source_oauth2_client_secret:
-    name: 'Source: OAuth2 Client Secret'
+    name: "Source: OAuth2 Client Secret"
     description: REQUIRED for 'oauth2' method. Obtain this from the Google Cloud Console
       or Azure Portal.
   source_oauth2_refresh_token:
-    name: 'Source: OAuth2 Refresh Token'
+    name: "Source: OAuth2 Refresh Token"
     description: REQUIRED for 'oauth2' method (Both Google & Microsoft). Long-lived
       token used for background syncing.
   source_oauth2_tenant_id:
-    name: 'Source: OAuth2 Tenant ID'
+    name: "Source: OAuth2 Tenant ID"
     description: OPTIONAL (Microsoft Only). Not used for Google. Usually 'common'
       for personal Outlook/Office365 accounts.
   source_oauth2_provider:
-    name: 'Source: OAuth2 Provider'
+    name: "Source: OAuth2 Provider"
     description: REQUIRED for 'oauth2'. Choose 'google' or 'microsoft'.
   destination_host:
     name: Destination Host
@@ -49,31 +49,31 @@ configuration:
     name: Destination Username
     description: REQUIRED. Correct username or email for the destination server.
   destination_auth_type:
-    name: 'Destination: Authentication Method'
+    name: "Destination: Authentication Method"
     description: REQUIRED. Choose 'password' for traditional login or 'oauth2' for
       modern authentication (Google/Microsoft).
   destination_password:
-    name: 'Destination: Password'
+    name: "Destination: Password"
     description: REQUIRED for 'password' method. Enter your primary password or an
       App Password.
   destination_oauth2_client_id:
-    name: 'Destination: OAuth2 Client ID'
+    name: "Destination: OAuth2 Client ID"
     description: REQUIRED for 'oauth2' method. Obtain this from the Google Cloud Console
       or Azure Portal.
   destination_oauth2_client_secret:
-    name: 'Destination: OAuth2 Client Secret'
+    name: "Destination: OAuth2 Client Secret"
     description: REQUIRED for 'oauth2' method. Obtain this from the Google Cloud Console
       or Azure Portal.
   destination_oauth2_refresh_token:
-    name: 'Destination: OAuth2 Refresh Token'
+    name: "Destination: OAuth2 Refresh Token"
     description: REQUIRED for 'oauth2' method (Both Google & Microsoft). Long-lived
       token used for background syncing.
   destination_oauth2_tenant_id:
-    name: 'Destination: OAuth2 Tenant ID'
+    name: "Destination: OAuth2 Tenant ID"
     description: OPTIONAL (Microsoft Only). Not used for Google. Usually 'common'
       for personal Outlook/Office365 accounts.
   destination_oauth2_provider:
-    name: 'Destination: OAuth2 Provider'
+    name: "Destination: OAuth2 Provider"
     description: REQUIRED for 'oauth2'. Choose 'google' or 'microsoft'.
   delete_after_sync:
     name: Delete after sync
@@ -81,12 +81,12 @@ configuration:
       successfully synced to the destination. USE WITH CAUTION!
   included_folders:
     name: Included Folders (Regex List)
-    description: 'OPTIONAL. List of regular expressions. Only folders matching these
-      will be synced. Example: [''^INBOX$'', ''^Sent'']'
+    description: "OPTIONAL. List of regular expressions. Only folders matching these
+      will be synced. Example: ['^INBOX$', '^Sent']"
   excluded_folders:
     name: Excluded Folders (Regex List)
-    description: 'OPTIONAL. List of regular expressions. Folders matching these will
-      be skipped. Example: [''^Trash$'', ''^Junk'']'
+    description: "OPTIONAL. List of regular expressions. Folders matching these will
+      be skipped. Example: ['^Trash$', '^Junk']"
   max_age:
     name: Max Age (Days)
     description: OPTIONAL. Skip messages older than this number of days. Set to 0

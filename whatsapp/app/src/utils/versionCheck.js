@@ -32,7 +32,10 @@ function fetchJson(url) {
       const req = client.get(targetUrl, { headers }, (res) => {
         if (res.statusCode < 200 || res.statusCode >= 300) {
           if (res.statusCode === 403 || res.statusCode === 429) {
-            logger.debug({ statusCode: res.statusCode, url: targetUrl }, 'GitHub API rate-limited, backing off');
+            logger.debug(
+              { statusCode: res.statusCode, url: targetUrl },
+              'GitHub API rate-limited, backing off'
+            );
           }
           res.resume();
           resolve({ error: true, statusCode: res.statusCode });

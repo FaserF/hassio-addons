@@ -41,6 +41,7 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 ### Options
 
 ```yaml
+github_token: ''
 jobs:
   - additional_cli_args: []
     delete_after_sync: false

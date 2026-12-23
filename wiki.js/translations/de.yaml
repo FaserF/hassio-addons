@@ -21,20 +21,20 @@ configuration:
       bei db_mode 'external').
   db_port:
     name: PostgreSQL-Port
-    description: 'TCP-Port des PostgreSQL-Servers (Standard: 5432).'
+    description: "TCP-Port des PostgreSQL-Servers (Standard: 5432)."
   db_name:
     name: Datenbankname
-    description: 'PostgreSQL-Datenbankname für Wiki.js (Standard: wiki).'
+    description: "PostgreSQL-Datenbankname für Wiki.js (Standard: wiki)."
   db_user:
     name: Datenbank-Benutzer
-    description: 'PostgreSQL-Benutzername für Wiki.js (Standard: wikijs).'
+    description: "PostgreSQL-Benutzername für Wiki.js (Standard: wikijs)."
   db_password:
     name: Datenbank-Passwort
     description: PostgreSQL-Passwort. Erforderlich im externen Modus; im internen
       Modus automatisch erzeugt, falls leer.
   db_schema:
     name: Datenbank-Schema
-    description: 'PostgreSQL-Schema für Wiki.js v3 (Standard: wiki).'
+    description: "PostgreSQL-Schema für Wiki.js v3 (Standard: wiki)."
   db_ssl:
     name: Datenbank-SSL
     description: Aktiviert TLS/SSL für die Verbindung zu einem externen PostgreSQL-Server.

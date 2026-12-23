@@ -21,8 +21,8 @@ configuration:
     description: List of reverse proxy IP addresses/CIDRs written to .storage/http.
   database_type:
     name: Database Type
-    description: 'Recorder database backend: sqlite (default), mariadb_addon (HA MariaDB
-      app), or custom_db_url.'
+    description: "Recorder database backend: sqlite (default), mariadb_addon (HA MariaDB
+      app), or custom_db_url."
   mariadb_database:
     name: MariaDB Database Name
     description: Isolated database name for dev instance when using mariadb_addon
@@ -40,20 +40,20 @@ configuration:
     description: Full SQLAlchemy database URL when database_type is set to custom_db_url.
   copy_host_data:
     name: Copy Host Data (Legacy)
-    description: 'Legacy flag to sync host /config on startup (equivalent to sync_mode:
-      on_startup).'
+    description: "Legacy flag to sync host /config on startup (equivalent to sync_mode:
+      on_startup)."
   sync_mode:
     name: Prod-to-Dev Sync Mode
-    description: 'When to sync read-only /config from production: off, on_startup,
-      daily_on_start, or scheduled.'
+    description: "When to sync read-only /config from production: off, on_startup,
+      daily_on_start, or scheduled."
   sync_schedule:
     name: Sync Cron Schedule
-    description: '5-field cron expression used when sync_mode is scheduled (default:
-      0 3 * * *).'
+    description: "5-field cron expression used when sync_mode is scheduled (default:
+      0 3 * * *)."
   sync_max_age_hours:
     name: Sync Max Age (Hours)
-    description: 'Minimum hours between automatic syncs when sync_mode is daily_on_start
-      (default: 24).'
+    description: "Minimum hours between automatic syncs when sync_mode is daily_on_start
+      (default: 24)."
   idle_timeout_minutes:
     name: Idle Auto-Stop Timeout (Minutes)
     description: Automatically stop this add-on via Supervisor API after N idle minutes
@@ -79,7 +79,7 @@ configuration:
       credentials to the add-on logs.
   dev_admin_username:
     name: Dev Admin Username
-    description: 'Username for the auto-generated Dev Admin account (default: devadmin).'
+    description: "Username for the auto-generated Dev Admin account (default: devadmin)."
   disable_domain_bound_mfa:
     name: Disable Domain-Bound WebAuthn MFA
     description: Remove copied .storage/auth_module.webauthn passkeys in dev so prod
@@ -118,12 +118,12 @@ configuration:
       tint, [DEV] title prefix, and SVG favicon across browser and Companion App views.
   dev_branding_label:
     name: DEV Branding Label
-    description: 'Short label shown in the top DEV pill and tab title prefix (default:
-      DEV).'
+    description: "Short label shown in the top DEV pill and tab title prefix (default:
+      DEV)."
   dev_branding_color:
     name: DEV Branding Accent Color
-    description: 'Hex accent color used for the DEV stripe, pill, header bar, and
-      favicon (default: #d97706).'
+    description: "Hex accent color used for the DEV stripe, pill, header bar, and
+      favicon (default: #d97706)."
   ip_ban_enabled:
     name: IP Ban Enabled
     description: Enable Home Assistant IP banning on failed login attempts.

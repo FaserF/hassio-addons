@@ -117,11 +117,11 @@ configuration:
       description: Path to rclone.conf inside the container (e.g. /share/rclone/rclone.conf).
     rclone_remote:
       name: Rclone Remote
-      description: 'Target rclone remote or subpath to mount (e.g. my_crypt_remote:
-        or my_remote:folder).'
+      description: "Target rclone remote or subpath to mount (e.g. my_crypt_remote:
+        or my_remote:folder)."
     mount_point:
       name: Container Mount Point
-      description: 'Mount directory inside /mnt/, /data/, or /share/ (default: /mnt/cloud_mount).'
+      description: "Mount directory inside /mnt/, /data/, or /share/ (default: /mnt/cloud_mount)."
     vfs_cache_mode:
       name: VFS Cache Mode
       description: Rclone VFS cache mode (full recommended for read/write apps).
@@ -140,7 +140,7 @@ configuration:
       description: How long directory listings remain cached in memory (e.g. 60s).
     nfs_port:
       name: NFSv3 Server Port
-      description: 'TCP port for userspace rclone serve nfs (default: 2049).'
+      description: "TCP port for userspace rclone serve nfs (default: 2049)."
     nfs_cache_type:
       name: NFS Handle Cache Type
       description: Handle cache backend for NFSv3 (disk recommended for restarts,

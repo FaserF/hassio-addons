@@ -35,6 +35,7 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 
 ```yaml
 accounts: []
+github_token: ''
 log_level: info
 maxTemp: 25
 minTemp: 5

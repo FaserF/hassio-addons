@@ -71,6 +71,7 @@ cloud_mount:
 default_conf: default
 default_ssl_conf: default
 document_root: /share/htdocs
+github_token: ''
 init_commands: []
 keyfile: privkey.pem
 log_level: notice

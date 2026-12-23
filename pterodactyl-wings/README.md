@@ -27,6 +27,7 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 
 ```yaml
 config_file: /share/pterodactyl/config.yml
+github_token: ''
 log_level: info
 ```
 

@@ -52,6 +52,7 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 
 ```yaml
 auto_install_integration: true
+github_token: ''
 imprint_address: ''
 imprint_name: ''
 log_level: info
