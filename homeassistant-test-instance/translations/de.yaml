@@ -20,8 +20,8 @@ configuration:
     description: Liste von Reverse-Proxy-IPs/CIDRs für .storage/http.
   database_type:
     name: Datenbanktyp
-    description: 'Recorder-Datenbank: sqlite (Standard), mariadb_addon (HA MariaDB
-      App) oder custom_db_url.'
+    description: "Recorder-Datenbank: sqlite (Standard), mariadb_addon (HA MariaDB
+      App) oder custom_db_url."
   mariadb_database:
     name: MariaDB-Datenbankname
     description: Isolierter Datenbankname für die Dev-Instanz (niemals den Prod-Datenbanknamen
@@ -40,16 +40,16 @@ configuration:
     description: Legacy-Option zum Synchronisieren von /config beim Start.
   sync_mode:
     name: Prod-zu-Dev-Sync-Modus
-    description: 'Wann /config (nur lesend) synchronisiert wird: off, on_startup,
-      daily_on_start oder scheduled.'
+    description: "Wann /config (nur lesend) synchronisiert wird: off, on_startup,
+      daily_on_start oder scheduled."
   sync_schedule:
     name: Sync-Cron-Zeitplan
-    description: '5-teiliger Cron-Ausdruck für sync_mode=scheduled (Standard: 0 3
-      * * *).'
+    description: "5-teiliger Cron-Ausdruck für sync_mode=scheduled (Standard: 0 3
+      * * *)."
   sync_max_age_hours:
     name: Max. Sync-Alter (Stunden)
-    description: 'Mindestalter in Stunden für einen erneuten Sync bei sync_mode=daily_on_start
-      (Standard: 24).'
+    description: "Mindestalter in Stunden für einen erneuten Sync bei sync_mode=daily_on_start
+      (Standard: 24)."
   idle_timeout_minutes:
     name: Idle-Auto-Stop-Timeout (Minuten)
     description: Stoppt dieses Add-on nach N Minuten Inaktivität automatisch per Supervisor-API
@@ -76,8 +76,8 @@ configuration:
       und gibt die Zugangsdaten im Log aus.
   dev_admin_username:
     name: Dev-Admin-Benutzername
-    description: 'Benutzername für das automatisch generierte Dev-Admin-Konto (Standard:
-      devadmin).'
+    description: "Benutzername für das automatisch generierte Dev-Admin-Konto (Standard:
+      devadmin)."
   disable_domain_bound_mfa:
     name: Domain-gebundene WebAuthn-MFA deaktivieren
     description: Entfernt kopierte .storage/auth_module.webauthn-Passkeys in Dev,
@@ -117,12 +117,12 @@ configuration:
       App ein.
   dev_branding_label:
     name: DEV-Branding-Label
-    description: 'Kurzes Label für das obere DEV-Badge und den Tab-Titel (Standard:
-      DEV).'
+    description: "Kurzes Label für das obere DEV-Badge und den Tab-Titel (Standard:
+      DEV)."
   dev_branding_color:
     name: DEV-Branding-Akzentfarbe
-    description: 'Hex-Akzentfarbe für Streifen, Badge, Header-Leiste und Favicon (Standard:
-      #d97706).'
+    description: "Hex-Akzentfarbe für Streifen, Badge, Header-Leiste und Favicon (Standard:
+      #d97706)."
   ip_ban_enabled:
     name: IP-Sperre aktivieren
     description: Aktiviert Home Assistant IP-Bans nach fehlgeschlagenen Logins.

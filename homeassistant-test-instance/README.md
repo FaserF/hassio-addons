@@ -57,6 +57,7 @@ enable_dev_branding: true
 enable_dev_control_api: false
 external_url: ''
 extra_configuration_yaml: ''
+github_token: ''
 idle_timeout_minutes: 0
 instance_name: Home Assistant (Dev)
 internal_url: ''

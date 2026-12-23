@@ -34,6 +34,7 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 
 ```yaml
 certfile: fullchain.pem
+github_token: ''
 keyfile: privkey.pem
 log_level: info
 ssl: false

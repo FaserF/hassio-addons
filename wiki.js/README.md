@@ -43,6 +43,7 @@ db_port: 5432
 db_schema: wiki
 db_ssl: false
 db_user: wikijs
+github_token: ''
 keyfile: privkey.pem
 log_level: info
 reset_database: false

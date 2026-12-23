@@ -16,30 +16,30 @@ configuration:
     name: Quell-Benutzername
     description: Der Benutzername/E-Mail für den Quell-Server.
   source_auth_type:
-    name: 'Quelle: Authentifizierungsmethode'
+    name: "Quelle: Authentifizierungsmethode"
     description: ERFORDERLICH. Wähle 'password' für herkömmliche Anmeldung oder 'oauth2'
       für moderne Authentifizierung (Google/Microsoft).
   source_password:
-    name: 'Quelle: Passwort'
+    name: "Quelle: Passwort"
     description: ERFORDERLICH für 'password'. Dein Hauptpasswort oder ein App-Passwort.
   source_oauth2_client_id:
-    name: 'Quelle: OAuth2 Client ID'
+    name: "Quelle: OAuth2 Client ID"
     description: ERFORDERLICH für 'oauth2'. Erhalte diese aus der Google Cloud Console
       oder dem Azure Portal.
   source_oauth2_client_secret:
-    name: 'Quelle: OAuth2 Client Secret'
+    name: "Quelle: OAuth2 Client Secret"
     description: ERFORDERLICH für 'oauth2'. Erhalte dieses aus der Google Cloud Console
       oder dem Azure Portal.
   source_oauth2_refresh_token:
-    name: 'Quelle: OAuth2 Refresh Token'
+    name: "Quelle: OAuth2 Refresh Token"
     description: ERFORDERLICH für 'oauth2' (Sowohl Google als auch Microsoft). Dauerhaftes
       Token für die Synchronisierung im Hintergrund.
   source_oauth2_tenant_id:
-    name: 'Quelle: OAuth2 Tenant ID'
+    name: "Quelle: OAuth2 Tenant ID"
     description: OPTIONAL (Nur Microsoft). Wird für Google nicht verwendet. Normalerweise
       'common' für persönliche Outlook/Office365-Konten.
   source_oauth2_provider:
-    name: 'Quelle: OAuth2-Provider'
+    name: "Quelle: OAuth2-Provider"
     description: ERFORDERLICH für 'oauth2'. Wähle 'google' oder 'microsoft'.
   destination_host:
     name: Ziel-Host
@@ -49,30 +49,30 @@ configuration:
     description: ERFORDERLICH. Korrekter Benutzername oder E-Mail-Adresse für den
       Ziel-Server.
   destination_auth_type:
-    name: 'Ziel: Authentifizierungsmethode'
+    name: "Ziel: Authentifizierungsmethode"
     description: ERFORDERLICH. Wähle 'password' für herkömmliche Anmeldung oder 'oauth2'
       für moderne Authentifizierung (Google/Microsoft).
   destination_password:
-    name: 'Ziel: Passwort'
+    name: "Ziel: Passwort"
     description: ERFORDERLICH für 'password'. Dein Hauptpasswort oder ein App-Passwort.
   destination_oauth2_client_id:
-    name: 'Ziel: OAuth2 Client ID'
+    name: "Ziel: OAuth2 Client ID"
     description: ERFORDERLICH für 'oauth2'. Erhalte diese aus der Google Cloud Console
       oder dem Azure Portal.
   destination_oauth2_client_secret:
-    name: 'Ziel: OAuth2 Client Secret'
+    name: "Ziel: OAuth2 Client Secret"
     description: ERFORDERLICH für 'oauth2'. Erhalte dieses aus der Google Cloud Console
       oder dem Azure Portal.
   destination_oauth2_refresh_token:
-    name: 'Ziel: OAuth2 Refresh Token'
+    name: "Ziel: OAuth2 Refresh Token"
     description: ERFORDERLICH für 'oauth2' (Sowohl Google als auch Microsoft). Dauerhaftes
       Token für die Synchronisierung im Hintergrund.
   destination_oauth2_tenant_id:
-    name: 'Ziel: OAuth2 Tenant ID'
+    name: "Ziel: OAuth2 Tenant ID"
     description: OPTIONAL (Nur Microsoft). Wird für Google nicht verwendet. Normalerweise
       'common' für persönliche Outlook/Office365-Konten.
   destination_oauth2_provider:
-    name: 'Ziel: OAuth2-Provider'
+    name: "Ziel: OAuth2-Provider"
     description: ERFORDERLICH für 'oauth2'. Wähle 'google' oder 'microsoft'.
   delete_after_sync:
     name: Nach Synchronisierung löschen
@@ -80,12 +80,12 @@ configuration:
       erfolgreich auf das Ziel synchronisiert wurden. MIT VORSICHT GENIESSEN!
   included_folders:
     name: Eingeschlossene Ordner (Regex-Liste)
-    description: 'OPTIONAL. Liste von regulären Ausdrücken. Nur Ordner, die hierauf
-      passen, werden synchronisiert. Beispiel: [''^INBOX$'', ''^Gesendet'']'
+    description: "OPTIONAL. Liste von regulären Ausdrücken. Nur Ordner, die hierauf
+      passen, werden synchronisiert. Beispiel: ['^INBOX$', '^Gesendet']"
   excluded_folders:
     name: Ausgeschlossene Ordner (Regex-Liste)
-    description: 'OPTIONAL. Liste von regulären Ausdrücken. Ordner, die hierauf passen,
-      werden übersprungen. Beispiel: [''^Papierkorb$'', ''^Spam'']'
+    description: "OPTIONAL. Liste von regulären Ausdrücken. Ordner, die hierauf passen,
+      werden übersprungen. Beispiel: ['^Papierkorb$', '^Spam']"
   max_age:
     name: Maximales Alter (Tage)
     description: OPTIONAL. Überspringt Nachrichten, die älter als diese Anzahl an

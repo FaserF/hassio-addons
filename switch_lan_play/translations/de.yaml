@@ -4,8 +4,8 @@ configuration:
     description: Adresse des Lan-Play-Servers (z.B. switch.lan-play.com:11451).
   log_level:
     name: Log Level
-    description: 'Legt die Log-Stufe fest. Verwende ''debug'' für detaillierte Debug-Nachrichten
-      oder ''info'' um Debug-Nachrichten auszufiltern (Standard: info).'
+    description: "Legt die Log-Stufe fest. Verwende 'debug' für detaillierte Debug-Nachrichten
+      oder 'info' um Debug-Nachrichten auszufiltern (Standard: info)."
   github_token:
     name: GitHub Personal Access Token (optional)
     description: Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn

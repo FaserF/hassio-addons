@@ -8,20 +8,20 @@ configuration:
       der CPU-Kerne).
   worker_accepts:
     name: Max. Anfragen pro Worker (Accepts)
-    description: 'Maximale Anzahl an Anfragen pro Worker vor einem Neustart zur Vermeidung
-      von Speicherlecks (50-100000, Standard: 250).'
+    description: "Maximale Anzahl an Anfragen pro Worker vor einem Neustart zur Vermeidung
+      von Speicherlecks (50-100000, Standard: 250)."
   worker_clients:
     name: Max. gleichzeitige Verbindungen pro Worker
-    description: 'Maximale gleichzeitige Verbindungen pro Worker-Prozess (1-200, Standard:
-      25).'
+    description: "Maximale gleichzeitige Verbindungen pro Worker-Prozess (1-200, Standard:
+      25)."
   worker_spare:
     name: Reserve-Worker (Spare)
-    description: 'Anzahl der Reserve-Worker für unterbrechungsfreie Neustarts (0-10,
-      Standard: 1).'
+    description: "Anzahl der Reserve-Worker für unterbrechungsfreie Neustarts (0-10,
+      Standard: 1)."
   lookahead:
     name: Vorschau-Zeitraum (Minuten)
-    description: 'Vorschau-Zeitfenster für Abfahrten in Minuten (60-1440, Standard:
-      180).'
+    description: "Vorschau-Zeitfenster für Abfahrten in Minuten (60-1440, Standard:
+      180)."
   imprint_name:
     name: Impressum Name
     description: Der Name, der auf der Impressum-Seite angezeigt werden soll.

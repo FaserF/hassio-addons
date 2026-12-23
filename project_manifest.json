@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-23T20:14:15.145595",
+  "timestamp": "2026-12-23T23:30:32.917167",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -15,7 +15,7 @@
       "rel_path": "AegisBot",
       "name": "AegisBot",
       "version": "0.8.1",
-      "description": "Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.",
+      "description": "Professional Telegram Group Defender — PostgreSQL + pgvector, OmniRoute",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-aegisbot-{arch}",
       "has_dockerfile": true,
@@ -31,7 +31,7 @@
       "rel_path": "EntraMirror",
       "name": "EntraMirror",
       "version": "0.3.1",
-      "description": "Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning for Home Assistant.",
+      "description": "Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-entramirror-{arch}",
       "has_dockerfile": true,
@@ -143,7 +143,7 @@
       "rel_path": "bash_script_executer",
       "name": "Bash Script Executer",
       "version": "2.6.0",
-      "description": ">-",
+      "description": "Execute your own bash scripts inside this Homeassistant App environment.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-bashscriptexecuter-{arch}",
       "has_dockerfile": true,
@@ -175,7 +175,7 @@
       "rel_path": "dbf",
       "name": "DBF (DB-Infoscreen)",
       "version": "1.1.19",
-      "description": "Railway departure display (formerly db-fakescreen) as a Home Assistant App.",
+      "description": "Railway departure display (formerly db-fakescreen) as a Home Assistant",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-dbf-{arch}",
       "has_dockerfile": true,
@@ -271,7 +271,7 @@
       "rel_path": "nginx",
       "name": "NGINX",
       "version": "0.5.4",
-      "description": "Open Source Webserver with PHP and MariaDB (with optional OIDC SSO, Rclone Cloud Mount, and Media Stream Gateway).",
+      "description": "Open Source Webserver with PHP and MariaDB (with optional OIDC SSO, Rclone",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-nginx-{arch}",
       "has_dockerfile": true,
@@ -287,7 +287,7 @@
       "rel_path": "openssl",
       "name": "OpenSSL (Deprecated)",
       "version": "3.1.0",
-      "description": "[DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.",
+      "description": "[DEPRECATED] No longer maintained. Replaced by native SSL certificate",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-openssl-{arch}",
       "has_dockerfile": true,
@@ -399,7 +399,7 @@
       "rel_path": "tado_aa",
       "name": "Tado Auto Assist (Deprecated)",
       "version": "3.1.0",
-      "description": "[DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-tado_aa Home Assistant integration.",
+      "description": "[DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-tado_aa",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-tado_aa-{arch}",
       "has_dockerfile": true,
@@ -415,7 +415,7 @@
       "rel_path": "traderepublic",
       "name": "Trade Republic Session Keeper (Finance Hub Companion)",
       "version": "3.3.0",
-      "description": "Active 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub (standalone ha-traderepublic integration is obsolete).",
+      "description": "Active 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-traderepublic-{arch}",
       "has_dockerfile": true,
@@ -463,7 +463,7 @@
       "rel_path": "wiki.js",
       "name": "Wiki.JS",
       "version": "4.0.1",
-      "description": "The most powerful and extensible open source Wiki software (Wiki.js v3 with PostgreSQL)",
+      "description": "The most powerful and extensible open source Wiki software (Wiki.js v3",
       "arch": ["amd64"],
       "image": "ghcr.io/faserf/hassio-addons-wiki.js-{arch}",
       "has_dockerfile": true,
@@ -623,7 +623,7 @@
       "build.yaml",
       "config.yaml"
     ],
-    "er-dashboard/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
+    "er-dashboard/rootfs/usr/lib/bashio": ["app.sh", "banner.sh", "faserf_github_api.sh"],
     "er-dashboard/rootfs/etc/nginx/http.d": ["ingress.conf"],
     "er-dashboard/translations": ["de.yaml", "en.yaml"],
     "traderepublic": [
@@ -661,14 +661,18 @@
     ],
     "traderepublic/app/templates": ["index.html"],
     "traderepublic/app/templates/partials": ["status_card.html"],
-    "traderepublic/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
+    "traderepublic/rootfs/usr/lib/bashio": [
+      "10-integration-install.sh",
+      "banner.sh",
+      "faserf_github_api.sh"
+    ],
     "traderepublic/rootfs/etc/s6-overlay/s6-rc.d/traderepublic/scripts": [
       "00-env.sh",
       "10-integration.sh"
     ],
     "traderepublic/translations": ["de.yaml", "en.yaml"],
     "tt-rss": ["CHANGELOG.md", "Dockerfile", "README.md", "build.yaml", "config.yaml"],
-    "tt-rss/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
+    "tt-rss/rootfs/usr/lib/bashio": ["app.sh", "banner.sh", "faserf_github_api.sh"],
     "tt-rss/rootfs/etc/nginx": ["nginx.conf"],
     "tt-rss/rootfs/etc/nginx/servers": ["ingress.conf"],
     "tt-rss/rootfs/etc/php/php-fpm.d": ["www.conf"],
@@ -681,10 +685,10 @@
       "build.yaml",
       "config.yaml"
     ],
-    "ShieldFile/rootfs/usr/lib/bashio": ["banner.sh"],
+    "ShieldFile/rootfs/usr/lib/bashio": ["banner.sh", "faserf_github_api.sh"],
     "ShieldFile/translations": ["de.yaml", "en.yaml"],
     "komodo": ["CHANGELOG.md", "Dockerfile", "README.md", "build.yaml", "config.yaml"],
-    "komodo/rootfs/usr/lib/bashio": ["banner.sh"],
+    "komodo/rootfs/usr/lib/bashio": ["banner.sh", "faserf_github_api.sh"],
     "komodo/translations": ["de.yaml", "en.yaml"],
     "wiki.js": [
       "CHANGELOG.md",
@@ -696,16 +700,16 @@
       "run.sh"
     ],
     "wiki.js/rootfs/usr/local/lib/wikijs": ["config.sh", "migrate.sh", "postgres.sh"],
-    "wiki.js/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
+    "wiki.js/rootfs/usr/lib/bashio": ["app.sh", "banner.sh", "faserf_github_api.sh"],
     "wiki.js/translations": ["de.yaml", "en.yaml"],
     "paseo": ["CHANGELOG.md", "DOCS.md", "Dockerfile", "README.md", "build.yaml", "config.yaml"],
     "paseo/rootfs/usr/local/lib/paseo": ["config_gen.sh", "opencode_config.sh"],
     "paseo/rootfs/usr/local/bin": ["patch-paseo-ingress.py"],
-    "paseo/rootfs/usr/lib/bashio": ["banner.sh"],
+    "paseo/rootfs/usr/lib/bashio": ["banner.sh", "faserf_github_api.sh"],
     "paseo/rootfs/etc/nginx": ["nginx.conf"],
     "paseo/translations": ["de.yaml", "en.yaml"],
     "bentopdf": ["CHANGELOG.md", "DOCS.md", "Dockerfile", "README.md", "build.yaml", "config.yaml"],
-    "bentopdf/rootfs/usr/lib/bashio": ["banner.sh"],
+    "bentopdf/rootfs/usr/lib/bashio": ["banner.sh", "faserf_github_api.sh"],
     "bentopdf/rootfs/etc/nginx": ["nginx.conf"],
     "bentopdf/translations": ["de.yaml", "en.yaml"],
     "netboot-xyz": [
@@ -719,10 +723,10 @@
     "netboot-xyz/translations": ["de.yaml", "en.yaml"],
     "netboot-xyz/root": ["donate.txt"],
     "netboot-xyz/root/defaults": ["dnsmasq.conf", "nginx.conf"],
-    "netboot-xyz/root/usr/lib/bashio": ["banner.sh"],
+    "netboot-xyz/root/usr/lib/bashio": ["banner.sh", "faserf_github_api.sh"],
     "netboot-xyz/root/etc/cont-init.d": ["10-prerequisite.sh"],
     "planka": ["CHANGELOG.md", "Dockerfile", "README.md", "build.yaml", "config.yaml"],
-    "planka/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
+    "planka/rootfs/usr/lib/bashio": ["app.sh", "banner.sh", "faserf_github_api.sh"],
     "planka/translations": ["de.yaml", "en.yaml"],
     "tests": [
       "agy_e2e_checks.py",
@@ -759,16 +763,20 @@
       "config.yaml",
       "run.sh"
     ],
-    "switch_lan_play_server/rootfs/usr/lib/bashio": ["banner.sh"],
+    "switch_lan_play_server/rootfs/usr/lib/bashio": ["banner.sh", "faserf_github_api.sh"],
     "switch_lan_play_server/translations": ["de.yaml", "en.yaml"],
     "ShieldDNS": ["CHANGELOG.md", "DOCS.md", "Dockerfile", "README.md", "config.yaml", "run.sh"],
     "ShieldDNS/www": ["index.html"],
     "ShieldDNS/rootfs/usr/local/lib/shielddns": ["config.sh", "dev_mode.sh"],
-    "ShieldDNS/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
+    "ShieldDNS/rootfs/usr/lib/bashio": [
+      "10-integration-install.sh",
+      "banner.sh",
+      "faserf_github_api.sh"
+    ],
     "ShieldDNS/rootfs/usr/bin": ["shielddns_integration.sh"],
     "ShieldDNS/translations": ["de.yaml", "en.yaml"],
     "dbf": ["CHANGELOG.md", "DOCS.md", "Dockerfile", "README.md", "build.yaml", "config.yaml"],
-    "dbf/rootfs/usr/lib/bashio": ["banner.sh"],
+    "dbf/rootfs/usr/lib/bashio": ["banner.sh", "faserf_github_api.sh"],
     "dbf/translations": ["de.yaml", "en.yaml"],
     "media-hub": [
       "CHANGELOG.md",
@@ -845,6 +853,7 @@
       "companion_bootstrap.py",
       "config.py",
       "events.py",
+      "github_api.py",
       "ha_addon_discovery.py",
       "heartbeat_mutex.py",
       "mcp_core.py",
@@ -902,7 +911,11 @@
       "vendor-react-Dnq1r5yv.js"
     ],
     "media-hub/scripts": ["generate_brand_assets.py"],
-    "media-hub/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
+    "media-hub/rootfs/usr/lib/bashio": [
+      "10-integration-install.sh",
+      "banner.sh",
+      "faserf_github_api.sh"
+    ],
     "media-hub/rootfs/etc/s6-overlay/s6-rc.d/media-hub/scripts": ["10-integration.sh"],
     "media-hub/translations": ["de.yaml", "en.yaml"],
     "apache2-minimal": [
@@ -915,7 +928,11 @@
       "index.html"
     ],
     "apache2-minimal/rootfs": ["run.sh"],
-    "apache2-minimal/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
+    "apache2-minimal/rootfs/usr/lib/bashio": [
+      "10-integration-install.sh",
+      "banner.sh",
+      "faserf_github_api.sh"
+    ],
     "apache2-minimal/rootfs/usr/bin": ["webserver_app_integration.sh"],
     "apache2-minimal/rootfs/etc/cont-init.d": ["apache2.sh"],
     "apache2-minimal/translations": ["de.yaml", "en.yaml"],
@@ -954,7 +971,7 @@
       "run.sh"
     ],
     "EntraMirror/rootfs/usr/local/lib/entramirror": ["bootstrap.sh", "config.sh", "download.sh"],
-    "EntraMirror/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
+    "EntraMirror/rootfs/usr/lib/bashio": ["app.sh", "banner.sh", "faserf_github_api.sh"],
     "EntraMirror/translations": ["de.yaml", "en.yaml"],
     "bash_script_executer": [
       "CHANGELOG.md",
@@ -966,7 +983,7 @@
       "run.sh"
     ],
     "bash_script_executer/integration": ["__init__.py", "button.py", "manifest.json"],
-    "bash_script_executer/rootfs/usr/lib/bashio": ["banner.sh"],
+    "bash_script_executer/rootfs/usr/lib/bashio": ["banner.sh", "faserf_github_api.sh"],
     "bash_script_executer/translations": ["de.yaml", "en.yaml"],
     "antigravity-headless": [
       "CHANGELOG.md",
@@ -1108,7 +1125,7 @@
       "family.py",
       "tiers.py"
     ],
-    "antigravity-headless/rootfs/usr/lib/bashio": ["banner.sh"],
+    "antigravity-headless/rootfs/usr/lib/bashio": ["banner.sh", "faserf_github_api.sh"],
     "antigravity-headless/rootfs/usr/share/ttyd": ["link-fix.js"],
     "antigravity-headless/ha_addon_base": [
       "__init__.py",
@@ -1145,7 +1162,11 @@
     ],
     "nginx/rootfs/usr/local/lib/nginx": ["features.sh", "web_setup.sh"],
     "nginx/rootfs/usr/local/bin": ["setup_cloud_mount.sh", "stream_transcoder.py"],
-    "nginx/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
+    "nginx/rootfs/usr/lib/bashio": [
+      "10-integration-install.sh",
+      "banner.sh",
+      "faserf_github_api.sh"
+    ],
     "nginx/rootfs/usr/bin": ["webserver_app_integration.sh"],
     "nginx/rootfs/etc/cont-init.d": ["nginx.sh"],
     "nginx/translations": ["de.yaml", "en.yaml"],
@@ -1159,7 +1180,11 @@
       "index.html",
       "run.sh"
     ],
-    "apache2/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
+    "apache2/rootfs/usr/lib/bashio": [
+      "10-integration-install.sh",
+      "banner.sh",
+      "faserf_github_api.sh"
+    ],
     "apache2/rootfs/usr/bin": ["webserver_app_integration.sh"],
     "apache2/rootfs/etc/cont-init.d": ["apache2.sh"],
     "apache2/translations": ["de.yaml", "en.yaml"],
@@ -1174,7 +1199,7 @@
       "patch.py",
       "run.sh"
     ],
-    "tado_aa/rootfs/usr/lib/bashio": ["banner.sh"],
+    "tado_aa/rootfs/usr/lib/bashio": ["banner.sh", "faserf_github_api.sh"],
     "tado_aa/translations": ["de.yaml", "en.yaml"],
     "apache2-minimal-mariadb": [
       "CHANGELOG.md",
@@ -1186,7 +1211,11 @@
       "index.html",
       "run.sh"
     ],
-    "apache2-minimal-mariadb/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
+    "apache2-minimal-mariadb/rootfs/usr/lib/bashio": [
+      "10-integration-install.sh",
+      "banner.sh",
+      "faserf_github_api.sh"
+    ],
     "apache2-minimal-mariadb/rootfs/usr/bin": ["webserver_app_integration.sh"],
     "apache2-minimal-mariadb/rootfs/etc/cont-init.d": ["apache2.sh"],
     "apache2-minimal-mariadb/translations": ["de.yaml", "en.yaml"],
@@ -1205,7 +1234,7 @@
       "migrations.sh",
       "wings.sh"
     ],
-    "pterodactyl-panel/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
+    "pterodactyl-panel/rootfs/usr/lib/bashio": ["app.sh", "banner.sh", "faserf_github_api.sh"],
     "pterodactyl-panel/translations": ["de.yaml", "en.yaml"],
     "pterodactyl-panel/root/etc/php83": ["php-fpm.conf"],
     "pterodactyl-panel/root/etc/php83/php-fpm.d": ["www.conf"],
@@ -1220,7 +1249,7 @@
       "config.yaml",
       "run.sh"
     ],
-    "openssl/rootfs/usr/lib/bashio": ["banner.sh"],
+    "openssl/rootfs/usr/lib/bashio": ["banner.sh", "faserf_github_api.sh"],
     "openssl/translations": ["de.yaml", "en.yaml"],
     "switch_lan_play": [
       "CHANGELOG.md",
@@ -1231,7 +1260,7 @@
       "config.yaml",
       "run.sh"
     ],
-    "switch_lan_play/rootfs/usr/lib/bashio": ["banner.sh"],
+    "switch_lan_play/rootfs/usr/lib/bashio": ["banner.sh", "faserf_github_api.sh"],
     "switch_lan_play/translations": ["de.yaml", "en.yaml"],
     "imapsync": [
       "CHANGELOG.md",
@@ -1243,7 +1272,7 @@
       "config.yaml"
     ],
     "imapsync/rootfs/usr/local/lib/imapsync": ["job_runner.sh", "oauth.sh"],
-    "imapsync/rootfs/usr/lib/bashio": ["banner.sh"],
+    "imapsync/rootfs/usr/lib/bashio": ["banner.sh", "faserf_github_api.sh"],
     "imapsync/translations": ["de.yaml", "en.yaml"],
     "AegisBot": [
       "CHANGELOG.md",
@@ -1256,8 +1285,18 @@
       "requirements.txt",
       "run.sh"
     ],
-    "AegisBot/rootfs/usr/local/lib/aegisbot": ["bootstrap.sh", "config.sh", "download.sh"],
-    "AegisBot/rootfs/usr/lib/bashio": ["10-integration-install.sh", "app.sh", "banner.sh"],
+    "AegisBot/rootfs/usr/local/lib/aegisbot": [
+      "bootstrap.sh",
+      "config.sh",
+      "download.sh",
+      "install_frontend.sh"
+    ],
+    "AegisBot/rootfs/usr/lib/bashio": [
+      "10-integration-install.sh",
+      "app.sh",
+      "banner.sh",
+      "faserf_github_api.sh"
+    ],
     "AegisBot/rootfs/usr/bin": ["aegisbot_integration.sh"],
     "AegisBot/translations": ["de.yaml", "en.yaml"],
     "pterodactyl-wings": [
@@ -1269,7 +1308,7 @@
       "config.yaml",
       "run.sh"
     ],
-    "pterodactyl-wings/rootfs/usr/lib/bashio": ["banner.sh"],
+    "pterodactyl-wings/rootfs/usr/lib/bashio": ["banner.sh", "faserf_github_api.sh"],
     "pterodactyl-wings/examples": ["addon_config.yaml", "wings_config.yml"],
     "pterodactyl-wings/translations": ["de.yaml", "en.yaml"],
     "whatsapp": [
@@ -1608,7 +1647,11 @@
     "whatsapp/web/public": ["sw-custom.js"],
     "whatsapp/web/src/styles": ["whatsapp-theme.css"],
     "whatsapp/rocketchat-app": ["app.json"],
-    "whatsapp/rootfs/usr/lib/bashio": ["10-integration-install.sh", "banner.sh"],
+    "whatsapp/rootfs/usr/lib/bashio": [
+      "10-integration-install.sh",
+      "banner.sh",
+      "faserf_github_api.sh"
+    ],
     "whatsapp/rootfs/etc/s6-overlay/s6-rc.d/whatsapp/scripts": [
       "00-env.sh",
       "10-integration.sh",
@@ -1625,7 +1668,7 @@
     "docs/css/style": ["base.css", "components.css", "footer.css"],
     "wordpress": ["CHANGELOG.md", "Dockerfile", "README.md", "build.yaml", "config.yaml"],
     "wordpress/rootfs/usr/local/lib/wordpress": ["database.sh", "nginx.sh", "setup.sh"],
-    "wordpress/rootfs/usr/lib/bashio": ["app.sh", "banner.sh"],
+    "wordpress/rootfs/usr/lib/bashio": ["app.sh", "banner.sh", "faserf_github_api.sh"],
     "wordpress/rootfs/etc/php85/php-fpm.d": ["www.conf"],
     "wordpress/rootfs/etc/nginx": ["nginx.conf"],
     "wordpress/rootfs/etc/nginx/includes": ["php.conf", "server_params.conf"],

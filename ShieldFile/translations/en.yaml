@@ -11,11 +11,11 @@ configuration:
       /config).
   port:
     name: Port
-    description: 'The port ShieldFile will listen on (Default: 8443).'
+    description: "The port ShieldFile will listen on (Default: 8443)."
   users:
     name: Users
-    description: 'List of users to create/update. Warning: Modifying this might reset
-      passwords.'
+    description: "List of users to create/update. Warning: Modifying this might reset
+      passwords."
     username:
       name: Username
       description: The name of the user.
