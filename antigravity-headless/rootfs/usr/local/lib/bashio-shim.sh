@@ -15,17 +15,20 @@ _bashio_jq() {
 bashio::config() {
 	local key="$1"
 	local val=""
+	# shellcheck disable=SC2016
 	val="$(_bashio_jq --arg k "${key}" 'if .[$k] == null then "" else .[$k] end')" || val=""
 	printf '%s\n' "${val}"
 }
 
 bashio::config.exists() {
 	local key="$1"
+	# shellcheck disable=SC2016
 	_bashio_jq -e --arg k "${key}" 'has($k) and .[$k] != null' >/dev/null 2>&1
 }
 
 bashio::config.has_value() {
 	local key="$1"
+	# shellcheck disable=SC2016
 	_bashio_jq -e --arg k "${key}" 'has($k) and .[$k] != null and (.[$k] | tostring | length > 0)' >/dev/null 2>&1
 }
 

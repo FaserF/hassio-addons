@@ -163,6 +163,7 @@ if [[ -t 1 && "${AGY_JSON_LOGS}" == "false" && "${AGY_CI_MODE}" == "false" && -z
 	USE_TUI=true
 fi
 
+# shellcheck disable=SC2329
 cleanup_tui() {
 	if [[ "${USE_TUI}" == "true" ]]; then
 		printf '\033[r\033[?25h'
