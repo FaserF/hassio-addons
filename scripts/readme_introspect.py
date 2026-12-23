@@ -214,6 +214,7 @@ def _extract_cli_and_routes(repo_root: Path) -> tuple[list[str], list[str]]:
     routes: set[str] = set()
     skip_dirs = {
         ".git",
+        ".repo-template",
         ".venv",
         "venv",
         "node_modules",
