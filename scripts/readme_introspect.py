@@ -164,8 +164,10 @@ def _extract_addon_metadata(repo_root: Path) -> dict[str, Any]:
     cfg = _read_yaml(cfg_path)
     if not cfg or "slug" not in cfg:
         return {}
-    options = cfg.get("options") if isinstance(cfg.get("options"), dict) else {}
-    schema = cfg.get("schema") if isinstance(cfg.get("schema"), dict) else {}
+    raw_options = cfg.get("options")
+    options: dict[str, Any] = raw_options if isinstance(raw_options, dict) else {}
+    raw_schema = cfg.get("schema")
+    schema: dict[str, Any] = raw_schema if isinstance(raw_schema, dict) else {}
     rows: list[dict[str, str]] = []
     for key in sorted(set(options.keys()) | set(schema.keys())):
         rows.append(
