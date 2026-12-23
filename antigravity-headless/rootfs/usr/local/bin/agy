@@ -41,11 +41,17 @@ if [ "${ENABLE_MODEL_BRIDGE:-true}" != "false" ] && CONFIG_DIR="$(resolve_free_a
 		mkdir -p "${RUNTIME_DIR}"
 		chmod 700 "${RUNTIME_DIR}"
 		OMNI_URL="${OMNIROUTE_URL:-}"
-		OMNI_URL="${OMNI_URL%/}"
 		OMNI_KEY="${OMNIROUTE_API_KEY:-}"
 		AGX_BASE="${AGX_URL:-}"
-		AGX_BASE="${AGX_BASE%/}"
 		AGX_KEY="${AGX_API_KEY:-}"
+		if [ -f /data/options.json ]; then
+			[ -z "${OMNI_URL}" ] && OMNI_URL="$(jq -r '.omniroute_url // empty' /data/options.json 2>/dev/null || true)"
+			[ -z "${OMNI_KEY}" ] && OMNI_KEY="$(jq -r '.omniroute_api_key // empty' /data/options.json 2>/dev/null || true)"
+			[ -z "${AGX_BASE}" ] && AGX_BASE="$(jq -r '.agx_url // empty' /data/options.json 2>/dev/null || true)"
+			[ -z "${AGX_KEY}" ] && AGX_KEY="$(jq -r '.agx_api_key // empty' /data/options.json 2>/dev/null || true)"
+		fi
+		OMNI_URL="${OMNI_URL%/}"
+		AGX_BASE="${AGX_BASE%/}"
 		jq --arg url "${OMNI_URL}" --arg key "${OMNI_KEY}" --arg aurl "${AGX_BASE}" --arg akey "${AGX_KEY}" \
 			'walk(if type == "string" then gsub("\\$\\{OMNIROUTE_URL\\}"; $url) | gsub("\\$\\{OMNIROUTE_API_KEY\\}"; $key) | gsub("\\$\\{AGX_URL\\}"; $aurl) | gsub("\\$\\{AGX_API_KEY\\}"; $akey) else . end)' \
 			"${CONFIG_DIR}/models.json" >"${RUNTIME_DIR}/models.json"
