@@ -14,6 +14,7 @@
     "@faserf/pwa-core": "^8.4.0",
     "@faserf/tokens": "^8.4.0",
     "@faserf/ui-core": "^8.4.0",
+    "@faserf/update-client": "^8.4.0",
     "motion": "^15.0.3",
     "lucide-react": "^1.0.0",
     "react": "^19.0.0",
