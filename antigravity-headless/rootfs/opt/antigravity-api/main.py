@@ -26,6 +26,7 @@ from quotanap_engine import QuotaNapEngine
 from remote_gpu import RemoteGpuManager
 from routers.blackice import router as blackice_router
 from routers.hub_proxy import router as hub_proxy_router
+from routers.mcp import build_mcp_router
 from routers.quotanap import router as quotanap_router
 from routers.runtime import router as runtime_router
 from routers.scrum import router as scrum_router
@@ -311,6 +312,7 @@ def create_app() -> FastAPI:
     app.include_router(blackice_router)
     app.include_router(ttyd_router)
     app.include_router(hub_proxy_router)
+    app.include_router(build_mcp_router(app))
 
     @app.get("/", response_class=HTMLResponse)
     async def index() -> Response:

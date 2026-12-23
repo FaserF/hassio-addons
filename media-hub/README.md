@@ -58,6 +58,9 @@ launcher_backup_max_count: 10
 local_admin_password: ''
 local_cli_bridge_enabled: false
 log_level: info
+mcp_api_token: ''
+mcp_enabled: false
+mcp_read_only: false
 mqtt_discovery_enabled: true
 mqtt_topic_prefix: faserf
 novnc_enabled: true

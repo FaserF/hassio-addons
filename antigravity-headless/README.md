@@ -76,6 +76,9 @@ mariadb_password: ''
 mariadb_port: 3306
 mariadb_user: ''
 max_memory_mb: 0
+mcp_api_token: ''
+mcp_enabled: false
+mcp_read_only: false
 mcphub_api_key: ''
 mcphub_smart_routing: true
 mcphub_url: ''

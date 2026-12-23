@@ -30,6 +30,7 @@ from .pass_receiver import PassReceiver
 from .routes import build_router
 from .routes_auth_helpers import has_public_streaming_plugin as _has_public_streaming_plugin
 from .routes_ha_bridge import build_ha_bridge_router
+from .routes_mcp import build_mcp_router
 from .routes_public import build_public_router
 from .routes_settings import apply_runtime_settings, load_runtime_settings
 from .store import ExtensionManager
@@ -297,6 +298,7 @@ app = create_addon_app(
 app.include_router(build_router(state))
 app.include_router(build_public_router(state))
 app.include_router(build_ha_bridge_router(state))
+app.include_router(build_mcp_router(state))
 if STATIC_DIR.is_dir():
     assets_dir = STATIC_DIR / "assets"
     if assets_dir.is_dir():
