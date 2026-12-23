@@ -44,9 +44,9 @@
   /* Light (incl. legacy v4 minimal -> light) */
   html[data-faserf-theme="light"],
   [data-faserf-theme="light"],
-  [data-theme="light"],
-  [data-faserf-theme="minimal"],
-  [data-theme="minimal"] {
+  [data-faserf-theme="light"],
+  [data-faserf-theme="light"],
+  [data-faserf-theme="light"] {
     color-scheme: light;
     --faserf-theme-name: "FaserF Light";
     --faserf-bg: oklch(0.975 0.006 250);
@@ -93,9 +93,9 @@
   /* Dark (incl. legacy v4 glass -> dark) */
   html[data-faserf-theme="dark"],
   [data-faserf-theme="dark"],
-  [data-theme="dark"],
-  [data-faserf-theme="glass"],
-  [data-theme="glass"] {
+  [data-faserf-theme="dark"],
+  [data-faserf-theme="dark"],
+  [data-faserf-theme="dark"] {
     color-scheme: dark;
     --faserf-theme-name: "FaserF Dark";
     --faserf-bg: oklch(0.145 0.016 255);
@@ -142,10 +142,10 @@
   /* OLED modifier (effective in dark mode only) + legacy oled selector */
   html[data-faserf-theme="dark"][data-faserf-oled],
   [data-faserf-theme="dark"][data-faserf-oled],
-  [data-theme="dark"][data-faserf-oled],
+  [data-faserf-theme="dark"][data-faserf-oled],
   html[data-faserf-theme="oled"],
   [data-faserf-theme="oled"],
-  [data-theme="oled"] {
+  [data-faserf-theme="oled"] {
     color-scheme: dark;
     --faserf-theme-name: "FaserF OLED";
     --faserf-bg: oklch(0 0 0);

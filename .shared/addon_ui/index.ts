@@ -1,4 +1,11 @@
 export { AboutModal, type AboutModalProps } from "./AboutModal";
+export {
+  createMockFetch,
+  installDemoFetchInterceptor,
+  type DemoHttpFixture,
+  type MockFetchController,
+  type MockRouteResponse,
+} from "./mock-fetch";
 export { AddonShell, type AddonShellProps } from "./AddonShell";
 export { ChangelogModal, type ChangelogEntry, type ChangelogModalProps } from "./ChangelogModal";
 export { ChatStream, type AddonChatMessage, type ChatStreamProps } from "./ChatStream";
@@ -67,15 +74,20 @@ export {
   ADDON_ACCENT_STORAGE_KEY,
   ADDON_OLED_STORAGE_KEY,
   ADDON_THEME_STORAGE_KEY,
+  FASERF_BRAND_ATTR,
   FASERF_ECO_ATTR,
   FASERF_OLED_STORAGE_KEY,
   FASERF_THEME_STORAGE_KEY,
+  migrateLegacyThemeKey,
   useFaserfTheme,
+  useThemeBridge,
   type AddonThemeMode,
   type FaserfAccentPreset,
+  type FaserfBrand,
   type FaserfEco,
   type FaserfResolvedTheme,
   type FaserfThemePreference,
+  type UseThemeBridgeOptions,
 } from "./theme";
 export {
   AsyncView,

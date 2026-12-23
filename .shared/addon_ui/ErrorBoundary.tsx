@@ -1,10 +1,12 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Check, Copy, RefreshCw } from "lucide-react";
+import type { FaserfLogger } from "@faserf/ui-core";
 import { ErrorState } from "./UiCoreWrappers";
 
 export interface ErrorBoundaryProps {
   children: ReactNode;
   name?: string;
+  logger?: FaserfLogger;
   onError?: (error: Error, info: ErrorInfo) => void;
   fallback?: (error: Error, reset: () => void) => ReactNode;
 }
@@ -32,7 +34,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   public override componentDidCatch(error: Error, info: ErrorInfo): void {
-    this.setState({ componentStack: info.componentStack ?? "" });
+    const componentStack = info.componentStack ?? "";
+    this.setState({ componentStack });
+    this.props.logger?.error(error.message || "Unexpected rendering error", {
+      source: `ErrorBoundary:${this.props.name ?? "App"}`,
+      error_type: error.name,
+      stack: [error.stack, componentStack].filter(Boolean).join("\n"),
+      component: this.props.name ?? "App",
+    });
     this.props.onError?.(error, info);
   }
 

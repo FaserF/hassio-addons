@@ -10,7 +10,13 @@ import {
   type StatTrend,
   type StatusBannerMode,
   type ToastTone,
+  SpoilerVeilEngine,
+  AmbientRibbonEngine,
+  type RibbonOptions,
+  type SpoilerVeilOptions,
 } from "@faserf/ui-core";
+
+export { SpoilerVeilEngine, AmbientRibbonEngine, type RibbonOptions, type SpoilerVeilOptions };
 
 export interface ThemeSwitchProps {
   theme?: FaserfThemePreference;

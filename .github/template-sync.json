@@ -8,6 +8,7 @@
     "ai_release_verify.py": "2.0.0",
     "ai_solver.py": "2.0.0",
     "ai_solver_tools.py": "2.0.0",
+    "audit_ui_drift.py": "8.0.8",
     "changelog_format.py": "1.5.0",
     "changelog_lib.py": "1.5.0",
     "check_encoding.py": "1.5.0",
@@ -50,7 +51,7 @@
     "version_manager.py": "1.5.0",
     "workflow_error_reporter.py": "1.5.0"
   },
-  "sync_tool_version": "8.0.0",
+  "sync_tool_version": "8.0.8",
   "template_ref": "v8",
   "template_repo": "FaserF/repo-template"
 }
