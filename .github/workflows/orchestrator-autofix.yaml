@@ -138,7 +138,10 @@ jobs:
       - name: 🐚 Run shfmt
         id: shfmt
         run: |
-          shfmt -l -w .
+          find . -type f -name '*.sh' \
+            -not -path './.git/*' \
+            -not -path './antigravity-headless/dist/*' \
+            -print0 | xargs -0 -r shfmt -l -w
           if git diff --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
