@@ -46,10 +46,7 @@ class LyricsBundle:
                     "original": ln.original,
                     "romanization": ln.romanization,
                     "translation": ln.translation,
-                    "syllables": [
-                        {"text": s.text, "start_ms": s.start_ms, "end_ms": s.end_ms}
-                        for s in ln.syllables
-                    ],
+                    "syllables": [{"text": s.text, "start_ms": s.start_ms, "end_ms": s.end_ms} for s in ln.syllables],
                 }
                 for ln in self.lines
             ],

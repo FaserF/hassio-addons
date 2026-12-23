@@ -43,7 +43,9 @@ class TogetherRoomManager:
     def __init__(self) -> None:
         self._rooms: dict[str, TogetherRoom] = {}
 
-    def create_room(self, host_user_id: str, name: str = "Listening Room", queue_mode: str = "open_guest") -> TogetherRoom:
+    def create_room(
+        self, host_user_id: str, name: str = "Listening Room", queue_mode: str = "open_guest"
+    ) -> TogetherRoom:
         room_id = secrets.token_urlsafe(6).replace("-", "").replace("_", "")[:8].upper()
         room = TogetherRoom(
             room_id=room_id,

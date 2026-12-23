@@ -104,7 +104,11 @@ class PlaybackRealtimeHub:
                     display_name=str(data.get("display_name") or ""),
                 )
 
-        if not websocket.headers.get("x-forwarded-host") and not websocket.headers.get("cf-ray") and client_host in ("127.0.0.1", "::1", "testclient"):
+        if (
+            not websocket.headers.get("x-forwarded-host")
+            and not websocket.headers.get("cf-ray")
+            and client_host in ("127.0.0.1", "::1", "testclient")
+        ):
             return AuthPrincipal(user_id="owner", role="owner", display_name="Local Owner", via_ingress=True)
         return None
 
@@ -151,7 +155,14 @@ def build_playback_ws_router(state: Any) -> APIRouter:
                     cmd = {k: v for k, v in msg.items() if k not in ("type", "request_id")}
                     try:
                         if principal.role == "guest":
-                            await websocket.send_json({"type": "ack", "request_id": req_id, "ok": False, "error": "Guest accounts cannot control shared playback"})
+                            await websocket.send_json(
+                                {
+                                    "type": "ack",
+                                    "request_id": req_id,
+                                    "ok": False,
+                                    "error": "Guest accounts cannot control shared playback",
+                                }
+                            )
                             continue
                         await state.dispatch_playback_command(cmd)
                         await websocket.send_json({"type": "ack", "request_id": req_id, "ok": True})

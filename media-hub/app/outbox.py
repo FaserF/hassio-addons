@@ -24,7 +24,9 @@ class OutboxStore:
         try:
             raw = json.loads(self.path.read_text(encoding="utf-8"))
             if isinstance(raw, dict):
-                return {str(k): [str(x) for x in v[-MAX_APPLIED_PER_USER:]] for k, v in raw.items() if isinstance(v, list)}
+                return {
+                    str(k): [str(x) for x in v[-MAX_APPLIED_PER_USER:]] for k, v in raw.items() if isinstance(v, list)
+                }
         except (OSError, ValueError):
             pass
         return {}
