@@ -22,6 +22,7 @@ shielddns_developer_mode() {
 EOF
 			bashio::log.info "🛡️  Starting temporary bootstrap CoreDNS on port ${DNS_PORT} during developer_mode compile and setup..."
 			coredns -conf /tmp/Corefile.bootstrap >/dev/null 2>&1 &
+			# shellcheck disable=SC2034
 			BOOTSTRAP_COREDNS_PID=$!
 		fi
 		bashio::log.warning "=================================================="

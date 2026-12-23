@@ -156,7 +156,7 @@ wordpress_install_or_update_site() {
 				# Extract host part (remove protocol and path)
 				URL_HOST="${WORDPRESS_URL#http://}"
 				URL_HOST="${URL_HOST%%/*}"
-				URL_PATH="${WORDPRESS_URL#http://$URL_HOST}"
+				URL_PATH="${WORDPRESS_URL#http://"$URL_HOST"}"
 
 				# Add port 8099 (mapped HTTP port)
 				WORDPRESS_URL="http://${URL_HOST}:8099${URL_PATH}"
@@ -235,7 +235,7 @@ wordpress_install_or_update_site() {
 			if [[ ! "$WORDPRESS_URL" =~ :[0-9]+(/|$) ]]; then
 				URL_HOST="${WORDPRESS_URL#http://}"
 				URL_HOST="${URL_HOST%%/*}"
-				URL_PATH="${WORDPRESS_URL#http://$URL_HOST}"
+				URL_PATH="${WORDPRESS_URL#http://"$URL_HOST"}"
 				WORDPRESS_URL="http://${URL_HOST}:8099${URL_PATH}"
 				bashio::log.info "Auto-appended HTTP port 8099 to wordpress_url: ${WORDPRESS_URL}"
 			fi
@@ -262,7 +262,7 @@ wordpress_install_or_update_site() {
 				if [[ ! "$WORDPRESS_URL" =~ :[0-9]+(/|$) ]]; then
 					URL_HOST="${WORDPRESS_URL#http://}"
 					URL_HOST="${URL_HOST%%/*}"
-					URL_PATH="${WORDPRESS_URL#http://$URL_HOST}"
+					URL_PATH="${WORDPRESS_URL#http://"$URL_HOST"}"
 					WORDPRESS_URL="http://${URL_HOST}:8099${URL_PATH}"
 					bashio::log.info "Auto-appended HTTP port 8099 to wordpress_url: ${WORDPRESS_URL}"
 				fi

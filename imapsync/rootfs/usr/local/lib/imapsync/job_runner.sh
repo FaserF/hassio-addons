@@ -25,6 +25,7 @@ imapsync_run_job() {
 	DEST_PROV=$(bashio::config "jobs[${job}].destination_oauth2_provider")
 
 	DELETE_AFTER=$(bashio::config "jobs[${job}].delete_after_sync" "false")
+	# shellcheck disable=SC2034
 	INCLUDE_FOLDERS=$(bashio::config "jobs[${job}].included_folders")
 	# shellcheck disable=SC2034
 	EXCLUDE_FOLDERS=$(bashio::config "jobs[${job}].excluded_folders")

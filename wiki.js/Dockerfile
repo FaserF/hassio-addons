@@ -13,6 +13,7 @@ ENV APP_NAME="Wiki.JS"
 ENV APP_SLUG="wiki.js"
 ENV APP_UNSUPPORTED="false"
 
+# hadolint ignore=DL3002,DL3066
 USER root
 
 ENV APP_VERSION="4.0.0"

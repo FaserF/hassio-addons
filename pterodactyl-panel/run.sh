@@ -284,6 +284,7 @@ elif ! bashio::config.true 'ssl' && [[ "${APP_URL}" == https://* ]]; then
 fi
 
 # Ensure admin user exists (replaces duplicate block)
+# shellcheck disable=SC2154
 ensure_admin_user "${host}" "${port}" "pterodactyl" "${db}" "${password_mariadb}" "${password_mariadb}"
 
 echo "[start] Starting nginx and php"

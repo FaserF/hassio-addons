@@ -67,6 +67,7 @@ wordpress_configure_nginx() {
 
 			# Use envsubst to replace SSL_CERT, SSL_CERT_KEY and WORDPRESS_HTTP_REDIRECT_TARGET variables
 			export SSL_CERT SSL_CERT_KEY WORDPRESS_HTTP_REDIRECT_TARGET
+			# shellcheck disable=SC2016
 			envsubst '${SSL_CERT} ${SSL_CERT_KEY} ${WORDPRESS_HTTP_REDIRECT_TARGET}' </etc/nginx/templates/https.conf >/etc/nginx/http.d/default.conf
 		fi
 	else

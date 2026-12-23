@@ -278,6 +278,7 @@ export GOMAXPROCS
 # Export for Go backend
 export CERT_FILE
 export KEY_FILE
+# shellcheck disable=SC2153
 export ADMIN_PORT=${DOH_PORT}
 export INGRESS_PORT=8099
 export DNS_PORT

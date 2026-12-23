@@ -101,55 +101,69 @@ configuration:
   cloud_mount:
     name: "Verschlüsselter Rclone Cloud-Mount (Opt-In)"
     description: "Optionaler FUSE-Mount für ein beliebiges rclone-Remote (inkl. Crypt-Remotes) inklusive interner SMB3-Freigabe für andere Add-ons und HA Network Storage."
-    fields:
-      enabled:
-        name: "Cloud-Mount aktivieren"
-        description: "Opt-In-Schalter zum Bereitstellen des konfigurierten rclone_remote."
-      mode:
-        name: "Mount-Modus"
-        description: "auto (FUSE3+SMB3 wenn /dev/fuse vorhanden, sonst Userspace-NFSv3), fuse_smb oder nfs."
-      rclone_config:
-        name: "Pfad zur rclone.conf"
-        description: "Pfad zur rclone.conf im Container (z. B. /share/rclone/rclone.conf)."
-      rclone_remote:
-        name: "Rclone Remote"
-        description: "Einzubindendes rclone-Remote oder Unterordner (z. B. mein_crypt_remote:)."
-      mount_point:
-        name: "Mount-Pfad im Container"
-        description: "Zielverzeichnis unter /mnt/, /data/ oder /share/ (Standard: /mnt/cloud_mount)."
-      vfs_cache_mode:
-        name: "VFS-Cache-Modus"
-        description: "Rclone VFS-Cache-Modus (für Lese-/Schreib-Apps wird 'full' empfohlen)."
-      vfs_cache_max_size:
-        name: "Maximale VFS-Cache-Größe"
-        description: "Maximaler lokaler Speicherplatz für den VFS-Cache (z. B. 4G)."
-      vfs_cache_max_age:
-        name: "Maximales VFS-Cache-Alter"
-        description: "Aufbewahrungsdauer ungenutzter Cache-Blöcke auf der SSD (z. B. 24h)."
-      vfs_write_back:
-        name: "VFS Write-Back-Verzögerung"
-        description: "Verzögerung vor dem Hochladen geänderter Dateien (z. B. 5s)."
-      dir_cache_time:
-        name: "Verzeichnis-Cache-Zeit"
-        description: "Zwischenspeicherzeit für Verzeichnislisten im RAM (z. B. 60s)."
-      nfs_port:
-        name: "NFSv3-Server-Port"
-        description: "TCP-Port für den Userspace-NFSv3-Server (Standard: 2049)."
-      nfs_cache_type:
-        name: "NFS-Handle-Cache-Typ"
-        description: "Speicherort für NFSv3-Filehandles ('disk' für persistente Handles empfohlen, oder 'memory')."
-      smb_enabled:
-        name: "Interne SMB3-Freigabe aktivieren"
-        description: "Stellt den Mount per internem SMB3-Server bereit (nur Container-Port 445, kein Host-Port)."
-      smb_share_name:
-        name: "SMB-Freigabename"
-        description: "Name der exportierten SMB3-Freigabe."
-      smb_username:
-        name: "SMB-Benutzername"
-        description: "Benutzername für die Anmeldung an der SMB3-Freigabe."
-      smb_password:
-        name: "SMB-Passwort"
-        description: "Pflichtpasswort für die SMB3-Freigabe bei aktiviertem smb_enabled."
+    enabled:
+      name: "Cloud-Mount aktivieren"
+      description: "Opt-In-Schalter zum Bereitstellen des konfigurierten rclone_remote."
+    mode:
+      name: "Mount-Modus"
+      description: "auto (FUSE3+SMB3 wenn /dev/fuse vorhanden, sonst Userspace-NFSv3), fuse_smb oder nfs."
+    rclone_config:
+      name: "Pfad zur rclone.conf"
+      description: "Pfad zur rclone.conf im Container (z. B. /share/rclone/rclone.conf)."
+    rclone_remote:
+      name: "Rclone Remote"
+      description: "Einzubindendes rclone-Remote oder Unterordner (z. B. mein_crypt_remote:)."
+    mount_point:
+      name: "Mount-Pfad im Container"
+      description: "Zielverzeichnis unter /mnt/, /data/ oder /share/ (Standard: /mnt/cloud_mount)."
+    vfs_cache_mode:
+      name: "VFS-Cache-Modus"
+      description: "Rclone VFS-Cache-Modus (für Lese-/Schreib-Apps wird 'full' empfohlen)."
+    vfs_cache_max_size:
+      name: "Maximale VFS-Cache-Größe"
+      description: "Maximaler lokaler Speicherplatz für den VFS-Cache (z. B. 4G)."
+    vfs_cache_max_age:
+      name: "Maximales VFS-Cache-Alter"
+      description: "Aufbewahrungsdauer ungenutzter Cache-Blöcke auf der SSD (z. B. 24h)."
+    vfs_write_back:
+      name: "VFS Write-Back-Verzögerung"
+      description: "Verzögerung vor dem Hochladen geänderter Dateien (z. B. 5s)."
+    dir_cache_time:
+      name: "Verzeichnis-Cache-Zeit"
+      description: "Zwischenspeicherzeit für Verzeichnislisten im RAM (z. B. 60s)."
+    nfs_port:
+      name: "NFSv3-Server-Port"
+      description: "TCP-Port für den Userspace-NFSv3-Server (Standard: 2049)."
+    nfs_cache_type:
+      name: "NFS-Handle-Cache-Typ"
+      description: "Speicherort für NFSv3-Filehandles ('disk' für persistente Handles empfohlen, oder 'memory')."
+    smb_enabled:
+      name: "Interne SMB3-Freigabe aktivieren"
+      description: "Stellt den Mount per internem SMB3-Server bereit (nur Container-Port 445, kein Host-Port)."
+    smb_share_name:
+      name: "SMB-Freigabename"
+      description: "Name der exportierten SMB3-Freigabe."
+    smb_username:
+      name: "SMB-Benutzername"
+      description: "Benutzername für die Anmeldung an der SMB3-Freigabe."
+    smb_password:
+      name: "SMB-Passwort"
+      description: "Pflichtpasswort für die SMB3-Freigabe bei aktiviertem smb_enabled."
+  oauth2_proxy:
+    name: "OAuth2-Proxy"
+    description: "Optionale OAuth2/OIDC-Reverse-Proxy-Authentifizierung."
+    enabled:
+      name: "OAuth2-Proxy aktivieren"
+      description: "Aktiviert die OAuth2-Proxy-Authentifizierung vor NGINX."
+    oidc_auto_configure:
+      name: "OIDC automatisch konfigurieren"
+      description: "Konfiguriert OIDC-Discovery-Einstellungen automatisch über Supervisor."
+    proxy_url:
+      name: "OAuth2-Proxy-URL"
+      description: "Interne URL des OAuth2-Proxy-Dienstes."
+    bypass_paths:
+      name: "Ausgenommene Pfade"
+      description: "Kommagetrennte URL-Pfade, die von der OAuth2-Authentifizierung ausgenommen sind."
 network:
   80/tcp: HTTP-Weboberfläche
   443/tcp: HTTPS-SSL-Weboberfläche
