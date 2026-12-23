@@ -242,11 +242,16 @@ jobs:
           cat compliance_report.txt
           exit 1
 
-      # 7. Translation Check (EN/DE)
+      # 7. Translation Check (EN/DE via centralized FaserF/repo-template)
       - name: 🌐 Translation Check
         env:
           APP_NAME: ${{ matrix.App }}
-        run: python3 .scripts/check_translations.py "./${APP_NAME}"
+        run: |
+          BASE_RAW="https://raw.githubusercontent.com/FaserF/repo-template/v8/scripts"
+          curl -fsSL "$BASE_RAW/i18n_formats.py" -o /tmp/i18n_formats.py
+          curl -fsSL "$BASE_RAW/i18n_code_scan.py" -o /tmp/i18n_code_scan.py
+          curl -fsSL "$BASE_RAW/check_i18n.py" -o /tmp/check_i18n.py
+          PYTHONPATH=/tmp python3 /tmp/check_i18n.py --repo-root "./${APP_NAME}"
 
       # 6. Security Scan (Trivy)
       - name: 🛡️ Trivy Security Scan
