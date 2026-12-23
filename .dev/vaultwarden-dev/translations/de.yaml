@@ -47,7 +47,7 @@ configuration:
   key_connector_url:
     name: Key Connector URL
     description: >-
-      Öffentliche HTTPS-URL deiner Vaultwarden Key Connector-Instanz (z. B. https://dev.kc.tailnet.fabiseitz.de).
+      Öffentliche HTTPS-URL deiner Vaultwarden Key Connector-Instanz (z. B. https://kc.example.com).
   key_connector_org_name:
     name: Key Connector Organisationsname
     description: >-

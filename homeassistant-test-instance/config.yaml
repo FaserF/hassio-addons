@@ -31,7 +31,6 @@ options:
     - "127.0.0.1"
     - "::1"
     - "172.30.32.0/23"
-    - "100.64.0.0/10"
   database_type: "sqlite"
   mariadb_database: "homeassistant_dev"
   mariadb_username: ""
