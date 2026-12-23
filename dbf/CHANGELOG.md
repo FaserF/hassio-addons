@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.19 (2026-12-23)
+
+### 🐛 Bug Fixes
+
+- **addons:** Resolve mypy, wiki.js SIGTERM, ha-test role, and DBF promise/worker loop ([4bb70543c](https://github.com/FaserF/hassio-addons/commit/4bb70543c))
+
+### 🔧 Maintenance
+
+- **deps:** Update ghcr.io/hassio-addons/base docker tag to v22 ([#1597](https://github.com/FaserF/hassio-addons/issues/1597)) ([7ac59f742](https://github.com/FaserF/hassio-addons/commit/7ac59f742))
+
 ## 1.1.18 (2026-12-18)
 
 - Manual release via Orchestrator
