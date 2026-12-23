@@ -3,6 +3,12 @@
 ARG BUILD_FROM=ghcr.io/faserf/smarthome-launcher-hub:latest
 FROM ${BUILD_FROM}
 
+# App metadata (injected by CI)
+ENV APP_VERSION="2.0.0"
+ENV APP_NAME="Smart Home Launcher Hub"
+ENV APP_SLUG="media-hub"
+ENV APP_UNSUPPORTED="false"
+
 USER root
 
 ENV APP_NAME="Smart Home Launcher Hub" \
