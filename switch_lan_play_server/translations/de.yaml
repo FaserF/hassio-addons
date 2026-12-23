@@ -1,10 +1,14 @@
 configuration:
   username:
-    name: "Benutzername"
-    description: "Benutzername für den Server."
+    name: Benutzername
+    description: Benutzername für den Server.
   password:
-    name: "Passwort"
-    description: "Passwort für den Server."
+    name: Passwort
+    description: Passwort für den Server.
   log_level:
-    name: "Log Level"
-    description: "Steuert die Detailgenauigkeit der Protokolle."
+    name: Log Level
+    description: Steuert die Detailgenauigkeit der Protokolle.
+  github_token:
+    name: GitHub Personal Access Token (optional)
+    description: Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn
+      HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.

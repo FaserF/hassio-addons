@@ -1,17 +1,17 @@
----
 name: Wiki.JS
 version: 4.0.1
 slug: wiki.js
 image: ghcr.io/faserf/hassio-addons-wiki.js-{arch}
-description: The most powerful and extensible open source Wiki software (Wiki.js v3 with PostgreSQL)
+description: The most powerful and extensible open source Wiki software (Wiki.js v3
+  with PostgreSQL)
 url: https://github.com/FaserF/hassio-addons/tree/master/wiki.js
 arch:
-  - amd64
+- amd64
 services:
-  - mysql:want
+- mysql:want
 map:
-  - ssl
-  - app_config:rw
+- ssl
+- app_config:rw
 ingress: true
 ingress_port: 3010
 init: false
@@ -20,19 +20,20 @@ options:
   ssl: false
   certfile: fullchain.pem
   keyfile: privkey.pem
-  log_level: "info"
-  db_mode: "internal"
-  db_host: ""
+  log_level: info
+  db_mode: internal
+  db_host: ''
   db_port: 5432
-  db_name: "wiki"
-  db_user: "wikijs"
-  db_password: ""
-  db_schema: "wiki"
+  db_name: wiki
+  db_user: wikijs
+  db_password: ''
+  db_schema: wiki
   db_ssl: false
-  admin_email: ""
-  admin_password: ""
+  admin_email: ''
+  admin_password: ''
   reset_database: false
   reset_database_confirm: false
+  github_token: ''
 schema:
   ssl: bool
   certfile: str
@@ -50,9 +51,11 @@ schema:
   admin_password: password?
   reset_database: bool?
   reset_database_confirm: bool?
+  github_token: password?
 ports:
   3010/tcp: 3000
   3443/tcp: 3443
 ports_description:
   3010/tcp: HTTP Entrance port (internal port 3010, external port 3000)
   3443/tcp: HTTPS/SSL Entrance port
+homeassistant_api: true

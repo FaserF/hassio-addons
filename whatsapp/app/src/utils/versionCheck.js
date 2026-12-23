@@ -21,40 +21,54 @@ const CACHE_TTL_MS = 4 * 60 * 60 * 1000; // 4 hours cache
 const ERROR_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour backoff cache on rate-limit/error
 
 function fetchJson(url) {
-  return new Promise((resolve) => {
-    const client = url.startsWith('https') ? https : http;
-    const headers = {
-      'User-Agent': 'Home-Assistant-WhatsApp-Addon',
-      Accept: 'application/vnd.github+json',
-    };
-    if (GITHUB_TOKEN && GITHUB_TOKEN !== 'null') {
-      headers.Authorization = `Bearer ${GITHUB_TOKEN}`;
-    }
-    const req = client.get(url, { headers }, (res) => {
-      if (res.statusCode < 200 || res.statusCode >= 300) {
-        if (res.statusCode === 403 || res.statusCode === 429) {
-          logger.debug({ statusCode: res.statusCode, url }, 'GitHub API rate-limited, backing off');
+  const send = (targetUrl, extraHeaders = {}) =>
+    new Promise((resolve) => {
+      const client = targetUrl.startsWith('https') ? https : http;
+      const headers = {
+        'User-Agent': 'Home-Assistant-WhatsApp-Addon',
+        Accept: 'application/vnd.github+json',
+        ...extraHeaders,
+      };
+      const req = client.get(targetUrl, { headers }, (res) => {
+        if (res.statusCode < 200 || res.statusCode >= 300) {
+          if (res.statusCode === 403 || res.statusCode === 429) {
+            logger.debug({ statusCode: res.statusCode, url: targetUrl }, 'GitHub API rate-limited, backing off');
+          }
+          res.resume();
+          resolve({ error: true, statusCode: res.statusCode });
+          return;
         }
-        res.resume(); // Discard stream
-        resolve({ error: true, statusCode: res.statusCode });
-        return;
-      }
-      let body = '';
-      res.on('data', (chunk) => (body += chunk));
-      res.on('end', () => {
-        try {
-          resolve(JSON.parse(body));
-        } catch (e) {
-          resolve({ error: true, errorMsg: e.message });
-        }
+        let body = '';
+        res.on('data', (chunk) => (body += chunk));
+        res.on('end', () => {
+          try {
+            resolve(JSON.parse(body));
+          } catch (e) {
+            resolve({ error: true, errorMsg: e.message });
+          }
+        });
+      });
+      req.on('error', (err) => resolve({ error: true, errorMsg: err.message }));
+      req.setTimeout(8000, () => {
+        req.destroy();
+        resolve({ error: true, errorMsg: 'timeout' });
       });
     });
-    req.on('error', (err) => resolve({ error: true, errorMsg: err.message }));
-    req.setTimeout(8000, () => {
-      req.destroy();
-      resolve({ error: true, errorMsg: 'timeout' });
+
+  // Precedence: local GITHUB_TOKEN -> HA Sentinel HTTP proxy -> anonymous
+  if (GITHUB_TOKEN && GITHUB_TOKEN !== 'null') {
+    return send(url, { Authorization: `Bearer ${GITHUB_TOKEN}` });
+  }
+  const supToken = process.env.SUPERVISOR_TOKEN;
+  if (supToken && url.startsWith('https://api.github.com/')) {
+    const apiPath = url.slice('https://api.github.com'.length);
+    const proxyUrl = `http://supervisor/core/api/ha_sentinel/github_proxy?path=${encodeURIComponent(apiPath)}`;
+    return send(proxyUrl, { Authorization: `Bearer ${supToken}` }).then((res) => {
+      if (res && !res.error) return res;
+      return send(url);
     });
-  });
+  }
+  return send(url);
 }
 
 export async function getLatestReleases(

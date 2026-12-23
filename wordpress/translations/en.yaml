@@ -36,13 +36,17 @@ configuration:
     name: SSL Key
     description: Name of the private SSL key file.
   log_level:
-    name: "Log Level"
-    description: "Adjust the verbosity of the logs."
+    name: Log Level
+    description: Adjust the verbosity of the logs.
   reset_database:
     name: Reset Database
     description: Enable this option to reset the database. WARNING - Deletes all data!
   reset_database_confirm:
     name: Confirm Database Reset
     description: Confirm the database reset. Both options must be enabled.
+  github_token:
+    name: GitHub Personal Access Token (optional)
+    description: Optional GitHub API token for higher rate limits (5,000 req/h). If
+      HA Sentinel is installed and connected to GitHub, it is used automatically.
 network:
   80/tcp: Web Interface

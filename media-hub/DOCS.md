@@ -23,3 +23,4 @@ Toggle modules cleanly in the add-on Configuration tab:
 
 - **Ingress UI:** Enabled (`:8198`, served with relative asset paths `base: "./"`).
 - **Health endpoint:** `GET /api/health` (returns gateway status, active feature flags, and upstream health).
+- **Opt-In MCP endpoint:** `POST /api/mcp` (`mcp_enabled: false` by default, protected by `mcp_api_token` via `Authorization: Bearer <token>` or `?token=<token>`, optional `mcp_read_only: false`). Exposes media playback/search/library/playlists/AI vibe mix/lyrics/cast, Together Rooms, Jellyfin, Seerr, TV pairing, launcher backups, and extensions.

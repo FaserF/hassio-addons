@@ -36,13 +36,18 @@ configuration:
     name: SSL-Schlüssel
     description: Name der privaten SSL-Schlüsseldatei.
   log_level:
-    name: "Log Level"
-    description: "Steuert die Detailgenauigkeit der Protokolle."
+    name: Log Level
+    description: Steuert die Detailgenauigkeit der Protokolle.
   reset_database:
     name: Datenbank zur\u00fccksetzen
-    description: Aktiviere diese Option, um die Datenbank zurückzusetzen. WARNUNG - Löscht alle Daten!
+    description: Aktiviere diese Option, um die Datenbank zurückzusetzen. WARNUNG
+      - Löscht alle Daten!
   reset_database_confirm:
     name: Datenbank-Reset best\u00e4tigen
     description: Bestätige den Datenbank-Reset. Beide Optionen müssen aktiviert sein.
+  github_token:
+    name: GitHub Personal Access Token (optional)
+    description: Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn
+      HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.
 network:
   80/tcp: Webinterface

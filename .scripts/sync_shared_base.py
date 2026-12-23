@@ -13,6 +13,7 @@ SHARED_UI_SRC = REPO_ROOT / ".shared" / "addon_ui"
 SHARED_UI_CORE_SRC = REPO_ROOT / ".shared" / "ui-core" / "src"
 SHARED_PWA_SRC = REPO_ROOT / ".shared" / "pwa-core" / "src"
 SHARED_SH_SRC = REPO_ROOT / ".scripts" / "shared" / "10-integration-install.sh"
+SHARED_GH_SH_SRC = REPO_ROOT / ".scripts" / "shared" / "faserf_github_api.sh"
 
 PYTHON_BASE_TARGETS = [
     REPO_ROOT / "media-hub" / "app" / "ha_addon_base",
@@ -105,6 +106,14 @@ def sync_all(*, check_only: bool = False, template_root: Path | None = None) -> 
             drifts.extend(_sync_dir(ft / "pwa-core" / "src", SHARED_PWA_SRC, check_only, ("*.ts", "*.js")))
         if (ft / "ui-core" / "src").is_dir():
             drifts.extend(_sync_dir(ft / "ui-core" / "src", SHARED_UI_CORE_SRC, check_only, ("*.ts", "*.js")))
+        bash_src = template_root / "shared" / "update" / "bash"
+        if (bash_src / "faserf_github_api.sh").is_file():
+            drifts.extend(_sync_file(bash_src / "faserf_github_api.sh", SHARED_GH_SH_SRC, check_only))
+        if (bash_src / "faserf_integration_install.sh").is_file():
+            drifts.extend(_sync_file(bash_src / "faserf_integration_install.sh", SHARED_SH_SRC, check_only))
+        addon_sdk_src = template_root / "packages" / "faserf-addon-sdk" / "src" / "faserf_addon_sdk"
+        if (addon_sdk_src / "github_api.py").is_file():
+            drifts.extend(_sync_file(addon_sdk_src / "github_api.py", SHARED_PY_SRC / "github_api.py", check_only))
     for target in PYTHON_BASE_TARGETS:
         if target.parent.parent.is_dir():
             drifts.extend(_sync_dir(SHARED_PY_SRC, target, check_only))
@@ -127,6 +136,13 @@ def sync_all(*, check_only: bool = False, template_root: Path | None = None) -> 
     for target in SHELL_INSTALL_TARGETS:
         if target.parents[4].is_dir():
             drifts.extend(_sync_file(SHARED_SH_SRC, target, check_only))
+    if SHARED_GH_SH_SRC.is_file():
+        for entry in sorted(REPO_ROOT.iterdir()):
+            if not entry.is_dir() or entry.name.startswith(".") or not (entry / "config.yaml").is_file():
+                continue
+            base = entry / "root" if entry.name == "netboot-xyz" else entry / "rootfs"
+            if base.is_dir():
+                drifts.extend(_sync_file(SHARED_GH_SH_SRC, base / "usr" / "lib" / "bashio" / "faserf_github_api.sh", check_only))
     return drifts
 
 

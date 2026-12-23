@@ -1,13 +1,17 @@
 configuration:
   ssl:
-    name: "Enable SSL"
-    description: "Enables encrypted HTTPS connections."
+    name: Enable SSL
+    description: Enables encrypted HTTPS connections.
   certfile:
-    name: "Certificate File"
-    description: "The name of the certificate file for SSL/TLS."
+    name: Certificate File
+    description: The name of the certificate file for SSL/TLS.
   keyfile:
-    name: "Key File"
-    description: "The name of the private key file for SSL/TLS."
+    name: Key File
+    description: The name of the private key file for SSL/TLS.
   log_level:
-    name: "Log Level"
-    description: "Controls the verbosity of the app logs."
+    name: Log Level
+    description: Controls the verbosity of the app logs.
+  github_token:
+    name: GitHub Personal Access Token (optional)
+    description: Optional GitHub API token for higher rate limits (5,000 req/h). If
+      HA Sentinel is installed and connected to GitHub, it is used automatically.

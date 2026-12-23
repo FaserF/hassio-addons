@@ -1,33 +1,33 @@
-name: "Trade Republic Session Keeper (Finance Hub Companion)"
-version: "3.3.0"
-slug: "traderepublic"
+name: Trade Republic Session Keeper (Finance Hub Companion)
+version: 3.3.0
+slug: traderepublic
 image: ghcr.io/faserf/hassio-addons-traderepublic-{arch}
-description: "Active 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub (standalone ha-traderepublic integration is obsolete)."
-url: "https://github.com/FaserF/ha-finance-hub"
+description: Active 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub
+  (standalone ha-traderepublic integration is obsolete).
+url: https://github.com/FaserF/ha-finance-hub
 arch:
-  - aarch64
-  - amd64
+- aarch64
+- amd64
 init: false
 startup: services
 discovery:
-  - finance_hub
-  - traderepublic
+- finance_hub
+- traderepublic
 map:
-  - homeassistant_config:rw
+- homeassistant_config:rw
 panel_icon: mdi:finance
-panel_title: "Trade Republic"
+panel_title: Trade Republic
 options:
-  log_level: "info"
+  log_level: info
   keep_alive_interval: 60
   cache_retention_hours: 12
   ws_keepalive_enabled: true
-  api_token: ""
+  api_token: ''
   auto_install_integration: false
-  github_token: ""
+  github_token: ''
   webhook_enabled: false
-  webhook_url: ""
-  webhook_token: ""
-
+  webhook_url: ''
+  webhook_token: ''
 schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
   keep_alive_interval: int
@@ -39,11 +39,11 @@ schema:
   webhook_enabled: bool?
   webhook_url: str?
   webhook_token: password?
-
 ports: {}
 ports_description:
-  8095/tcp: "Direct Web/API Access (disabled by default — use Ingress for secure access)"
+  8095/tcp: Direct Web/API Access (disabled by default — use Ingress for secure access)
 hassio_api: true
 ingress: true
 ingress_port: 8095
-ingress_entry: "/"
+ingress_entry: /
+homeassistant_api: true

@@ -189,7 +189,15 @@ else
 fi
 
 bashio::log.info "Fetching release information from GitHub..."
-rel_code=$(curl -s --connect-timeout 10 --max-time 30 -w "%{http_code}" -A "HomeAssistant-Addon" -o /tmp/dbf_releases.json "https://api.github.com/repos/FaserF/ha-db_infoscreen/releases" 2>/dev/null || echo "000")
+if [ -f /usr/lib/bashio/faserf_github_api.sh ]; then
+    # shellcheck source=/dev/null
+    source /usr/lib/bashio/faserf_github_api.sh 2>/dev/null || true
+fi
+if command -v faserf_github_api_get >/dev/null 2>&1; then
+    rel_code=$(faserf_github_api_get "/repos/FaserF/ha-db_infoscreen/releases" /tmp/dbf_releases.json "" 30 || echo "000")
+else
+    rel_code=$(curl -s --connect-timeout 10 --max-time 30 -w "%{http_code}" -A "HomeAssistant-Addon" -o /tmp/dbf_releases.json "https://api.github.com/repos/FaserF/ha-db_infoscreen/releases" 2>/dev/null || echo "000")
+fi
 
 if [ "$rel_code" = "200" ] && [ -s /tmp/dbf_releases.json ]; then
     RELEASES_JSON=$(cat /tmp/dbf_releases.json)

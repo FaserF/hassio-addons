@@ -1,25 +1,30 @@
 configuration:
   password:
-    name: "Datenbank-Passwort"
-    description: "Passwort für die Datenbank."
+    name: Datenbank-Passwort
+    description: Passwort für die Datenbank.
   ssl:
-    name: "SSL aktivieren"
-    description: "Aktiviert SSL."
+    name: SSL aktivieren
+    description: Aktiviert SSL.
   certfile:
-    name: "Zertifikatsdatei"
-    description: "Pfad zur SSL-Zertifikatsdatei."
+    name: Zertifikatsdatei
+    description: Pfad zur SSL-Zertifikatsdatei.
   keyfile:
-    name: "Schlüsseldatei"
-    description: "Pfad zur privaten Schlüsseldatei."
+    name: Schlüsseldatei
+    description: Pfad zur privaten Schlüsseldatei.
   reset_database:
-    name: "Datenbank zurücksetzen"
-    description: "Setzt die Datenbank zurück. VORSICHT! Erfordert zusätzlich 'reset_database_confirm'."
+    name: Datenbank zurücksetzen
+    description: Setzt die Datenbank zurück. VORSICHT! Erfordert zusätzlich 'reset_database_confirm'.
   reset_database_confirm:
-    name: "Datenbank-Reset bestätigen"
-    description: "Zusätzliche Bestätigung für den Datenbank-Reset. Muss zusammen mit 'reset_database' aktiviert werden."
+    name: Datenbank-Reset bestätigen
+    description: Zusätzliche Bestätigung für den Datenbank-Reset. Muss zusammen mit
+      'reset_database' aktiviert werden.
   log_level:
-    name: "Log Level"
-    description: "Steuert die Ausf\u00fchrlichkeit der App-Protokolle."
+    name: Log Level
+    description: Steuert die Ausführlichkeit der App-Protokolle.
   app_url:
-    name: "Anwendungs-URL"
-    description: "Die externe URL deines Pterodactyl Panels."
+    name: Anwendungs-URL
+    description: Die externe URL deines Pterodactyl Panels.
+  github_token:
+    name: GitHub Personal Access Token (optional)
+    description: Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn
+      HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.

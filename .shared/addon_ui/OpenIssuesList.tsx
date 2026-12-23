@@ -27,15 +27,32 @@ export function OpenIssuesList({ githubRepo }: OpenIssuesListProps) {
     const controller = new AbortController();
     setLoading(true);
     setError("");
-    fetch(`https://api.github.com/repos/${githubRepo}/issues?state=open&per_page=8`, {
-      headers: { Accept: "application/vnd.github+json" },
-      signal: controller.signal,
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-        return res.json();
-      })
-      .then((data: Array<AddonGitHubIssue & { pull_request?: unknown }>) => {
+    const proxyUrl = `./api/github/issues?repo=${encodeURIComponent(githubRepo)}`;
+    const directUrl = `https://api.github.com/repos/${githubRepo}/issues?state=open&per_page=8`;
+    const loadIssues = async (): Promise<Array<AddonGitHubIssue & { pull_request?: unknown }>> => {
+      try {
+        const proxyRes = await fetch(proxyUrl, {
+          headers: { Accept: "application/json" },
+          signal: controller.signal,
+        });
+        if (proxyRes.ok) {
+          const payload = await proxyRes.json();
+          if (Array.isArray(payload)) return payload;
+          if (payload && Array.isArray(payload.issues)) return payload.issues;
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") throw err;
+        // Fall back to direct GitHub API in static preview/demo builds.
+      }
+      const res = await fetch(directUrl, {
+        headers: { Accept: "application/vnd.github+json" },
+        signal: controller.signal,
+      });
+      if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+      return res.json();
+    };
+    loadIssues()
+      .then((data) => {
         setIssues(data.filter((i) => !i.pull_request));
       })
       .catch((err) => {

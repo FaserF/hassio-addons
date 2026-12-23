@@ -1,115 +1,142 @@
 configuration:
   version:
-    name: "Version"
-    description: "The version of Home Assistant to run (e.g. 2026.12.3 or 2027.1.0b0)."
+    name: Version
+    description: The version of Home Assistant to run (e.g. 2026.12.3 or 2027.1.0b0).
   log_level:
-    name: "Log Level"
-    description: "The log level for the addon."
+    name: Log Level
+    description: The log level for the addon.
   instance_name:
-    name: "Instance Name"
-    description: "Friendly location name written to .storage/core.config (leave empty to dynamically append (Dev) to the synced instance name, e.g. Home Assistant (Dev))."
+    name: Instance Name
+    description: Friendly location name written to .storage/core.config (leave empty
+      to dynamically append (Dev) to the synced instance name, e.g. Home Assistant
+      (Dev)).
   external_url:
-    name: "External URL"
-    description: "External HTTPS URL written to .storage/core.config."
+    name: External URL
+    description: External HTTPS URL written to .storage/core.config.
   internal_url:
-    name: "Internal URL"
-    description: "Internal HTTPS URL written to .storage/core.config."
+    name: Internal URL
+    description: Internal HTTPS URL written to .storage/core.config.
   trusted_proxies:
-    name: "Trusted Proxies"
-    description: "List of reverse proxy IP addresses/CIDRs written to .storage/http."
+    name: Trusted Proxies
+    description: List of reverse proxy IP addresses/CIDRs written to .storage/http.
   database_type:
-    name: "Database Type"
-    description: "Recorder database backend: sqlite (default), mariadb_addon (HA MariaDB app), or custom_db_url."
+    name: Database Type
+    description: 'Recorder database backend: sqlite (default), mariadb_addon (HA MariaDB
+      app), or custom_db_url.'
   mariadb_database:
-    name: "MariaDB Database Name"
-    description: "Isolated database name for dev instance when using mariadb_addon (never use prod DB name)."
+    name: MariaDB Database Name
+    description: Isolated database name for dev instance when using mariadb_addon
+      (never use prod DB name).
   mariadb_username:
-    name: "MariaDB Username"
-    description: "Optional MariaDB username override. Leave empty to use HA Supervisor mysql service."
+    name: MariaDB Username
+    description: Optional MariaDB username override. Leave empty to use HA Supervisor
+      mysql service.
   mariadb_password:
-    name: "MariaDB Password"
-    description: "Optional MariaDB password override. Leave empty to use HA Supervisor mysql service."
+    name: MariaDB Password
+    description: Optional MariaDB password override. Leave empty to use HA Supervisor
+      mysql service.
   custom_db_url:
-    name: "Custom Recorder DB URL"
-    description: "Full SQLAlchemy database URL when database_type is set to custom_db_url."
+    name: Custom Recorder DB URL
+    description: Full SQLAlchemy database URL when database_type is set to custom_db_url.
   copy_host_data:
-    name: "Copy Host Data (Legacy)"
-    description: "Legacy flag to sync host /config on startup (equivalent to sync_mode: on_startup)."
+    name: Copy Host Data (Legacy)
+    description: 'Legacy flag to sync host /config on startup (equivalent to sync_mode:
+      on_startup).'
   sync_mode:
-    name: "Prod-to-Dev Sync Mode"
-    description: "When to sync read-only /config from production: off, on_startup, daily_on_start, or scheduled."
+    name: Prod-to-Dev Sync Mode
+    description: 'When to sync read-only /config from production: off, on_startup,
+      daily_on_start, or scheduled.'
   sync_schedule:
-    name: "Sync Cron Schedule"
-    description: "5-field cron expression used when sync_mode is scheduled (default: 0 3 * * *)."
+    name: Sync Cron Schedule
+    description: '5-field cron expression used when sync_mode is scheduled (default:
+      0 3 * * *).'
   sync_max_age_hours:
-    name: "Sync Max Age (Hours)"
-    description: "Minimum hours between automatic syncs when sync_mode is daily_on_start (default: 24)."
+    name: Sync Max Age (Hours)
+    description: 'Minimum hours between automatic syncs when sync_mode is daily_on_start
+      (default: 24).'
   idle_timeout_minutes:
-    name: "Idle Auto-Stop Timeout (Minutes)"
-    description: "Automatically stop this add-on via Supervisor API after N idle minutes (0 disables)."
+    name: Idle Auto-Stop Timeout (Minutes)
+    description: Automatically stop this add-on via Supervisor API after N idle minutes
+      (0 disables).
   enable_automations:
-    name: "Enable Automations"
-    description: "Keep automations enabled after sync. Disabled by default for safety."
+    name: Enable Automations
+    description: Keep automations enabled after sync. Disabled by default for safety.
   isolate_recorder:
-    name: "Isolate Recorder"
-    description: "Rewrite recorder.db_url in configuration.yaml so dev never writes to prod database."
+    name: Isolate Recorder
+    description: Rewrite recorder.db_url in configuration.yaml so dev never writes
+      to prod database.
   disable_integrations:
-    name: "Disable Prod-Colliding Integrations"
-    description: "Integration domains marked disabled_by=user after sync (notifications, backups, bots, etc.)."
+    name: Disable Prod-Colliding Integrations
+    description: Integration domains marked disabled_by=user after sync (notifications,
+      backups, bots, etc.).
   preserve_dev_auth:
-    name: "Preserve Dev Auth & MCP"
-    description: "Preserve dev Long-Lived Access Tokens and mcp_server config entry across prod-to-dev syncs."
+    name: Preserve Dev Auth & MCP
+    description: Preserve dev Long-Lived Access Tokens and mcp_server config entry
+      across prod-to-dev syncs.
   dev_admin_enabled:
-    name: "Auto-Create Dev Admin User"
-    description: "Create/rotate a dedicated Dev Admin login on every startup and print credentials to the add-on logs."
+    name: Auto-Create Dev Admin User
+    description: Create/rotate a dedicated Dev Admin login on every startup and print
+      credentials to the add-on logs.
   dev_admin_username:
-    name: "Dev Admin Username"
-    description: "Username for the auto-generated Dev Admin account (default: devadmin)."
+    name: Dev Admin Username
+    description: 'Username for the auto-generated Dev Admin account (default: devadmin).'
   disable_domain_bound_mfa:
-    name: "Disable Domain-Bound WebAuthn MFA"
-    description: "Remove copied .storage/auth_module.webauthn passkeys in dev so prod RP ID bindings do not block login."
+    name: Disable Domain-Bound WebAuthn MFA
+    description: Remove copied .storage/auth_module.webauthn passkeys in dev so prod
+      RP ID bindings do not block login.
   disable_password_auth:
-    name: "Disable Password Login (SSO/LLAT Only)"
-    description: "Set homeassistant.auth_providers to [] so only SSO integrations (e.g. OIDC) and Long-Lived Access Tokens can authenticate."
+    name: Disable Password Login (SSO/LLAT Only)
+    description: Set homeassistant.auth_providers to [] so only SSO integrations (e.g.
+      OIDC) and Long-Lived Access Tokens can authenticate.
   custom_integrations:
-    name: "Auto-Install Custom Integrations"
-    description: "Optional list of GitHub repositories ({repo, ref, domain}) downloaded into custom_components/ on startup."
+    name: Auto-Install Custom Integrations
+    description: Optional list of GitHub repositories ({repo, ref, domain}) downloaded
+      into custom_components/ on startup.
     repo:
-      name: "Repository"
-      description: "GitHub repository in owner/repo format."
+      name: Repository
+      description: GitHub repository in owner/repo format.
     ref:
-      name: "Ref"
-      description: "Branch, tag, or release ref (e.g. main or latest)."
+      name: Ref
+      description: Branch, tag, or release ref (e.g. main or latest).
     domain:
-      name: "Integration Domain"
-      description: "Target folder name under custom_components/."
+      name: Integration Domain
+      description: Target folder name under custom_components/.
   extra_configuration_yaml:
-    name: "Extra configuration.yaml Block"
-    description: "Optional YAML snippet injected idempotently into configuration.yaml after sync (e.g. auth_oidc config)."
+    name: Extra configuration.yaml Block
+    description: Optional YAML snippet injected idempotently into configuration.yaml
+      after sync (e.g. auth_oidc config).
   enable_dev_control_api:
-    name: "Enable Dev Control API"
-    description: "Run the authenticated Dev Control API on port 8125 for on-demand sync, logs, and integration deploy."
+    name: Enable Dev Control API
+    description: Run the authenticated Dev Control API on port 8125 for on-demand
+      sync, logs, and integration deploy.
   dev_control_token:
-    name: "Dev Control API Token"
-    description: "Bearer token required to authenticate calls to the Dev Control API."
+    name: Dev Control API Token
+    description: Bearer token required to authenticate calls to the Dev Control API.
   enable_dev_branding:
-    name: "Enable DEV Visual Branding"
-    description: "Inject a theme-independent amber hazard stripe, DEV pill, header tint, [DEV] title prefix, and SVG favicon across browser and Companion App views."
+    name: Enable DEV Visual Branding
+    description: Inject a theme-independent amber hazard stripe, DEV pill, header
+      tint, [DEV] title prefix, and SVG favicon across browser and Companion App views.
   dev_branding_label:
-    name: "DEV Branding Label"
-    description: "Short label shown in the top DEV pill and tab title prefix (default: DEV)."
+    name: DEV Branding Label
+    description: 'Short label shown in the top DEV pill and tab title prefix (default:
+      DEV).'
   dev_branding_color:
-    name: "DEV Branding Accent Color"
-    description: "Hex accent color used for the DEV stripe, pill, header bar, and favicon (default: #d97706)."
+    name: DEV Branding Accent Color
+    description: 'Hex accent color used for the DEV stripe, pill, header bar, and
+      favicon (default: #d97706).'
   ip_ban_enabled:
-    name: "IP Ban Enabled"
-    description: "Enable Home Assistant IP banning on failed login attempts."
+    name: IP Ban Enabled
+    description: Enable Home Assistant IP banning on failed login attempts.
   login_attempts_threshold:
-    name: "Login Attempts Threshold"
-    description: "Maximum failed login attempts before IP ban is triggered."
+    name: Login Attempts Threshold
+    description: Maximum failed login attempts before IP ban is triggered.
   network:
-    name: "Network"
-    description: "Network configuration."
+    name: Network
+    description: Network configuration.
+  github_token:
+    name: GitHub Personal Access Token (optional)
+    description: Optional GitHub API token for higher rate limits (5,000 req/h). If
+      HA Sentinel is installed and connected to GitHub, it is used automatically.
 network:
-  8123/tcp: "Web Interface"
-  8125/tcp: "Dev Control API (Optional)"
+  8123/tcp: Web Interface
+  8125/tcp: Dev Control API (Optional)

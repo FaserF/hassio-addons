@@ -1,31 +1,38 @@
 configuration:
   username:
-    name: "Primärer Benutzername"
-    description: "E-Mail-Adresse des primären Tado-Kontos (optional, falls unter Weitere Konten konfiguriert)."
+    name: Primärer Benutzername
+    description: E-Mail-Adresse des primären Tado-Kontos (optional, falls unter Weitere
+      Konten konfiguriert).
   password:
-    name: "Primäres Passwort"
-    description: "Passwort des primären Tado-Kontos (optional, falls unter Weitere Konten konfiguriert)."
+    name: Primäres Passwort
+    description: Passwort des primären Tado-Kontos (optional, falls unter Weitere
+      Konten konfiguriert).
   minTemp:
-    name: "Standard-Minimaltemperatur"
-    description: "Standardwert für die minimale Temperaturgrenze in Grad Celsius."
+    name: Standard-Minimaltemperatur
+    description: Standardwert für die minimale Temperaturgrenze in Grad Celsius.
   maxTemp:
-    name: "Standard-Maximaltemperatur"
-    description: "Standardwert für die maximale Temperaturgrenze in Grad Celsius."
+    name: Standard-Maximaltemperatur
+    description: Standardwert für die maximale Temperaturgrenze in Grad Celsius.
   accounts:
-    name: "Weitere Konten"
-    description: "Optionale Liste weiterer Tado-Konten, die parallel mit jeweils eigenem Refresh-Token laufen."
+    name: Weitere Konten
+    description: Optionale Liste weiterer Tado-Konten, die parallel mit jeweils eigenem
+      Refresh-Token laufen.
     username:
-      name: "Benutzername"
-      description: "Tado Benutzername (E-Mail)."
+      name: Benutzername
+      description: Tado Benutzername (E-Mail).
     password:
-      name: "Passwort"
-      description: "Tado Passwort."
+      name: Passwort
+      description: Tado Passwort.
     minTemp:
-      name: "Minimale Temperatur"
-      description: "Optionale individuelle Minimaltemperatur für dieses Konto."
+      name: Minimale Temperatur
+      description: Optionale individuelle Minimaltemperatur für dieses Konto.
     maxTemp:
-      name: "Maximale Temperatur"
-      description: "Optionale individuelle Maximaltemperatur für dieses Konto."
+      name: Maximale Temperatur
+      description: Optionale individuelle Maximaltemperatur für dieses Konto.
   log_level:
-    name: "Log-Ebene"
-    description: "Protokollierungsstufe."
+    name: Log-Ebene
+    description: Protokollierungsstufe.
+  github_token:
+    name: GitHub Personal Access Token (optional)
+    description: Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn
+      HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.

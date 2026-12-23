@@ -1,26 +1,26 @@
-name: "DBF (DB-Infoscreen)"
-version: "1.1.19"
-slug: "dbf"
-description: "Railway departure display (formerly db-fakescreen) as a Home Assistant App."
-url: "https://github.com/FaserF/ha-db_infoscreen"
+name: DBF (DB-Infoscreen)
+version: 1.1.19
+slug: dbf
+description: Railway departure display (formerly db-fakescreen) as a Home Assistant
+  App.
+url: https://github.com/FaserF/ha-db_infoscreen
 arch:
-  - aarch64
-  - amd64
+- aarch64
+- amd64
 init: false
 host_network: true
 ingress: true
 ingress_port: 8092
-ingress_entry: "/"
-panel_icon: "mdi:train"
-
+ingress_entry: /
+panel_icon: mdi:train
 discovery:
-  - db_infoscreen
+- db_infoscreen
 map:
-  - homeassistant_config:rw
+- homeassistant_config:rw
 ports:
   8092/tcp: 8092
 ports_description:
-  8092/tcp: "Web Interface (Required for HA App integration, not needed for Ingress)"
+  8092/tcp: Web Interface (Required for HA App integration, not needed for Ingress)
 options:
   log_level: info
   workers: 2
@@ -28,10 +28,11 @@ options:
   worker_clients: 100
   worker_spare: 1
   lookahead: 180
-  imprint_name: ""
-  imprint_address: ""
-  privacy_policy_url: ""
+  imprint_name: ''
+  imprint_address: ''
+  privacy_policy_url: ''
   auto_install_integration: true
+  github_token: ''
 schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
   workers: int?
@@ -43,4 +44,6 @@ schema:
   imprint_address: str?
   privacy_policy_url: str?
   auto_install_integration: bool?
+  github_token: password?
 image: ghcr.io/faserf/hassio-addons-dbf-{arch}
+homeassistant_api: true

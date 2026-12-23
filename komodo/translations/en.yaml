@@ -1,4 +1,8 @@
 configuration:
   log_level:
-    name: "Log Level"
-    description: "Controls the verbosity of the log output."
+    name: Log Level
+    description: Controls the verbosity of the log output.
+  github_token:
+    name: GitHub Personal Access Token (optional)
+    description: Optional GitHub API token for higher rate limits (5,000 req/h). If
+      HA Sentinel is installed and connected to GitHub, it is used automatically.

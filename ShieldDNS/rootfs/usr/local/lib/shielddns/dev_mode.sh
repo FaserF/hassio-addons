@@ -46,13 +46,24 @@ EOF
 		DEV_CACHE_BIN="/data/shielddns-admin-dev"
 		DEV_CACHE_SHA_FILE="/data/.dev_build_sha"
 		LATEST_DEV_SHA=""
-		SHA_CURL_ARGS=("-s" "--connect-timeout" "5" "--max-time" "8" "-H" "Accept: application/vnd.github.v3+json")
-		if [ -n "$GITHUB_TOKEN" ]; then
-			echo "Authorization: token ${GITHUB_TOKEN}" >/tmp/gh_sha_header
-			SHA_CURL_ARGS+=("-H" "@/tmp/gh_sha_header")
+		if [ -f /usr/lib/bashio/faserf_github_api.sh ]; then
+			# shellcheck source=/dev/null
+			source /usr/lib/bashio/faserf_github_api.sh 2>/dev/null || true
 		fi
-		LATEST_DEV_SHA=$(curl "${SHA_CURL_ARGS[@]}" "https://api.github.com/repos/FaserF/ShieldDNS/commits/main" 2>/dev/null | jq -r '.sha // empty' 2>/dev/null || echo "")
-		rm -f /tmp/gh_sha_header
+		if command -v faserf_github_api_get >/dev/null 2>&1; then
+			if [ "$(faserf_github_api_get "/repos/FaserF/ShieldDNS/commits/main" /tmp/gh_dev_sha.json "" 8 2>/dev/null || echo "000")" = "200" ]; then
+				LATEST_DEV_SHA=$(jq -r '.sha // empty' /tmp/gh_dev_sha.json 2>/dev/null || echo "")
+			fi
+			rm -f /tmp/gh_dev_sha.json
+		else
+			SHA_CURL_ARGS=("-s" "--connect-timeout" "5" "--max-time" "8" "-H" "Accept: application/vnd.github.v3+json")
+			if [ -n "$GITHUB_TOKEN" ]; then
+				echo "Authorization: token ${GITHUB_TOKEN}" >/tmp/gh_sha_header
+				SHA_CURL_ARGS+=("-H" "@/tmp/gh_sha_header")
+			fi
+			LATEST_DEV_SHA=$(curl "${SHA_CURL_ARGS[@]}" "https://api.github.com/repos/FaserF/ShieldDNS/commits/main" 2>/dev/null | jq -r '.sha // empty' 2>/dev/null || echo "")
+			rm -f /tmp/gh_sha_header
+		fi
 
 		CACHED_DEV_SHA=""
 		if [ -f "$DEV_CACHE_SHA_FILE" ]; then

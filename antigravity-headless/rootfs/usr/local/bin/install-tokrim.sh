@@ -37,9 +37,21 @@ TARGET="$(detect_target)"
 ARCHIVE="tkr-${TARGET}.tar.gz"
 
 resolve_release_tag() {
-	local api_json tag
-	api_json="$(curl -fsSL --max-time 15 -H "Accept: application/vnd.github+json" \
-		"https://api.github.com/repos/${TOKRIM_REPO}/releases?per_page=10" 2>/dev/null || true)"
+	local api_json="" tag tmp_json=""
+	if [ -f /usr/lib/bashio/faserf_github_api.sh ]; then
+		# shellcheck source=/dev/null
+		source /usr/lib/bashio/faserf_github_api.sh 2>/dev/null || true
+	fi
+	if command -v faserf_github_api_get >/dev/null 2>&1; then
+		tmp_json="$(mktemp)"
+		if [ "$(faserf_github_api_get "/repos/${TOKRIM_REPO}/releases?per_page=10" "$tmp_json" "" 15 2>/dev/null || echo "000")" = "200" ]; then
+			api_json="$(cat "$tmp_json")"
+		fi
+		rm -f "$tmp_json"
+	else
+		api_json="$(curl -fsSL --max-time 15 -H "Accept: application/vnd.github+json" \
+			"https://api.github.com/repos/${TOKRIM_REPO}/releases?per_page=10" 2>/dev/null || true)"
+	fi
 	if [ -n "$api_json" ]; then
 		tag="$(echo "$api_json" | jq -r --arg archive "$ARCHIVE" '
 			map(select(.draft == false and .prerelease == false))

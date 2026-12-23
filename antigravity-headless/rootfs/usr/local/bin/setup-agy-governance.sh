@@ -46,8 +46,19 @@ install_faserf_theme() {
 	local tmp_dir rel_json zip_url sums_url expected actual
 	tmp_dir="$(mktemp -d)"
 	trap 'rm -rf "$tmp_dir"' RETURN
-	rel_json="$(curl -fsSL --max-time 15 -H "Accept: application/vnd.github+json" \
-		"https://api.github.com/repos/${THEME_REPO}/releases/latest" 2>/dev/null || true)"
+	rel_json=""
+	if [ -f /usr/lib/bashio/faserf_github_api.sh ]; then
+		# shellcheck source=/dev/null
+		source /usr/lib/bashio/faserf_github_api.sh 2>/dev/null || true
+	fi
+	if command -v faserf_github_api_get >/dev/null 2>&1; then
+		if [ "$(faserf_github_api_get "/repos/${THEME_REPO}/releases/latest" "${tmp_dir}/theme_rel.json" "" 15 2>/dev/null || echo "000")" = "200" ]; then
+			rel_json="$(cat "${tmp_dir}/theme_rel.json")"
+		fi
+	else
+		rel_json="$(curl -fsSL --max-time 15 -H "Accept: application/vnd.github+json" \
+			"https://api.github.com/repos/${THEME_REPO}/releases/latest" 2>/dev/null || true)"
+	fi
 	[ -n "$rel_json" ] || return 1
 	zip_url="$(echo "$rel_json" | jq -r '.assets[]? | select(.name == "faserf-agy-theme.zip") | .browser_download_url' | head -n1)"
 	sums_url="$(echo "$rel_json" | jq -r '.assets[]? | select(.name == "SHA256SUMS.txt") | .browser_download_url' | head -n1)"

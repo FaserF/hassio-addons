@@ -77,6 +77,9 @@ options:
   seerr_url: ""
   seerr_api_key: ""
   launcher_backup_max_count: 10
+  mcp_enabled: false
+  mcp_api_token: ""
+  mcp_read_only: false
 schema:
   enable_media: bool?
   enable_hermes: bool?
@@ -135,6 +138,9 @@ schema:
   seerr_url: str?
   seerr_api_key: password?
   launcher_backup_max_count: int(1,100)?
+  mcp_enabled: bool?
+  mcp_api_token: password?
+  mcp_read_only: bool?
 ports:
   8198/tcp: 8198
 ports_description:

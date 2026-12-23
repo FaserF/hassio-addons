@@ -152,5 +152,14 @@ configuration:
   allow_guest_mode:
     name: "Allow Guest Mode"
     description: "Allow read-only guest access without authentication."
+  mcp_enabled:
+    name: "Enable Built-in MCP Server"
+    description: "Opt-in Streamable HTTP MCP server exposed at /api/mcp (disabled by default)."
+  mcp_api_token:
+    name: "MCP API Token"
+    description: "Dedicated Bearer/?token= secret protecting /api/mcp (auto-generated if empty when enabled)."
+  mcp_read_only:
+    name: "MCP Read-Only Mode"
+    description: "When enabled, hides and rejects all mutating MCP tools."
 network:
   8198/tcp: Media Hub API, WebSocket & Audio Stream

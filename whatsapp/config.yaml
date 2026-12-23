@@ -1,53 +1,53 @@
-name: "WhatsApp Gateway"
-version: "2.3.3"
-slug: "whatsapp"
+name: WhatsApp Gateway
+version: 2.3.3
+slug: whatsapp
 image: ghcr.io/faserf/hassio-addons-whatsapp-{arch}
-description: "Home Assistant WhatsApp App (Baileys/Node.js)."
-url: "https://github.com/FaserF/ha-whatsapp"
+description: Home Assistant WhatsApp App (Baileys/Node.js).
+url: https://github.com/FaserF/ha-whatsapp
 arch:
-  - aarch64
-  - amd64
+- aarch64
+- amd64
 init: false
 host_network: true
 startup: services
 discovery:
-  - whatsapp
+- whatsapp
 map:
-  - homeassistant_config:rw
-  - media:rw
+- homeassistant_config:rw
+- media:rw
 panel_icon: mdi:whatsapp
-panel_title: "WhatsApp Gateway"
+panel_title: WhatsApp Gateway
 options:
-  log_level: "info"
-  ui_auth_mode: "oidc"
-  ui_auth_password: ""
+  log_level: info
+  ui_auth_mode: oidc
+  ui_auth_password: ''
   oidc_force_sso: false
-  oidc_provider_name: "SSO via OIDC"
-  oidc_issuer_url: ""
-  oidc_client_id: ""
-  oidc_client_secret: ""
-  oidc_redirect_uri: ""
-  oidc_scopes: "openid profile email groups"
+  oidc_provider_name: SSO via OIDC
+  oidc_issuer_url: ''
+  oidc_client_id: ''
+  oidc_client_secret: ''
+  oidc_redirect_uri: ''
+  oidc_scopes: openid profile email groups
   oidc_allowed_emails: []
   oidc_allowed_groups: []
   oidc_admin_groups:
-    - "owner"
-    - "admin"
-  oauth2_proxy_url: "http://127.0.0.1:4180"
-  oauth2_proxy_bypass_paths: "/api/webhook,/webhook,/health"
+  - owner
+  - admin
+  oauth2_proxy_url: http://127.0.0.1:4180
+  oauth2_proxy_bypass_paths: /api/webhook,/webhook,/health
   reset_session: false
   send_message_timeout: 25000
   keep_alive_interval: 30000
   mask_sensitive_data: false
   webhook_enabled: false
-  webhook_url: ""
-  webhook_token: ""
+  webhook_url: ''
+  webhook_token: ''
   mark_online: false
-  media_folder: ""
-  incoming_media_chats: ""
-  incoming_media_types: ""
+  media_folder: ''
+  incoming_media_chats: ''
+  incoming_media_types: ''
   incoming_media_ttl_minutes: 0
-  admin_numbers: ""
+  admin_numbers: ''
   welcome_message_enabled: false
   admin_notifications_enabled: true
   message_send_interval: 1000
@@ -57,8 +57,7 @@ options:
   sync_full_history: false
   reject_unauthorized: true
   auto_install_integration: true
-  github_token: ""
-
+  github_token: ''
 schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
   ui_auth_mode: list(disabled|password|oidc|oauth2_proxy|both)
@@ -71,11 +70,11 @@ schema:
   oidc_redirect_uri: str?
   oidc_scopes: str?
   oidc_allowed_emails:
-    - str
+  - str
   oidc_allowed_groups:
-    - str
+  - str
   oidc_admin_groups:
-    - str
+  - str
   oauth2_proxy_url: url?
   oauth2_proxy_bypass_paths: str?
   reset_session: bool
@@ -101,10 +100,10 @@ schema:
   reject_unauthorized: bool
   auto_install_integration: bool
   github_token: str?
-
 ports:
   8066/tcp: 8066
 hassio_api: true
 ingress: true
 ingress_port: 8066
 ingress_entry: /
+homeassistant_api: true

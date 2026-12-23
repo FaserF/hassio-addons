@@ -1,51 +1,49 @@
----
 name: EntraMirror
-version: "0.3.1"
+version: 0.3.1
 slug: entramirror
 image: ghcr.io/faserf/hassio-addons-entramirror-{arch}
-description: Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning for Home Assistant.
+description: Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning
+  for Home Assistant.
 url: https://github.com/FaserF/EntraMirror
 arch:
-  - aarch64
-  - amd64
+- aarch64
+- amd64
 init: false
 ingress: true
 ingress_port: 8094
 ingress_stream: true
 panel_icon: mdi:cloud-sync
 startup: services
-
 ports:
   8094/tcp: null
 ports_description:
   8094/tcp: Web Interface (HTTP)
 map:
-  - homeassistant_config:rw
-  - share:rw
+- homeassistant_config:rw
+- share:rw
 options:
-  version: "latest"
-  github_token: ""
-  github_repo: "FaserF/EntraMirror"
+  version: latest
+  github_token: ''
+  github_repo: FaserF/EntraMirror
   developer_mode: false
   reset_database: false
-  log_level: "info"
-  secret_key: ""
+  log_level: info
+  secret_key: ''
   debug: false
   sso_enabled: false
-  sso_client_id: ""
-  sso_tenant_id: "common"
+  sso_client_id: ''
+  sso_tenant_id: common
   oidc_enabled: false
   oidc_force_sso: false
   oidc_seamless_sso: true
-  oidc_provider_name: "SSO via OIDC"
-  oidc_issuer_url: ""
-  oidc_client_id: ""
-  oidc_client_secret: ""
-  oidc_redirect_uri: ""
-  mcp_auth_mode: "hybrid"
-  mcp_resource_uri: ""
-  mcp_oidc_default_scope: "entramirror:read"
-
+  oidc_provider_name: SSO via OIDC
+  oidc_issuer_url: ''
+  oidc_client_id: ''
+  oidc_client_secret: ''
+  oidc_redirect_uri: ''
+  mcp_auth_mode: hybrid
+  mcp_resource_uri: ''
+  mcp_oidc_default_scope: entramirror:read
 schema:
   version: str
   github_token: password?
@@ -72,3 +70,4 @@ schema:
   mcp_oidc_default_scope: str?
   first_admin_password: password?
 stage: experimental
+homeassistant_api: true

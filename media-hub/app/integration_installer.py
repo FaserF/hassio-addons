@@ -58,11 +58,21 @@ async def ensure_ha_revera_integration(*, enabled: bool = True) -> dict[str, str
     }
 
     try:
+        from .ha_addon_base.github_api import async_httpx_addon_github_get
+
         async with httpx.AsyncClient(timeout=20.0, follow_redirects=True) as client:
-            rel_resp = await client.get(f"https://api.github.com/repos/{_REPO}/releases/latest", headers=headers)
-            if rel_resp.status_code == 200:
-                tag = str(rel_resp.json().get("tag_name") or "").lstrip("v").strip()
-                zip_url = str(rel_resp.json().get("zipball_url") or "")
+            rel_status, rel_body, _rel_hdrs, _src = await async_httpx_addon_github_get(
+                client,
+                f"/repos/{_REPO}/releases/latest",
+                timeout=20.0,
+                user_agent="faserf-update/8.4.0 (media-hub)",
+            )
+            if rel_status == 200 and rel_body:
+                import json
+
+                rel_json = json.loads(rel_body.decode("utf-8"))
+                tag = str(rel_json.get("tag_name") or "").lstrip("v").strip()
+                zip_url = str(rel_json.get("zipball_url") or "")
             else:
                 tag = ""
                 zip_url = f"https://github.com/{_REPO}/archive/refs/heads/main.zip"

@@ -253,9 +253,19 @@ _show_app_banner() {{
             # For DEV versions: Check if there are newer commits for this App
             if [[ "$VERSION" == *"-dev"* ]]; then
                 if [ -n "$DEV_COMMIT" ]; then
-                    # Get latest commit for this App from GitHub
+                    # Get latest commit for this App from GitHub (via faserf_github_api_get when available)
                     local LATEST_COMMIT=""
-                    if LATEST_COMMIT=$(curl -s --max-time 10 "https://api.github.com/repos/$REPO/commits?path=$GITHUB_PATH&per_page=1" 2>/dev/null | grep -o '"sha": "[^"]*"' | head -1 | cut -d'"' -f4 | head -c7); then
+                    if [ -f /usr/lib/bashio/faserf_github_api.sh ]; then
+                        # shellcheck source=/dev/null
+                        source /usr/lib/bashio/faserf_github_api.sh 2>/dev/null || true
+                    fi
+                    if command -v faserf_github_api_get >/dev/null 2>&1; then
+                        local _GH_COMMIT_OUT="/tmp/.gh_commit_$$"
+                        if [ "$(faserf_github_api_get "/repos/$REPO/commits?path=$GITHUB_PATH&per_page=1" "$_GH_COMMIT_OUT" "" 10 2>/dev/null || echo "000")" = "200" ]; then
+                            LATEST_COMMIT=$(grep -o '"sha": "[^"]*"' "$_GH_COMMIT_OUT" 2>/dev/null | head -1 | cut -d'"' -f4 | head -c7 || true)
+                        fi
+                        rm -f "$_GH_COMMIT_OUT"
+                    elif LATEST_COMMIT=$(curl -s --max-time 10 "https://api.github.com/repos/$REPO/commits?path=$GITHUB_PATH&per_page=1" 2>/dev/null | grep -o '"sha": "[^"]*"' | head -1 | cut -d'"' -f4 | head -c7); then
                          :
                     fi
 

@@ -1,7 +1,11 @@
 configuration:
   config_file:
-    name: "Konfigurationsdatei"
-    description: "Pfad zur Konfigurationsdatei."
+    name: Konfigurationsdatei
+    description: Pfad zur Konfigurationsdatei.
   log_level:
-    name: "Log-Ebene"
-    description: "Steuert die Detailgenauigkeit der Protokolle."
+    name: Log-Ebene
+    description: Steuert die Detailgenauigkeit der Protokolle.
+  github_token:
+    name: GitHub Personal Access Token (optional)
+    description: Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn
+      HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.

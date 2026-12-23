@@ -150,6 +150,31 @@ def check_addon(addon_path):
             if not has_log_level_schema:
                 warnings.append("Missing 'log_level' in config.yaml schema")
 
+            uses_gh = False
+            for r_dir, d_names, f_names in os.walk(addon_path):
+                d_names[:] = [d for d in d_names if d not in {".git", "node_modules"}]
+                for fn in f_names:
+                    if fn in ("config.yaml", "faserf_github_api.sh"):
+                        continue
+                    fp = os.path.join(r_dir, fn)
+                    try:
+                        if os.path.getsize(fp) <= 512_000:
+                            with open(fp, encoding="utf-8", errors="ignore") as fh:
+                                if "api.github.com" in fh.read():
+                                    uses_gh = True
+                                    break
+                    except OSError:
+                        continue
+                if uses_gh:
+                    break
+            if uses_gh:
+                if config.get("homeassistant_api") is not True:
+                    warnings.append("Uses GitHub API but missing 'homeassistant_api: true' for HA Sentinel proxy")
+                if not isinstance(config.get("options"), dict) or "github_token" not in config["options"]:
+                    warnings.append("Uses GitHub API but missing 'options.github_token'")
+                if not isinstance(config.get("schema"), dict) or "github_token" not in config["schema"]:
+                    warnings.append("Uses GitHub API but missing 'schema.github_token'")
+
         except (yaml.YAMLError, KeyError) as e:
             errors.append(f"Failed to parse config.yaml for log_level check: {e}")
         except Exception as e:

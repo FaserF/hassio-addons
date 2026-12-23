@@ -1,37 +1,42 @@
 configuration:
   document_root:
-    name: "Dokumenten-Stammverzeichnis"
-    description: "Verzeichnis, in dem sich die Webseiten befinden."
+    name: Dokumenten-Stammverzeichnis
+    description: Verzeichnis, in dem sich die Webseiten befinden.
   php_ini:
-    name: "PHP-Konfigurationsdatei"
-    description: "Name der zu verwendenden PHP-Konfigurationsdatei."
+    name: PHP-Konfigurationsdatei
+    description: Name der zu verwendenden PHP-Konfigurationsdatei.
   default_conf:
-    name: "Apache-Konfigurationsdatei"
-    description: "Name der zu verwendenden Apache-Konfigurationsdatei."
+    name: Apache-Konfigurationsdatei
+    description: Name der zu verwendenden Apache-Konfigurationsdatei.
   default_ssl_conf:
-    name: "Apache-SSL-Konfigurationsdatei"
-    description: "Name der zu verwendenden Apache-SSL-Konfigurationsdatei."
+    name: Apache-SSL-Konfigurationsdatei
+    description: Name der zu verwendenden Apache-SSL-Konfigurationsdatei.
   website_name:
-    name: "Name der Webseite"
-    description: "Name der Webseite."
+    name: Name der Webseite
+    description: Name der Webseite.
   username:
-    name: "Benutzername"
-    description: "Benutzername für die Basic Authentication."
+    name: Benutzername
+    description: Benutzername für die Basic Authentication.
   password:
-    name: "Passwort"
-    description: "Passwort für die Basic Authentication."
+    name: Passwort
+    description: Passwort für die Basic Authentication.
   ssl:
-    name: "SSL aktivieren"
-    description: "Aktiviert die SSL-Unterstützung."
+    name: SSL aktivieren
+    description: Aktiviert die SSL-Unterstützung.
   certfile:
-    name: "Zertifikatsdatei"
-    description: "Name der Zertifikatsdatei."
+    name: Zertifikatsdatei
+    description: Name der Zertifikatsdatei.
   keyfile:
-    name: "Private Schlüsseldatei"
-    description: "Name der privaten Schlüsseldatei."
+    name: Private Schlüsseldatei
+    description: Name der privaten Schlüsseldatei.
   init_commands:
-    name: "Startbefehle"
-    description: "Liste benutzerdefinierter Befehle, die beim Start ausgeführt werden sollen."
+    name: Startbefehle
+    description: Liste benutzerdefinierter Befehle, die beim Start ausgeführt werden
+      sollen.
   log_level:
     name: Log Level
-    description: "Steuert die Detailgenauigkeit der Protokolle."
+    description: Steuert die Detailgenauigkeit der Protokolle.
+  github_token:
+    name: GitHub Personal Access Token (optional)
+    description: Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn
+      HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.

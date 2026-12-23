@@ -152,5 +152,14 @@ configuration:
   allow_guest_mode:
     name: "Gastmodus erlauben"
     description: "Erlaubt schreibgeschützten Gastzugriff ohne Authentifizierung."
+  mcp_enabled:
+    name: "Integrierten MCP-Server aktivieren"
+    description: "Optionaler Streamable-HTTP-MCP-Server unter /api/mcp (standardmäßig deaktiviert)."
+  mcp_api_token:
+    name: "MCP-API-Token"
+    description: "Dediziertes Bearer-/?token=-Secret zum Schutz von /api/mcp (wird bei Aktivierung automatisch erzeugt, wenn leer)."
+  mcp_read_only:
+    name: "MCP-Schreibschutzmodus"
+    description: "Blendet schreibende MCP-Tools aus und blockiert sie bei Aktivierung."
 network:
   8198/tcp: Media Hub API, WebSocket & Audio-Stream

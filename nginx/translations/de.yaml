@@ -1,169 +1,183 @@
 configuration:
   document_root:
-    name: "Dokumenten-Stammverzeichnis"
-    description: "Verzeichnis, in dem sich die Webseiten befinden."
+    name: Dokumenten-Stammverzeichnis
+    description: Verzeichnis, in dem sich die Webseiten befinden.
   php_ini:
-    name: "PHP-Konfigurationsdatei"
-    description: "Name der zu verwendenden PHP-Konfigurationsdatei."
+    name: PHP-Konfigurationsdatei
+    description: Name der zu verwendenden PHP-Konfigurationsdatei.
   default_conf:
-    name: "NGINX-Konfigurationsdatei"
-    description: "Name der zu verwendenden NGINX-Konfigurationsdatei."
+    name: NGINX-Konfigurationsdatei
+    description: Name der zu verwendenden NGINX-Konfigurationsdatei.
   default_ssl_conf:
-    name: "NGINX-SSL-Konfigurationsdatei"
-    description: "Name der zu verwendenden NGINX-SSL-Konfigurationsdatei."
+    name: NGINX-SSL-Konfigurationsdatei
+    description: Name der zu verwendenden NGINX-SSL-Konfigurationsdatei.
   website_name:
-    name: "Name der Webseite"
-    description: "Name der Webseite."
+    name: Name der Webseite
+    description: Name der Webseite.
   username:
-    name: "Benutzername"
-    description: "Benutzername für die Basic Authentication."
+    name: Benutzername
+    description: Benutzername für die Basic Authentication.
   password:
-    name: "Passwort"
-    description: "Passwort für die Basic Authentication."
+    name: Passwort
+    description: Passwort für die Basic Authentication.
   ssl:
-    name: "SSL aktivieren"
-    description: "Aktiviert die SSL-Unterstützung."
+    name: SSL aktivieren
+    description: Aktiviert die SSL-Unterstützung.
   certfile:
-    name: "Zertifikatsdatei"
-    description: "Name der Zertifikatsdatei."
+    name: Zertifikatsdatei
+    description: Name der Zertifikatsdatei.
   keyfile:
-    name: "Private Schlüsseldatei"
-    description: "Name der privaten Schlüsseldatei."
+    name: Private Schlüsseldatei
+    description: Name der privaten Schlüsseldatei.
   init_commands:
-    name: "Startbefehle"
-    description: "Liste benutzerdefinierter Befehle, die beim Start ausgeführt werden sollen."
+    name: Startbefehle
+    description: Liste benutzerdefinierter Befehle, die beim Start ausgeführt werden
+      sollen.
   log_level:
     name: Log Level
-    description: "Steuert die Detailgenauigkeit der Protokolle."
+    description: Steuert die Detailgenauigkeit der Protokolle.
   stream_gateway:
-    name: "Stream-Gateway"
-    description: "Medien-Streaming-Gateway und optionale Rclone-Proxy-Konfiguration."
+    name: Stream-Gateway
+    description: Medien-Streaming-Gateway und optionale Rclone-Proxy-Konfiguration.
     enabled:
-      name: "Stream-Gateway aktivieren"
-      description: "Aktiviert das performante Medien-Streaming-Gateway."
+      name: Stream-Gateway aktivieren
+      description: Aktiviert das performante Medien-Streaming-Gateway.
     port:
-      name: "Gateway-Port"
-      description: "Port, auf dem das Medien-Streaming-Gateway lauscht."
+      name: Gateway-Port
+      description: Port, auf dem das Medien-Streaming-Gateway lauscht.
     rclone_enabled:
-      name: "Rclone-Proxy aktivieren"
-      description: "Startet internen Rclone-Daemon zum Streamen von Cloud-Remotes."
+      name: Rclone-Proxy aktivieren
+      description: Startet internen Rclone-Daemon zum Streamen von Cloud-Remotes.
     rclone_config:
-      name: "Rclone-Konfigurationsdatei"
-      description: "Pfad zur rclone.conf-Datei."
+      name: Rclone-Konfigurationsdatei
+      description: Pfad zur rclone.conf-Datei.
     rclone_remote:
-      name: "Rclone-Remote"
-      description: "Rclone Remote-Name und Pfad (z. B. cloud_pool_crypt:)."
+      name: Rclone-Remote
+      description: Rclone Remote-Name und Pfad (z. B. cloud_pool_crypt:).
     cache_enabled:
-      name: "Stream-Cache aktivieren"
-      description: "Aktiviert das Caching gestreamter Medien-Chunks."
+      name: Stream-Cache aktivieren
+      description: Aktiviert das Caching gestreamter Medien-Chunks.
     cache_path:
-      name: "Stream-Cache-Pfad"
-      description: "Verzeichnis zum Speichern des Stream-Caches."
+      name: Stream-Cache-Pfad
+      description: Verzeichnis zum Speichern des Stream-Caches.
     cache_size:
-      name: "Stream-Cache-Größe"
-      description: "Maximale Größe des Stream-Caches (z. B. 10g)."
+      name: Stream-Cache-Größe
+      description: Maximale Größe des Stream-Caches (z. B. 10g).
     upstream_url:
-      name: "Benutzerdefinierte Upstream-URL"
-      description: "Optionale benutzerdefinierte Upstream-URL zum Weiterleiten von Streams."
+      name: Benutzerdefinierte Upstream-URL
+      description: Optionale benutzerdefinierte Upstream-URL zum Weiterleiten von
+        Streams.
     vfs_cache_mode:
-      name: "VFS-Cache-Modus"
-      description: "Cache-Modus für das Streaming (z. B. full, off, minimal, writes)."
+      name: VFS-Cache-Modus
+      description: Cache-Modus für das Streaming (z. B. full, off, minimal, writes).
     cache_dir:
-      name: "Rclone-Cache-Verzeichnis"
-      description: "Pfad zum Speichern des lokalen Sparse-VFS-Stream-Caches."
+      name: Rclone-Cache-Verzeichnis
+      description: Pfad zum Speichern des lokalen Sparse-VFS-Stream-Caches.
     vfs_cache_max_size:
-      name: "Max. VFS-Cache-Größe"
-      description: "Maximale Größe des Rclone-VFS-Caches (z. B. 10G)."
+      name: Max. VFS-Cache-Größe
+      description: Maximale Größe des Rclone-VFS-Caches (z. B. 10G).
     vfs_cache_max_age:
-      name: "Max. VFS-Cache-Alter"
-      description: "Maximales Alter gecachter Chunks vor der Freigabe (z. B. 24h)."
+      name: Max. VFS-Cache-Alter
+      description: Maximales Alter gecachter Chunks vor der Freigabe (z. B. 24h).
     vfs_read_chunk_size:
-      name: "VFS-Lese-Chunk-Größe"
-      description: "Initiale Chunk-Größe für schnellen Videostart (z. B. 8M)."
+      name: VFS-Lese-Chunk-Größe
+      description: Initiale Chunk-Größe für schnellen Videostart (z. B. 8M).
     vfs_read_chunk_size_limit:
-      name: "VFS-Lese-Chunk-Größenlimit"
-      description: "Maximale Chunk-Skalierung bei kontinuierlichem Stream (z. B. 64M)."
+      name: VFS-Lese-Chunk-Größenlimit
+      description: Maximale Chunk-Skalierung bei kontinuierlichem Stream (z. B. 64M).
     buffer_size:
-      name: "Rclone-Puffergröße"
-      description: "Arbeitsspeicher-Puffergröße pro aktiver Mediendatei (z. B. 32M)."
+      name: Rclone-Puffergröße
+      description: Arbeitsspeicher-Puffergröße pro aktiver Mediendatei (z. B. 32M).
     vfs_read_ahead:
-      name: "VFS-Read-Ahead"
-      description: "Vorauslese-Puffer für unterbrechungsfreie Wiedergabe (z. B. 64M)."
+      name: VFS-Read-Ahead
+      description: Vorauslese-Puffer für unterbrechungsfreie Wiedergabe (z. B. 64M).
     transcode_enabled:
-      name: "Live-Transcoder aktivieren"
-      description: "Aktiviert Live-Transkodierung nach H.264 + AAC unter /transcode/ für inkompatible TV-Codecs (z. B. AV1)."
+      name: Live-Transcoder aktivieren
+      description: Aktiviert Live-Transkodierung nach H.264 + AAC unter /transcode/
+        für inkompatible TV-Codecs (z. B. AV1).
     transcode_hwaccel:
-      name: "Transcoder-Hardwarebeschleunigung"
-      description: "Hardwarebeschleunigungs-Modus für Live-Transkodierung (auto, vaapi oder cpu)."
+      name: Transcoder-Hardwarebeschleunigung
+      description: Hardwarebeschleunigungs-Modus für Live-Transkodierung (auto, vaapi
+        oder cpu).
     transcode_port:
-      name: "Interner Transcoder-Port"
-      description: "Interner Loopback-Port für den Python/FFmpeg Live-Transcoding-Dienst."
+      name: Interner Transcoder-Port
+      description: Interner Loopback-Port für den Python/FFmpeg Live-Transcoding-Dienst.
   cloud_mount:
-    name: "Verschlüsselter Rclone Cloud-Mount (Opt-In)"
-    description: "Optionaler FUSE-Mount für ein beliebiges rclone-Remote (inkl. Crypt-Remotes) inklusive interner SMB3-Freigabe für andere Add-ons und HA Network Storage."
+    name: Verschlüsselter Rclone Cloud-Mount (Opt-In)
+    description: Optionaler FUSE-Mount für ein beliebiges rclone-Remote (inkl. Crypt-Remotes)
+      inklusive interner SMB3-Freigabe für andere Add-ons und HA Network Storage.
     enabled:
-      name: "Cloud-Mount aktivieren"
-      description: "Opt-In-Schalter zum Bereitstellen des konfigurierten rclone_remote."
+      name: Cloud-Mount aktivieren
+      description: Opt-In-Schalter zum Bereitstellen des konfigurierten rclone_remote.
     mode:
-      name: "Mount-Modus"
-      description: "auto (FUSE3+SMB3 wenn /dev/fuse vorhanden, sonst Userspace-NFSv3), fuse_smb oder nfs."
+      name: Mount-Modus
+      description: auto (FUSE3+SMB3 wenn /dev/fuse vorhanden, sonst Userspace-NFSv3),
+        fuse_smb oder nfs.
     rclone_config:
-      name: "Pfad zur rclone.conf"
-      description: "Pfad zur rclone.conf im Container (z. B. /share/rclone/rclone.conf)."
+      name: Pfad zur rclone.conf
+      description: Pfad zur rclone.conf im Container (z. B. /share/rclone/rclone.conf).
     rclone_remote:
-      name: "Rclone Remote"
-      description: "Einzubindendes rclone-Remote oder Unterordner (z. B. mein_crypt_remote:)."
+      name: Rclone Remote
+      description: Einzubindendes rclone-Remote oder Unterordner (z. B. mein_crypt_remote:).
     mount_point:
-      name: "Mount-Pfad im Container"
-      description: "Zielverzeichnis unter /mnt/, /data/ oder /share/ (Standard: /mnt/cloud_mount)."
+      name: Mount-Pfad im Container
+      description: 'Zielverzeichnis unter /mnt/, /data/ oder /share/ (Standard: /mnt/cloud_mount).'
     vfs_cache_mode:
-      name: "VFS-Cache-Modus"
-      description: "Rclone VFS-Cache-Modus (für Lese-/Schreib-Apps wird 'full' empfohlen)."
+      name: VFS-Cache-Modus
+      description: Rclone VFS-Cache-Modus (für Lese-/Schreib-Apps wird 'full' empfohlen).
     vfs_cache_max_size:
-      name: "Maximale VFS-Cache-Größe"
-      description: "Maximaler lokaler Speicherplatz für den VFS-Cache (z. B. 4G)."
+      name: Maximale VFS-Cache-Größe
+      description: Maximaler lokaler Speicherplatz für den VFS-Cache (z. B. 4G).
     vfs_cache_max_age:
-      name: "Maximales VFS-Cache-Alter"
-      description: "Aufbewahrungsdauer ungenutzter Cache-Blöcke auf der SSD (z. B. 24h)."
+      name: Maximales VFS-Cache-Alter
+      description: Aufbewahrungsdauer ungenutzter Cache-Blöcke auf der SSD (z. B.
+        24h).
     vfs_write_back:
-      name: "VFS Write-Back-Verzögerung"
-      description: "Verzögerung vor dem Hochladen geänderter Dateien (z. B. 5s)."
+      name: VFS Write-Back-Verzögerung
+      description: Verzögerung vor dem Hochladen geänderter Dateien (z. B. 5s).
     dir_cache_time:
-      name: "Verzeichnis-Cache-Zeit"
-      description: "Zwischenspeicherzeit für Verzeichnislisten im RAM (z. B. 60s)."
+      name: Verzeichnis-Cache-Zeit
+      description: Zwischenspeicherzeit für Verzeichnislisten im RAM (z. B. 60s).
     nfs_port:
-      name: "NFSv3-Server-Port"
-      description: "TCP-Port für den Userspace-NFSv3-Server (Standard: 2049)."
+      name: NFSv3-Server-Port
+      description: 'TCP-Port für den Userspace-NFSv3-Server (Standard: 2049).'
     nfs_cache_type:
-      name: "NFS-Handle-Cache-Typ"
-      description: "Speicherort für NFSv3-Filehandles ('disk' für persistente Handles empfohlen, oder 'memory')."
+      name: NFS-Handle-Cache-Typ
+      description: Speicherort für NFSv3-Filehandles ('disk' für persistente Handles
+        empfohlen, oder 'memory').
     smb_enabled:
-      name: "Interne SMB3-Freigabe aktivieren"
-      description: "Stellt den Mount per internem SMB3-Server bereit (nur Container-Port 445, kein Host-Port)."
+      name: Interne SMB3-Freigabe aktivieren
+      description: Stellt den Mount per internem SMB3-Server bereit (nur Container-Port
+        445, kein Host-Port).
     smb_share_name:
-      name: "SMB-Freigabename"
-      description: "Name der exportierten SMB3-Freigabe."
+      name: SMB-Freigabename
+      description: Name der exportierten SMB3-Freigabe.
     smb_username:
-      name: "SMB-Benutzername"
-      description: "Benutzername für die Anmeldung an der SMB3-Freigabe."
+      name: SMB-Benutzername
+      description: Benutzername für die Anmeldung an der SMB3-Freigabe.
     smb_password:
-      name: "SMB-Passwort"
-      description: "Pflichtpasswort für die SMB3-Freigabe bei aktiviertem smb_enabled."
+      name: SMB-Passwort
+      description: Pflichtpasswort für die SMB3-Freigabe bei aktiviertem smb_enabled.
   oauth2_proxy:
-    name: "OAuth2-Proxy"
-    description: "Optionale OAuth2/OIDC-Reverse-Proxy-Authentifizierung."
+    name: OAuth2-Proxy
+    description: Optionale OAuth2/OIDC-Reverse-Proxy-Authentifizierung.
     enabled:
-      name: "OAuth2-Proxy aktivieren"
-      description: "Aktiviert die OAuth2-Proxy-Authentifizierung vor NGINX."
+      name: OAuth2-Proxy aktivieren
+      description: Aktiviert die OAuth2-Proxy-Authentifizierung vor NGINX.
     oidc_auto_configure:
-      name: "OIDC automatisch konfigurieren"
-      description: "Konfiguriert OIDC-Discovery-Einstellungen automatisch über Supervisor."
+      name: OIDC automatisch konfigurieren
+      description: Konfiguriert OIDC-Discovery-Einstellungen automatisch über Supervisor.
     proxy_url:
-      name: "OAuth2-Proxy-URL"
-      description: "Interne URL des OAuth2-Proxy-Dienstes."
+      name: OAuth2-Proxy-URL
+      description: Interne URL des OAuth2-Proxy-Dienstes.
     bypass_paths:
-      name: "Ausgenommene Pfade"
-      description: "Kommagetrennte URL-Pfade, die von der OAuth2-Authentifizierung ausgenommen sind."
+      name: Ausgenommene Pfade
+      description: Kommagetrennte URL-Pfade, die von der OAuth2-Authentifizierung
+        ausgenommen sind.
+  github_token:
+    name: GitHub Personal Access Token (optional)
+    description: Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn
+      HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.
 network:
   80/tcp: HTTP-Weboberfläche
   443/tcp: HTTPS-SSL-Weboberfläche

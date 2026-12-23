@@ -1,4 +1,3 @@
----
 name: Planka
 version: 1.5.0
 slug: planka
@@ -6,10 +5,10 @@ image: ghcr.io/faserf/hassio-addons-planka-{arch}
 description: The elegant open source project tracking tool
 url: https://github.com/plankanban/planka
 arch:
-  - aarch64
-  - amd64
+- aarch64
+- amd64
 map:
-  - ssl
+- ssl
 init: false
 hassio_api: true
 ingress: true
@@ -20,11 +19,12 @@ options:
   ssl: false
   certfile: fullchain.pem
   keyfile: privkey.pem
-  log_level: "info"
-  secret_key: ""
-  base_url: ""
+  log_level: info
+  secret_key: ''
+  base_url: ''
   reset_database: false
   reset_database_confirm: false
+  github_token: ''
 schema:
   ssl: bool
   certfile: str
@@ -34,7 +34,9 @@ schema:
   base_url: str?
   reset_database: bool?
   reset_database_confirm: bool?
+  github_token: password?
 ports:
-  "1337": 1337
+  '1337': 1337
 ports_description:
-  "1337": Web Interface
+  '1337': Web Interface
+homeassistant_api: true

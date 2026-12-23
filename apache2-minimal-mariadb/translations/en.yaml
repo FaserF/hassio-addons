@@ -1,37 +1,41 @@
 configuration:
   document_root:
-    name: "Document Root"
-    description: "Directory where the websites are located."
+    name: Document Root
+    description: Directory where the websites are located.
   php_ini:
-    name: "PHP Configuration File"
-    description: "Name of the PHP configuration file to use."
+    name: PHP Configuration File
+    description: Name of the PHP configuration file to use.
   default_conf:
-    name: "Apache Configuration File"
-    description: "Name of the Apache configuration file to use."
+    name: Apache Configuration File
+    description: Name of the Apache configuration file to use.
   default_ssl_conf:
-    name: "Apache SSL Configuration File"
-    description: "Name of the Apache SSL configuration file to use."
+    name: Apache SSL Configuration File
+    description: Name of the Apache SSL configuration file to use.
   website_name:
-    name: "Website Name"
-    description: "Name of the website."
+    name: Website Name
+    description: Name of the website.
   username:
-    name: "Basic Auth Username"
-    description: "Username for Basic Authentication."
+    name: Basic Auth Username
+    description: Username for Basic Authentication.
   password:
-    name: "Basic Auth Password"
-    description: "Password for Basic Authentication."
+    name: Basic Auth Password
+    description: Password for Basic Authentication.
   ssl:
-    name: "Enable SSL"
-    description: "Enable SSL support."
+    name: Enable SSL
+    description: Enable SSL support.
   certfile:
-    name: "Certificate File"
-    description: "Name of the certificate file."
+    name: Certificate File
+    description: Name of the certificate file.
   keyfile:
-    name: "Private Key File"
-    description: "Name of the private key file."
+    name: Private Key File
+    description: Name of the private key file.
   init_commands:
-    name: "Init Commands"
-    description: "List of custom commands to run at startup."
+    name: Init Commands
+    description: List of custom commands to run at startup.
   log_level:
-    name: "Log Level"
-    description: "Controls the verbosity of the app logs."
+    name: Log Level
+    description: Controls the verbosity of the app logs.
+  github_token:
+    name: GitHub Personal Access Token (optional)
+    description: Optional GitHub API token for higher rate limits (5,000 req/h). If
+      HA Sentinel is installed and connected to GitHub, it is used automatically.

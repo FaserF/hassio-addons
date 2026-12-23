@@ -38,34 +38,33 @@ aegisbot_ensure_code() {
 
 			# We need to fetch the tag name. Logic similar to download: try public, then private.
 			LATEST_RELEASE_TAG=""
-
-			# Use temp file to avoid subshell exit code issues with set -e
-			# 1. Try Public API
-			bashio::log.info "1. Trying public GitHub API..."
-			pub_api_code=$(curl -s --connect-timeout 10 --max-time 20 -w "%{http_code}" -o /tmp/latest_release.json "https://api.github.com/repos/${GITHUB_REPO_CONFIG}/releases/latest" 2>/dev/null)
-			if [ "$pub_api_code" = "200" ]; then
-				# Extract tag
-				bashio::log.info "✅ Public API request successful."
-				LATEST_RELEASE_TAG=$(grep '"tag_name":' /tmp/latest_release.json | sed -E 's/.*"tag_name": "([^"]+)".*/\1/')
+			if [ -f /usr/lib/bashio/faserf_github_api.sh ]; then
+				# shellcheck source=/dev/null
+				source /usr/lib/bashio/faserf_github_api.sh 2>/dev/null || true
+			fi
+			if command -v faserf_github_api_get >/dev/null 2>&1; then
+				api_code=$(faserf_github_api_get "/repos/${GITHUB_REPO_CONFIG}/releases/latest" /tmp/latest_release.json "" 20)
+				if [ "$api_code" = "200" ]; then
+					bashio::log.info "✅ GitHub API request successful."
+					LATEST_RELEASE_TAG=$(grep '"tag_name":' /tmp/latest_release.json | sed -E 's/.*"tag_name": "([^"]+)".*/\1/')
+				else
+					check_github_status "$api_code" "Releases check"
+				fi
 			else
-				# 2. Try with Token if available
-				bashio::log.info "⚠️ Public API request failed (HTTP $pub_api_code)."
-				if [ -n "$GITHUB_TOKEN" ]; then
-					bashio::log.info "2. Retrying with provided GitHub Token (${#GITHUB_TOKEN} chars)..."
+				# 1. Try Public API
+				pub_api_code=$(curl -s --connect-timeout 10 --max-time 20 -w "%{http_code}" -o /tmp/latest_release.json "https://api.github.com/repos/${GITHUB_REPO_CONFIG}/releases/latest" 2>/dev/null)
+				if [ "$pub_api_code" = "200" ]; then
+					LATEST_RELEASE_TAG=$(grep '"tag_name":' /tmp/latest_release.json | sed -E 's/.*"tag_name": "([^"]+)".*/\1/')
+				elif [ -n "$GITHUB_TOKEN" ]; then
 					AUTH_HEADER=$(get_auth_header "$GITHUB_TOKEN")
 					auth_api_code=$(curl -s --connect-timeout 10 --max-time 20 -w "%{http_code}" -H "$AUTH_HEADER" -o /tmp/latest_release.json "https://api.github.com/repos/${GITHUB_REPO_CONFIG}/releases/latest" 2>/dev/null)
 					if [ "$auth_api_code" = "200" ]; then
-						bashio::log.info "✅ Authenticated API request successful."
 						LATEST_RELEASE_TAG=$(grep '"tag_name":' /tmp/latest_release.json | sed -E 's/.*"tag_name": "([^"]+)".*/\1/')
 					else
 						check_github_status "$auth_api_code" "Authenticated releases check"
-						bashio::log.warning "❌ Authenticated API request failed (HTTP $auth_api_code). Please check token permissions."
-						bashio::log.warning "   Required scopes for private repos: 'repo' (Classic) or 'contents:read' (Fine-grained)"
 					fi
 				else
 					check_github_status "$pub_api_code" "Public releases check"
-					bashio::log.warning "⚠️ No GitHub Token available for authenticated retry."
-					bashio::log.info "   If this is a private repository, please configure 'github_token'."
 				fi
 			fi
 
