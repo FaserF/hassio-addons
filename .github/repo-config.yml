@@ -1,4 +1,3 @@
-# Hermes Fleet Configuration
 type: ha-addon
 profile: full
 openhands:
@@ -25,76 +24,69 @@ releases:
       counterpart_repo: FaserF/ha-agy-headless
       counterpart_type: ha-integration
 permissions:
-  # admins: (optional — omit to auto-detect from repo owner + collaborator write/admin permissions)
-  # admins:
-  #   - FaserF
-  #   - Eidolf
   allow_collaborators: true
   public_actions:
-    - review
-    - help
+  - review
+  - help
   restricted_actions:
-    - resolve
-    - autofix
-    - pause
-
+  - resolve
+  - autofix
+  - pause
 pages:
   enabled: false
-
 frontend:
   enabled: true
   mode: addon-ui
-
 keep_local_workflows:
-  - agy-e2e.yml
-  - codeql.yaml
-  - media-hub-ci.yaml
-  - notify-fabiseitz-catalog.yml
-  - orchestrator-autofix.yaml
-  - orchestrator-automerge.yaml
-  - orchestrator-ci-report.yaml
-  - orchestrator-ci-start.yaml
-  - orchestrator-ci.yaml
-  - orchestrator-cleanup.yaml
-  - orchestrator-dev-sync.yaml
-  - orchestrator-docs.yaml
-  - orchestrator-edge-sync.yaml
-  - orchestrator-governance.yaml
-  - orchestrator-intake.yaml
-  - orchestrator-labeler.yaml
-  - orchestrator-link-checker.yaml
-  - orchestrator-maintenance.yaml
-  - orchestrator-registry-prune.yaml
-  - orchestrator-release.yaml
-  - orchestrator-renovate-checksums.yaml
-  - orchestrator-supervisor-test.yaml
-  - orchestrator-unsupported-sync.yaml
-  - orchestrator-workflow-monitor.yaml
-  - orchestrator-yearly-update.yaml
-  - release-tv-apk.yaml
-  - reusable-ha-dev-live-test.yml
-  - revera-spec-sync.yaml
-  - sync-readme.yaml
-  - toggle-addon-support.yaml
-  - update-readme-integrations.yml
-  - whatsapp-ha-integration-test.yaml
-  - whatsapp-rocketchat-app.yml
-
+- agy-e2e.yml
+- codeql.yaml
+- media-hub-ci.yaml
+- notify-fabiseitz-catalog.yml
+- orchestrator-autofix.yaml
+- orchestrator-automerge.yaml
+- orchestrator-ci-report.yaml
+- orchestrator-ci-start.yaml
+- orchestrator-ci.yaml
+- orchestrator-cleanup.yaml
+- orchestrator-dev-sync.yaml
+- orchestrator-docs.yaml
+- orchestrator-edge-sync.yaml
+- orchestrator-governance.yaml
+- orchestrator-intake.yaml
+- orchestrator-labeler.yaml
+- orchestrator-link-checker.yaml
+- orchestrator-maintenance.yaml
+- orchestrator-registry-prune.yaml
+- orchestrator-release.yaml
+- orchestrator-renovate-checksums.yaml
+- orchestrator-supervisor-test.yaml
+- orchestrator-unsupported-sync.yaml
+- orchestrator-workflow-monitor.yaml
+- orchestrator-yearly-update.yaml
+- release-tv-apk.yaml
+- reusable-ha-dev-live-test.yml
+- revera-spec-sync.yaml
+- sync-readme.yaml
+- toggle-addon-support.yaml
+- update-readme-integrations.yml
+- whatsapp-ha-integration-test.yaml
+- whatsapp-rocketchat-app.yml
 sponsors:
   enabled: true
   github: FaserF
   paypal: FaserF
-
 readme:
   managed: true
   owner: FaserF
   repo_name: hassio-addons
-  title: "FaserF Home Assistant Apps (Add-ons)"
-  tagline: "Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & add-ons at fabiseitz.de/ha."
-  docs_url: "https://github.com/apps/faserf-hermes-agent"
+  title: FaserF Home Assistant Apps (Add-ons)
+  tagline: Curated Home Assistant Supervisor Add-ons — browse the full catalog of
+    all integrations & add-ons at fabiseitz.de/ha.
+  docs_url: https://github.com/apps/faserf-hermes-agent
   has_releases: false
   banner:
     mode: capsule
   quick_links: true
   show_support: true
   show_agent_commands: true
+  mode: auto
