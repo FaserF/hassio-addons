@@ -23,7 +23,6 @@ Headless Google Antigravity CLI (`agy`) running inside a persistent `tmux` sessi
 * **Multi-Account & Cluster Sync**: Manages multiple Google accounts, Google Family quota/ToS reconciliation, and ToS-safe cluster peer syncing.
 * **Local Telemetry & Token Guard**: Integrates `AGY-Context-Plugin` and `antigravity-token-guard` for local context/cost tracking and instant `429` exhaustion detection.
 * **Pre-installed Dev CLI Tools**: Includes `ripgrep` (`rg`), `fd-find` (`fd`), GitHub CLI (`gh`), `uv`/`uvx`, and optional HA MCP + Paseo integration.
-* **Native Android 17+ (AVF Debian) Support**: Compiles a zero-Docker single-file installer (`scripts/compile_android_release.py`) with ADB-compatible onboarding (`android/adb-onboard.sh`), socket-activated Web UI/`ttyd`, `agy-ctl`, `agy-phone`, and Reverse-WS sync — see [DOCS.md](DOCS.md#native-android-17-avf-debian--zero-docker) and [`FaserF/ha-agy-headless`](https://github.com/FaserF/ha-agy-headless/blob/main/docs/android17-avf.md).
 
 ---
 
@@ -41,8 +40,12 @@ allow_turbo_mode: false
 auto_backup_before_edit: true
 auto_install_integration: true
 auto_resume_tasks: true
+auto_start_on_boot: true
 auto_start_remote_control: false
+auto_switch_via_cluster: true
 auto_sync_integrations: true
+auto_update_on_start: false
+check_update_on_start: true
 cluster_peers: ''
 config_sync_repo: https://github.com/FaserF/Jarvis
 config_sync_subpath: fleet/antigravity-config
@@ -88,12 +91,15 @@ omniroute_models: []
 omniroute_url: ''
 paseo_api_key: ''
 paseo_url: ''
+power_save_on_battery: true
 quotanap_auto_git_wip: true
 quotanap_carbon_burn_rate_pct_hr: 45
 quotanap_enabled: true
 quotanap_max_burn_rate_pct_hr: 75
 quotanap_max_session_weekly_pct: 15
 quotanap_max_turn_pct: 8
+sync_accounts_on_start: true
+thermal_throttle_c: 42
 ui_auth_mode: oidc
 working_directory: /homeassistant
 ```
