@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-24T04:51:39.441824",
+  "timestamp": "2026-12-24T05:24:58.325799",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -62,7 +62,7 @@
     },
     "ShieldDNS": {
       "name": "ShieldDNS",
-      "version": "2.6.0",
+      "version": "2.6.1",
       "description": "DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-shielddns-{arch}",
