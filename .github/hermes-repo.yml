@@ -15,3 +15,5 @@ line_limit:
       reason: "Legacy status router pending modular split (511 lines)"
     - path: antigravity-headless/rootfs/opt/antigravity-api/quota_service.py
       reason: "Legacy quota service module slightly over 500 lines (505 lines)"
+    - path: demo/addons-catalog.json
+      reason: "Auto-generated App Store catalog data bundle for flagship website."
