@@ -164,3 +164,25 @@ mcp_read_only: false
 - When `mcp_enabled: false` (default), `/api/mcp` returns HTTP `404`.
 - Authenticate requests with `Authorization: Bearer <token>` or `?token=<token>`.
 - Exposed tools cover node health (`agy_get_health_status`), quota status & ready ETAs (`agy_get_quota_status`, `agy_probe_quota`), accounts (`agy_list_accounts`, `agy_switch_account`, `agy_cluster_sync_accounts`, `agy_get_auto_switch_diagnostics`), sessions & dispatch (`agy_list_sessions`, `agy_resume_task`, `agy_run_prompt`), Scrum (`agy_list_scrum_tasks`, `agy_scrum_action`), and QuotaNap (`agy_get_quotanap_status`, `agy_quotanap_control`).
+
+## Opt-in SSH Config Mapping
+
+To keep container permissions strict while reusing host SSH aliases, `known_hosts`, and optional `id_*` keys, mount your host `.ssh` files read-only into a staging path and enable opt-in mapping:
+
+| Add-on Option | Env Var (Docker) | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `enable_ssh_config_map` | `ENABLE_SSH_CONFIG_MAP` | `false` | Copy `config` and `known_hosts` into `/root/.ssh` with `0700`/`0600` permissions. |
+| `ssh_config_source_dir` | `SSH_CONFIG_SOURCE_DIR` | `/run/secrets/ssh` (Docker) / `/config/.ssh` (HA) | Read-only source directory containing SSH files. |
+| `ssh_map_keys` | `SSH_MAP_KEYS` | `false` | Also copy `id_*` key files (`0600` private, `0644` `.pub`), skipping `authorized_keys*`. |
+
+When no `id_ed25519` is copied and `HOST_SSH_KEY` (default `/run/secrets/host_ssh_key`) exists, `/root/.ssh/id_ed25519` is symlinked to that fallback key so host `IdentityFile ~/.ssh/id_ed25519` entries work unchanged.
+
+```yaml
+environment:
+  - ENABLE_SSH_CONFIG_MAP=true
+  - SSH_CONFIG_SOURCE_DIR=/run/secrets/ssh
+  - SSH_MAP_KEYS=false # set true to also copy id_* keys
+volumes:
+  - ~/.ssh/config:/run/secrets/ssh/config:ro
+  - ~/.ssh/known_hosts:/run/secrets/ssh/known_hosts:ro
+```

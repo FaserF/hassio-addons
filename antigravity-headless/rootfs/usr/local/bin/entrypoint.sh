@@ -103,6 +103,9 @@ if [ -f "${OPTIONS_FILE}" ]; then
 	SYNC_REPO_TEMPLATE_AGY_OPT="$(jq -r '.sync_repo_template_agy // false' "${OPTIONS_FILE}")"
 	REPO_TEMPLATE_URL_OPT="$(jq -r '.repo_template_url // ""' "${OPTIONS_FILE}")"
 	REPO_TEMPLATE_BRANCH_OPT="$(jq -r '.repo_template_branch // "main"' "${OPTIONS_FILE}")"
+	ENABLE_SSH_CONFIG_MAP_OPT="$(jq -r '.enable_ssh_config_map // false' "${OPTIONS_FILE}")"
+	SSH_CONFIG_SOURCE_DIR_OPT="$(jq -r '.ssh_config_source_dir // ""' "${OPTIONS_FILE}")"
+	SSH_MAP_KEYS_OPT="$(jq -r '.ssh_map_keys // false' "${OPTIONS_FILE}")"
 	[ "${CONFIG_SYNC_REPO}" = "null" ] && CONFIG_SYNC_REPO=""
 	[ "${CONFIG_SYNC_SUBPATH}" = "null" ] && CONFIG_SYNC_SUBPATH=""
 	LOG_LEVEL="$(jq -r '.log_level // "info"' "${OPTIONS_FILE}" | tr '[:upper:]' '[:lower:]')"
@@ -357,6 +360,12 @@ if [ -x /usr/local/bin/setup-ha-harness.sh ]; then
 fi
 if [ -x /usr/local/bin/setup-agy-governance.sh ]; then
 	/usr/local/bin/setup-agy-governance.sh || log_warn "setup-agy-governance.sh failed"
+fi
+export ENABLE_SSH_CONFIG_MAP="${ENABLE_SSH_CONFIG_MAP_OPT:-false}"
+export SSH_CONFIG_SOURCE_DIR="${SSH_CONFIG_SOURCE_DIR_OPT:-/config/.ssh}"
+export SSH_MAP_KEYS="${SSH_MAP_KEYS_OPT:-false}"
+if [ -x /usr/local/bin/setup-ssh-config.sh ]; then
+	/usr/local/bin/setup-ssh-config.sh || log_warn "setup-ssh-config.sh failed"
 fi
 cat >>/etc/profile.d/antigravity-ha.sh <<EOF
 export HOME="/root"

@@ -42,6 +42,13 @@ if [ -x /opt/antigravity-config/sync-config.sh ]; then
 	/opt/antigravity-config/sync-config.sh || echo "[entrypoint] Warning: config sync failed"
 fi
 
+export ENABLE_SSH_CONFIG_MAP="${ENABLE_SSH_CONFIG_MAP:-false}"
+export SSH_CONFIG_SOURCE_DIR="${SSH_CONFIG_SOURCE_DIR:-/run/secrets/ssh}"
+export SSH_MAP_KEYS="${SSH_MAP_KEYS:-false}"
+if [ -x /usr/local/bin/setup-ssh-config.sh ]; then
+	/usr/local/bin/setup-ssh-config.sh || echo "[entrypoint] Warning: setup-ssh-config.sh failed"
+fi
+
 if [ -f "${ATG_SRC}/GEMINI.md" ] && [ -f /root/.gemini/GEMINI.md ]; then
 	if ! cmp -s "${ATG_SRC}/GEMINI.md" /root/.gemini/GEMINI.md; then
 		mkdir -p /root/.gemini/config/rules
