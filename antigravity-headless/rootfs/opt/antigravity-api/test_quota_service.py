@@ -104,3 +104,39 @@ def test_ha_addon_base_lazy_import_and_cli_version_fallback() -> None:
             os.environ.pop("AGY_CLI_VERSION", None)
         else:
             os.environ["AGY_CLI_VERSION"] = old_env
+
+
+def test_install_latest_cli_includes_cli_version_field(monkeypatch) -> None:
+    """install_latest_cli must always include cli_version matching version (even on error)."""
+    import io
+    import json
+
+    probe_mod = sys.modules.get("agy_quota_probe")
+    if probe_mod is None:
+        probe_mod = types.ModuleType("agy_quota_probe")
+        sys.modules["agy_quota_probe"] = probe_mod
+    probe_mod.parse_cli_version = lambda s: s.strip() or None  # type: ignore[attr-defined]
+
+    spec = importlib.util.spec_from_file_location("cli_updater_ver_mod", API_DIR / "cli_updater.py")
+    assert spec and spec.loader
+    cu = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cu)
+
+    monkeypatch.setattr(cu, "get_cli_version", lambda **kw: "1.6.3")
+
+    class _EmptyManifestResp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_a):
+            return False
+
+    monkeypatch.setattr(
+        cu.urllib.request,
+        "urlopen",
+        lambda *_a, **_k: _EmptyManifestResp(json.dumps({}).encode("utf-8")),
+    )
+    res = cu.install_latest_cli()
+    assert res["ok"] is False
+    assert res["version"] == "1.6.3"
+    assert res["cli_version"] == "1.6.3"

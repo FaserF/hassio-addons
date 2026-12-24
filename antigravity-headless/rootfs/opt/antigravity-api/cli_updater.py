@@ -104,7 +104,13 @@ def install_latest_cli() -> dict[str, object]:
         dl_url = str(manifest.get("url") or "").strip()
         if not dl_url:
             logger.error("CLI update failed: missing download URL in manifest %s", manifest_url)
-            return {"ok": False, "error": "Missing download URL in manifest", "version": get_cli_version()}
+            cur_ver = get_cli_version()
+            return {
+                "ok": False,
+                "error": "Missing download URL in manifest",
+                "version": cur_ver,
+                "cli_version": cur_ver,
+            }
         with tempfile.TemporaryDirectory(prefix="agy_upd_") as tmpdir:
             tgz_path = Path(tmpdir) / "agy.tar.gz"
             dl_req = urllib.request.Request(dl_url, headers={"User-Agent": "antigravity-fastapi"})
@@ -124,7 +130,13 @@ def install_latest_cli() -> dict[str, object]:
             )
             if not candidates:
                 logger.error("CLI update failed: binary not found in archive from %s", dl_url)
-                return {"ok": False, "error": "CLI binary not found in archive", "version": get_cli_version()}
+                cur_ver = get_cli_version()
+                return {
+                    "ok": False,
+                    "error": "CLI binary not found in archive",
+                    "version": cur_ver,
+                    "cli_version": cur_ver,
+                }
             existing = shutil.which("agy-bin") or os.environ.get("AGY_BIN") or shutil.which("agy")
             target = Path(existing) if existing else Path("/usr/local/bin/agy-bin")
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -136,10 +148,11 @@ def install_latest_cli() -> dict[str, object]:
         invalidate_cli_version_cache()
         new_ver = get_cli_version(force=True)
         logger.info("Updated Antigravity CLI at %s to %s", target, new_ver or "unknown")
-        return {"ok": True, "version": new_ver}
+        return {"ok": True, "version": new_ver, "cli_version": new_ver}
     except Exception as exc:
         logger.exception("CLI update failed for arch=%s", arch)
-        return {"ok": False, "error": str(exc), "version": get_cli_version()}
+        cur_ver = get_cli_version()
+        return {"ok": False, "error": str(exc), "version": cur_ver, "cli_version": cur_ver}
 
 
 def _reapply_free_antigravity_patch(target: Path) -> None:
