@@ -244,12 +244,15 @@ jobs:
           labels: |
             org.opencontainers.image.title=${{ env.BUILD_NAME }}
             org.opencontainers.image.description=${{ env.BUILD_DESCRIPTION }}
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.vendor=FaserF's Home Assistant Apps
             org.opencontainers.image.authors=FaserF <https://github.com/FaserF>
             org.opencontainers.image.licenses=MIT
             org.opencontainers.image.url=${{ env.BUILD_URL }}
             org.opencontainers.image.source=https://github.com/FaserF/hassio-addons/tree/master/${{ matrix.App }}
             org.opencontainers.image.documentation=https://github.com/FaserF/hassio-addons/blob/master/${{ matrix.App }}/README.md
+            org.opencontainers.image.changelog=https://github.com/FaserF/hassio-addons/blob/master/${{ matrix.App }}/CHANGELOG.md
       - name: 🔍 Detect Private Upstream Repo
         id: upstream
         if: matrix.App != 'sap-abap-cloud-dev'
@@ -311,12 +314,15 @@ jobs:
           labels: |
             org.opencontainers.image.title=WhatsApp Gateway Standalone
             org.opencontainers.image.description=Standalone Docker container for WhatsApp Home Assistant App (Baileys/Node.js REST API & Web UI).
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.vendor=FaserF's Home Assistant Apps
             org.opencontainers.image.authors=FaserF <https://github.com/FaserF>
             org.opencontainers.image.licenses=MIT
-            org.opencontainers.image.url=https://github.com/FaserF/ha-whatsapp
+            org.opencontainers.image.url=https://github.com/FaserF/hassio-addons/tree/master/whatsapp
             org.opencontainers.image.source=https://github.com/FaserF/hassio-addons/tree/master/whatsapp
             org.opencontainers.image.documentation=https://github.com/FaserF/hassio-addons/blob/master/whatsapp/README.md
+            org.opencontainers.image.changelog=https://github.com/FaserF/hassio-addons/blob/master/whatsapp/CHANGELOG.md
       - name: 🏗️ Build and Push Standalone WhatsApp Image (Docker Only)
         if: matrix.App == 'whatsapp'
         uses: docker/build-push-action@v7
@@ -344,12 +350,15 @@ jobs:
           labels: |
             org.opencontainers.image.title=Antigravity Headless Standalone
             org.opencontainers.image.description=Standalone Docker container for Antigravity Headless CLI & Remote Control.
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.vendor=FaserF's Home Assistant Apps
             org.opencontainers.image.authors=FaserF <https://github.com/FaserF>
             org.opencontainers.image.licenses=MIT
-            org.opencontainers.image.url=https://github.com/FaserF/ha-agy-headless
+            org.opencontainers.image.url=https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless
             org.opencontainers.image.source=https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless
             org.opencontainers.image.documentation=https://github.com/FaserF/hassio-addons/blob/master/antigravity-headless/README.md
+            org.opencontainers.image.changelog=https://github.com/FaserF/hassio-addons/blob/master/antigravity-headless/CHANGELOG.md
       - name: 🏗️ Build and Push Standalone Antigravity Headless Image (Docker Only)
         if: matrix.App == 'antigravity-headless'
         uses: docker/build-push-action@v7
@@ -360,12 +369,50 @@ jobs:
           tags: |
             ghcr.io/${{ env.OWNER }}/antigravity-headless:latest
             ghcr.io/${{ env.OWNER }}/antigravity-headless:${{ env.VERSION }}
-          labels: ${{ steps.meta-standalone-agy.outputs.labels }}
+          labels: |
+            ${{ steps.meta-standalone-agy.outputs.labels }}
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.changelog=https://github.com/FaserF/hassio-addons/blob/master/antigravity-headless/CHANGELOG.md
           annotations: ${{ steps.meta-standalone-agy.outputs.annotations }}
           platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_DATE=${{ steps.date-agy.outputs.date }}
             APP_VERSION=${{ env.VERSION }}
+            BUILD_REF=${{ github.sha }}
+      - name: 🔎 Verify Standalone Antigravity Headless OCI Labels
+        if: matrix.App == 'antigravity-headless'
+        env:
+          OWNER: ${{ env.OWNER }}
+          VERSION: ${{ env.VERSION }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          owner = os.environ["OWNER"]
+          expected = os.environ["VERSION"]
+          repo = f"{owner}/antigravity-headless"
+          tok = json.loads(urllib.request.urlopen(
+              f"https://ghcr.io/token?scope=repository:{repo}:pull", timeout=15
+          ).read())["token"]
+          headers = {
+              "Authorization": f"Bearer {tok}",
+              "Accept": "application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json",
+          }
+          for tag in (expected, "latest"):
+              req = urllib.request.Request(f"https://ghcr.io/v2/{repo}/manifests/{tag}", headers=headers)
+              body = json.loads(urllib.request.urlopen(req, timeout=15).read())
+              if "manifests" in body:
+                  m = next(x for x in body["manifests"] if x.get("platform", {}).get("architecture") == "amd64")
+                  req2 = urllib.request.Request(f"https://ghcr.io/v2/{repo}/manifests/{m['digest']}", headers={**headers, "Accept": m.get("mediaType", headers["Accept"])})
+                  cfg_digest = json.loads(urllib.request.urlopen(req2, timeout=15).read())["config"]["digest"]
+              else:
+                  cfg_digest = body["config"]["digest"]
+              cfg = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://ghcr.io/v2/{repo}/blobs/{cfg_digest}", headers={"Authorization": f"Bearer {tok}"}), timeout=15).read())
+              actual = (cfg.get("config", {}).get("Labels") or {}).get("org.opencontainers.image.version")
+              print(f"{repo}:{tag} -> org.opencontainers.image.version={actual!r} (expected {expected!r})")
+              if actual != expected:
+                  raise SystemExit(f"OCI version label mismatch for {repo}:{tag}: got {actual!r}, expected {expected!r}")
+          PY
       - name: 🔑 Generate Counterpart Sync Token
         id: sync-token
         if: github.event.inputs.changelog_only != 'true' && github.event.inputs.sync_counterpart != 'false'
@@ -442,7 +489,7 @@ jobs:
         if: steps.setup-python-primary.outcome != 'success'
         uses: actions/setup-python@v7
         with:
-          python-version: "3.15"
+          python-version: "3.14"
       - name: 📦 Install Python Dependencies
         run: pip install requests pyyaml --quiet
       - name: 🗑️ Prune Docker Registry

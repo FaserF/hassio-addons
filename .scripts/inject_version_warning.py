@@ -310,6 +310,41 @@ def ensure_deprecation_readme_notice(addon_path: str, addon_info: dict, unsuppor
     return True
 
 
+def sync_standalone_dockerfile_version(addon_path: str, addon_info: dict) -> bool:
+    """Keep ARG/ENV APP_VERSION in Dockerfile-standalone synchronized with config.yaml."""
+    standalone_path = os.path.join(addon_path, "Dockerfile-standalone")
+    if not os.path.exists(standalone_path):
+        return False
+
+    version = str(addon_info["version"]).strip()
+    if not version or version == "unknown":
+        return False
+
+    with open(standalone_path, encoding="utf-8") as f:
+        content = f.read()
+
+    escaped = version.replace("\\", "\\\\").replace('"', '\\"')
+    updated = re.sub(
+        r'^(ARG APP_VERSION=)"[^"]*"',
+        rf'\1"{escaped}"',
+        content,
+        flags=re.MULTILINE,
+    )
+    updated = re.sub(
+        r'^(ENV APP_VERSION=)"[^"]*"',
+        rf'\1"{escaped}"',
+        updated,
+        flags=re.MULTILINE,
+    )
+    if updated == content:
+        return False
+
+    with open(standalone_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(updated.replace("\r\n", "\n"))
+    print(f"✅ Synced APP_VERSION={version} into Dockerfile-standalone")
+    return True
+
+
 def main():
     if len(sys.argv) < 2:
         print("Usage: inject_version_warning.py <addon_path>")
@@ -333,6 +368,7 @@ def main():
 
     # Inject into Dockerfile (ENV vars)
     success_env = inject_dockerfile_env(addon_path, addon_info, unsupported)
+    sync_standalone_dockerfile_version(addon_path, addon_info)
 
     # Inject into run script (banner code)
     success_run = inject_run_script(addon_path, addon_info, unsupported)
