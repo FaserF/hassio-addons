@@ -20,6 +20,9 @@ configuration:
   enable_shop:
     name: Enable Shop Studio Module
     description: Opt-in shop publishing workflow endpoints.
+  upstream_hub_url:
+    name: Upstream Hub URL (Thin-Proxy Mode)
+    description: Optional central Hub URL (e.g. http://192.168.1.10:8090). When set, this add-on runs only as a lightweight Home Assistant Ingress reverse proxy without a local database.
   telegram_bot_token:
     name: Telegram Bot Token
     description: Optional Telegram bot token for Mini App HMAC authentication and notifications.

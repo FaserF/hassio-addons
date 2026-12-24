@@ -34,6 +34,7 @@ options:
   enable_finance: false
   enable_ocr: false
   enable_shop: false
+  upstream_hub_url: ""
   telegram_bot_token: ""
   telegram_allowed_user_id: ""
   log_level: "info"
@@ -88,6 +89,7 @@ schema:
   enable_finance: bool?
   enable_ocr: bool?
   enable_shop: bool?
+  upstream_hub_url: str?
   telegram_bot_token: password?
   telegram_allowed_user_id: str?
   log_level: list(trace|debug|info|notice|warning|error|fatal)?

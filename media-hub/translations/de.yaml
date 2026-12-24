@@ -20,6 +20,9 @@ configuration:
   enable_shop:
     name: Shop-Studio-Modul aktivieren
     description: Optionales Modul für Shop-Veröffentlichungen.
+  upstream_hub_url:
+    name: Upstream-Hub-URL (Thin-Proxy-Modus)
+    description: Optionale zentrale Hub-URL (z. B. http://192.168.1.10:8090). Wenn gesetzt, läuft dieses Add-on nur als leichtgewichtiger Home-Assistant-Ingress-Proxy ohne lokale Datenbank.
   telegram_bot_token:
     name: Telegram-Bot-Token
     description: Optionales Telegram-Bot-Token für Mini-App-Authentifizierung und Benachrichtigungen.
