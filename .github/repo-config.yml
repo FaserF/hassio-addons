@@ -39,7 +39,6 @@ frontend:
   mode: addon-ui
 keep_local_workflows:
   - agy-e2e.yml
-  - media-hub-ci.yaml
   - notify-fabiseitz-catalog.yml
   - orchestrator-autofix.yaml
   - orchestrator-automerge.yaml
