@@ -315,6 +315,9 @@ cd /app/backend || exit 1
 
 # Set Python path
 export PYTHONPATH=/app/backend
+AEGIS_NODE_ROLE="$(bashio::config 'aegis_node_role' 'standby')"
+export AEGIS_NODE_ROLE="${AEGIS_NODE_ROLE:-standby}"
+export AEGIS_NODE_ID="${AEGIS_NODE_ID:-ha-standby}"
 
 # Ensure uvicorn and zeroconf are installed in Python environment
 if ! python3 -c "import uvicorn" 2>/dev/null; then

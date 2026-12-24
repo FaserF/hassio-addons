@@ -67,6 +67,7 @@ options:
   mcp_auth_mode: hybrid
   mcp_resource_uri: ''
   mcp_oidc_default_scope: aegisbot:read
+  aegis_node_role: standby
 schema:
   telegram_bot_token: password?
   telegram_bot_username: str?
@@ -118,5 +119,6 @@ schema:
   mcp_auth_mode: list(hybrid|oidc|apikey)?
   mcp_resource_uri: str?
   mcp_oidc_default_scope: str?
+  aegis_node_role: list(primary|standby)?
 stage: experimental
 homeassistant_api: true
