@@ -161,3 +161,6 @@ configuration:
   default_locale:
     name: Default Locale
     description: Default language for the bot and dashboard (e.g., en, de).
+  aegis_node_role:
+    name: Node Role
+    description: Leader-lease role for shared PostgreSQL polling coordination (primary or standby).
