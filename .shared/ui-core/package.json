@@ -1,6 +1,6 @@
 {
   "name": "@faserf/ui-core",
-  "version": "8.9.0",
+  "version": "8.10.0",
   "description": "Framework-agnostic FaserF Design System v6 Lit 3 web components, state contract, formatters, and canonical theme runtime",
   "license": "MIT",
   "type": "module",
@@ -58,7 +58,7 @@
     "dist/"
   ],
   "peerDependencies": {
-    "@faserf/tokens": "^8.9.0",
+    "@faserf/tokens": "^8.10.0",
     "lit": "^3.3.0"
   }
 }

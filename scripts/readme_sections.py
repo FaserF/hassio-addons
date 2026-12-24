@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-__version__ = "8.9.0"
+__version__ = "8.10.0"
 
 HA_OVERVIEW_URL = "https://fabiseitz.de/ha"
 SPONSOR_PAGE_URL = "https://github.com/sponsors/FaserF"
@@ -86,19 +86,31 @@ def _detect_ci_workflow(repo_root: Path | None) -> str | None:
     return None
 
 
-def _build_banner(repo_slug: str, title: str, tagline: str, repo_type: str, readme_cfg: dict[str, Any]) -> str:
+def _build_banner(
+    repo_slug: str, title: str, tagline: str, repo_type: str, readme_cfg: dict[str, Any]
+) -> str:
     raw = readme_cfg.get("banner")
     if raw is False:
         return ""
     cfg = raw if isinstance(raw, dict) else {}
-    mode = str(cfg.get("mode") or ("github" if "/" in repo_slug else "capsule")).strip().lower()
+    mode = (
+        str(cfg.get("mode") or ("github" if "/" in repo_slug else "capsule"))
+        .strip()
+        .lower()
+    )
     if mode == "none":
         return ""
     if mode == "custom":
         url = str(cfg.get("url") or "").strip()
-        return f'<p align="center">\n  <img src="{url}" alt="{title} Banner" width="100%">\n</p>' if url else ""
+        return (
+            f'<p align="center">\n  <img src="{url}" alt="{title} Banner" width="100%">\n</p>'
+            if url
+            else ""
+        )
     if mode == "capsule":
-        accent = str(cfg.get("color") or TYPE_ACCENTS.get(repo_type, "03a9f4")).lstrip("#")
+        accent = str(cfg.get("color") or TYPE_ACCENTS.get(repo_type, "03a9f4")).lstrip(
+            "#"
+        )
         b_type = str(cfg.get("type") or "waving")
         height = int(cfg.get("height") or 200)
         desc = str(cfg.get("subtitle") or tagline or "").strip()
@@ -145,7 +157,9 @@ def _build_badges(
         badges.append(
             f"[![Last Commit](https://img.shields.io/github/last-commit/{repo_slug}?style=flat-square)](https://github.com/{repo_slug}/commits)"
         )
-    badges.append(f"[![License](https://img.shields.io/github/license/{repo_slug}.svg?style=flat-square)](LICENSE)")
+    badges.append(
+        f"[![License](https://img.shields.io/github/license/{repo_slug}.svg?style=flat-square)](LICENSE)"
+    )
     if repo_type == "ha-integration" and domain:
         if zip_name:
             badges.insert(
@@ -163,7 +177,11 @@ def _build_badges(
             "[![Hermes Agent](https://img.shields.io/badge/managed_by-Hermes_Fleet_AI-blue.svg)](https://github.com/apps/faserf-hermes-agent)"
         )
     if docs_url:
-        label = "All_HA_Projects" if docs_url.rstrip("/") == HA_OVERVIEW_URL else "Astro_Starlight"
+        label = (
+            "All_HA_Projects"
+            if docs_url.rstrip("/") == HA_OVERVIEW_URL
+            else "Astro_Starlight"
+        )
         badges.append(
             f"[![Documentation](https://img.shields.io/badge/docs-{label}-blue.svg?style=flat-square)]({docs_url})"
         )
@@ -171,10 +189,12 @@ def _build_badges(
 
 
 def _detect_docs_links(repo_root: Path, docs_url: str) -> list[tuple[str, str]]:
-    if not docs_url or "github.io" not in docs_url:
+    if not docs_url or docs_url.rstrip("/") == HA_OVERVIEW_URL:
         return []
     base = docs_url.rstrip("/") + "/"
     found: dict[str, tuple[str, str]] = {}
+    if (repo_root / ".website.yml").is_file() or (repo_root / "docs" / "demo").is_dir():
+        found["demo"] = ("🚀 Live Demo", f"{base}demo/")
     docs_dir = repo_root / "docs"
     if docs_dir.is_dir():
         for entry in sorted(docs_dir.iterdir()):
@@ -183,7 +203,10 @@ def _detect_docs_links(repo_root: Path, docs_url: str) -> list[tuple[str, str]]:
             stem = entry.stem.lower()
             if stem == "index":
                 continue
-            label = DOC_LABEL_MAP.get(stem) or f"📄 {entry.stem.replace('-', ' ').replace('_', ' ').title()}"
+            label = (
+                DOC_LABEL_MAP.get(stem)
+                or f"📄 {entry.stem.replace('-', ' ').replace('_', ' ').title()}"
+            )
             found[stem] = (label, f"{base}{stem}/")
     if (repo_root / "CHANGELOG.md").is_file() and "changelog" not in found:
         found["changelog"] = (DOC_LABEL_MAP["changelog"], f"{base}changelog/")
@@ -203,10 +226,14 @@ def _build_quick_links(
 ) -> str:
     faq_url = next((u for lbl, u in doc_links if "FAQ" in lbl), "")
     links = [
-        f"[📖 Docs]({docs_url})" if docs_url else f"[📖 Repository](https://github.com/{repo_slug})",
+        f"[📖 Docs]({docs_url})"
+        if docs_url
+        else f"[📖 Repository](https://github.com/{repo_slug})",
         "[✨ Features](#-features)",
         "[📦 Installation](#-installation)",
-        f"[❓ FAQ]({faq_url})" if faq_url else f"[🐛 Issues](https://github.com/{repo_slug}/issues)",
+        f"[❓ FAQ]({faq_url})"
+        if faq_url
+        else f"[🐛 Issues](https://github.com/{repo_slug}/issues)",
         f"[🏠 All HA Projects]({HA_OVERVIEW_URL})"
         if repo_type in ("ha-integration", "ha-addon")
         else "[🛡️ Security](SECURITY.md)",
@@ -226,13 +253,13 @@ def _build_quick_links(
 
 
 def _build_docs_callout(docs_url: str, doc_links: list[tuple[str, str]]) -> str:
-    if not docs_url or "github.io" not in docs_url:
+    if not docs_url or docs_url.rstrip("/") == HA_OVERVIEW_URL:
         return ""
     lines = [
         "<!-- readme:docs-start -->",
-        "## 📖 Documentation & Guides",
+        "## 📖 Website, Live Demo & Documentation",
         "",
-        f"> Browse the interactive documentation UI at **[{docs_url}]({docs_url})** — featuring full-text search, dark/light mode, configuration guides, and FAQ.",
+        f"> Explore the website & interactive documentation at **[{docs_url}]({docs_url})** — featuring full-text search, dark/light mode, configuration guides, and FAQ.",
     ]
     if doc_links:
         lines.extend(["", " · ".join(f"[{lbl}]({url})" for lbl, url in doc_links[:8])])
@@ -304,16 +331,34 @@ def _build_installation(
     return f"<!-- readme:install-start -->\n{body}\n<!-- readme:install-end -->"
 
 
-def _resolve_sponsors(cfg: dict[str, Any], readme_cfg: dict[str, Any], owner: str) -> dict[str, Any]:
+def _resolve_sponsors(
+    cfg: dict[str, Any], readme_cfg: dict[str, Any], owner: str
+) -> dict[str, Any]:
     raw_sponsors = cfg.get("sponsors")
     raw: dict[str, Any] = raw_sponsors if isinstance(raw_sponsors, dict) else {}
     is_faserf = owner.lower() == "faserf"
-    default_on = is_faserf and (bool(readme_cfg.get("show_support", True)) if "show_support" in readme_cfg else True)
-    enabled = False if readme_cfg.get("show_support") is False else bool(raw.get("enabled", default_on))
+    default_on = is_faserf and (
+        bool(readme_cfg.get("show_support", True))
+        if "show_support" in readme_cfg
+        else True
+    )
+    enabled = (
+        False
+        if readme_cfg.get("show_support") is False
+        else bool(raw.get("enabled", default_on))
+    )
     return {
         "enabled": enabled,
-        "github": str(raw.get("github") or readme_cfg.get("sponsor_github") or ("FaserF" if is_faserf else "")),
-        "paypal": str(raw.get("paypal") or readme_cfg.get("sponsor_paypal") or ("FaserF" if is_faserf else "")),
+        "github": str(
+            raw.get("github")
+            or readme_cfg.get("sponsor_github")
+            or ("FaserF" if is_faserf else "")
+        ),
+        "paypal": str(
+            raw.get("paypal")
+            or readme_cfg.get("sponsor_paypal")
+            or ("FaserF" if is_faserf else "")
+        ),
         "kofi": str(raw.get("kofi") or readme_cfg.get("sponsor_kofi") or ""),
         "sponsor_url": str(raw.get("url") or (SPONSOR_PAGE_URL if is_faserf else "")),
         "custom_markdown": str(raw.get("custom_markdown") or ""),
@@ -338,7 +383,11 @@ def _build_support_section(sp: dict[str, Any]) -> str:
         )
     if not badges:
         return ""
-    extra = f"\n\nMore sponsorship options: [{sp['sponsor_url']}]({sp['sponsor_url']})" if sp.get("sponsor_url") else ""
+    extra = (
+        f"\n\nMore sponsorship options: [{sp['sponsor_url']}]({sp['sponsor_url']})"
+        if sp.get("sponsor_url")
+        else ""
+    )
     return (
         "<!-- readme:support-start -->\n## ❤️ Support This Project\n\n"
         "> I maintain this project in my **free time** — bug hunting, new features, and testing on real hardware. "
@@ -351,7 +400,9 @@ def _build_support_section(sp: dict[str, Any]) -> str:
     )
 
 
-def _detect_repo_slug(repo_root: Path, repo_name: str, readme_cfg: dict[str, Any]) -> str:
+def _detect_repo_slug(
+    repo_root: Path, repo_name: str, readme_cfg: dict[str, Any]
+) -> str:
     if readme_cfg.get("repo_slug"):
         return str(readme_cfg["repo_slug"])
     try:
@@ -374,8 +425,14 @@ def _detect_repo_slug(repo_root: Path, repo_name: str, readme_cfg: dict[str, Any
     env_repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
     if env_repo and "/" in env_repo:
         env_name = env_repo.split("/", 1)[1]
-        if not (env_name == "repo-template" and repo_name not in ("repo-template", "repo")):
+        if not (
+            env_name == "repo-template" and repo_name not in ("repo-template", "repo")
+        ):
             return env_repo
     owner = str(os.environ.get("GITHUB_REPOSITORY_OWNER") or "FaserF")
-    safe_name = explicit_repo or ("" if repo_name == "repo" else repo_name) or repo_root.resolve().name
+    safe_name = (
+        explicit_repo
+        or ("" if repo_name == "repo" else repo_name)
+        or repo_root.resolve().name
+    )
     return f"{owner}/{safe_name}"
