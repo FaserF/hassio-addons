@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.2 (2026-12-24)
+
+### ✨ New Features
+
+- **wave3:** Fix App Store 375px modal/dark contrast and vendor 7 design skills ([45544e4fa](https://github.com/FaserF/hassio-addons/commit/45544e4fa))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Replace '?' score placeholders in vendored audit templates ([ab9e045c8](https://github.com/FaserF/hassio-addons/commit/ab9e045c8))
+- **antigravity-headless:** Replace '?' score placeholders in critique.md to pass UTF-8 guard ([1c1bb206c](https://github.com/FaserF/hassio-addons/commit/1c1bb206c))
+- **antigravity-headless:** Fall back to HA_DEV_VENV python for uvicorn in standalone container ([49a60414e](https://github.com/FaserF/hassio-addons/commit/49a60414e))
+
 ## 1.5.1 (2026-12-24)
 
 ### ✨ New Features
