@@ -1,6 +1,6 @@
 ---
 name: "Antigravity Headless"
-version: "1.5.2"
+version: "1.5.3"
 slug: "antigravity-headless"
 description: "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress."
 url: "https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless"
@@ -70,6 +70,9 @@ options:
   gemini_api_key: ""
   config_sync_repo: ""
   config_sync_subpath: ""
+  sync_repo_template_agy: false
+  repo_template_url: "https://github.com/FaserF/repo-template.git"
+  repo_template_branch: "main"
   enable_supervisor_helpers: true
   enable_ha_dev_instance: false
   ha_dev_port: 8124
@@ -146,6 +149,9 @@ schema:
   gemini_api_key: "password?"
   config_sync_repo: "str?"
   config_sync_subpath: "str?"
+  sync_repo_template_agy: "bool?"
+  repo_template_url: "str?"
+  repo_template_branch: "str?"
   enable_supervisor_helpers: "bool"
   enable_ha_dev_instance: "bool"
   ha_dev_port: "port?"

@@ -148,7 +148,33 @@ async def api_omniroute_sync_models(request: Request) -> JSONResponse:
         except Exception as exc:
             logger.warning("ACP restart after OmniRoute model sync failed: %s", exc)
             res["acpRestarted"] = False
-    return JSONResponse(res, status_code=200 if res.get("ok") or res.get("skipped") else 500)
+    return JSONResponse(res, status_code=200 if res.get("ok") else 500)
+
+
+@router.get("/api/config/sync-template")
+async def api_repo_template_sync_status() -> JSONResponse:
+    """Return opt-in FaserF/repo-template rules/skills sync status."""
+    from repo_template_sync import get_sync_status
+
+    return JSONResponse(await asyncio.to_thread(get_sync_status))
+
+
+@router.post("/api/config/sync-template")
+async def api_repo_template_sync_trigger(request: Request) -> JSONResponse:
+    """Trigger immediate sync (or cleanup when disabled) of repo-template rules/skills."""
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    payload = body if isinstance(body, dict) else {}
+    from repo_template_sync import sync_repo_template_agy
+
+    res = await asyncio.to_thread(
+        sync_repo_template_agy,
+        enabled=payload.get("enabled") if isinstance(payload.get("enabled"), bool) else None,
+        force=bool(payload.get("force", True)),
+    )
+    return JSONResponse(res, status_code=200 if res.get("ok") else 500)
 
 
 @router.get("/api/settings")

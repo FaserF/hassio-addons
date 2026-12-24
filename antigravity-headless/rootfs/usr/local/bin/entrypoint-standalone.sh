@@ -79,6 +79,12 @@ export ENABLE_AGX_RELAY="${ENABLE_AGX_RELAY:-true}"
 export AGY_ENABLE_HA_HARNESS="${ENABLE_HA_HARNESS:-false}"
 export INSTALL_DESIGN_SKILLS="${INSTALL_DESIGN_SKILLS:-true}"
 export MCPHUB_SMART_ROUTING="${MCPHUB_SMART_ROUTING:-true}"
+export SYNC_REPO_TEMPLATE_AGY="${SYNC_REPO_TEMPLATE_AGY:-${AGY_SYNC_REPO_TEMPLATE:-false}}"
+export REPO_TEMPLATE_URL="${REPO_TEMPLATE_URL:-https://github.com/FaserF/repo-template.git}"
+export REPO_TEMPLATE_BRANCH="${REPO_TEMPLATE_BRANCH:-main}"
+if [ -x /usr/local/bin/sync-repo-template-agy ]; then
+	/usr/local/bin/sync-repo-template-agy >/tmp/repo-template-sync.log 2>&1 || echo "[entrypoint] Warning: repo-template sync failed"
+fi
 _DESIGN_SKILLS_DIR="/opt/design-skills"
 _MANAGED_DESIGN_SKILLS="emil-design-eng animate fix-layout-shift apple-design impeccable frontend-design design-taste-frontend"
 if [ -d "${_DESIGN_SKILLS_DIR}" ]; then

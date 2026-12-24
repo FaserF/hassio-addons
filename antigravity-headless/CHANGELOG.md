@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.3 (2026-12-24)
+
+### ✨ New Features
+
+- **antigravity-headless:** Add opt-in dynamic `FaserF/repo-template` rules, skills & playbooks auto-sync (`sync_repo_template_agy` / `SYNC_REPO_TEMPLATE_AGY`, 6h background refresh, `GET/POST /api/config/sync-template`, manifest-based pruning)
+
 ## 1.5.2 (2026-12-24)
 
 ### ✨ New Features

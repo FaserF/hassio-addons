@@ -25,6 +25,7 @@ from proactive_engine import ProactiveEngine
 from quota_service import get_cached_accounts_snapshot, probe_all_accounts_quota, switch_active_account
 from quotanap_engine import QuotaNapEngine
 from remote_gpu import RemoteGpuManager
+from repo_template_sync import resolve_sync_config, sync_repo_template_agy
 from routers.a2a import router as a2a_router
 from routers.blackice import router as blackice_router
 from routers.cluster import router as cluster_router
@@ -265,6 +266,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         res = await asyncio.to_thread(check_os_updates, force=False)
         await broadcast({"type": "os_updates", "data": res})
 
+    async def _repo_template_sync_tick() -> None:
+        cfg = resolve_sync_config()
+        if not cfg["enabled"]:
+            return
+        res = await asyncio.to_thread(sync_repo_template_agy)
+        await broadcast({"type": "repo_template_sync", "data": res})
+
     tasks = [
         asyncio.create_task(_acp_warmup()),
         asyncio.create_task(_supervised_loop("scrum_tick", 15.0, scrum_orchestrator.tick, stop_event)),
@@ -275,6 +283,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         asyncio.create_task(_supervised_loop("cluster_sync", 180.0, _cluster_sync_tick, stop_event)),
         asyncio.create_task(_supervised_loop("local_auto_switch", 60.0, _local_auto_switch_tick, stop_event)),
         asyncio.create_task(_supervised_loop("os_update_check", 3600.0, _os_update_check_tick, stop_event)),
+        asyncio.create_task(_supervised_loop("repo_template_sync", 21600.0, _repo_template_sync_tick, stop_event)),
     ]
 
     logger.info("Unified Antigravity FastAPI started on :%s (sdk_available=%s)", PORT, sdk_runner.is_available())

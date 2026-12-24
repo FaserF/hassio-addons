@@ -91,6 +91,9 @@ if [ -f "${OPTIONS_FILE}" ]; then
 	CLUSTER_PEERS_OPT="$(jq -r '.cluster_peers // ""' "${OPTIONS_FILE}")"
 	CONFIG_SYNC_REPO="$(jq -r '.config_sync_repo // ""' "${OPTIONS_FILE}")"
 	CONFIG_SYNC_SUBPATH="$(jq -r '.config_sync_subpath // ""' "${OPTIONS_FILE}")"
+	SYNC_REPO_TEMPLATE_AGY_OPT="$(jq -r '.sync_repo_template_agy // false' "${OPTIONS_FILE}")"
+	REPO_TEMPLATE_URL_OPT="$(jq -r '.repo_template_url // ""' "${OPTIONS_FILE}")"
+	REPO_TEMPLATE_BRANCH_OPT="$(jq -r '.repo_template_branch // "main"' "${OPTIONS_FILE}")"
 	[ "${CONFIG_SYNC_REPO}" = "null" ] && CONFIG_SYNC_REPO=""
 	[ "${CONFIG_SYNC_SUBPATH}" = "null" ] && CONFIG_SYNC_SUBPATH=""
 	LOG_LEVEL="$(jq -r '.log_level // "info"' "${OPTIONS_FILE}" | tr '[:upper:]' '[:lower:]')"
@@ -256,6 +259,12 @@ export ENABLE_AGX_RELAY="${ENABLE_AGX_RELAY_OPT:-${ENABLE_AGX_RELAY:-true}}"
 export AGY_ENABLE_HA_HARNESS="${ENABLE_HA_HARNESS_OPT:-${AGY_ENABLE_HA_HARNESS:-true}}"
 export INSTALL_DESIGN_SKILLS="${INSTALL_DESIGN_SKILLS_OPT:-${INSTALL_DESIGN_SKILLS:-true}}"
 export MCPHUB_SMART_ROUTING="${MCPHUB_SMART_ROUTING_OPT:-${MCPHUB_SMART_ROUTING:-true}}"
+export SYNC_REPO_TEMPLATE_AGY="${SYNC_REPO_TEMPLATE_AGY_OPT:-${SYNC_REPO_TEMPLATE_AGY:-false}}"
+export REPO_TEMPLATE_URL="${REPO_TEMPLATE_URL_OPT:-${REPO_TEMPLATE_URL:-https://github.com/FaserF/repo-template.git}}"
+export REPO_TEMPLATE_BRANCH="${REPO_TEMPLATE_BRANCH_OPT:-${REPO_TEMPLATE_BRANCH:-main}}"
+if [ -x /usr/local/bin/sync-repo-template-agy ]; then
+	/usr/local/bin/sync-repo-template-agy >/tmp/repo-template-sync.log 2>&1 || log_warn "repo-template sync exited non-zero"
+fi
 _DESIGN_SKILLS_DIR="/opt/design-skills"
 _MANAGED_DESIGN_SKILLS="emil-design-eng animate fix-layout-shift apple-design impeccable frontend-design design-taste-frontend"
 if [ -d "${_DESIGN_SKILLS_DIR}" ]; then

@@ -89,6 +89,20 @@ your-config-repo/
 
 Leave `config_sync_repo` empty (`""`) to disable external config syncing.
 
+### Opt-In Dynamic `FaserF/repo-template` Sync (`sync_repo_template_agy`)
+
+Enable dynamic syncing of `FaserF/repo-template` `.agents/rules/`, `.agents/skills/`, and `prompts/` (default: `false`):
+
+```yaml
+sync_repo_template_agy: true
+repo_template_url: "https://github.com/FaserF/repo-template.git"
+repo_template_branch: "main"
+```
+
+- In standalone Docker, set `SYNC_REPO_TEMPLATE_AGY=true` (optional `REPO_TEMPLATE_URL` / `REPO_TEMPLATE_BRANCH`).
+- Syncs automatically on container boot/restart, every 6 hours via the supervised FastAPI loop, and on demand via `POST /api/config/sync-template` (`GET` returns manifest status).
+- Acts as the authoritative SSoT (overwriting matching rule/skill names) and tracks managed items in `.repo-template-managed.json` so deleted upstream rules/skills are pruned automatically and disabling the flag removes only managed artifacts.
+
 ---
 
 ## 🙏 Credits
