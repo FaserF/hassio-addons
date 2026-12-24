@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.2 (2026-12-24)
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Persist auto-generated HUB_SESSION_SECRET for hermes_hub ([3aa51d9f2](https://github.com/FaserF/hassio-addons/commit/3aa51d9f2))
+
 ## 2.0.1 (2026-12-24)
 
 ### ✨ New Features
