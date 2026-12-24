@@ -12,6 +12,7 @@
 
 - **antigravity-headless:** Parse MCPHub base URL with urlparse for AGX endpoint ([6fb4cf06b](https://github.com/FaserF/hassio-addons/commit/6fb4cf06b))
 - **antigravity-headless:** Prevent persistent presence locks on auto-resume ([87c9ac6d4](https://github.com/FaserF/hassio-addons/commit/87c9ac6d4))
+
 ## 1.5.2 (2026-12-24)
 
 ### ✨ New Features
