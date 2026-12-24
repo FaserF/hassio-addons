@@ -74,11 +74,11 @@ Score against the loaded platform reference(s), including their slop tests. **Ch
 
 | #         | Dimension            | Score     | Key Finding                   |
 | --------- | -------------------- | --------- | ----------------------------- |
-| 1         | Accessibility        | ?         | [most critical issue or "--"] |
-| 2         | Performance          | ?         |                               |
-| 3         | Appearance & Theming | ?         |                               |
-| 4         | Platform Conformance | ?         |                               |
-| 5         | Adaptivity           | ?         |                               |
+| 1         | Accessibility        | [0-4]         | [most critical issue or "--"] |
+| 2         | Performance          | [0-4]         |                               |
+| 3         | Appearance & Theming | [0-4]         |                               |
+| 4         | Platform Conformance | [0-4]         |                               |
+| 5         | Adaptivity           | [0-4]         |                               |
 | **Total** |                      | **??/20** | **[Rating band]**             |
 
 **Rating bands**: 18-20 Excellent (minor polish), 14-17 Good (address weak dimensions), 10-13 Acceptable (significant work needed), 6-9 Poor (major overhaul), 0-5 Critical (fundamental issues)

@@ -81,11 +81,11 @@ Run the bundled detector and verify each finding in context. Look for repeated i
 
 | #         | Dimension                | Score     | Key Finding                        |
 | --------- | ------------------------ | --------- | ---------------------------------- |
-| 1         | Accessibility            | ?         | [most critical a11y issue or "--"] |
-| 2         | Performance              | ?         |                                    |
-| 3         | Theming                  | ?         |                                    |
-| 4         | Responsive Design        | ?         |                                    |
-| 5         | Implementation Integrity | ?         |                                    |
+| 1         | Accessibility            | [0-4]         | [most critical a11y issue or "--"] |
+| 2         | Performance              | [0-4]         |                                    |
+| 3         | Theming                  | [0-4]         |                                    |
+| 4         | Responsive Design        | [0-4]         |                                    |
+| 5         | Implementation Integrity | [0-4]         |                                    |
 | **Total** |                          | **??/20** | **[Rating band]**                  |
 
 **Rating bands**: 18-20 Excellent (minor polish), 14-17 Good (address weak dimensions), 10-13 Acceptable (significant work needed), 6-9 Poor (major overhaul), 0-5 Critical (fundamental issues)
