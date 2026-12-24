@@ -187,11 +187,16 @@ if os.environ.get("AGY_AUTO_SYNC_INTEGRATIONS", "true").lower() == "true":
     if not mcphub_url and _probe_mcp("http://mcphub:3000/mcp") in (200, 400, 401, 405):
         mcphub_url = "http://mcphub:3000/mcp/$smart" if smart_routing else "http://mcphub:3000/mcp"
     if mcphub_url:
-        if "/mcp" in mcphub_url:
-            resolved_mcp = mcphub_url
-            mcphub_base = mcphub_url.split("/mcp", 1)[0]
+        from urllib.parse import urlparse
+        parsed_mcp = urlparse(mcphub_url)
+        if parsed_mcp.scheme and parsed_mcp.netloc:
+            mcphub_base = f"{parsed_mcp.scheme}://{parsed_mcp.netloc}"
+            if parsed_mcp.path.startswith("/mcp"):
+                resolved_mcp = mcphub_url
+            else:
+                resolved_mcp = f"{mcphub_base}/mcp/$smart" if smart_routing else f"{mcphub_base}/mcp"
         else:
-            mcphub_base = mcphub_url
+            mcphub_base = mcphub_url.rstrip("/")
             resolved_mcp = f"{mcphub_base}/mcp/$smart" if smart_routing else f"{mcphub_base}/mcp"
         m_entry: dict = {"disabled": False, "serverUrl": resolved_mcp}
         if mcphub_key:
