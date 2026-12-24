@@ -18,37 +18,23 @@ from urllib.parse import unquote
 
 logger = logging.getLogger("antigravity.session_cleanup")
 
-_SPAM_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"^\s*reply\s+with\s+(only\s+)?ok(\s+only)?[\.\!\s]*$", re.IGNORECASE),
-    re.compile(r"^\s*reply\s+ok[\.\!\s]*$", re.IGNORECASE),
-    re.compile(r"^\s*say\s+ok[\.\!\s]*$", re.IGNORECASE),
-    re.compile(r"^\s*respond\s+with\s+exactly\s*:\s*(pong|online|success|[a-z0-9_]+)\s*$", re.IGNORECASE),
-    re.compile(r"^\s*ping[\.\!\s]*$", re.IGNORECASE),
-    re.compile(r"^\s*pong[\.\!\s]*$", re.IGNORECASE),
-    re.compile(r"^\s*echo\s+['\"].*ping.*['\"]\s*$", re.IGNORECASE),
-    re.compile(r"^\s*reply\s+with\s+the\s+single\s+word\s*:\s*ready\s*$", re.IGNORECASE),
+_SPAM_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
+    re.compile(p, re.IGNORECASE) for p in (
+        r"^\s*reply\s+with\s+(only\s+)?ok(\s+only)?[\.\!\s]*$",
+        r"^\s*reply\s+ok[\.\!\s]*$",
+        r"^\s*say\s+ok[\.\!\s]*$",
+        r"^\s*respond\s+with\s+exactly\s*:\s*(pong|online|success|[a-z0-9_]+)\s*$",
+        r"^\s*ping[\.\!\s]*$",
+        r"^\s*pong[\.\!\s]*$",
+        r"^\s*echo\s+['\"].*ping.*['\"]\s*$",
+        r"^\s*reply\s+with\s+the\s+single\s+word\s*:\s*ready\s*$",
+    )
 )
 
-_NON_REPO_DIRS = frozenset(
-    {
-        "",
-        "root",
-        "home",
-        "ubuntu",
-        "workspaces",
-        "workspace",
-        "github",
-        "homeassistant",
-        "config",
-        "media",
-        "paseo",
-        "users",
-        "fabian",
-        "opt",
-        "docker",
-        "stacks",
-    }
-)
+_NON_REPO_DIRS = frozenset({
+    "", "root", "home", "ubuntu", "workspaces", "workspace", "github", "homeassistant",
+    "config", "media", "paseo", "users", "fabian", "opt", "docker", "stacks",
+})
 
 
 @dataclass(slots=True)
@@ -58,6 +44,10 @@ class CleanupConfig:
     dry_run: bool = True
     older_than_days: int = 7
     delete_spam: bool = True
+    delete_empty: bool = True
+    delete_orphans: bool = True
+    delete_untitled_subagents: bool = False
+    empty_grace_minutes: int = 10
     delete_archived_repos: bool = True
     archived_repos: set[str] = field(default_factory=set)
     active_repos: set[str] = field(default_factory=set)
@@ -141,23 +131,56 @@ def extract_repo_names(workspace_uris: str | None) -> list[str]:
     return repos
 
 
+def _is_fts_spam(conn: sqlite3.Connection, cid: str) -> bool:
+    """Return True if the first user turn in conversations_fts matches a probe spam pattern."""
+    try:
+        rows = conn.execute(
+            "SELECT user_body FROM conversations_fts WHERE conversation_id = ? ORDER BY chunk_index ASC LIMIT 2",
+            (cid,),
+        ).fetchall()
+    except sqlite3.Error:
+        return False
+    return any(is_spam_conversation("", str(r[0] or ""), 1) for r in rows)
+
+
+def _has_conv_file(store_dir: Path, cid: str) -> bool:
+    convs = store_dir / "conversations"
+    if not convs.is_dir():
+        return True
+    return any((convs / f"{cid}{ext}").exists() for ext in (".db", ".pb", ".pbtxt"))
+
+
 def classify_conversation(
     row: dict[str, Any],
     cfg: CleanupConfig,
     cutoff: datetime,
+    *,
+    conn: sqlite3.Connection | None = None,
+    store_dir: Path | None = None,
+    empty_cutoff: datetime | None = None,
 ) -> tuple[str | None, list[str]]:
     """Return (reason, repos) if conversation should be cleaned up, else (None, repos)."""
+    cid = str(row.get("conversation_id") or "")
     title = str(row.get("title") or "")
     preview = str(row.get("preview") or "")
     steps = int(row.get("step_count") or 0)
     repos = extract_repo_names(row.get("workspace_uris"))
+    pinned = bool(row.get("pinned"))
 
-    if cfg.delete_spam and is_spam_conversation(title, preview, steps):
+    if cfg.delete_spam and (is_spam_conversation(title, preview, steps) or (conn is not None and steps <= 4 and _is_fts_spam(conn, cid))):
         return "spam", repos
 
     raw_ts = str(row.get("last_modified_time") or "").strip()
-    if steps <= 0 and (not raw_ts or raw_ts.startswith("0001-01-01")):
+    dt = _parse_iso_dt(raw_ts)
+    if (cfg.delete_spam or cfg.delete_empty) and steps <= 0 and (not raw_ts or raw_ts.startswith("0001-01-01")):
         return "spam", repos
+    if cfg.delete_empty and not pinned and steps <= 0 and dt is not None and empty_cutoff is not None and dt < empty_cutoff:
+        return "empty", repos
+    if cfg.delete_orphans and not pinned and store_dir is not None and cid and not _has_conv_file(store_dir, cid):
+        return "orphan", repos
+    is_sub = bool(str(row.get("parent_conversation_id") or "").strip()) or bool(row.get("non_top_level"))
+    if cfg.delete_untitled_subagents and not pinned and is_sub and not title.strip():
+        return "untitled_subagent", repos
 
     if cfg.delete_archived_repos and repos:
         archived_l = {r.lower() for r in cfg.archived_repos}
@@ -250,20 +273,14 @@ def _ingest_chunk_pgvector(
         "last_modified_time": str(row.get("last_modified_time") or ""),
         "cleanup_reason": reason,
     }
+    payload_meta = {
+        "chunk_id": chunk_id, "source_type": "agy_chat_archive", "source_id": cid,
+        "title": str(row.get("title") or row.get("preview") or "")[:200], "content": digest, "metadata": metadata,
+    }
     if cfg.pg_ingest_url:
-        payload = {
-            "chunk_id": chunk_id,
-            "source_type": "agy_chat_archive",
-            "source_id": cid,
-            "title": str(row.get("title") or row.get("preview") or "")[:200],
-            "content": digest,
-            "metadata": metadata,
-        }
         req = urllib.request.Request(
-            cfg.pg_ingest_url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
+            cfg.pg_ingest_url, data=json.dumps(payload_meta).encode("utf-8"),
+            headers={"Content-Type": "application/json"}, method="POST",
         )
         try:
             with urllib.request.urlopen(req, timeout=20.0) as resp:
@@ -339,11 +356,8 @@ def _dir_size(path: Path) -> int:
 def _remove_conversation_files(base_dir: Path, cid: str, dry_run: bool) -> int:
     freed = 0
     targets = [
-        base_dir / "brain" / cid,
-        base_dir / "conversations" / f"{cid}.pb",
-        base_dir / "conversations" / f"{cid}.pbtxt",
-        base_dir / "annotations" / f"{cid}.pbtxt",
-        base_dir / "presence" / cid,
+        base_dir / "brain" / cid, base_dir / "presence" / cid, base_dir / "annotations" / f"{cid}.pbtxt",
+        *(base_dir / "conversations" / f"{cid}{e}" for e in (".db", ".db-shm", ".db-wal", ".pb", ".pbtxt")),
     ]
     for path in targets:
         if not path.exists():
@@ -386,7 +400,9 @@ def cleanup_store(
         return result
 
     live_ids = live_session_ids or set()
-    cutoff = datetime.now(tz=UTC) - timedelta(days=max(0, cfg.older_than_days))
+    now = datetime.now(tz=UTC)
+    cutoff = now - timedelta(days=max(0, cfg.older_than_days))
+    empty_cutoff = now - timedelta(minutes=max(0, cfg.empty_grace_minutes))
     conn = sqlite3.connect(str(db_path), timeout=10.0)
     conn.row_factory = sqlite3.Row
     to_delete: list[str] = []
@@ -395,7 +411,9 @@ def cleanup_store(
         result["total"] = len(rows)
         for row in rows:
             cid = str(row["conversation_id"])
-            reason, repos = classify_conversation(row, cfg, cutoff)
+            reason, repos = classify_conversation(
+                row, cfg, cutoff, conn=conn, store_dir=store_dir, empty_cutoff=empty_cutoff
+            )
             if not reason:
                 continue
             if cid in live_ids:

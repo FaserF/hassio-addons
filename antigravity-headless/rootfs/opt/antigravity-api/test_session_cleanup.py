@@ -188,3 +188,43 @@ def test_opt_in_pgvector_skips_spam_and_respects_fail_safe(tmp_path: Path) -> No
     remaining = {r[0] for r in conn.execute("SELECT conversation_id FROM conversation_summaries")}
     conn.close()
     assert remaining == {"old-fail"}
+
+
+def test_fts_spam_orphan_and_subagent_cleanup(tmp_path: Path) -> None:
+    now = datetime.now(tz=UTC)
+    recent = (now - timedelta(minutes=30)).isoformat()
+    cli_dir = tmp_path / "antigravity-cli"
+    convs = cli_dir / "conversations"
+    convs.mkdir(parents=True)
+    db = cli_dir / "conversation_summaries.db"
+    conn = sqlite3.connect(str(db))
+    conn.execute(
+        "CREATE TABLE conversation_summaries (conversation_id TEXT PRIMARY KEY, title TEXT, preview TEXT, "
+        "step_count INTEGER, last_modified_time TEXT, workspace_uris TEXT, project_id TEXT, "
+        "parent_conversation_id TEXT, non_top_level INTEGER, pinned INTEGER)"
+    )
+    conn.execute("CREATE TABLE conversations_fts (conversation_id TEXT, chunk_index INTEGER, user_body TEXT, agent_body TEXT)")
+    conn.executemany(
+        "INSERT INTO conversation_summaries VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [
+            ("fts-spam", "", "", 2, recent, "", "p", "", 0, 0),
+            ("orphan-1", "", "", 5, recent, "", "p", "", 0, 0),
+            ("sub-1", "", "", 10, recent, "", "p", "parent-1", 1, 0),
+            ("keep-1", "Real Task", "", 10, recent, "", "p", "", 0, 0),
+        ],
+    )
+    conn.execute("INSERT INTO conversations_fts VALUES ('fts-spam', 0, 'Reply with OK only.', 'OK')")
+    conn.commit()
+    conn.close()
+    for cid in ("fts-spam", "sub-1", "keep-1"):
+        (convs / f"{cid}.db").write_bytes(b"sqlite")
+
+    cfg = CleanupConfig(
+        dry_run=False, older_than_days=0, delete_spam=True, delete_empty=True,
+        delete_orphans=True, delete_untitled_subagents=True, include_desktop_store=False,
+    )
+    res = run_cleanup(cli_dir, cfg)
+    assert res["deleted"] == 3
+    assert not (convs / "fts-spam.db").exists()
+    assert not (convs / "sub-1.db").exists()
+    assert (convs / "keep-1.db").exists()
