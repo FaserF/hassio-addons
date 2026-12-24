@@ -37,7 +37,7 @@ Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo
 
 | Option                   | Type        | Default         | Description                                                                                                                                    |
 | :----------------------- | :---------- | :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `self_url`               | `str?`      | `""`            | The URL where this instance is accessible (e.g. <http://ha.local:8280>).                                                                         |
+| `self_url`               | `str?`      | `""`            | The URL where this instance is accessible (e.g. <http://ha.local:8280>).                                                                       |
 | `ssl`                    | `bool`      | `false`         | Enables/Disables SSL (HTTPS) on the web interface.                                                                                             |
 | `certfile`               | `str`       | `fullchain.pem` | The name of the SSL certificate file.                                                                                                          |
 | `keyfile`                | `str`       | `privkey.pem`   | The name of the SSL key file.                                                                                                                  |

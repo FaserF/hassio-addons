@@ -38,7 +38,7 @@ Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo
 | `auto_install_integration` | `bool`      | `false`    | Legacy option for the obsolete ha-traderepublic integration (keep disabled; use FaserF/ha-finance-hub instead).              |
 | `github_token`             | `str?`      | `""`       | Optional GitHub token for rate-limit free integration downloads.                                                             |
 | `webhook_enabled`          | `bool?`     | `false`    | Enable outbound webhook notifications for order executions, dividend payouts, and price threshold alerts.                    |
-| `webhook_url`              | `str?`      | `""`       | Target URL to send event payloads to (e.g. <http://192.0.2.100:8090/api/webhook/traderepublic>).                               |
+| `webhook_url`              | `str?`      | `""`       | Target URL to send event payloads to (e.g. <http://192.0.2.100:8090/api/webhook/traderepublic>).                             |
 | `webhook_token`            | `password?` | `(secret)` | Optional authorization token sent with webhook payloads.                                                                     |
 
 ## Documentation
