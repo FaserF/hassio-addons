@@ -1,7 +1,0 @@
-{
-  "name": "agy-fleet",
-  "displayName": "Antigravity Fleet & Paseo A2A Orchestrator",
-  "version": "1.0.0",
-  "description": "Fleet status, domain-aware routing, A2A JSON-RPC dispatch, Paseo orchestration, and context compaction.",
-  "suggestedPrompts": ["/fleet", "/delegate", "/paseo", "/a2a"]
-}
