@@ -4,8 +4,14 @@
 
 ### ✨ New Features
 
-- **antigravity-headless:** Add opt-in dynamic `FaserF/repo-template` rules, skills & playbooks auto-sync (`sync_repo_template_agy` / `SYNC_REPO_TEMPLATE_AGY`, 6h background refresh, `GET/POST /api/config/sync-template`, manifest-based pruning)
+- **antigravity-headless:** Add opt-in pgvector chat sync, CLI wrappers, and API routes ([9d3fed0e1](https://github.com/FaserF/hassio-addons/commit/9d3fed0e1))
+- **antigravity-headless:** Add opt-in dynamic repo-template rules/skills sync (1.5.3) ([64c077db1](https://github.com/FaserF/hassio-addons/commit/64c077db1))
+- **antigravity-headless:** Add host OS update checker, API endpoints, and systemd timer ([035ae9040](https://github.com/FaserF/hassio-addons/commit/035ae9040))
 
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Parse MCPHub base URL with urlparse for AGX endpoint ([6fb4cf06b](https://github.com/FaserF/hassio-addons/commit/6fb4cf06b))
+- **antigravity-headless:** Prevent persistent presence locks on auto-resume ([87c9ac6d4](https://github.com/FaserF/hassio-addons/commit/87c9ac6d4))
 ## 1.5.2 (2026-12-24)
 
 ### ✨ New Features
