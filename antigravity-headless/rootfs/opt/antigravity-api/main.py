@@ -35,7 +35,12 @@ from routers.quotanap import router as quotanap_router
 from routers.runtime import router as runtime_router
 from routers.scrum import router as scrum_router
 from routers.sessions import router as sessions_router
-from routers.status import get_auto_switch_diagnostics, record_local_switch
+from routers.status import (
+    _get_remote_name,
+    _restart_remote_control_with_name,
+    get_auto_switch_diagnostics,
+    record_local_switch,
+)
 from routers.status import router as status_router
 from routers.ttyd_proxy import router as ttyd_router
 from routers.usage import router as usage_router
@@ -226,6 +231,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             record_local_switch(cur or None, str(target), reason, "switched")
             if getattr(acp_client, "connected", False):
                 await acp_client.restart()
+            await asyncio.to_thread(_restart_remote_control_with_name, _get_remote_name(), True)
             updated = await asyncio.to_thread(get_cached_accounts_snapshot)
             await broadcast({"type": "accounts_quota", "data": updated})
             audit_log.record("local_auto_switch", "ok", {"from": cur, "to": target, "reason": reason})

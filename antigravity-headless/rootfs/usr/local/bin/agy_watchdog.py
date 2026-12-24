@@ -196,7 +196,25 @@ def resume_conversation(
         }
     msg = (prompt or "Continue and complete the interrupted task.").strip()
     if trigger == "interactive":
-        rc_flag = "--remote-control " if os.environ.get("AUTO_START_REMOTE_CONTROL", "true") == "true" else ""
+        agy_bin = shutil.which("agy") or shutil.which("agy-bin")
+        daemon_active = False
+        if agy_bin and os.environ.get("AUTO_START_REMOTE_CONTROL", "true") == "true":
+            try:
+                st = subprocess.run(
+                    [agy_bin, "remote-control", "status"],
+                    capture_output=True,
+                    text=True,
+                    timeout=8,
+                    check=False,
+                )
+                daemon_active = "daemon status: active" in f"{st.stdout}\n{st.stderr}".lower()
+            except (OSError, subprocess.SubprocessError):
+                daemon_active = False
+        rc_flag = (
+            "--remote-control "
+            if os.environ.get("AUTO_START_REMOTE_CONTROL", "true") == "true" and not daemon_active
+            else ""
+        )
         if conv_id:
             cmd = f"agy {rc_flag}--resume {shlex.quote(conv_id)} -i {shlex.quote(msg)}"
         else:
