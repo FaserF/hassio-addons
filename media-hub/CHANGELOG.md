@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.6 (2026-12-24)
+
+### 🐛 Bug Fixes
+
+- **media-hub:** Export ADDON_API_TOKEN from /data/.api_token in run.sh ([35c25b7cf](https://github.com/FaserF/hassio-addons/commit/35c25b7cf))
+
+### 📌 Release Note
+- fix(media-hub): export ADDON_API_TOKEN from /data/.api_token and route /api/v1/status to media_hub
+
 ## 2.0.5 (2026-12-24)
 
 ### 📌 Release Note

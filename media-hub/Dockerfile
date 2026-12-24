@@ -5,7 +5,7 @@ FROM ${BUILD_FROM}
 # hadolint ignore=DL3002,DL3066
 
 # App metadata (injected by CI)
-ENV APP_VERSION="2.0.5"
+ENV APP_VERSION="2.0.6"
 ENV APP_NAME="Smart Home Launcher Hub"
 ENV APP_SLUG="media-hub"
 ENV APP_UNSUPPORTED="false"
