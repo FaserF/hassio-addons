@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.3.1 (2026-12-24)
+
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
+
+### ✨ New Features
+
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+
+### 🐛 Bug Fixes
+
+- **update:** Sync bash version normalizer fix from repo-template ([9218cea18](https://github.com/FaserF/hassio-addons/commit/9218cea18))
+- **privacy:** Remove private tailnet IP/domain from traderepublic/translations/en.yaml ([1eaa6d450](https://github.com/FaserF/hassio-addons/commit/1eaa6d450))
+- **privacy:** Remove private tailnet IP/domain from traderepublic/translations/de.yaml ([e4c3ea237](https://github.com/FaserF/hassio-addons/commit/e4c3ea237))
+- **update:** Source-safe integration installer honouring HA_CONFIG_ROOT ([7f977c526](https://github.com/FaserF/hassio-addons/commit/7f977c526))
+
+### 🔧 Maintenance
+
+- **deps:** Update ghcr.io/hassio-addons/base docker tag to v22 ([#1597](https://github.com/FaserF/hassio-addons/issues/1597)) ([7ac59f742](https://github.com/FaserF/hassio-addons/commit/7ac59f742))
+
 ## 3.3.0 (2026-12-22)
 
 > [!CAUTION]

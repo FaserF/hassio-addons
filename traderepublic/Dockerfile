@@ -16,7 +16,7 @@ ENV APP_UNSUPPORTED="false"
 # hadolint ignore=DL3018
 
 # App metadata (injected by CI)
-ENV APP_VERSION="3.3.0"
+ENV APP_VERSION="3.3.1"
 ENV APP_NAME="Trade Republic Session Keeper (Finance Hub Companion)"
 ENV APP_SLUG="traderepublic"
 ENV APP_UNSUPPORTED="false"
