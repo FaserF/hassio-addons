@@ -1,5 +1,5 @@
 site:
-  title: "FaserF Home Assistant Apps"
+  title: "FaserF HA Apps"
   description: "31 curated multi-architecture Home Assistant Supervisor Apps (Add-ons) with Glassmorphic Ingress UIs, live YAML configurator, and automated releases."
   url: "https://faserf.github.io/hassio-addons/"
   base_path: "/hassio-addons"
