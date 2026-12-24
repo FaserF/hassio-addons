@@ -81,3 +81,39 @@ line_limit:
       reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
     - path: antigravity-headless/rootfs/opt/design-skills/impeccable/scripts/live-browser.js
       reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/styles.json
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/fx-gallery.template.html
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/palettes.json
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/impeccable/scripts/modern-screenshot.umd.js
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/type.json
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/directions.json
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/studied-moves.json
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/sites.json
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/blocks.json
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/patterns.json
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/norms.json
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/tools/lib/draw/scene.js
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/impeccable/scripts/impeccable
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/tools/lib/draw/objects.js
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/impeccable/scripts/impeccable.cmd
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/impeccable/reference/critique-rubric.md
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/moves.json
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/ideas.json
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
