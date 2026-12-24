@@ -12,9 +12,6 @@ configuration:
   mcp_resource_uri:
     name: MCP Resource URI
     description: Canonical resource URI advertised for MCP authentication.
-  outbound_blocked_chat_ids:
-    name: Outbound Blocked Chat IDs
-    description: Optional comma-separated Telegram chat IDs hard-blocked from all outbound bot actions.
   oidc_client_id:
     name: OIDC Client ID
     description: OAuth/OIDC client identifier.

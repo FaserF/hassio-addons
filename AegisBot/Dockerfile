@@ -125,7 +125,8 @@ RUN \
 
 # Copy and pre-install core Python dependencies into system Python
 COPY requirements.txt /tmp/requirements.txt
-RUN pip3 install --no-cache-dir -r /tmp/requirements.txt
+RUN pip3 install --no-cache-dir -r /tmp/requirements.txt && \
+    python3 -c "import faserf_ai_core.runtime_modes"
 
 # Copy pre-built product from Stage 1 (empty when built locally without secret)
 WORKDIR /app

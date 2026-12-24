@@ -73,7 +73,6 @@ oidc_provider_name: SSO via OIDC
 oidc_redirect_uri: ''
 omniroute_api_key: ''
 omniroute_base_url: ''
-outbound_blocked_chat_ids: ''
 project_name: AegisBot
 release_type: stable
 reset_database: false

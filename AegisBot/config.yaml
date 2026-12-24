@@ -54,7 +54,6 @@ options:
   ai_cascade_stt: stt-latest
   ai_cascade_embed: embed-latest
   mcp_enabled: true
-  outbound_blocked_chat_ids: ''
   release_type: stable
   environment: production
   default_locale: en
@@ -105,7 +104,6 @@ schema:
   ai_model: str?
   security_scan_api_key: password?
   mcp_enabled: bool?
-  outbound_blocked_chat_ids: str?
   release_type: list(developer|nightly|pre-release|stable)?
   first_admin_password: password?
   environment: str?

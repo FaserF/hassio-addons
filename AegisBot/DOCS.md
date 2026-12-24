@@ -92,7 +92,6 @@ Configure external PostgreSQL credentials under `database`:
 - **omniroute_api_key**: API key for OmniRoute
 - **ai_cascade_***: Model cascade aliases (`auto/fast`, `auto/smart`, `reasoning-latest`, `auto/coding`, `security-threat-cascade`, `vision-cascade`, `stt-latest`, `embed-latest`)
 - **mcp_enabled**: Enable built-in MCP server (default: `true`)
-- **outbound_blocked_chat_ids**: Comma-separated chat IDs blocked from automated outbound actions
 
 ### Zero-Token Frontend Build Fallback
 

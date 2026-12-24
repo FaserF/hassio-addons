@@ -264,10 +264,6 @@ print(f"postgresql+asyncpg://{auth}{host}:{port}/{db}")
 	else
 		export MCP_ENABLED="true"
 	fi
-	if bashio::config.has_value 'outbound_blocked_chat_ids'; then
-		OUTBOUND_BLOCKED_CHAT_IDS=$(bashio::config 'outbound_blocked_chat_ids' | xargs)
-		export OUTBOUND_BLOCKED_CHAT_IDS
-	fi
 	export PORT="8077"
 	export LOG_FILE_PATH="/data/aegisbot/logs/aegisbot.log"
 	if bashio::config.has_value 'release_type'; then

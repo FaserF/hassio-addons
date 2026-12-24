@@ -226,7 +226,6 @@ aegisbot_write_env() {
 		echo "DEFAULT_LOCALE=${DEFAULT_LOCALE:-en}"
 		echo "MCP_ENABLED=${MCP_ENABLED:-true}"
 		echo "GITHUB_REPO=${GITHUB_REPO:-FaserF/AegisBot}"
-		[ -n "${OUTBOUND_BLOCKED_CHAT_IDS:-}" ] && echo "OUTBOUND_BLOCKED_CHAT_IDS=${OUTBOUND_BLOCKED_CHAT_IDS}"
 		echo "DEBUG=${DEBUG:-false}"
 		echo "DEMO_MODE=${DEMO_MODE:-False}"
 		echo "DEMO_MODE_TYPE=${DEMO_MODE_TYPE:-ephemeral}"
