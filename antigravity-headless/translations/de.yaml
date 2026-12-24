@@ -232,37 +232,37 @@ configuration:
     description: Blendet schreibende MCP-Tools aus und blockiert sie bei Aktivierung.
   enable_ssh_config_map:
     name: SSH-Konfigurationszuordnung aktivieren
-    description: Bindet SSH-Konfigurationseinträge und Schlüssel aus dem Quellverzeichnis in den Container ein.
+    description: Optionale Zuordnung eines vorhandenen SSH-Konfigurationsverzeichnisses in die Antigravity-Umgebung.
   ssh_config_source_dir:
     name: SSH-Konfigurations-Quellverzeichnis
-    description: Host-Verzeichnis mit SSH-Konfigurationsdateien für die Einbindung in den Container.
+    description: Quellverzeichnis mit SSH-Konfigurationsdateien fuer die Zuordnung bei Aktivierung.
   ssh_map_keys:
-    name: SSH-Schlüssel zuordnen
-    description: Bindet auch private/öffentliche SSH-Schlüssel aus dem Quellverzeichnis ein.
-  vector_query_enabled:
-    name: Vektor-Speicher-Abfrage aktivieren
-    description: Aktiviert semantische Vektor-Speicher-Abfragen gegen PostgreSQL pgvector.
+    name: SSH-Schluessel zuordnen
+    description: Ordnet private SSH-Schluessel aus dem konfigurierten Quellverzeichnis ebenfalls schreibgeschuetzt zu.
   vector_sync_enabled:
-    name: Vektor-Speicher-Synchronisation aktivieren
-    description: Synchronisiert Gesprächserinnerungen automatisch nach PostgreSQL pgvector.
+    name: Vector-Memory-Synchronisierung aktivieren
+    description: Optionale Synchronisierung von Antigravity-Chats und Artefakten nach PostgreSQL pgvector.
+  vector_query_enabled:
+    name: Vector-Memory-Abfragen aktivieren
+    description: Aktiviert semantische Suchabfragen gegen den PostgreSQL-pgvector-Speicher.
   vector_learn_lessons:
-    name: Lektionen im Vektor-Speicher lernen
-    description: Speichert dauerhafte Lektionen und Fehlerbehebungen in PostgreSQL pgvector.
+    name: Vector-Memory-Erkenntnisse speichern
+    description: Erlaubt Agenten das Speichern dauerhafter Erkenntnisse im PostgreSQL-pgvector-Speicher.
   vector_pg_host:
-    name: Vektor-PostgreSQL-Host
-    description: Hostname oder IP des PostgreSQL-pgvector-Datenbankservers.
+    name: Vector-PostgreSQL-Host
+    description: Hostname oder IP-Adresse des PostgreSQL-pgvector-Servers.
   vector_pg_port:
-    name: Vektor-PostgreSQL-Port
-    description: TCP-Port des PostgreSQL-pgvector-Datenbankservers.
-  vector_pg_database:
-    name: Vektor-PostgreSQL-Datenbank
-    description: Datenbankname für den Vektor-Speicher.
+    name: Vector-PostgreSQL-Port
+    description: TCP-Port des PostgreSQL-pgvector-Servers.
   vector_pg_user:
-    name: Vektor-PostgreSQL-Benutzer
-    description: Datenbankbenutzer für den Vektor-Speicher.
+    name: Vector-PostgreSQL-Benutzer
+    description: Benutzername fuer die Authentifizierung an der PostgreSQL-pgvector-Datenbank.
   vector_pg_password:
-    name: Vektor-PostgreSQL-Passwort
-    description: Datenbankpasswort für den Vektor-Speicher.
+    name: Vector-PostgreSQL-Passwort
+    description: Passwort fuer den PostgreSQL-pgvector-Datenbankbenutzer.
+  vector_pg_database:
+    name: Vector-PostgreSQL-Datenbank
+    description: Datenbankname fuer die PostgreSQL-pgvector-Speicherung.
   vector_embed_url:
-    name: Vektor-Embedding-URL
-    description: HTTP-Endpunkt-URL zur Berechnung von Text-Embeddings.
+    name: Vector-Embedding-URL
+    description: Endpunkt-URL des Embedding-Dienstes zur Erzeugung von Vektor-Embeddings.

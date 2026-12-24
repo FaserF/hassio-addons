@@ -1,3 +1,6 @@
+# FaserF Fleet Repository Configuration
+# Schema version: 1.3
+
 type: ha-addon
 profile: full
 openhands:
@@ -26,48 +29,48 @@ releases:
 permissions:
   allow_collaborators: true
   public_actions:
-    - review
-    - help
+  - review
+  - help
   restricted_actions:
-    - resolve
-    - autofix
-    - pause
+  - resolve
+  - autofix
+  - pause
 pages:
   enabled: false
 frontend:
   enabled: true
   mode: addon-ui
 keep_local_workflows:
-  - agy-e2e.yml
-  - notify-fabiseitz-catalog.yml
-  - orchestrator-autofix.yaml
-  - orchestrator-automerge.yaml
-  - orchestrator-ci-report.yaml
-  - orchestrator-ci-start.yaml
-  - orchestrator-ci.yaml
-  - orchestrator-cleanup.yaml
-  - orchestrator-dev-sync.yaml
-  - orchestrator-docs.yaml
-  - orchestrator-edge-sync.yaml
-  - orchestrator-governance.yaml
-  - orchestrator-intake.yaml
-  - orchestrator-labeler.yaml
-  - orchestrator-link-checker.yaml
-  - orchestrator-maintenance.yaml
-  - orchestrator-registry-prune.yaml
-  - orchestrator-release.yaml
-  - orchestrator-renovate-checksums.yaml
-  - orchestrator-supervisor-test.yaml
-  - orchestrator-unsupported-sync.yaml
-  - orchestrator-workflow-monitor.yaml
-  - orchestrator-yearly-update.yaml
-  - release-tv-apk.yaml
-  - revera-spec-sync.yaml
-  - sync-readme.yaml
-  - toggle-addon-support.yaml
-  - update-readme-integrations.yml
-  - whatsapp-ha-integration-test.yaml
-  - whatsapp-rocketchat-app.yml
+- agy-e2e.yml
+- notify-fabiseitz-catalog.yml
+- orchestrator-autofix.yaml
+- orchestrator-automerge.yaml
+- orchestrator-ci-report.yaml
+- orchestrator-ci-start.yaml
+- orchestrator-ci.yaml
+- orchestrator-cleanup.yaml
+- orchestrator-dev-sync.yaml
+- orchestrator-docs.yaml
+- orchestrator-edge-sync.yaml
+- orchestrator-governance.yaml
+- orchestrator-intake.yaml
+- orchestrator-labeler.yaml
+- orchestrator-link-checker.yaml
+- orchestrator-maintenance.yaml
+- orchestrator-registry-prune.yaml
+- orchestrator-release.yaml
+- orchestrator-renovate-checksums.yaml
+- orchestrator-supervisor-test.yaml
+- orchestrator-unsupported-sync.yaml
+- orchestrator-workflow-monitor.yaml
+- orchestrator-yearly-update.yaml
+- release-tv-apk.yaml
+- revera-spec-sync.yaml
+- sync-readme.yaml
+- toggle-addon-support.yaml
+- update-readme-integrations.yml
+- whatsapp-ha-integration-test.yaml
+- whatsapp-rocketchat-app.yml
 sponsors:
   enabled: true
   github: FaserF
@@ -87,3 +90,26 @@ readme:
   show_support: true
   show_agent_commands: true
   mode: auto
+preflight:
+  enabled: true
+  profile: ha-addon
+  autofix: true
+  checks:
+    ruff: false
+    mypy: false
+    markdownlint: true
+    line_limit: true
+    private_data: true
+    i18n: false
+    ux_compliance: false
+    yamllint: true
+  skip_ha_live_paths:
+  - '*.md'
+  - docs/**
+  - tests/**
+  - translations/**
+  - strings.json
+  - '*.lock'
+  - package-lock.json
+  - CHANGELOG.md
+  - AGENTS.md
