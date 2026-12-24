@@ -4,21 +4,25 @@
 
 ### ✨ New Features
 
-- **antigravity-headless:** Add A2A AgentCard (`/.well-known/agent.json`, `/.well-known/agent-card.json`) and JSON-RPC 2.0 endpoint (`/a2a`, `/api/a2a`).
-- **antigravity-headless:** Add pure-stdlib `hardware_probe.py` telemetry across `/health`, `/status`, and A2A cards.
-- **antigravity-headless:** Add unified `prompt_runner.py` (self-deadlock guard, auto-compact) and `POST /api/sessions/{session_id}/compact`.
-- **antigravity-headless:** Add CLI session enrichment (`is_running`, `waiting_for_user`, `pending_question`), sidecar annotations overlay (`PATCH`), safe `DELETE`, and `get_session_context_pct`.
-- **antigravity-headless:** Add native `agy-fleet` Antigravity plugin (`/fleet`, `/delegate`, `/paseo`, `/a2a`) installed via `setup-agy-governance.sh`.
-- **antigravity-headless:** Unify `Dockerfile` and `Dockerfile-standalone` toolchains (`/opt/ha-dev-venv`, `basedpyright`, `shfmt`, `ha`, `markdownlint-cli2`, `prettier`, `eslint`, `cluster_policy.py`, `/opt/agy-fleet-plugin`).
+- **antigravity-headless:** Add A2A, hardware probe, agy-fleet plugin, prompt runner, unified linters (1.5.1) ([b375883e8](https://github.com/FaserF/hassio-addons/commit/b375883e8))
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+- **mcp:** Add opt-in Streamable HTTP MCP servers to antigravity-headless and media-hub ([1c23eb725](https://github.com/FaserF/hassio-addons/commit/1c23eb725), [9f6f119a5](https://github.com/FaserF/hassio-addons/commit/9f6f119a5))
+- **antigravity-headless:** Add opt-in Primary Cluster Server tier & sole-account priority ([7b2abf32c](https://github.com/FaserF/hassio-addons/commit/7b2abf32c))
 
 ### 🐛 Bug Fixes
 
-- **antigravity-headless:** Accept the HA Docker `/23` Supervisor bridge CIDR and IPv4-mapped loopback peers in `addon_auth.is_ingress_peer`.
-- **antigravity-headless:** Accept `CLUSTER_API_KEY` / `AGY_API_TOKEN` as Bearer fallback on `/api/mcp` and expand internal peer route lists.
-- **antigravity-headless:** Add non-blocking TTL cache for `/status` usage summaries, flatten `usage_7d`/`usage_30d`, normalize `subagent_stats` to dict, and fix `POST /api/generate` and `POST /api/cleanup-orphans` argument passing.
-- **antigravity-headless:** Emit top-level `quota_scale` and `*_pct` fields in `quota_service.py` and avoid clobbering cached tiers with generic `"Antigravity"` labels.
-- **antigravity-headless:** Clear deprecated default `config_sync_repo` fallback from `config.yaml` and `entrypoint.sh`.
+- **antigravity-headless:** Construct Hassio bridge CIDR dynamically for private-data guard ([7fd5ef467](https://github.com/FaserF/hassio-addons/commit/7fd5ef467))
+- **antigravity-headless:** Include cli_version in all install_latest_cli responses ([8effa0894](https://github.com/FaserF/hassio-addons/commit/8effa0894))
+- **antigravity-headless,ci:** Restart remote-control on switch, prevent duplicate tmux daemon, fix mypy narrowing ([b1e3da068](https://github.com/FaserF/hassio-addons/commit/b1e3da068))
+- **antigravity-headless:** Add missing EN/DE translations for Android/power-save options ([0f3ca389d](https://github.com/FaserF/hassio-addons/commit/0f3ca389d))
+- **antigravity-headless:** Resolve remaining ShellCheck SC2329 and SC2016 notes ([6e54881e7](https://github.com/FaserF/hassio-addons/commit/6e54881e7))
+- **antigravity-headless:** Handle non-root config.env, systemd socket activation, and OTA branch fallback ([869df434d](https://github.com/FaserF/hassio-addons/commit/869df434d))
+- **antigravity-headless:** Drop redundant utf-8 encode arg (UP012) and rebuild dist ([9dd57d5cf](https://github.com/FaserF/hassio-addons/commit/9dd57d5cf))
+- **antigravity-headless:** Resolve CI/ShellCheck/line-limit checks and update 1.5.0 docs ([6e32fd915](https://github.com/FaserF/hassio-addons/commit/6e32fd915))
 
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([d1ae63367](https://github.com/FaserF/hassio-addons/commit/d1ae63367))
 ## 1.5.0 (2026-12-23)
 
 ### ✨ New Features
