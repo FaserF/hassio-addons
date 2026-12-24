@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-24T05:24:58.325799",
+  "timestamp": "2026-12-24T05:54:36.194639",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -111,7 +111,7 @@
     },
     "antigravity-headless": {
       "name": "Antigravity Headless",
-      "version": "1.5.1",
+      "version": "1.5.2",
       "description": "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}",
@@ -960,7 +960,7 @@
     },
     "traderepublic": {
       "name": "Trade Republic Session Keeper (Finance Hub Companion)",
-      "version": "3.3.0",
+      "version": "3.3.1",
       "description": "Active 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-traderepublic-{arch}",
