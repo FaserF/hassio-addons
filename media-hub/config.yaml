@@ -45,7 +45,7 @@ options:
   plugin_repos: []
   auto_install_plugins: []
   auto_update_plugins: false
-  private_plugins_dir: "/config/revera/private_plugins"
+  private_plugins_dir: "/config/mediahub/private_plugins"
   local_cli_bridge_enabled: false
   allowed_cli_commands: []
   public_url: ""

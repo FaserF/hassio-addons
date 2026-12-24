@@ -88,7 +88,7 @@ configuration:
     description: Automatically apply safe extension updates (permission escalations still pause for approval).
   private_plugins_dir:
     name: Private Plugins Directory
-    description: Host-mapped folder checked for local private extensions (e.g. /config/revera/private_plugins).
+    description: Host-mapped folder checked for local private extensions (e.g. /config/mediahub/private_plugins).
   local_cli_bridge_enabled:
     name: Enable Local CLI Bridge
     description: Allow explicitly whitelisted local CLI binaries for optional bridge extensions (disabled by default).

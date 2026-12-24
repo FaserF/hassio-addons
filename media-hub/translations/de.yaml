@@ -88,7 +88,7 @@ configuration:
     description: Sichere Extension-Updates automatisch einspielen (Rechte-Erweiterungen pausieren zur Freigabe).
   private_plugins_dir:
     name: Privater Plugin-Ordner
-    description: Pfad für lokale private Erweiterungen (z. B. /config/revera/private_plugins).
+    description: Pfad für lokale private Erweiterungen (z. B. /config/mediahub/private_plugins).
   local_cli_bridge_enabled:
     name: Lokale CLI-Bridge aktivieren
     description: Erlaubt explizit freigegebene lokale CLI-Programme für optionale Bridge-Extensions (standardmäßig aus).
