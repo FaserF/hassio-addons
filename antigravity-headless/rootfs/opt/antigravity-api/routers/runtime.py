@@ -15,13 +15,19 @@ from git_ops import git_diff, git_discard, git_stage, git_status
 from prompt_runner import execute_node_prompt
 from runtime_api import handle_runtime_delete, handle_runtime_get, handle_runtime_post
 
-from routers.runtime_ws import _build_state_sync_payload as _build_state_sync_payload
-from routers.runtime_ws import websocket_endpoint as websocket_endpoint
+from routers.runtime_ws import _build_state_sync_payload, websocket_endpoint
+from routers.runtime_ws import router as ws_router
+
+__all__ = [
+    "_build_state_sync_payload",
+    "router",
+    "websocket_endpoint",
+]
 
 logger = logging.getLogger("antigravity.routers.runtime")
 
 router = APIRouter(tags=["runtime"])
-router.add_api_websocket_route("/ws", websocket_endpoint)
+router.include_router(ws_router)
 
 
 def _norm_runtime_path(path: str) -> str:

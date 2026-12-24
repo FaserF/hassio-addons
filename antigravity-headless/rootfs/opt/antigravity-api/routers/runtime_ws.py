@@ -1,4 +1,4 @@
-"""WebSocket /ws endpoint and state-sync helper for the runtime router."""
+"""WebSocket runtime endpoint and state-sync payload builder."""
 
 from __future__ import annotations
 
@@ -8,10 +8,12 @@ import logging
 import os
 from typing import Any
 
-from fastapi import WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from quota_service import probe_all_accounts_quota
 
 logger = logging.getLogger("antigravity.routers.runtime_ws")
+
+router = APIRouter(tags=["runtime"])
 
 
 def _build_state_sync_payload(ws: WebSocket) -> dict[str, Any]:
@@ -35,7 +37,68 @@ def _build_state_sync_payload(ws: WebSocket) -> dict[str, Any]:
     return snap
 
 
+async def _handle_session_ws_action(ws: WebSocket, acp: Any, action: str, msg: dict[str, Any]) -> bool:
+    if action == "list_sessions":
+        sessions = await acp.list_sessions() if hasattr(acp, "list_sessions") else []
+        await ws.send_json({"type": "sessions_list", "sessions": sessions})
+        return True
+    if action == "new_session":
+        await acp.ensure_connected()
+        await acp.new_session(mode_id=msg.get("modeId"))
+        return True
+    if action == "load_session":
+        sid = str(msg.get("sessionId") or "").strip()
+        if sid:
+            await acp.load_session(sid, title=msg.get("title"))
+        else:
+            await ws.send_json({"type": "error", "error": "Missing sessionId"})
+        return True
+    if action == "delete_session":
+        sid = str(msg.get("sessionId") or "").strip()
+        if sid and hasattr(acp, "delete_session"):
+            sessions = await acp.delete_session(sid)
+            await ws.send_json({"type": "session_deleted", "sessionId": sid, "sessions": sessions})
+        return True
+    if action == "pin_session":
+        sid = str(msg.get("sessionId") or "").strip()
+        if sid and hasattr(acp, "pin_session"):
+            pinned = bool(msg.get("pinned", True))
+            sessions = await acp.pin_session(sid, pinned=pinned)
+            await ws.send_json({"type": "session_pinned", "sessionId": sid, "pinned": pinned, "sessions": sessions})
+        return True
+    if action == "rename_session":
+        sid = str(msg.get("sessionId") or "").strip()
+        if sid and hasattr(acp, "rename_session"):
+            new_title = str(msg.get("title") or "")
+            sessions = await acp.rename_session(sid, title=new_title)
+            await ws.send_json(
+                {"type": "session_renamed", "sessionId": sid, "title": new_title.strip(), "sessions": sessions}
+            )
+        return True
+    return False
+
+
+async def _handle_settings_ws_action(ws: WebSocket, settings_mgr: Any, action: str, msg: dict[str, Any]) -> None:
+    if settings_mgr is None:
+        await ws.send_json({"type": "error", "error": "Settings are not available"})
+    elif action == "settings_get":
+        data = await asyncio.to_thread(settings_mgr.snapshot)
+        await ws.send_json({"type": "settings_data", "settings": data})
+    elif action == "settings_update":
+        data = await asyncio.to_thread(settings_mgr.update, msg.get("updates") or {})
+        await ws.send_json({"type": "settings_data", "settings": data})
+    elif action == "settings_action":
+        act_name = str(msg.get("name") or "")
+        if act_name == "force_update_agy":
+            from cli_updater import install_latest_cli
+
+            res = await asyncio.to_thread(install_latest_cli)
+            await ws.send_json({"type": "settings_action_result", "name": act_name, "result": res})
+
+
+@router.websocket("/ws")
 async def websocket_endpoint(ws: WebSocket) -> None:
+    """Handle bidirectional runtime WebSocket messages for ACP, login, and SDK prompts."""
     await ws.accept()
     clients: set[WebSocket] = ws.app.state.ws_clients
     clients.add(ws)
@@ -97,39 +160,8 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                 )
             elif action == "cancel_login":
                 await login_mgr.cancel(broadcast)
-            elif action == "list_sessions":
-                sessions = await acp.list_sessions() if hasattr(acp, "list_sessions") else []
-                await ws.send_json({"type": "sessions_list", "sessions": sessions})
-            elif action == "new_session":
-                await acp.ensure_connected()
-                await acp.new_session(mode_id=msg.get("modeId"))
-            elif action == "load_session":
-                sid = str(msg.get("sessionId") or "").strip()
-                if sid:
-                    await acp.load_session(sid, title=msg.get("title"))
-                else:
-                    await ws.send_json({"type": "error", "error": "Missing sessionId"})
-            elif action == "delete_session":
-                sid = str(msg.get("sessionId") or "").strip()
-                if sid and hasattr(acp, "delete_session"):
-                    sessions = await acp.delete_session(sid)
-                    await ws.send_json({"type": "session_deleted", "sessionId": sid, "sessions": sessions})
-            elif action == "pin_session":
-                sid = str(msg.get("sessionId") or "").strip()
-                if sid and hasattr(acp, "pin_session"):
-                    pinned = bool(msg.get("pinned", True))
-                    sessions = await acp.pin_session(sid, pinned=pinned)
-                    await ws.send_json(
-                        {"type": "session_pinned", "sessionId": sid, "pinned": pinned, "sessions": sessions}
-                    )
-            elif action == "rename_session":
-                sid = str(msg.get("sessionId") or "").strip()
-                if sid and hasattr(acp, "rename_session"):
-                    new_title = str(msg.get("title") or "")
-                    sessions = await acp.rename_session(sid, title=new_title)
-                    await ws.send_json(
-                        {"type": "session_renamed", "sessionId": sid, "title": new_title.strip(), "sessions": sessions}
-                    )
+            elif await _handle_session_ws_action(ws, acp, action, msg):
+                continue
             elif action == "load_older_history" and hasattr(acp, "get_older_history"):
                 before_offset = int(msg.get("beforeOffset") or 0)
                 await ws.send_json({"type": "older_history", **acp.get_older_history(before_offset)})
@@ -138,21 +170,7 @@ async def websocket_endpoint(ws: WebSocket) -> None:
                 if sub:
                     await ws.send_json({"type": "local_command_result", **(await acp.run_cli_info(sub))})
             elif action in ("settings_get", "settings_update", "settings_action"):
-                if settings_mgr is None:
-                    await ws.send_json({"type": "error", "error": "Settings are not available"})
-                elif action == "settings_get":
-                    data = await asyncio.to_thread(settings_mgr.snapshot)
-                    await ws.send_json({"type": "settings_data", "settings": data})
-                elif action == "settings_update":
-                    data = await asyncio.to_thread(settings_mgr.update, msg.get("updates") or {})
-                    await ws.send_json({"type": "settings_data", "settings": data})
-                elif action == "settings_action":
-                    act_name = str(msg.get("name") or "")
-                    if act_name == "force_update_agy":
-                        from cli_updater import install_latest_cli
-
-                        res = await asyncio.to_thread(install_latest_cli)
-                        await ws.send_json({"type": "settings_action_result", "name": act_name, "result": res})
+                await _handle_settings_ws_action(ws, settings_mgr, action, msg)
             elif action == "set_mode" and hasattr(acp, "set_mode"):
                 await acp.set_mode(str(msg.get("modeId") or "auto"))
             elif action == "set_config" and hasattr(acp, "set_config_option"):

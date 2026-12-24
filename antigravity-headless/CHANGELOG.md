@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.5.4 (2026-12-24)
+
+### ✨ New Features
+
+- **antigravity-headless:** Add opt-in SSH config/key mapping (1.5.4) ([f272bba87](https://github.com/FaserF/hassio-addons/commit/f272bba87))
+- **antigravity-headless:** Add opt-in pgvector chat sync, CLI wrappers, and API routes ([9d3fed0e1](https://github.com/FaserF/hassio-addons/commit/9d3fed0e1))
+- **antigravity-headless:** Add opt-in dynamic repo-template rules/skills sync (1.5.3) ([64c077db1](https://github.com/FaserF/hassio-addons/commit/64c077db1))
+- **antigravity-headless:** Add host OS update checker, API endpoints, and systemd timer ([035ae9040](https://github.com/FaserF/hassio-addons/commit/035ae9040))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Restart remote-control on auto/MCP switch and avoid duplicate daemon ([a661d63d0](https://github.com/FaserF/hassio-addons/commit/a661d63d0))
+- **antigravity-headless:** Parse MCPHub base URL with urlparse for AGX endpoint ([6fb4cf06b](https://github.com/FaserF/hassio-addons/commit/6fb4cf06b))
+- **antigravity-headless:** Prevent persistent presence locks on auto-resume ([87c9ac6d4](https://github.com/FaserF/hassio-addons/commit/87c9ac6d4))
+
 ## 1.5.3 (2026-12-24)
 
 ### ✨ New Features

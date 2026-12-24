@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import logging
 import os
-import re
 import shutil
 import subprocess
 import threading
@@ -15,40 +14,75 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from os_updater_helpers import _MAX_CHANGELOG_ROWS as _MAX_CHANGELOG_ROWS
-from os_updater_helpers import _SEMVER_RE as _SEMVER_RE
-from os_updater_helpers import _SOURCE_ORDER as _SOURCE_ORDER
-from os_updater_helpers import UP_TO_DATE_LABEL as UP_TO_DATE_LABEL
-from os_updater_helpers import _cache_path as _cache_path
-from os_updater_helpers import _count_by_source as _count_by_source
-from os_updater_helpers import _default_state as _default_state
-from os_updater_helpers import _detect_os_name as _detect_os_name
-from os_updater_helpers import _download_atomic_binary as _download_atomic_binary
-from os_updater_helpers import _etag_path as _etag_path
-from os_updater_helpers import _github_headers as _github_headers
-from os_updater_helpers import _parse_semver as _parse_semver
-from os_updater_helpers import _read_json as _read_json
-from os_updater_helpers import _restart_services_if_needed as _restart_services_if_needed
-from os_updater_helpers import _sudo_prefix as _sudo_prefix
-from os_updater_helpers import _upgrade_cli_tool as _upgrade_cli_tool
-from os_updater_helpers import _version_differs_newer as _version_differs_newer
-from os_updater_helpers import _write_json_atomic as _write_json_atomic
-from os_updater_helpers import build_changelog_markdown as build_changelog_markdown
-from os_updater_helpers import compute_fingerprint as compute_fingerprint
-from os_updater_helpers import format_version_label as format_version_label
+from os_updater_format import (
+    _APT_LINE_RE,
+    _CLI_TOOLS,
+    _MAX_CHANGELOG_ROWS,
+    _SEMVER_RE,
+    _SOURCE_ORDER,
+    DEFAULT_CHECK_TTL_SECONDS,
+    UP_TO_DATE_LABEL,
+    _cache_path,
+    _count_by_source,
+    _default_state,
+    _detect_os_name,
+    _etag_path,
+    _parse_semver,
+    _read_json,
+    _sudo_prefix,
+    _version_differs_newer,
+    _write_json_atomic,
+    build_changelog_markdown,
+    compute_fingerprint,
+    format_version_label,
+)
+from os_updater_install import (
+    _download_atomic_binary,
+    _restart_services_if_needed,
+    _upgrade_cli_tool,
+    run_install_os_updates,
+)
+
+__all__ = [
+    "DEFAULT_CHECK_TTL_SECONDS",
+    "UP_TO_DATE_LABEL",
+    "_APT_LINE_RE",
+    "_CLI_TOOLS",
+    "_MAX_CHANGELOG_ROWS",
+    "_SEMVER_RE",
+    "_SOURCE_ORDER",
+    "_cache_path",
+    "_check_apt",
+    "_check_cli_tools",
+    "_check_npm_global",
+    "_check_pip_venv",
+    "_count_by_source",
+    "_default_state",
+    "_detect_os_name",
+    "_detect_tool_version",
+    "_download_atomic_binary",
+    "_etag_path",
+    "_find_venv_pip",
+    "_github_headers",
+    "_parse_semver",
+    "_read_json",
+    "_restart_services_if_needed",
+    "_sudo_prefix",
+    "_upgrade_cli_tool",
+    "_version_differs_newer",
+    "_write_json_atomic",
+    "build_changelog_markdown",
+    "check_os_updates",
+    "compute_fingerprint",
+    "format_version_label",
+    "get_cached_os_updates_summary",
+    "install_os_updates",
+    "is_cache_stale",
+    "load_cached_os_updates",
+]
 
 logger = logging.getLogger("antigravity.os_updater")
 
-DEFAULT_CHECK_TTL_SECONDS = 86400.0
-_CLI_TOOLS: tuple[dict[str, Any], ...] = (
-    {"name": "ttyd", "bin": "ttyd", "repo": "tsl0922/ttyd", "args": ["--version"]},
-    {"name": "yq", "bin": "yq", "repo": "mikefarah/yq", "args": ["--version"]},
-    {"name": "shfmt", "bin": "shfmt", "repo": "mvdan/sh", "args": ["--version"]},
-    {"name": "ha", "bin": "ha", "repo": "home-assistant/cli", "args": ["version"]},
-    {"name": "uv", "bin": "uv", "repo": "astral-sh/uv", "args": ["--version"]},
-    {"name": "tokrim", "bin": "tkr", "repo": "devxdh/tokrim", "args": ["--version"]},
-)
-_APT_LINE_RE = re.compile(r"^([^/\s]+)/\S+\s+(\S+)\s+\S+\s+\[upgradable from:\s+([^\]]+)\]")
 _LOCK = threading.Lock()
 _INSTALL_IN_PROGRESS = False
 
@@ -189,6 +223,16 @@ def _detect_tool_version(bin_name: str, args: list[str]) -> str | None:
         return None
 
 
+def _github_headers(etag: str | None = None) -> dict[str, str]:
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "antigravity-os-updater"}
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+    if token.strip():
+        headers["Authorization"] = f"Bearer {token.strip()}"
+    if etag:
+        headers["If-None-Match"] = etag
+    return headers
+
+
 def _check_cli_tools(etag_file: Path) -> tuple[list[dict[str, str]], list[str]]:
     etags = _read_json(etag_file)
     updates: list[dict[str, str]] = []
@@ -274,86 +318,18 @@ def install_os_updates() -> dict[str, Any]:
     global _INSTALL_IN_PROGRESS
     with _LOCK:
         _INSTALL_IN_PROGRESS = True
-    upgraded: list[str] = []
-    errors: list[str] = []
-    restarted: list[str] = []
     try:
         current = load_cached_os_updates()
         if not current.get("checked_at"):
             current = check_os_updates(force=True)
-        pending = list(current.get("updates") or [])
-        prefix = _sudo_prefix()
-        env = {**os.environ, "DEBIAN_FRONTEND": "noninteractive", "LC_ALL": "C"}
-
-        apt_items = [u for u in pending if u.get("source") == "apt"]
-        if apt_items and shutil.which("apt-get"):
-            cmd = [
-                *prefix,
-                "apt-get",
-                "-o",
-                "Dpkg::Options::=--force-confdef",
-                "-o",
-                "Dpkg::Options::=--force-confold",
-                "upgrade",
-                "-y",
-            ]
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600, env=env, check=False)
-            if proc.returncode != 0:
-                errors.append(f"APT upgrade failed (exit {proc.returncode}): {(proc.stderr or '').strip()[-300:]}")
-            else:
-                upgraded.extend(f"apt:{u['name']}" for u in apt_items)
-                subprocess.run(
-                    [*prefix, "apt-get", "autoremove", "-y"], capture_output=True, timeout=180, env=env, check=False
-                )
-                subprocess.run([*prefix, "apt-get", "clean"], capture_output=True, timeout=60, env=env, check=False)
-
-        pip_items = [u for u in pending if u.get("source") == "pip"]
-        pip_bin = _find_venv_pip()
-        if pip_items and pip_bin is not None:
-            names = [str(u["name"]) for u in pip_items if u.get("name")]
-            proc = subprocess.run(
-                [str(pip_bin), "install", "--no-cache-dir", "--upgrade", *names],
-                capture_output=True,
-                text=True,
-                timeout=300,
-                check=False,
-            )
-            if proc.returncode != 0:
-                errors.append(f"pip upgrade failed (exit {proc.returncode}): {(proc.stderr or '').strip()[-300:]}")
-            else:
-                upgraded.extend(f"pip:{n}" for n in names)
-
-        npm_items = [u for u in pending if u.get("source") == "npm"]
-        if npm_items and shutil.which("npm"):
-            specs = [f"{u['name']}@{u['latest']}" for u in npm_items if u.get("name") and u.get("latest")]
-            proc = subprocess.run(
-                ["npm", "install", "-g", *specs], capture_output=True, text=True, timeout=300, check=False
-            )
-            if proc.returncode != 0:
-                errors.append(f"npm upgrade failed (exit {proc.returncode}): {(proc.stderr or '').strip()[-300:]}")
-            else:
-                upgraded.extend(f"npm:{u['name']}" for u in npm_items)
-                subprocess.run(["npm", "cache", "clean", "--force"], capture_output=True, timeout=60, check=False)
-
-        for item in (u for u in pending if u.get("source") == "tool"):
-            try:
-                _upgrade_cli_tool(str(item["name"]), str(item["latest"]))
-                upgraded.append(f"tool:{item['name']}")
-            except Exception as exc:
-                errors.append(f"tool:{item['name']} failed: {exc}")
-
-        if upgraded:
-            restarted = _restart_services_if_needed(upgraded)
-        refreshed = check_os_updates(force=True)
-        refreshed["last_install"] = {
-            "at": round(time.time(), 1),
-            "ok": not errors,
-            "upgraded": upgraded,
-            "services_restarted": restarted,
-            "error": "; ".join(errors) if errors else None,
-        }
-        _write_json_atomic(_cache_path(), {k: v for k, v in refreshed.items() if k != "in_progress"})
-        return {"ok": not errors, **refreshed}
+        return run_install_os_updates(
+            current=current,
+            which_fn=shutil.which,
+            run_fn=subprocess.run,
+            find_venv_pip_fn=_find_venv_pip,
+            urlopen_fn=urllib.request.urlopen,
+            refresh_fn=check_os_updates,
+        )
     finally:
         with _LOCK:
             _INSTALL_IN_PROGRESS = False
