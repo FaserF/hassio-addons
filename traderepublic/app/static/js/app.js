@@ -5,7 +5,13 @@ function setStatusMessage(el, message, tone) {
   el.textContent = '';
   const span = document.createElement('span');
   span.className =
-    tone === 'ok' ? 'text-ok' : tone === 'err' ? 'text-err' : tone === 'warn' ? 'text-warn' : 'text-info';
+    tone === 'ok'
+      ? 'text-ok'
+      : tone === 'err'
+        ? 'text-err'
+        : tone === 'warn'
+          ? 'text-warn'
+          : 'text-info';
   span.textContent = message;
   el.appendChild(span);
 }
