@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.4 (2026-12-24)
+
+- Manual release via Orchestrator
+
 ## 2.0.3 (2026-12-24)
 
 ### 📌 Release Note
