@@ -13,6 +13,7 @@ from artifacts import resolve_artifact_image
 from fastapi import APIRouter, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse, Response
 from git_ops import git_diff, git_discard, git_stage, git_status
+from prompt_runner import execute_node_prompt
 from quota_service import probe_all_accounts_quota
 from runtime_api import handle_runtime_delete, handle_runtime_get, handle_runtime_post
 
@@ -118,16 +119,12 @@ async def api_sdk_status(request: Request) -> dict[str, Any]:
 
 @router.post("/api/sdk/run")
 async def api_sdk_run(request: Request) -> JSONResponse:
-    body = await request.json()
-    prompt = str((body or {}).get("prompt") or "").strip()
-    if not prompt:
-        return JSONResponse({"ok": False, "error": "missing_prompt"}, status_code=400)
-    res = await request.app.state.sdk_runner.run_prompt(
-        prompt,
-        cwd=(body or {}).get("cwd"),
-        model=(body or {}).get("model"),
-    )
-    return JSONResponse(res, status_code=200 if res.get("ok") else 503)
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse({"ok": False, "error": "invalid_json"}, status_code=400)
+    code, payload = await execute_node_prompt(request.app.state, body if isinstance(body, dict) else {})
+    return JSONResponse(payload, status_code=code)
 
 
 @router.post("/api/omniroute/sync-models")

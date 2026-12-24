@@ -7,10 +7,17 @@ import logging
 import os
 from typing import Any
 
-from cli_history import get_session_history, list_projects, list_sessions
+from cli_history import (
+    delete_cli_session,
+    get_session_history,
+    list_projects,
+    list_sessions,
+    update_cli_session_annotations,
+)
 from config import CLI_DATA_DIR
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
+from prompt_runner import run_compact_session
 from session_cleanup import CleanupConfig, run_cleanup
 
 logger = logging.getLogger("antigravity.routers.sessions")
@@ -67,40 +74,60 @@ async def api_get_session(request: Request, session_id: str, limit: int = 200) -
     return JSONResponse(data, status_code=200 if data.get("ok") else 404)
 
 
+@router.post("/sessions/{session_id}/compact")
+async def api_compact_session(session_id: str) -> JSONResponse:
+    code, payload = await asyncio.to_thread(run_compact_session, session_id)
+    return JSONResponse(payload, status_code=code)
+
+
 @router.patch("/sessions/{session_id}")
 async def api_patch_session(request: Request, session_id: str) -> JSONResponse:
     acp = getattr(request.app.state, "acp_client", None)
-    if acp is None:
-        return JSONResponse({"ok": False, "error": "acp_unavailable"}, status_code=503)
     try:
         body = await request.json()
     except Exception:
         body = {}
     if not isinstance(body, dict):
         body = {}
-    try:
-        sessions = None
-        if "pinned" in body and hasattr(acp, "pin_session"):
-            sessions = await acp.pin_session(session_id, pinned=bool(body["pinned"]))
-        if "title" in body and str(body["title"]).strip() and hasattr(acp, "rename_session"):
-            sessions = await acp.rename_session(session_id, title=str(body["title"]).strip())
-        return JSONResponse({"ok": True, "session_id": session_id, "sessions": sessions})
-    except Exception as exc:
-        logger.warning("Session patch failed for %s: %s", session_id, exc)
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=500)
+    pinned = bool(body["pinned"]) if "pinned" in body else None
+    title = str(body["title"]).strip() if "title" in body and str(body["title"]).strip() else None
+
+    if acp is not None and getattr(acp, "connected", False):
+        live = await _safe_live_sessions(acp)
+        owns = any(str(s.get("id") or s.get("sessionId") or "") == session_id for s in live)
+        if owns:
+            try:
+                sessions = None
+                if pinned is not None and hasattr(acp, "pin_session"):
+                    sessions = await acp.pin_session(session_id, pinned=pinned)
+                if title is not None and hasattr(acp, "rename_session"):
+                    sessions = await acp.rename_session(session_id, title=title)
+                # Also mirror to sidecar overlay for consistent persistence across restarts
+                await asyncio.to_thread(update_cli_session_annotations, session_id, pinned=pinned, title=title)
+                return JSONResponse({"ok": True, "session_id": session_id, "backend": "acp", "sessions": sessions})
+            except Exception as exc:
+                logger.warning("ACP session patch failed for %s (falling back to overlay): %s", session_id, exc)
+
+    res = await asyncio.to_thread(update_cli_session_annotations, session_id, pinned=pinned, title=title)
+    return JSONResponse({**res, "backend": "cli_overlay"}, status_code=200 if res.get("ok") else 400)
 
 
 @router.delete("/sessions/{session_id}")
 async def api_delete_session(request: Request, session_id: str) -> JSONResponse:
     acp = getattr(request.app.state, "acp_client", None)
-    if acp is None or not hasattr(acp, "delete_session"):
-        return JSONResponse({"ok": False, "error": "delete_unavailable"}, status_code=503)
-    try:
-        sessions = await acp.delete_session(session_id)
-        return JSONResponse({"ok": True, "session_id": session_id, "sessions": sessions})
-    except Exception as exc:
-        logger.warning("Session delete failed for %s: %s", session_id, exc)
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=500)
+    if acp is not None and getattr(acp, "connected", False) and hasattr(acp, "delete_session"):
+        live = await _safe_live_sessions(acp)
+        owns = any(str(s.get("id") or s.get("sessionId") or "") == session_id for s in live)
+        if owns:
+            try:
+                sessions = await acp.delete_session(session_id)
+                return JSONResponse({"ok": True, "session_id": session_id, "backend": "acp", "sessions": sessions})
+            except Exception as exc:
+                logger.warning("ACP session delete failed for %s (falling back to CLI): %s", session_id, exc)
+
+    res = await asyncio.to_thread(delete_cli_session, session_id)
+    code = int(res.pop("status_code", 200 if res.get("ok") else 400))
+    return JSONResponse({**res, "backend": "cli"}, status_code=code)
 
 
 @router.post("/sessions/cleanup")

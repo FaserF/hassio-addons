@@ -1,11 +1,12 @@
 # Only for Docker (cannot be used as HA addon)
 FROM debian:trixie-slim
 
-ARG APP_VERSION="1.3.4"
+ARG APP_VERSION="1.5.1"
 ENV DEBIAN_FRONTEND=noninteractive \
     IN_DOCKER=1 \
     AGY_RUNTIME=antigravity-headless \
     APP_VERSION="${APP_VERSION}" \
+    HA_DEV_VENV=/opt/ha-dev-venv \
     TERM=xterm-256color
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -36,10 +37,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     sudo \
     procps \
     iputils-ping \
+    gcc \
+    python3-dev \
+    yamllint \
+    shellcheck \
     && rm -rf /var/lib/apt/lists/* \
     && ARCH="$(uname -m)" \
     && curl -fsSL "https://github.com/tsl0922/ttyd/releases/latest/download/ttyd.${ARCH}" -o /usr/local/bin/ttyd \
-    && chmod +x /usr/local/bin/ttyd
+    && chmod +x /usr/local/bin/ttyd \
+    && YQ_ARCH="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" \
+    && curl -fsSL "https://github.com/mikefarah/yq/releases/download/v4.45.4/yq_linux_${YQ_ARCH}" -o /usr/local/bin/yq \
+    && chmod +x /usr/local/bin/yq \
+    && curl -fsSL "https://github.com/mvdan/sh/releases/download/v3.12.0/shfmt_v3.12.0_linux_${YQ_ARCH}" -o /usr/local/bin/shfmt \
+    && chmod +x /usr/local/bin/shfmt \
+    && (curl -fsSL "https://github.com/home-assistant/cli/releases/download/4.32.0/ha_${YQ_ARCH}" -o /usr/local/bin/ha || true) \
+    && chmod +x /usr/local/bin/ha || true
 
 # Pin version for Renovate custom.antigravity-cli tracking
 # renovate: datasource=github-releases depName=google-antigravity/antigravity-cli
@@ -56,7 +68,7 @@ RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr
 RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/* \
-    && npm install -g free-antigravity-cli \
+    && npm install -g free-antigravity-cli markdownlint-cli2 prettier eslint \
     && npm cache clean --force
 
 # Pre-install yuhuan-dev/antigravity-usage-monitor (unmodified upstream clone for easy updates)
@@ -75,18 +87,36 @@ RUN chmod +x /usr/local/bin/install-tokrim.sh \
 RUN git clone --depth 1 https://github.com/zackruce/antigravity-token-guard.git /usr/local/share/antigravity/antigravity-token-guard \
     && rm -rf /usr/local/share/antigravity/antigravity-token-guard/.git
 
-# Dedicated FastAPI + Google Antigravity SDK venv
-ENV AGY_API_VENV=/opt/agy-api-venv
-RUN python3 -m venv "${AGY_API_VENV}" \
-    && "${AGY_API_VENV}/bin/pip" install --no-cache-dir --upgrade pip \
-    && "${AGY_API_VENV}/bin/pip" install --no-cache-dir fastapi "uvicorn[standard]" aiohttp pydantic \
-    && ("${AGY_API_VENV}/bin/pip" install --no-cache-dir google-antigravity || true) \
-    && ln -sf "${AGY_API_VENV}/bin/uvicorn" /usr/local/bin/uvicorn
+# Pre-install HA integration & add-on dev/test + FastAPI tools in /opt/ha-dev-venv
+RUN python3 -m venv "${HA_DEV_VENV}" \
+    && "${HA_DEV_VENV}/bin/pip" install --no-cache-dir --upgrade pip \
+    && "${HA_DEV_VENV}/bin/pip" install --no-cache-dir \
+        ruff \
+        mypy \
+        basedpyright \
+        pytest \
+        pytest-asyncio \
+        pytest-cov \
+        pytest-homeassistant-custom-component \
+        pyyaml \
+        aiohttp \
+        voluptuous \
+        fastapi \
+        "uvicorn[standard]" \
+        pydantic \
+    && ("${HA_DEV_VENV}/bin/pip" install --no-cache-dir google-antigravity || true) \
+    && ln -sf "${HA_DEV_VENV}/bin/ruff" /usr/local/bin/ruff \
+    && ln -sf "${HA_DEV_VENV}/bin/mypy" /usr/local/bin/mypy \
+    && ln -sf "${HA_DEV_VENV}/bin/basedpyright" /usr/local/bin/basedpyright \
+    && ln -sf "${HA_DEV_VENV}/bin/basedpyright" /usr/local/bin/pyright \
+    && ln -sf "${HA_DEV_VENV}/bin/pytest" /usr/local/bin/pytest \
+    && ln -sf "${HA_DEV_VENV}/bin/uvicorn" /usr/local/bin/uvicorn
 
 COPY examples/free-antigravity /usr/local/share/antigravity/free-antigravity
 COPY ha_addon_base /usr/lib/python3/dist-packages/ha_addon_base
 COPY rootfs/opt/antigravity-api /opt/antigravity-api
 COPY rootfs/opt/antigravity-mobile /opt/antigravity-mobile
+COPY rootfs/opt/agy-fleet-plugin /opt/agy-fleet-plugin
 COPY rootfs/opt/ha-agy-harness /opt/ha-agy-harness
 COPY rootfs/usr/share/ttyd/link-fix.js /usr/share/ttyd/link-fix.js
 COPY rootfs/usr/local/bin/agy /usr/local/bin/agy
@@ -97,6 +127,7 @@ COPY rootfs/usr/local/bin/agy_generate_api.py /usr/local/bin/agy_generate_api.py
 COPY rootfs/usr/local/bin/agy_quota_probe.py /usr/local/bin/agy_quota_probe.py
 COPY rootfs/usr/local/bin/_agy_quota_probe /usr/local/bin/_agy_quota_probe
 COPY rootfs/usr/local/bin/agy_watchdog.py /usr/local/bin/agy_watchdog.py
+COPY rootfs/usr/local/bin/cluster_policy.py /usr/local/bin/cluster_policy.py
 COPY rootfs/usr/local/bin/cluster_sync.py /usr/local/bin/cluster_sync.py
 COPY rootfs/usr/local/bin/atg /usr/local/bin/atg
 COPY rootfs/usr/local/bin/entrypoint-standalone.sh /usr/local/bin/entrypoint-standalone.sh
@@ -108,7 +139,7 @@ COPY rootfs/usr/local/bin/setup-ha-harness.sh /usr/local/bin/setup-ha-harness.sh
 COPY rootfs/usr/local/bin/setup-agy-governance.sh /usr/local/bin/setup-agy-governance.sh
 COPY rootfs/etc/cron.d/antigravity-token-guard /etc/cron.d/antigravity-token-guard
 
-RUN chmod +x /usr/local/bin/agy /usr/local/bin/free-antigravity-proxy.mjs /usr/local/bin/sync_omniroute_models.py /usr/local/bin/agy-attach /usr/local/bin/agy_watchdog.py /usr/local/bin/atg /usr/local/bin/entrypoint-standalone.sh /usr/local/bin/host-exec /usr/local/bin/ha-api /usr/local/bin/prepare-ttyd-ui /usr/local/bin/terminal-entrypoint /usr/local/bin/setup-ha-harness.sh /usr/local/bin/setup-agy-governance.sh /opt/ha-agy-harness/hooks/*.sh \
+RUN chmod +x /usr/local/bin/agy /usr/local/bin/free-antigravity-proxy.mjs /usr/local/bin/sync_omniroute_models.py /usr/local/bin/agy-attach /usr/local/bin/agy_watchdog.py /usr/local/bin/atg /usr/local/bin/entrypoint-standalone.sh /usr/local/bin/host-exec /usr/local/bin/ha-api /usr/local/bin/prepare-ttyd-ui /usr/local/bin/terminal-entrypoint /usr/local/bin/setup-ha-harness.sh /usr/local/bin/setup-agy-governance.sh /opt/agy-fleet-plugin/scripts/*.py /opt/ha-agy-harness/hooks/*.sh \
     && chmod 0644 /etc/cron.d/antigravity-token-guard \
     && /usr/local/bin/prepare-ttyd-ui || true
 

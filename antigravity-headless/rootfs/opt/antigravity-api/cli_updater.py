@@ -33,17 +33,30 @@ def invalidate_cli_version_cache() -> None:
     _cli_version_cache = (0.0, None)
 
 
+def _clean_cli_ver(raw: str | None) -> str | None:
+    """Strip backup timestamp suffixes (e.g. '1.6.3-2026-12-24T02-16-35-881Z' -> '1.6.3')."""
+    if not raw:
+        return None
+    text = str(raw).strip()
+    if not text:
+        return None
+    import re as _re
+
+    m = _re.match(r"^(\d+\.\d+\.\d+)", text)
+    return m.group(1) if m else text
+
+
 def _fallback_cli_version(agy_bin: str | None) -> str | None:
     """Resolve CLI version from env or adjacent backup filenames when --version times out."""
     env_ver = os.environ.get("AGY_CLI_VERSION", "").strip()
     if env_ver:
-        return parse_cli_version(env_ver) or env_ver
+        return _clean_cli_ver(parse_cli_version(env_ver) or env_ver)
     if agy_bin:
         try:
             parent = Path(agy_bin).parent
             backups = sorted(parent.glob("agy-bin.bak-*"), key=lambda p: p.stat().st_mtime, reverse=True)
             for bak in backups:
-                ver = parse_cli_version(bak.name)
+                ver = _clean_cli_ver(parse_cli_version(bak.name))
                 if ver:
                     return ver
         except OSError as exc:

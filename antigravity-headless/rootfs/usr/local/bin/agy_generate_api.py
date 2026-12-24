@@ -119,7 +119,7 @@ def run_generate(body: dict[str, Any], cli_data_dir: Path) -> tuple[int, dict[st
         file_list = "\n".join(f"- {f}" for f in files)
         full_prompt = f"Analyze the following attached file(s) directly using native vision/file reading:\n{file_list}\n\n{prompt}"
 
-    cmd = ["agy", "--print", "--output-format", "json", "--print-timeout", f"{timeout_s}s"]
+    cmd = ["agy", "--output-format", "json", "--print-timeout", f"{timeout_s}s"]
     if disable_slash:
         cmd.append("--disable-slash-commands")
     if model:
@@ -133,11 +133,21 @@ def run_generate(body: dict[str, Any], cli_data_dir: Path) -> tuple[int, dict[st
         cmd.extend(["--json-schema", schema_str])
     if any(f.startswith("/media") for f in files):
         cmd.extend(["--add-dir", "/media"])
-    cmd.append(full_prompt)
+    cmd.append(f"--print={full_prompt}")
+
+    raw_cwd = str(body.get("cwd") or "").strip()
+    run_cwd = raw_cwd if (raw_cwd and Path(raw_cwd).is_dir()) else None
 
     def _exec() -> tuple[int, dict[str, Any]]:
         try:
-            res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s + 15, check=False)
+            res = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=timeout_s + 15,
+                cwd=run_cwd,
+                check=False,
+            )
         except subprocess.TimeoutExpired:
             return 504, {"error": "timeout", "detail": f"Generation exceeded {timeout_s}s"}
         parsed = _parse_cli_json_output(res.stdout)
@@ -147,10 +157,13 @@ def run_generate(body: dict[str, Any], cli_data_dir: Path) -> tuple[int, dict[st
         out_cid = str(parsed.get("conversation_id") or conv_id or "").strip()
         if ephemeral and out_cid:
             _cleanup_ephemeral(cli_data_dir, out_cid)
+        resp_text = parsed.get("response")
+        if resp_text in (None, ""):
+            resp_text = parsed.get("result") or parsed.get("text") or ""
         resp_obj: dict[str, Any] = {
             "ok": res.returncode == 0,
-            "response": parsed.get("response", ""),
-            "conversation_id": None if ephemeral else out_cid,
+            "response": resp_text,
+            "conversation_id": None if ephemeral else (out_cid or None),
             "usage": parsed.get("usage", {}),
             "request_id": request_id,
         }

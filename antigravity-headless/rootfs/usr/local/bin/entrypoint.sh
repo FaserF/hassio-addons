@@ -92,8 +92,6 @@ if [ -f "${OPTIONS_FILE}" ]; then
 	CONFIG_SYNC_SUBPATH="$(jq -r '.config_sync_subpath // ""' "${OPTIONS_FILE}")"
 	[ "${CONFIG_SYNC_REPO}" = "null" ] && CONFIG_SYNC_REPO=""
 	[ "${CONFIG_SYNC_SUBPATH}" = "null" ] && CONFIG_SYNC_SUBPATH=""
-	[ -z "${CONFIG_SYNC_REPO}" ] && CONFIG_SYNC_REPO="https://github.com/FaserF/Jarvis"
-	[ -z "${CONFIG_SYNC_SUBPATH}" ] && CONFIG_SYNC_SUBPATH="fleet/antigravity-config"
 	LOG_LEVEL="$(jq -r '.log_level // "info"' "${OPTIONS_FILE}" | tr '[:upper:]' '[:lower:]')"
 	PKGS_FILE="${GEMINI_DIR}/config/plugins/apt-package-persistence/packages.txt"
 	touch "${PKGS_FILE}"

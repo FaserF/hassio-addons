@@ -1,5 +1,6 @@
 """FastAPI Streamable HTTP adapter for FaserF Home Assistant Add-on MCP servers."""
 
+import hmac
 import logging
 import os
 import secrets
@@ -57,6 +58,23 @@ def build_fastapi_mcp_router(
 
     router = APIRouter()
 
+    def _verify_mcp_or_cluster_token(provided: str, expected: str) -> bool:
+        if verify_token(provided, expected):
+            return True
+        if not provided:
+            return False
+        cluster_tok = (os.environ.get("CLUSTER_API_KEY") or os.environ.get("AGY_API_TOKEN") or "").strip()
+        if not cluster_tok:
+            try:
+                from cluster_sync import CLUSTER_API_KEY
+
+                cluster_tok = str(CLUSTER_API_KEY or "").strip()
+            except ImportError:
+                cluster_tok = ""
+        if not cluster_tok:
+            return False
+        return hmac.compare_digest(provided.encode("utf-8"), cluster_tok.encode("utf-8"))
+
     def _auth_guard(request: Request) -> tuple[McpServerConfig | None, Response | None]:
         cfg = config_provider()
         if not cfg.enabled:
@@ -65,7 +83,7 @@ def build_fastapi_mcp_router(
                 status_code=404,
             )
         provided = extract_token(request.headers, request.query_params)
-        if not verify_token(provided, cfg.api_token):
+        if not _verify_mcp_or_cluster_token(provided, cfg.api_token):
             return None, JSONResponse(
                 {
                     "error": "unauthorized",

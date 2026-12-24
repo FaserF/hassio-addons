@@ -14,6 +14,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from account_switcher import logout_active_account_impl, switch_active_account_impl
 from agy_quota_probe import (
     extract_quota_buckets,
     probe_oauth_cloudcode,
@@ -265,23 +266,29 @@ def _probe_account_payload(
 
             cached_tier = lookup_cached_tier(email)
             if cached_tier:
-                sub_label = sub_label or cached_tier.get("subscription")
-                plan_tier = cached_tier.get("plan_tier") if (not plan_tier or plan_tier == "unknown") else plan_tier
+                cached_sub = cached_tier.get("subscription")
+                cached_plan = cached_tier.get("plan_tier")
+                if cached_plan and str(cached_plan).lower() != "unknown":
+                    plan_tier = cached_plan
+                    sub_label = cached_sub or sub_label
+                else:
+                    sub_label = sub_label or cached_sub
         except Exception as exc:
             logger.debug("Tier cache lookup failed for %s: %s", email, exc)
     else:
-        try:
-            from agy_quota_probe import store_cached_tier
+        if plan_tier and str(plan_tier).lower() != "unknown":
+            try:
+                from agy_quota_probe import store_cached_tier
 
-            store_cached_tier(
-                email,
-                str(plan_tier),
-                str(sub_label),
-                float(buckets.get("weekly_budget_usd") or 0.0),
-                float(buckets.get("five_hour_budget_usd") or 0.0),
-            )
-        except Exception as exc:
-            logger.debug("Tier cache store failed for %s: %s", email, exc)
+                store_cached_tier(
+                    email,
+                    str(plan_tier),
+                    str(sub_label),
+                    float(buckets.get("weekly_budget_usd") or 0.0),
+                    float(buckets.get("five_hour_budget_usd") or 0.0),
+                )
+            except Exception as exc:
+                logger.debug("Tier cache store failed for %s: %s", email, exc)
 
     info: dict[str, Any] = {
         "email": email,
@@ -350,6 +357,11 @@ def _assemble_snapshot(
         "gemini_weekly_rem": active_info.get("gemini_weekly_rem"),
         "claude_rem": active_info.get("claude_rem"),
         "claude_weekly_rem": active_info.get("claude_weekly_rem"),
+        "quota_scale": "fraction",
+        "gemini_5h_pct": active_info.get("gemini_5h_pct"),
+        "gemini_weekly_pct": active_info.get("gemini_weekly_pct"),
+        "claude_5h_pct": active_info.get("claude_5h_pct"),
+        "claude_weekly_pct": active_info.get("claude_weekly_pct"),
         "gemini_reset": active_info.get("gemini_reset"),
         "claude_reset": active_info.get("claude_reset"),
         "gemini_weekly_reset": active_info.get("gemini_weekly_reset"),
@@ -454,52 +466,26 @@ def probe_all_accounts_quota(*, force: bool = False, max_accounts_per_tick: int 
 
 def switch_active_account(email: str) -> dict[str, Any]:
     """Atomically switch active Google account OAuth token."""
-    target_email = email.strip()
-    if not target_email:
-        return {"ok": False, "error": "missing_email"}
-    sync_current_oauth_to_accounts()
-    src = ACCOUNTS_DIR / f"{target_email}.json"
-    if not src.is_file():
-        return {"ok": False, "error": f"Account not found: {target_email}"}
-    try:
-        prev_em = extract_account_email(_read_json(OAUTH_FILE)) if OAUTH_FILE.is_file() else ""
-        OAUTH_FILE.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile("w", dir=str(OAUTH_FILE.parent), delete=False, encoding="utf-8") as tmp:
-            tmp.write(src.read_text(encoding="utf-8"))
-            tmp_path = Path(tmp.name)
-        os.chmod(tmp_path, 0o600)
-        os.replace(str(tmp_path), str(OAUTH_FILE))
-        with _CACHE_LOCK:
-            _QUOTA_CACHE.pop(target_email, None)
-        _persist_cache()
-        if prev_em != target_email:
-            from account_events import record_account_event
-
-            record_account_event("account_switch", from_email=prev_em, to_email=target_email, reason="switch")
-        return {"ok": True, "active_account": target_email}
-    except OSError as exc:
-        return {"ok": False, "error": str(exc)}
+    return switch_active_account_impl(
+        email,
+        accounts_dir=ACCOUNTS_DIR,
+        oauth_file=OAUTH_FILE,
+        read_json=_read_json,
+        sync_current=sync_current_oauth_to_accounts,
+        cache_lock=_CACHE_LOCK,
+        quota_cache=_QUOTA_CACHE,
+        persist_cache=_persist_cache,
+    )
 
 
 def logout_active_account(email: str = "") -> dict[str, Any]:
     """Remove specified account (or current active account) from local OAuth storage."""
-    target = email.strip()
-    removed: list[str] = []
-    if not target:
-        active = _read_json(OAUTH_FILE)
-        target = extract_account_email(active) if active else ""
-    if OAUTH_FILE.is_file():
-        active = _read_json(OAUTH_FILE)
-        active_em = extract_account_email(active) if active else ""
-        if not target or active_em == target:
-            OAUTH_FILE.unlink(missing_ok=True)
-            removed.append(active_em or "active")
-    if target:
-        acct_file = ACCOUNTS_DIR / f"{target}.json"
-        if acct_file.is_file():
-            acct_file.unlink(missing_ok=True)
-            removed.append(target)
-        with _CACHE_LOCK:
-            _QUOTA_CACHE.pop(target, None)
-        _persist_cache()
-    return {"ok": True, "removed": removed}
+    return logout_active_account_impl(
+        email,
+        accounts_dir=ACCOUNTS_DIR,
+        oauth_file=OAUTH_FILE,
+        read_json=_read_json,
+        cache_lock=_CACHE_LOCK,
+        quota_cache=_QUOTA_CACHE,
+        persist_cache=_persist_cache,
+    )

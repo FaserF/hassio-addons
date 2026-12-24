@@ -7,6 +7,7 @@ import json
 import logging
 import os
 import shutil
+import time
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +24,58 @@ router = APIRouter(prefix="/api/usage", tags=["usage"])
 
 UM_URL = os.environ.get("AGY_USAGE_MONITOR_URL", "http://127.0.0.1:7683").rstrip("/")
 UM_DIR = Path(os.environ.get("AGY_USAGE_MONITOR_DIR", "/usr/local/share/antigravity/usage-monitor"))
+_USAGE_CACHE_TTL = 60.0
+_USAGE_CACHE_TS = 0.0
+_USAGE_CACHE_VAL: dict[str, Any] | None = None
+_USAGE_REFRESH_TASK: asyncio.Task[None] | None = None
+
+
+def _normalize_period_bucket(raw: Any) -> dict[str, Any]:
+    """Flatten usage-monitor period buckets (camelCase / nested account/session) to snake_case."""
+    if not isinstance(raw, dict):
+        return {}
+    acct = raw.get("account") if isinstance(raw.get("account"), dict) else {}
+    sess = raw.get("session") if isinstance(raw.get("session"), dict) else {}
+
+    def _pick(*keys: str, default: Any = 0) -> Any:
+        for src in (raw, acct, sess):
+            for k in keys:
+                val = src.get(k)
+                if val is not None:
+                    return val
+        return default
+
+    total_tokens = int(_pick("total_tokens", "totalTokens", "tokens", default=0) or 0)
+    input_tokens = int(_pick("input_tokens", "inputTokens", default=0) or 0)
+    output_tokens = int(_pick("output_tokens", "outputTokens", default=0) or 0)
+    cached_tokens = int(_pick("cached_tokens", "cachedTokens", "cacheReadTokens", "cachedInputTokens", default=0) or 0)
+    cost_usd = round(float(_pick("cost_usd", "costUsd", "cost", default=0.0) or 0.0), 4)
+    requests = int(_pick("requests", "calls", "requestCount", default=0) or 0)
+    sessions = int(_pick("sessions", "conversationsCount", "conversations", "sessionCount", default=0) or 0)
+    return {
+        **raw,
+        "total_tokens": total_tokens,
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "cached_tokens": cached_tokens,
+        "cost_usd": cost_usd,
+        "requests": requests,
+        "sessions": sessions,
+    }
+
+
+def _normalize_subagent_stats(raw: Any) -> dict[str, Any]:
+    """Ensure subagent_stats is always a dict (never a list)."""
+    if isinstance(raw, dict):
+        return raw
+    if isinstance(raw, list):
+        out: dict[str, Any] = {}
+        for idx, item in enumerate(raw):
+            if isinstance(item, dict):
+                key = str(item.get("name") or item.get("source") or item.get("id") or f"item_{idx}")
+                out[key] = item
+        return out
+    return {}
 
 
 def _cli_usage_script() -> Path:
@@ -205,14 +258,17 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
         "today_cost_usd": round(
             float(today.get("costUsd") or today.get("cost") or raw.get("today_cost_usd") or 0.0), 4
         ),
-        "usage_7d": raw.get("last7d") or raw.get("usage_7d") or presets.get("7d") or presets.get("week") or {},
-        "usage_30d": raw.get("last30d") or raw.get("usage_30d") or presets.get("30d") or presets.get("month") or {},
+        "usage_7d": _normalize_period_bucket(
+            raw.get("last7d") or raw.get("usage_7d") or presets.get("7d") or presets.get("week") or {}
+        ),
+        "usage_30d": _normalize_period_bucket(
+            raw.get("last30d") or raw.get("usage_30d") or presets.get("30d") or presets.get("month") or {}
+        ),
         "top_models": norm_models[:10],
         "top_projects": projects[:10],
-        "subagent_stats": raw.get("subagents")
-        or raw.get("subagent_stats")
-        or consumption.get("sourcesBreakdown")
-        or {},
+        "subagent_stats": _normalize_subagent_stats(
+            raw.get("subagents") or raw.get("subagent_stats") or consumption.get("sourcesBreakdown") or {}
+        ),
         "active_session_tokens": int(
             ctx.get("totalTokens") or active_conv.get("totalTokens") or raw.get("active_session_tokens") or 0
         ),
@@ -299,6 +355,51 @@ async def collect_usage_summary(hc: aiohttp.ClientSession) -> dict[str, Any]:
         else "none"
     )
     return summary
+
+
+async def get_cached_usage_summary(
+    hc: aiohttp.ClientSession,
+    *,
+    ttl_seconds: float = _USAGE_CACHE_TTL,
+) -> dict[str, Any]:
+    """Return cached usage summary immediately (<5ms) and refresh asynchronously when stale."""
+    global _USAGE_CACHE_TS, _USAGE_CACHE_VAL, _USAGE_REFRESH_TASK
+    now = time.monotonic()
+    is_fresh = _USAGE_CACHE_VAL is not None and (now - _USAGE_CACHE_TS) < max(5.0, ttl_seconds)
+    if not is_fresh and (_USAGE_REFRESH_TASK is None or _USAGE_REFRESH_TASK.done()):
+
+        async def _refresh() -> None:
+            global _USAGE_CACHE_TS, _USAGE_CACHE_VAL
+            try:
+                fresh = await asyncio.wait_for(collect_usage_summary(hc), timeout=15.0)
+                if isinstance(fresh, dict):
+                    _USAGE_CACHE_VAL = fresh
+                    _USAGE_CACHE_TS = time.monotonic()
+            except Exception as exc:
+                logger.debug("Background usage summary refresh failed: %s", exc)
+
+        _USAGE_REFRESH_TASK = asyncio.create_task(_refresh())
+    if _USAGE_CACHE_VAL is not None:
+        return _USAGE_CACHE_VAL
+    return {
+        "available": False,
+        "tps": None,
+        "ttft_ms": None,
+        "cache_hit_rate_pct": None,
+        "prompt_cache_hit_pct": None,
+        "context_usage_pct": None,
+        "context_tokens_used": 0,
+        "context_limit": 0,
+        "today_tokens": 0,
+        "today_cost_usd": 0.0,
+        "usage_7d": {},
+        "usage_30d": {},
+        "top_models": [],
+        "top_projects": [],
+        "subagent_stats": {},
+        "active_session_tokens": 0,
+        "data_source": "warming",
+    }
 
 
 @router.get("/insights")

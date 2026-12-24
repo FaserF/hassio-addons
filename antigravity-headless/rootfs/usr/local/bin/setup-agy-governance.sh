@@ -127,3 +127,20 @@ fi
 if command -v tkr >/dev/null 2>&1; then
 	tkr init --agy --hook --yes >/dev/null 2>&1 || echo "[governance] Warning: tkr init --agy --hook failed."
 fi
+
+# 4. Install native agy-fleet plugin and remove legacy conflicting skills
+FLEET_SRC="/opt/agy-fleet-plugin"
+FLEET_DST="${GEMINI_DIR}/config/plugins/agy-fleet"
+if [ -d "${FLEET_SRC}" ]; then
+	rm -rf "${FLEET_DST}"
+	mkdir -p "${FLEET_DST}"
+	cp -a "${FLEET_SRC}/." "${FLEET_DST}/"
+	chmod +x "${FLEET_DST}/scripts/"*.py 2>/dev/null || true
+	echo "[governance] Installed agy-fleet plugin -> ${FLEET_DST}"
+fi
+for legacy_skill in jules-orchestration paseo-orchestration hermes-agent-acp-skill; do
+	if [ -e "${GEMINI_DIR}/config/skills/${legacy_skill}" ]; then
+		rm -rf "${GEMINI_DIR}/config/skills/${legacy_skill}"
+		echo "[governance] Removed legacy skill: ${legacy_skill}"
+	fi
+done

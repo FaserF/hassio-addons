@@ -9,7 +9,9 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import ipaddress
 import json
+import logging
 import os
 import secrets
 import time
@@ -21,6 +23,13 @@ from urllib.parse import urlencode
 
 import aiohttp
 
+logger = logging.getLogger("antigravity.addon_auth")
+
+INGRESS_ALLOWED_NETWORKS: tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...] = (
+    ipaddress.ip_network("172.30.32.0/23"),
+    ipaddress.ip_network("127.0.0.0/8"),
+    ipaddress.ip_network("::1/128"),
+)
 INGRESS_ALLOWED_PEERS: frozenset[str] = frozenset(
     {
         "172.30.32.2",
@@ -142,16 +151,25 @@ class AddonAuthManager:
         try:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(generated, encoding="utf-8")
-        except OSError:
-            pass
+        except OSError as exc:
+            logger.debug("Could not persist session secret to %s: %s", p, exc)
         self._secret_cache = generated.encode("utf-8")
         return self._secret_cache
 
     def is_ingress_peer(self, remote_ip: str | None) -> bool:
-        """Return True if the TCP peer IP is HA Supervisor Ingress or loopback."""
+        """Return True if the TCP peer IP is HA Supervisor/Core/sibling (172.30.32.0/23) or loopback."""
         if not remote_ip:
             return False
-        return remote_ip.strip() in self.config.allowed_ingress_peers
+        raw = remote_ip.strip()
+        if raw in self.config.allowed_ingress_peers:
+            return True
+        try:
+            addr = ipaddress.ip_address(raw)
+        except ValueError:
+            return False
+        if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped is not None:
+            addr = addr.ipv4_mapped
+        return any(addr in net for net in INGRESS_ALLOWED_NETWORKS)
 
     def is_auth_required(self, remote_ip: str | None, *, has_ingress_header: bool = False) -> bool:
         """Determine whether an incoming request requires user authentication."""

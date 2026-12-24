@@ -24,7 +24,9 @@ from proactive_engine import ProactiveEngine
 from quota_service import get_cached_accounts_snapshot, probe_all_accounts_quota, switch_active_account
 from quotanap_engine import QuotaNapEngine
 from remote_gpu import RemoteGpuManager
+from routers.a2a import router as a2a_router
 from routers.blackice import router as blackice_router
+from routers.cluster import router as cluster_router
 from routers.hub_proxy import router as hub_proxy_router
 from routers.mcp import build_mcp_router
 from routers.quotanap import router as quotanap_router
@@ -303,7 +305,9 @@ def create_app() -> FastAPI:
         return await call_next(request)
 
     app.include_router(build_auth_router(auth_mgr))
+    app.include_router(a2a_router)
     app.include_router(status_router)
+    app.include_router(cluster_router)
     app.include_router(scrum_router)
     app.include_router(sessions_router)
     app.include_router(runtime_router)

@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.5.1 (2026-12-24)
+
+### ✨ New Features
+
+- **antigravity-headless:** Add A2A AgentCard (`/.well-known/agent.json`, `/.well-known/agent-card.json`) and JSON-RPC 2.0 endpoint (`/a2a`, `/api/a2a`).
+- **antigravity-headless:** Add pure-stdlib `hardware_probe.py` telemetry across `/health`, `/status`, and A2A cards.
+- **antigravity-headless:** Add unified `prompt_runner.py` (self-deadlock guard, auto-compact) and `POST /api/sessions/{session_id}/compact`.
+- **antigravity-headless:** Add CLI session enrichment (`is_running`, `waiting_for_user`, `pending_question`), sidecar annotations overlay (`PATCH`), safe `DELETE`, and `get_session_context_pct`.
+- **antigravity-headless:** Add native `agy-fleet` Antigravity plugin (`/fleet`, `/delegate`, `/paseo`, `/a2a`) installed via `setup-agy-governance.sh`.
+- **antigravity-headless:** Unify `Dockerfile` and `Dockerfile-standalone` toolchains (`/opt/ha-dev-venv`, `basedpyright`, `shfmt`, `ha`, `markdownlint-cli2`, `prettier`, `eslint`, `cluster_policy.py`, `/opt/agy-fleet-plugin`).
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Accept HA Docker bridge CIDR `172.30.32.0/23` and IPv4-mapped loopback peers in `addon_auth.is_ingress_peer`.
+- **antigravity-headless:** Accept `CLUSTER_API_KEY` / `AGY_API_TOKEN` as Bearer fallback on `/api/mcp` and expand internal peer route lists.
+- **antigravity-headless:** Add non-blocking TTL cache for `/status` usage summaries, flatten `usage_7d`/`usage_30d`, normalize `subagent_stats` to dict, and fix `POST /api/generate` and `POST /api/cleanup-orphans` argument passing.
+- **antigravity-headless:** Emit top-level `quota_scale` and `*_pct` fields in `quota_service.py` and avoid clobbering cached tiers with generic `"Antigravity"` labels.
+- **antigravity-headless:** Clear deprecated default `config_sync_repo` fallback from `config.yaml` and `entrypoint.sh`.
+
 ## 1.5.0 (2026-12-23)
 
 ### ✨ New Features

@@ -4,21 +4,35 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 import sqlite3
 import time
-from collections import Counter, defaultdict
-from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from cli_session_meta import (
+    count_active_cli_runs,
+    delete_cli_session,
+    get_session_context_pct,
+    inspect_transcript_tail,
+    load_session_meta_overlay,
+    parse_ts_epoch,
+    update_cli_session_annotations,
+)
+from cli_usage_stats import compute_cli_usage_stats as _compute_cli_usage_stats
 from config import CLI_DATA_DIR
 
-logger = logging.getLogger("antigravity.cli_history")
+__all__ = [
+    "compute_cli_usage_stats",
+    "count_active_cli_runs",
+    "delete_cli_session",
+    "get_session_context_pct",
+    "get_session_history",
+    "list_projects",
+    "list_sessions",
+    "update_cli_session_annotations",
+]
 
-_STATS_CACHE_TTL_SEC = int(os.environ.get("AGY_CLI_STATS_TTL", "120"))
-_stats_cache_ts = 0.0
-_stats_cache_val: dict[str, Any] | None = None
+logger = logging.getLogger("antigravity.cli_history")
 
 
 def _db_path(cli_dir: Path | None = None) -> Path:
@@ -158,6 +172,9 @@ def list_sessions(
 
     items: dict[str, dict[str, Any]] = {}
     brain = _brain_dir(cli_dir)
+    overlay = load_session_meta_overlay(cli_dir)
+    _active_count, active_ids = count_active_cli_runs(cli_dir)
+    active_set = set(active_ids)
     conn = _open_ro(_db_path(cli_dir))
     total_db = 0
     empty_count = 0
@@ -187,13 +204,21 @@ def list_sessions(
                 if project and proj.lower() != project.strip().lower():
                     continue
                 live = live_map.pop(cid, None)
+                ov = overlay.get(cid) or {}
                 has_transcript = (brain / cid / ".system_generated" / "logs" / "transcript.jsonl").is_file()
                 title = (
-                    (live or {}).get("title")
+                    ov.get("title")
+                    or (live or {}).get("title")
                     or str(r["title"] or "").strip()
                     or str(r["preview"] or "").strip()[:60]
                     or f"Chat {cid[:8]}"
                 )
+                status_str = str(r["status"] or "")
+                is_running = (cid in active_set) or bool((live or {}).get("is_running"))
+                if not is_running and "RUNNING" in status_str.upper():
+                    ts_ep = parse_ts_epoch(r["last_modified_time"])
+                    if ts_ep is not None and (time.time() - ts_ep) <= 900.0:
+                        is_running = True
                 items[cid] = {
                     "id": cid,
                     "title": title,
@@ -202,12 +227,17 @@ def list_sessions(
                     "group": proj,
                     "step_count": steps,
                     "updated_at": (live or {}).get("updatedAt") or _norm_ts(r["last_modified_time"]),
-                    "pinned": bool((live or {}).get("pinned", False)),
-                    "status": str(r["status"] or ""),
+                    "pinned": bool(ov["pinned"]) if "pinned" in ov else bool((live or {}).get("pinned", False)),
+                    "status": status_str,
                     "agent_name": str(r["agent_name"] or ""),
                     "source": "acp" if live else "cli",
                     "read_only": live is None,
                     "has_transcript": has_transcript,
+                    "is_running": is_running,
+                    "waiting_for_user": False,
+                    "pending_question": None,
+                    "last_user_activity_ts": None,
+                    "last_error": None,
                 }
         except sqlite3.Error as exc:
             logger.warning("Failed listing CLI conversations: %s", exc)
@@ -217,7 +247,8 @@ def list_sessions(
     # Append any live ACP sessions not yet indexed in SQLite
     q_low = query.strip().lower()
     for cid, live in live_map.items():
-        title = str(live.get("title") or live.get("name") or f"Chat {cid[:8]}").strip()
+        ov = overlay.get(cid) or {}
+        title = str(ov.get("title") or live.get("title") or live.get("name") or f"Chat {cid[:8]}").strip()
         proj = _clean_project(live.get("project"), live.get("cwd"))
         if project and proj.lower() != project.strip().lower():
             continue
@@ -231,10 +262,15 @@ def list_sessions(
             "group": proj,
             "step_count": int(live.get("stepCount") or 0),
             "updated_at": _norm_ts(live.get("updatedAt") or live.get("lastModified")),
-            "pinned": bool(live.get("pinned", False)),
+            "pinned": bool(ov["pinned"]) if "pinned" in ov else bool(live.get("pinned", False)),
             "source": "acp",
             "read_only": False,
             "has_transcript": (brain / cid / ".system_generated" / "logs" / "transcript.jsonl").is_file(),
+            "is_running": (cid in active_set) or bool(live.get("is_running")),
+            "waiting_for_user": False,
+            "pending_question": None,
+            "last_user_activity_ts": None,
+            "last_error": None,
         }
 
     ordered = sorted(
@@ -244,6 +280,15 @@ def list_sessions(
     )
     total_filtered = len(ordered)
     sliced = ordered[max(0, offset) : max(0, offset) + max(1, min(limit, 500))]
+    # Enrich only top 20 sliced items with fast tail reads to keep list_sessions responsive
+    for item in sliced[:20]:
+        if item.get("has_transcript"):
+            tail_info = inspect_transcript_tail(
+                str(item["id"]),
+                is_running=bool(item.get("is_running")),
+                cli_dir=cli_dir,
+            )
+            item.update(tail_info)
     return {
         "sessions": sliced,
         "total": total_filtered,
@@ -388,83 +433,9 @@ def get_session_history(
 
 def compute_cli_usage_stats(*, cli_dir: Path | None = None, force: bool = False) -> dict[str, Any]:
     """Aggregate usage metrics directly from conversation_summaries.db (zero external deps)."""
-    global _stats_cache_ts, _stats_cache_val
-    use_cache = cli_dir is None
-    now = time.monotonic()
-    if use_cache and not force and _stats_cache_val is not None and (now - _stats_cache_ts) < _STATS_CACHE_TTL_SEC:
-        return _stats_cache_val
-
-    conn = _open_ro(_db_path(cli_dir))
-    if conn is None:
-        return {"available": False, "total_sessions": 0, "top_projects": [], "daily_activity": []}
-    try:
-        rows = conn.execute(
-            "SELECT step_count, last_modified_time, project_id, workspace_uris FROM conversation_summaries"
-        ).fetchall()
-    except sqlite3.Error as exc:
-        logger.warning("Failed computing CLI usage stats: %s", exc)
-        return {"available": False, "total_sessions": 0, "top_projects": [], "daily_activity": []}
-    finally:
-        conn.close()
-
-    total_convs = len(rows)
-    non_empty = 0
-    total_steps = 0
-    proj_counts: Counter[str] = Counter()
-    day_counts: defaultdict[str, int] = defaultdict(int)
-    active_days: set[str] = set()
-
-    for r in rows:
-        steps = int(r["step_count"] or 0)
-        if steps > 0:
-            non_empty += 1
-            total_steps += steps
-            proj = _clean_project(r["project_id"], r["workspace_uris"])
-            proj_counts[proj] += 1
-        ts = _norm_ts(r["last_modified_time"])
-        if ts and len(ts) >= 10:
-            day_str = ts[:10]
-            active_days.add(day_str)
-            if steps > 0:
-                day_counts[day_str] += 1
-
-    today = datetime.now(UTC).date()
-    daily_activity = []
-    for i in range(13, -1, -1):
-        d = today - timedelta(days=i)
-        ds = d.isoformat()
-        daily_activity.append({"date": ds, "label": ds[5:], "value": int(day_counts.get(ds, 0))})
-
-    sorted_days = sorted(date.fromisoformat(d) for d in active_days if _is_iso_date(d))
-    longest = cur = 1 if sorted_days else 0
-    for prev, nxt in zip(sorted_days, sorted_days[1:], strict=False):
-        if (nxt - prev).days == 1:
-            cur += 1
-            longest = max(longest, cur)
-        else:
-            cur = 1
-
-    result = {
-        "available": True,
-        "total_conversations": total_convs,
-        "total_sessions": non_empty,
-        "empty_conversations": max(0, total_convs - non_empty),
-        "total_steps": total_steps,
-        "total_projects": len(proj_counts),
-        "days_active": len(sorted_days),
-        "longest_streak_days": longest,
-        "top_projects": [{"name": k, "count": int(v)} for k, v in proj_counts.most_common(10)],
-        "daily_activity": daily_activity,
-    }
-    if use_cache:
-        _stats_cache_ts = now
-        _stats_cache_val = result
-    return result
-
-
-def _is_iso_date(val: str) -> bool:
-    try:
-        date.fromisoformat(val)
-        return True
-    except ValueError:
-        return False
+    return _compute_cli_usage_stats(
+        cli_dir=cli_dir,
+        force=force,
+        clean_project_fn=_clean_project,
+        norm_ts_fn=_norm_ts,
+    )

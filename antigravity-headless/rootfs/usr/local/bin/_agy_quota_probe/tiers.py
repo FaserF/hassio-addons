@@ -72,6 +72,8 @@ def normalize_subscription_tier(raw_sub: str | None) -> tuple[str, str, float, f
         return "plus", *_TIER_LIMITS["plus"]
     if "free" in low or "trial" in low:
         return "free", *_TIER_LIMITS["free"]
+    if low in ("antigravity", "google antigravity"):
+        return "unknown", "Unknown", 0.0, 0.0
     return "unknown", text, 0.0, 0.0
 
 

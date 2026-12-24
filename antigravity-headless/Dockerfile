@@ -17,7 +17,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # hadolint ignore=DL3008
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.5.0"
+ENV APP_VERSION="1.5.1"
 ENV APP_NAME="Antigravity Headless"
 ENV APP_SLUG="antigravity-headless"
 ENV APP_UNSUPPORTED="false"
@@ -65,6 +65,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && YQ_ARCH="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" \
     && curl -fsSL "https://github.com/mikefarah/yq/releases/download/v4.45.4/yq_linux_${YQ_ARCH}" -o /usr/local/bin/yq \
     && chmod +x /usr/local/bin/yq \
+    && curl -fsSL "https://github.com/mvdan/sh/releases/download/v3.12.0/shfmt_v3.12.0_linux_${YQ_ARCH}" -o /usr/local/bin/shfmt \
+    && chmod +x /usr/local/bin/shfmt \
     && curl -fsSL "https://github.com/home-assistant/cli/releases/download/4.32.0/ha_${YQ_ARCH}" -o /usr/local/bin/ha || true \
     && chmod +x /usr/local/bin/ha || true
 
@@ -74,8 +76,10 @@ RUN python3 -m venv "${HA_DEV_VENV}" \
     && "${HA_DEV_VENV}/bin/pip" install --no-cache-dir \
         ruff \
         mypy \
+        basedpyright \
         pytest \
         pytest-asyncio \
+        pytest-cov \
         pytest-homeassistant-custom-component \
         pyyaml \
         aiohttp \
@@ -86,6 +90,8 @@ RUN python3 -m venv "${HA_DEV_VENV}" \
     && ("${HA_DEV_VENV}/bin/pip" install --no-cache-dir google-antigravity || true) \
     && ln -sf "${HA_DEV_VENV}/bin/ruff" /usr/local/bin/ruff \
     && ln -sf "${HA_DEV_VENV}/bin/mypy" /usr/local/bin/mypy \
+    && ln -sf "${HA_DEV_VENV}/bin/basedpyright" /usr/local/bin/basedpyright \
+    && ln -sf "${HA_DEV_VENV}/bin/basedpyright" /usr/local/bin/pyright \
     && ln -sf "${HA_DEV_VENV}/bin/pytest" /usr/local/bin/pytest
 
 # Non-interactive APT defaults
@@ -113,7 +119,7 @@ RUN ARCH="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" \
 RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/* \
-    && npm install -g free-antigravity-cli \
+    && npm install -g free-antigravity-cli markdownlint-cli2 prettier eslint \
     && npm cache clean --force
 
 # Pre-install yuhuan-dev/antigravity-usage-monitor (unmodified upstream clone for easy updates)
@@ -149,7 +155,7 @@ EOF
 COPY examples/free-antigravity /usr/local/share/antigravity/free-antigravity
 COPY ha_addon_base /usr/lib/python3/dist-packages/ha_addon_base
 COPY rootfs /
-RUN chmod a+x /usr/local/bin/* /opt/ha-agy-harness/hooks/*.sh /opt/ha-agy-harness/skills/ha-diagnostics/scripts/*.sh || true
+RUN chmod a+x /usr/local/bin/* /opt/agy-fleet-plugin/scripts/*.py /opt/ha-agy-harness/hooks/*.sh /opt/ha-agy-harness/skills/ha-diagnostics/scripts/*.sh || true
 RUN chmod 0644 /etc/cron.d/antigravity-token-guard || true
 RUN /usr/local/bin/prepare-ttyd-ui || true
 
