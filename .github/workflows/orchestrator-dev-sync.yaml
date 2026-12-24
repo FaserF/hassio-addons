@@ -1,4 +1,4 @@
-﻿name: Orchestrator Dev Sync (Disabled)
+name: Orchestrator Dev Sync (Disabled)
 
 # DISABLED: In-development add-ons are distributed via the Edge channel (#edge).
 # This workflow is kept for reference / future optional use.
@@ -9,6 +9,11 @@ on:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -16,6 +21,7 @@ jobs:
   sync-dev:
     name: 🚥 Sync Dev Branch (Disabled)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     if: vars.ENABLE_DEV_SYNC == 'true'
     steps:
       - name: ⤵️ Checkout master

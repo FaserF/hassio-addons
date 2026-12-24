@@ -42,6 +42,13 @@ if [ -x /opt/antigravity-config/sync-config.sh ]; then
 	/opt/antigravity-config/sync-config.sh || echo "[entrypoint] Warning: config sync failed"
 fi
 
+export ENABLE_SSH_CONFIG_MAP="${ENABLE_SSH_CONFIG_MAP:-false}"
+export SSH_CONFIG_SOURCE_DIR="${SSH_CONFIG_SOURCE_DIR:-/run/secrets/ssh}"
+export SSH_MAP_KEYS="${SSH_MAP_KEYS:-false}"
+if [ -x /usr/local/bin/setup-ssh-config.sh ]; then
+	/usr/local/bin/setup-ssh-config.sh || echo "[entrypoint] Warning: setup-ssh-config.sh failed"
+fi
+
 if [ -f "${ATG_SRC}/GEMINI.md" ] && [ -f /root/.gemini/GEMINI.md ]; then
 	if ! cmp -s "${ATG_SRC}/GEMINI.md" /root/.gemini/GEMINI.md; then
 		mkdir -p /root/.gemini/config/rules
@@ -79,6 +86,21 @@ export ENABLE_AGX_RELAY="${ENABLE_AGX_RELAY:-true}"
 export AGY_ENABLE_HA_HARNESS="${ENABLE_HA_HARNESS:-false}"
 export INSTALL_DESIGN_SKILLS="${INSTALL_DESIGN_SKILLS:-true}"
 export MCPHUB_SMART_ROUTING="${MCPHUB_SMART_ROUTING:-true}"
+export AGY_VECTOR_SYNC_ENABLED="${AGY_VECTOR_SYNC_ENABLED:-false}"
+export AGY_VECTOR_QUERY_ENABLED="${AGY_VECTOR_QUERY_ENABLED:-true}"
+export AGY_VECTOR_LEARN_LESSONS="${AGY_VECTOR_LEARN_LESSONS:-true}"
+export AGY_VECTOR_PG_HOST="${AGY_VECTOR_PG_HOST:-}"
+export AGY_VECTOR_PG_PORT="${AGY_VECTOR_PG_PORT:-5432}"
+export AGY_VECTOR_PG_USER="${AGY_VECTOR_PG_USER:-}"
+export AGY_VECTOR_PG_PASSWORD="${AGY_VECTOR_PG_PASSWORD:-}"
+export AGY_VECTOR_PG_DATABASE="${AGY_VECTOR_PG_DATABASE:-hermes_memory}"
+export AGY_VECTOR_EMBED_URL="${AGY_VECTOR_EMBED_URL:-}"
+export SYNC_REPO_TEMPLATE_AGY="${SYNC_REPO_TEMPLATE_AGY:-${AGY_SYNC_REPO_TEMPLATE:-false}}"
+export REPO_TEMPLATE_URL="${REPO_TEMPLATE_URL:-https://github.com/FaserF/repo-template.git}"
+export REPO_TEMPLATE_BRANCH="${REPO_TEMPLATE_BRANCH:-main}"
+if [ -x /usr/local/bin/sync-repo-template-agy ]; then
+	/usr/local/bin/sync-repo-template-agy >/tmp/repo-template-sync.log 2>&1 || echo "[entrypoint] Warning: repo-template sync failed"
+fi
 _DESIGN_SKILLS_DIR="/opt/design-skills"
 _MANAGED_DESIGN_SKILLS="emil-design-eng animate fix-layout-shift apple-design impeccable frontend-design design-taste-frontend"
 if [ -d "${_DESIGN_SKILLS_DIR}" ]; then

@@ -1,4 +1,9 @@
-﻿name: Orchestrator Docs & Standards
+name: Orchestrator Docs & Standards
+
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -25,6 +30,7 @@ jobs:
   doc-audit:
     name: 📚 Documentation Audit
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: ⤵️ Check out code
         uses: actions/checkout@v7

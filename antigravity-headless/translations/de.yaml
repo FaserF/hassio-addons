@@ -65,6 +65,15 @@ configuration:
   config_sync_subpath:
     name: Config-Sync-Unterpfad
     description: Optionales Unterverzeichnis im Config-Sync-Repository (z. B. fleet/antigravity-config).
+  sync_repo_template_agy:
+    name: repo-template Rules & Skills synchronisieren
+    description: Optionaler dynamischer Sync von FaserF/repo-template .agents/rules, .agents/skills und Playbooks beim Start, alle 6 Stunden und per API. Ueberschreibt namensgleiche Rules/Skills als zentrale SSoT.
+  repo_template_url:
+    name: Template-Repository-URL
+    description: Git-URL fuer den dynamischen Antigravity-Template-Sync (Standard FaserF/repo-template).
+  repo_template_branch:
+    name: Template-Repository-Branch
+    description: Git-Branch oder Tag fuer den dynamischen Antigravity-Template-Sync.
   enable_supervisor_helpers:
     name: Supervisor-Hilfstools aktivieren
     description: Aktiviert ha-dev Supervisor-API-Helfer fuer Logs und Konfigurationspruefungen.

@@ -7,6 +7,11 @@ on:
     paths:
       - "**/config.yaml"
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
   actions: write
@@ -22,6 +27,7 @@ jobs:
       !contains(github.event.head_commit.message, 'chore(version):') &&
       !contains(github.event.head_commit.message, '[skip-version-guard]')
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Check Bot App Secrets
         id: app-token-check

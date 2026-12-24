@@ -20,10 +20,12 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from goal_manager import AuditLog, GoalManager
 from login_manager import LoginManager
+from os_updater import check_os_updates, is_cache_stale
 from proactive_engine import ProactiveEngine
 from quota_service import get_cached_accounts_snapshot, probe_all_accounts_quota, switch_active_account
 from quotanap_engine import QuotaNapEngine
 from remote_gpu import RemoteGpuManager
+from repo_template_sync import resolve_sync_config, sync_repo_template_agy
 from routers.a2a import router as a2a_router
 from routers.blackice import router as blackice_router
 from routers.cluster import router as cluster_router
@@ -33,7 +35,12 @@ from routers.quotanap import router as quotanap_router
 from routers.runtime import router as runtime_router
 from routers.scrum import router as scrum_router
 from routers.sessions import router as sessions_router
-from routers.status import get_auto_switch_diagnostics, record_local_switch
+from routers.status import (
+    _get_remote_name,
+    _restart_remote_control_with_name,
+    get_auto_switch_diagnostics,
+    record_local_switch,
+)
 from routers.status import router as status_router
 from routers.ttyd_proxy import router as ttyd_router
 from routers.usage import router as usage_router
@@ -224,6 +231,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             record_local_switch(cur or None, str(target), reason, "switched")
             if getattr(acp_client, "connected", False):
                 await acp_client.restart()
+            await asyncio.to_thread(_restart_remote_control_with_name, _get_remote_name(), True)
             updated = await asyncio.to_thread(get_cached_accounts_snapshot)
             await broadcast({"type": "accounts_quota", "data": updated})
             audit_log.record("local_auto_switch", "ok", {"from": cur, "to": target, "reason": reason})
@@ -258,6 +266,19 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             goal_manager.pause(reason="deadline_reached")
             audit_log.record("goal_deadline", "ok")
 
+    async def _os_update_check_tick() -> None:
+        if not await asyncio.to_thread(is_cache_stale):
+            return
+        res = await asyncio.to_thread(check_os_updates, force=False)
+        await broadcast({"type": "os_updates", "data": res})
+
+    async def _repo_template_sync_tick() -> None:
+        cfg = resolve_sync_config()
+        if not cfg["enabled"]:
+            return
+        res = await asyncio.to_thread(sync_repo_template_agy)
+        await broadcast({"type": "repo_template_sync", "data": res})
+
     tasks = [
         asyncio.create_task(_acp_warmup()),
         asyncio.create_task(_supervised_loop("scrum_tick", 15.0, scrum_orchestrator.tick, stop_event)),
@@ -267,6 +288,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         asyncio.create_task(_supervised_loop("watchdog_tick", 60.0, _watchdog_tick, stop_event)),
         asyncio.create_task(_supervised_loop("cluster_sync", 180.0, _cluster_sync_tick, stop_event)),
         asyncio.create_task(_supervised_loop("local_auto_switch", 60.0, _local_auto_switch_tick, stop_event)),
+        asyncio.create_task(_supervised_loop("os_update_check", 3600.0, _os_update_check_tick, stop_event)),
+        asyncio.create_task(_supervised_loop("repo_template_sync", 21600.0, _repo_template_sync_tick, stop_event)),
     ]
 
     logger.info("Unified Antigravity FastAPI started on :%s (sdk_available=%s)", PORT, sdk_runner.is_available())

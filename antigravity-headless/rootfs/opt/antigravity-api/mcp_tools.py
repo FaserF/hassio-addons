@@ -20,7 +20,12 @@ from quota_service import (
     rank_accounts,
     switch_active_account,
 )
-from routers.status import get_auto_switch_diagnostics, record_local_switch
+from routers.status import (
+    _get_remote_name,
+    _restart_remote_control_with_name,
+    get_auto_switch_diagnostics,
+    record_local_switch,
+)
 
 try:
     from faserf_addon_sdk.mcp_core import McpServerCore  # type: ignore[import-not-found]
@@ -185,6 +190,7 @@ def build_agy_addon_mcp_core(app_state_getter: Any) -> McpServerCore:
             acp = getattr(app_state_getter(), "acp_client", None)
             if acp is not None and getattr(acp, "connected", False):
                 await acp.restart()
+            await asyncio.to_thread(_restart_remote_control_with_name, _get_remote_name(), True)
         return res
 
     @core.tool(

@@ -1,7 +1,7 @@
 # Only for Docker (cannot be used as HA addon)
 FROM debian:trixie-slim
 
-ARG APP_VERSION="1.5.2"
+ARG APP_VERSION="1.5.3"
 ENV DEBIAN_FRONTEND=noninteractive \
     IN_DOCKER=1 \
     AGY_RUNTIME=antigravity-headless \
@@ -23,6 +23,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
     python3-aiohttp \
     python3-pip \
+    python3-psycopg \
     python3-requests \
     python3-venv \
     python3-yaml \
@@ -87,6 +88,9 @@ RUN chmod +x /usr/local/bin/install-tokrim.sh \
 RUN git clone --depth 1 https://github.com/zackruce/antigravity-token-guard.git /usr/local/share/antigravity/antigravity-token-guard \
     && rm -rf /usr/local/share/antigravity/antigravity-token-guard/.git
 
+# Non-interactive APT defaults
+RUN echo 'Dpkg::Options { "--force-confdef"; "--force-confold"; };' > /etc/apt/apt.conf.d/99noninteractive
+
 # Pre-install HA integration & add-on dev/test + FastAPI tools in /opt/ha-dev-venv
 RUN python3 -m venv "${HA_DEV_VENV}" \
     && "${HA_DEV_VENV}/bin/pip" install --no-cache-dir --upgrade pip \
@@ -138,9 +142,13 @@ COPY rootfs/usr/local/bin/prepare-ttyd-ui /usr/local/bin/prepare-ttyd-ui
 COPY rootfs/usr/local/bin/terminal-entrypoint /usr/local/bin/terminal-entrypoint
 COPY rootfs/usr/local/bin/setup-ha-harness.sh /usr/local/bin/setup-ha-harness.sh
 COPY rootfs/usr/local/bin/setup-agy-governance.sh /usr/local/bin/setup-agy-governance.sh
+COPY rootfs/usr/local/bin/setup-ssh-config.sh /usr/local/bin/setup-ssh-config.sh
+COPY rootfs/usr/local/bin/sync-repo-template-agy /usr/local/bin/sync-repo-template-agy
+COPY rootfs/usr/local/bin/agy-vector-sync /usr/local/bin/agy-vector-sync
+COPY rootfs/usr/local/bin/agy-vector-query /usr/local/bin/agy-vector-query
 COPY rootfs/etc/cron.d/antigravity-token-guard /etc/cron.d/antigravity-token-guard
 
-RUN chmod +x /usr/local/bin/agy /usr/local/bin/free-antigravity-proxy.mjs /usr/local/bin/sync_omniroute_models.py /usr/local/bin/agy-attach /usr/local/bin/agy_watchdog.py /usr/local/bin/atg /usr/local/bin/entrypoint-standalone.sh /usr/local/bin/host-exec /usr/local/bin/ha-api /usr/local/bin/prepare-ttyd-ui /usr/local/bin/terminal-entrypoint /usr/local/bin/setup-ha-harness.sh /usr/local/bin/setup-agy-governance.sh /opt/agy-fleet-plugin/scripts/*.py /opt/ha-agy-harness/hooks/*.sh \
+RUN chmod +x /usr/local/bin/agy /usr/local/bin/free-antigravity-proxy.mjs /usr/local/bin/sync_omniroute_models.py /usr/local/bin/agy-attach /usr/local/bin/agy_watchdog.py /usr/local/bin/atg /usr/local/bin/entrypoint-standalone.sh /usr/local/bin/host-exec /usr/local/bin/ha-api /usr/local/bin/prepare-ttyd-ui /usr/local/bin/terminal-entrypoint /usr/local/bin/setup-ha-harness.sh /usr/local/bin/setup-agy-governance.sh /usr/local/bin/setup-ssh-config.sh /usr/local/bin/sync-repo-template-agy /usr/local/bin/agy-vector-sync /usr/local/bin/agy-vector-query /opt/agy-fleet-plugin/scripts/*.py /opt/ha-agy-harness/hooks/*.sh \
     && chmod 0644 /etc/cron.d/antigravity-token-guard \
     && /usr/local/bin/prepare-ttyd-ui || true
 

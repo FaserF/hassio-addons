@@ -1,6 +1,6 @@
 ---
 name: "Antigravity Headless"
-version: "1.5.2"
+version: "1.5.4"
 slug: "antigravity-headless"
 description: "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress."
 url: "https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless"
@@ -70,6 +70,12 @@ options:
   gemini_api_key: ""
   config_sync_repo: ""
   config_sync_subpath: ""
+  sync_repo_template_agy: false
+  repo_template_url: "https://github.com/FaserF/repo-template.git"
+  repo_template_branch: "main"
+  enable_ssh_config_map: false
+  ssh_config_source_dir: ""
+  ssh_map_keys: false
   enable_supervisor_helpers: true
   enable_ha_dev_instance: false
   ha_dev_port: 8124
@@ -104,6 +110,15 @@ options:
   mcp_enabled: false
   mcp_api_token: ""
   mcp_read_only: false
+  vector_sync_enabled: false
+  vector_query_enabled: true
+  vector_learn_lessons: true
+  vector_pg_host: ""
+  vector_pg_port: 5432
+  vector_pg_user: ""
+  vector_pg_password: ""
+  vector_pg_database: "hermes_memory"
+  vector_embed_url: ""
 schema:
   auto_start_remote_control: "bool"
   auto_start_on_boot: "bool?"
@@ -146,6 +161,12 @@ schema:
   gemini_api_key: "password?"
   config_sync_repo: "str?"
   config_sync_subpath: "str?"
+  sync_repo_template_agy: "bool?"
+  repo_template_url: "str?"
+  repo_template_branch: "str?"
+  enable_ssh_config_map: "bool?"
+  ssh_config_source_dir: "str?"
+  ssh_map_keys: "bool?"
   enable_supervisor_helpers: "bool"
   enable_ha_dev_instance: "bool"
   ha_dev_port: "port?"
@@ -181,4 +202,13 @@ schema:
   mcp_enabled: "bool?"
   mcp_api_token: "password?"
   mcp_read_only: "bool?"
+  vector_sync_enabled: "bool?"
+  vector_query_enabled: "bool?"
+  vector_learn_lessons: "bool?"
+  vector_pg_host: "str?"
+  vector_pg_port: "port?"
+  vector_pg_user: "str?"
+  vector_pg_password: "password?"
+  vector_pg_database: "str?"
+  vector_embed_url: "str?"
 image: "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}"

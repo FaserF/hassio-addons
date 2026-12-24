@@ -14,6 +14,38 @@ from typing import Any
 
 from agy_android_updater import detect_cli_version, update_cli, update_headless
 
+try:
+    from os_updater import (
+        check_os_updates,
+        get_cached_os_updates_summary,
+        install_os_updates,
+        load_cached_os_updates,
+    )
+except ImportError:
+
+    def _os_upd_unavailable() -> dict[str, Any]:
+        return {
+            "ok": False,
+            "error": "os_updater_unavailable",
+            "pending_count": 0,
+            "installed_version": "Up to date",
+            "latest_version": "Up to date",
+            "updates": [],
+        }
+
+    def check_os_updates(*, force: bool = False) -> dict[str, Any]:
+        return _os_upd_unavailable()
+
+    def get_cached_os_updates_summary() -> dict[str, Any]:
+        return _os_upd_unavailable()
+
+    def install_os_updates() -> dict[str, Any]:
+        return _os_upd_unavailable()
+
+    def load_cached_os_updates() -> dict[str, Any]:
+        return _os_upd_unavailable()
+
+
 CONFIG_ENV = Path(os.environ.get("AGY_CONFIG_ENV", "/etc/agy-headless/config.env"))
 SETTINGS_JSON = Path.home() / ".gemini" / "antigravity-cli" / "settings.json"
 
@@ -190,6 +222,7 @@ def build_status_payload(install_root: Path, workspace_dir: Path) -> dict[str, A
         "power_profile": "normal" if bat.get("charging") else "power_save",
         "tos_status": "ok",
         "tos_healthy": True,
+        "os_updates": get_cached_os_updates_summary(),
     }
 
 
@@ -250,6 +283,9 @@ def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", po
             if path in ("/accounts/quotas", "/api/accounts/quotas"):
                 self._send_json({"ok": True, "tos_status": "ok", "accounts": [], "account_quotas": {}})
                 return
+            if path in ("/os-updates", "/api/os-updates"):
+                self._send_json({"ok": True, **load_cached_os_updates()})
+                return
             st = build_status_payload(install_root, workspace_dir)
             html = (
                 f"<h1>Antigravity Headless (Android 17 AVF)</h1>"
@@ -269,6 +305,14 @@ def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", po
                 return
             if path in ("/update-headless", "/api/update-headless", "/update"):
                 res = update_headless(install_root, apply=True)
+                self._send_json(res, 200 if res.get("ok") else 500)
+                return
+            if path in ("/os-updates/check", "/api/os-updates/check"):
+                res = check_os_updates(force=True)
+                self._send_json({"ok": bool(res.get("ok", True)), **res})
+                return
+            if path in ("/os-updates/install", "/api/os-updates/install"):
+                res = install_os_updates()
                 self._send_json(res, 200 if res.get("ok") else 500)
                 return
             if path == "/api/node/rename":

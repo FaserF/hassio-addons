@@ -40,6 +40,11 @@ on:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -47,6 +52,7 @@ jobs:
   sync-edge:
     name: 🔄 Sync Edge Branch
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     if: |
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'push' && !contains(join(github.event.commits.*.message, ' '), '[skip-edge]'))

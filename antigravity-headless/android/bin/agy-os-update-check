@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Daily OS package update check for Android 17+ AVF Debian nodes with battery guard."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+_SCRIPT_DIR = Path(__file__).resolve().parent
+for _cand in (str(_SCRIPT_DIR), "/opt/agy-headless/current/bin"):
+    if _cand not in sys.path:
+        sys.path.insert(0, _cand)
+
+from os_updater import check_os_updates  # noqa: E402
+
+MIN_BATTERY_PCT = 20
+
+
+def _should_defer_for_battery() -> tuple[bool, str]:
+    if not shutil.which("agy-phone"):
+        return False, ""
+    try:
+        proc = subprocess.run(
+            ["agy-phone", "info", "--json"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if proc.returncode != 0 or not proc.stdout.strip():
+            return False, ""
+        info = json.loads(proc.stdout)
+        pct = info.get("battery_pct")
+        charging = bool(info.get("charging"))
+        if isinstance(pct, (int, float)) and pct < MIN_BATTERY_PCT and not charging:
+            return True, f"battery={pct}% (not charging, threshold={MIN_BATTERY_PCT}%)"
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return False, ""
+    return False, ""
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Check OS, APT, pip, npm, and CLI tool updates")
+    parser.add_argument("--force", action="store_true", help="Ignore TTL cache and battery guard")
+    args = parser.parse_args(argv)
+    if not args.force:
+        defer, reason = _should_defer_for_battery()
+        if defer:
+            print(f"[agy-os-update-check] Deferred automatic check: {reason}")
+            return 0
+    result = check_os_updates(force=args.force)
+    print(json.dumps({"ok": True, "pending_count": result.get("pending_count", 0), "latest_version": result.get("latest_version")}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

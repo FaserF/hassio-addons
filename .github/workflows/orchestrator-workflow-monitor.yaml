@@ -55,6 +55,7 @@ jobs:
     name: 🔍 Lint Workflow Files
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: ⤵️ Check out code
         uses: actions/checkout@v7
@@ -90,6 +91,7 @@ jobs:
     name: ⏱️ Check Runner Minutes
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       BOT_APP_ID: ${{ secrets.BOT_APP_ID }}
       BOT_PRIVATE_KEY: ${{ secrets.BOT_PRIVATE_KEY }}
@@ -285,6 +287,7 @@ jobs:
       github.event_name == 'workflow_run' &&
       github.event.workflow_run.conclusion == 'failure'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: ⤵️ Check out code
         uses: actions/checkout@v7

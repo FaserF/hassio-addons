@@ -291,7 +291,7 @@ rm -f "${TMP_PAYLOAD}"
 
 # Atomic current symlink swap
 ln -sfn "${REL_DIR}" "${AGY_INSTALL_ROOT}/current"
-for _bin in agy-ctl agy-idle-watchdog agy-phone; do
+for _bin in agy-ctl agy-idle-watchdog agy-os-update-check agy-phone; do
 	if [[ -f "${AGY_INSTALL_ROOT}/current/bin/${_bin}" ]]; then
 		chmod +x "${AGY_INSTALL_ROOT}/current/bin/${_bin}"
 		ln -sfn "${AGY_INSTALL_ROOT}/current/bin/${_bin}" "/usr/local/bin/${_bin}" 2>/dev/null || true
@@ -332,7 +332,7 @@ if command -v systemctl >/dev/null 2>&1 && [[ "$(id -u)" -eq 0 && -d "${REL_DIR}
 	cp -f "${REL_DIR}/systemd/"* /etc/systemd/system/
 	systemctl daemon-reload >/dev/null 2>&1 || true
 	if [[ "${AGY_AUTO_START_ON_BOOT}" == "true" ]]; then
-		systemctl enable --now agy-remote.service agy-cluster-sync.service agy-idle-watchdog.timer >/dev/null 2>&1 || true
+		systemctl enable --now agy-remote.service agy-cluster-sync.service agy-idle-watchdog.timer agy-os-update-check.timer >/dev/null 2>&1 || true
 		if [[ "${AGY_WEB_UI_MODE}" == "socket" ]]; then
 			systemctl enable --now agy-webui.socket agy-ttyd.socket >/dev/null 2>&1 || true
 		elif [[ "${AGY_WEB_UI_MODE}" == "always" ]]; then
@@ -341,14 +341,14 @@ if command -v systemctl >/dev/null 2>&1 && [[ "$(id -u)" -eq 0 && -d "${REL_DIR}
 		cat >"${PROFILE_HOOK}" <<'EOF'
 # Opt-out auto-start hook for Android 17 AVF Debian Terminal
 if [ "${AGY_AUTO_START_ON_BOOT:-true}" = "true" ] && command -v systemctl >/dev/null 2>&1; then
-	systemctl is-active --quiet agy-remote.service 2>/dev/null || systemctl start agy-remote.service agy-cluster-sync.service agy-idle-watchdog.timer >/dev/null 2>&1 || true
+	systemctl is-active --quiet agy-remote.service 2>/dev/null || systemctl start agy-remote.service agy-cluster-sync.service agy-idle-watchdog.timer agy-os-update-check.timer >/dev/null 2>&1 || true
 fi
 EOF
 		chmod 644 "${PROFILE_HOOK}"
 		log_event OK "systemd units & Terminal auto-start enabled (web_ui_mode=${AGY_WEB_UI_MODE})"
 	else
 		rm -f "${PROFILE_HOOK}"
-		systemctl disable agy-remote.service agy-cluster-sync.service agy-idle-watchdog.timer >/dev/null 2>&1 || true
+		systemctl disable agy-remote.service agy-cluster-sync.service agy-idle-watchdog.timer agy-os-update-check.timer >/dev/null 2>&1 || true
 		log_event SKIP "Auto-start disabled (--no-auto-start / AGY_AUTO_START_ON_BOOT=false)"
 	fi
 fi

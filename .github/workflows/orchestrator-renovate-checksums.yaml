@@ -1,4 +1,4 @@
-﻿name: Orchestrator Renovate Checksums
+name: Orchestrator Renovate Checksums
 
 permissions:
   contents: write
@@ -27,6 +27,7 @@ jobs:
   update-checksums:
     name: 🔒 Update Binary Checksums
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # Only run on Renovate PRs
     if: github.actor == 'renovate[bot]'
     steps:

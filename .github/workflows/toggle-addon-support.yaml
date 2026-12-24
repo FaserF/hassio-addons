@@ -1,4 +1,4 @@
-﻿name: Toggle Addon Support
+name: Toggle Addon Support
 
 on:
   workflow_dispatch:
@@ -20,9 +20,15 @@ on:
         type: string
         default: 'deprecated by vendor'
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   toggle:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
       packages: write
