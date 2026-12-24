@@ -83,7 +83,7 @@ oidc_redirect_uri: ''
 oidc_scopes: openid profile email groups
 oidc_seamless_sso: true
 plugin_repos: []
-private_plugins_dir: /config/revera/private_plugins
+private_plugins_dir: /config/mediahub/private_plugins
 public_url: ''
 seerr_api_key: ''
 seerr_url: ''
