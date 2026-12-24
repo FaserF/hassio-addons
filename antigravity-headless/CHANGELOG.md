@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.6 (2026-12-24)
+
+### ✨ New Features
+
+- **antigravity-headless:** Add unified autonomous chat monitoring and auto-resume engine (`recovery_engine.py`) covering ACP/WebUI sessions, `tmux` sessions, and Scrum tasks with backoff (`30s / 120s / 300s`, max 3 retries), stall detection (`> 15 min`), `POST /api/recovery/action`, and deduplicated `recovery_status` escalations on Auth/ToS/destructive prompts or exhausted retries.
+
 ## 1.5.5 (2026-12-24)
 
 ### 🐛 Bug Fixes

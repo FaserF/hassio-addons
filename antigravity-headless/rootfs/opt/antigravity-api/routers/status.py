@@ -184,6 +184,11 @@ async def _collect_status_payload(request: Request) -> dict[str, Any]:
         else 0,
         "unfinished_tasks": unfinished,
         "auto_resume": resume_state,
+        "recovery_status": (
+            request.app.state.recovery_engine.status()
+            if getattr(request.app.state, "recovery_engine", None) is not None
+            else {}
+        ),
         "auto_switch_diagnostics": get_auto_switch_diagnostics(),
         "cluster_summary": cluster_summary,
         "context_plugin_available": bool(usage.get("available")),
@@ -423,6 +428,46 @@ async def api_auto_resume(request: Request) -> dict[str, Any]:
     enabled = bool((body or {}).get("enabled", True))
     res = await asyncio.to_thread(set_auto_resume_enabled, enabled)
     return {"ok": True, "auto_resume": bool(res)}
+
+
+@router.post("/api/recovery/action")
+async def api_recovery_action(request: Request) -> JSONResponse:
+    """Handle manual escalation actions (resume | switch | cancel) from HA/Telegram."""
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse({"ok": False, "error": "invalid_json"}, status_code=400)
+    eng = getattr(request.app.state, "recovery_engine", None)
+    if eng is None:
+        return JSONResponse({"ok": False, "error": "recovery_engine_unavailable"}, status_code=503)
+    session_id = str((body or {}).get("session_id") or "active").strip()
+    action = str((body or {}).get("action") or "").strip().lower()
+    res = eng.handle_manual_action(session_id, action)
+    if not res.get("ok"):
+        return JSONResponse(res, status_code=400)
+    if action in ("resume", "switch"):
+        from cluster_sync import select_best_account
+
+        acp = request.app.state.acp_client
+        snap = await asyncio.to_thread(get_cached_accounts_snapshot)
+
+        def _do_switch() -> dict[str, Any]:
+            sel = select_best_account(
+                list(snap.get("accounts") or []),
+                dict(snap.get("account_quotas") or {}),
+                snap.get("active_account"),
+            )
+            tgt = sel.get("recommended")
+            return switch_active_account(str(tgt)) if tgt else {"ok": False, "error": "no_candidate"}
+
+        run_res = await eng.execute_acp_resume(
+            acp,
+            session_id,
+            needs_switch=(action == "switch"),
+            switch_fn=_do_switch if action == "switch" else None,
+        )
+        res["execution"] = run_res
+    return JSONResponse(res)
 
 
 @router.post("/config/vector-sync")

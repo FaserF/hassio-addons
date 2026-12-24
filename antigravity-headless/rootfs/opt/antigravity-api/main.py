@@ -161,26 +161,58 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.quotanap_engine = quotanap_engine
     app.state.remote_gpu = remote_gpu
     app.state.goal_manager = goal_manager
+    from recovery_engine import RecoveryEngine
+
+    recovery_engine = RecoveryEngine()
     app.state.audit_log = audit_log
+    app.state.recovery_engine = recovery_engine
 
     async def _watchdog_tick() -> None:
         if not await asyncio.to_thread(is_auto_resume_enabled):
             return
-        if acp_client.is_running:
-            return
-        quota_state = await asyncio.to_thread(probe_all_accounts_quota)
-        if isinstance(quota_state, dict) and (
-            quota_state.get("quota_exhausted")
-            or str(quota_state.get("tos_status") or "").lower() in {"rate_limited", "tos_violation", "family_tos_ban"}
-        ):
-            return
         unfinished = await asyncio.to_thread(inspect_unfinished_tasks, CLI_DATA_DIR)
         if not isinstance(unfinished, dict):
             return
-        sid = unfinished.get("unfinished_task_id")
+        sid = str(unfinished.get("unfinished_task_id") or "").strip()
         age_min = unfinished.get("unfinished_task_age_minutes")
-        if sid and try_claim_resume(str(sid), age_min):
-            await asyncio.to_thread(resume_conversation, conv_id=str(sid), trigger="watchdog")
+        raw_reason = str(unfinished.get("unfinished_task_reason") or "").strip()
+        if not sid:
+            return
+        from recovery_engine import classify_failure
+
+        category = classify_failure(
+            raw_reason,
+            last_activity_age_sec=(float(age_min) * 60.0) if (acp_client.is_running and age_min is not None) else None,
+            stall_timeout_sec=recovery_engine.stall_timeout_sec,
+        )
+        if not category and not acp_client.is_running and age_min is not None and float(age_min) >= 2.0:
+            category = "transient_error"
+        if not category:
+            return
+        decision = recovery_engine.evaluate(sid, category, summary=raw_reason or category)
+        if decision["decision"] == "escalate":
+            esc = decision["escalation"]
+            await broadcast({"type": "recovery_escalation", "data": esc})
+            audit_log.record("recovery_escalation", "warn", esc)
+            return
+        if decision["decision"] != "retry":
+            return
+        needs_switch = bool(decision.get("needs_switch"))
+        if getattr(acp_client, "connected", False) or acp_client.is_running:
+            await recovery_engine.execute_acp_resume(
+                acp_client,
+                sid,
+                needs_switch=needs_switch,
+                switch_fn=(lambda: switch_active_account(str(select_best_account(
+                    list((get_cached_accounts_snapshot().get("accounts") or [])),
+                    dict((get_cached_accounts_snapshot().get("account_quotas") or {})),
+                    get_cached_accounts_snapshot().get("active_account"),
+                ).get("recommended") or ""))) if needs_switch else None,
+            )
+            audit_log.record("recovery_auto_resume", "ok", {"session_id": sid, "mode": "acp", "category": category})
+        elif try_claim_resume(sid, age_min):
+            await asyncio.to_thread(resume_conversation, conv_id=sid, trigger="watchdog")
+            audit_log.record("recovery_auto_resume", "ok", {"session_id": sid, "mode": "tmux", "category": category})
 
     local_cluster_state = {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT}
 
