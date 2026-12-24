@@ -203,7 +203,9 @@ def test_fts_spam_orphan_and_subagent_cleanup(tmp_path: Path) -> None:
         "step_count INTEGER, last_modified_time TEXT, workspace_uris TEXT, project_id TEXT, "
         "parent_conversation_id TEXT, non_top_level INTEGER, pinned INTEGER)"
     )
-    conn.execute("CREATE TABLE conversations_fts (conversation_id TEXT, chunk_index INTEGER, user_body TEXT, agent_body TEXT)")
+    conn.execute(
+        "CREATE TABLE conversations_fts (conversation_id TEXT, chunk_index INTEGER, user_body TEXT, agent_body TEXT)"
+    )
     conn.executemany(
         "INSERT INTO conversation_summaries VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         [
@@ -220,8 +222,13 @@ def test_fts_spam_orphan_and_subagent_cleanup(tmp_path: Path) -> None:
         (convs / f"{cid}.db").write_bytes(b"sqlite")
 
     cfg = CleanupConfig(
-        dry_run=False, older_than_days=0, delete_spam=True, delete_empty=True,
-        delete_orphans=True, delete_untitled_subagents=True, include_desktop_store=False,
+        dry_run=False,
+        older_than_days=0,
+        delete_spam=True,
+        delete_empty=True,
+        delete_orphans=True,
+        delete_untitled_subagents=True,
+        include_desktop_store=False,
     )
     res = run_cleanup(cli_dir, cfg)
     assert res["deleted"] == 3

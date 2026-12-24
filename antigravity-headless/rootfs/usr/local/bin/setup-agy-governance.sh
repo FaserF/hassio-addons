@@ -29,7 +29,7 @@ WORK_DIR="${AGY_WORK_DIR:-/homeassistant}"
 # Read Home Assistant add-on options when available
 if [ -f /data/options.json ] && command -v jq >/dev/null 2>&1; then
 	opt_bool() { jq -r --arg k "$1" --arg d "$2" 'if has($k) then (.[$k] | tostring) else $d end' /data/options.json 2>/dev/null || echo "$2"; }
-	opt_str()  { jq -r --arg k "$1" --arg d "$2" 'if has($k) and .[$k] != null then (.[$k] | tostring) else $d end' /data/options.json 2>/dev/null || echo "$2"; }
+	opt_str() { jq -r --arg k "$1" --arg d "$2" 'if has($k) and .[$k] != null then (.[$k] | tostring) else $d end' /data/options.json 2>/dev/null || echo "$2"; }
 	[ -z "${AGY_FASERF_SUITE:-}" ] && ENABLE_SUITE="$(opt_bool enable_agy_suite true)"
 	[ -z "${AGY_FASERF_THEME:-}" ] && ENABLE_THEME="$(opt_bool enable_faserf_theme true)"
 	[ -z "${AGY_FASERF_OFFLOAD:-}" ] && ENABLE_OFFLOAD="$(opt_bool enable_offload true)"

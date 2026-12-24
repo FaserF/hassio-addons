@@ -19,7 +19,8 @@ from urllib.parse import unquote
 logger = logging.getLogger("antigravity.session_cleanup")
 
 _SPAM_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
-    re.compile(p, re.IGNORECASE) for p in (
+    re.compile(p, re.IGNORECASE)
+    for p in (
         r"^\s*reply\s+with\s+(only\s+)?ok(\s+only)?[\.\!\s]*$",
         r"^\s*reply\s+ok[\.\!\s]*$",
         r"^\s*say\s+ok[\.\!\s]*$",
@@ -31,10 +32,26 @@ _SPAM_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
     )
 )
 
-_NON_REPO_DIRS = frozenset({
-    "", "root", "home", "ubuntu", "workspaces", "workspace", "github", "homeassistant",
-    "config", "media", "paseo", "users", "fabian", "opt", "docker", "stacks",
-})
+_NON_REPO_DIRS = frozenset(
+    {
+        "",
+        "root",
+        "home",
+        "ubuntu",
+        "workspaces",
+        "workspace",
+        "github",
+        "homeassistant",
+        "config",
+        "media",
+        "paseo",
+        "users",
+        "fabian",
+        "opt",
+        "docker",
+        "stacks",
+    }
+)
 
 
 @dataclass(slots=True)
@@ -167,14 +184,23 @@ def classify_conversation(
     repos = extract_repo_names(row.get("workspace_uris"))
     pinned = bool(row.get("pinned"))
 
-    if cfg.delete_spam and (is_spam_conversation(title, preview, steps) or (conn is not None and steps <= 4 and _is_fts_spam(conn, cid))):
+    if cfg.delete_spam and (
+        is_spam_conversation(title, preview, steps) or (conn is not None and steps <= 4 and _is_fts_spam(conn, cid))
+    ):
         return "spam", repos
 
     raw_ts = str(row.get("last_modified_time") or "").strip()
     dt = _parse_iso_dt(raw_ts)
     if (cfg.delete_spam or cfg.delete_empty) and steps <= 0 and (not raw_ts or raw_ts.startswith("0001-01-01")):
         return "spam", repos
-    if cfg.delete_empty and not pinned and steps <= 0 and dt is not None and empty_cutoff is not None and dt < empty_cutoff:
+    if (
+        cfg.delete_empty
+        and not pinned
+        and steps <= 0
+        and dt is not None
+        and empty_cutoff is not None
+        and dt < empty_cutoff
+    ):
         return "empty", repos
     if cfg.delete_orphans and not pinned and store_dir is not None and cid and not _has_conv_file(store_dir, cid):
         return "orphan", repos
@@ -274,13 +300,19 @@ def _ingest_chunk_pgvector(
         "cleanup_reason": reason,
     }
     payload_meta = {
-        "chunk_id": chunk_id, "source_type": "agy_chat_archive", "source_id": cid,
-        "title": str(row.get("title") or row.get("preview") or "")[:200], "content": digest, "metadata": metadata,
+        "chunk_id": chunk_id,
+        "source_type": "agy_chat_archive",
+        "source_id": cid,
+        "title": str(row.get("title") or row.get("preview") or "")[:200],
+        "content": digest,
+        "metadata": metadata,
     }
     if cfg.pg_ingest_url:
         req = urllib.request.Request(
-            cfg.pg_ingest_url, data=json.dumps(payload_meta).encode("utf-8"),
-            headers={"Content-Type": "application/json"}, method="POST",
+            cfg.pg_ingest_url,
+            data=json.dumps(payload_meta).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
         )
         try:
             with urllib.request.urlopen(req, timeout=20.0) as resp:
@@ -356,7 +388,9 @@ def _dir_size(path: Path) -> int:
 def _remove_conversation_files(base_dir: Path, cid: str, dry_run: bool) -> int:
     freed = 0
     targets = [
-        base_dir / "brain" / cid, base_dir / "presence" / cid, base_dir / "annotations" / f"{cid}.pbtxt",
+        base_dir / "brain" / cid,
+        base_dir / "presence" / cid,
+        base_dir / "annotations" / f"{cid}.pbtxt",
         *(base_dir / "conversations" / f"{cid}{e}" for e in (".db", ".db-shm", ".db-wal", ".pb", ".pbtxt")),
     ]
     for path in targets:

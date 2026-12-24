@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-24T21:36:24.251700",
+  "timestamp": "2026-12-24T23:45:40.639134",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -125,13 +125,6 @@
           "antigravity-headless/DOCS.md"
         ],
         "rootfs": [
-          "antigravity-headless/rootfs/opt/agy-fleet-plugin/agents/fleet-dispatcher.md",
-          "antigravity-headless/rootfs/opt/agy-fleet-plugin/plugin.json",
-          "antigravity-headless/rootfs/opt/agy-fleet-plugin/scripts/fleet_cli.py",
-          "antigravity-headless/rootfs/opt/agy-fleet-plugin/skills/a2a/SKILL.md",
-          "antigravity-headless/rootfs/opt/agy-fleet-plugin/skills/delegate/SKILL.md",
-          "antigravity-headless/rootfs/opt/agy-fleet-plugin/skills/fleet/SKILL.md",
-          "antigravity-headless/rootfs/opt/agy-fleet-plugin/skills/paseo/SKILL.md",
           "antigravity-headless/rootfs/opt/antigravity-api/a2a_core.py",
           "antigravity-headless/rootfs/opt/antigravity-api/account_events.py",
           "antigravity-headless/rootfs/opt/antigravity-api/account_switcher.py",

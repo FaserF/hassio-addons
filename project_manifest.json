@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-24T21:36:23.536604",
+  "timestamp": "2026-12-24T23:45:39.914792",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -1100,13 +1100,6 @@
     "antigravity-headless/rootfs/opt/design-skills/fix-layout-shift": ["CATALOG.md", "SKILL.md"],
     "antigravity-headless/rootfs/opt/design-skills/frontend-design": ["LICENSE.txt", "SKILL.md"],
     "antigravity-headless/rootfs/opt/design-skills/animate": ["RECIPES.md", "SKILL.md"],
-    "antigravity-headless/rootfs/opt/agy-fleet-plugin": ["plugin.json"],
-    "antigravity-headless/rootfs/opt/agy-fleet-plugin/agents": ["fleet-dispatcher.md"],
-    "antigravity-headless/rootfs/opt/agy-fleet-plugin/skills/paseo": ["SKILL.md"],
-    "antigravity-headless/rootfs/opt/agy-fleet-plugin/skills/delegate": ["SKILL.md"],
-    "antigravity-headless/rootfs/opt/agy-fleet-plugin/skills/fleet": ["SKILL.md"],
-    "antigravity-headless/rootfs/opt/agy-fleet-plugin/skills/a2a": ["SKILL.md"],
-    "antigravity-headless/rootfs/opt/agy-fleet-plugin/scripts": ["fleet_cli.py"],
     "antigravity-headless/rootfs/opt/antigravity-api": [
       "a2a_core.py",
       "account_events.py",

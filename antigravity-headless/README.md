@@ -53,11 +53,15 @@ config_sync_subpath: ''
 cpu_priority: low
 db_backend: auto
 enable_agx_relay: true
+enable_agy_suite: true
 enable_faserf_theme: true
+enable_fleet: true
 enable_ha_dev_instance: false
 enable_ha_harness: true
 enable_ha_mcp: true
 enable_model_bridge: false
+enable_offload: true
+enable_prompt_optimizer: false
 enable_safety_hooks: true
 enable_ssh_config_map: false
 enable_supervisor_helpers: true
@@ -104,6 +108,7 @@ quotanap_enabled: true
 quotanap_max_burn_rate_pct_hr: 75
 quotanap_max_session_weekly_pct: 15
 quotanap_max_turn_pct: 8
+relay_mode: 'off'
 repo_template_branch: main
 repo_template_url: https://github.com/FaserF/repo-template.git
 ssh_config_source_dir: ''
