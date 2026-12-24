@@ -1,5 +1,5 @@
 name: "Smart Home Launcher Hub"
-version: "2.0.0"
+version: "2.0.1"
 slug: "media-hub"
 image: ghcr.io/faserf/hassio-addons-media-hub-{arch}
 description: "Unified Smart Home Launcher Super-App Hub (Web PWA, Telegram Mini App, Media Hub, Cinema, Smart Home, TV Remote, Hermes AI & Webhooks)."

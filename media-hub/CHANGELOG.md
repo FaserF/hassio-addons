@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.0.1 (2026-12-24)
+
+### ✨ New Features
+
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+- **media-hub:** Redirect web Store UI to SmartHome Launcher Store ([#1640](https://github.com/FaserF/hassio-addons/issues/1640)) ([66fe76f4d](https://github.com/FaserF/hassio-addons/commit/66fe76f4d))
+- **mcp:** Add opt-in Streamable HTTP MCP servers to antigravity-headless and media-hub ([9f6f119a5](https://github.com/FaserF/hassio-addons/commit/9f6f119a5))
+
+### 🐛 Bug Fixes
+
+- **ci,docs:** Sync shared addon UI base, restore PHP <8.6 Renovate rule, and escape pipes in docs tables ([52cf5770f](https://github.com/FaserF/hassio-addons/commit/52cf5770f))
+
+### 🎨 UI / Translations
+
+- Sync shared sw-custom.js and ruff-format v8.8.0 scripts ([c72521262](https://github.com/FaserF/hassio-addons/commit/c72521262))
+
+### ♻️ Code Improvements
+
+- **media-hub:** Migrate ha-revera refs to ha-smarthome-launcher ([#1636](https://github.com/FaserF/hassio-addons/issues/1636)) ([ae11f0b14](https://github.com/FaserF/hassio-addons/commit/ae11f0b14))
+
+### 🔧 Maintenance
+
+- **deps:** Update dependency faserf-ha-templates to v8.5.1 ([#1635](https://github.com/FaserF/hassio-addons/issues/1635)) ([6bdd620ad](https://github.com/FaserF/hassio-addons/commit/6bdd620ad))
+
 ## 2.0.0 (2026-12-23)
 
 ### ✨ New Features
