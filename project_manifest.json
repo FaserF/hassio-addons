@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-24T08:48:39.567758",
+  "timestamp": "2026-12-24T13:01:12.493597",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -238,7 +238,7 @@
       "slug": "media-hub",
       "rel_path": "media-hub",
       "name": "Smart Home Launcher Hub",
-      "version": "2.0.1",
+      "version": "2.0.3",
       "description": "Unified Smart Home Launcher Super-App Hub (Web PWA, Telegram Mini App, Media Hub, Cinema, Smart Home, TV Remote, Hermes AI & Webhooks).",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-media-hub-{arch}",
@@ -1003,6 +1003,7 @@
       "build.yaml",
       "config.yaml"
     ],
+    "antigravity-headless/tests": ["test_agy_watchdog_locks.py"],
     "antigravity-headless/scripts": ["check_zero_docker_android.py", "compile_android_release.py"],
     "antigravity-headless/dist": ["agy-headless-android.sh"],
     "antigravity-headless/rootfs/opt/design-skills": ["THIRD_PARTY_NOTICES.md"],
