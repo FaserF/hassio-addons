@@ -90,6 +90,7 @@ seerr_url: ''
 session_inactivity_cleanup_days: 7
 telegram_allowed_user_id: ''
 telegram_bot_token: ''
+upstream_hub_url: ''
 ```
 
 ---
