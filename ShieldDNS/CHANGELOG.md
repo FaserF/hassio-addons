@@ -2,10 +2,33 @@
 
 ## 2.6.1 (2026-12-24)
 
+### ✨ New Features
+
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+- **addons:** Graduate 5 addons to stable, move epicgamesfree to .dev, sync v6.2 UI, fix whatsapp LID and antigravity cli_updater ([454277ac5](https://github.com/FaserF/hassio-addons/commit/454277ac5))
+- **shielddns:** Enable Force SSO and add OIDC user mapping/allowlist options ([906a4d2ee](https://github.com/FaserF/hassio-addons/commit/906a4d2ee))
+- **shielddns:** Expose ui_auth_mode and native OIDC SSO options in standalone addon ([e096f0d96](https://github.com/FaserF/hassio-addons/commit/e096f0d96))
+
 ### 🐛 Bug Fixes
 
-- **shielddns:** Bump ShieldDNS to `1.13.19` (fixes DNS UDP `TC=1` truncation on multi-record Google/Cloud Run responses, Smart BlockEngine-aware memory watchdog to eliminate load-shedding flapping, and expanded Google Home/Nest/Antigravity allowlist & false-positive fixes)
+- **shielddns:** Bump ShieldDNS to 1.13.19 (addon 2.6.1) ([ba99dd473](https://github.com/FaserF/hassio-addons/commit/ba99dd473))
+- **update:** Sync bash version normalizer fix from repo-template ([9218cea18](https://github.com/FaserF/hassio-addons/commit/9218cea18))
+- **update:** Source-safe integration installer honouring HA_CONFIG_ROOT ([7f977c526](https://github.com/FaserF/hassio-addons/commit/7f977c526))
 
+### 🎨 UI / Translations
+
+- **ui:** Modernize ShieldDNS endpoint & Trade Republic sunset card to FaserF v8 tokens ([df8bdc9f5](https://github.com/FaserF/hassio-addons/commit/df8bdc9f5))
+
+### ♻️ Code Improvements
+
+- **update:** Unify companion integration installer and release cache ([9e70ce66b](https://github.com/FaserF/hassio-addons/commit/9e70ce66b))
+- Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
+
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([40cf9440d](https://github.com/FaserF/hassio-addons/commit/40cf9440d))
+- **deps:** Update ghcr.io/hassio-addons/base docker tag to v22 ([#1597](https://github.com/FaserF/hassio-addons/issues/1597)) ([7ac59f742](https://github.com/FaserF/hassio-addons/commit/7ac59f742))
+- **deps:** Update dependency faserf/shielddns to v1.13.17 ([#1586](https://github.com/FaserF/hassio-addons/issues/1586)) ([3e07df8ab](https://github.com/FaserF/hassio-addons/commit/3e07df8ab))
 ## 2.6.0 (2026-12-17)
 
 ### ✨ New Features
