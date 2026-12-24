@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.8.2 (2026-12-24)
+
+### ✨ New Features
+
+- **aegisbot:** Expose aegis_node_role option (default standby) for PG19 leader lease ([cfcd86ab7](https://github.com/FaserF/hassio-addons/commit/cfcd86ab7))
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+- **aegisbot:** Add zero-token repo-template@v8 fallback for @faserf/* frontend install ([ac8235fb7](https://github.com/FaserF/hassio-addons/commit/ac8235fb7))
+- **aegisbot:** Enforce PostgreSQL+pgvector, OmniRoute cascades, and runtime fixes ([584db79f3](https://github.com/FaserF/hassio-addons/commit/584db79f3))
+
+### 🐛 Bug Fixes
+
+- **aegisbot,style:** Bump pydantic[email] to 2.14.4 for cp315-musllinux wheel and format python ([e17f47a31](https://github.com/FaserF/hassio-addons/commit/e17f47a31))
+- **update:** Sync bash version normalizer fix from repo-template ([9218cea18](https://github.com/FaserF/hassio-addons/commit/9218cea18))
+- **privacy:** Remove private tailnet IP/domain from AegisBot/translations/en.yaml ([db7f7b1db](https://github.com/FaserF/hassio-addons/commit/db7f7b1db))
+- **privacy:** Remove private tailnet IP/domain from AegisBot/translations/de.yaml ([d1f84c666](https://github.com/FaserF/hassio-addons/commit/d1f84c666))
+- **update:** Source-safe integration installer honouring HA_CONFIG_ROOT ([7f977c526](https://github.com/FaserF/hassio-addons/commit/7f977c526))
+
+### 📚 Documentation
+
+- **aegisbot:** Document DM workspace, offline cockpit, and 60d group vector analytics ([7d51bb634](https://github.com/FaserF/hassio-addons/commit/7d51bb634))
+- **aegisbot:** Replace credential-like placeholders in DOCS.md ([4a84eb3e1](https://github.com/FaserF/hassio-addons/commit/4a84eb3e1))
+
+### ♻️ Code Improvements
+
+- **update:** Unify companion integration installer and release cache ([9e70ce66b](https://github.com/FaserF/hassio-addons/commit/9e70ce66b))
+
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([8df6c7534](https://github.com/FaserF/hassio-addons/commit/8df6c7534))
+- **aegisbot:** Pin faserf-ai-core to v8.10.0 release wheel ([c54659218](https://github.com/FaserF/hassio-addons/commit/c54659218))
+- **aegisbot:** Remove obsolete outbound_blocked_chat_ids and add faserf-ai-core ([9608e6f25](https://github.com/FaserF/hassio-addons/commit/9608e6f25))
+- **ci,docs:** Switch HA dev live test to repo-template@v8 and update AegisBot docs ([0d96d7266](https://github.com/FaserF/hassio-addons/commit/0d96d7266))
+
 ## 0.8.1 (2026-12-23)
 
 ### ✨ New Features
