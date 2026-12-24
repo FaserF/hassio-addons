@@ -153,7 +153,7 @@ export function TvNowPlaying({
           <div className="mt-5 w-full max-w-md space-y-1.5">
             <div className="relative flex items-center">
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
-                <div className="h-full rounded-full bg-[#1ed760] transition-[width] duration-150" style={{ width: `${pct}%` }} />
+                <div className="h-full rounded-full bg-[var(--faserf-accent)] transition-[width] duration-150" style={{ width: `${pct}%` }} />
               </div>
               <input
                 type="range"
@@ -176,7 +176,7 @@ export function TvNowPlaying({
             <button
               data-tv-focusable="true"
               onClick={onToggleShuffle}
-              className={`tv-focus rounded-full p-3 ${shuffle ? "text-[#1ed760]" : "text-white/60"}`}
+              className={`tv-focus rounded-full p-3 ${shuffle ? "text-[var(--faserf-accent)]" : "text-white/60"}`}
             >
               <Shuffle className="h-5 w-5" />
             </button>
@@ -190,7 +190,7 @@ export function TvNowPlaying({
             <button
               data-tv-focusable="true"
               onClick={onTogglePlay}
-              className="tv-focus rounded-full bg-[#1ed760] p-5 text-black shadow-lg"
+              className="tv-focus rounded-full bg-[var(--faserf-accent)] p-5 text-black shadow-lg"
             >
               {isPlaying ? <Pause className="h-7 w-7" /> : <Play className="h-7 w-7 fill-current" />}
             </button>
@@ -204,14 +204,14 @@ export function TvNowPlaying({
             <button
               data-tv-focusable="true"
               onClick={onToggleRepeat}
-              className={`tv-focus rounded-full p-3 ${repeat ? "text-[#1ed760]" : "text-white/60"}`}
+              className={`tv-focus rounded-full p-3 ${repeat ? "text-[var(--faserf-accent)]" : "text-white/60"}`}
             >
               <Repeat className="h-5 w-5" />
             </button>
             <button
               data-tv-focusable="true"
               onClick={onToggleLike}
-              className={`tv-focus rounded-full p-3 ${liked ? "text-[#f43f72]" : "text-white/60"}`}
+              className={`tv-focus rounded-full p-3 ${liked ? "text-[var(--faserf-err)]" : "text-white/60"}`}
             >
               <Heart className={`h-5 w-5 ${liked ? "fill-current" : ""}`} />
             </button>
@@ -294,7 +294,7 @@ export function TvNowPlaying({
                     className="tv-focus flex w-full items-center justify-between rounded-2xl bg-white/[0.06] px-4 py-3 text-sm font-semibold hover:bg-white/[0.12]"
                   >
                     <span>{dev.name}</span>
-                    <Cast className="h-4 w-4 text-[#1ed760]" />
+                    <Cast className="h-4 w-4 text-[var(--faserf-accent)]" />
                   </button>
                 ))
               )}

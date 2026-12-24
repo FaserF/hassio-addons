@@ -59,7 +59,7 @@ export function DashboardView({ data, sessionId, onRefresh, onNotify, onConfirm,
           </h2>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-              connected ? "bg-[#00a884]/15 text-[#25d366]" : "bg-amber-500/15 text-amber-400"
+              connected ? "bg-[var(--faserf-accent-soft)] text-[var(--faserf-accent-strong)]" : "bg-[var(--faserf-warn-soft)] text-[var(--faserf-warn)]"
             }`}
           >
             {connected ? <CheckCircle2 className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
@@ -81,7 +81,7 @@ export function DashboardView({ data, sessionId, onRefresh, onNotify, onConfirm,
         )}
 
         {!connected && data?.currentQR && (
-          <div className="mb-4 flex flex-col items-center gap-2 rounded-2xl border border-[var(--faserf-glass-border)] bg-white p-4 text-[#0b141a]">
+          <div className="mb-4 flex flex-col items-center gap-2 rounded-2xl border border-[var(--faserf-glass-border)] bg-[var(--faserf-surface)] p-4 text-[var(--faserf-text)]">
             <div className="flex items-center gap-1.5 text-xs font-semibold">
               <QrCode className="h-4 w-4" />
               <span>{t("dashboard.scan_qr", "Scan QR with WhatsApp")}</span>

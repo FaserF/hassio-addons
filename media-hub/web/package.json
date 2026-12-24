@@ -10,11 +10,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@faserf/addon-ui": "^8.4.0",
-    "@faserf/pwa-core": "^8.4.0",
-    "@faserf/tokens": "^8.4.0",
-    "@faserf/ui-core": "^8.4.0",
-    "@faserf/update-client": "^8.4.0",
+    "@faserf/addon-ui": "^10.0.0",
+    "@faserf/pwa-core": "^10.0.0",
+    "@faserf/tokens": "^10.0.0",
+    "@faserf/ui-core": "^10.0.0",
+    "@faserf/update-client": "^10.0.0",
     "motion": "^15.0.3",
     "lucide-react": "^1.0.0",
     "react": "^19.0.0",

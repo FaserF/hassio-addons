@@ -219,7 +219,7 @@ export function MobileMiniPlayer({
       className="glass-pill relative flex items-center gap-2.5 overflow-hidden rounded-2xl p-2 pr-3"
     >
       <span
-        className="pointer-events-none absolute top-0 left-0 h-[2px] bg-[var(--revera-accent,#1ed760)] transition-[width] duration-300"
+        className="pointer-events-none absolute top-0 left-0 h-[2px] bg-[var(--revera-accent,var(--faserf-accent))] transition-[width] duration-300"
         style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
       />
       <button type="button" onClick={onExpand} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">

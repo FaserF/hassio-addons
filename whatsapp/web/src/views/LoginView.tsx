@@ -46,7 +46,7 @@ export function LoginView() {
     <div className="flex min-h-dvh items-center justify-center bg-[var(--faserf-surface-1)] p-4">
       <GlassCard className="w-full max-w-sm p-6">
         <div className="mb-5 flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#00a884]/20 text-[#25d366]">
+          <div className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--faserf-accent-soft)] text-[var(--faserf-accent-strong)]">
             <MessageCircle className="h-5 w-5" />
           </div>
           <div>
@@ -78,7 +78,7 @@ export function LoginView() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-xl bg-[#00a884] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+              className="min-h-[44px] w-full rounded-xl bg-[var(--faserf-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--faserf-on-accent)] disabled:opacity-60"
             >
               Send Code via WhatsApp
             </button>
@@ -102,7 +102,7 @@ export function LoginView() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-xl bg-[#00a884] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+              className="min-h-[44px] w-full rounded-xl bg-[var(--faserf-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--faserf-on-accent)] disabled:opacity-60"
             >
               Sign In
             </button>

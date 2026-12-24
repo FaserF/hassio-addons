@@ -9,8 +9,8 @@
   </head>
 
   <body>
-    <main class="container" role="main" aria-label="Trade Republic Finance Hub Companion">
-      <section class="sunset-card" role="region" aria-labelledby="sunset-heading">
+    <main class="container" aria-label="Trade Republic Finance Hub Companion">
+      <section class="sunset-card" aria-labelledby="sunset-heading">
         <div class="sunset-card__badge">Unified in Finance Hub</div>
         <h2 id="sunset-heading" class="sunset-card__title">This standalone add-on has moved to Finance Hub</h2>
         <p class="sunset-card__body">
@@ -21,8 +21,9 @@
           <a class="sunset-btn sunset-btn--secondary" href="https://github.com/FaserF/ha-finance-hub" target="_blank" rel="noopener noreferrer">Documentation &amp; Setup</a>
         </div>
       </section>
+
       <header class="header">
-        <div style="flex: 1; min-width: 0; margin-right: 0.75rem">
+        <div class="header-main">
           <h1 class="title"><span data-i18n="title">Trade Republic Session Provider</span></h1>
           <div class="version-pills">
             <a
@@ -55,7 +56,13 @@
             </a>
           </div>
         </div>
-        <div style="display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0">
+        <div class="header-controls">
+          <div class="theme-switcher" role="radiogroup" aria-label="Color theme">
+            <button type="button" class="theme-btn" role="radio" aria-checked="true" data-theme-opt="auto">Auto</button>
+            <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-opt="light">Light</button>
+            <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-opt="dark">Dark</button>
+            <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-opt="oled">OLED</button>
+          </div>
           <div class="lang-switcher" role="group" aria-label="Language switcher">
             <button type="button" class="lang-btn" id="lang-en" aria-label="Switch language to English" onclick="setLang('en')">EN</button>
             <button type="button" class="lang-btn" id="lang-de" aria-label="Sprache auf Deutsch wechseln" onclick="setLang('de')">DE</button>
@@ -74,209 +81,135 @@
         <summary class="companion-details__summary">Legacy Companion Login (Optional QR / Token Bridge)</summary>
         <div
           id="step-login"
-        class="{% if (is_logged_in and not last_error) or login_in_progress %}hidden{% endif %}"
-        style="margin-top: 1rem"
-      >
-        <div class="alert alert-info" style="text-align: left; margin-bottom: 1.25rem">
-          <b data-i18n="login_unified_title">📷 QR-Code Scan oder Zugangsdaten:</b><br />
-          <span data-i18n="login_unified_hint"
-            >Scanne den QR-Code mit deiner Trade Republic App. Solange du unten nichts eintippst, gilt der QR-Code. Alternativ kannst du dich darunter direkt per Telefonnummer &amp; PIN anmelden.</span
-          >
-        </div>
-
-        <div id="step-qr" style="text-align: center; margin-bottom: 1.25rem">
-          <div
-            id="qr-container"
-            style="
-              background: #ffffff;
-              padding: 0.75rem;
-              border-radius: 14px;
-              border: 1px solid rgba(255, 255, 255, 0.14);
-              display: inline-block;
-              margin: 0 auto;
-              box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-              min-width: 220px;
-              min-height: 220px;
-              position: relative;
-            "
-          >
-            <div
-              id="qr-loading"
-              style="
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                height: 220px;
-                width: 220px;
-                color: #1e293b;
-              "
+          class="step-panel{% if (is_logged_in and not last_error) or login_in_progress %} hidden{% endif %}"
+        >
+          <div class="alert alert-info text-left mb-md">
+            <b data-i18n="login_unified_title">QR-Code Scan or Credentials:</b><br />
+            <span data-i18n="login_unified_hint"
+              >Scan the QR code with your Trade Republic app. Alternatively, sign in below with your phone number and PIN.</span
             >
-              <div
-                style="
-                  width: 36px;
-                  height: 36px;
-                  border: 4px solid #cbd5e1;
-                  border-top-color: #3b82f6;
-                  border-radius: 50%;
-                  animation: spin 1s linear infinite;
-                  margin-bottom: 0.75rem;
-                "
-              ></div>
-              <span
-                data-i18n="qr_loading"
-                style="font-size: 0.85rem; color: #475569; font-weight: 500;"
-              >
-                Loading QR code...
+          </div>
+
+          <div id="step-qr" class="qr-section">
+            <div id="qr-container" class="qr-container">
+              <div id="qr-loading" class="qr-loading">
+                <div class="qr-spinner" aria-hidden="true"></div>
+                <span data-i18n="qr_loading" class="qr-loading-label">Loading QR code...</span>
+              </div>
+              <img id="qr-code-img" src="" alt="QR Code" class="qr-code-img" />
+            </div>
+            <div id="qr-unavailable-alert" class="alert alert-warning text-left mt-md hidden">
+              <span data-i18n="qr_not_available">
+                QR code login is currently not provided by Trade Republic. Please use the fields below to sign in with your phone number &amp; PIN.
               </span>
             </div>
-            <img
-              id="qr-code-img"
-              src=""
-              alt="QR Code"
-              style="width: 220px; height: 220px; display: none; margin: 0 auto; border-radius: 8px"
-            />
-          </div>
-          <div
-            id="qr-unavailable-alert"
-            class="alert alert-warning hidden"
-            style="margin-top: 1rem; text-align: left;"
-          >
-            ⚠️ <span data-i18n="qr_not_available">
-              QR code login is currently not provided by Trade Republic. Please use the fields below to sign in with your phone number &amp; PIN.
-            </span>
-          </div>
-          <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem; justify-content: center">
-            <button
-              type="button"
-              onclick="loadQRCode(true)"
-              class="btn-secondary"
-              style="margin-top: 0; width: auto; padding: 0.55rem 1rem;"
-            >
-              🔄 <span data-i18n="btn_refresh_qr">Reload QR Code</span>
-            </button>
-            <button
-              type="button"
-              onclick="checkSession()"
-              class="btn-primary"
-              style="margin-top: 0; background: #22c55e; width: auto; padding: 0.55rem 1rem;"
-            >
-              ✓ <span data-i18n="btn_check_qr">Check Status</span>
-            </button>
-          </div>
-        </div>
-
-        <div style="display: flex; align-items: center; margin: 1.5rem 0; text-align: center; color: var(--muted); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
-          <div style="flex: 1; border-bottom: 1px solid var(--border);"></div>
-          <span style="padding: 0 0.85rem;" data-i18n="divider_or_credentials">— ODER MIT TELEFONNUMMER &amp; PIN —</span>
-          <div style="flex: 1; border-bottom: 1px solid var(--border);"></div>
-        </div>
-
-        <form
-          onsubmit="
-            event.preventDefault();
-            submitLogin();
-          "
-        >
-          <div class="form-group">
-            <label for="phone" data-i18n="lbl_phone_input"
-              >Phone Number (international format, e.g. +491701234567, 0170...)</label
-            >
-            <input
-              type="tel"
-              id="phone"
-              data-i18n-ph="phone_placeholder"
-              placeholder="+491701234567"
-              inputmode="tel"
-              pattern="[+0-9]+"
-              autocomplete="tel"
-              value="{% if phone_number and phone_number != 'Not configured' %}{{ phone_number }}{% endif %}"
-              required
-            />
-          </div>
-          <div class="form-group">
-            <label for="pin" data-i18n="lbl_pin">PIN (4-6 digits)</label>
-            <input
-              type="password"
-              id="pin"
-              placeholder="••••"
-              inputmode="numeric"
-              pattern="[0-9]{4,6}"
-              autocomplete="current-password"
-              required
-            />
-          </div>
-          <button type="submit" data-i18n="btn_start_login">
-            Start Login &amp; Solve Challenge
-          </button>
-        </form>
-      </div>
-
-      <div
-        id="step-2fa"
-        class="{% if not login_in_progress %}hidden{% endif %}"
-        style="margin-top: 1rem"
-      >
-        <form
-          onsubmit="
-            event.preventDefault();
-            submit2FA();
-          "
-        >
-          <div class="alert alert-info">
-            <b data-i18n="twofa_title">Approval Required:</b><br />
-            <span data-i18n="twofa_step1"
-              >1. Open the Trade Republic app on your phone and tap Confirm.</span
-            ><br />
-            <span data-i18n="twofa_step2"
-              >2. If you received a 4-digit push code instead of an in-app prompt, enter it
-              below.</span
-            ><br />
-            <span data-i18n="twofa_step3"
-              >3. Once confirmed, your session will be transferred and kept alive permanently.</span
-            >
-            <div
-              style="
-                margin-top: 0.75rem;
-                padding-top: 0.5rem;
-                border-top: 1px solid rgba(255, 255, 255, 0.1);
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-              "
-            >
-              <span data-i18n="twofa_timer" style="font-size: 0.85rem; color: #cbd5e1"
-                >Time remaining to confirm:</span
-              >
-              <span
-                id="twofa-countdown"
-                style="font-family: monospace; font-weight: 700; font-size: 1.1rem; color: #fbbf24"
-                >02:00</span
-              >
+            <div class="action-row">
+              <button type="button" onclick="loadQRCode(true)" class="btn-secondary btn-auto">
+                <span data-i18n="btn_refresh_qr">Reload QR Code</span>
+              </button>
+              <button type="button" onclick="checkSession()" class="btn-success btn-auto">
+                <span data-i18n="btn_check_qr">Check Status</span>
+              </button>
             </div>
           </div>
-          <div class="form-group" style="margin-top: 1rem">
-            <label for="code" data-i18n="lbl_2fa_code"
-              >4-Digit Push Code (Optional — only if received via notification)</label
-            >
-            <input
-              type="text"
-              id="code"
-              placeholder="1234"
-              inputmode="numeric"
-              pattern="[0-9]{4}"
-              maxlength="4"
-              autocomplete="one-time-code"
-              style="letter-spacing: 0.3em; font-size: 1.1rem; font-weight: 700; text-align: center"
-            />
-          </div>
-          <button type="submit" style="background: #22c55e" data-i18n="btn_check_2fa">
-            ✓ Confirm / Check Approval
-          </button>
-        </form>
-      </div>
 
-      <div id="result" style="margin-top: 1.5rem; font-size: 0.9rem" role="status" aria-live="polite"></div>
+          <div class="divider-row">
+            <div class="divider-line"></div>
+            <span class="divider-text" data-i18n="divider_or_credentials">OR WITH PHONE NUMBER &amp; PIN</span>
+            <div class="divider-line"></div>
+          </div>
+
+          <form
+            onsubmit="
+              event.preventDefault();
+              submitLogin();
+            "
+          >
+            <div class="form-group">
+              <label for="phone" data-i18n="lbl_phone_input"
+                >Phone Number (international format, e.g. +491701234567)</label
+              >
+              <input
+                type="tel"
+                id="phone"
+                data-i18n-ph="phone_placeholder"
+                placeholder="+491701234567"
+                inputmode="tel"
+                pattern="[+0-9]+"
+                autocomplete="tel"
+                value="{% if phone_number and phone_number != 'Not configured' %}{{ phone_number }}{% endif %}"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="pin" data-i18n="lbl_pin">PIN (4-6 digits)</label>
+              <input
+                type="password"
+                id="pin"
+                placeholder="••••"
+                inputmode="numeric"
+                pattern="[0-9]{4,6}"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+            <button type="submit" data-i18n="btn_start_login">
+              Start Login &amp; Solve Challenge
+            </button>
+          </form>
+        </div>
+
+        <div
+          id="step-2fa"
+          class="step-panel{% if not login_in_progress %} hidden{% endif %}"
+        >
+          <form
+            onsubmit="
+              event.preventDefault();
+              submit2FA();
+            "
+          >
+            <div class="alert alert-info">
+              <b data-i18n="twofa_title">Approval Required:</b><br />
+              <span data-i18n="twofa_step1"
+                >1. Open the Trade Republic app on your phone and tap Confirm.</span
+              ><br />
+              <span data-i18n="twofa_step2"
+                >2. If you received a 4-digit push code instead of an in-app prompt, enter it
+                below.</span
+              ><br />
+              <span data-i18n="twofa_step3"
+                >3. Once confirmed, your session will be transferred and kept alive permanently.</span
+              >
+              <div class="twofa-timer-row">
+                <span data-i18n="twofa_timer" class="twofa-timer-label"
+                  >Time remaining to confirm:</span
+                >
+                <span id="twofa-countdown" class="twofa-countdown">02:00</span>
+              </div>
+            </div>
+            <div class="form-group mt-md">
+              <label for="code" data-i18n="lbl_2fa_code"
+                >4-Digit Push Code (Optional — only if received via notification)</label
+              >
+              <input
+                type="text"
+                id="code"
+                placeholder="1234"
+                inputmode="numeric"
+                pattern="[0-9]{4}"
+                maxlength="4"
+                autocomplete="one-time-code"
+                class="code-input"
+              />
+            </div>
+            <button type="submit" class="btn-success" data-i18n="btn_check_2fa">
+              Confirm / Check Approval
+            </button>
+          </form>
+        </div>
+
+        <div id="result" class="result-region" role="status" aria-live="polite"></div>
       </details>
     </main>
 

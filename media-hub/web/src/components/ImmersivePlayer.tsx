@@ -153,7 +153,7 @@ export function ImmersivePlayer({
                 onClick={onCast}
                 className="glass-panel flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10"
               >
-                <Cast className="h-4 w-4 text-[#1ed760]" /> Cast / AirPlay
+                <Cast className="h-4 w-4 text-[var(--faserf-accent)]" /> Cast / AirPlay
               </button>
             </div>
           </div>
@@ -198,7 +198,7 @@ export function ImmersivePlayer({
                   onClick={onToggleLike}
                   aria-label="Like track"
                   className={`shrink-0 rounded-full p-2.5 transition ${
-                    liked ? "text-[#f43f72]" : "text-white/50 hover:text-white"
+                    liked ? "text-[var(--faserf-err)]" : "text-white/50 hover:text-white"
                   }`}
                 >
                   <Heart className={`h-5 w-5 ${liked ? "fill-current" : ""}`} />
@@ -209,7 +209,7 @@ export function ImmersivePlayer({
               <div className="mt-5 w-full max-w-sm space-y-1.5 px-1">
                 <div className="relative flex items-center">
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
-                    <div className="h-full rounded-full bg-[#1ed760] transition-[width] duration-150" style={{ width: `${pct}%` }} />
+                    <div className="h-full rounded-full bg-[var(--faserf-accent)] transition-[width] duration-150" style={{ width: `${pct}%` }} />
                   </div>
                   <input
                     type="range"
@@ -234,7 +234,7 @@ export function ImmersivePlayer({
                   whileTap={{ scale: 0.88 }}
                   onClick={onToggleShuffle}
                   aria-label="Shuffle"
-                  className={`rounded-full p-2.5 transition ${shuffle ? "text-[#1ed760]" : "text-white/50 hover:text-white"}`}
+                  className={`rounded-full p-2.5 transition ${shuffle ? "text-[var(--faserf-accent)]" : "text-white/50 hover:text-white"}`}
                 >
                   <Shuffle className="h-4 w-4" />
                 </motion.button>
@@ -250,7 +250,7 @@ export function ImmersivePlayer({
                   whileTap={{ scale: 0.92 }}
                   onClick={onTogglePlay}
                   aria-label={isPlaying ? "Pause" : "Play"}
-                  className="rounded-full bg-[#1ed760] p-5 text-black shadow-xl shadow-emerald-500/30 hover:brightness-105"
+                  className="rounded-full bg-[var(--faserf-accent)] p-5 text-black shadow-xl shadow-emerald-500/30 hover:brightness-105"
                 >
                   {isPlaying ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6 fill-current" />}
                 </motion.button>
@@ -266,7 +266,7 @@ export function ImmersivePlayer({
                   whileTap={{ scale: 0.88 }}
                   onClick={onToggleRepeat}
                   aria-label="Repeat"
-                  className={`rounded-full p-2.5 transition ${repeat ? "text-[#1ed760]" : "text-white/50 hover:text-white"}`}
+                  className={`rounded-full p-2.5 transition ${repeat ? "text-[var(--faserf-accent)]" : "text-white/50 hover:text-white"}`}
                 >
                   <Repeat className="h-4 w-4" />
                 </motion.button>
@@ -283,7 +283,7 @@ export function ImmersivePlayer({
                   step={0.02}
                   value={volume}
                   onChange={(e) => onVolumeChange(Number(e.target.value))}
-                  className="h-1.5 flex-1 cursor-pointer accent-[#1ed760]"
+                  className="h-1.5 flex-1 cursor-pointer accent-[var(--faserf-accent)]"
                 />
               </div>
             </div>
@@ -304,7 +304,7 @@ export function ImmersivePlayer({
               )}
               <div className="glass-panel no-scrollbar max-h-64 overflow-y-auto rounded-3xl p-5">
                 <div className="mb-3 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1ed760]">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--faserf-accent)]">
                     <Sparkles className="h-3.5 w-3.5" /> Synced Lyrics
                   </div>
                   {romanizationLines.length > 0 && (
@@ -312,7 +312,7 @@ export function ImmersivePlayer({
                       type="button"
                       onClick={() => setShowRomanized((r) => !r)}
                       className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                        showRomanized ? "bg-[#1ed760] text-black" : "bg-white/10 text-white/75"
+                        showRomanized ? "bg-[var(--faserf-accent)] text-black" : "bg-white/10 text-white/75"
                       }`}
                     >
                       Romanize
@@ -361,7 +361,7 @@ export function ImmersivePlayer({
                           key={`${item.title}-${item.artist}-${idx}`}
                           value={item}
                           className={`flex cursor-grab items-center justify-between gap-2 rounded-2xl px-3 py-2 text-sm transition active:cursor-grabbing ${
-                            isCurrent ? "border border-[#1ed760]/40 bg-[#1ed760]/12" : "bg-white/5 hover:bg-white/10"
+                            isCurrent ? "border border-[var(--faserf-accent)]/40 bg-[var(--faserf-accent)]/12" : "bg-white/5 hover:bg-white/10"
                           }`}
                         >
                           <button
@@ -375,7 +375,7 @@ export function ImmersivePlayer({
                               className="h-8 w-8 shrink-0 rounded-lg object-cover"
                             />
                             <div className="min-w-0">
-                              <div className={`truncate font-medium ${isCurrent ? "text-[#1ed760]" : "text-zinc-200"}`}>
+                              <div className={`truncate font-medium ${isCurrent ? "text-[var(--faserf-accent)]" : "text-zinc-200"}`}>
                                 {item.title}
                               </div>
                               <div className="truncate text-xs text-zinc-400">{item.artist}</div>

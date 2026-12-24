@@ -90,7 +90,7 @@ export function TvLoginGate({ guestEnabled, onAuthenticated, onExitTv }: TvLogin
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#07070b] p-6 text-white">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--faserf-bg)] p-6 text-white">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(30,215,96,0.16),transparent_45%),radial-gradient(circle_at_bottom_right,rgba(56,189,248,0.14),transparent_45%)]" />
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -101,7 +101,7 @@ export function TvLoginGate({ guestEnabled, onAuthenticated, onExitTv }: TvLogin
         <div className="flex flex-col items-center gap-3">
           <div className="grid h-60 w-60 place-items-center overflow-hidden rounded-3xl bg-white p-3 shadow-2xl">
             {loading ? (
-              <NonLinearLoader size="md" label="Generating QR" className="[--faserf-accent:#1ed760]" />
+              <NonLinearLoader size="md" label="Generating QR" className="[--faserf-accent:var(--faserf-accent)]" />
             ) : session?.qr_png_base64 && !expired ? (
               <img
                 src={`data:image/png;base64,${session.qr_png_base64}`}
@@ -116,7 +116,7 @@ export function TvLoginGate({ guestEnabled, onAuthenticated, onExitTv }: TvLogin
             )}
           </div>
           {session?.user_code && !expired && (
-            <div className="rounded-xl border border-white/15 bg-black/50 px-4 py-1.5 font-mono text-lg font-bold tracking-[0.22em] text-[#1ed760]">
+            <div className="rounded-xl border border-white/15 bg-black/50 px-4 py-1.5 font-mono text-lg font-bold tracking-[0.22em] text-[var(--faserf-accent)]">
               {session.user_code}
             </div>
           )}
@@ -124,7 +124,7 @@ export function TvLoginGate({ guestEnabled, onAuthenticated, onExitTv }: TvLogin
 
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#1ed760]/20 text-[#1ed760]">
+            <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--faserf-accent)]/20 text-[var(--faserf-accent)]">
               <Tv className="h-6 w-6" />
             </div>
             <div>
@@ -141,7 +141,7 @@ export function TvLoginGate({ guestEnabled, onAuthenticated, onExitTv }: TvLogin
 
           {!expired && !loading && session && (
             <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-xs text-white/75">
-              <NonLinearLoader size="xs" label="Waiting" className="[--faserf-accent:#1ed760]" />
+              <NonLinearLoader size="xs" label="Waiting" className="[--faserf-accent:var(--faserf-accent)]" />
               <span>Waiting for approval on your phone…</span>
             </div>
           )}
@@ -161,7 +161,7 @@ export function TvLoginGate({ guestEnabled, onAuthenticated, onExitTv }: TvLogin
                 data-tv-focusable="true"
                 disabled={guestBusy}
                 onClick={() => void handleGuest()}
-                className="tv-focus inline-flex items-center gap-2 rounded-full bg-[#1ed760] px-5 py-2.5 text-sm font-bold text-black hover:brightness-105 disabled:opacity-60"
+                className="tv-focus inline-flex items-center gap-2 rounded-full bg-[var(--faserf-accent)] px-5 py-2.5 text-sm font-bold text-black hover:brightness-105 disabled:opacity-60"
               >
                 <UserCheck className="h-4 w-4" /> Continue as Guest
               </button>
@@ -218,7 +218,7 @@ export function TvPairApproveModal({ token, displayName, onApproved, onCancel }:
         animate={{ opacity: 1, scale: 1, y: 0 }}
         className="glass-panel w-full max-w-sm space-y-4 rounded-3xl border border-white/15 bg-white/[0.08] p-6 text-center text-white backdrop-blur-2xl"
       >
-        <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#1ed760]/20 text-[#1ed760]">
+        <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[var(--faserf-accent)]/20 text-[var(--faserf-accent)]">
           {done ? <CheckCircle2 className="h-7 w-7" /> : <Tv className="h-7 w-7" />}
         </div>
         <div>
@@ -247,7 +247,7 @@ export function TvPairApproveModal({ token, displayName, onApproved, onCancel }:
               type="button"
               disabled={busy}
               onClick={() => void approve()}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#1ed760] py-2.5 text-sm font-bold text-black hover:brightness-105 disabled:opacity-60"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--faserf-accent)] py-2.5 text-sm font-bold text-black hover:brightness-105 disabled:opacity-60"
             >
               {busy ? <NonLinearLoader size="xs" label="Approving" /> : <ShieldCheck className="h-4 w-4" />}
               Approve TV

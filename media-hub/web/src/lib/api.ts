@@ -166,7 +166,7 @@ export async function apiFetch<T = unknown>(path: string, init?: RequestInit): P
 }
 
 export async function extractDominantColors(imageUrl: string): Promise<[string, string, string]> {
-  const fallback: [string, string, string] = ["#1ed760", "#4f46e5", "#0ea5e9"];
+  const fallback: [string, string, string] = ["var(--faserf-accent)", "var(--faserf-info)", "var(--faserf-ok)"];
   if (!imageUrl || imageUrl.startsWith("icon.png")) return fallback;
   return new Promise((resolve) => {
     const img = new Image();

@@ -23,7 +23,7 @@ import { SettingsSystemTab } from "./SettingsSystemTab";
 
 export type SettingsSubTab = "appearance" | "playback" | "accounts" | "store" | "system";
 
-const ACCENT_PRESETS = ["#1ed760", "#4f46e5", "#f43f72", "#0ea5e9", "#f59e0b", "#a855f7"];
+const ACCENT_PRESETS = ["var(--faserf-accent)", "var(--faserf-info)", "var(--faserf-err)", "var(--faserf-ok)", "var(--faserf-warn)", "oklch(0.62 0.21 300)"];
 
 interface LinkedProviderStatus {
   connected: boolean;
@@ -152,7 +152,7 @@ export function SettingsView({
           />
           <SettingRow
             title="AMOLED Pure Black"
-            subtitle="True #000000 surfaces for OLED displays"
+            subtitle="True var(--faserf-bg) surfaces for OLED displays"
             right={
               <SettingToggle
                 checked={prefs.amoled_mode}
@@ -318,7 +318,7 @@ export function SettingsView({
                 onClick={onOpenLogin}
                 className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold hover:bg-white/15"
               >
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#1ed760]" /> Link Accounts
+                <CheckCircle2 className="h-3.5 w-3.5 text-[var(--faserf-accent)]" /> Link Accounts
               </button>
               <button
                 type="button"
@@ -341,10 +341,10 @@ export function SettingsView({
               type="button"
               onClick={() => onLinkProvider("spotify")}
               className={`glass-panel flex flex-col items-start gap-1 rounded-2xl p-4 text-left transition hover:bg-white/[0.08] ${
-                providers.spotify?.connected ? "border-[#1ed760]/40" : ""
+                providers.spotify?.connected ? "border-[var(--faserf-accent)]/40" : ""
               }`}
             >
-              <span className="text-sm font-bold text-[#1ed760]">
+              <span className="text-sm font-bold text-[var(--faserf-accent)]">
                 {providers.spotify?.connected ? "Spotify Linked" : "Connect Spotify"}
               </span>
               <span className="text-xs text-white/60">

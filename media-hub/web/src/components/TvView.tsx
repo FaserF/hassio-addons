@@ -135,7 +135,7 @@ export function TvView({
               <SkipBack className="h-4 w-4" />
             </span>
             <span
-              className="rounded-full bg-[#1ed760] p-3 text-black"
+              className="rounded-full bg-[var(--faserf-accent)] p-3 text-black"
               onClick={(e) => { e.stopPropagation(); onTogglePlay(); }}
             >
               {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current" />}
@@ -149,7 +149,7 @@ export function TvView({
     ) : null;
 
   return (
-    <div className="relative min-h-screen bg-[#07070b]">
+    <div className="relative min-h-screen bg-[var(--faserf-bg)]">
       <MeshBackdrop colors={colors} amoled={false} />
       <TvShell
         items={navItems}
@@ -211,7 +211,7 @@ export function TvView({
                   <button
                     data-tv-focusable="true"
                     onClick={() => void runSearch()}
-                    className="tv-focus flex items-center gap-2 rounded-2xl bg-[#1ed760] px-7 py-3.5 text-base font-bold text-black"
+                    className="tv-focus flex items-center gap-2 rounded-2xl bg-[var(--faserf-accent)] px-7 py-3.5 text-base font-bold text-black"
                   >
                     {searching && <NonLinearLoader size="xs" label="Searching" />} Search
                   </button>
@@ -282,7 +282,7 @@ export function TvView({
                         className="h-24 w-24 shrink-0 rounded-2xl object-cover shadow-2xl"
                       />
                       <div className="min-w-0">
-                        <div className="text-xs font-bold uppercase tracking-wider text-[#1ed760]">
+                        <div className="text-xs font-bold uppercase tracking-wider text-[var(--faserf-accent)]">
                           {track ? "Now Playing" : "Featured"}
                         </div>
                         <div className="truncate text-2xl font-bold">{heroTrack.title}</div>
@@ -295,7 +295,7 @@ export function TvView({
                         onPlayTrack(heroTrack);
                         setTab("now_playing");
                       }}
-                      className="tv-focus flex shrink-0 items-center gap-2 rounded-full bg-[#1ed760] px-6 py-3 text-sm font-bold text-black"
+                      className="tv-focus flex shrink-0 items-center gap-2 rounded-full bg-[var(--faserf-accent)] px-6 py-3 text-sm font-bold text-black"
                     >
                       <Play className="h-4 w-4 fill-current" /> Play Now
                     </button>
@@ -337,7 +337,7 @@ export function TvView({
                         onClick={() => setTab(card.go)}
                         className="tv-focus rounded-2xl bg-white/[0.06] p-5 text-left hover:bg-white/[0.12]"
                       >
-                        <div className="mb-3 grid h-12 w-12 place-items-center rounded-xl bg-[#1ed760]/15 text-[#1ed760]">
+                        <div className="mb-3 grid h-12 w-12 place-items-center rounded-xl bg-[var(--faserf-accent)]/15 text-[var(--faserf-accent)]">
                           <Disc3 className="h-6 w-6" />
                         </div>
                         <div className="text-base font-bold">{card.title}</div>

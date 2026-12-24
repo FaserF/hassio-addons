@@ -6,7 +6,7 @@ const VIEWPORT_META: Record<ShowcaseViewport, { label: string; frameClass: strin
   desktop: { label: "Desktop PWA", frameClass: "w-full max-w-5xl rounded-2xl" },
   mobile: { label: "Mobile Sheet", frameClass: "w-[390px] max-w-full rounded-[2rem]" },
   tv: { label: "10-Foot TV", frameClass: "w-full max-w-4xl aspect-video rounded-xl" },
-  ha_ingress: { label: "HA Ingress", frameClass: "w-full max-w-5xl rounded-xl border-l-[56px] border-l-[#18181b]" },
+  ha_ingress: { label: "HA Ingress", frameClass: "w-full max-w-5xl rounded-xl border-l-[56px] border-l-[var(--faserf-surface-2)]" },
 };
 
 export function ShowcaseViewportSwitcher({ children }: { children: ReactNode }) {

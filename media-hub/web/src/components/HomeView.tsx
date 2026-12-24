@@ -128,7 +128,7 @@ export function HomeView({
           {shelves.length === 0 && !dismissedCta && (
             <div className="glass-panel flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
               <button onClick={onOpenStore} className="flex flex-1 items-center gap-3 text-left">
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#1ed760]/15 text-[#1ed760]">
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--faserf-accent)]/15 text-[var(--faserf-accent)]">
                   <Sparkles className="h-4 w-4" />
                 </div>
                 <div>
@@ -209,7 +209,7 @@ export function HomeView({
                               <Disc3 className="h-10 w-10 text-white/40" />
                             </div>
                           )}
-                          <div className="absolute right-2.5 bottom-2.5 grid h-10 w-10 translate-y-1 place-items-center rounded-full bg-[#1ed760] text-black opacity-0 shadow-xl transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
+                          <div className="absolute right-2.5 bottom-2.5 grid h-10 w-10 translate-y-1 place-items-center rounded-full bg-[var(--faserf-accent)] text-black opacity-0 shadow-xl transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
                             <Play className="h-4 w-4 fill-current" />
                           </div>
                         </div>

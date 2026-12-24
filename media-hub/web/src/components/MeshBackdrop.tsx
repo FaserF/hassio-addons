@@ -10,7 +10,7 @@ export function MeshBackdrop({ colors, amoled }: Props) {
     return <div className="pointer-events-none fixed inset-0 z-0 bg-black" />;
   }
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#07070b]">
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[var(--faserf-bg)]">
       <motion.div
         className="gpu-layer absolute -top-1/4 -left-1/4 h-[80vmax] w-[80vmax] rounded-full opacity-45 blur-[110px]"
         animate={{

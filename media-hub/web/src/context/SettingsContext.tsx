@@ -6,7 +6,7 @@ export const DEFAULT_PREFS: UiPrefs = {
   audio_bitrate: "320k",
   crossfade_s: 4,
   amoled_mode: false,
-  accent_color: "#1ed760",
+  accent_color: "var(--faserf-accent)",
   glass_blur: 28,
   mesh_backdrop: true,
   density: "comfortable",

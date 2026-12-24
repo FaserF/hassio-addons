@@ -82,7 +82,7 @@ export function PlayerProvider({
   const [shuffle, setShuffle] = useState(false);
   const [repeat, setRepeat] = useState(false);
   const [liked, setLiked] = useState(false);
-  const [colors, setColors] = useState<[string, string, string]>(["#1ed760", "#4f46e5", "#0ea5e9"]);
+  const [colors, setColors] = useState<[string, string, string]>(["var(--faserf-accent)", "var(--faserf-info)", "var(--faserf-ok)"]);
   const [lyrics, setLyrics] = useState<string[]>([]);
   const [romanization, setRomanization] = useState<string[]>([]);
   const [trackInfo, setTrackInfo] = useState<TrackInfoEntry[]>([]);

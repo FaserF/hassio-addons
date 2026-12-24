@@ -95,7 +95,7 @@ export function ProfileSheet({
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-full bg-[#f43f72] text-base font-bold text-white">
+            <div className="grid h-11 w-11 place-items-center rounded-full bg-[var(--faserf-err)] text-base font-bold text-white">
               {(user?.display_name || "R").slice(0, 1).toUpperCase()}
             </div>
             <div>
@@ -128,7 +128,7 @@ export function ProfileSheet({
               }}
               className={`flex flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-left text-xs font-semibold ${
                 providers.spotify?.connected
-                  ? "bg-[#1ed760]/20 text-[#1ed760]"
+                  ? "bg-[var(--faserf-accent)]/20 text-[var(--faserf-accent)]"
                   : "bg-white/[0.08] text-white hover:bg-white/[0.14]"
               }`}
             >
@@ -145,7 +145,7 @@ export function ProfileSheet({
               }}
               className={`flex flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-left text-xs font-semibold ${
                 providers.youtube_music?.connected
-                  ? "bg-[#ff0033]/20 text-red-200"
+                  ? "bg-[var(--faserf-err)]/20 text-red-200"
                   : "bg-white/[0.08] text-white hover:bg-white/[0.14]"
               }`}
             >
@@ -165,7 +165,7 @@ export function ProfileSheet({
             }}
             className="flex items-center justify-center gap-2 rounded-2xl bg-white/[0.08] px-3 py-3 text-xs font-semibold hover:bg-white/[0.14]"
           >
-            <CheckCircle2 className="h-4 w-4 text-[#1ed760]" /> Link Accounts
+            <CheckCircle2 className="h-4 w-4 text-[var(--faserf-accent)]" /> Link Accounts
           </button>
           <button
             onClick={() => {
@@ -174,7 +174,7 @@ export function ProfileSheet({
             }}
             className="flex items-center justify-center gap-2 rounded-2xl bg-white/[0.08] px-3 py-3 text-xs font-semibold hover:bg-white/[0.14]"
           >
-            <Store className="h-4 w-4 text-[#1ed760]" /> Launcher Store
+            <Store className="h-4 w-4 text-[var(--faserf-accent)]" /> Launcher Store
           </button>
           <button
             onClick={() => {
@@ -219,7 +219,7 @@ export function ProfileSheet({
             <span className="truncate text-white/80">{sessionUrl}</span>
             <button
               onClick={() => navigator.clipboard.writeText(sessionUrl)}
-              className="flex shrink-0 items-center gap-1 rounded-full bg-[#1ed760] px-3 py-1 font-bold text-black"
+              className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--faserf-accent)] px-3 py-1 font-bold text-black"
             >
               <Copy className="h-3 w-3" /> Copy
             </button>
@@ -231,7 +231,7 @@ export function ProfileSheet({
             <span
               key={cap.key}
               className={`rounded-full px-2.5 py-1 text-[10px] font-medium ${
-                cap.active ? "bg-[#1ed760]/15 text-[#1ed760]" : "bg-white/[0.07] text-white/45"
+                cap.active ? "bg-[var(--faserf-accent)]/15 text-[var(--faserf-accent)]" : "bg-white/[0.07] text-white/45"
               }`}
             >
               {cap.label}: {cap.active ? "Ready" : "Off"}

@@ -71,7 +71,7 @@ export function LauncherStoreRedirectCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3.5">
-          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#1ed760]/15 text-[#1ed760]">
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[var(--faserf-accent)]/15 text-[var(--faserf-accent)]">
             <Store className="h-5 w-5" />
           </div>
           <div className="space-y-1">
@@ -88,7 +88,7 @@ export function LauncherStoreRedirectCard({
         <div className="flex flex-wrap items-center gap-2">
           <span
             data-testid="active-audio-extensions-badge"
-            className="inline-flex items-center rounded-full border border-[#1ed760]/30 bg-[#1ed760]/15 px-3 py-1 text-xs font-semibold text-[#1ed760]"
+            className="inline-flex items-center rounded-full border border-[var(--faserf-accent)]/30 bg-[var(--faserf-accent)]/15 px-3 py-1 text-xs font-semibold text-[var(--faserf-accent)]"
           >
             {activeCount} active audio extension{activeCount === 1 ? "" : "s"}
           </span>
@@ -103,7 +103,7 @@ export function LauncherStoreRedirectCard({
       <div className="flex flex-wrap items-center gap-2.5">
         <a
           href={LAUNCHER_STORE_URI}
-          className="inline-flex items-center gap-2 rounded-full bg-[#1ed760] px-4 py-2.5 text-xs font-bold text-black transition hover:brightness-105 active:scale-[0.98] sm:text-sm"
+          className="inline-flex items-center gap-2 rounded-full bg-[var(--faserf-accent)] px-4 py-2.5 text-xs font-bold text-black transition hover:brightness-105 active:scale-[0.98] sm:text-sm"
         >
           <Store className="h-4 w-4" />
           Open SmartHome Launcher Store
@@ -133,7 +133,7 @@ export function LauncherStoreRedirectCard({
       {statusMessage && (
         <div
           role="status"
-          className="rounded-2xl border border-[#1ed760]/25 bg-[#1ed760]/10 px-3.5 py-2.5 text-xs text-[#9ef5bb]"
+          className="rounded-2xl border border-[var(--faserf-accent)]/25 bg-[var(--faserf-accent)]/10 px-3.5 py-2.5 text-xs text-[var(--faserf-ok)]"
         >
           {statusMessage}
         </div>

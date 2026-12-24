@@ -361,7 +361,7 @@ export function ProviderLoginModal({
               <button
                 disabled={busyProvider !== null}
                 onClick={() => startProviderLogin("spotify")}
-                className="revera-spring flex w-full items-center justify-center gap-2.5 rounded-full bg-[#1ed760] px-5 py-3.5 text-sm font-bold text-black hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+                className="revera-spring flex w-full items-center justify-center gap-2.5 rounded-full bg-[var(--faserf-accent)] px-5 py-3.5 text-sm font-bold text-black hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
               >
                 {busyProvider === "spotify" ? <NonLinearLoader size="xs" label="Connecting" /> : <ShieldCheck className="h-4 w-4" />}
                 Continue with Spotify
@@ -375,7 +375,7 @@ export function ProviderLoginModal({
                 {busyProvider === "youtube_music" ? (
                   <NonLinearLoader size="xs" label="Connecting" />
                 ) : (
-                  <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#ff0033]" />
+                  <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--faserf-err)]" />
                 )}
                 Continue with YouTube Music
               </button>

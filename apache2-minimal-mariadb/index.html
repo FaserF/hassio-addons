@@ -3,247 +3,276 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Apache2 - Home Assistant App</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <title>Apache2 Minimal + MariaDB - Home Assistant App</title>
     <style>
       :root {
-        --primary: #ef4444;
-        --primary-dark: #b91c1c;
-        --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-        --glass-bg: rgba(255, 255, 255, 0.03);
-        --glass-border: rgba(255, 255, 255, 0.1);
-        --glass-blur: blur(12px);
-        --text: #f8fafc;
-        --text-muted: #94a3b8;
+        color-scheme: light dark;
+        --faserf-bg: light-dark(oklch(0.985 0 0), oklch(0.141 0.005 286));
+        --faserf-surface: light-dark(oklch(1 0 0), oklch(0.178 0.006 286));
+        --faserf-surface-2: light-dark(oklch(0.967 0.002 286), oklch(0.21 0.006 286));
+        --faserf-surface-3: light-dark(oklch(0.92 0.004 286), oklch(0.256 0.008 286));
+        --faserf-border: light-dark(oklch(0.141 0.005 286 / 0.12), oklch(1 0 0 / 0.12));
+        --faserf-border-strong: light-dark(oklch(0.141 0.005 286 / 0.46), oklch(1 0 0 / 0.38));
+        --faserf-text: light-dark(oklch(0.141 0.005 286), oklch(0.985 0 0));
+        --faserf-text-muted: light-dark(oklch(0.442 0.015 286), oklch(0.712 0.012 286));
+        --faserf-accent: light-dark(oklch(0.52 0.19 25), oklch(0.68 0.19 25));
+        --faserf-accent-soft: color-mix(in oklch, var(--faserf-accent) 14%, transparent);
+        --faserf-on-accent: oklch(0.99 0 0);
+        --faserf-ok: light-dark(oklch(0.42 0.14 150), oklch(0.74 0.16 150));
+        --faserf-ok-soft: color-mix(in oklch, var(--faserf-ok) 14%, transparent);
+        --faserf-focus-ring: light-dark(oklch(0.46 0.19 25), oklch(0.74 0.17 25));
+        --faserf-font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --faserf-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --faserf-tap-min: 44px;
+        --faserf-spring: cubic-bezier(0.22, 1, 0.36, 1);
       }
 
-      * {
-        margin: 0;
-        padding: 0;
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+
+      :root[data-theme="oled"] {
+        color-scheme: dark;
+        --faserf-bg: oklch(0 0 0);
+        --faserf-surface: oklch(0.08 0.002 286);
+        --faserf-surface-2: oklch(0.13 0.004 286);
+        --faserf-surface-3: oklch(0.18 0.006 286);
+        --faserf-border: oklch(1 0 0 / 0.16);
+        --faserf-border-strong: oklch(1 0 0 / 0.44);
+      }
+
+      *,
+      *::before,
+      *::after {
         box-sizing: border-box;
       }
 
       body {
-        font-family: 'Outfit', sans-serif;
-        background: var(--bg-gradient);
-        background-attachment: fixed;
-        color: var(--text);
-        min-height: 100vh;
+        margin: 0;
+        min-height: 100dvh;
+        font-family: var(--faserf-font-sans);
+        background: var(--faserf-bg);
+        color: var(--faserf-text);
+        line-height: 1.55;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 2rem;
-        line-height: 1.6;
+        padding: clamp(1rem, 3vw, 2rem);
       }
 
       .container {
-        max-width: 900px;
         width: 100%;
+        max-width: 920px;
         display: flex;
         flex-direction: column;
-        gap: 2rem;
-        animation: fadeIn 0.8s ease-out;
+        gap: 1.25rem;
+        animation: fadeIn 280ms var(--faserf-spring);
       }
 
       @keyframes fadeIn {
         from {
           opacity: 0;
-          transform: translateY(20px);
+          transform: translateY(10px);
         }
-
         to {
           opacity: 1;
           transform: translateY(0);
         }
       }
 
-      .glass {
-        background: var(--glass-bg);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        border: 1px solid var(--glass-border);
-        border-radius: 24px;
-        padding: 2.5rem;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      .panel {
+        background: var(--faserf-surface);
+        border: 1px solid var(--faserf-border);
+        border-radius: 18px;
+        padding: clamp(1.25rem, 3vw, 2rem);
       }
 
       .header {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 2rem;
+        gap: 1rem;
       }
 
       .header-content h1 {
-        font-size: 3rem;
+        margin: 0 0 0.25rem;
+        font-size: clamp(1.75rem, 4vw, 2.5rem);
         font-weight: 700;
-        background: linear-gradient(to right, #fff, #94a3b8);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin-bottom: 0.5rem;
+        letter-spacing: -0.02em;
       }
 
       .header-content p {
-        color: var(--text-muted);
-        font-size: 1.25rem;
-        font-weight: 300;
+        margin: 0;
+        color: var(--faserf-text-muted);
+        font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+      }
+
+      .header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .theme-group {
+        display: inline-flex;
+        background: var(--faserf-surface-2);
+        border: 1px solid var(--faserf-border);
+        border-radius: 10px;
+        padding: 0.2rem;
+        gap: 0.15rem;
+      }
+
+      .theme-btn {
+        min-height: var(--faserf-tap-min);
+        min-width: var(--faserf-tap-min);
+        padding: 0 0.65rem;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--faserf-text-muted);
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 150ms ease, color 150ms ease;
+      }
+
+      .theme-btn[aria-checked="true"] {
+        background: var(--faserf-surface);
+        color: var(--faserf-text);
+        box-shadow: 0 1px 2px oklch(0 0 0 / 0.16);
       }
 
       .status-badge {
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        gap: 0.75rem;
-        background: rgba(34, 197, 94, 0.1);
-        border: 1px solid rgba(34, 197, 94, 0.2);
-        padding: 0.75rem 1.5rem;
-        border-radius: 100px;
-        color: #4ade80;
-        font-weight: 600;
-        font-size: 0.9rem;
+        gap: 0.5rem;
+        min-height: var(--faserf-tap-min);
+        padding: 0 1rem;
+        border-radius: 999px;
+        background: var(--faserf-ok-soft);
+        border: 1px solid color-mix(in oklch, var(--faserf-ok) 35%, transparent);
+        color: var(--faserf-ok);
+        font-size: 0.85rem;
+        font-weight: 700;
         white-space: nowrap;
       }
 
       .status-dot {
-        width: 10px;
-        height: 10px;
-        background: #22c55e;
+        width: 8px;
+        height: 8px;
         border-radius: 50%;
-        box-shadow: 0 0 12px #22c55e;
-        animation: pulse 2s infinite;
-      }
-
-      @keyframes pulse {
-        0% {
-          transform: scale(0.95);
-          box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
-        }
-
-        70% {
-          transform: scale(1);
-          box-shadow: 0 0 0 10px rgba(34, 197, 94, 0);
-        }
-
-        100% {
-          transform: scale(0.95);
-          box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
-        }
+        background: var(--faserf-ok);
       }
 
       .grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 1.5rem;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 1rem;
       }
 
       .card {
-        background: rgba(255, 255, 255, 0.02);
-        border: 1px solid var(--glass-border);
-        padding: 1.5rem;
-        border-radius: 20px;
-        transition: all 0.3s ease;
-      }
-
-      .card:hover {
-        background: rgba(255, 255, 255, 0.05);
-        transform: translateY(-4px);
-        border-color: rgba(255, 255, 255, 0.2);
+        background: var(--faserf-surface);
+        border: 1px solid var(--faserf-border);
+        border-radius: 14px;
+        padding: 1.15rem 1.25rem;
       }
 
       .card-label {
         font-size: 0.75rem;
         text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: var(--text-muted);
-        margin-bottom: 0.5rem;
+        letter-spacing: 0.08em;
+        color: var(--faserf-text-muted);
+        margin-bottom: 0.35rem;
         font-weight: 600;
       }
 
       .card-value {
-        font-size: 1.5rem;
-        font-weight: 600;
-        color: #fff;
+        font-size: clamp(1.2rem, 2.2vw, 1.45rem);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
       }
 
       .content-section {
         display: flex;
         flex-direction: column;
-        gap: 1.5rem;
+        gap: 1rem;
       }
 
       .content-section h2 {
-        font-size: 1.75rem;
-        color: var(--primary);
-        font-weight: 600;
+        margin: 0;
+        font-size: clamp(1.15rem, 2vw, 1.4rem);
+        color: var(--faserf-accent);
       }
 
       .content-section p {
-        color: var(--text-muted);
-        font-size: 1.1rem;
+        margin: 0;
+        color: var(--faserf-text-muted);
       }
 
       .code-box {
-        background: rgba(0, 0, 0, 0.3);
-        padding: 1rem 1.5rem;
-        border-radius: 12px;
-        font-family: 'Courier New', monospace;
-        color: var(--primary);
-        border: 1px solid rgba(239, 68, 68, 0.2);
         display: inline-block;
+        background: var(--faserf-surface-2);
+        border: 1px solid var(--faserf-border-strong);
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        font-family: var(--faserf-font-mono);
+        font-size: 0.92rem;
+        color: var(--faserf-accent);
+        overflow-wrap: anywhere;
       }
 
       .links-grid {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1rem;
-        margin-top: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 0.75rem;
       }
 
       .btn {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 0.75rem;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid var(--glass-border);
-        padding: 1rem;
-        border-radius: 16px;
-        color: #fff;
+        min-height: var(--faserf-tap-min);
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        background: var(--faserf-surface-2);
+        border: 1px solid var(--faserf-border-strong);
+        color: var(--faserf-text);
         text-decoration: none;
         font-weight: 600;
-        transition: all 0.3s ease;
+        transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
       }
 
       .btn:hover {
-        background: var(--primary);
-        border-color: var(--primary);
-        transform: scale(1.02);
+        background: var(--faserf-accent);
+        border-color: var(--faserf-accent);
+        color: var(--faserf-on-accent);
+      }
+
+      .theme-btn:focus-visible,
+      .btn:focus-visible {
+        outline: 2px solid var(--faserf-focus-ring);
+        outline-offset: 2px;
       }
 
       .footer {
         text-align: center;
-        color: var(--text-muted);
-        font-size: 0.875rem;
-        margin-top: 1rem;
+        color: var(--faserf-text-muted);
+        font-size: 0.85rem;
       }
 
-      @media (max-width: 768px) {
-        .grid,
-        .links-grid {
-          grid-template-columns: 1fr;
-        }
-
-        .header {
-          flex-direction: column;
-          align-items: flex-start;
-        }
-
-        .header-content h1 {
-          font-size: 2.25rem;
+      @media (prefers-reduced-motion: reduce) {
+        .container,
+        .theme-btn,
+        .btn {
+          animation: none;
+          transition: none;
         }
       }
     </style>
@@ -251,37 +280,45 @@
 
   <body>
     <div class="container">
-      <header class="glass header">
+      <header class="panel header">
         <div class="header-content">
-          <h1>Apache2</h1>
+          <h1>Apache2 Minimal + MariaDB</h1>
           <p>Welcome to your web server</p>
         </div>
-        <div class="status-badge">
-          <div class="status-dot"></div>
-          SERVER RUNNING
+        <div class="header-actions">
+          <div class="theme-group" role="radiogroup" aria-label="Color theme">
+            <button type="button" class="theme-btn" role="radio" aria-checked="true" data-theme-opt="auto">Auto</button>
+            <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-opt="light">Light</button>
+            <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-opt="dark">Dark</button>
+            <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-opt="oled">OLED</button>
+          </div>
+          <div class="status-badge" role="status">
+            <span class="status-dot" aria-hidden="true"></span>
+            SERVER RUNNING
+          </div>
         </div>
       </header>
 
-      <section class="grid">
-        <div class="card glass">
+      <section class="grid" aria-label="Server metrics">
+        <div class="card">
           <div class="card-label">Server Type</div>
           <div class="card-value">Apache</div>
         </div>
-        <div class="card glass">
+        <div class="card">
           <div class="card-label">Version</div>
           <div class="card-value" id="apache-version">2.4.x</div>
         </div>
-        <div class="card glass">
+        <div class="card">
           <div class="card-label">Page Loaded</div>
           <div class="card-value" id="server-uptime">0s</div>
         </div>
-        <div class="card glass">
+        <div class="card">
           <div class="card-label">Load Time</div>
           <div class="card-value" id="load-time">0ms</div>
         </div>
       </section>
 
-      <main class="glass content-section">
+      <main class="panel content-section">
         <h2>Success!</h2>
         <p>
           The Apache HTTP server is working correctly. This is a placeholder page displayed because
@@ -292,32 +329,64 @@
           files:
         </p>
         <div>
-          <span class="code-box" id="doc-root">/share/htdocs</span>
+          <span class="code-box" id="doc-root">/share/apache2</span>
         </div>
 
-        <h2 style="margin-top: 1rem">Quick Links</h2>
+        <h2>Quick Links</h2>
         <div class="links-grid">
-          <a href="https://github.com/FaserF/hassio-addons" target="_blank" class="btn">
+          <a href="https://github.com/FaserF/hassio-addons" target="_blank" rel="noopener noreferrer" class="btn">
             Repository
           </a>
-          <a
-            href="https://github.com/FaserF/hassio-addons/tree/master/apache2"
-            target="_blank"
-            class="btn"
-          >
+          <a href="https://github.com/FaserF/hassio-addons/tree/master/apache2-minimal-mariadb" target="_blank" rel="noopener noreferrer" class="btn">
             Documentation
           </a>
-          <a href="https://github.com/FaserF/hassio-addons/issues" target="_blank" class="btn">
+          <a href="https://github.com/FaserF/hassio-addons/issues" target="_blank" rel="noopener noreferrer" class="btn">
             Support
           </a>
         </div>
       </main>
 
-      <footer class="footer">Apache2 Home Assistant App by FaserF</footer>
+      <footer class="footer">Apache2 Minimal + MariaDB Home Assistant App by FaserF</footer>
     </div>
 
     <script>
-      // Try to get Apache version from server headers
+      (function () {
+        const root = document.documentElement;
+        const buttons = Array.from(document.querySelectorAll('[data-theme-opt]'));
+        function applyTheme(theme) {
+          if (theme === 'auto') root.removeAttribute('data-theme');
+          else root.setAttribute('data-theme', theme);
+          buttons.forEach((btn) => {
+            const active = btn.getAttribute('data-theme-opt') === theme;
+            btn.setAttribute('aria-checked', String(active));
+            btn.setAttribute('tabindex', active ? '0' : '-1');
+          });
+          try {
+            localStorage.setItem('faserf-theme', theme);
+          } catch {}
+        }
+        let saved = 'auto';
+        try {
+          const val = localStorage.getItem('faserf-theme');
+          if (val && ['auto', 'light', 'dark', 'oled'].includes(val)) saved = val;
+        } catch {}
+        applyTheme(saved);
+        buttons.forEach((btn, idx) => {
+          btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-opt')));
+          btn.addEventListener('keydown', (ev) => {
+            let next = idx;
+            if (ev.key === 'ArrowRight') next = (idx + 1) % buttons.length;
+            else if (ev.key === 'ArrowLeft') next = (idx - 1 + buttons.length) % buttons.length;
+            else if (ev.key === 'Home') next = 0;
+            else if (ev.key === 'End') next = buttons.length - 1;
+            else return;
+            ev.preventDefault();
+            buttons[next].focus();
+            applyTheme(buttons[next].getAttribute('data-theme-opt'));
+          });
+        });
+      })();
+
       fetch(window.location.href, { method: 'HEAD' })
         .then((response) => {
           const server = response.headers.get('server');
@@ -329,13 +398,10 @@
         })
         .catch(() => {});
 
-      // Set local document root based on presumed config
-      const path = window.location.pathname;
-      if (path.includes('apache2-minimal')) {
+      if (window.location.pathname.includes('apache2-minimal')) {
         document.getElementById('doc-root').textContent = '/share/apache2';
       }
 
-      // Page metrics logic
       const startTime = Date.now();
       setInterval(() => {
         const seconds = Math.floor((Date.now() - startTime) / 1000);
@@ -345,7 +411,6 @@
           mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
       }, 1000);
 
-      // Calculate load time
       window.addEventListener('load', () => {
         const [entry] = performance.getEntriesByType('navigation');
         const loadTime = entry ? entry.duration : performance.now();

@@ -1,13 +1,60 @@
 let qrAutoRefreshTimer = null;
 
+function setStatusMessage(el, message, tone) {
+  if (!el) return;
+  el.textContent = '';
+  const span = document.createElement('span');
+  span.className =
+    tone === 'ok' ? 'text-ok' : tone === 'err' ? 'text-err' : tone === 'warn' ? 'text-warn' : 'text-info';
+  span.textContent = message;
+  el.appendChild(span);
+}
+
+(function initThemeSwitcher() {
+  const root = document.documentElement;
+  const buttons = Array.from(document.querySelectorAll('[data-theme-opt]'));
+  if (!buttons.length) return;
+  function applyTheme(theme) {
+    if (theme === 'auto') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', theme);
+    buttons.forEach((btn) => {
+      const active = btn.getAttribute('data-theme-opt') === theme;
+      btn.setAttribute('aria-checked', String(active));
+      btn.setAttribute('tabindex', active ? '0' : '-1');
+    });
+    try {
+      localStorage.setItem('faserf-theme', theme);
+    } catch {}
+  }
+  let saved = 'auto';
+  try {
+    const val = localStorage.getItem('faserf-theme');
+    if (val && ['auto', 'light', 'dark', 'oled'].includes(val)) saved = val;
+  } catch {}
+  applyTheme(saved);
+  buttons.forEach((btn, idx) => {
+    btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-opt')));
+    btn.addEventListener('keydown', (ev) => {
+      let next = idx;
+      if (ev.key === 'ArrowRight') next = (idx + 1) % buttons.length;
+      else if (ev.key === 'ArrowLeft') next = (idx - 1 + buttons.length) % buttons.length;
+      else if (ev.key === 'Home') next = 0;
+      else if (ev.key === 'End') next = buttons.length - 1;
+      else return;
+      ev.preventDefault();
+      buttons[next].focus();
+      applyTheme(buttons[next].getAttribute('data-theme-opt'));
+    });
+  });
+})();
+
 async function loadQRCode(forceRefresh = false) {
   const imgEl = document.getElementById('qr-code-img');
   const loadingEl = document.getElementById('qr-loading');
   const alertEl = document.getElementById('qr-unavailable-alert');
   if (!imgEl) return;
   try {
-    if (forceRefresh) imgEl.style.opacity = '0.4';
-    if (loadingEl && !imgEl.src) loadingEl.style.display = 'flex';
+    if (loadingEl && !imgEl.src) loadingEl.classList.remove('hidden');
     if (alertEl) alertEl.classList.add('hidden');
     const url = './api/v1/login/qr' + (forceRefresh ? '?refresh=true' : '');
     const res = await fetch(url, { method: 'POST' });
@@ -16,11 +63,11 @@ async function loadQRCode(forceRefresh = false) {
       if (data.qr_code) {
         imgEl.src = data.qr_code;
         imgEl.style.display = 'block';
-        if (loadingEl) loadingEl.style.display = 'none';
+        if (loadingEl) loadingEl.classList.add('hidden');
         if (alertEl) alertEl.classList.add('hidden');
       } else {
         imgEl.style.display = 'none';
-        if (loadingEl) loadingEl.style.display = 'none';
+        if (loadingEl) loadingEl.classList.add('hidden');
         if (alertEl) alertEl.classList.remove('hidden');
         if (qrAutoRefreshTimer) {
           clearInterval(qrAutoRefreshTimer);
@@ -32,20 +79,17 @@ async function loadQRCode(forceRefresh = false) {
       }
     } else {
       imgEl.style.display = 'none';
-      if (loadingEl) loadingEl.style.display = 'none';
+      if (loadingEl) loadingEl.classList.add('hidden');
       if (alertEl) alertEl.classList.remove('hidden');
     }
   } catch (err) {
     console.debug('Failed to fetch QR code:', err);
     imgEl.style.display = 'none';
-    if (loadingEl) loadingEl.style.display = 'none';
+    if (loadingEl) loadingEl.classList.add('hidden');
     if (alertEl) alertEl.classList.remove('hidden');
-  } finally {
-    imgEl.style.opacity = '1';
   }
 }
 
-// ── Init ──────────────────────────────────────────────────────────────
 (async () => {
   currentLang = detectLang();
   translations = await loadTranslations(currentLang);
@@ -64,7 +108,6 @@ async function loadQRCode(forceRefresh = false) {
   }
 })();
 
-// ── UI Logic ──────────────────────────────────────────────────────────
 let pollTimer = null;
 
 function toggleRelogin() {
@@ -108,8 +151,7 @@ function startTwoFaCountdown(seconds) {
 
       if (totalSeconds <= 0) {
         clearInterval(pollTimer);
-        if (resEl)
-          resEl.innerHTML = '<span style="color:#ef4444;">' + t('js_timeout_expired') + '</span>';
+        setStatusMessage(resEl, t('js_timeout_expired'), 'err');
         document.getElementById('step-2fa').classList.add('hidden');
         document.getElementById('step-login').classList.remove('hidden');
         return;
@@ -119,8 +161,7 @@ function startTwoFaCountdown(seconds) {
         const st = await (await fetch('./api/v1/status')).json();
         if (st.is_logged_in) {
           clearInterval(pollTimer);
-          if (resEl)
-            resEl.innerHTML = '<span style="color:#22c55e;">' + t('js_inapp_detected') + '</span>';
+          setStatusMessage(resEl, t('js_inapp_detected'), 'ok');
           setTimeout(() => window.location.reload(), 1200);
         }
       }
@@ -131,7 +172,7 @@ function startTwoFaCountdown(seconds) {
 }
 
 async function submitLogin() {
-  let phone = (document.getElementById('phone').value || '').trim().replace(/[\s\-\/]/g, '');
+  let phone = (document.getElementById('phone').value || '').trim().replace(/[\s\-/]/g, '');
   const pin = (document.getElementById('pin').value || '').trim();
   const resEl = document.getElementById('result');
 
@@ -142,15 +183,15 @@ async function submitLogin() {
   }
 
   if (!/^\+[0-9]{7,15}$/.test(phone)) {
-    resEl.innerHTML = '<span style="color:#ef4444;">' + t('js_phone_invalid') + '</span>';
+    setStatusMessage(resEl, t('js_phone_invalid'), 'err');
     return;
   }
   if (!/^[0-9]{4,6}$/.test(pin)) {
-    resEl.innerHTML = '<span style="color:#ef4444;">' + t('js_pin_invalid') + '</span>';
+    setStatusMessage(resEl, t('js_pin_invalid'), 'err');
     return;
   }
 
-  resEl.innerHTML = '<span style="color:#60a5fa;">' + t('js_connecting') + '</span>';
+  setStatusMessage(resEl, t('js_connecting'), 'info');
   try {
     const res = await fetch('./api/v1/login/init', {
       method: 'POST',
@@ -165,14 +206,13 @@ async function submitLogin() {
       }
       document.getElementById('step-login').classList.add('hidden');
       document.getElementById('step-2fa').classList.remove('hidden');
-      resEl.innerHTML = '<span style="color:#60a5fa;">' + data.message + '</span>';
+      setStatusMessage(resEl, data.message, 'info');
       startTwoFaCountdown(120);
     } else {
-      resEl.innerHTML =
-        '<span style="color:#ef4444;">' + (data.error || t('js_login_failed')) + '</span>';
+      setStatusMessage(resEl, data.error || t('js_login_failed'), 'err');
     }
   } catch (e) {
-    resEl.innerHTML = '<span style="color:#ef4444;">' + t('js_req_error') + e + '</span>';
+    setStatusMessage(resEl, t('js_req_error') + e, 'err');
   }
 }
 
@@ -180,7 +220,7 @@ async function submit2FA() {
   const codeEl = document.getElementById('code');
   const code = codeEl ? (codeEl.value || '').trim() : '';
   const resEl = document.getElementById('result');
-  resEl.innerHTML = '<span style="color:#60a5fa;">' + t('js_checking_app') + '</span>';
+  setStatusMessage(resEl, t('js_checking_app'), 'info');
   try {
     const res = await fetch('./api/v1/login/verify', {
       method: 'POST',
@@ -190,8 +230,7 @@ async function submit2FA() {
     const data = await res.json();
     if (data.success) {
       if (pollTimer) clearInterval(pollTimer);
-      resEl.innerHTML =
-        '<span style="color:#22c55e;">' + data.message + ' ' + t('js_page_reload') + '</span>';
+      setStatusMessage(resEl, data.message + ' ' + t('js_page_reload'), 'ok');
       setTimeout(() => window.location.reload(), 1200);
     } else {
       const err = data.error || '';
@@ -201,44 +240,41 @@ async function submit2FA() {
         err.toLowerCase().includes('2 minutes')
       ) {
         if (pollTimer) clearInterval(pollTimer);
-        resEl.innerHTML = '<span style="color:#ef4444;">' + t('js_timeout_expired') + '</span>';
+        setStatusMessage(resEl, t('js_timeout_expired'), 'err');
         document.getElementById('step-2fa').classList.add('hidden');
         document.getElementById('step-login').classList.remove('hidden');
       } else {
-        resEl.innerHTML =
-          '<span style="color:#ef4444;">' + (err || t('js_verify_failed')) + '</span>';
+        setStatusMessage(resEl, err || t('js_verify_failed'), 'err');
       }
     }
   } catch (e) {
-    resEl.innerHTML = '<span style="color:#ef4444;">' + t('js_req_error') + e + '</span>';
+    setStatusMessage(resEl, t('js_req_error') + e, 'err');
   }
 }
 
 async function checkSession() {
   const resEl = document.getElementById('result');
-  resEl.innerHTML = '<span style="color:#60a5fa;">' + t('js_verifying') + '</span>';
+  setStatusMessage(resEl, t('js_verifying'), 'info');
   try {
     const res = await fetch('./api/v1/session/check', { method: 'POST' });
     const data = await res.json();
     if (data.valid) {
-      resEl.innerHTML = '<span style="color:#22c55e;">✓ ' + t('js_session_valid') + '</span>';
+      setStatusMessage(resEl, t('js_session_valid'), 'ok');
     } else {
-      resEl.innerHTML = '<span style="color:#ef4444;">⚠️ ' + t('js_session_expired') + '</span>';
+      setStatusMessage(resEl, t('js_session_expired'), 'err');
       setTimeout(() => window.location.reload(), 1500);
     }
   } catch (e) {
-    resEl.innerHTML = '<span style="color:#ef4444;">' + t('js_req_error') + e + '</span>';
+    setStatusMessage(resEl, t('js_req_error') + e, 'err');
   }
 }
 
-// ── Periodic Live Status Polling (every 3s) ───────────────────────────
 setInterval(async () => {
   try {
     const res = await fetch('./api/v1/status');
     if (!res.ok) return;
     const st = await res.json();
 
-    // If logged in state changed, reload to render correct step card
     const currentlyLoggedIn = Boolean(INITIAL_STATE.currentlyLoggedIn);
     const remoteReady = Boolean(st.is_logged_in && !st.last_error);
     if (remoteReady !== currentlyLoggedIn) {
@@ -246,7 +282,6 @@ setInterval(async () => {
       return;
     }
 
-    // Update counters
     const reqCountEl = document.getElementById('ha-req-count');
     if (reqCountEl && st.requests_count !== undefined) reqCountEl.textContent = st.requests_count;
 
@@ -258,7 +293,6 @@ setInterval(async () => {
     if (sessCountEl && st.request_counts_by_type)
       sessCountEl.textContent = st.request_counts_by_type.session || 0;
 
-    // Update interaction details
     const detailEl = document.getElementById('ha-interaction-detail');
     if (detailEl) {
       const itype = st.last_interaction_type || 'None';
@@ -274,28 +308,23 @@ setInterval(async () => {
       }
     }
 
-    // Update timestamps
     const now = Date.now() / 1000;
     const syncEl = document.getElementById('ha-sync-time');
     if (syncEl && st.last_sync_time) {
       syncEl.textContent = formatLastSync(Math.max(0, Math.floor(now - st.last_sync_time)));
     }
-
     const checkEl = document.getElementById('last-checked-time');
     if (checkEl && st.last_checked_time) {
       checkEl.textContent = formatLastSync(Math.max(0, Math.floor(now - st.last_checked_time)));
     }
-
     const dataEl = document.getElementById('last-data-time');
     if (dataEl && st.last_data_update_time) {
       dataEl.textContent = formatLastSync(Math.max(0, Math.floor(now - st.last_data_update_time)));
     }
-
     const tokEl = document.getElementById('last-token-time');
     if (tokEl && st.last_token_update_time) {
       tokEl.textContent = formatLastSync(Math.max(0, Math.floor(now - st.last_token_update_time)));
     }
-
     const loginEl = document.getElementById('last-login-time');
     if (loginEl && st.last_login_time) {
       loginEl.textContent = formatLastSync(Math.max(0, Math.floor(now - st.last_login_time)));

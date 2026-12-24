@@ -1,5 +1,0 @@
-/* moderation.css - Modularized into ./moderation/*.css */
-/* Concatenated and served in exact cascade order at /ui-assets/styles/moderation.css */
-@import url('./moderation/01_hero_toggles.css');
-@import url('./moderation/02_forms_locks.css');
-@import url('./moderation/03_diagnostics.css');

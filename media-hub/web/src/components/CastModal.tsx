@@ -124,7 +124,7 @@ export function CastModal({
       onClose={onClose}
       title={
         <span className="flex items-center gap-2">
-          <Cast className="h-4 w-4 text-[#1ed760]" /> Connect, AirPlay &amp; Cast
+          <Cast className="h-4 w-4 text-[var(--faserf-accent)]" /> Connect, AirPlay &amp; Cast
         </span>
       }
       subtitle={currentTrack ? `Ready: ${currentTrack.title} · ${currentTrack.artist}` : "Select an output target"}
@@ -168,7 +168,7 @@ export function CastModal({
             }}
             className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-3.5 text-left transition hover:bg-white/[0.12]"
           >
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-500/20 text-[#1ed760]">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-500/20 text-[var(--faserf-accent)]">
               <Cast className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -206,7 +206,7 @@ export function CastModal({
             <div className="space-y-3">
               {localCastDevices.length > 0 && (
                 <div className="space-y-1.5">
-                  <div className="px-1 text-[10px] font-bold uppercase tracking-wider text-[#1ed760]">
+                  <div className="px-1 text-[10px] font-bold uppercase tracking-wider text-[var(--faserf-accent)]">
                     Local Cast Devices ({localCastDevices.length})
                   </div>
                   {localCastDevices.map((dev) => (
@@ -215,10 +215,10 @@ export function CastModal({
                       type="button"
                       disabled={busyId === dev.id}
                       onClick={() => void castToDevice(dev)}
-                      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#1ed760]/20 bg-[#1ed760]/[0.06] px-4 py-3 text-left transition hover:bg-[#1ed760]/[0.12] disabled:opacity-60"
+                      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--faserf-accent)]/20 bg-[var(--faserf-accent)]/[0.06] px-4 py-3 text-left transition hover:bg-[var(--faserf-accent)]/[0.12] disabled:opacity-60"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#1ed760]/20 text-[#1ed760]">
+                        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--faserf-accent)]/20 text-[var(--faserf-accent)]">
                           <Speaker className="h-4 w-4" />
                         </div>
                         <div className="min-w-0">
@@ -231,7 +231,7 @@ export function CastModal({
                       {busyId === dev.id ? (
                         <NonLinearLoader size="xs" label="Casting" />
                       ) : (
-                        <span className="shrink-0 rounded-full bg-[#1ed760]/20 px-3 py-1 text-[11px] font-bold text-[#1ed760]">
+                        <span className="shrink-0 rounded-full bg-[var(--faserf-accent)]/20 px-3 py-1 text-[11px] font-bold text-[var(--faserf-accent)]">
                           Direct Cast
                         </span>
                       )}
@@ -322,7 +322,7 @@ export function CastModal({
                 void navigator.clipboard.writeText(remoteUrl);
                 onNotify("Signed stream URL copied");
               }}
-              className="shrink-0 rounded-full bg-[#1ed760] px-3 py-1 font-bold text-black"
+              className="shrink-0 rounded-full bg-[var(--faserf-accent)] px-3 py-1 font-bold text-black"
             >
               Copy
             </button>

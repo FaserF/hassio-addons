@@ -10,7 +10,7 @@ import {
   SettingsSection,
 } from "@faserf/addon-ui";
 
-const ACCENT_PRESETS = ["#1ed760", "#4f46e5", "#f43f72", "#0ea5e9", "#f59e0b", "#a855f7"];
+const ACCENT_PRESETS = ["var(--faserf-accent)", "var(--faserf-info)", "var(--faserf-err)", "var(--faserf-ok)", "var(--faserf-warn)", "oklch(0.62 0.21 300)"];
 
 interface SettingsModalProps {
   open: boolean;
@@ -50,7 +50,7 @@ export function SettingsModal({ open, onClose, prefs, onUpdatePrefs, onNotify }:
           />
           <SettingRow
             title="AMOLED Pure Black"
-            subtitle="True #000000 surfaces for OLED displays"
+            subtitle="True var(--faserf-bg) surfaces for OLED displays"
             right={
               <SettingToggle
                 checked={prefs.amoled_mode}

@@ -62,7 +62,7 @@ export function LibraryView({
 
       <div className="flex flex-wrap gap-2.5">
         <label className="revera-spring flex cursor-pointer items-center gap-2 rounded-full bg-white/[0.08] px-4 py-2 text-xs font-semibold hover:bg-white/[0.14]">
-          <FolderOpen className="h-3.5 w-3.5 text-[#1ed760]" />
+          <FolderOpen className="h-3.5 w-3.5 text-[var(--faserf-accent)]" />
           Open Local Folder
           <input
             type="file"
@@ -76,7 +76,7 @@ export function LibraryView({
           onClick={onOpenStore}
           className="revera-spring flex items-center gap-2 rounded-full bg-white/[0.08] px-4 py-2 text-xs font-semibold hover:bg-white/[0.14]"
         >
-          <Store className="h-3.5 w-3.5 text-[#1ed760]" />
+          <Store className="h-3.5 w-3.5 text-[var(--faserf-accent)]" />
           Launcher Store
         </button>
       </div>
@@ -105,7 +105,7 @@ export function LibraryView({
                       ) : (
                         <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/[0.08]">
                           {section.kind === "liked" ? (
-                            <Heart className="h-4 w-4 text-[#f43f72]" />
+                            <Heart className="h-4 w-4 text-[var(--faserf-err)]" />
                           ) : (
                             <HardDriveDownload className="h-4 w-4 text-white/55" />
                           )}

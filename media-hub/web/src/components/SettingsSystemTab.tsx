@@ -100,7 +100,7 @@ export function SettingsSystemTab({
                       native.installAppUpdate?.();
                       window.setTimeout(refreshNativeStatus, 1800);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#1ed760] px-3 py-1.5 text-xs font-bold text-black hover:brightness-105"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--faserf-accent)] px-3 py-1.5 text-xs font-bold text-black hover:brightness-105"
                   >
                     <Download className="h-3.5 w-3.5" /> Update Now
                   </button>

@@ -56,7 +56,7 @@ export function ProviderActiveLoginView({
             type="button"
             onClick={() => onSetLoginMode("stream")}
             className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
-              loginMode === "stream" ? "bg-[#1ed760] text-black" : "bg-white/10 text-white/75"
+              loginMode === "stream" ? "bg-[var(--faserf-accent)] text-black" : "bg-white/10 text-white/75"
             }`}
           >
             <Monitor className="h-3 w-3" /> Browser Stream
@@ -65,7 +65,7 @@ export function ProviderActiveLoginView({
             type="button"
             onClick={() => onSetLoginMode("cookie")}
             className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
-              loginMode === "cookie" ? "bg-[#1ed760] text-black" : "bg-white/10 text-white/75"
+              loginMode === "cookie" ? "bg-[var(--faserf-accent)] text-black" : "bg-white/10 text-white/75"
             }`}
           >
             <Cookie className="h-3 w-3" /> Quick Cookie
@@ -163,7 +163,7 @@ export function ProviderActiveLoginView({
               <button
                 type="button"
                 onClick={() => onSetLoginMode("cookie")}
-                className="rounded-full bg-[#1ed760] px-4 py-2 font-bold text-black"
+                className="rounded-full bg-[var(--faserf-accent)] px-4 py-2 font-bold text-black"
               >
                 Use Quick Cookie Login
               </button>
@@ -183,7 +183,7 @@ export function ProviderActiveLoginView({
             </h3>
             <p className="text-xs text-white/60">
               Paste your{" "}
-              <code className="rounded bg-white/10 px-1.5 py-0.5 text-[#1ed760]">
+              <code className="rounded bg-white/10 px-1.5 py-0.5 text-[var(--faserf-accent)]">
                 {activeProvider === "spotify" ? "sp_dc" : "SAPISID"}
               </code>{" "}
               cookie from your browser DevTools (Application → Cookies).
@@ -192,13 +192,13 @@ export function ProviderActiveLoginView({
               value={cookieInput}
               onChange={(e) => onCookieInputChange(e.target.value)}
               placeholder={activeProvider === "spotify" ? "AQB..." : "Paste SAPISID value..."}
-              className="w-full rounded-2xl border border-white/15 bg-black/50 px-4 py-3 text-sm text-white outline-none focus:border-[#1ed760]"
+              className="w-full rounded-2xl border border-white/15 bg-black/50 px-4 py-3 text-sm text-white outline-none focus:border-[var(--faserf-accent)]"
             />
             <button
               type="button"
               disabled={busyProvider === "cookie" || !cookieInput.trim()}
               onClick={() => void onSubmitCookie()}
-              className="w-full rounded-full bg-[#1ed760] py-3 text-sm font-bold text-black disabled:opacity-50"
+              className="w-full rounded-full bg-[var(--faserf-accent)] py-3 text-sm font-bold text-black disabled:opacity-50"
             >
               {busyProvider === "cookie" ? "Verifying & binding to SSO..." : "Sign In & Bind to SSO"}
             </button>
