@@ -108,7 +108,7 @@ These look like good copy, which is why they survive review.
 - **The section template.** Eyebrow, claim heading, short lede, three or four cards, every section;
   "Kind words" over the quotes; step numbers on parallel features [copy-numbered]; a small label set
   over each section's heading [copy-eyebrows]; "Most popular" on the middle plan and "No card required"
-under every button. Fix: shape from the reader's questions
+  under every button. Fix: shape from the reader's questions
   (`copy-voice.md` section 3).
 - **A label above a heading** [copy-eyebrows, copy-heading-label]: an eyebrow, a kicker, a chapter number, a tag,
   any short small or tracked line set over an h1 or h2. Fix: none; the heading names its part alone. Only a need
@@ -140,18 +140,18 @@ under every button. Fix: shape from the reader's questions
 
 ## Over-correction: what the rules themselves produce
 
-| Rule applied | Habit it breeds | Counter |
-| --- | --- | --- |
-| No em dashes | Comma splices, full stops only | colons, brackets, semicolons where natural |
-| No "not X but Y" | "rather than", "instead of", "without the" | count them together; state the positive |
-| No hype words | calm vocabulary: quietly, steady, honest, practical | a fact in place of any adjective |
-| Avoid threes | everything in pairs | list as many items as there are |
-| Be specific | invented numbers and anecdotes | the fact sheet, or a plainer line |
-| Short, punchy sentences | a drumbeat of fragments | one sentence a section may run long |
-| End strong | a moral or a quip on every paragraph | end on information |
-| Add personality | a joke in every section | a humour budget, spent in the microcopy |
-| Vary section length | one huge and one tiny section on every page | length follows the material |
-| One rule pack on every page | a new uniform house style | the sameness check across pages |
+| Rule applied                | Habit it breeds                                     | Counter                                    |
+| --------------------------- | --------------------------------------------------- | ------------------------------------------ |
+| No em dashes                | Comma splices, full stops only                      | colons, brackets, semicolons where natural |
+| No "not X but Y"            | "rather than", "instead of", "without the"          | count them together; state the positive    |
+| No hype words               | calm vocabulary: quietly, steady, honest, practical | a fact in place of any adjective           |
+| Avoid threes                | everything in pairs                                 | list as many items as there are            |
+| Be specific                 | invented numbers and anecdotes                      | the fact sheet, or a plainer line          |
+| Short, punchy sentences     | a drumbeat of fragments                             | one sentence a section may run long        |
+| End strong                  | a moral or a quip on every paragraph                | end on information                         |
+| Add personality             | a joke in every section                             | a humour budget, spent in the microcopy    |
+| Vary section length         | one huge and one tiny section on every page         | length follows the material                |
+| One rule pack on every page | a new uniform house style                           | the sameness check across pages            |
 
 ## Not tells (leave them alone)
 

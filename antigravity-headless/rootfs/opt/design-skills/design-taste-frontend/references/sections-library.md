@@ -3,6 +3,7 @@
 Read `compose.md` before the first page. Look up a recipe here when it fits the section's content. Each gives its job, markup and sizes at 1440 and 390. For place pages see `sections.md` section 4.
 
 <!-- recipe index -->
+
 [Navigation](#navigation) · [Heroes](#heroes) · [Proof](#proof) · [Features](#features) · [Photographs, rooms, services and people](#photographs-rooms-services-and-people) · [Sections for a kind of content](#sections-for-a-kind-of-content) · [Price and questions](#price-and-questions) · [Closes](#closes) · [Compositions](#compositions) · [Footers](#footers) · [Page plans](#page-plans) · [Worked families](#worked-families)
 <!-- end recipe index -->
 
@@ -275,6 +276,7 @@ When one feature matters more, use the bento.
 on the page ground, the panel under them), on a dark page the card's box with `.panel.panel--flush`
 (a dark product grid). Each card: the title, one or two lines in ink (18 words at most), then the panel (page CSS
 `#<section> .panel { --p-h: 336px }`) holding a `.stage.stage--fade-b` with one pasted fragment:
+
 - `chat` `.at-rise.fit` (`--fit-max: 400px; --ax: max(24px, 50% - 200px)`, `--ay` and `--ay-sm`
   56px): out through the bottom by 24px or more; `search` or `stat` the same with `.to-edge`
   (`stat` with `data-ui-opts='{"fill":true}'`);
@@ -284,7 +286,7 @@ on the page ground, the panel under them), on a dark page the card's box with `.
 - `window` (`{"compact":true}`) `.at-corner` 24/28 on a flush `.panel--device` whose bar names the
   app and its status;
 - a diagram card (`diagrams.md`): `<div class="dg" data-diagram="<preset>">` filling the panel.
-Not `calendar` (its month must show whole), `doc` or `code` (wider than the 324px slot at 1024).
+  Not `calendar` (its month must show whole), `doc` or `code` (wider than the 324px slot at 1024).
 
 **At 1024.** The panels are 372 wide: a `.fit` fragment narrows to 324, the others stay cut.
 **At 768 and 390.** One card per row; each fragment at its corner in its own layout.
@@ -344,16 +346,17 @@ that shows exactly that. The workhorse for software, products and studios.
 24px; up to three short facts as plain lines; 24px; one `.link`) and
 `.frame.frame--split.span-6.start-7` (5:4, square on a phone) holding a `.stage.stage--fade-br`. The
 main piece is cut by the bottom, never floating with ground on all four sides:
+
 - `window` or the client's screenshot `.at-corner.to-edge` at `--ax`/`--ay` 56px, cut by the right
   and bottom; `files` the same with `.wide` (`--w: 680px`);
 - a narrower piece (`doc`, `code`, `chat`, `search`, `checklist`) `.at-rise.to-edge`, centred by
   `--w` and 56px down; a short one (`slider`, `toggles`) `.at-rise.fit` 40px down, cut below its
   second row.
-One small piece that shows the result (`cursor`, `notify`) only over a `window` or screenshot:
-`.at-over` its lower-right edge (`--bx: 24px; --by: -40px`), never over its first rows (a
-panel with a small card over the product UI).
-A product or service: the frame holds the photograph of the part or the work the text names
-(`.frame--photo`, 628x471), never UI.
+  One small piece that shows the result (`cursor`, `notify`) only over a `window` or screenshot:
+  `.at-over` its lower-right edge (`--bx: 24px; --by: -40px`), never over its first rows (a
+  panel with a small card over the product UI).
+  A product or service: the frame holds the photograph of the part or the work the text names
+  (`.frame--photo`, 628x471), never UI.
 
 **At 1024 to 1279.** The frame is 436 to 564 wide: the main piece alone.
 **At 768 and 390.** Text first, the frame 48px below, full width.
@@ -423,13 +426,13 @@ readable rows; repeats that change the template.
 
 **The two panes** (kit fragments, rewritten to the client's names; the list is always `window`):
 
-| Product | List pane | Open pane |
-|---|---|---|
-| Code review | `window`: pull requests | `diff-review` (the comment and Apply in its top 250px) |
-| Support, inbox, CRM, agents | `window`: conversations | `chat` (the open thread) |
-| Docs, contracts, knowledge | `window`: documents | `doc` (the page with its marked phrase) |
-| CI, deploys | `window`: runs | `pipeline-board` (wide: nodes and log) or `terminal-run` |
-| Booking, scheduling | `window`: bookings | `calendar` |
+| Product                     | List pane               | Open pane                                                |
+| --------------------------- | ----------------------- | -------------------------------------------------------- |
+| Code review                 | `window`: pull requests | `diff-review` (the comment and Apply in its top 250px)   |
+| Support, inbox, CRM, agents | `window`: conversations | `chat` (the open thread)                                 |
+| Docs, contracts, knowledge  | `window`: documents     | `doc` (the page with its marked phrase)                  |
+| CI, deploys                 | `window`: runs          | `pipeline-board` (wide: nodes and log) or `terminal-run` |
+| Booking, scheduling         | `window`: bookings      | `calendar`                                               |
 
 The `window`'s rows: `.ui-win__who` the person (author, customer, owner), `.ui-win__sub` the item
 and its detail ("Retry settle jobs · +4 −3"), the status chip the product's own states (`data-open`,
@@ -443,8 +446,8 @@ them under its fade, never an empty strip of pane under the last row.
 
 ```html
 <div class="ui app" role="img" aria-label="[what the window shows]" data-ui-pause-host>
-  <div class="app__pane app__pane--list"> [window fragment] </div>
-  <div class="app__pane app__pane--open" data-ui-loop> [the open item's fragment] </div>
+  <div class="app__pane app__pane--list">[window fragment]</div>
+  <div class="app__pane app__pane--open" data-ui-loop>[the open item's fragment]</div>
 </div>
 ```
 
@@ -452,24 +455,78 @@ them under its fade, never an empty strip of pane under the last row.
 CSS (the whole recipe):
 
 ```css
-.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); height: 560px; margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
-.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
-.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
-.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
-.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
-@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+.app.ui {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  height: 560px;
+  margin-top: var(--s-7);
+  background: var(--u-bg);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-r);
+  box-shadow: var(--u-shadow);
+}
+.app > .app__pane {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.app > .app__pane + .app__pane {
+  border-left: 1px solid var(--u-line);
+}
+.app > .app__pane > .ui-panel {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.app > .app__pane::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 64px;
+  background: linear-gradient(transparent, var(--u-bg));
+  pointer-events: none;
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .app.ui {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+}
 @media (max-width: 1023px) {
-  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 640px; }
-  .app > .app__pane--list { max-height: 252px; }
-  .app > .app__pane--list::after { display: none; }
-  .app .ui-win__side { display: none; }
-  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
-  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  .app.ui {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 640px;
+  }
+  .app > .app__pane--list {
+    max-height: 252px;
+  }
+  .app > .app__pane--list::after {
+    display: none;
+  }
+  .app .ui-win__side {
+    display: none;
+  }
+  .app .ui-win__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app > .app__pane + .app__pane {
+    border-left: 0;
+    border-top: 1px solid var(--u-line);
+  }
 }
 @media (max-width: 639px) {
-  .app.ui { grid-template-rows: minmax(0, 1fr); height: 480px; }
-  .app > .app__pane--list { display: none; }
-  .app > .app__pane + .app__pane { border-top: 0; }
+  .app.ui {
+    grid-template-rows: minmax(0, 1fr);
+    height: 480px;
+  }
+  .app > .app__pane--list {
+    display: none;
+  }
+  .app > .app__pane + .app__pane {
+    border-top: 0;
+  }
 }
 ```
 
@@ -905,14 +962,28 @@ wordmark.
 the facts that decide it, beside a photograph.
 
 ```html
-<div class="closing__cta close--split">          <!-- data-side="end": the panel on the right -->
+<div class="closing__cta close--split">
+  <!-- data-side="end": the panel on the right -->
   <div class="close__panel">
     <h2 id="close-h">Order a cake</h2>
     <p class="t-lead">Two days' notice, collected from the counter.</p>
-    <dl class="close__facts"><div><dt>Notice</dt><dd>2 days</dd></div><div><dt>From</dt><dd>£28</dd></div><div><dt>Reply</dt><dd>Same day</dd></div></dl>
+    <dl class="close__facts">
+      <div>
+        <dt>Notice</dt>
+        <dd>2 days</dd>
+      </div>
+      <div>
+        <dt>From</dt>
+        <dd>£28</dd>
+      </div>
+      <div>
+        <dt>Reply</dt>
+        <dd>Same day</dd>
+      </div>
+    </dl>
     <a class="btn btn--primary" href="#order">Order a cake</a>
   </div>
-  <div class="close__media"><img src=".." alt=".." loading="lazy"></div>
+  <div class="close__media"><img src=".." alt=".." loading="lazy" /></div>
 </div>
 ```
 
@@ -928,8 +999,11 @@ photograph on the other six, both down to the links. **At 390.** The panel, then
 
 ```html
 <div class="closing__cta close--form">
-  <div class="section-head"><h2 id="close-h">Book a room</h2><p>We reply within a day.</p></div>
-  <form class="form close__form" ..> the booking-form fields (starter.html, booking-form) </form>
+  <div class="section-head">
+    <h2 id="close-h">Book a room</h2>
+    <p>We reply within a day.</p>
+  </div>
+  <form class="form close__form" ..>the booking-form fields (starter.html, booking-form)</form>
 </div>
 ```
 
@@ -954,7 +1028,7 @@ A composition arranges photographs with words. The PLAN suggests one where that 
 - **bleed-panel**: the photograph is the section's layer, the words on a solid panel of the page
   ground in its lower corner. Once a page, never right after the hero.
   `<section class="section comp-bleed" [data-corner="end"]><img class="layer" src=".." alt=".."><div class="wrap"><div class="comp-panel"><h2>..</h2><p>..</p><a class="link" href="#..">..</a></div></div></section>`
-The new photo compositions are shown at both widths in `assets/layout/compositions.html`.
+  The new photo compositions are shown at both widths in `assets/layout/compositions.html`.
 
 - **edge-split** puts the words on five columns and the image on the remaining width to the screen edge. Repeating the section reverses the side. On a phone the photo leads.
   `<section class="section edge-split"><img class="edge-photo" src="counter.jpg" alt="Bread on the counter"><div class="wrap"><div class="edge-copy"><h2>The morning bake</h2><p>...</p></div></div></section>`
@@ -1048,27 +1122,27 @@ Keep a project caption inside its own figure. Use a column sized for both menu n
 
 [Browse the twenty sections together](../assets/own/gallery-own-c.html) or open a single example below.
 
-| Content and worked example | Layout family | What it needs | Width |
-|---|---|---|---|
-| [Parallel jobs](../assets/own/run-waterfall.html) | Job waterfall | Start, duration, common clock | Wide |
-| [Spread of results](../assets/own/build-distribution.html) | Distribution and figures | Intervals, counts and units | Content |
-| [Failed assertion](../assets/own/failure-excerpt.html) | Code panel | Source, expected and observed value | Reading |
-| [Price choices](../assets/own/runner-plans.html) | Pricing columns | Comparable unit and capacity | Content |
-| [Practical questions](../assets/own/run-questions.html) | Question list | Short independent answers | Reading |
-| [A route](../assets/own/ridge-notebook.html) | Map and facts | Named turns, scale or distance | Wide |
-| [Timed entries](../assets/own/field-observations.html) | Timeline | Time and change at each stop | Reading |
-| [Related walks](../assets/own/trail-editions.html) | Gallery | Distinct pictures and route lengths | Content |
-| [Output formats](../assets/own/walk-export.html) | Feature grid | Example output and its use | Content |
-| [One source excerpt](../assets/own/walk-extract.html) | Single quote | Exact passage and attribution | Reading |
-| [Physical controls](../assets/own/meter-portrait.html) | Annotated object | A whole-object view | Wide |
-| [Equivalent choices](../assets/own/exposure-pairs.html) | Comparison table | Shared conditions and units | Reading |
-| [Physical steps](../assets/own/meter-sequence.html) | Steps | The part touched at each step | Content |
-| [An inventory](../assets/own/meter-contents.html) | Inventory | Part, size or material | Reading |
-| [Two cases](../assets/own/light-studies.html) | Paired cases | Evidence from each case | Content |
-| [Items for sale](../assets/own/coffee-service.html) | Product shelf | Picture, name and price | Content |
-| [A house position](../assets/own/roast-notes.html) | Editorial statement | A specific reason and consequence | Reading |
-| [Upcoming events](../assets/own/counter-calendar.html) | Event list | Date, time and subject | Content |
-| [Related articles](../assets/own/bean-journal.html) | Article list | Distinct subjects and thumbnails | Content |
-| [One service](../assets/own/brew-counter.html) | Service split | A useful picture and serving time | Content |
+| Content and worked example                                 | Layout family            | What it needs                       | Width   |
+| ---------------------------------------------------------- | ------------------------ | ----------------------------------- | ------- |
+| [Parallel jobs](../assets/own/run-waterfall.html)          | Job waterfall            | Start, duration, common clock       | Wide    |
+| [Spread of results](../assets/own/build-distribution.html) | Distribution and figures | Intervals, counts and units         | Content |
+| [Failed assertion](../assets/own/failure-excerpt.html)     | Code panel               | Source, expected and observed value | Reading |
+| [Price choices](../assets/own/runner-plans.html)           | Pricing columns          | Comparable unit and capacity        | Content |
+| [Practical questions](../assets/own/run-questions.html)    | Question list            | Short independent answers           | Reading |
+| [A route](../assets/own/ridge-notebook.html)               | Map and facts            | Named turns, scale or distance      | Wide    |
+| [Timed entries](../assets/own/field-observations.html)     | Timeline                 | Time and change at each stop        | Reading |
+| [Related walks](../assets/own/trail-editions.html)         | Gallery                  | Distinct pictures and route lengths | Content |
+| [Output formats](../assets/own/walk-export.html)           | Feature grid             | Example output and its use          | Content |
+| [One source excerpt](../assets/own/walk-extract.html)      | Single quote             | Exact passage and attribution       | Reading |
+| [Physical controls](../assets/own/meter-portrait.html)     | Annotated object         | A whole-object view                 | Wide    |
+| [Equivalent choices](../assets/own/exposure-pairs.html)    | Comparison table         | Shared conditions and units         | Reading |
+| [Physical steps](../assets/own/meter-sequence.html)        | Steps                    | The part touched at each step       | Content |
+| [An inventory](../assets/own/meter-contents.html)          | Inventory                | Part, size or material              | Reading |
+| [Two cases](../assets/own/light-studies.html)              | Paired cases             | Evidence from each case             | Content |
+| [Items for sale](../assets/own/coffee-service.html)        | Product shelf            | Picture, name and price             | Content |
+| [A house position](../assets/own/roast-notes.html)         | Editorial statement      | A specific reason and consequence   | Reading |
+| [Upcoming events](../assets/own/counter-calendar.html)     | Event list               | Date, time and subject              | Content |
+| [Related articles](../assets/own/bean-journal.html)        | Article list             | Distinct subjects and thumbnails    | Content |
+| [One service](../assets/own/brew-counter.html)             | Service split            | A useful picture and serving time   | Content |
 
 [Reference pages and width changes](layouts.md)

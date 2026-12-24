@@ -1,6 +1,6 @@
 ---
-title: "Antigravity Headless"
-description: "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress."
+title: 'Antigravity Headless'
+description: 'Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.'
 ---
 
 # Antigravity Headless
@@ -11,106 +11,106 @@ description: "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-i
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `antigravity-headless` |
-| **Directory** | `antigravity-headless` |
-| **Version** | `1.5.1` |
-| **Category** | AI & Automation |
-| **Stage** | `stable` |
-| **Architectures** | `aarch64`, `amd64` |
-| **Ingress** | No |
-| **Startup / Init** | `services` / `false` |
-| **Host Network** | `false` |
+| Property            | Value                                                                                                                |
+| :------------------ | :------------------------------------------------------------------------------------------------------------------- |
+| **Slug**            | `antigravity-headless`                                                                                               |
+| **Directory**       | `antigravity-headless`                                                                                               |
+| **Version**         | `1.5.1`                                                                                                              |
+| **Category**        | AI & Automation                                                                                                      |
+| **Stage**           | `stable`                                                                                                             |
+| **Architectures**   | `aarch64`, `amd64`                                                                                                   |
+| **Ingress**         | No                                                                                                                   |
+| **Startup / Init**  | `services` / `false`                                                                                                 |
+| **Host Network**    | `false`                                                                                                              |
 | **Mounted Folders** | `app_config:rw`, `homeassistant_config:rw`, `share:rw`, `ssl:rw`, `local_apps:rw`, `all_app_configs:rw`, `backup:rw` |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description |
-| :--- | :--- | :--- |
-| `7681/tcp` | `7681` | Unified FastAPI, Web UI & Cluster Sync API |
-| `8124/tcp` | `8124` | Optional Integrated Home Assistant Dev Test Instance |
+| Container Port | Default Host Port | Description                                          |
+| :------------- | :---------------- | :--------------------------------------------------- |
+| `7681/tcp`     | `7681`            | Unified FastAPI, Web UI & Cluster Sync API           |
+| `8124/tcp`     | `8124`            | Optional Integrated Home Assistant Dev Test Instance |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=antigravity-headless).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `auto_start_remote_control` | `bool` | `false` | Automatically start agy --remote-control in the persistent tmux session on boot. |
-| `auto_start_on_boot` | `bool?` | `true` | Automatically start Antigravity Headless services on boot and terminal launch. |
-| `check_update_on_start` | `bool?` | `true` | Run a non-blocking Antigravity CLI update check during startup. |
-| `auto_update_on_start` | `bool?` | `false` | Automatically install newer Antigravity CLI versions during startup. |
-| `power_save_on_battery` | `bool?` | `true` | Throttle CPU usage and shorten idle timeouts when running on battery power. |
-| `thermal_throttle_c` | `int(30,65)?` | `42` | Temperature threshold in Celsius at which CPU throttling engages. |
-| `auto_switch_via_cluster` | `bool?` | `true` | Allow cluster-coordinated account switching when quota runs low. |
-| `sync_accounts_on_start` | `bool?` | `true` | Synchronize missing OAuth accounts from authenticated cluster peers on startup. |
-| `auto_resume_tasks` | `bool` | `true` | Automatically resume interrupted or unfinished Antigravity tasks on account switch and via the 24/7 local watchdog. |
-| `auto_install_integration` | `bool` | `true` | Automatically install and update the ha-agy-headless custom integration in /homeassistant/custom_components. |
-| `working_directory` | `str` | `/homeassistant` | Default directory for Antigravity chat sessions and the integrated terminal. |
-| `execution_mode` | `list(default|accept-edits|auto|turbo|plan)` | `auto` | Initial tool-approval policy for new sessions (default, accept-edits, auto, turbo, or plan). |
-| `allow_turbo_mode` | `bool` | `false` | Allow unattended turbo execution without interactive tool approvals. |
-| `enable_safety_hooks` | `bool` | `true` | Enable pre-edit YAML backups, post-edit validation, and secrets guardrails. |
-| `enable_faserf_theme` | `bool?` | `true` | Enable the FaserF UI theme preset in the web interface. |
-| `auto_backup_before_edit` | `bool` | `true` | Automatically back up Home Assistant YAML files to /data/backups before editing. |
-| `enable_ha_mcp` | `bool` | `true` | Auto-wire Home Assistant's built-in /api/mcp server when available. |
-| `ha_mcp_url` | `str?` | `""` | Optional custom Home Assistant MCP or MCPHub endpoint URL (e.g. http://mcphub:3000/mcp/home-assistant). |
-| `ha_mcp_token` | `password?` | `(secret)` | Optional Bearer token for the custom HA MCP endpoint. |
-| `auto_sync_integrations` | `bool?` | `true` | Automatically synchronize configured integrations on startup. |
-| `mcphub_url` | `str?` | `""` | Base URL of the MCPHub gateway. |
-| `mcphub_api_key` | `password?` | `(secret)` | Bearer API key for authenticating against MCPHub. |
-| `paseo_url` | `str?` | `""` | Base URL of the Paseo orchestrator endpoint. |
-| `paseo_api_key` | `password?` | `(secret)` | API key for authenticating against Paseo. |
-| `omniroute_url` | `str?` | `""` | Base URL of the OmniRoute OpenAI-compatible router. |
-| `omniroute_api_key` | `password?` | `(secret)` | API key for authenticating against OmniRoute. |
-| `omniroute_discover_all` | `bool?` | `false` | Expose all models reported by the OmniRoute endpoint. |
-| `omniroute_models` | `[str]` | `[]` | Optional comma-separated list of OmniRoute model IDs. |
-| `enable_model_bridge` | `bool?` | `false` | Enable optional free-antigravity-cli proxy to inject OmniRoute and agx models into /model and bottom pickers. |
-| `agx_url` | `str?` | `""` | Optional URL of an external agx OpenAI-compatible gateway (e.g. http://agx:18080). |
-| `agx_api_key` | `password?` | `(secret)` | Optional Bearer API key for the agx gateway. |
-| `enable_agx_relay` | `bool?` | `true` | Automatically wire the MCPHub /mcp/agx endpoint alongside MCPHub smart routing. |
-| `enable_ha_harness` | `bool?` | `true` | Install Home Assistant rules, skills, and YAML hooks (defaults to true in HA add-on mode, false in standalone Docker). |
-| `install_design_skills` | `bool?` | `true` | Install curated UI, motion, and layout-shift prevention skills (emil-design-eng, animate, fix-layout-shift, apple-design, impeccable, frontend-design, design-taste-frontend) into .gemini/config/skills/. Disable to remove only those managed skill folders. |
-| `mcphub_smart_routing` | `bool?` | `true` | Route MCPHub connections through /mcp/$smart unless an explicit /mcp subpath is already configured. |
-| `github_token` | `password?` | `(secret)` | Optional GitHub personal access token for repository operations. |
-| `enable_terminal_tab` | `bool` | `true` | Proxy ttyd into the Web UI Terminal tab for direct shell access. |
-| `gemini_api_key` | `password?` | `(secret)` | Optional Gemini API key (leave empty to use Google OAuth sign-in). |
-| `config_sync_repo` | `str?` | `""` | Optional Git repository URL to sync custom Antigravity rules, skills, plugins, and settings on startup. |
-| `config_sync_subpath` | `str?` | `""` | Optional subdirectory inside the config sync repository (e.g. fleet/antigravity-config). |
-| `enable_supervisor_helpers` | `bool` | `true` | Enable ha-dev Supervisor API helpers for logs and config checks. |
-| `enable_ha_dev_instance` | `bool` | `false` | Automatically initialize and start an isolated Home Assistant Dev Test instance. |
-| `ha_dev_port` | `port?` | `8124` | TCP port for the integrated Home Assistant Dev Test instance. |
-| `ha_dev_config_dir` | `str?` | `/data/ha-dev-test` | Persistent directory for the integrated Home Assistant Dev Test instance. |
-| `additional_packages` | `[str]` | `[]` | Debian packages to install and persist across container rebuilds. |
-| `max_memory_mb` | `int?` | `0` | Optional memory limit (0 = auto). |
-| `cpu_priority` | `list(normal|low|idle)?` | `low` | Process scheduling priority for Home Assistant stability. |
-| `log_level` | `list(trace|debug|info|notice|warning|error|fatal)?` | `info` | Add-on log verbosity. |
-| `ui_auth_mode` | `list(disabled|oidc|password|both)` | `oidc` | Authentication mode used for the web interface. |
-| `local_admin_password` | `password?` | `(secret)` | Optional local administrator password for web UI authentication. |
-| `oidc_force_sso` | `bool?` | `false` | Disable local password login and enforce OIDC sign-in. |
-| `oidc_seamless_sso` | `bool?` | `true` | Automatically redirect unauthenticated users to the OIDC provider. |
-| `oidc_provider_name` | `str?` | `SSO via OIDC` | Display name for the OIDC sign-in provider. |
-| `oidc_issuer_url` | `str?` | `""` | Issuer or discovery URL of the OIDC provider. |
-| `oidc_client_id` | `str?` | `""` | Client identifier registered with the OIDC provider. |
-| `oidc_client_secret` | `password?` | `(secret)` | Client secret registered with the OIDC provider. |
-| `oidc_redirect_uri` | `str?` | `""` | Optional callback URL override for OIDC authentication. |
-| `db_backend` | `list(auto|sqlite|mariadb)?` | `auto` | Database backend used for persistent state (sqlite or mariadb). |
-| `mariadb_host` | `str?` | `""` | Hostname or IP address of the MariaDB server. |
-| `mariadb_port` | `port?` | `3306` | TCP port of the MariaDB server. |
-| `mariadb_user` | `str?` | `""` | Username for connecting to MariaDB. |
-| `mariadb_password` | `password?` | `(secret)` | Password for the MariaDB user. |
-| `mariadb_database` | `str?` | `antigravity_headless` | Database name when using the MariaDB backend. |
-| `cluster_peers` | `str?` | `""` | Optional comma-separated peer node URLs for cluster coordination. |
-| `cluster_primary_node` | `str?` | `""` | Optional node ID given highest priority for the sole ready account and highest-value tier (Ultra &gt; Pro &gt; Pro Trial &gt; Plus &gt; Free). |
-| `quotanap_enabled` | `bool?` | `true` | Enable quota-aware throttling and automatic checkpointing. |
-| `quotanap_max_session_weekly_pct` | `int(1,100)?` | `15` | Weekly quota usage ceiling per session before throttling. |
-| `quotanap_max_burn_rate_pct_hr` | `int(5,500)?` | `75` | Maximum overall hourly quota burn rate threshold. |
-| `quotanap_carbon_burn_rate_pct_hr` | `int(5,500)?` | `45` | Maximum hourly quota burn rate allowed for Carbon models. |
-| `quotanap_max_turn_pct` | `int(1,100)?` | `8` | Maximum quota percentage permitted for a single turn. |
-| `quotanap_auto_git_wip` | `bool?` | `true` | Automatically commit work-in-progress changes before pausing. |
-| `mcp_enabled` | `bool?` | `false` | Opt-in Streamable HTTP MCP server exposed at /api/mcp (disabled by default). |
-| `mcp_api_token` | `password?` | `(secret)` | Dedicated Bearer/?token= secret protecting /api/mcp (auto-generated if empty when enabled). |
-| `mcp_read_only` | `bool?` | `false` | When enabled, hides and rejects all mutating MCP tools. |
+| Option                             | Type           | Default                | Description                                                                                                                                                                                                                                                    |
+| :--------------------------------- | :------------- | :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto_start_remote_control`        | `bool`         | `false`                | Automatically start agy --remote-control in the persistent tmux session on boot.                                                                                                                                                                               |
+| `auto_start_on_boot`               | `bool?`        | `true`                 | Automatically start Antigravity Headless services on boot and terminal launch.                                                                                                                                                                                 |
+| `check_update_on_start`            | `bool?`        | `true`                 | Run a non-blocking Antigravity CLI update check during startup.                                                                                                                                                                                                |
+| `auto_update_on_start`             | `bool?`        | `false`                | Automatically install newer Antigravity CLI versions during startup.                                                                                                                                                                                           |
+| `power_save_on_battery`            | `bool?`        | `true`                 | Throttle CPU usage and shorten idle timeouts when running on battery power.                                                                                                                                                                                    |
+| `thermal_throttle_c`               | `int(30,65)?`  | `42`                   | Temperature threshold in Celsius at which CPU throttling engages.                                                                                                                                                                                              |
+| `auto_switch_via_cluster`          | `bool?`        | `true`                 | Allow cluster-coordinated account switching when quota runs low.                                                                                                                                                                                               |
+| `sync_accounts_on_start`           | `bool?`        | `true`                 | Synchronize missing OAuth accounts from authenticated cluster peers on startup.                                                                                                                                                                                |
+| `auto_resume_tasks`                | `bool`         | `true`                 | Automatically resume interrupted or unfinished Antigravity tasks on account switch and via the 24/7 local watchdog.                                                                                                                                            |
+| `auto_install_integration`         | `bool`         | `true`                 | Automatically install and update the ha-agy-headless custom integration in /homeassistant/custom_components.                                                                                                                                                   |
+| `working_directory`                | `str`          | `/homeassistant`       | Default directory for Antigravity chat sessions and the integrated terminal.                                                                                                                                                                                   |
+| `execution_mode`                   | `list(default  | accept-edits           | auto                                                                                                                                                                                                                                                           | turbo  | plan)`                                                          | `auto`                                          | Initial tool-approval policy for new sessions (default, accept-edits, auto, turbo, or plan). |
+| `allow_turbo_mode`                 | `bool`         | `false`                | Allow unattended turbo execution without interactive tool approvals.                                                                                                                                                                                           |
+| `enable_safety_hooks`              | `bool`         | `true`                 | Enable pre-edit YAML backups, post-edit validation, and secrets guardrails.                                                                                                                                                                                    |
+| `enable_faserf_theme`              | `bool?`        | `true`                 | Enable the FaserF UI theme preset in the web interface.                                                                                                                                                                                                        |
+| `auto_backup_before_edit`          | `bool`         | `true`                 | Automatically back up Home Assistant YAML files to /data/backups before editing.                                                                                                                                                                               |
+| `enable_ha_mcp`                    | `bool`         | `true`                 | Auto-wire Home Assistant's built-in /api/mcp server when available.                                                                                                                                                                                            |
+| `ha_mcp_url`                       | `str?`         | `""`                   | Optional custom Home Assistant MCP or MCPHub endpoint URL (e.g. <http://mcphub:3000/mcp/home-assistant>).                                                                                                                                                        |
+| `ha_mcp_token`                     | `password?`    | `(secret)`             | Optional Bearer token for the custom HA MCP endpoint.                                                                                                                                                                                                          |
+| `auto_sync_integrations`           | `bool?`        | `true`                 | Automatically synchronize configured integrations on startup.                                                                                                                                                                                                  |
+| `mcphub_url`                       | `str?`         | `""`                   | Base URL of the MCPHub gateway.                                                                                                                                                                                                                                |
+| `mcphub_api_key`                   | `password?`    | `(secret)`             | Bearer API key for authenticating against MCPHub.                                                                                                                                                                                                              |
+| `paseo_url`                        | `str?`         | `""`                   | Base URL of the Paseo orchestrator endpoint.                                                                                                                                                                                                                   |
+| `paseo_api_key`                    | `password?`    | `(secret)`             | API key for authenticating against Paseo.                                                                                                                                                                                                                      |
+| `omniroute_url`                    | `str?`         | `""`                   | Base URL of the OmniRoute OpenAI-compatible router.                                                                                                                                                                                                            |
+| `omniroute_api_key`                | `password?`    | `(secret)`             | API key for authenticating against OmniRoute.                                                                                                                                                                                                                  |
+| `omniroute_discover_all`           | `bool?`        | `false`                | Expose all models reported by the OmniRoute endpoint.                                                                                                                                                                                                          |
+| `omniroute_models`                 | `[str]`        | `[]`                   | Optional comma-separated list of OmniRoute model IDs.                                                                                                                                                                                                          |
+| `enable_model_bridge`              | `bool?`        | `false`                | Enable optional free-antigravity-cli proxy to inject OmniRoute and agx models into /model and bottom pickers.                                                                                                                                                  |
+| `agx_url`                          | `str?`         | `""`                   | Optional URL of an external agx OpenAI-compatible gateway (e.g. <http://agx:18080>).                                                                                                                                                                             |
+| `agx_api_key`                      | `password?`    | `(secret)`             | Optional Bearer API key for the agx gateway.                                                                                                                                                                                                                   |
+| `enable_agx_relay`                 | `bool?`        | `true`                 | Automatically wire the MCPHub /mcp/agx endpoint alongside MCPHub smart routing.                                                                                                                                                                                |
+| `enable_ha_harness`                | `bool?`        | `true`                 | Install Home Assistant rules, skills, and YAML hooks (defaults to true in HA add-on mode, false in standalone Docker).                                                                                                                                         |
+| `install_design_skills`            | `bool?`        | `true`                 | Install curated UI, motion, and layout-shift prevention skills (emil-design-eng, animate, fix-layout-shift, apple-design, impeccable, frontend-design, design-taste-frontend) into .gemini/config/skills/. Disable to remove only those managed skill folders. |
+| `mcphub_smart_routing`             | `bool?`        | `true`                 | Route MCPHub connections through /mcp/$smart unless an explicit /mcp subpath is already configured.                                                                                                                                                            |
+| `github_token`                     | `password?`    | `(secret)`             | Optional GitHub personal access token for repository operations.                                                                                                                                                                                               |
+| `enable_terminal_tab`              | `bool`         | `true`                 | Proxy ttyd into the Web UI Terminal tab for direct shell access.                                                                                                                                                                                               |
+| `gemini_api_key`                   | `password?`    | `(secret)`             | Optional Gemini API key (leave empty to use Google OAuth sign-in).                                                                                                                                                                                             |
+| `config_sync_repo`                 | `str?`         | `""`                   | Optional Git repository URL to sync custom Antigravity rules, skills, plugins, and settings on startup.                                                                                                                                                        |
+| `config_sync_subpath`              | `str?`         | `""`                   | Optional subdirectory inside the config sync repository (e.g. fleet/antigravity-config).                                                                                                                                                                       |
+| `enable_supervisor_helpers`        | `bool`         | `true`                 | Enable ha-dev Supervisor API helpers for logs and config checks.                                                                                                                                                                                               |
+| `enable_ha_dev_instance`           | `bool`         | `false`                | Automatically initialize and start an isolated Home Assistant Dev Test instance.                                                                                                                                                                               |
+| `ha_dev_port`                      | `port?`        | `8124`                 | TCP port for the integrated Home Assistant Dev Test instance.                                                                                                                                                                                                  |
+| `ha_dev_config_dir`                | `str?`         | `/data/ha-dev-test`    | Persistent directory for the integrated Home Assistant Dev Test instance.                                                                                                                                                                                      |
+| `additional_packages`              | `[str]`        | `[]`                   | Debian packages to install and persist across container rebuilds.                                                                                                                                                                                              |
+| `max_memory_mb`                    | `int?`         | `0`                    | Optional memory limit (0 = auto).                                                                                                                                                                                                                              |
+| `cpu_priority`                     | `list(normal   | low                    | idle)?`                                                                                                                                                                                                                                                        | `low`  | Process scheduling priority for Home Assistant stability.       |
+| `log_level`                        | `list(trace    | debug                  | info                                                                                                                                                                                                                                                           | notice | warning                                                         | error                                           | fatal)?`                                                                                     | `info` | Add-on log verbosity. |
+| `ui_auth_mode`                     | `list(disabled | oidc                   | password                                                                                                                                                                                                                                                       | both)` | `oidc`                                                          | Authentication mode used for the web interface. |
+| `local_admin_password`             | `password?`    | `(secret)`             | Optional local administrator password for web UI authentication.                                                                                                                                                                                               |
+| `oidc_force_sso`                   | `bool?`        | `false`                | Disable local password login and enforce OIDC sign-in.                                                                                                                                                                                                         |
+| `oidc_seamless_sso`                | `bool?`        | `true`                 | Automatically redirect unauthenticated users to the OIDC provider.                                                                                                                                                                                             |
+| `oidc_provider_name`               | `str?`         | `SSO via OIDC`         | Display name for the OIDC sign-in provider.                                                                                                                                                                                                                    |
+| `oidc_issuer_url`                  | `str?`         | `""`                   | Issuer or discovery URL of the OIDC provider.                                                                                                                                                                                                                  |
+| `oidc_client_id`                   | `str?`         | `""`                   | Client identifier registered with the OIDC provider.                                                                                                                                                                                                           |
+| `oidc_client_secret`               | `password?`    | `(secret)`             | Client secret registered with the OIDC provider.                                                                                                                                                                                                               |
+| `oidc_redirect_uri`                | `str?`         | `""`                   | Optional callback URL override for OIDC authentication.                                                                                                                                                                                                        |
+| `db_backend`                       | `list(auto     | sqlite                 | mariadb)?`                                                                                                                                                                                                                                                     | `auto` | Database backend used for persistent state (sqlite or mariadb). |
+| `mariadb_host`                     | `str?`         | `""`                   | Hostname or IP address of the MariaDB server.                                                                                                                                                                                                                  |
+| `mariadb_port`                     | `port?`        | `3306`                 | TCP port of the MariaDB server.                                                                                                                                                                                                                                |
+| `mariadb_user`                     | `str?`         | `""`                   | Username for connecting to MariaDB.                                                                                                                                                                                                                            |
+| `mariadb_password`                 | `password?`    | `(secret)`             | Password for the MariaDB user.                                                                                                                                                                                                                                 |
+| `mariadb_database`                 | `str?`         | `antigravity_headless` | Database name when using the MariaDB backend.                                                                                                                                                                                                                  |
+| `cluster_peers`                    | `str?`         | `""`                   | Optional comma-separated peer node URLs for cluster coordination.                                                                                                                                                                                              |
+| `cluster_primary_node`             | `str?`         | `""`                   | Optional node ID given highest priority for the sole ready account and highest-value tier (Ultra &gt; Pro &gt; Pro Trial &gt; Plus &gt; Free).                                                                                                                 |
+| `quotanap_enabled`                 | `bool?`        | `true`                 | Enable quota-aware throttling and automatic checkpointing.                                                                                                                                                                                                     |
+| `quotanap_max_session_weekly_pct`  | `int(1,100)?`  | `15`                   | Weekly quota usage ceiling per session before throttling.                                                                                                                                                                                                      |
+| `quotanap_max_burn_rate_pct_hr`    | `int(5,500)?`  | `75`                   | Maximum overall hourly quota burn rate threshold.                                                                                                                                                                                                              |
+| `quotanap_carbon_burn_rate_pct_hr` | `int(5,500)?`  | `45`                   | Maximum hourly quota burn rate allowed for Carbon models.                                                                                                                                                                                                      |
+| `quotanap_max_turn_pct`            | `int(1,100)?`  | `8`                    | Maximum quota percentage permitted for a single turn.                                                                                                                                                                                                          |
+| `quotanap_auto_git_wip`            | `bool?`        | `true`                 | Automatically commit work-in-progress changes before pausing.                                                                                                                                                                                                  |
+| `mcp_enabled`                      | `bool?`        | `false`                | Opt-in Streamable HTTP MCP server exposed at /api/mcp (disabled by default).                                                                                                                                                                                   |
+| `mcp_api_token`                    | `password?`    | `(secret)`             | Dedicated Bearer/?token= secret protecting /api/mcp (auto-generated if empty when enabled).                                                                                                                                                                    |
+| `mcp_read_only`                    | `bool?`        | `false`                | When enabled, hides and rejects all mutating MCP tools.                                                                                                                                                                                                        |
 
 ## Documentation
 

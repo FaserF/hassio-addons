@@ -29,6 +29,7 @@ Use the structured question tool when available; otherwise ask and wait. Cap rou
 If no answer mechanism is available in a headless run (or a probe errors or times out), infer from the explicit brief, label every inferred fact in PRODUCT.md, and disclose the substitution in your **first** reply, not your last.
 
 Lead with the highest-impact unknowns:
+
 1. Who is the primary user, in what situation, and what job are they doing?
 2. What does the product make possible, and what is its meaningfully different mechanism or position?
 3. What durable constraints, assets, evidence, or product facts must future work preserve?
@@ -54,33 +55,43 @@ Write only confirmed facts and explicitly marked open decisions; omit irrelevant
 web
 
 ## Stack
+
 [Greenfield only: user's answer, e.g. "static HTML/CSS", "Astro", or "delegated: <choice and why>". Omit on existing codebases.]
 
 ## Users
+
 [Primary users, situation, and job. Add secondary audiences only if confirmed.]
 
 ## Product Purpose
+
 [What the product does, why it exists, and what success means.]
 
 ## Positioning
+
 [Mechanism or claim a neighboring product could not truthfully copy.]
 
 ## Operating Context
+
 [Workflows, environments, tools, documents, materials, and rituals used with or evaluating the product.]
 
 ## Capabilities and Constraints
+
 [Confirmed functionality, technical constraints, terminology, and explicitly undecided facts.]
 
 ## Brand Commitments
+
 [Existing name, voice, assets, personality, identity constraints, and binding references. Omit if none.]
 
 ## Evidence on Hand
+
 [Real content, data, demos, testimonials, case studies, press, or assets with paths. State absences not to fabricate.]
 
 ## Product Principles
+
 [Three to five durable strategic principles from confirmed answers; no visual recipes.]
 
 ## Accessibility & Inclusion
+
 [Known user needs or required standard. Omit if none established.]
 ```
 
@@ -105,6 +116,7 @@ Configure live mode when useful: skip native or non-runnable projects, leave exi
 Summarize captured and undecided facts without offering DESIGN.md merely because it is missing. Tell the user once which files to commit: PRODUCT.md, DESIGN.md, `.impeccable/config.json`, `.impeccable/surfaces/`, `.impeccable/design.json`, `.impeccable/live/config.json`, and `.impeccable/critique/ignore.md` (avoid a blanket `.impeccable/` gitignore; runtime dirs ignore themselves and `.impeccable/config.local.json` stays local).
 
 Recommend the next step from actual state:
+
 - Empty/early project: ask for the first surface to build, or `/impeccable shape <surface>` for a brief without code.
 - Coherent existing UI without DESIGN.md: `/impeccable document` if they want the incumbent system recorded.
 - Existing surface needing work: name the best scoped command.

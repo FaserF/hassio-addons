@@ -21,16 +21,16 @@ with no script; the paths are `currentColor`, a drawn form is `var(--wm-mark)` (
 One move, and it must come from the client. `--move auto` (or `type.mjs moves`, which lists them ranked) chooses it
 from the name, the face, the page kind and the brief:
 
-| Move | Flag | Reads as |
-|---|---|---|
-| Tracking for the size | `--track -0.03`, `--pair "Ka:-0.02"` | always: a name set by hand; display sizes want -0.01 to -0.04 em |
-| A drawn ligature | `--join "nd"` | two letters that touch; `moves` only offers a round side meeting a stem (two stems fuse into a blot) |
-| A lockup | `--stack "Haus am|Deich"` | the key word across the width, the rest at 0.3 of its size above it; for three words or a joining word |
-| The face's own alternate | `--alt "a=ss01"`, `--feat ss01` | `features` lists them; Google's served files often lack the stylistic sets, a foundry `.ttf` has them |
-| A dip | `--dip 0.34` | the letters below the line in the second ink: a glaze over raw clay, a water line; nothing is removed |
-| A letter replaced by a form | `--mark "o=stamp"` (disc, ring, stamp, half, drop, leaf, wave) | the form fills the letter's own box and keeps its stroke weight, so the spacing holds |
-| The dot of an i or j | `--dot "i=disc"` (disc, ring, half, drop, leaf, square) | the lamp of an osteria; the commonest wordmark cliche, so see below |
-| A cut | `--cut "all@auto"`, `--cut "l@0.5"` | a band masked out; refused where it would make a letter hard to read |
+| Move                        | Flag                                                           | Reads as                                                                                              |
+| --------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Tracking for the size       | `--track -0.03`, `--pair "Ka:-0.02"`                           | always: a name set by hand; display sizes want -0.01 to -0.04 em                                      |
+| A drawn ligature            | `--join "nd"`                                                  | two letters that touch; `moves` only offers a round side meeting a stem (two stems fuse into a blot)  |
+| A lockup                    | `--stack "Haus am                                              | Deich"`                                                                                               | the key word across the width, the rest at 0.3 of its size above it; for three words or a joining word |
+| The face's own alternate    | `--alt "a=ss01"`, `--feat ss01`                                | `features` lists them; Google's served files often lack the stylistic sets, a foundry `.ttf` has them |
+| A dip                       | `--dip 0.34`                                                   | the letters below the line in the second ink: a glaze over raw clay, a water line; nothing is removed |
+| A letter replaced by a form | `--mark "o=stamp"` (disc, ring, stamp, half, drop, leaf, wave) | the form fills the letter's own box and keeps its stroke weight, so the spacing holds                 |
+| The dot of an i or j        | `--dot "i=disc"` (disc, ring, half, drop, leaf, square)        | the lamp of an osteria; the commonest wordmark cliche, so see below                                   |
+| A cut                       | `--cut "all@auto"`, `--cut "l@0.5"`                            | a band masked out; refused where it would make a letter hard to read                                  |
 
 How `moves` spreads them: a serious client (law, tax, clinic, software, data; pages of kind software or tech) gets a
 quiet move only (tracking, a join, a lockup, an alternate, a cut). A drawn form or a dip needs a word of the brief or the

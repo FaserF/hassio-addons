@@ -26,6 +26,7 @@ Write your idea first (`.taste-skill/idea.md`), then run `idea-check.mjs`. A row
 - No hero: the plan prints one hero to build, the one `deal.mjs` dealt. A hero offered as an alternative was always swapped for the builder's favourite. A studied hero joins the deal once it is built as `assets/layout/hero-<id>.html` with its entry in `heroes.json` or a group file `heroes-<g>.json`; until then its blueprint is for search (`library.mjs search --family heroes`).
 
 Only the curated patterns are dealt (`deal: true`, 131 sections; the 21 curated heroes are searchable): each is seen on two sites or more, one of them a company site, and is no loader, gate, never-scrolling or art piece; a WebGL one only on tech and gaming pages. Each carries a `form` and a `recipe`: its structure and proportions in the kit's tokens (headings two lines at most at kit sizes, the page palette and type, no labels above headings). The PLAN prints the recipe; `library.mjs show` keeps the raw blueprint.
+
 - 3 to 4 motion moves: always a text split reveal for headings, and two or three scroll-driven moves offered for the dealt sections, optional beside the big moment (a pin for steps or a product tour, a pan for a gallery, a marquee for logos, a counter for figures). No WebGL or cursor move off tech and gaming pages.
 
 Build each dealt section with `data-pattern="<id>"` on its `<section>`. When the content wants another pattern, swap it for another library id, or for a finished kit section (`assets/sections/manifest.json`) of a form its row takes (a pricing row another pricing section, a steps row a steps or product-tour section), and write one line in `.taste-skill/copy.md`:
@@ -58,17 +59,17 @@ It reads only the three files: no network, no dependencies.
 
 Medians with p75 in brackets, px at 1440. Words are running words (headline, lead and paragraphs). Moves are motion moves per site, hover included.
 
-| Kind | Sites | h1 | h2 | Hero words | Section words | Words per screen | Space between sections | Moves | Text split reveal | Pinned sequence |
-|---|---|---|---|---|---|---|---|---|---|---|
-| software | 54 | 64 (84) | 48 (60) | 28 (40) | 40 (83) | 68 | 138 (186) | 5 (7) | 37% | 20% |
-| gaming | 6 | 74 (138) | 40 (49) | 16 (19) | 43 (73) | 52 | 68 (134) | 4 (4) | 17% | 17% |
-| tech | 25 | 80 (114) | 48 (73) | 14 (22) | 30 (62) | 38 | 140 (231) | 7 (8) | 64% | 48% |
-| product | 49 | 72 (120) | 54 (100) | 17 (32) | 27 (48) | 33 | 102 (180) | 6 (9) | 61% | 43% |
-| service | 25 | 76 (139) | 64 (151) | 16 (41) | 40 (82) | 37 | 156 (236) | 8 (9) | 64% | 44% |
-| place | 20 | 88 (130) | 71 (120) | 11 (25) | 26 (52) | 32 | 115 (180) | 6 (8) | 75% | 55% |
-| studio | 108 | 94 (165) | 72 (122) | 16 (31) | 26 (60) | 29 | 171 (272) | 6 (8) | 67% | 38% |
-| editorial | 25 | 108 (124) | 63 (110) | 12 (20) | 30 (85) | 24 | 131 (222) | 7 (9) | 60% | 52% |
-| companies | 179 | 72 (114) | 50 (84) | 19 (34) | 32 (66) | 44 | 128 (192) | 6 (8) | 55% | 37% |
+| Kind      | Sites | h1        | h2       | Hero words | Section words | Words per screen | Space between sections | Moves | Text split reveal | Pinned sequence |
+| --------- | ----- | --------- | -------- | ---------- | ------------- | ---------------- | ---------------------- | ----- | ----------------- | --------------- |
+| software  | 54    | 64 (84)   | 48 (60)  | 28 (40)    | 40 (83)       | 68               | 138 (186)              | 5 (7) | 37%               | 20%             |
+| gaming    | 6     | 74 (138)  | 40 (49)  | 16 (19)    | 43 (73)       | 52               | 68 (134)               | 4 (4) | 17%               | 17%             |
+| tech      | 25    | 80 (114)  | 48 (73)  | 14 (22)    | 30 (62)       | 38               | 140 (231)              | 7 (8) | 64%               | 48%             |
+| product   | 49    | 72 (120)  | 54 (100) | 17 (32)    | 27 (48)       | 33               | 102 (180)              | 6 (9) | 61%               | 43%             |
+| service   | 25    | 76 (139)  | 64 (151) | 16 (41)    | 40 (82)       | 37               | 156 (236)              | 8 (9) | 64%               | 44%             |
+| place     | 20    | 88 (130)  | 71 (120) | 11 (25)    | 26 (52)       | 32               | 115 (180)              | 6 (8) | 75%               | 55%             |
+| studio    | 108   | 94 (165)  | 72 (122) | 16 (31)    | 26 (60)       | 29               | 171 (272)              | 6 (8) | 67%               | 38%             |
+| editorial | 25    | 108 (124) | 63 (110) | 12 (20)    | 30 (85)       | 24               | 131 (222)              | 7 (9) | 60%               | 52%             |
+| companies | 179   | 72 (114)  | 50 (84)  | 19 (34)    | 32 (66)       | 44               | 128 (192)              | 6 (8) | 55%               | 37%             |
 
 Gaming has six sites: read its row as a hint. `norms.json` also holds the headline line counts, section heights, density and the share of sites with each kind of move. Seven per cent of the gaps between sections and 29% of the motion moves were read from shots, code or frames rather than timed; `estimated` says so per kind.
 

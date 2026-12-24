@@ -11,37 +11,37 @@ buttons are a verb and an object, nothing is invented beyond the facts it lets y
 
 Choose a hero form and record it on the voice card (`copy.md`). The h1 and lead together say what is sold and where or for whom. A form that needs a fact gets it in the next line.
 
-| # | Form | Made-up example (h1, then the line that carries the category) | Learn from | Use when |
-| --- | --- | --- | --- | --- |
-| 1 | Greeting, self-introduction | "Hello, we're Brannock." / "Bike repairs on Elmgatan, Malmö, back in two days." | innocent, Glossier ("Hi! We're Glossier.") | the voice is the product: playful, hurried |
-| 2 | The reader's state | "Back from holiday to 300 emails." / "Inbox sorter for small agencies: it files by client before you open it." | Basecamp ("We've been expecting you") | you know why they arrived |
-| 3 | A measurable mission | "Every jacket we sell, we take back." / "Rain jackets made in Porto, repaired free for life." | Tony's Chocolonely (a "100% slave free" goal) | the brief gives a mission with a number |
-| 4 | Product news, plain | "New: the 12-litre model, same price." / "Countertop composter for flats, 42 cm tall." | Glossier ("Two new ways to blush") | there is real news in the brief |
-| 5 | A question to the reader | "Got a wall that wants a bookcase?" / "Joinery studio in Ghent: fitted shelves, drawn and built by two people." | Ueno ("Got a project?") | a browsing, low-intent reader; the answer sits in the lead |
-| 6 | Imperative or mantra | "Bake one loaf well." / "Sourdough bakery on Mill Street, Leith: one loaf, baked three times a day." | Mailchimp ("Send Better Email"), Hiut Denim ("Do One Thing Well") | one clear action or belief |
-| 7 | Category with a true, unexpected promise | "The tax return app that asks eleven questions" | Linear ("you'll enjoy using"), Pinboard ("Bookmarking for Introverts") | the category is known and the twist is in the brief |
-| 8 | A striking customer as the headline | "The rota planner three night-shift wards run on" | Slack (teams who put "robots on Mars") | the brief names that customer and it may be shown |
-| 9 | Category and scope | "Card payments for market stalls" | Stripe ("Payments infrastructure for the internet") | An identifiable buyer, service area or place that determines who can use the offer |
-| 10 | Enemy statement | "Most booking forms ask for too much." / "Ours asks for two dates. Guesthouse on the Hardanger fjord." | Tailwind ("frameworks do too much") | the reader already resents the habit or the incumbent |
-| 11 | The outcome without the pain | "Pay your staff the same day, without a bank visit." | Tailwind (build "without ever leaving your HTML") | the pain is specific and well known; it spends one contrast of the budget |
-| 12 | Place and year | "On the lake shore since 1962" / "Twelve-room guesthouse in Bled; the same family runs it." | The Hoxton (a Shoreditch fixture "since 2006") | venues, anything rooted in a place with a year in the brief |
-| 13 | Twisted idiom, the spec under it | "Measured twice, cut once, fitted again." / "Shirts cut in Leeds from two fittings, from 140 £." | HEY ("only email"), AirPods Pro ("Arrival of the fittest") | only with a fact directly under it |
-| 14 | Narrow, checkable superlative | "The only ferry to the island in winter" / "Daily at 7:40 from the harbour, October to April." | Pentagram ("largest independently-owned design studio") | true, and the next line proves it |
+| #   | Form                                     | Made-up example (h1, then the line that carries the category)                                                   | Learn from                                                             | Use when                                                                           |
+| --- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| 1   | Greeting, self-introduction              | "Hello, we're Brannock." / "Bike repairs on Elmgatan, Malmö, back in two days."                                 | innocent, Glossier ("Hi! We're Glossier.")                             | the voice is the product: playful, hurried                                         |
+| 2   | The reader's state                       | "Back from holiday to 300 emails." / "Inbox sorter for small agencies: it files by client before you open it."  | Basecamp ("We've been expecting you")                                  | you know why they arrived                                                          |
+| 3   | A measurable mission                     | "Every jacket we sell, we take back." / "Rain jackets made in Porto, repaired free for life."                   | Tony's Chocolonely (a "100% slave free" goal)                          | the brief gives a mission with a number                                            |
+| 4   | Product news, plain                      | "New: the 12-litre model, same price." / "Countertop composter for flats, 42 cm tall."                          | Glossier ("Two new ways to blush")                                     | there is real news in the brief                                                    |
+| 5   | A question to the reader                 | "Got a wall that wants a bookcase?" / "Joinery studio in Ghent: fitted shelves, drawn and built by two people." | Ueno ("Got a project?")                                                | a browsing, low-intent reader; the answer sits in the lead                         |
+| 6   | Imperative or mantra                     | "Bake one loaf well." / "Sourdough bakery on Mill Street, Leith: one loaf, baked three times a day."            | Mailchimp ("Send Better Email"), Hiut Denim ("Do One Thing Well")      | one clear action or belief                                                         |
+| 7   | Category with a true, unexpected promise | "The tax return app that asks eleven questions"                                                                 | Linear ("you'll enjoy using"), Pinboard ("Bookmarking for Introverts") | the category is known and the twist is in the brief                                |
+| 8   | A striking customer as the headline      | "The rota planner three night-shift wards run on"                                                               | Slack (teams who put "robots on Mars")                                 | the brief names that customer and it may be shown                                  |
+| 9   | Category and scope                       | "Card payments for market stalls"                                                                               | Stripe ("Payments infrastructure for the internet")                    | An identifiable buyer, service area or place that determines who can use the offer |
+| 10  | Enemy statement                          | "Most booking forms ask for too much." / "Ours asks for two dates. Guesthouse on the Hardanger fjord."          | Tailwind ("frameworks do too much")                                    | the reader already resents the habit or the incumbent                              |
+| 11  | The outcome without the pain             | "Pay your staff the same day, without a bank visit."                                                            | Tailwind (build "without ever leaving your HTML")                      | the pain is specific and well known; it spends one contrast of the budget          |
+| 12  | Place and year                           | "On the lake shore since 1962" / "Twelve-room guesthouse in Bled; the same family runs it."                     | The Hoxton (a Shoreditch fixture "since 2006")                         | venues, anything rooted in a place with a year in the brief                        |
+| 13  | Twisted idiom, the spec under it         | "Measured twice, cut once, fitted again." / "Shirts cut in Leeds from two fittings, from 140 £."                | HEY ("only email"), AirPods Pro ("Arrival of the fittest")             | only with a fact directly under it                                                 |
+| 14  | Narrow, checkable superlative            | "The only ferry to the island in winter" / "Daily at 7:40 from the harbour, October to April."                  | Pentagram ("largest independently-owned design studio")                | true, and the next line proves it                                                  |
 
 **Which form.** Start from your trade's row; the form the last page in this session used is out.
 
-| Trade | Forms that fit |
-| --- | --- |
-| Cafe, bakery, bar, restaurant | 1, 5, 6, 12, 13, 14 |
-| Guesthouse, hotel | 2, 6, 12, 14 |
-| Shop, florist, maker | 3, 4, 6, 13 |
-| Studio, agency, portfolio, photographer | 1, 5, 7, 10 |
-| Clinic, law, consultancy | 2, 9, 12, 14 |
-| Software, AI | 2, 7, 8, 10, 11 |
-| Developer tool, infrastructure | 7, 9, 10, 11 |
-| Hardware, physical product | 4, 7, 13, 14 |
-| Mission-led brand | 3, 10 |
-| Game | 4 (the launch), 6, 13, or the name with the genre beside it |
+| Trade                                   | Forms that fit                                              |
+| --------------------------------------- | ----------------------------------------------------------- |
+| Cafe, bakery, bar, restaurant           | 1, 5, 6, 12, 13, 14                                         |
+| Guesthouse, hotel                       | 2, 6, 12, 14                                                |
+| Shop, florist, maker                    | 3, 4, 6, 13                                                 |
+| Studio, agency, portfolio, photographer | 1, 5, 7, 10                                                 |
+| Clinic, law, consultancy                | 2, 9, 12, 14                                                |
+| Software, AI                            | 2, 7, 8, 10, 11                                             |
+| Developer tool, infrastructure          | 7, 9, 10, 11                                                |
+| Hardware, physical product              | 4, 7, 13, 14                                                |
+| Mission-led brand                       | 3, 10                                                       |
+| Game                                    | 4 (the launch), 6, 13, or the name with the genre beside it |
 
 The brief decides which forms can stand: real news for 4, a mission with a number for 3, a year for 12,
 a customer it names for 8, a checkable superlative for 14, an enemy the reader already resents for 10.
@@ -155,8 +155,8 @@ date. Or none of that: pure facts in the third person, the way Paul Graham write
   - the admission turned into a reason: "We only take twelve bookings a night";
   - the risk taken away: "Free to cancel until two days before";
   - one plain question, once a page, when the register allows it: "Staying in August?".
-  Never the heading or the button of the section above it [copy-close-repeat], never only the
-  button's own words [copy-close-ask]. The button under it keeps the main action word for word.
+    Never the heading or the button of the section above it [copy-close-repeat], never only the
+    button's own words [copy-close-ask]. The button under it keeps the main action word for word.
 
 ## Microcopy: where a voice is most welcome
 

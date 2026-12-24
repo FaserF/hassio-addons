@@ -11,33 +11,34 @@ Keep the YAML frontmatter tight so every entry matches a token the project actua
 name: <project title>
 description: <one-line tagline>
 colors:
-  primary: "#b8422e"
-  neutral-bg: "#faf7f2"
+  primary: '#b8422e'
+  neutral-bg: '#faf7f2'
 typography:
   display:
-    fontFamily: "Cormorant Garamond, Georgia, serif"
-    fontSize: "4.5rem"
+    fontFamily: 'Cormorant Garamond, Georgia, serif'
+    fontSize: '4.5rem'
     fontWeight: 300
     lineHeight: 1
-    letterSpacing: "0em"
+    letterSpacing: '0em'
 rounded:
-  sm: "4px"
-  md: "8px"
+  sm: '4px'
+  md: '8px'
 spacing:
-  sm: "8px"
-  md: "16px"
+  sm: '8px'
+  md: '16px'
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.neutral-bg}"
-    rounded: "{rounded.sm}"
-    padding: "16px 48px"
+    backgroundColor: '{colors.primary}'
+    textColor: '{colors.neutral-bg}'
+    rounded: '{rounded.sm}'
+    padding: '16px 48px'
   button-primary-hover:
-    backgroundColor: "{colors.primary-deep}"
+    backgroundColor: '{colors.primary-deep}'
 ---
 ```
 
 Frontmatter rules:
+
 - **Allowed top-level token groups:** Only `colors`, `typography`, `rounded`, `spacing`, and `components` (no top-level `motion:`, `breakpoints:`, or `shadows:`; those belong in the sidecar's `extensions`).
 - **Token references:** Components may reference primitives with `{path.to.token}` (such as `{colors.primary}` or `{rounded.md}`); primitives may not reference each other.
 - **Colors:** Use descriptive slugs (`oxblood-deep`, not `blue-800`). Hex is portable, but keep an incumbent `rgb()`, `hsl()`, `oklch()`, or wide-gamut value when it is the project's canonical source, and never contradict frontmatter values in prose.
@@ -69,6 +70,7 @@ Search in priority order: (1) CSS custom properties (`--color-`, `--font-`, `--s
 ### Step 2: Auto-extract tokens and stage frontmatter
 
 Draft the YAML frontmatter and section facts from discovered tokens:
+
 - **Colors:** Group by role (Primary, Secondary, Tertiary, Neutral); omit Secondary and Tertiary if only one accent exists.
 - **Typography:** Map observed sizes and weights to display, headline, title, body, and label roles with families and scale ratio.
 - **Elevation, layout, shapes, and components:** Catalogue shadows (or state explicitly if flat with tonal layering), grid, breakpoints, spacing rhythm, radii, borders, and recurring component anatomy (shape, color, padding, and states). Stop at genuinely reused tokens and real components; never invent unused tokens or missing components.
@@ -76,6 +78,7 @@ Draft the YAML frontmatter and section facts from discovered tokens:
 ### Step 3: Ask the user for qualitative language
 
 Ask what cannot be auto-extracted in at most two structured rounds of up to three questions each (respecting lower harness limits), waiting between rounds:
+
 - **Creative North Star:** One named metaphor (such as "The Editorial Sanctuary" or "The Lab Notebook") with 2 to 3 options honoring PRODUCT.md.
 - **Overview voice:** Mood adjectives, 2 to 3 sentences of aesthetic philosophy, and confirmed visual anti-references.
 - **Color character:** Descriptive names for key colors (suggesting 2 to 3 options per color).
@@ -91,34 +94,48 @@ Start with the staged YAML frontmatter, then write the markdown body using exact
 # Design System: [Project Title]
 
 ## Overview
+
 **Creative North Star: "[Named metaphor]"**
 [2-3 paragraphs from the North Star outward, confirmed visual rejections only, ending with a short **Key Characteristics:** bullet list.]
 
 ## Colors
+
 [One-sentence palette character.]
+
 ### Primary / Secondary (optional) / Tertiary (optional) / Neutral
+
 - **[Descriptive Name]** (#HEX or oklch): [Specific usage context and role.]
+
 ### Named Rules (optional)
+
 **The [Rule Name] Rule.** [Memorable visual doctrine, aiming for 1 to 3 per section.]
 
 ## Typography
+
 **Display / Body / Label-Mono Fonts:** [Family and fallback], plus 1 to 2 sentences on character.
+
 ### Hierarchy
+
 - **Display / Headline / Title / Body / Label** (weight, size, line-height, tracking or measure): [Purpose.]
 
 ## Layout
+
 [Grid, container behavior, density, breakpoints, and spacing rhythm with observed values only.]
 
 ## Elevation & Depth
+
 [Shadows, tonal layering, or explicit "no shadows", plus **Shadow Vocabulary** (`box-shadow` value and usage) and optional Named Rules.]
 
 ## Shapes
+
 [Corner radius strategy, borders, clipping, and recurring form language.]
 
 ## Components
+
 Lead each existing component (Buttons, Chips, Cards, Inputs, Navigation, and any Signature Component) with a character line, then shape, color roles, padding, and hover, focus, active, error, and disabled states.
 
 ## Do's and Don'ts
+
 Grounded in the incumbent system or confirmed user choices (never task-local rules), under `### Do:` and `### Don't:`, leading each bullet with **Do** or **Don't** and exact established values.
 ```
 
@@ -141,13 +158,22 @@ Pass the same `--target <path>` used for context when documenting a specific wor
   "title": "Design System: [Project Title]",
   "extensions": {
     "colorMeta": {
-      "primary": { "role": "primary", "displayName": "Editorial Magenta", "canonical": "oklch(60% 0.25 350)", "tonalRamp": ["...", "..."] }
+      "primary": {
+        "role": "primary",
+        "displayName": "Editorial Magenta",
+        "canonical": "oklch(60% 0.25 350)",
+        "tonalRamp": ["...", "..."]
+      }
     },
     "typographyMeta": {
       "display": { "displayName": "Display", "purpose": "Hero headlines only." }
     },
-    "shadows": [{ "name": "ambient-low", "value": "0 4px 24px rgba(0,0,0,0.12)", "purpose": "..." }],
-    "motion": [{ "name": "ease-standard", "value": "cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "..." }],
+    "shadows": [
+      { "name": "ambient-low", "value": "0 4px 24px rgba(0,0,0,0.12)", "purpose": "..." }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "..." }
+    ],
     "breakpoints": [{ "name": "sm", "value": "640px" }]
   },
   "components": [
@@ -164,7 +190,9 @@ Pass the same `--target <path>` used for context when documenting a specific wor
     "northStar": "The Editorial Sanctuary",
     "overview": "Overview philosophy paragraphs verbatim.",
     "keyCharacteristics": ["..."],
-    "rules": [{ "name": "The One Voice Rule", "body": "...", "section": "colors|typography|elevation" }],
+    "rules": [
+      { "name": "The One Voice Rule", "body": "...", "section": "colors|typography|elevation" }
+    ],
     "dos": ["Do use ..."],
     "donts": ["Don't use ..."]
   }
@@ -172,6 +200,7 @@ Pass the same `--target <path>` used for context when documenting a specific wor
 ```
 
 Sidecar rules:
+
 - **Metadata keys:** Key `colorMeta` and `typographyMeta` entries by the exact matching token name in the frontmatter's `colors` and `typography` groups.
 - **Component snippets (5 to 10 key components):** Include canonical primitives (each button variant separately, inputs, navigation, chips, cards) plus distinctive signature components; skip plain layout wrappers. If no component library exists yet, synthesize canonical primitives from tokens so the panel renders something on day zero.
 - **Shadow DOM self-containment:** Expand all Tailwind utilities to literal CSS, use `var(--token)` when exposed on `:root` (otherwise resolve JS themes to literal values), inline icons as SVG paths (never icon packages or `<img>`), include `:hover`, `:focus-visible`, and `:active` states, omit universal resets, and prefix every class with `ds-`.

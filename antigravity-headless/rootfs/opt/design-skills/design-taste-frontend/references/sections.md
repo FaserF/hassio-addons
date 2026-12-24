@@ -10,53 +10,53 @@ Before planning, name what the visitor needs to know before acting and which sup
 
 **Order the sections as a story** (`story.md`): the shape decides their order, the spine in the copy notes names it, and the plan follows it.
 
-| The brief has | Shape |
-|---|---|
-| A pain, a rival or an old way it replaces | `problem-turn` |
-| A product used in a sequence, or a service with a process | `work-path` |
-| One object or platform with four to six distinct qualities | `chapters` |
-| Something lived through a day, a stay, a session or a shift | `day-with-it` |
-| A promise in two parts, two products or two audiences | `two-part-promise` |
-| A small team or owner speaking, or a change of course | `letter` |
-| A new version of something that existed | `sequel` |
-| Many items to choose from, a body of work, releases | `catalogue-argued` |
-| Buyers so different that the page should ask first | `question-first` |
-| Makers, merchants or founders who grow with it | `reader-rise` |
-| Real figures, standards or named customers | `claim-proofs` |
+| The brief has                                               | Shape              |
+| ----------------------------------------------------------- | ------------------ |
+| A pain, a rival or an old way it replaces                   | `problem-turn`     |
+| A product used in a sequence, or a service with a process   | `work-path`        |
+| One object or platform with four to six distinct qualities  | `chapters`         |
+| Something lived through a day, a stay, a session or a shift | `day-with-it`      |
+| A promise in two parts, two products or two audiences       | `two-part-promise` |
+| A small team or owner speaking, or a change of course       | `letter`           |
+| A new version of something that existed                     | `sequel`           |
+| Many items to choose from, a body of work, releases         | `catalogue-argued` |
+| Buyers so different that the page should ask first          | `question-first`   |
+| Makers, merchants or founders who grow with it              | `reader-rise`      |
+| Real figures, standards or named customers                  | `claim-proofs`     |
 
 Keep the kind and frame in the working plan. Only the section rows go into `sections.txt`. Give each section a row with its id, idea, content, form and picture. The hero is the first row, named by `family hero`; the deal reads a file without one with the hero added before its first row (`#top`, showing what that row shows) and prints a `hero row` line, so the first section never becomes the hero by its place. Include every item the brief names. Mark the hosts for dealt motion and effects. A long menu or list of rooms grows to fit.
 
 **Match each ask to an element.** Write `- <ask> -> #<id> : <outcome>` under `Asks:` in the copy notes, using `play` for media, `go` for an external destination, `send` for a form, `file` for a download or `show` for content, including a local area map. The gate checks what the visitor gets at that id.
 
-  | Brief asks | Element on the page |
-  |---|---|
-  | book a slot, a class, a table, a repair | the day and the time as choices (`<fieldset>` of radio pills or two `<select>`s), then name and email |
-  | a stay (rooms, a guesthouse, a hotel) | arrival and departure as `type="date"` (text fields on a page not in English), guests, and the room as a `<select>` or radio cards with each room's name and price |
-  | pre-order goods for collection | an order form: each item with a quantity (`type="number" min="1"`), the total line, collection or delivery, then name and email |
-  | a product | its price (or "from"), the colours as swatches that change the picture |
-  | a place | its street and district (the town alone only when the brief gives no more), its hours |
-  | a quote, a project enquiry | the type of work as a `<select>`, the budget or size, a textarea across the form |
+| Brief asks                              | Element on the page                                                                                                                                                |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| book a slot, a class, a table, a repair | the day and the time as choices (`<fieldset>` of radio pills or two `<select>`s), then name and email                                                              |
+| a stay (rooms, a guesthouse, a hotel)   | arrival and departure as `type="date"` (text fields on a page not in English), guests, and the room as a `<select>` or radio cards with each room's name and price |
+| pre-order goods for collection          | an order form: each item with a quantity (`type="number" min="1"`), the total line, collection or delivery, then name and email                                    |
+| a product                               | its price (or "from"), the colours as swatches that change the picture                                                                                             |
+| a place                                 | its street and district (the town alone only when the brief gives no more), its hours                                                                              |
+| a quote, a project enquiry              | the type of work as a `<select>`, the budget or size, a textarea across the form                                                                                   |
 
-  The form's markup and errors: `system.md`, Forms; `sections-library.md`, booking-form. Without a
-  form service the action stays a `mailto:` on `.example`, but the fields are still the real ones.
+The form's markup and errors: `system.md`, Forms; `sections-library.md`, booking-form. Without a
+form service the action stays a `mailto:` on `.example`, but the fields are still the real ones.
 
 **Match the content to a form.** The section can show a rail, comparison, booking bar, chart or working UI as its picture.
 
-| Content | Form |
-|---|---|
-| Ordered steps with times or handoffs | Use order only for dependent steps with a distinct result each |
-| The product's timeline, diff, board or map | Build that view large in HTML or SVG |
-| Several uses of one product | One frame with tabs or a switcher |
-| Plans priced by quantity | Print supported prices. A meter requires several supplied rates and `--carry figures` |
-| One price, two plans, three or more | Pass `--has plans:<n>`: the deal gives a price row only sections of that count (a pricing kit section names it in `needs.plans`). One price is a price line beside the action, a buy box beside the product or a price board, never a plan table |
-| A price argument or two costs | Comparison bars or an itemised receipt |
-| A range or spec | Scale with reference points, or spec rows in type beside the product's photograph |
-| Projects, rooms or goods with facts | Case rows or an index with a fact line per item |
-| Two states | Toggle or divider |
-| Hours or a schedule | Print identical days together. Use a day bar only for differences |
-| A dated stay, table or class | Booking bar where the PLAN's booking line puts it (dealt per page), full form at the close |
-| Goods sold here | Configurator or order pad within the first three sections |
-| Photographs with words | A composition from `sections-library.md` |
+| Content                                    | Form                                                                                                                                                                                                                                             |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ordered steps with times or handoffs       | Use order only for dependent steps with a distinct result each                                                                                                                                                                                   |
+| The product's timeline, diff, board or map | Build that view large in HTML or SVG                                                                                                                                                                                                             |
+| Several uses of one product                | One frame with tabs or a switcher                                                                                                                                                                                                                |
+| Plans priced by quantity                   | Print supported prices. A meter requires several supplied rates and `--carry figures`                                                                                                                                                            |
+| One price, two plans, three or more        | Pass `--has plans:<n>`: the deal gives a price row only sections of that count (a pricing kit section names it in `needs.plans`). One price is a price line beside the action, a buy box beside the product or a price board, never a plan table |
+| A price argument or two costs              | Comparison bars or an itemised receipt                                                                                                                                                                                                           |
+| A range or spec                            | Scale with reference points, or spec rows in type beside the product's photograph                                                                                                                                                                |
+| Projects, rooms or goods with facts        | Case rows or an index with a fact line per item                                                                                                                                                                                                  |
+| Two states                                 | Toggle or divider                                                                                                                                                                                                                                |
+| Hours or a schedule                        | Print identical days together. Use a day bar only for differences                                                                                                                                                                                |
+| A dated stay, table or class               | Booking bar where the PLAN's booking line puts it (dealt per page), full form at the close                                                                                                                                                       |
+| Goods sold here                            | Configurator or order pad within the first three sections                                                                                                                                                                                        |
+| Photographs with words                     | A composition from `sections-library.md`                                                                                                                                                                                                         |
 
 **Show the subject.** Use the client's pictures first, including screens, art and renders. Next build the actual view (the product's UI in HTML) or plot its data; only a drawn page (a game world, a mascot app, an illustrated brand) draws its product or world, in one style. Finish what you build to `craft.md` (one light, three tones, a contact shadow, the subject filling its frame or leaving it) and set it beside the pair of its kind in `assets/craft/pairs/` before it ships. Start here for a game without art or a software claim. A product page without the client's photographs shows a stand-in photograph of the right kind of product, unbranded (linen bedding for a linen shop, a plain ceramic mug for a pottery), its UI, or its specifications in type, never a drawing of it (house rule 6); each stand-in is listed under “Client must supply”. Use a stand-in photograph only for what it shows, such as a street, a material, hands at work, the right kind of product or a whole room of the right kind. Never use another maker's recognisable product (its logo, a known design), a detail for a whole or mood beside prices. For each photograph write “heading says X, picture shows Y”. A list, table, form or FAQ may stand on type alone. On a quiet page, at most a quarter of sections may say `shows  nothing`. At 1440, show a subject on three of every four screens across the page.
 

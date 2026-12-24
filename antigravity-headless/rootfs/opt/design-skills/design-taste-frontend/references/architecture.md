@@ -59,23 +59,23 @@ items in a column), and `day-journey` keeps the hour's picture in the grid (colu
 
 ## The ten
 
-| id | what the visitor sees | needs |
-|---|---|---|
-| `classic-stack` | each section answer the one before; the dealt big moment is the one held stage | nothing |
-| `pinned-chapter` | out of the deal (its picture holds the whole width): one picture held while three or four captions pass and change it | one thing in three or four states |
-| `sticky-spine` | one object stays beside the sections and goes through the client's process | three or four steps, one object that looks different at each |
-| `built-in-steps` | the product put together part by part, finished at the price | a product of three or four drawn parts |
-| `sideways-chapter` | the work, the range or the rooms pass across, one at a time | three or four items, a wide picture each |
-| `zoom-through` | the hero's picture opens to the whole screen and the next section starts inside it | one strong wide photograph, calm lower third |
-| `snap-chapters` | one quality of the object per screen, each with its figure | three or four qualities, a picture each |
-| `index-first` | the whole range as a large list, then each item opened | three to eight named items |
-| `long-read` | the makers' argument in one column, facts in the margin | someone who signs, 250 to 450 words |
-| `day-journey` | the day as one held stage: a screen an hour for three or four hours, the hour's picture in the grid changes while it is pinned and the ground warms from morning to evening, a bar keeps the hour | hours or seasons in the brief |
-| `held-column` | one picture held in a column at about half the width while three items pass beside it and change it | three items of one kind, a photograph each |
-| `indexed-build` | a list of four or five steps, each named in its own words or its hour, lights in turn while one object beside it gains a layer a step | a process that builds one thing, a picture or part at each step |
-| `backdrop-statements` | the opening as three or four photographs, one a screen, each under one short statement | three or four photographs of the client's own work or place |
-| `chapter-half` | a half panel that takes each chapter's photograph while the words scroll beside it | three or four chapters, a photograph each (or one tone of the palette) |
-| `growing-line` | one short line drawn from the hero to the first sentence of the story | a thread the line can be, a first sentence at the top of the next section |
+| id                    | what the visitor sees                                                                                                                                                                             | needs                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `classic-stack`       | each section answer the one before; the dealt big moment is the one held stage                                                                                                                    | nothing                                                                   |
+| `pinned-chapter`      | out of the deal (its picture holds the whole width): one picture held while three or four captions pass and change it                                                                             | one thing in three or four states                                         |
+| `sticky-spine`        | one object stays beside the sections and goes through the client's process                                                                                                                        | three or four steps, one object that looks different at each              |
+| `built-in-steps`      | the product put together part by part, finished at the price                                                                                                                                      | a product of three or four drawn parts                                    |
+| `sideways-chapter`    | the work, the range or the rooms pass across, one at a time                                                                                                                                       | three or four items, a wide picture each                                  |
+| `zoom-through`        | the hero's picture opens to the whole screen and the next section starts inside it                                                                                                                | one strong wide photograph, calm lower third                              |
+| `snap-chapters`       | one quality of the object per screen, each with its figure                                                                                                                                        | three or four qualities, a picture each                                   |
+| `index-first`         | the whole range as a large list, then each item opened                                                                                                                                            | three to eight named items                                                |
+| `long-read`           | the makers' argument in one column, facts in the margin                                                                                                                                           | someone who signs, 250 to 450 words                                       |
+| `day-journey`         | the day as one held stage: a screen an hour for three or four hours, the hour's picture in the grid changes while it is pinned and the ground warms from morning to evening, a bar keeps the hour | hours or seasons in the brief                                             |
+| `held-column`         | one picture held in a column at about half the width while three items pass beside it and change it                                                                                               | three items of one kind, a photograph each                                |
+| `indexed-build`       | a list of four or five steps, each named in its own words or its hour, lights in turn while one object beside it gains a layer a step                                                             | a process that builds one thing, a picture or part at each step           |
+| `backdrop-statements` | the opening as three or four photographs, one a screen, each under one short statement                                                                                                            | three or four photographs of the client's own work or place               |
+| `chapter-half`        | a half panel that takes each chapter's photograph while the words scroll beside it                                                                                                                | three or four chapters, a photograph each (or one tone of the palette)    |
+| `growing-line`        | one short line drawn from the hero to the first sentence of the story                                                                                                                             | a thread the line can be, a first sentence at the top of the next section |
 
 Each has a skeleton in `assets/architecture/<id>.html`; `architecture.css` and `architecture.js`
 beside it are the one runtime. `assets/architecture/index.json` holds the fits the deal reads.
@@ -243,15 +243,15 @@ listens to the scroll: it reads `--ar-x` from the track and writes the readout (
 numbers (`--mv-x`, `--mv-p`, `--mv-v` on `.mv__stage`) and the beat's picture (`data-mv-pic`, named by the
 beat's `data-mv-shows`).
 
-| piece | carries | what the visitor sees | readout |
-|---|---|---|---|
-| `level-stage` | dial | one object held; the scroll sets its level, its own light follows, its room softly | the level's word and percent |
-| `converter` | converter | the figure counted up and restated in the reader's units (ui: one block a big unit filling, a slider for the reader's rate) | the count, the big units, the rate |
-| `race` | race | two times on one clock, the first in taking full ink (ui: each lane a bar to its own length) | both clocks, the difference |
-| `years` | years | the year and the count climbing past the dated marks (ui: the marks landing on an axis, the step line growing) | the year, the count, the mark reached |
-| `before-after` | before-after, sketch-to-building | one frame in the grid, the new wiped over the old in place | the two states' labels |
-| `trail` | trail | one view of the suspects, each lit with its number and cleared; the cause stays lit | the suspect's name and number |
-| `route-inset` | route | a stop a beat beside its photograph (ui: a small map, the line drawn stop to stop) | the distance, the stop |
+| piece          | carries                          | what the visitor sees                                                                                                       | readout                               |
+| -------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `level-stage`  | dial                             | one object held; the scroll sets its level, its own light follows, its room softly                                          | the level's word and percent          |
+| `converter`    | converter                        | the figure counted up and restated in the reader's units (ui: one block a big unit filling, a slider for the reader's rate) | the count, the big units, the rate    |
+| `race`         | race                             | two times on one clock, the first in taking full ink (ui: each lane a bar to its own length)                                | both clocks, the difference           |
+| `years`        | years                            | the year and the count climbing past the dated marks (ui: the marks landing on an axis, the step line growing)              | the year, the count, the mark reached |
+| `before-after` | before-after, sketch-to-building | one frame in the grid, the new wiped over the old in place                                                                  | the two states' labels                |
+| `trail`        | trail                            | one view of the suspects, each lit with its number and cleared; the cause stays lit                                         | the suspect's name and number         |
+| `route-inset`  | route                            | a stop a beat beside its photograph (ui: a small map, the line drawn stop to stop)                                          | the distance, the stop                |
 
 Each has a skeleton (`assets/moves/<id>.html`) and a demo with real content (`demo/<id>.html`);
 `assets/moves/index.json` lists what each carries (`carries`), needs and marks. They keep this file's

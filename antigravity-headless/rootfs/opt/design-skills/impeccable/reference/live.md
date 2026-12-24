@@ -18,6 +18,7 @@ Execute in order. No step skipped, no step reordered. Tool `_instructions` overr
 8. On `exit`: run Cleanup.
 
 Harness policy:
+
 - **Claude Code**: background task (no short timeout); never block the shell.
 - **Grok Build**: one-shot poll in a background terminal notifying on `"type":"(steer|generate|accept|discard|manual_edit_apply|variant_mount_failed|prefetch|exit)"`; never `--stream`.
 - **Codex**: one-shot poll in a yielded foreground exec session (no `&`, no `--stream`); keep servicing it until an event returns, never idle outside a Pause.
@@ -58,6 +59,7 @@ Returns `devUrl`, `pageUrls`, `devCommand`, `pageFiles`, `roots`, `targetPath`, 
 Precedence: **DESIGN.md wins on visual decisions; PRODUCT.md wins on durable product and voice; the surface brief wins on this surface's strategy.** Without DESIGN.md, extract identity from CSS variables, computed styles, and siblings (Section 4 Phase A).
 
 Boot config states (load [live-setup.md](live-setup.md) only for `config_missing`, `config_invalid`, `configDrift`, or missing `cspChecked`):
+
 - `configCreated: true`: default config written for plain `index.html` (no CSP); note `.impeccable/live/config.json` once and continue.
 - `config_invalid` (`message`, `path`): repair only the named field at `path` via [live-setup.md](live-setup.md), keeping other fields, then re-boot.
 - `config_missing` (`path`): if `.gemini/skills/impeccable/scripts/impeccable detect-csp` returns `shape: null` in a static HTML folder, write `{"files":["<page>.html"],"insertBefore":"</body>","commentSyntax":"html","cspChecked":true}` at `path` and re-boot; else follow [live-setup.md](live-setup.md).
@@ -163,7 +165,9 @@ Write complete HTML replacements (never CSS-only patches) plus colocated preview
 
 ```html
 <!-- Variants: insert below this line -->
-<style data-impeccable-css="SESSION_ID">/* rules matching cssAuthoring.rulePattern */</style>
+<style data-impeccable-css="SESSION_ID">
+  /* rules matching cssAuthoring.rulePattern */
+</style>
 <div data-impeccable-variant="1"><!-- single top-level element --></div>
 <div data-impeccable-variant="2" style="display: none"><!-- variant 2 --></div>
 ```
@@ -177,7 +181,10 @@ Expose coarse knobs for zero-regeneration tuning; skip micro-margins. On freefor
 Declare via `data-impeccable-params` on the variant div (or `componentDir/params.json` for component preview):
 
 ```html
-<div data-impeccable-variant="1" data-impeccable-params='[{"id":"color-amount","kind":"range","min":0,"max":1,"step":0.05,"default":0.5,"label":"Color amount"},{"id":"serif","kind":"toggle","default":false,"label":"Serif display"}]'>
+<div
+  data-impeccable-variant="1"
+  data-impeccable-params='[{"id":"color-amount","kind":"range","min":0,"max":1,"step":0.05,"default":0.5,"label":"Color amount"},{"id":"serif","kind":"toggle","default":false,"label":"Serif display"}]'
+></div>
 ```
 
 Kinds: `range` (`--p-<id>`, `min`/`max`/`step`/`default`/`label`, `var(--p-<id>, default)`), `steps` (`data-p-<id>`, `options`/`default`/`label`, `:scope[data-p-<id>="value"]`), and `toggle` (`--p-<id>: 0|1` plus attr presence, `default`/`label`). Switching variants resets knobs. Accept writes `<!-- impeccable-param-values SESSION_ID: {...} -->` for carbonize to bake.

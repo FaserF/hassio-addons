@@ -30,14 +30,14 @@ The plan deals the frame so two pages never come out alike. Build it as dealt; p
 
    A framework build names its built page (`--start dist/index.html --root dist`) and rebuilds before every gate run.
 
-   | The client | kind (`--page`) | `data-type`, page-type | site-kind | Leads with |
-   |---|---|---|---|---|
-   | App, SaaS, AI, developer tool, fintech | software | software | software | its own UI as live HTML, built large |
-   | A game | gaming | software | gaming | its world: the client's art, else drawn in one style |
-   | Hardware, a device | tech | product | tech | the product whole; no photograph: modelled in 3D |
-   | Any other product or brand | product | product | other | the product itself |
-   | People are hired: clinic, firm, agency, studio, trade | service | service | other | the work, the process, the price, who does it |
-   | People come to it: cafe, restaurant, hotel, shop, gym | place | place | other | the place and what it serves, the visit, the booking |
+   | The client                                            | kind (`--page`) | `data-type`, page-type | site-kind | Leads with                                           |
+   | ----------------------------------------------------- | --------------- | ---------------------- | --------- | ---------------------------------------------------- |
+   | App, SaaS, AI, developer tool, fintech                | software        | software               | software  | its own UI as live HTML, built large                 |
+   | A game                                                | gaming          | software               | gaming    | its world: the client's art, else drawn in one style |
+   | Hardware, a device                                    | tech            | product                | tech      | the product whole; no photograph: modelled in 3D     |
+   | Any other product or brand                            | product         | product                | other     | the product itself                                   |
+   | People are hired: clinic, firm, agency, studio, trade | service         | service                | other     | the work, the process, the price, who does it        |
+   | People come to it: cafe, restaurant, hotel, shop, gym | place           | place                  | other     | the place and what it serves, the visit, the booking |
 
    A maker that also opens its door is a place. Declare the kind on `<html data-type>`, `<meta name="page-type">` (the same value) and `<meta name="site-kind">`; a place adds `<meta name="page-kind" content="place">`.
 
@@ -56,16 +56,16 @@ The plan deals the frame so two pages never come out alike. Build it as dealt; p
 
    It prints a short PLAN, one line a decision, and writes `.taste-skill/plan.json`, which the gate holds the page to. The same inputs again keep the deal; `--redeal` deals a new one; `--verbose` prints every reason and the alternatives and keeps the deal. Copy the PLAN into a comment at the top of `<body>`. Dealt ids (never a project's words) are kept in `<skill>/.taste-skill/recent.json` so pages differ (`--no-recent`: off).
 
-   | Flag | What to pass |
-   |---|---|
-   | `--trade` | the trade: cafe, restaurant, hotel, clinic, agency, saas, devtool, game, hardware (or the brief's word) |
-   | `--has` | material in hand: `photo`, `pictures:<n>`, `ui`, `views:<n>`, `film`, `object`, `setting`, `logo`, `logos:<n>`, `art`, `route`, `names:<n>` (a named list), `steps`, `questions`, `plans:<n>`, `periods:<n>`, `compare`, `command`, `form` |
-   | `--carry` | what the copy notes hold: `words`, `list`, `photos`, `steps`, `figures` (a price alone is no figure) |
-   | `--action` | `booking` (with `--booking stay\|table\|class`), `order`, `trial`, `visit`, `contact` (a service's intro call), `link` (a store, download or app: never a form) |
-   | `--last-section form` | the page ends with its own form or booking panel (a close row after the form's row folds into it: nothing with words after a form but the footer) |
-   | `--serif` | only when the client asks for a classic look or its logo is a serif |
-   | `--story`, `--architecture`, `--hero <id>` | a story, held stage or hero you chose instead (say why: `Swap:` line for an architecture) |
-   | `--motion ask`, `--effect ask` | only when the brief asks for animation, scroll effects or a moving ground |
+   | Flag                                       | What to pass                                                                                                                                                                                                                               |
+   | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+   | `--trade`                                  | the trade: cafe, restaurant, hotel, clinic, agency, saas, devtool, game, hardware (or the brief's word)                                                                                                                                    |
+   | `--has`                                    | material in hand: `photo`, `pictures:<n>`, `ui`, `views:<n>`, `film`, `object`, `setting`, `logo`, `logos:<n>`, `art`, `route`, `names:<n>` (a named list), `steps`, `questions`, `plans:<n>`, `periods:<n>`, `compare`, `command`, `form` |
+   | `--carry`                                  | what the copy notes hold: `words`, `list`, `photos`, `steps`, `figures` (a price alone is no figure)                                                                                                                                       |
+   | `--action`                                 | `booking` (with `--booking stay\|table\|class`), `order`, `trial`, `visit`, `contact` (a service's intro call), `link` (a store, download or app: never a form)                                                                            |
+   | `--last-section form`                      | the page ends with its own form or booking panel (a close row after the form's row folds into it: nothing with words after a form but the footer)                                                                                          |
+   | `--serif`                                  | only when the client asks for a classic look or its logo is a serif                                                                                                                                                                        |
+   | `--story`, `--architecture`, `--hero <id>` | a story, held stage or hero you chose instead (say why: `Swap:` line for an architecture)                                                                                                                                                  |
+   | `--motion ask`, `--effect ask`             | only when the brief asks for animation, scroll effects or a moving ground                                                                                                                                                                  |
 
    `photo` and `pictures:<n>` count verified stand-ins of the right subject on a place or service page, only the client's own photographs (named in `--brief`) on software and tech, and marked stand-ins of the same kind of goods on a product page (`photos.md`). `art` is the client's own artwork in hand, named in the brief, never art you will draw: files the client supplied, never a style the brief names (pixel art, line art). `--carry`: `photos` for photographs that carry the page: the client's own, or the verified stand-ins `--has photo` lists. A place or service without the client's photographs: find stand-ins first (`photos.mjs search`, then `fetch`) and pass their count as `pictures:<n>`; without it the hero is dealt without a photograph (the plan's `hero photo` line).
 
@@ -110,27 +110,27 @@ The plan deals the frame so two pages never come out alike. Build it as dealt; p
 
 Read a reference when the step needs it, not before. The scripts' sources are not references: every check prints what it measured and how to fix it, and `gate.md` explains each id; read a script only when a message is unclear, and say so in your report.
 
-| When you need | Read |
-|---|---|
-| headlines, voice, the copy notes, button and form words | `copy.md` (then `copy-voice.md`, `copy-tells.md`) |
-| the story: shapes, thread, turn, spine | `story.md` |
-| your kind's section order; composing a section from its content | `layouts.md`, `compose.md`, `assets/own` |
-| tokens, spacing, type, nav, footer, forms, head tags | `system.md`, `assets/system.css` |
-| scene roles, heading classes, grounds, the scrub | `scene.md`, `assets/scene` |
-| the held stage the plan's architecture line names | `architecture.md`, `assets/architecture` |
-| motion: the quiet fade, the held stage, reduced motion | `motion.md` |
-| photographs: search, stand-ins, ratios, credits | `photos.md`, `scripts/photos.mjs` |
-| a product screen or app window | `mockups.md`, `craft.md` (Product views) |
-| finishing a drawn or built visual, the close look | `craft.md`, `assets/craft/pairs` |
-| a made ground the plan's picture or colour line names | `grounds.md`, `scripts/ground.mjs` |
-| a drawn picture or map; a 3D piece the plan deals | `drawing.md`; `three.md` |
-| the wordmark or a text treatment | `type-elements.md`, `scripts/type.mjs` |
-| a lively or loud page (the plan's temper) | `expressive.md` |
-| a gate finding, waivers, what the gate leaves to you | `gate.md` |
-| speed and smooth scrolling | `perf.md` |
-| a kit section by its content | `node <skill>/scripts/library.mjs blocks --type section --q "<words>"`, `assets/sections/manifest.json` |
-| a library pattern | `node <skill>/scripts/library.mjs search --family sections --kind <kind> --q "<words>"`, then `show <id>` |
-| finished pages, for scale and timing (never their layout or words) | `assets/exemplars` |
+| When you need                                                      | Read                                                                                                      |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| headlines, voice, the copy notes, button and form words            | `copy.md` (then `copy-voice.md`, `copy-tells.md`)                                                         |
+| the story: shapes, thread, turn, spine                             | `story.md`                                                                                                |
+| your kind's section order; composing a section from its content    | `layouts.md`, `compose.md`, `assets/own`                                                                  |
+| tokens, spacing, type, nav, footer, forms, head tags               | `system.md`, `assets/system.css`                                                                          |
+| scene roles, heading classes, grounds, the scrub                   | `scene.md`, `assets/scene`                                                                                |
+| the held stage the plan's architecture line names                  | `architecture.md`, `assets/architecture`                                                                  |
+| motion: the quiet fade, the held stage, reduced motion             | `motion.md`                                                                                               |
+| photographs: search, stand-ins, ratios, credits                    | `photos.md`, `scripts/photos.mjs`                                                                         |
+| a product screen or app window                                     | `mockups.md`, `craft.md` (Product views)                                                                  |
+| finishing a drawn or built visual, the close look                  | `craft.md`, `assets/craft/pairs`                                                                          |
+| a made ground the plan's picture or colour line names              | `grounds.md`, `scripts/ground.mjs`                                                                        |
+| a drawn picture or map; a 3D piece the plan deals                  | `drawing.md`; `three.md`                                                                                  |
+| the wordmark or a text treatment                                   | `type-elements.md`, `scripts/type.mjs`                                                                    |
+| a lively or loud page (the plan's temper)                          | `expressive.md`                                                                                           |
+| a gate finding, waivers, what the gate leaves to you               | `gate.md`                                                                                                 |
+| speed and smooth scrolling                                         | `perf.md`                                                                                                 |
+| a kit section by its content                                       | `node <skill>/scripts/library.mjs blocks --type section --q "<words>"`, `assets/sections/manifest.json`   |
+| a library pattern                                                  | `node <skill>/scripts/library.mjs search --family sections --kind <kind> --q "<words>"`, then `show <id>` |
+| finished pages, for scale and timing (never their layout or words) | `assets/exemplars`                                                                                        |
 
 ## Never
 

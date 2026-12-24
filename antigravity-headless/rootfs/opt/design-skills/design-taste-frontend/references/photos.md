@@ -2,7 +2,6 @@
 
 On quiet pages, check aligned 1440 × 900 screens, including the last partial screen. At least three in four show the section’s subject. A product window in HTML, a photograph from the ladder, a drawing on a drawn page, a figure from supplied numbers, a map, a document or a named logo can carry the point. Use another view for another claim. Decorative shapes, icon tiles and unrelated photographs add no evidence.
 
-
 ## Choose the picture
 
 1. **The client's own pictures.** Start with the photographs, art, screenshots or renders supplied with the brief.
@@ -31,13 +30,13 @@ swatches, not products. Do one of these:
    where it holds them or a live search (`photos.mjs search "stoneware plate" --out .`), unbranded, each
    looked at full size, `data-source="stand-in"` on the image, credited in the one footer line, and each listed under
    "Client must supply" with the photograph of the client's own piece to shoot in its place. On a tech or software
-page they carry sections, never the hero. On a shop's or a physical product's page the hero shows the product (the
-gate's `product-shown`): pass them as `--has photo,pictures:<n>` and the plan deals the hero with them, one marked
-stand-in of the same kind of goods at 60% of its frame or more; the other sections and scenes still plan as if none
-were in hand. They count as the page's photographs: the plan deals a photograph idea for the hero and never the 3D
-product turn or a drawing of the same goods beside them (house rule 6, `three.md`). Without them (no `--has photo`)
-the plan may deal the 3D product turn as the hero's picture when the brief names a shape the kit renders; then no
-photograph of the same goods goes anywhere on the page.
+   page they carry sections, never the hero. On a shop's or a physical product's page the hero shows the product (the
+   gate's `product-shown`): pass them as `--has photo,pictures:<n>` and the plan deals the hero with them, one marked
+   stand-in of the same kind of goods at 60% of its frame or more; the other sections and scenes still plan as if none
+   were in hand. They count as the page's photographs: the plan deals a photograph idea for the hero and never the 3D
+   product turn or a drawing of the same goods beside them (house rule 6, `three.md`). Without them (no `--has photo`)
+   the plan may deal the 3D product turn as the hero's picture when the brief names a shape the kit renders; then no
+   photograph of the same goods goes anywhere on the page.
 2. **The product's real shape drawn**, only on a page whose picture language is drawings (`craft.md`, Drawn objects),
    never on a page of photographs.
 3. **No picture**: the goods as type (name, size, price, glaze in words) in a list, beside one photograph of the
@@ -60,21 +59,21 @@ library ids. `fetch` reads an entry only as `search` wrote it (an `f` id, a Comm
 `files`): an entry made or changed by hand is skipped with a warning, and `credits` skips a credit whose links are not
 its source's own (Commons, creativecommons.org, Unsplash). With `--trade` and no words it runs the trade's own search words:
 
-| Trade | search words |
-|---|---|
-| gym, climbing hall, boxing | climbing gym, gym interior, dumbbells |
-| clinic, dentist, physiotherapist | dental clinic, dental instruments, treatment room |
-| pizzeria, wood-fired kitchen | wood fired pizza oven, pizza dough, pizza peel |
-| yoga, pilates, spa, wellness | yoga studio, yoga class, pilates studio, sauna interior |
-| pottery, ceramics | pottery wheel, pottery studio, ceramics workshop |
+| Trade                                              | search words                                                                                                                                                                                                                             |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| gym, climbing hall, boxing                         | climbing gym, gym interior, dumbbells                                                                                                                                                                                                    |
+| clinic, dentist, physiotherapist                   | dental clinic, dental instruments, treatment room                                                                                                                                                                                        |
+| pizzeria, wood-fired kitchen                       | wood fired pizza oven, pizza dough, pizza peel                                                                                                                                                                                           |
+| yoga, pilates, spa, wellness                       | yoga studio, yoga class, pilates studio, sauna interior                                                                                                                                                                                  |
+| pottery, ceramics                                  | pottery wheel, pottery studio, ceramics workshop                                                                                                                                                                                         |
 | an interior design studio, interiors, home styling | living room interior, kitchen interior, bedroom interior, dining room interior (no people, no restaurant, bar, hotel or shop: those results are left out; with none left, the section is type-led until the client's photographs arrive) |
-| a studio (art, design, photography) | artist studio, design studio, photography studio |
-| bike shop or workshop | bicycle workshop, bicycle repair stand, bicycle mechanic, city bicycle, cargo bicycle |
-| hotel, guesthouse, inn | hotel facade, guesthouse, hotel room, hotel bedroom, inn exterior (the building and the rooms: never the library) |
-| wedding | wedding ceremony, wedding table, wedding bouquet, wedding reception, wedding rings |
-| restaurant | restaurant kitchen, restaurant interior, chef plating |
-| workshop by craft | woodworking workshop, blacksmith forge, workshop tools |
-| bakery, cafe, florist, salon | the trade's own: bakery bread, bakery counter, baker dough; coffee shop interior, espresso machine; florist shop, flower market; barber shop, hair salon |
+| a studio (art, design, photography)                | artist studio, design studio, photography studio                                                                                                                                                                                         |
+| bike shop or workshop                              | bicycle workshop, bicycle repair stand, bicycle mechanic, city bicycle, cargo bicycle                                                                                                                                                    |
+| hotel, guesthouse, inn                             | hotel facade, guesthouse, hotel room, hotel bedroom, inn exterior (the building and the rooms: never the library)                                                                                                                        |
+| wedding                                            | wedding ceremony, wedding table, wedding bouquet, wedding reception, wedding rings                                                                                                                                                       |
+| restaurant                                         | restaurant kitchen, restaurant interior, chef plating                                                                                                                                                                                    |
+| workshop by craft                                  | woodworking workshop, blacksmith forge, workshop tools                                                                                                                                                                                   |
+| bakery, cafe, florist, salon                       | the trade's own: bakery bread, bakery counter, baker dough; coffee shop interior, espresso machine; florist shop, flower market; barber shop, hair salon                                                                                 |
 
 Search for the actual subject in two or three plain words, such as “bicycle workshop” or “linen weave”. Use `--count`, `--min 1200` for a row picture, or `--orientation portrait`.
 
@@ -171,24 +170,24 @@ node <skill>/scripts/photos.mjs credits --out . --write     # the footer line an
   grades" to both critics). The plan deals one band, `plan.json grade { id, light }`, named on its `one light` line:
   daylight or low light (a place that lives in the evening: a wine bar, a dinner kitchen, a hall with nights a week),
   warm or neutral (none on mono). `photos.mjs measure` keeps each frame's mean L*, b*, near-white and near-black shares
-  and the white of its outer ring (`lib/photo-band.mjs`): daylight is L* 68 or more or a cut-out on studio white, low
+  and the white of its outer ring (`lib/photo-band.mjs`): daylight is L*68 or more or a cut-out on studio white, low
   light under 38 or 45% near-black, the rest fits either. `pick --band low,warm` leaves a frame outside the band out (a
   warm band takes nothing under b* -4, a neutral one -10 to 16). A cut-out on white is the product's own shot: it sits
   only beside photographs of the same light; on a low-light page it stands on the page ground with its white taken out
   (a transparent WebP or PNG), which the gate does not judge, or it is left out.
 - **One grade, made by the skill** (clean-8b; r24: Osteria's builder regraded its stand-ins by hand with ffmpeg and
-  scored best for its pictures, Kalkhof's stayed in two grades: an orange sauna at b* 33 beside cold white eggs at -1).
+  scored best for its pictures, Kalkhof's stayed in two grades: an orange sauna at b*33 beside cold white eggs at -1).
   `fetch` grades every photograph of the folder into the plan's band by default (`--no-grade` leaves them as they
   come), solved as one set (`lib/photo-grade.mjs`): white balance toward the band's warmth (mean b* 5 to 14 on a warm
   page, -2 to 7 on a neutral one, a third of the way to the middle), a frame far more colourful than the set calmed
-  toward it (never under 0.62 of its colour), the tone toward the band's light (mean L* 46 or more in daylight, 66 or
+  toward it (never under 0.62 of its colour), the tone toward the band's light (mean L*46 or more in daylight, 66 or
   less in low light; never on a cut-out on studio white), one soft shoulder on the highlights. A correction a printer
   makes to a set of prints, never a look: the subject keeps its colour, a white stays white. The originals stay in
   `assets/img/original/` with `grade.json` (what each one got); `photos.mjs grade --out <site> --undo` puts them back.
   The client's own files: `photos.mjs grade --out <site> assets/img/rooms-1200.jpg ...` (every width of one picture
   gets the same correction). The gate's `photo-band` FAILs a photograph outside the band as graded (b* 3 to 16 warm,
   -4 to 9 neutral, and the light): grade it, or swap one the grade cannot bring in (a dim room on a daylight page).
-  A mean hides a split frame (clean-9c; r25 Kalkhof: a sunlit farmhouse under a blue sky, graded to b* 5.1 and so
+  A mean hides a split frame (clean-9c; r25 Kalkhof: a sunlit farmhouse under a blue sky, graded to b*5.1 and so
   inside the warm window, "breaks the grade on dark brown"): on a warm page a photograph whose cold part (b* under -12:
   a blue sky, a blue cloth) is 15% of it or more in a set whose median holds 5% at most is off the grade, which no white
   balance mends; `grade` says so and `photo-band` FAILs it: swap it for a frame of the same subject without the sky.
@@ -220,7 +219,7 @@ node <skill>/scripts/photos.mjs credits --out . --write     # the footer line an
 - Line the main frame up with the wrap or take it full bleed as the section ground. Try an overlap within the picture area; no shaped mask or arched corner (retired: r23's arch on one picture read as random), every photograph square or the one soft radius. Keep one light and grade across the set. When photo-set finds mixed looks, grade the whole set with photos.mjs grade and check the result again. Use the PLAN's corner treatment.
 - **One photograph once.** Every photograph file appears once on the page, in any crop, the footer and an opening's crossing photographs included (`photo-repeat` FAILs a second showing). A close calls back to the hero in words (its line answered) or with the object itself; the hero's photograph returns only as another frame of the same subject the client supplied (r23 Osteria: the stand-in nest in the hero, the close and at the page's foot read as filler).
 - **Rooms** show the whole room or building, with a detail only beside a whole view. A menu or price list can stand on type.
-- **Words on a photograph** can sit on a calm part on every page kind. Check text contrast at desktop, tablet and phone crops. When the subject moves under the words, change the crop, use a solid panel or move the words onto the page ground. The place hero’s foot form allows a bottom scrim up to 35% on the lowest 40% of the picture. Keep other crops clear. **Calm, in numbers:** under the hero's headline, and under any heading of 48px or more laid on a photograph, the picture (read with the words hidden, any scrim in place) spans under 25 L* from its 5th to its 95th percentile, or changes by under 1.5 L* on average from one pixel to the next: a wall, a sky, a shade, a dark ceiling. A ground that does both, a bright sky beside dark timber, a van under a poster-size line, is busy, and the gate's `hero-busy` FAILs it (r25 Feld: the hero over its facade, 44 L* and 2.7; the statement over the blue van, 34 and 2.7). A scrim counts where it calms the ground under the words below that, measured through it (a scene's copy of the words hidden too); a scene's shade that leaves it busy does not.
+- **Words on a photograph** can sit on a calm part on every page kind. Check text contrast at desktop, tablet and phone crops. When the subject moves under the words, change the crop, use a solid panel or move the words onto the page ground. The place hero’s foot form allows a bottom scrim up to 35% on the lowest 40% of the picture. Keep other crops clear. **Calm, in numbers:** under the hero's headline, and under any heading of 48px or more laid on a photograph, the picture (read with the words hidden, any scrim in place) spans under 25 L*from its 5th to its 95th percentile, or changes by under 1.5 L* on average from one pixel to the next: a wall, a sky, a shade, a dark ceiling. A ground that does both, a bright sky beside dark timber, a van under a poster-size line, is busy, and the gate's `hero-busy` FAILs it (r25 Feld: the hero over its facade, 44 L* and 2.7; the statement over the blue van, 34 and 2.7). A scrim counts where it calms the ground under the words below that, measured through it (a scene's copy of the words hidden too); a scene's shade that leaves it busy does not.
 - Give a full-bleed photograph carrying words a phone crop in `<picture>`. Check that the visitor can still recognise the subject at 390.
 - Keep a cut-out of the client's own product on one ground. A supplier image belongs with the item actually sold.
 

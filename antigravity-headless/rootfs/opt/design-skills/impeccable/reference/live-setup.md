@@ -16,17 +16,17 @@ Create `.impeccable/live/config.json` (or the `path` boot reported):
 
 `files` lists literal paths or globs for the HTML files the browser actually loads (tracked or generated; `live-wrap` guards generated files separately). `exclude` (optional) omits matches such as email templates or fixtures. `cspChecked` records that CSP detection ran. Hard-excluded paths (`**/node_modules/**`, `**/.git/**`) cannot be overridden. Glob syntax uses project-root-relative forward slashes (`**` any segments, `*` within a segment, `?` one char).
 
-| Framework | `files` | `insertBefore` | `commentSyntax` |
-|-----------|---------|----------------|-----------------|
-| SPA with single shell (Vite / React / Plain HTML) | `["index.html"]` | `</body>` | `html` |
-| Next.js (App Router) | `["app/layout.tsx"]` | `</body>` | `jsx` |
-| Next.js (Pages) | `["pages/_document.tsx"]` | `</body>` | `jsx` |
-| Nuxt | `["app.vue"]` | `</body>` | `html` |
-| Svelte / SvelteKit | `["src/app.html"]` | `</body>` | `html` |
-| TanStack Router (SPA, Vite) | `["index.html"]` | `</body>` | `html` |
-| TanStack Start (SSR) | `["src/routes/__root.tsx"]` | `<Scripts` | `jsx` |
-| Astro | `[" <root layout .astro>"]` | `</body>` | `html` |
-| Multi-page (separate HTML per route) | `["public/**/*.html"]` glob over the served dir | `</body>` | `html` |
+| Framework                                         | `files`                                         | `insertBefore` | `commentSyntax` |
+| ------------------------------------------------- | ----------------------------------------------- | -------------- | --------------- |
+| SPA with single shell (Vite / React / Plain HTML) | `["index.html"]`                                | `</body>`      | `html`          |
+| Next.js (App Router)                              | `["app/layout.tsx"]`                            | `</body>`      | `jsx`           |
+| Next.js (Pages)                                   | `["pages/_document.tsx"]`                       | `</body>`      | `jsx`           |
+| Nuxt                                              | `["app.vue"]`                                   | `</body>`      | `html`          |
+| Svelte / SvelteKit                                | `["src/app.html"]`                              | `</body>`      | `html`          |
+| TanStack Router (SPA, Vite)                       | `["index.html"]`                                | `</body>`      | `html`          |
+| TanStack Start (SSR)                              | `["src/routes/__root.tsx"]`                     | `<Scripts`     | `jsx`           |
+| Astro                                             | `[" <root layout .astro>"]`                     | `</body>`      | `html`          |
+| Multi-page (separate HTML per route)              | `["public/**/*.html"]` glob over the served dir | `</body>`      | `html`          |
 
 Pick an anchor present in every matched file (`</body>` or `insertAfter`). Prefer globs for multi-page sites. For generated pages, re-run `impeccable live` after rebuilds (accept persists to true source via fallback).
 
@@ -45,6 +45,7 @@ Keep every CSP allowance development-only; never alter a deployed production CSP
 ```
 
 Output `{ shape, signals }` names the patch mechanism:
+
 - `null`: no CSP; write the config with `cspChecked: true` and stop.
 - `append-arrays`: structured directive arrays (monorepo `additionalScriptSrc`/`additionalConnectSrc`, SvelteKit `kit.csp.directives`, Nuxt `nuxt-security`).
 - `append-string`: literal CSP string (inline `next.config.*` `headers()`, Nuxt `routeRules`).
@@ -69,8 +70,7 @@ Declare near the top of the CSP config file and spread `...__impeccableLiveDev` 
 
 ```ts
 // Dev-only allowance so impeccable live mode can load. Guarded by NODE_ENV.
-const __impeccableLiveDev =
-  process.env.NODE_ENV === "development" ? ["http://localhost:8400"] : [];
+const __impeccableLiveDev = process.env.NODE_ENV === 'development' ? ['http://localhost:8400'] : [];
 ```
 
 Targets: Next.js monorepo app `next.config.*` (`additionalScriptSrc` / `additionalConnectSrc`, never the shared helper), SvelteKit `svelte.config.js` (`kit.csp.directives['script-src']` / `['connect-src']`), and Nuxt `nuxt.config.*` (`security.headers.contentSecurityPolicy['script-src']` / `['connect-src']`).
@@ -81,8 +81,7 @@ Declare the dev-only string and interpolate it into both directives (convert lit
 
 ```ts
 // Dev-only allowance so impeccable live mode can load.
-const __impeccableLiveDev =
-  process.env.NODE_ENV === "development" ? " http://localhost:8400" : "";
+const __impeccableLiveDev = process.env.NODE_ENV === 'development' ? ' http://localhost:8400' : '';
 ```
 
 - `script-src 'self' 'unsafe-inline'` becomes `` `script-src 'self' 'unsafe-inline'${__impeccableLiveDev}` ``

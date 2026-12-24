@@ -51,21 +51,21 @@ section keeps 40 running words at most). A picture that comes back shows its sub
 in a new state; the same picture twice says nothing new. One thing travels through the page (a named
 record, a sum, a booking, a character), with the same identity and a legible change each time.
 
-| Content | Form |
-|---|---|
-| Ordered steps with times or handoffs | Use order only for dependent steps with a distinct result each |
-| The product's timeline, diff, board or map | That view built large in HTML or SVG |
-| Several uses of one product | One frame with tabs or a switcher |
-| Plans priced by quantity | Print supported prices. A meter requires several supplied rates and `--carry figures` |
-| A price argument or two costs | Comparison bars or an itemised receipt |
-| A range or spec | Scale with reference points, or spec rows beside a dimension drawing |
-| Projects, rooms or goods with facts | Case rows or an index with a fact line per item |
-| Two states | Toggle or divider |
-| Hours or a schedule | Print identical days together. Use a day bar only for differences |
-| A dated stay, table or class | Booking bar where the PLAN's booking line puts it (dealt per page), full form at the close |
-| Items sold or served | A captioned row of their pictures |
-| Goods sold here | Configurator or order pad within the first three sections |
-| Photographs with words | A dealt composition (`sections-library.md`) |
+| Content                                    | Form                                                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Ordered steps with times or handoffs       | Use order only for dependent steps with a distinct result each                             |
+| The product's timeline, diff, board or map | That view built large in HTML or SVG                                                       |
+| Several uses of one product                | One frame with tabs or a switcher                                                          |
+| Plans priced by quantity                   | Print supported prices. A meter requires several supplied rates and `--carry figures`      |
+| A price argument or two costs              | Comparison bars or an itemised receipt                                                     |
+| A range or spec                            | Scale with reference points, or spec rows beside a dimension drawing                       |
+| Projects, rooms or goods with facts        | Case rows or an index with a fact line per item                                            |
+| Two states                                 | Toggle or divider                                                                          |
+| Hours or a schedule                        | Print identical days together. Use a day bar only for differences                          |
+| A dated stay, table or class               | Booking bar where the PLAN's booking line puts it (dealt per page), full form at the close |
+| Items sold or served                       | A captioned row of their pictures                                                          |
+| Goods sold here                            | Configurator or order pad within the first three sections                                  |
+| Photographs with words                     | A dealt composition (`sections-library.md`)                                                |
 
 A section about goods, dishes or rooms shows them. Spend the available photographs in rows so the visitor can see the range.
 
@@ -78,7 +78,10 @@ A section about goods, dishes or rooms shows them. Spend the available photograp
 
 ```html
 <section class="section own" id="process" data-family="steps" data-own="process-rail">
-  <div class="wrap"><h2>How installation works</h2><!-- steps in order --></div>
+  <div class="wrap">
+    <h2>How installation works</h2>
+    <!-- steps in order -->
+  </div>
 </section>
 ```
 
@@ -257,39 +260,39 @@ Galleries: `index.html`, `gallery-own-a.html`, `gallery-own-b.html`.
 
 Read the indicated `sub` files.
 
-| Name | Makes | When | File |
-|---|---|---|---|
-| illustrate | Product or world in one drawing style | Game without art, hardware or goods without a product photo, or a drawn subject | `subskills/illustrate/SKILL.md` |
-| data-picture | Chart, scale or comparison | Software, tech or service with figures, a range, comparison or series | `subskills/data-picture/SKILL.md` |
-| image-direction | Crops, scale and placement | Six or more photographs | `subskills/image-direction/SKILL.md` |
-| brand-mark | Mark and favicon | No logo. Dealt mark remains available | `subskills/brand-mark/SKILL.md` |
-| mascot | A recurring character | One in three eligible software, gaming or consumer product deals. Quiet trades by request | `subskills/mascot/SKILL.md` |
+| Name            | Makes                                 | When                                                                                      | File                                 |
+| --------------- | ------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------ |
+| illustrate      | Product or world in one drawing style | Game without art, hardware or goods without a product photo, or a drawn subject           | `subskills/illustrate/SKILL.md`      |
+| data-picture    | Chart, scale or comparison            | Software, tech or service with figures, a range, comparison or series                     | `subskills/data-picture/SKILL.md`    |
+| image-direction | Crops, scale and placement            | Six or more photographs                                                                   | `subskills/image-direction/SKILL.md` |
+| brand-mark      | Mark and favicon                      | No logo. Dealt mark remains available                                                     | `subskills/brand-mark/SKILL.md`      |
+| mascot          | A recurring character                 | One in three eligible software, gaming or consumer product deals. Quiet trades by request | `subskills/mascot/SKILL.md`          |
 
 ## Worked families
 
 [Browse the twenty sections together](../assets/own/gallery-own-c.html) or open a single example below.
 
-| Content and worked example | Layout family | What it needs | Width |
-|---|---|---|---|
-| [Parallel jobs](../assets/own/run-waterfall.html) | Job waterfall | Start, duration, common clock | Wide |
-| [Spread of results](../assets/own/build-distribution.html) | Distribution and figures | Intervals, counts and units | Content |
-| [Failed assertion](../assets/own/failure-excerpt.html) | Code panel | Source, expected and observed value | Reading |
-| [Price choices](../assets/own/runner-plans.html) | Pricing columns | Comparable unit and capacity | Content |
-| [Practical questions](../assets/own/run-questions.html) | Question list | Short independent answers | Reading |
-| [A route](../assets/own/ridge-notebook.html) | Map and facts | Named turns, scale or distance | Wide |
-| [Timed entries](../assets/own/field-observations.html) | Timeline | Time and change at each stop | Reading |
-| [Related walks](../assets/own/trail-editions.html) | Gallery | Distinct pictures and route lengths | Content |
-| [Output formats](../assets/own/walk-export.html) | Feature grid | Example output and its use | Content |
-| [One source excerpt](../assets/own/walk-extract.html) | Single quote | Exact passage and attribution | Reading |
-| [Physical controls](../assets/own/meter-portrait.html) | Annotated object | A whole-object view | Wide |
-| [Equivalent choices](../assets/own/exposure-pairs.html) | Comparison table | Shared conditions and units | Reading |
-| [Physical steps](../assets/own/meter-sequence.html) | Steps | The part touched at each step | Content |
-| [An inventory](../assets/own/meter-contents.html) | Inventory | Part, size or material | Reading |
-| [Two cases](../assets/own/light-studies.html) | Paired cases | Evidence from each case | Content |
-| [Items for sale](../assets/own/coffee-service.html) | Product shelf | Picture, name and price | Content |
-| [A house position](../assets/own/roast-notes.html) | Editorial statement | A specific reason and consequence | Reading |
-| [Upcoming events](../assets/own/counter-calendar.html) | Event list | Date, time and subject | Content |
-| [Related articles](../assets/own/bean-journal.html) | Article list | Distinct subjects and thumbnails | Content |
-| [One service](../assets/own/brew-counter.html) | Service split | A useful picture and serving time | Content |
+| Content and worked example                                 | Layout family            | What it needs                       | Width   |
+| ---------------------------------------------------------- | ------------------------ | ----------------------------------- | ------- |
+| [Parallel jobs](../assets/own/run-waterfall.html)          | Job waterfall            | Start, duration, common clock       | Wide    |
+| [Spread of results](../assets/own/build-distribution.html) | Distribution and figures | Intervals, counts and units         | Content |
+| [Failed assertion](../assets/own/failure-excerpt.html)     | Code panel               | Source, expected and observed value | Reading |
+| [Price choices](../assets/own/runner-plans.html)           | Pricing columns          | Comparable unit and capacity        | Content |
+| [Practical questions](../assets/own/run-questions.html)    | Question list            | Short independent answers           | Reading |
+| [A route](../assets/own/ridge-notebook.html)               | Map and facts            | Named turns, scale or distance      | Wide    |
+| [Timed entries](../assets/own/field-observations.html)     | Timeline                 | Time and change at each stop        | Reading |
+| [Related walks](../assets/own/trail-editions.html)         | Gallery                  | Distinct pictures and route lengths | Content |
+| [Output formats](../assets/own/walk-export.html)           | Feature grid             | Example output and its use          | Content |
+| [One source excerpt](../assets/own/walk-extract.html)      | Single quote             | Exact passage and attribution       | Reading |
+| [Physical controls](../assets/own/meter-portrait.html)     | Annotated object         | A whole-object view                 | Wide    |
+| [Equivalent choices](../assets/own/exposure-pairs.html)    | Comparison table         | Shared conditions and units         | Reading |
+| [Physical steps](../assets/own/meter-sequence.html)        | Steps                    | The part touched at each step       | Content |
+| [An inventory](../assets/own/meter-contents.html)          | Inventory                | Part, size or material              | Reading |
+| [Two cases](../assets/own/light-studies.html)              | Paired cases             | Evidence from each case             | Content |
+| [Items for sale](../assets/own/coffee-service.html)        | Product shelf            | Picture, name and price             | Content |
+| [A house position](../assets/own/roast-notes.html)         | Editorial statement      | A specific reason and consequence   | Reading |
+| [Upcoming events](../assets/own/counter-calendar.html)     | Event list               | Date, time and subject              | Content |
+| [Related articles](../assets/own/bean-journal.html)        | Article list             | Distinct subjects and thumbnails    | Content |
+| [One service](../assets/own/brew-counter.html)             | Service split            | A useful picture and serving time   | Content |
 
 [Reference pages and width changes](layouts.md)

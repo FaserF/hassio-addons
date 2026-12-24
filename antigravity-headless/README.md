@@ -68,6 +68,7 @@ ha_dev_config_dir: /data/ha-dev-test
 ha_dev_port: 8124
 ha_mcp_token: ''
 ha_mcp_url: ''
+install_design_skills: true
 local_admin_password: ''
 log_level: info
 mariadb_database: antigravity_headless

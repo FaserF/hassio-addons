@@ -20,11 +20,11 @@ On earlier test pages the drawn pictures were small and sat in boxes on a white 
 
 `node <skill>/tools/draw.mjs list` prints kinds and presets. `node <skill>/tools/draw.mjs make <kind> --preset <name> --from index.html --out assets/<name>.svg` draws in the page palette (`--palette <id>` or `--colours "#bg,#ink,#accent"` also work); `--seed` varies the composition, `--ratio tall` composes for a phone.
 
-| Kind | Presets | Use |
-| --- | --- | --- |
-| `scene` | `shore`, `street`, `valley` | The hero ground or a full-bleed story moment. `valley --places "Depot,Mill bridge,Arden"` marks stops along the road. |
-| `map` | `town`, `district` | Where the client is and the way there: `--places "Workshop,Market hall,Quay"` draws the route between them in the accent. |
-| `mark` | `field`, `mirror`, `crop` | A pattern from the client's own mark: `--initials HK` (built as shapes, no font) or `--mark-path "M..." --mark-box "24 24"`; `--ground page|colour|ink`. `--out x.css` writes one tile as a background class. |
+| Kind     | Presets                                                                                                                     | Use                                                                                                                                           |
+| -------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scene`  | `shore`, `street`, `valley`                                                                                                 | The hero ground or a full-bleed story moment. `valley --places "Depot,Mill bridge,Arden"` marks stops along the road.                         |
+| `map`    | `town`, `district`                                                                                                          | Where the client is and the way there: `--places "Workshop,Market hall,Quay"` draws the route between them in the accent.                     |
+| `mark`   | `field`, `mirror`, `crop`                                                                                                   | A pattern from the client's own mark: `--initials HK` (built as shapes, no font) or `--mark-path "M..." --mark-box "24 24"`; `--ground page   | colour | ink`.`--out x.css` writes one tile as a background class. |
 | `object` | `carton`, `phone`, `laptop`, `chair`, `table`, `shelf`, `house`, `block`, `room`, `bottle`, `beer`, `jar`, `can`, `dropper` | The product at real proportions, axonometric or as a side view with its measures. `--name` sets the label, `--dims off` removes the measures. |
 
 Light: `--sun <degrees>` is where the light comes from on the page (300 the upper left, 60 the upper right; a scene with the sun on the right is drawn mirrored, its words stay readable), `--sun-height <5-80>` how high (32 by default; 10 to 18 for a morning or an evening page: long shadows, the sun disc near the ridge). Maps take the same flags: blocks cast their shadow on the streets, courtyards hold the shadow of their sun-side walls.

@@ -15,11 +15,11 @@ Effects are dealt by fit, like the moments and the scenes (`moments.md`, The fit
 `meta.json` carries `tones`, `intensity` and `webgl`, and `effects.mjs pick --page <kind>` deals
 only what the page's kind takes.
 
-| page kind | effects it is dealt |
-|---|---|
+| page kind                         | effects it is dealt                                                                                                                              |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | tech (hardware), software, gaming | any effect whose tones the kind takes (tech: product, tech, editorial; software: tech, editorial, product; gaming: playful, tech), any intensity |
-| place, service | none: the plan says "no WebGL" there, and every effect is a shader, the quiet treatments too |
-| product | none. For hardware eligible for shaders, use `--page tech` |
+| place, service                    | none: the plan says "no WebGL" there, and every effect is a shader, the quiet treatments too                                                     |
+| product                           | none. For hardware eligible for shaders, use `--page tech`                                                                                       |
 
 Quiet treatments also use WebGL. The dealer keeps them off place, service and product pages.
 
@@ -42,15 +42,15 @@ the patterns (`grid-pulse`, `dotted-globe`, `dot-terrain`, `ruled-grounds`, `con
 
 ## What each kind gets
 
-| | tech | product, service (other) | place |
-|---|---|---|---|
-| Lead picture | Client art, product UI or built world | Product, work or a drawing of it | The place or its region |
-| The one effect | Usually none on a quiet page; otherwise a kind-matched ground | None | None |
-| Card panel grounds | One group from the effect's family, held still | Flat ground | Flat ground |
-| Big scene | 0 or 1, dealt by fit (`scenes.md`) | 0 or 1, dealt by fit | 0 or 1, dealt by fit |
-| Diagram cards | 0 to 2, pulsing | 0 or 1 | none |
-| Loops | inside card visuals, one per card group | inside card visuals | inside card visuals |
-| CSS grounds | 0 to 2 (`backgrounds.md`) | flat tokens | flat tokens |
+|                    | tech                                                          | product, service (other)         | place                   |
+| ------------------ | ------------------------------------------------------------- | -------------------------------- | ----------------------- |
+| Lead picture       | Client art, product UI or built world                         | Product, work or a drawing of it | The place or its region |
+| The one effect     | Usually none on a quiet page; otherwise a kind-matched ground | None                             | None                    |
+| Card panel grounds | One group from the effect's family, held still                | Flat ground                      | Flat ground             |
+| Big scene          | 0 or 1, dealt by fit (`scenes.md`)                            | 0 or 1, dealt by fit             | 0 or 1, dealt by fit    |
+| Diagram cards      | 0 to 2, pulsing                                               | 0 or 1                           | none                    |
+| Loops              | inside card visuals, one per card group                       | inside card visuals              | inside card visuals     |
+| CSS grounds        | 0 to 2 (`backgrounds.md`)                                     | flat tokens                      | flat tokens             |
 
 **Show the subject first.** Put the product or game world in the hero. Use `photos.md` for missing pictures. Keep the effect behind the subject and the photograph free of filters.
 

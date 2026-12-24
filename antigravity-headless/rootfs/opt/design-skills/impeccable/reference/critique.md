@@ -16,9 +16,11 @@ Resolve one stable target, run two independent assessments, synthesize a design 
 
 1. **Resolve the target** to a concrete file path or URL, preferring a source path over a dev-server URL when both refer to the same surface because paths stay stable while ports drift.
 2. **Confirm the target slugs cleanly**:
+
    ```bash
    .gemini/skills/impeccable/scripts/impeccable critique-storage slug '<resolved-path-or-url>'
    ```
+
    Pass the resolved target directly to later commands and never hand-write a slug; if this exits non-zero, skip persistence and trend for this run and continue the critique.
 3. **Read `.impeccable/critique/ignore.md`** if present and silently drop matching findings. It is the only prior-run input the review and its scores consume.
 
@@ -29,6 +31,7 @@ Resolve one stable target, run two independent assessments, synthesize a design 
 Delegate Assessment A and Assessment B to separate sub-agents that never see each other's output, and withhold findings from the user until synthesis.
 
 Sub-agent gate (all harnesses):
+
 - Unless overridden below, spawn A and B as two isolated parallel sub-agents whenever a sub-agent tool is exposed.
 - Desktop apps (see **Desktop apps** under Assessment B) run sequentially instead of in parallel so both agents do not drive one window at once: seed the window, run A until it restores the window, then run B. Because both remain isolated sub-agents, this is not degraded.
 - If and only if no sub-agent tool is exposed (or the user declined), fall back sequentially: read [critique-rubric.md](critique-rubric.md), finish Assessment A, then run Assessment B, synthesize, and emit the degraded banner. Always declare the method in the report header.
@@ -42,6 +45,7 @@ When browser automation is available, each assessment opens its own fresh tab ra
 Read relevant source files and visually inspect the live page when browser automation is available; think like a design director. When the app cannot run and committed visual-regression goldens or screenshot fixtures exist, inspect them and verify their target and freshness against current tokens, CSS, components, or assets.
 
 Evaluate:
+
 - **Design specificity:** Is the composition, interaction, and visual language grounded in this product, or could an unrelated product use it unchanged? Judge this before seeing detector output.
 - **Holistic design:** Hierarchy, information architecture, emotional fit, discoverability, composition, typography, color, accessibility, states, copy, and edge cases.
 - **Cognitive load:** Consult the Cognitive Load Assessment in [critique-rubric.md](critique-rubric.md) and report checklist failures and decision points with more than four visible options.
@@ -58,12 +62,15 @@ Report every defect as its own finding (`F1`, `F2`, and so on) with P0-P3 severi
 On web targets, Assessment B is mandatory and must remain isolated from Assessment A until both finish.
 
 CLI scan:
+
 ```bash
 .gemini/skills/impeccable/scripts/impeccable detect --json '[target]'
 ```
+
 Pass markup files or directories as `[target]` (never CSS-only files); skip the CLI scan for URLs and use browser visualization; narrow scope or ask on trees with 500+ scannable files. Exit 0 means no findings and exit 2 means findings; always report what was scanned (files, URLs, and viewports) rather than calling an empty scan clean, because the detector does not judge layout. If the detector is missing or fails to load, report the deterministic scan unavailable and continue with browser and manual review.
 
 Browser visualization is required for viewable targets when browser automation is available (prefer a localhost URL over `file://` unless the browser supports `file://`):
+
 1. Open a fresh tab and navigate, preferring native browser screenshot tools before custom Playwright or Puppeteer scripts.
 2. Preflight mutable injection by setting `document.title` and appending a `<script>` tag; read-only evaluate APIs do not count. If mutation is unavailable, skip the live server and injection and report the fallback signal.
 3. If mutation works, start `.gemini/skills/impeccable/scripts/impeccable live-server --background`, present the browser if supported, label `[Human]`, scroll to the top, inject `http://localhost:PORT/detect.js`, wait 2 to 3 seconds, read `impeccable` console messages, then run `.gemini/skills/impeccable/scripts/impeccable live-server stop --keep-inject` (using `--keep-inject` so a read-only critique never edits the project's entry HTML).
@@ -81,64 +88,76 @@ Synthesize both assessments into one cohesive design-director critique rather th
 #### Report header provenance
 
 Declare the method on the first line:
+
 - Dual-agent: `Method: dual-agent (A: <agent-id> · B: <agent-id>)`
 - Degraded: `⚠️ DEGRADED: single-context (<reason>)`
 - Native: `Method: design review only (detector not applicable, native platform)`
 
 #### Design Health Score
-> *Use Assessment A's scores and the rating bands under [Scoring the report](#scoring-the-report).*
 
-| # | Heuristic | Score | Key Issue |
-|---|-----------|-------|-----------|
-| 1 | Visibility of System Status | ? | [specific finding and next point, or "n/a" if solid] |
-| 2 | Match System / Real World | ? | |
-| 3 | User Control and Freedom | ? | |
-| 4 | Consistency and Standards | ? | |
-| 5 | Error Prevention | ? | |
-| 6 | Recognition Rather Than Recall | ? | |
-| 7 | Flexibility and Efficiency | ? | |
-| 8 | Aesthetic and Minimalist Design | ? | |
-| 9 | Error Recovery | ? | |
-| 10 | Help and Documentation | ? | |
-| **Total** | | **??/[applicable max]** | **[Rating band]** |
+> _Use Assessment A's scores and the rating bands under [Scoring the report](#scoring-the-report)._
+
+| #         | Heuristic                       | Score                   | Key Issue                                            |
+| --------- | ------------------------------- | ----------------------- | ---------------------------------------------------- |
+| 1         | Visibility of System Status     | ?                       | [specific finding and next point, or "n/a" if solid] |
+| 2         | Match System / Real World       | ?                       |                                                      |
+| 3         | User Control and Freedom        | ?                       |                                                      |
+| 4         | Consistency and Standards       | ?                       |                                                      |
+| 5         | Error Prevention                | ?                       |                                                      |
+| 6         | Recognition Rather Than Recall  | ?                       |                                                      |
+| 7         | Flexibility and Efficiency      | ?                       |                                                      |
+| 8         | Aesthetic and Minimalist Design | ?                       |                                                      |
+| 9         | Error Recovery                  | ?                       |                                                      |
+| 10        | Help and Documentation          | ?                       |                                                      |
+| **Total** |                                 | **??/[applicable max]** | **[Rating band]**                                    |
 
 The applicable maximum is 4 times the number of scored heuristics (never print `/40` over a partial set). Score honestly: a 4 means genuinely excellent, and most real interfaces land between 20 and 32 out of 40. On Persuade and Experience surfaces, heuristics 7, 10, or any genuinely inapplicable heuristic may be marked `n/a` with a one-line reason, renormalizing the total and rating band (for example **24/32**) and recording both `max_score` and `na_heuristics` in the snapshot.
 
 #### Design Specificity Verdict
 
 **Start here.** State whether the work feels authored for this product or category-interchangeable.
+
 - **LLM assessment:** Unanchored evaluation of coherence, structural sameness, category-interchangeable choices, and missed product character.
 - **Deterministic scan:** Summarize detector counts, file locations, newly caught issues, and false positives. On native platforms, write `not applicable (native platform)` instead.
 - **Visual overlays:** If injection succeeded, note that overlays are visible in the **[Human]** tab and summarize console output; if injection failed, say no reliable overlay is available and give the fallback signal.
 
 #### Overall Impression
+
 A brief gut reaction covering what works, what fails, and the single biggest opportunity.
 
 #### What's Working
+
 Highlight 2 to 3 specific strengths and why they work.
 
 #### Priority Issues
+
 List the 3 to 5 highest-impact problems ordered by importance, tagged with **P0-P3 severity**:
+
 - **[F? · P?] What:** Name the problem clearly.
 - **Why it matters:** How it hurts users or product goals.
 - **Fix:** Concrete fix.
 - **Suggested command:** From /impeccable adapt, /impeccable animate, /impeccable audit, /impeccable bolder, /impeccable clarify, /impeccable colorize, /impeccable critique, /impeccable delight, /impeccable distill, /impeccable document, /impeccable harden, /impeccable layout, /impeccable onboard, /impeccable optimize, /impeccable overdrive, /impeccable polish, /impeccable quieter, /impeccable shape, /impeccable typeset.
 
 #### Persona Red Flags
-> *Use Assessment A's selected personas from [critique-rubric.md](critique-rubric.md) plus 1 to 2 project personas from PRODUCT.md `## Users` and `## Brand Commitments` when PRODUCT.md has a `## Users` section.*
+
+> _Use Assessment A's selected personas from [critique-rubric.md](critique-rubric.md) plus 1 to 2 project personas from PRODUCT.md `## Users` and `## Brand Commitments` when PRODUCT.md has a `## Users` section._
 
 Walk each persona through the primary action and name the exact elements and interactions that fail them rather than generic persona traits.
 
 #### Minor Observations
+
 Brief notes on smaller issues worth fixing.
 
 #### Questions to Consider
+
 Provocative questions that could unlock stronger solutions.
 
 #### All Findings
+
 Give the total count in chat (or the full table when no snapshot is saved). List every surviving finding one per row: `| ID | P | H | Where | What | Fix |`.
 
 #### Run Notes
+
 Final chat only (exclude from persisted snapshot body so stale persistence status is never archived). Compactly report each skipped or failed step with the observed reason and fallback used, plus final snapshot write and trend status.
 
 Be direct, specific, and honest: name exact elements, state user impact, give concrete fixes (never "consider exploring"), prioritize ruthlessly, and never soften criticism.
@@ -157,20 +176,24 @@ Save the report to `.impeccable/critique/` so `/impeccable polish` can inherit i
 
 1. Write the full delivered report (including Since Last Run and full All Findings, stopping before Ask the User and excluding Run Notes) to a temp file.
 2. Write the metadata JSON below to a second temp file with your file tool (with shell only, use a quoted heredoc; never put page text in a shell command), then run the write command:
+
    ```
    {"target":"<user phrasing>","title":"<page title, or empty>","url":"<http(s) URL you viewed, or empty>","pr":"<PR number checked out, or empty>","heuristics":[{"n":<1-10>,"score":<0-4>}],"total_score":<n>,"max_score":<n>,"na_heuristics":"<comma-separated numbers, or empty>","p0_count":<n>,"p1_count":<n>,"p2_count":<n>,"p3_count":<n>}
    .gemini/skills/impeccable/scripts/impeccable critique-storage write '<resolved target>' <body-file> --meta <meta-file>
    ```
+
    Use the observed `<title>` or first h1 for `title`, omit N/A heuristics, set `max_score` to the applicable maximum, and count `p*_count` from All Findings. For local files the helper records an exact content fingerprint so polish detects edits. Leave the saved file open on disk (polish closes it). Echo any `Saved to Impeccable: <link>`, `Not saved to Impeccable: <reason>`, or the Pro history line (including detect's `savedTo`) word for word; `REPORTS OFF:` skips trend reading.
 3. Delete both temp files regardless of outcome (report `temp-file cleanup failed: <reason>` if deletion fails, without blocking).
 4. **Read the trend** for context:
+
    ```bash
    .gemini/skills/impeccable/scripts/impeccable critique-storage trend '<resolved target>' 5
    ```
+
    Append one human-readable line before the questions (never dump helper JSON):
    > **Trend for `<slug>` (last 5 runs): 24 → 28 → 32 → 29 → 32 (out of 40)**
    > Wrote `.impeccable/critique/<filename>`.
-   When entries have different `max_score` values (missing counts as 40), print each denominator (`24/32 → 30/40`) and note the heuristic sets differed. On the first run, say `"First run for this target, no trend yet."` Persistence errors never block closing the run.
+   > When entries have different `max_score` values (missing counts as 40), print each denominator (`24/32 → 30/40`) and note the heuristic sets differed. On the first run, say `"First run for this target, no trend yet."` Persistence errors never block closing the run.
 
 ### Ask the User
 
@@ -194,13 +217,13 @@ Assessment A scores against [critique-rubric.md](critique-rubric.md).
 
 ### Scoring the report
 
-| Score Range (of 40) | Percentage | Rating | What It Means |
-|---|---|---|---|
-| 36–40 | 90%+ | Excellent | Minor polish only; ship it |
-| 28–35 | 70%+ | Good | Address weak areas, solid foundation |
-| 20–27 | 50%+ | Acceptable | Significant improvements needed before users are happy |
-| 12–19 | 30%+ | Poor | Major UX overhaul required; core experience broken |
-| 0–11 | <30% | Critical | Redesign needed; unusable in current state |
+| Score Range (of 40) | Percentage | Rating     | What It Means                                          |
+| ------------------- | ---------- | ---------- | ------------------------------------------------------ |
+| 36–40               | 90%+       | Excellent  | Minor polish only; ship it                             |
+| 28–35               | 70%+       | Good       | Address weak areas, solid foundation                   |
+| 20–27               | 50%+       | Acceptable | Significant improvements needed before users are happy |
+| 12–19               | 30%+       | Poor       | Major UX overhaul required; core experience broken     |
+| 0–11                | <30%       | Critical   | Redesign needed; unusable in current state             |
 
 When heuristics were scored `n/a`, read the band from the percentage (for example 24/32 is 75%, which is Good).
 

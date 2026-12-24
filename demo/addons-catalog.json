@@ -69,10 +69,7 @@
       "description": "Professional Telegram Group Defender — PostgreSQL + pgvector, OmniRoute AI Cascades, Automated Moderation, and Community Management.",
       "stage": "experimental",
       "category": "ai",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 8077,
       "panelIcon": "mdi:robot",
@@ -80,10 +77,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": true,
-      "map": [
-        "homeassistant_config:rw",
-        "share:rw"
-      ],
+      "map": ["homeassistant_config:rw", "share:rw"],
       "ports": {
         "8077/tcp": 8077
       },
@@ -224,15 +218,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -317,10 +303,7 @@
           "schema": {
             "raw": "list(ephemeral|persistent)?",
             "type": "enum",
-            "choices": [
-              "ephemeral",
-              "persistent"
-            ],
+            "choices": ["ephemeral", "persistent"],
             "optional": true
           }
         },
@@ -529,12 +512,7 @@
           "schema": {
             "raw": "list(developer|nightly|pre-release|stable)?",
             "type": "enum",
-            "choices": [
-              "developer",
-              "nightly",
-              "pre-release",
-              "stable"
-            ],
+            "choices": ["developer", "nightly", "pre-release", "stable"],
             "optional": true
           }
         },
@@ -678,11 +656,7 @@
           "schema": {
             "raw": "list(hybrid|oidc|apikey)?",
             "type": "enum",
-            "choices": [
-              "hybrid",
-              "oidc",
-              "apikey"
-            ],
+            "choices": ["hybrid", "oidc", "apikey"],
             "optional": true
           }
         },
@@ -722,10 +696,7 @@
           "schema": {
             "raw": "list(primary|standby)?",
             "type": "enum",
-            "choices": [
-              "primary",
-              "standby"
-            ],
+            "choices": ["primary", "standby"],
             "optional": true
           }
         }
@@ -740,10 +711,7 @@
       "description": "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.",
       "stage": "stable",
       "category": "ai",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": false,
       "ingressPort": null,
       "panelIcon": null,
@@ -930,13 +898,7 @@
           "schema": {
             "raw": "list(default|accept-edits|auto|turbo|plan)",
             "type": "enum",
-            "choices": [
-              "default",
-              "accept-edits",
-              "auto",
-              "turbo",
-              "plan"
-            ],
+            "choices": ["default", "accept-edits", "auto", "turbo", "plan"],
             "optional": false
           }
         },
@@ -1394,11 +1356,7 @@
           "schema": {
             "raw": "list(normal|low|idle)?",
             "type": "enum",
-            "choices": [
-              "normal",
-              "low",
-              "idle"
-            ],
+            "choices": ["normal", "low", "idle"],
             "optional": true
           }
         },
@@ -1412,15 +1370,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -1434,12 +1384,7 @@
           "schema": {
             "raw": "list(disabled|oidc|password|both)",
             "type": "enum",
-            "choices": [
-              "disabled",
-              "oidc",
-              "password",
-              "both"
-            ],
+            "choices": ["disabled", "oidc", "password", "both"],
             "optional": false
           }
         },
@@ -1557,11 +1502,7 @@
           "schema": {
             "raw": "list(auto|sqlite|mariadb)?",
             "type": "enum",
-            "choices": [
-              "auto",
-              "sqlite",
-              "mariadb"
-            ],
+            "choices": ["auto", "sqlite", "mariadb"],
             "optional": true
           }
         },
@@ -1792,10 +1733,7 @@
       "description": "Open Source Webserver with PHP and MariaDB.",
       "stage": "stable",
       "category": "web",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 80,
       "panelIcon": "mdi:web-box",
@@ -1803,12 +1741,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "ssl:rw",
-        "media:rw",
-        "share:rw",
-        "homeassistant_config:rw"
-      ],
+      "map": ["ssl:rw", "media:rw", "share:rw", "homeassistant_config:rw"],
       "ports": {
         "80/tcp": 80,
         "443/tcp": 8324
@@ -1964,15 +1897,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -2032,10 +1957,7 @@
       "description": "Open Source Webserver without PHP and minimal extra modules.",
       "stage": "stable",
       "category": "web",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 80,
       "panelIcon": "mdi:web-box",
@@ -2043,12 +1965,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "ssl:rw",
-        "media:rw",
-        "share:rw",
-        "homeassistant_config:rw"
-      ],
+      "map": ["ssl:rw", "media:rw", "share:rw", "homeassistant_config:rw"],
       "ports": {
         "80/tcp": 80,
         "443/tcp": 8324
@@ -2191,15 +2108,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -2241,10 +2150,7 @@
       "description": "Open Source Webserver with MariaDB Client and some PHP Modules.",
       "stage": "stable",
       "category": "web",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 80,
       "panelIcon": "mdi:web-box",
@@ -2252,12 +2158,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "ssl:rw",
-        "media:rw",
-        "share:rw",
-        "homeassistant_config:rw"
-      ],
+      "map": ["ssl:rw", "media:rw", "share:rw", "homeassistant_config:rw"],
       "ports": {
         "80/tcp": 80,
         "443/tcp": 8324
@@ -2413,15 +2314,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -2463,10 +2356,7 @@
       "description": "Execute your own bash scripts inside this Homeassistant App environment.",
       "stage": "stable",
       "category": "ai",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": false,
       "ingressPort": null,
       "panelIcon": "mdi:web-box",
@@ -2474,10 +2364,7 @@
       "startup": "once",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "share:rw",
-        "homeassistant_config:rw"
-      ],
+      "map": ["share:rw", "homeassistant_config:rw"],
       "ports": {},
       "portsDescription": {},
       "url": "https://github.com/FaserF/hassio-addons/tree/master/bash_script_executer",
@@ -2692,15 +2579,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -2728,10 +2607,7 @@
       "description": "Self-hosted, privacy-first PDF toolkit",
       "stage": "stable",
       "category": "media",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 8035,
       "panelIcon": "mdi:file-pdf-box",
@@ -2739,9 +2615,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "ssl:rw"
-      ],
+      "map": ["ssl:rw"],
       "ports": {
         "8035/tcp": 8035
       },
@@ -2804,15 +2678,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -2840,10 +2706,7 @@
       "description": "Railway departure display (formerly db-fakescreen) as a Home Assistant App.",
       "stage": "stable",
       "category": "media",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 8092,
       "panelIcon": "mdi:train",
@@ -2851,9 +2714,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": true,
-      "map": [
-        "homeassistant_config:rw"
-      ],
+      "map": ["homeassistant_config:rw"],
       "ports": {
         "8092/tcp": 8092
       },
@@ -2877,15 +2738,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -3038,10 +2891,7 @@
       "description": "Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning for Home Assistant.",
       "stage": "experimental",
       "category": "messaging",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 8094,
       "panelIcon": "mdi:cloud-sync",
@@ -3049,10 +2899,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "homeassistant_config:rw",
-        "share:rw"
-      ],
+      "map": ["homeassistant_config:rw", "share:rw"],
       "ports": {
         "8094/tcp": null
       },
@@ -3154,15 +3001,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -3345,11 +3184,7 @@
           "schema": {
             "raw": "list(hybrid|oidc|apikey)?",
             "type": "enum",
-            "choices": [
-              "hybrid",
-              "oidc",
-              "apikey"
-            ],
+            "choices": ["hybrid", "oidc", "apikey"],
             "optional": true
           }
         },
@@ -3403,10 +3238,7 @@
       "description": "A modern, highly customizable dashboard with a neon aesthetic.",
       "stage": "stable",
       "category": "media",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": null,
       "panelIcon": "mdi:view-dashboard-variant",
@@ -3414,10 +3246,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "share:rw",
-        "ssl:ro"
-      ],
+      "map": ["share:rw", "ssl:ro"],
       "ports": {
         "9123/tcp": 9123
       },
@@ -3478,15 +3307,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -3540,10 +3361,7 @@
       "description": "A standalone Home Assistant Core instance (beta-ready) with isolated prod-to-dev sync, MariaDB support, and dev control API.",
       "stage": "stable",
       "category": "devops",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 8123,
       "panelIcon": null,
@@ -3551,9 +3369,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "homeassistant_config:ro"
-      ],
+      "map": ["homeassistant_config:ro"],
       "ports": {
         "8123/tcp": 8124,
         "8125/tcp": null
@@ -3592,15 +3408,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -3649,11 +3457,7 @@
           "labelDe": "Vertrauenswürdige Proxies",
           "descEn": "List of reverse proxy IP addresses/CIDRs written to .storage/http.",
           "descDe": "Liste von Reverse-Proxy-IPs/CIDRs für .storage/http.",
-          "defaultValue": [
-            "127.0.0.1",
-            "::1",
-            "172.30.32.0/23"
-          ],
+          "defaultValue": ["127.0.0.1", "::1", "172.30.32.0/23"],
           "schema": {
             "raw": "[str?]",
             "type": "array",
@@ -3671,11 +3475,7 @@
           "schema": {
             "raw": "list(sqlite|mariadb_addon|custom_db_url)?",
             "type": "enum",
-            "choices": [
-              "sqlite",
-              "mariadb_addon",
-              "custom_db_url"
-            ],
+            "choices": ["sqlite", "mariadb_addon", "custom_db_url"],
             "optional": true
           }
         },
@@ -3754,12 +3554,7 @@
           "schema": {
             "raw": "list(off|on_startup|daily_on_start|scheduled)?",
             "type": "enum",
-            "choices": [
-              "off",
-              "on_startup",
-              "daily_on_start",
-              "scheduled"
-            ],
+            "choices": ["off", "on_startup", "daily_on_start", "scheduled"],
             "optional": true
           }
         },
@@ -4051,10 +3846,7 @@
       "description": "Sync IMAP accounts easily and reliably.",
       "stage": "experimental",
       "category": "messaging",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": false,
       "ingressPort": null,
       "panelIcon": null,
@@ -4062,9 +3854,7 @@
       "startup": "once",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "homeassistant_config:rw"
-      ],
+      "map": ["homeassistant_config:rw"],
       "ports": {},
       "portsDescription": {},
       "url": "https://github.com/FaserF/hassio-addons/tree/master/imapsync",
@@ -4099,15 +3889,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -4178,9 +3960,7 @@
       "description": "A tool to build and deploy software on many servers",
       "stage": "experimental",
       "category": "devops",
-      "arch": [
-        "amd64"
-      ],
+      "arch": ["amd64"],
       "ingress": true,
       "ingressPort": 9120,
       "panelIcon": "mdi:lizard",
@@ -4212,15 +3992,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -4248,10 +4020,7 @@
       "description": "Unified Smart Home Launcher Super-App Hub (Web PWA, Telegram Mini App, Media Hub, Cinema, Smart Home, TV Remote, Hermes AI & Webhooks).",
       "stage": "stable",
       "category": "media",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 8198,
       "panelIcon": "mdi:home-assistant",
@@ -4259,11 +4028,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": true,
-      "map": [
-        "homeassistant_config:rw",
-        "media:rw",
-        "share:rw"
-      ],
+      "map": ["homeassistant_config:rw", "media:rw", "share:rw"],
       "ports": {
         "8198/tcp": 8198
       },
@@ -4404,15 +4169,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -4452,11 +4209,7 @@
           "schema": {
             "raw": "list(flac|mp3|pcm)",
             "type": "enum",
-            "choices": [
-              "flac",
-              "mp3",
-              "pcm"
-            ],
+            "choices": ["flac", "mp3", "pcm"],
             "optional": false
           }
         },
@@ -5006,10 +4759,7 @@
       "description": "PXE-Server to deploy a OS inside your local network",
       "stage": "stable",
       "category": "network",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 3000,
       "panelIcon": "mdi:download-network",
@@ -5017,9 +4767,7 @@
       "startup": "system",
       "init": false,
       "hostNetwork": true,
-      "map": [
-        "media:rw"
-      ],
+      "map": ["media:rw"],
       "ports": {
         "85": 85,
         "3000": 3000,
@@ -5099,15 +4847,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -5135,10 +4875,7 @@
       "description": "Open Source Webserver with PHP and MariaDB (with optional OIDC SSO, Rclone Cloud Mount, and Media Stream Gateway).",
       "stage": "experimental",
       "category": "web",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 80,
       "panelIcon": "mdi:web-box",
@@ -5146,11 +4883,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "ssl:rw",
-        "share:rw",
-        "homeassistant_config:rw"
-      ],
+      "map": ["ssl:rw", "share:rw", "homeassistant_config:rw"],
       "ports": {
         "80/tcp": 80,
         "443/tcp": 8324,
@@ -5308,15 +5041,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -5440,10 +5165,7 @@
       "description": "[DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.",
       "stage": "stable",
       "category": "network",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": false,
       "ingressPort": null,
       "panelIcon": null,
@@ -5451,10 +5173,7 @@
       "startup": "once",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "ssl:rw",
-        "homeassistant_config:rw"
-      ],
+      "map": ["ssl:rw", "homeassistant_config:rw"],
       "ports": {},
       "portsDescription": {},
       "url": "https://github.com/FaserF/ha-cloudflare",
@@ -5487,15 +5206,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -5523,10 +5234,7 @@
       "description": "Autonomous AI Code Studio & Web IDE powered by OmniRoute and OpenCode.",
       "stage": "experimental",
       "category": "ai",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": null,
       "panelIcon": "mdi:code-tags",
@@ -5785,11 +5493,7 @@
           "schema": {
             "raw": "list(normal|low|idle)?",
             "type": "enum",
-            "choices": [
-              "normal",
-              "low",
-              "idle"
-            ],
+            "choices": ["normal", "low", "idle"],
             "optional": true
           }
         },
@@ -5803,15 +5507,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         }
@@ -5826,10 +5522,7 @@
       "description": "The elegant open source project tracking tool",
       "stage": "stable",
       "category": "devops",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 1337,
       "panelIcon": "mdi:kanban",
@@ -5837,9 +5530,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "ssl"
-      ],
+      "map": ["ssl"],
       "ports": {
         "1337": 1337
       },
@@ -5902,15 +5593,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -5990,10 +5673,7 @@
       "description": "Open-Source Gameserver Management Panel",
       "stage": "stable",
       "category": "devops",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 80,
       "panelIcon": "mdi:controller",
@@ -6001,10 +5681,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "share:rw",
-        "ssl"
-      ],
+      "map": ["share:rw", "ssl"],
       "ports": {
         "443/tcp": 8448,
         "80/tcp": 8085
@@ -6082,15 +5759,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -6157,10 +5826,7 @@
       "description": "Open Source Gameserver",
       "stage": "stable",
       "category": "devops",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 8080,
       "panelIcon": "mdi:controller",
@@ -6168,9 +5834,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": true,
-      "map": [
-        "share:rw"
-      ],
+      "map": ["share:rw"],
       "ports": {},
       "portsDescription": {},
       "url": "https://github.com/FaserF/hassio-addons/tree/master/pterodactyl-wings",
@@ -6203,15 +5867,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -6239,10 +5895,7 @@
       "description": "DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI",
       "stage": "stable",
       "category": "network",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": null,
       "panelIcon": "mdi:shield-check-outline",
@@ -6250,10 +5903,7 @@
       "startup": "system",
       "init": false,
       "hostNetwork": true,
-      "map": [
-        "homeassistant_config:rw",
-        "ssl:rw"
-      ],
+      "map": ["homeassistant_config:rw", "ssl:rw"],
       "ports": {},
       "portsDescription": {},
       "url": "https://github.com/FaserF/hassio-addons/tree/master/ShieldDNS",
@@ -6299,15 +5949,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -6321,12 +5963,7 @@
           "schema": {
             "raw": "list(disabled|oidc|password|both)",
             "type": "enum",
-            "choices": [
-              "disabled",
-              "oidc",
-              "password",
-              "both"
-            ],
+            "choices": ["disabled", "oidc", "password", "both"],
             "optional": false
           }
         },
@@ -6470,11 +6107,7 @@
           "schema": {
             "raw": "list(sqlite|mariadb|external)?",
             "type": "enum",
-            "choices": [
-              "sqlite",
-              "mariadb",
-              "external"
-            ],
+            "choices": ["sqlite", "mariadb", "external"],
             "optional": true
           }
         },
@@ -6541,10 +6174,7 @@
       "description": "Secure, Web-based File Manager (SFTP over HTTPS)",
       "stage": "stable",
       "category": "network",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 8098,
       "panelIcon": "mdi:shield-lock",
@@ -6552,13 +6182,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "homeassistant_config:rw",
-        "ssl:rw",
-        "share:rw",
-        "media:rw",
-        "backup:rw"
-      ],
+      "map": ["homeassistant_config:rw", "ssl:rw", "share:rw", "media:rw", "backup:rw"],
       "ports": {
         "8443/tcp": 8443,
         "8098/tcp": 8098
@@ -6654,15 +6278,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -6690,9 +6306,7 @@
       "description": "Nintendo Switch Lan Play -Client",
       "stage": "stable",
       "category": "devops",
-      "arch": [
-        "amd64"
-      ],
+      "arch": ["amd64"],
       "ingress": false,
       "ingressPort": null,
       "panelIcon": "mdi:local-area-network",
@@ -6733,15 +6347,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -6769,9 +6375,7 @@
       "description": "Nintendo Switch Lan Play -Server",
       "stage": "stable",
       "category": "devops",
-      "arch": [
-        "amd64"
-      ],
+      "arch": ["amd64"],
       "ingress": false,
       "ingressPort": null,
       "panelIcon": "mdi:local-area-network",
@@ -6829,15 +6433,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -6865,10 +6461,7 @@
       "description": "[DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-tado_aa Home Assistant integration.",
       "stage": "stable",
       "category": "network",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": false,
       "ingressPort": null,
       "panelIcon": null,
@@ -6876,9 +6469,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "homeassistant_config:rw"
-      ],
+      "map": ["homeassistant_config:rw"],
       "ports": {},
       "portsDescription": {},
       "url": "https://github.com/FaserF/ha-tado_aa",
@@ -6964,15 +6555,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -7000,10 +6583,7 @@
       "description": "Active 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub (standalone ha-traderepublic integration is obsolete).",
       "stage": "stable",
       "category": "messaging",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 8095,
       "panelIcon": "mdi:finance",
@@ -7011,9 +6591,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "homeassistant_config:rw"
-      ],
+      "map": ["homeassistant_config:rw"],
       "ports": {},
       "portsDescription": {
         "8095/tcp": "Direct Web/API Access (disabled by default — use Ingress for secure access)"
@@ -7035,15 +6613,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -7175,10 +6745,7 @@
       "description": "A web-based news feed (RSS/Atom) reader and aggregator",
       "stage": "stable",
       "category": "media",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 8280,
       "panelIcon": "mdi:rss",
@@ -7186,9 +6753,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "ssl:rw"
-      ],
+      "map": ["ssl:rw"],
       "ports": {
         "8280/tcp": 8280,
         "8281/tcp": 8281
@@ -7263,15 +6828,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -7325,10 +6882,7 @@
       "description": "Home Assistant WhatsApp App (Baileys/Node.js).",
       "stage": "stable",
       "category": "messaging",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 8066,
       "panelIcon": "mdi:whatsapp",
@@ -7336,10 +6890,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": true,
-      "map": [
-        "homeassistant_config:rw",
-        "media:rw"
-      ],
+      "map": ["homeassistant_config:rw", "media:rw"],
       "ports": {
         "8066/tcp": 8066
       },
@@ -7361,15 +6912,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -7383,13 +6926,7 @@
           "schema": {
             "raw": "list(disabled|password|oidc|oauth2_proxy|both)",
             "type": "enum",
-            "choices": [
-              "disabled",
-              "password",
-              "oidc",
-              "oauth2_proxy",
-              "both"
-            ],
+            "choices": ["disabled", "password", "oidc", "oauth2_proxy", "both"],
             "optional": false
           }
         },
@@ -7531,10 +7068,7 @@
           "labelDe": "OIDC: Superadmin-Gruppen",
           "descEn": "OIDC groups granted Super Admin permissions (default owner, admin; empty grants all OIDC users).",
           "descDe": "OIDC-Gruppen mit Superadmin-Rechten (Standard owner, admin).",
-          "defaultValue": [
-            "owner",
-            "admin"
-          ],
+          "defaultValue": ["owner", "admin"],
           "schema": {
             "raw": "[str]",
             "type": "array",
@@ -7880,9 +7414,7 @@
       "description": "The most powerful and extensible open source Wiki software (Wiki.js v3 with PostgreSQL)",
       "stage": "stable",
       "category": "web",
-      "arch": [
-        "amd64"
-      ],
+      "arch": ["amd64"],
       "ingress": true,
       "ingressPort": 3010,
       "panelIcon": "mdi:wikipedia",
@@ -7890,10 +7422,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "ssl",
-        "app_config:rw"
-      ],
+      "map": ["ssl", "app_config:rw"],
       "ports": {
         "3010/tcp": 3000,
         "3443/tcp": 3443
@@ -7958,15 +7487,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },
@@ -7980,10 +7501,7 @@
           "schema": {
             "raw": "list(internal|external)",
             "type": "enum",
-            "choices": [
-              "internal",
-              "external"
-            ],
+            "choices": ["internal", "external"],
             "optional": false
           }
         },
@@ -8154,10 +7672,7 @@
       "description": "The most popular publication platform on the Web.",
       "stage": "experimental",
       "category": "web",
-      "arch": [
-        "aarch64",
-        "amd64"
-      ],
+      "arch": ["aarch64", "amd64"],
       "ingress": true,
       "ingressPort": 80,
       "panelIcon": "mdi:wordpress",
@@ -8165,9 +7680,7 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": [
-        "ssl:rw"
-      ],
+      "map": ["ssl:rw"],
       "ports": {
         "80/tcp": 8099,
         "443/tcp": 8449
@@ -8284,15 +7797,7 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": [
-              "trace",
-              "debug",
-              "info",
-              "notice",
-              "warning",
-              "error",
-              "fatal"
-            ],
+            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
             "optional": true
           }
         },

@@ -24,14 +24,14 @@ Every ground in `assets/grounds/index.json` names its `role` and the `compositio
 
 ## The kit (17 grounds)
 
-| Family | Grounds | Says |
-| --- | --- | --- |
-| material | paper (surface), limewash (surface), terrazzo, metal | what the client makes or builds with |
-| light | window, leaves, sky | a room with sun, a garden, open air over the sea at a time of day |
-| place, brand | topo, mark | the land the client works in, the client's own mark |
-| photo | photo, duotone, halftone, dither | the client's real photograph, treated for the text (photo under light words; duotone and halftone pressed to the palette's light, so the words take the palette's ink: a bleed hero over one keeps it, never white). Duotone is dealt only when the brief asks for it by name: photographs keep their own colour |
-| shader (tech only, WebGL) | flow (cool or neutral accents only), bars, dots | a product on a screen: data in motion, speed, counting |
-| product (software, devtool, app) | screen | the software itself: the page's own product screen at full bleed |
+| Family                           | Grounds                                              | Says                                                                                                                                                                                                                                                                                                             |
+| -------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| material                         | paper (surface), limewash (surface), terrazzo, metal | what the client makes or builds with                                                                                                                                                                                                                                                                             |
+| light                            | window, leaves, sky                                  | a room with sun, a garden, open air over the sea at a time of day                                                                                                                                                                                                                                                |
+| place, brand                     | topo, mark                                           | the land the client works in, the client's own mark                                                                                                                                                                                                                                                              |
+| photo                            | photo, duotone, halftone, dither                     | the client's real photograph, treated for the text (photo under light words; duotone and halftone pressed to the palette's light, so the words take the palette's ink: a bleed hero over one keeps it, never white). Duotone is dealt only when the brief asks for it by name: photographs keep their own colour |
+| shader (tech only, WebGL)        | flow (cool or neutral accents only), bars, dots      | a product on a screen: data in motion, speed, counting                                                                                                                                                                                                                                                           |
+| product (software, devtool, app) | screen                                               | the software itself: the page's own product screen at full bleed                                                                                                                                                                                                                                                 |
 
 Cut after a look at full size: linen (a grid at small scale), stone (read as cloth), studio sweep (an empty backdrop without its object), a two-tone colour field (a plain diagonal gradient), the mark as a repeated pattern (wallpaper), a stoneware glaze (its runs read as a curtain, the drip line as a cartoon), a perforated sheet (a dot grid or a halftone fade at 1440). A photograph of the cloth, the stone, the pot or the wall does those better: a pottery gets `photo` of its own pots, a climbing hall its own wall.
 
@@ -46,9 +46,10 @@ node scripts/ground.mjs check site/index.html
 `deal` gives three grounds from different families with the brief's words that call each and its compositions. `make` writes `grounds.css`, `grounds.js`, `tokens.css` and a snippet:
 
 ```html
-<link rel="stylesheet" href="grounds.css">          <!-- after system.css -->
+<link rel="stylesheet" href="grounds.css" />
+<!-- after system.css -->
 <script src="grounds.js" defer></script>
-<section class="ground" data-ground="window" data-quiet="left" data-seed="3"> ... </section>
+<section class="ground" data-ground="window" data-quiet="left" data-seed="3">...</section>
 ```
 
 A ground goes on a section or a block inside the body. `data-ground` on `<html>` is the page tone of `system.css` (sky,
@@ -57,9 +58,19 @@ sage, painting), not a ground: `grounds.js` never paints the root or the body.
 Attributes: `data-src` and `data-focus` (photo grounds), `data-time` and `data-horizon` (sky), `data-mark` (a path in a 100 x 100 box) or `data-initials` (mark), `data-motion="sway"` (leaves), `data-plant="none"` (window without the pot plant), `data-edge` with `--gr-next` and `data-change="wipe"` with `--gr-prev` (changes). Tones: `--gr-a` base, `--gr-b` second tone, `--gr-c` third, `--gr-ink` detail; each ground sets its own defaults from `--bg`, `--surface`, `--ink`, `--muted`, `--accent` in `grounds.css`. Light grounds (`palette: light`) go on a light band of a dark page.
 
 A treated photograph (`photo`, `duotone`, `halftone`, `dither`) is the ground's own box: `data-src` names the file, `role="img"` and an `aria-label` say what it shows, and the same photograph as an `<img>` inside `<noscript>` stands for a page without script. Never an `<img>` under the painted ground: the canvas covers it, and the gate's `empty-visual` FAILs a picture that shows nothing (r23 Feld: its duotone painted over the hero's `<img>`, and the builder found this form only after two rounds).
+
 ```html
-<div class="hero__bg" data-ground="duotone" data-quiet="none" data-src="assets/img/hall.webp" role="img" aria-label="The hall in timber, the morning light on its floor">
-  <noscript><img src="assets/img/hall.webp" alt="The hall in timber, the morning light on its floor"></noscript>
+<div
+  class="hero__bg"
+  data-ground="duotone"
+  data-quiet="none"
+  data-src="assets/img/hall.webp"
+  role="img"
+  aria-label="The hall in timber, the morning light on its floor"
+>
+  <noscript
+    ><img src="assets/img/hall.webp" alt="The hall in timber, the morning light on its floor"
+  /></noscript>
 </div>
 ```
 
@@ -68,10 +79,26 @@ A treated photograph (`photo`, `duotone`, `halftone`, `dither`) is the ground's 
 The software pages that read as finished carry the product itself at full bleed: the real app, large, cut by the edge of the screen. `screen` sets the page's own product screen that way; it paints nothing.
 
 ```html
-<section class="ground hero" data-ground="screen" data-big="screen" data-quiet="top" data-scroll="scrub" data-range="exit" data-push="in">
-  <div class="copy"><h1>...</h1><p>...</p><a class="btn" href="#">...</a></div>
+<section
+  class="ground hero"
+  data-ground="screen"
+  data-big="screen"
+  data-quiet="top"
+  data-scroll="scrub"
+  data-range="exit"
+  data-push="in"
+>
+  <div class="copy">
+    <h1>...</h1>
+    <p>...</p>
+    <a class="btn" href="#">...</a>
+  </div>
   <div class="gr-screen" role="img" aria-label="What the screen shows, in one sentence">
-    <div class="app" inert aria-hidden="true"> ... the app at its own width, 1200 to 1440 px ... <div data-screen-focus> ... </div> ... </div>
+    <div class="app" inert aria-hidden="true">
+      ... the app at its own width, 1200 to 1440 px ...
+      <div data-screen-focus>...</div>
+      ...
+    </div>
   </div>
 </section>
 ```

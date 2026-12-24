@@ -15,11 +15,11 @@ Use the PLAN's ground on each section. Page inherits `--bg`. Tint, inverse and b
 
 The kit sets three distances. These are CSS pixels at regular density.
 
-| Boundary | Desktop | Tablet | Phone |
-|---|---:|---:|---:|
-| Section padding, any ground, after the hero too | 144 each side | 112 each side | 88 each side |
-| Between content on the same ground | 288 total (never shortened) | 224 total | 176 total |
-| Thin section padding | 72 each side | 56 each side | 48 each side |
+| Boundary                                        |                     Desktop |        Tablet |        Phone |
+| ----------------------------------------------- | --------------------------: | ------------: | -----------: |
+| Section padding, any ground, after the hero too |               144 each side | 112 each side | 88 each side |
+| Between content on the same ground              | 288 total (never shortened) |     224 total |    176 total |
+| Thin section padding                            |                72 each side |  56 each side | 48 each side |
 
 `--padt` and `--padb` use `--air-side`. Sections on the same ground keep their full padding. `.section--thin` uses `--air-thin` on both sides. Set the dealt `data-density` on `html`. At 1440, open sets the section padding to 173, regular to 144 and compact to 130 (system.md, Rhythm tokens). Leave the arithmetic to the kit.
 
@@ -28,7 +28,9 @@ The kit sets three distances. These are CSS pixels at regular density.
 A content-led hero may end before the fold. The rest of the page grows to fit the whole menu, all rooms or every question. The shell is `header.nav`, `main`, `footer.footer` and the phone's `nav.actionbar`. Keep popups and floating controls out of it.
 
 ```html
-<section class="section" id="features"><div class="wrap"> the h2 first, then the content </div></section>
+<section class="section" id="features">
+  <div class="wrap">the h2 first, then the content</div>
+</section>
 ```
 
 On a place page, or a product or service page with four or more photographs, put a photograph against a screen edge after the hero with full bleed, edge-split, colour-half or near. Break up three consecutive sections whose photographs all sit inside the wrap.
@@ -54,8 +56,8 @@ On a place page, or a product or service page with four or more photographs, put
   - a bleed: a photograph or ground filling its frame (`.frame--photo`, `object-fit: cover`), or a
     fragment in `.frame > .stage` cut by the frame's bottom through 96px or more of its rows under
     `.stage--fade-b`, the point (the comment, the button, the row worked on) above the fade.
-  Avoid accidental cuts through a card or control. A dealt peek keeps the window inside the hero as it extends below the fold. Below 1024 `.at-over` pieces hide; give the main piece a `.fit` width
-  (it narrows), never a fixed one. Shoot 820x1180 and 768x1024 and read the first screen's foot.
+    Avoid accidental cuts through a card or control. A dealt peek keeps the window inside the hero as it extends below the fold. Below 1024 `.at-over` pieces hide; give the main piece a `.fit` width
+    (it narrows), never a fixed one. Shoot 820x1180 and 768x1024 and read the first screen's foot.
 - **Offer terms.** Put price, delivery, limits or eligibility in a 16px `.terms` line touching its action group. Inspect the first 390×844 crop for the specific part, room, plate or working record sold. Only independent supplied proof or dated inventory merits a separate row. A phone booking action links to the full form.
 - **Phone:** the text first; a photograph above it only when the whole hero ends by H - 24 - bar.
   Hero buttons stack at one width, unless both fit on one line.
@@ -98,18 +100,18 @@ drawn ribbon), `marquee-name` (the name as a rolling band; held besides) and `ph
 a solid box on the photograph; a game's world variant keeps it). `--hero` still prints any of
 them, and the gate's `tilt` FAILs a name set vertically (`writing-mode`) on a quiet page.
 
-| id | composition at 1440 | at 390 | its motion |
-|---|---|---|---|
-| `split` | text span-7; the picture span-5 start-8, top-aligned with the h1, ending on the right line; one opaque float card on its lower left | text, then the picture (at least 240 tall) | the status dot stays still |
-| `photo` | One full-screen image with the copy grouped on its calm side | Picture above the group | none |
-| `product` | One copy stack, then the whole object or product window | Keep the bought part visible at 390 | none |
-| `editorial` | the headline is the picture: 64px across the wrap, one or two photographs set in the line as pills | 36px | the pictures sit at their final width |
-| `collage` | work-led copy above a wrap-wide stock window, with a compact order result alongside its rows | the window alone, inside its frame at the sides; the frame runs to the fold, so the fold crops a tall window or phone | one card loop (tech) |
-| `word` | One stable display heading, its lead and action | Keep the heading readable | none |
-| `film` | a cinema frame on the lines holding the poster, h1 white on a calm part, the play disc at its foot | the frame, then the words | plays on a click |
-| `statement` | A brief statement with its lead and action | One reading group | none |
-| `triptych` | Three separate subjects in the exhibit, one action beneath the lead | Copy and button before the exhibit | Pause inside moving media |
-| `centred` | centred 84px h1, lead and main action above one complete product window on a wrap-wide matte | the window less its list column | the window's story (tech) |
+| id          | composition at 1440                                                                                                                 | at 390                                                                                                                | its motion                            |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `split`     | text span-7; the picture span-5 start-8, top-aligned with the h1, ending on the right line; one opaque float card on its lower left | text, then the picture (at least 240 tall)                                                                            | the status dot stays still            |
+| `photo`     | One full-screen image with the copy grouped on its calm side                                                                        | Picture above the group                                                                                               | none                                  |
+| `product`   | One copy stack, then the whole object or product window                                                                             | Keep the bought part visible at 390                                                                                   | none                                  |
+| `editorial` | the headline is the picture: 64px across the wrap, one or two photographs set in the line as pills                                  | 36px                                                                                                                  | the pictures sit at their final width |
+| `collage`   | work-led copy above a wrap-wide stock window, with a compact order result alongside its rows                                        | the window alone, inside its frame at the sides; the frame runs to the fold, so the fold crops a tall window or phone | one card loop (tech)                  |
+| `word`      | One stable display heading, its lead and action                                                                                     | Keep the heading readable                                                                                             | none                                  |
+| `film`      | a cinema frame on the lines holding the poster, h1 white on a calm part, the play disc at its foot                                  | the frame, then the words                                                                                             | plays on a click                      |
+| `statement` | A brief statement with its lead and action                                                                                          | One reading group                                                                                                     | none                                  |
+| `triptych`  | Three separate subjects in the exhibit, one action beneath the lead                                                                 | Copy and button before the exhibit                                                                                    | Pause inside moving media             |
+| `centred`   | centred 84px h1, lead and main action above one complete product window on a wrap-wide matte                                        | the window less its list column                                                                                       | the window's story (tech)             |
 
 Keep one h1 within the hero's `maxChars` (its entry). A template whose size is its layout (fitted giant type, a list or a document under its line) keeps its own size and lists only the scale that size falls in, and at the quiet scale that size is 40 to 64px at 1440 like every other (index-first, list-hero, badge-on-field and plain-document 40: clean-8a item 4, r24 Tracewell's note at 26px). A software hero that sets the product window beside the words (`live-demo`, `collage`, `split`, `triptych`) sets its headline at 56 to 64px at 1440 and keeps the window to about 60% of the width (clean-11a item 4; r27 Tracewell's live-demo note at 44px beside a window over half the screen, "h3 scale", "double the headline sizes": the note is 640px wide now, its headline 64px); `hero-match` FAILs a smaller headline or a wider window; fitted type measures its own lines (`heroes-c.js`). The plan deals the headline scale, and the alignment where the template takes two (`heroes.json` scales and aligns): set `data-hero-scale` (quiet 64px, large 84px, display 100px at 1440) and `data-hero-align` on the hero as the PLAN's hero size and hero align lines print, and keep the h1 within the characters that scale allows, so it stays on two lines. The hero rule: a display size (80px and up) is for the client's name or a headline of four words or fewer, alone in the hero (no second headline beside it, the lead at the lead size); a headline of five words or more sits at 40 to 64px (`data-hero-scale="quiet"`), whatever scale was dealt; a headline under 36px at 1440 is no hero, and a drawn name beside the headline stands smaller than it (the headline is the hero). The gate's `hero-match` holds them all. The name stays readable: an object in front of the headline (`giant-word-behind`'s product, a cut-out over a name) may cross a letter's edge, never more than a third of any letter, at 1440 and at 390; `giant-word-behind` places its object itself (`heroes-b.js` moves it to a gap between letters or the word's end and scales it down from its foot where no gap is wide enough, measured on the drawing's own pixels, a live 3D piece's own canvas, and on each letter's own ink, keeping every letter at three quarters or more), and the gate's `hero-letter` FAILs a letter more than a third hidden at either width (r26 Nordlicht: the post over the N at 390, 46% of its ink; placed by the kit, 4% of the o at 1440 and 21% of the N at 390). Protect the action and the subject at the phone crop. Follow `photos.md` for type over pictures and `copy.md` for fact lines.
 
@@ -121,13 +123,13 @@ markup is the same for all five, so only the attribute changes). In testing ever
 same band hero with 120 to 200px of empty ground under its words; two cafes could not be told apart.
 Follow the PLAN’s hero entrance. A still deal shows the whole hero immediately.
 
-| form | at 1440 | at 390 |
-|---|---|---|
-| `band` | the photograph under the header down to the words, which end 64px above the fold (h1 on columns 1–8, the line and the button from the split line); nothing on the photograph | the photograph, then the words (as below) |
-| `bleed` | the photograph over the whole screen; the h1, the line and the button on a solid panel of the page ground (68% wide, 48px inside) in its lower left corner, `data-corner="end"` for the right one when the calm side is right | the photograph, then the words on the ground |
-| `foot` | Full-screen photograph, h1 at 72–84px, one line and action starting at x80 and ending about 72px above the fold. Use a calm lower left with 4.5:1 text contrast, or fall back to bleed. The bottom scrim reaches 35% across the lowest 40%. | Same composition with a 36–40px h1. Check contrast on this crop too. |
-| `split` | the words on seven columns (title, lead and action grouped at the top, with 24px and 32px gaps), the photograph on five, from 120px under the header to the hero's foot | as band |
-| `name` | band, with the name or the street set large across the `.wrap` first in `.hero__text` (`<p class="hero__name">Henderson Street</p>`, up to 160px): the page's one type moment | the name at 44 to 72px |
+| form    | at 1440                                                                                                                                                                                                                                     | at 390                                                               |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `band`  | the photograph under the header down to the words, which end 64px above the fold (h1 on columns 1–8, the line and the button from the split line); nothing on the photograph                                                                | the photograph, then the words (as below)                            |
+| `bleed` | the photograph over the whole screen; the h1, the line and the button on a solid panel of the page ground (68% wide, 48px inside) in its lower left corner, `data-corner="end"` for the right one when the calm side is right               | the photograph, then the words on the ground                         |
+| `foot`  | Full-screen photograph, h1 at 72–84px, one line and action starting at x80 and ending about 72px above the fold. Use a calm lower left with 4.5:1 text contrast, or fall back to bleed. The bottom scrim reaches 35% across the lowest 40%. | Same composition with a 36–40px h1. Check contrast on this crop too. |
+| `split` | the words on seven columns (title, lead and action grouped at the top, with 24px and 32px gaps), the photograph on five, from 120px under the header to the hero's foot                                                                     | as band                                                              |
+| `name`  | band, with the name or the street set large across the `.wrap` first in `.hero__text` (`<p class="hero__name">Henderson Street</p>`, up to 160px): the page's one type moment                                                               | the name at 44 to 72px                                               |
 
 - At 1440 the photograph fills what the words leave. The place h1 uses the pairing’s display size, 84px at 1440 and 40px at 390. Longer titles take the smaller size. Keep it to two lines at 1440 and three on the phone, with the sub-line and one main action. Leave room for the booking bar when dealt.
 - A shop or bookshop may take a letterbox inside the column instead: 1280 x 538, 24px under the
@@ -140,7 +142,7 @@ On a phone, a product or hardware split with offer facts keeps its lead, action 
 ## 4. Equal edges and the grid
 
 - **One `.wrap`** for the header, every section and the footer: `width: min(100% - 2 * var(--gut),
-  1240px)`. Lines at x 100 and 1340 at 1440 for every kind, x 24 and 366 at 390.
+1240px)`. Lines at x 100 and 1340 at 1440 for every kind, x 24 and 366 at 390.
   The same all the way down.
 - **12 columns, 24px gutter** (12 on a phone). Column starts at 1440: 80, 189, 297, 406, 515, 623,
   732, 841, 949, 1058, 1167, 1275; spans 3 = 302, 4 = 411, 5 = 519, 6 = 628, 7 = 737. On a phone one 342 column or two 165 tiles 12 apart; nothing narrower than 165.
@@ -170,7 +172,7 @@ On a phone, a product or hardware split with offer facts keeps its lead, action 
   `"face": "character"` (the wordmarks, `masthead`, `giant-left-type`, `giant-word-behind`, `title-page`,
   `side-spine`) sets the name or headline as its picture: `start.mjs plan` deals it a wide or a
   condensed face (sans; a serif only with --serif), never a plain grotesque, a neutral sans or a playful face; `deal
-  --character` does the same by hand. Every pairing a
+--character` does the same by hand. Every pairing a
   kind can be dealt, with its exact Google Fonts link: `start.mjs types --page <kind>`.
   `library/type.json` is the one source of every face, weight, tracking and `--ly-scale`: keep the
   `:root` block as start.mjs prints it. (`assets/layout/fonts.html` reads type.json and shows every
@@ -200,16 +202,16 @@ node <skill>/assets/layout/check.mjs --url index.html --profile <own dir> \
      --sizes 1440x900,1024x768,820x1180,768x1024,390x844 [--shots <dir>] [--json]     # pass these five: the judges shoot the tablet at 768x1024 and 820x1180
 ```
 
-| Finding | Means |
-|---|---|
-| `hero-fold` | the hero misses its height range, a product peek exceeds its allowance, or the fold cuts the next heading or action |
-| `hero-maxchars`, `hero-lines` | the longer stress case pushes the hero past the screen, or the page’s own headline exceeds its line limit |
-| `section-height` | a section stretched past its content: an empty band beyond its padding, or a hole between its parts, a third of its height or more |
-| `section-air` | content in adjacent sections is closer than 72px at 1440 or 56px on a phone |
-| `empty-band` | an empty stretch exceeds 280px at 1440 or 200px on a phone, without a ground change, picture or moment |
-| `edge-left`, `edge-right`, `spill`, `bleed-one-side`, `one-sided` | a block off the lines, past them, out to one viewport edge, or visuals stopping short of the right line |
-| `lines` | text starts on more than two left lines |
-| `overflow-x` | the page scrolls sideways |
+| Finding                                                           | Means                                                                                                                              |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `hero-fold`                                                       | the hero misses its height range, a product peek exceeds its allowance, or the fold cuts the next heading or action                |
+| `hero-maxchars`, `hero-lines`                                     | the longer stress case pushes the hero past the screen, or the page’s own headline exceeds its line limit                          |
+| `section-height`                                                  | a section stretched past its content: an empty band beyond its padding, or a hole between its parts, a third of its height or more |
+| `section-air`                                                     | content in adjacent sections is closer than 72px at 1440 or 56px on a phone                                                        |
+| `empty-band`                                                      | an empty stretch exceeds 280px at 1440 or 200px on a phone, without a ground change, picture or moment                             |
+| `edge-left`, `edge-right`, `spill`, `bleed-one-side`, `one-sided` | a block off the lines, past them, out to one viewport edge, or visuals stopping short of the right line                            |
+| `lines`                                                           | text starts on more than two left lines                                                                                            |
+| `overflow-x`                                                      | the page scrolls sideways                                                                                                          |
 
 The air limits above are for regular density. The checker scales them with `--density`.
 

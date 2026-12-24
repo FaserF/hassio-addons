@@ -8,13 +8,13 @@ node <skill>/scripts/moments.mjs pick --page service --motion ask --sections 7 -
 
 `--carry` describes the copy notes. Use `words` for a sentence or heading alternatives the brief already supplies, `list` for named items, `photos` for at least three photographs that show the claim, `steps` for a real sequence and `figures` for supplied measurements. An explicitly empty carry is empty. Without the flag, place, product and service assume photos. `--has` describes actual assets such as UI or film. `--count 1` re-deals one slot.
 
-| Moment | Use it on | What the content supplies |
-| --- | --- | --- |
-| `photo-chapters` | A picture story | Three or four related photographs, each with a title and two lines. The steps scroll past a sticky photograph half the screen wide. On a phone each photograph flows above its words. |
-| `pinned-chapters` | A process or product explanation | Two steps or short descriptions flow beside their frames. The frame, half the screen wide, sticks on desktop. Phones show each step with its frame. |
-| `window-parallax` | A wide picture already in the section | A photograph with room above and below its subject for a small crop. |
-| `closing-lift` | The close | A closing photograph, line and action. Light text needs a calm, dark lower third. Use a solid reading band if the crop is bright. |
-| `word-highlight` | The lead or statement paragraph of the main claim, or the close's lead | `--carry words` and a statement of 12–40 words in a paragraph under a short h2. Mark the paragraph `.mo-wh__text`; never an h2, which holds 8 words at most. |
+| Moment            | Use it on                                                              | What the content supplies                                                                                                                                                             |
+| ----------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `photo-chapters`  | A picture story                                                        | Three or four related photographs, each with a title and two lines. The steps scroll past a sticky photograph half the screen wide. On a phone each photograph flows above its words. |
+| `pinned-chapters` | A process or product explanation                                       | Two steps or short descriptions flow beside their frames. The frame, half the screen wide, sticks on desktop. Phones show each step with its frame.                                   |
+| `window-parallax` | A wide picture already in the section                                  | A photograph with room above and below its subject for a small crop.                                                                                                                  |
+| `closing-lift`    | The close                                                              | A closing photograph, line and action. Light text needs a calm, dark lower third. Use a solid reading band if the crop is bright.                                                     |
+| `word-highlight`  | The lead or statement paragraph of the main claim, or the close's lead | `--carry words` and a statement of 12–40 words in a paragraph under a short h2. Mark the paragraph `.mo-wh__text`; never an h2, which holds 8 words at most.                          |
 
 Headings reveal by line on every page (house rule 5); a loud page may give one heading the larger `lines-rise`.
 

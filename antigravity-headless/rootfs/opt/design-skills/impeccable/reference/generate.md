@@ -5,6 +5,7 @@ Generate is the fast lane into live mode: one command boots the helper, selects 
 **Web only.** Live mode has no native overlay; on `ios`, `android`, or `adaptive` projects, decline and offer `bolder` or `quieter` on source instead.
 
 Three prohibitions prevent the common failures:
+
 - **Never run init or document, and never ask for PRODUCT.md or DESIGN.md.** If they exist, `boot` prints them; if absent (`contextMissing`, `contextNote`), extract identity from the event and offer `init` in one line after the session ends.
 - **Never hand-write a variants wrapper or invent a session id.** Only the browser mints 8-hex session ids at Go; fix a missing event by rerunning Step 2.
 - **Do not act on hook findings while live markers are in the file**, and do not restyle variants to appease them; accept verifies the file once permanent.
@@ -12,6 +13,7 @@ Three prohibitions prevent the common failures:
 ## Step 1: Parse the request
 
 Extract three parts from the user's sentence:
+
 - **Count**: any number in the request, defaulting to 3 (protocol cap: 8).
 - **Action** (map wording onto the live vocabulary; never invent a value):
   - bold, bolder, stronger, punchier: `bolder`
@@ -27,7 +29,7 @@ Extract three parts from the user's sentence:
   - rule-breaking words: `overdrive`
   - Intent without a vocabulary word ("feel like a bank", "warmer", "more premium"): `impeccable`, passing the wording as `--prompt`.
   - Vocabulary word plus extra intent ("bolder, keep it monochrome"): that action plus the remainder as `--prompt`.
-  - No direction at all ("better", "improve", "different", "fresh", "redesign", "options", or bare "variants"): Ask the user directly to clarify what you cannot infer. Ask one question offering the vocabulary: *"Which direction should the variants take? bolder, quieter, simpler (distill), polished, typography (typeset), color (colorize), layout, motion (animate), playful (delight), or rule-breaking (overdrive)."* Map the reply above; an open reply ("surprise me", "you pick") becomes `impeccable` with the original wording as `--prompt`.
+  - No direction at all ("better", "improve", "different", "fresh", "redesign", "options", or bare "variants"): Ask the user directly to clarify what you cannot infer. Ask one question offering the vocabulary: _"Which direction should the variants take? bolder, quieter, simpler (distill), polished, typography (typeset), color (colorize), layout, motion (animate), playful (delight), or rule-breaking (overdrive)."_ Map the reply above; an open reply ("surprise me", "you pick") becomes `impeccable` with the original wording as `--prompt`.
 - **Element description** ("the pricing cards", "the hero heading"): Step 2 resolves it to a selector.
 
 Done when you have a vocabulary action, a count from 1 to 8, and the element description.
@@ -48,6 +50,7 @@ Reuse the running dev server and existing browser tab rather than spawning a sec
 Run in the foreground on Grok Build and Claude Code, and in a yielded foreground exec on Codex. Flags: `--target` (obvious rendering file, optional), `--dev-url` (origin from step 1), `--selector` (prefer a unique class, then landmark + class, id last since variants duplicate the element; for plural repeated items like "the pricing cards", target their container; one source read or `--dry-run` is allowed if unsure), `--boot` (loads docs, tolerates missing files, hides bottom bar, reuses running helper), plus optional `--prompt`, `--text`, and 1-based `--index`.
 
 Read `boot` first, then `event`. Every verdict's `_instructions` win over this file; decisions you own:
+
 - `ambiguous`: target the listed candidates' common container, or rerun with `--text '<visible text>'` or `--index <n>`.
 - `dev_server_gone`: restart the dev server as instructed, then rerun with `--dev-url <url>`.
 - `no_match`: navigate to the route rendering the element, or refine `--selector` / `--text`.
@@ -68,7 +71,7 @@ Reply and wait for the user's choice in one call:
 
 Wait per harness (no short `--timeout=`, never sleep or poll on a timer): **Claude Code** foreground with 600000 ms timeout; **Codex** yielded foreground exec; **Grok Build** background terminal notifying on `"type":"(accept|discard|variant_mount_failed|exit)"`. On `{"type":"timeout"}`, re-poll at most twice (~30 minutes total); after the third timeout, tell the user the variants stay live on the page to Accept or Discard and message you, then end your turn (one `live-poll` resumes into Step 4). On edit failure after GENERATING, run `--reply EVENT_ID error 'Short reason'` without `--then-poll`.
 
-Tell the user in one line where their variants are: *"Three [bolder] variants are live on [the pricing cards]: cycle with the floating bar's arrows, adjust the Tune knobs, and Accept the keeper."*
+Tell the user in one line where their variants are: _"Three [bolder] variants are live on [the pricing cards]: cycle with the floating bar's arrows, adjust the Tune knobs, and Accept the keeper."_
 
 ## Step 4: Accept and close
 

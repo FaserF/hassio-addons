@@ -18,38 +18,38 @@ node <skill>/scripts/moments.mjs pick --page product --sections 7 --carry photos
 
 ## What fits
 
-| Scene | Material to bring |
-| --- | --- |
-| closing-line-in-a-field-of-words | At least sixteen real names and a closing line. |
-| closing-object-turns | A product photograph and the closing words. |
-| descend-through-weather | Two views of the real site, high and low. |
-| fly-into-the-shape | The client’s mark and a photograph it can frame. |
-| one-figure-reforms | A product interface, a sequence and real figures. |
-| light-flood | One sentence in two short lines. No pictures. |
-| dot-becomes-the-full-stop | One claim of four to six words. No pictures. |
-| letter-bar-floods-the-ground | A statement of two to four words with a tall letter in it. No pictures. |
-| type-flip-relayout | A list of names and one closing word. No pictures. |
-| raster-cut | One photograph under a fixed headline. |
-| instrument-dial-stage | Three pictured, measured items. |
-| route-journey | An actual route with steps and distances. |
-| page-lifts-off-closing-picture | A closing photograph. |
-| panels-reproportion-on-arrival | Four photographs and four names. |
-| powers-of-ten-pullback | A product interface with real levels of detail. |
-| scatter-and-lock | One photograph whose subject reads when assembled. |
-| scroll-turned-drum | Eight names and their eight pictures. |
-| seam-pocket-gathers-the-words | Eight named items and a closing statement. |
-| shaped-edge-ground-change | Two related photographs. |
-| shaped-window-over-fixed-world | A wide photograph of the client’s site. |
-| sheets-tip-in-and-away | Three related photographs. |
-| speed-bent-row | Six photographs in a sequence. |
-| through-the-openings | A photograph with a subject that survives the crop. |
-| thumbnail-becomes-the-stage | Three photographs. |
-| twin-image-scanner | Product photography of the subject. |
-| window-names-its-parts | The actual interface and the names of its parts. |
-| film-shrinks-into-the-window | The product window and one thing it makes (a chart, a slide, a page, a short muted film). |
-| window-steps-through-states | Three to five things the product does in one window, each a state of it. |
-| product-plays-its-story | One customer story the product runs, with names, times and amounts that add up. |
-| window-relay-with-stamps | Four photographs and their names. |
+| Scene                            | Material to bring                                                                         |
+| -------------------------------- | ----------------------------------------------------------------------------------------- |
+| closing-line-in-a-field-of-words | At least sixteen real names and a closing line.                                           |
+| closing-object-turns             | A product photograph and the closing words.                                               |
+| descend-through-weather          | Two views of the real site, high and low.                                                 |
+| fly-into-the-shape               | The client’s mark and a photograph it can frame.                                          |
+| one-figure-reforms               | A product interface, a sequence and real figures.                                         |
+| light-flood                      | One sentence in two short lines. No pictures.                                             |
+| dot-becomes-the-full-stop        | One claim of four to six words. No pictures.                                              |
+| letter-bar-floods-the-ground     | A statement of two to four words with a tall letter in it. No pictures.                   |
+| type-flip-relayout               | A list of names and one closing word. No pictures.                                        |
+| raster-cut                       | One photograph under a fixed headline.                                                    |
+| instrument-dial-stage            | Three pictured, measured items.                                                           |
+| route-journey                    | An actual route with steps and distances.                                                 |
+| page-lifts-off-closing-picture   | A closing photograph.                                                                     |
+| panels-reproportion-on-arrival   | Four photographs and four names.                                                          |
+| powers-of-ten-pullback           | A product interface with real levels of detail.                                           |
+| scatter-and-lock                 | One photograph whose subject reads when assembled.                                        |
+| scroll-turned-drum               | Eight names and their eight pictures.                                                     |
+| seam-pocket-gathers-the-words    | Eight named items and a closing statement.                                                |
+| shaped-edge-ground-change        | Two related photographs.                                                                  |
+| shaped-window-over-fixed-world   | A wide photograph of the client’s site.                                                   |
+| sheets-tip-in-and-away           | Three related photographs.                                                                |
+| speed-bent-row                   | Six photographs in a sequence.                                                            |
+| through-the-openings             | A photograph with a subject that survives the crop.                                       |
+| thumbnail-becomes-the-stage      | Three photographs.                                                                        |
+| twin-image-scanner               | Product photography of the subject.                                                       |
+| window-names-its-parts           | The actual interface and the names of its parts.                                          |
+| film-shrinks-into-the-window     | The product window and one thing it makes (a chart, a slide, a page, a short muted film). |
+| window-steps-through-states      | Three to five things the product does in one window, each a state of it.                  |
+| product-plays-its-story          | One customer story the product runs, with names, times and amounts that add up.           |
+| window-relay-with-stamps         | Four photographs and their names.                                                         |
 
 Rare draws require their specific material. Use `closing-cut-under-the-rise` for a product close, `fixed-hero-object` for an object and steps, `lens-over-thumbnail-stream` for 25 named pictures, `orbit-to-formation` for twelve pictures and figures, `depth-card-flythrough` for six pictures and seven statements, `peel-tear-and-drag` for two pictures and a list, `room-walk-track` for fourteen pictures, `scrubbed-transformation-sequence` for product film and photography.
 

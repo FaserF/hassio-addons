@@ -13,12 +13,12 @@ A float leads to a clue, or a delayed call changes three teams’ times. Map eve
 ## The method
 
 1. **Take a shape.** `start.mjs plan` deals one from `library/stories.json`. Take it, or the one the
-   table below gives (deal again with `--story <id>`: the story only, every other dealt part is kept), and say why on plan line 3. 
+   table below gives (deal again with `--story <id>`: the story only, every other dealt part is kept), and say why on plan line 3.
 2. **Write the spine first,** under `## Story` in the copy notes (`copy.md`): the h1, then every h2
    in order, each with its beat and the word that joins it to the one before. The draft's `H2:`
    lines are the spine's lines, in the same order.
-3. **The join test.** Between two neighbouring headings write one word: *so*, *but*, *then*,
-   *until*, *which means*. Where the only honest word is *also* or *and*, the two are a list:
+3. **The join test.** Between two neighbouring headings write one word: _so_, _but_, _then_,
+   _until_, _which means_. Where the only honest word is _also_ or _and_, the two are a list:
    reorder, merge, or give the second a reason to follow the first.
 4. **One thing travels.** The thread is one record, object, person or time in the hero and again,
    with the same identity and a new state, time, amount or place in two later sections or more, each in the state that section
@@ -42,15 +42,15 @@ carried round the islands, clay becoming a glazed bowl. The page's one big momen
 own content, and it is the signature: nothing on the page moves only to be seen, so the variety comes from the stories,
 not from the effects.
 
-| Kind | The turn shows | Scenes made for it |
-|---|---|---|
-| `change` | one thing before and after | `product-plays-its-story`, `film-shrinks-into-the-window`, `scrubbed-transformation-sequence`, `raster-cut` |
-| `steps` | a process in order | `window-steps-through-states`, `one-figure-reforms`, `fixed-hero-object` |
-| `journey` | a passage through places or a day | `route-journey`, `through-the-openings`, `depth-card-flythrough`, `room-walk-track` |
-| `compare` | two or more side by side, or old against new | `instrument-dial-stage` (`twin-image-scanner` besides) |
-| `scale` | a detail and the whole | `powers-of-ten-pullback`, `window-names-its-parts`, `twin-image-scanner`, `descend-through-weather` |
-| `range` | many items, one opened | `thumbnail-becomes-the-stage`, `sheets-tip-in-and-away`, `window-relay-with-stamps`, `scroll-turned-drum` |
-| `claim` | a statement in words | `dot-becomes-the-full-stop`, `light-flood` |
+| Kind      | The turn shows                               | Scenes made for it                                                                                          |
+| --------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `change`  | one thing before and after                   | `product-plays-its-story`, `film-shrinks-into-the-window`, `scrubbed-transformation-sequence`, `raster-cut` |
+| `steps`   | a process in order                           | `window-steps-through-states`, `one-figure-reforms`, `fixed-hero-object`                                    |
+| `journey` | a passage through places or a day            | `route-journey`, `through-the-openings`, `depth-card-flythrough`, `room-walk-track`                         |
+| `compare` | two or more side by side, or old against new | `instrument-dial-stage` (`twin-image-scanner` besides)                                                      |
+| `scale`   | a detail and the whole                       | `powers-of-ten-pullback`, `window-names-its-parts`, `twin-image-scanner`, `descend-through-weather`         |
+| `range`   | many items, one opened                       | `thumbnail-becomes-the-stage`, `sheets-tip-in-and-away`, `window-relay-with-stamps`, `scroll-turned-drum`   |
+| `claim`   | a statement in words                         | `dot-becomes-the-full-stop`, `light-flood`                                                                  |
 
 Each shape names its own turn and kinds (`library/stories.json`, `turn`): the turn of `problem-turn`, the next step of
 `work-path` and the consequence of a `letter` show a change; the hinge of `two-part-promise`, the difference of a
@@ -76,18 +76,18 @@ its fact kind and the axis: `Turn: #<id> | <kind> | <what changes> | axis: <from
 the move's fact (the brewery, the 18:00, the dimmer) keeps the held stage on its own row: a scene dealt by the turn's
 kind on another row gives its place, and the page takes no opening onto that row.
 
-| Fact kind | The brief says | Move | Scenes it allows |
-|---|---|---|---|
-| `time` | "from 18:00", "every afternoon", "breakfast", "a night" | clock | `light-flood` |
-| `level` | "dimmable", "four speeds", "reports CO2" | dial | `instrument-dial-stage` |
-| `quantity` | a figure with a unit: "50,000 hours", "1,200 square metres" | converter | `instrument-dial-stage`, `powers-of-ten-pullback` |
-| `cause` | "shows where a slow request spends its time" | trail | `window-steps-through-states` |
-| `conversion` | "former brewery turned music school", "restored", "from the first sketch" | before-after, sketch-to-building | `twin-image-scanner`, `scrubbed-transformation-sequence` |
-| `process` | making verbs: "made every afternoon", "thrown and glazed"; a run of steps | build | `scrubbed-transformation-sequence`, `one-figure-reforms`, `fixed-hero-object`, `product-plays-its-story`, `window-steps-through-states` |
-| `choice` | "three finishes (raw, black, brass)", a priced list | choice | `instrument-dial-stage`, `window-relay-with-stamps` |
-| `comparison` | "an hour south of Stuttgart", "in ten minutes" | race | `instrument-dial-stage`, `twin-image-scanner` |
-| `place` | named places, routes, "see the room" | route, push-inside | `route-journey`, `through-the-openings`, `depth-card-flythrough`, `shaped-window-over-fixed-world`, `descend-through-weather`, `room-walk-track` |
-| `count` | "eleven wins since 2011", "1890s" | years | `instrument-dial-stage` |
+| Fact kind    | The brief says                                                            | Move                             | Scenes it allows                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `time`       | "from 18:00", "every afternoon", "breakfast", "a night"                   | clock                            | `light-flood`                                                                                                                                    |
+| `level`      | "dimmable", "four speeds", "reports CO2"                                  | dial                             | `instrument-dial-stage`                                                                                                                          |
+| `quantity`   | a figure with a unit: "50,000 hours", "1,200 square metres"               | converter                        | `instrument-dial-stage`, `powers-of-ten-pullback`                                                                                                |
+| `cause`      | "shows where a slow request spends its time"                              | trail                            | `window-steps-through-states`                                                                                                                    |
+| `conversion` | "former brewery turned music school", "restored", "from the first sketch" | before-after, sketch-to-building | `twin-image-scanner`, `scrubbed-transformation-sequence`                                                                                         |
+| `process`    | making verbs: "made every afternoon", "thrown and glazed"; a run of steps | build                            | `scrubbed-transformation-sequence`, `one-figure-reforms`, `fixed-hero-object`, `product-plays-its-story`, `window-steps-through-states`          |
+| `choice`     | "three finishes (raw, black, brass)", a priced list                       | choice                           | `instrument-dial-stage`, `window-relay-with-stamps`                                                                                              |
+| `comparison` | "an hour south of Stuttgart", "in ten minutes"                            | race                             | `instrument-dial-stage`, `twin-image-scanner`                                                                                                    |
+| `place`      | named places, routes, "see the room"                                      | route, push-inside               | `route-journey`, `through-the-openings`, `depth-card-flythrough`, `shaped-window-over-fixed-world`, `descend-through-weather`, `room-walk-track` |
+| `count`      | "eleven wins since 2011", "1890s"                                         | years                            | `instrument-dial-stage`                                                                                                                          |
 
 No fact fits: the range opened (an index, one item grown to the stage), the fallback, never the peak. A scene that
 carries none of the move's fact is not dealt as the big moment. `day-with-it` walks hours: it is dealt, and taken from
@@ -100,19 +100,19 @@ and a page with two big moments [big-many].
 
 ## The brief has: the shape
 
-| The brief has | Shape |
-|---|---|
-| A pain, a rival or an old way it replaces ("instead of", "no more", "without") | `problem-turn` |
-| A product used in a sequence (install, use, result), or a service with a process | `work-path` |
-| One object or platform with four to six distinct qualities or areas | `chapters` |
-| Something lived through a day, a stay, a session or a working shift | `day-with-it` |
-| A promise in two parts, two products or two audiences | `two-part-promise` |
-| A small team or owner speaking, or a change of course (launch, sunset, new edition) | `letter` |
-| A new version of something that existed | `sequel` |
-| Many items to choose from, a body of work, releases | `catalogue-argued` |
-| Buyers so different that the page should ask first | `question-first` |
-| Makers, merchants or founders who grow with it | `reader-rise` |
-| Real figures, standards or named customers to prove a claim | `claim-proofs` |
+| The brief has                                                                       | Shape              |
+| ----------------------------------------------------------------------------------- | ------------------ |
+| A pain, a rival or an old way it replaces ("instead of", "no more", "without")      | `problem-turn`     |
+| A product used in a sequence (install, use, result), or a service with a process    | `work-path`        |
+| One object or platform with four to six distinct qualities or areas                 | `chapters`         |
+| Something lived through a day, a stay, a session or a working shift                 | `day-with-it`      |
+| A promise in two parts, two products or two audiences                               | `two-part-promise` |
+| A small team or owner speaking, or a change of course (launch, sunset, new edition) | `letter`           |
+| A new version of something that existed                                             | `sequel`           |
+| Many items to choose from, a body of work, releases                                 | `catalogue-argued` |
+| Buyers so different that the page should ask first                                  | `question-first`   |
+| Makers, merchants or founders who grow with it                                      | `reader-rise`      |
+| Real figures, standards or named customers to prove a claim                         | `claim-proofs`     |
 
 When two fit, take the one whose thread the brief can supply; without a thread a shape is a list with
 a label on it. The order rules stay (visit on screen two, order within three sections).

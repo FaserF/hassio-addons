@@ -10,12 +10,12 @@ Use plain B2 English and familiar verbs. Localise German dates, times and prices
 
 ## Help them act
 
-* Use familiar menus. Start with 2–4 words per button. Name the action and object. Use German infinitives. Keep necessary articles. Leave price, count and pitch outside unless they change the action. Read each label alone. “Send” must send.
-* Keep limits beside actions. Flag missing contact details to the author. Tell visitors how to use a draft and what needs confirmation.
-* Say what changed. Give the smallest fix for errors. Name the affected items on the retry button. Say when the cause or result is unknown. Never assume success.
-* Label scripted demos. Match whole questions, including names. Offer an example for unknown wording. Distinguish a related match from an answer.
-* Check dates, counts and totals. Read summaries and copied text alone. Preserve who, when, where, price terms and what happens next.
-* State the main finding. Explain when counts and rates move apart. Check the denominator. Round once from available raw counts. Leave secondary figures in the chart.
+- Use familiar menus. Start with 2–4 words per button. Name the action and object. Use German infinitives. Keep necessary articles. Leave price, count and pitch outside unless they change the action. Read each label alone. “Send” must send.
+- Keep limits beside actions. Flag missing contact details to the author. Tell visitors how to use a draft and what needs confirmation.
+- Say what changed. Give the smallest fix for errors. Name the affected items on the retry button. Say when the cause or result is unknown. Never assume success.
+- Label scripted demos. Match whole questions, including names. Offer an example for unknown wording. Distinguish a related match from an answer.
+- Check dates, counts and totals. Read summaries and copied text alone. Preserve who, when, where, price terms and what happens next.
+- State the main finding. Explain when counts and rates move apart. Check the denominator. Round once from available raw counts. Leave secondary figures in the chart.
 
 **Read aloud in place.** One new fact or decision per section. Keep names and meaning on phones.
 

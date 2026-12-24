@@ -33,13 +33,13 @@ The deeper guides: `copy-voice.md` (filling the notes, the device budget, the re
 
 Five lines from round 20, flat and rewritten (same facts, nothing invented):
 
-| Flat (a label or a list) | With voice | Why |
-| --- | --- | --- |
-| Sixteen rooms panelled in pine | Sixteen rooms. All of them pine. | the fact with a turn: the count, then the surprise |
-| Half board from the valley | Two meals a day, all from the valley | what the guest gets, said the way a host says it |
-| The 1890s post house | Guests have stopped here since the 1890s | a label becomes a fact with a story in it |
-| Plates, bowls and cups for your table | Set a whole table in one order | the benefit, not the inventory |
-| December in the hall | Five nights out in December | a promise with its number, not a drawer name |
+| Flat (a label or a list)              | With voice                               | Why                                                |
+| ------------------------------------- | ---------------------------------------- | -------------------------------------------------- |
+| Sixteen rooms panelled in pine        | Sixteen rooms. All of them pine.         | the fact with a turn: the count, then the surprise |
+| Half board from the valley            | Two meals a day, all from the valley     | what the guest gets, said the way a host says it   |
+| The 1890s post house                  | Guests have stopped here since the 1890s | a label becomes a fact with a story in it          |
+| Plates, bowls and cups for your table | Set a whole table in one order           | the benefit, not the inventory                     |
+| December in the hall                  | Five nights out in December              | a promise with its number, not a drawer name       |
 
 ## The hero
 
@@ -104,9 +104,10 @@ never onto the page. copy-lint checks that the voice card's fields hold a value.
 # Copy notes: <brand>
 
 ## Fact sheet
+
 What it is: <one plain sentence, no adjective>
 Category: <the plain words for what is sold, as passed to --category>
-For whom: <the best-fit buyer>  Not for: <who should look elsewhere>
+For whom: <the best-fit buyer> Not for: <who should look elsewhere>
 Instead today: <what they do now: a spreadsheet, the big rival, the bakery across town, nothing>
 True difference: <what is true here and not elsewhere, and its proof from the brief>
 Numbers: <each figure the brief gives, with where it came from; none invented>
@@ -117,9 +118,11 @@ Products: <plain nouns for what is sold and shown>
 Assumed: <working facts the brief leaves out, their values and where each is marked data-assumed>
 
 Asks:
+
 - <ask> -> #<id> : <outcome>
 
 ## Six questions, answered from the brief
+
 1. Who switched to them from what, and why? <answer, or: not in the brief>
 2. The one number they would bet the business on? <answer>
 3. The objection buyers raise most? <answer>
@@ -128,18 +131,21 @@ Asks:
 6. Three real customer messages? <quotes from the brief, or: not in the brief>
 
 ## Story
+
 Shape: <id from library/stories.json, and why the brief fits it>
 Thread: <the one record, object, person or time that travels; its name and numbers>
 Turn: #<the section where something changes> | <its kind> | <what changes> | axis: <from> → <to> (after the plan: its move line's axis, each end the brief's or marked Assumed)
 Bookend: <what the close brings back from the hero, and what it adds>
 Short: <include only when quoting the brief’s request for a small page>
 Spine:
+
 - H1: <hero line> | beat: <id> | section: #<the hero section's id, or main's>
 - <h2 of section 2> | beat: <dealt id> | section: #<id> | joins the previous by: <so / but / then / until / which means>
 - ...
 - Close: <the close's heading> | beat: <id> | section: #<close-id>
 
 ## Voice card
+
 Register: <number and name from copy-registers.md, and why it fits>
 Hero form: <number and name from copy-moves.md, and why; not the form of the last page you wrote>
 Admission: <the one limit the page says plainly: closed Mondays, iPhone only, no lift>
@@ -153,6 +159,7 @@ Never: <three habits this voice avoids>
 Five seconds: <what a stranger says after reading only the hero: what is sold, where or for whom>
 
 ## Draft
+
 H1: <the hero line in the chosen form, 2 to 7 words>
 Lead: <what it means for the visitor, 18 words at most; a place: the fact and today's hours>
 Button: <verb and object>
@@ -165,6 +172,7 @@ Sent: <the sent line in the button's words>
 Footer: <the facts line>
 
 ## Client must supply
+
 - <each fact the client must send or confirm (every assumed one, the street, the photographs, any proof), as [NEED: what]; a [NEED] never reaches the page>
 ```
 

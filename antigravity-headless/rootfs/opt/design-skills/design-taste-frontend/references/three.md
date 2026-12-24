@@ -41,17 +41,33 @@ the page stays flat.
 ## Markup
 
 ```html
-<link rel="stylesheet" href="assets/three/kit.css">
+<link rel="stylesheet" href="assets/three/kit.css" />
 <!-- hero: progress runs from scroll 0 until the host leaves the top -->
-<div class="three" data-three="product-turn" data-three-opts='{"shape":"bottle","label":"Name"}'
-     data-three-poster="poster.webp" style="height: min(86svh, 820px)"></div>
+<div
+  class="three"
+  data-three="product-turn"
+  data-three-opts='{"shape":"bottle","label":"Name"}'
+  data-three-poster="poster.webp"
+  style="height: min(86svh, 820px)"
+></div>
 <!-- pinned: progress runs over the track's scroll -->
-<section data-three-track style="height: 260svh"><div class="three-stage">
-  <div class="three" data-three="terrain-flyover" data-three-poster="poster.webp" style="height: 100svh">
-    <h1>...</h1><div data-three-at="0.3">Place <span>2,665 m</span></div>
+<section data-three-track style="height: 260svh">
+  <div class="three-stage">
+    <div
+      class="three"
+      data-three="terrain-flyover"
+      data-three-poster="poster.webp"
+      style="height: 100svh"
+    >
+      <h1>...</h1>
+      <div data-three-at="0.3">Place <span>2,665 m</span></div>
+    </div>
   </div>
-</div></section>
-<script type="module">import { mountAll } from './assets/three/kit.js'; mountAll();</script>
+</section>
+<script type="module">
+  import { mountAll } from './assets/three/kit.js';
+  mountAll();
+</script>
 ```
 
 Colours come from `--bg`, `--surface`, `--ink`, `--muted`, `--accent` (or `--three-*` to override); type on a

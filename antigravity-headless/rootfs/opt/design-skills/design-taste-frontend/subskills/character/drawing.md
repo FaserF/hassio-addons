@@ -25,12 +25,14 @@ Start with a small drawing in `art.json` or change the paths in a generated `dra
   "colors": ["#1a302c", "#e6593d", "#ffeeaa"],
   "frames": [0, 7, 12, 24, 31, 39],
   "parts": [
-    {"fill": 1, "d": "M66 144 L172 144 L172 197 Q119 211 66 197 Z"},
-    {"fill": 2, "x": 119, "y": 172, "rx": 17, "ry": 17},
+    { "fill": 1, "d": "M66 144 L172 144 L172 197 Q119 211 66 197 Z" },
+    { "fill": 2, "x": 119, "y": 172, "rx": 17, "ry": 17 },
     {
-      "key": "lid", "x": 65, "y": 144,
-      "tracks": {"r": [-4, 1, -89, -75, -78]},
-      "parts": [{"fill": 0, "d": "M60 129 L178 129 L178 145 L60 145 Z"}]
+      "key": "lid",
+      "x": 65,
+      "y": 144,
+      "tracks": { "r": [-4, 1, -89, -75, -78] },
+      "parts": [{ "fill": 0, "d": "M60 129 L178 129 L178 145 L60 145 Z" }]
     }
   ]
 }

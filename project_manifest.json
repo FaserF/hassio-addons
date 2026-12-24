@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-24T04:12:51.835165",
+  "timestamp": "2026-12-24T04:51:38.919043",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -1005,6 +1005,256 @@
     ],
     "antigravity-headless/scripts": ["check_zero_docker_android.py", "compile_android_release.py"],
     "antigravity-headless/dist": ["agy-headless-android.sh"],
+    "antigravity-headless/rootfs/opt/design-skills": ["THIRD_PARTY_NOTICES.md"],
+    "antigravity-headless/rootfs/opt/design-skills/emil-design-eng": ["SKILL.md"],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend": ["SKILL.md"],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/tools": [
+      "demo-materials.css",
+      "demo-palette.css",
+      "demo.html",
+      "edition-type.css",
+      "edition.html",
+      "lab-bundle.js",
+      "lab.html",
+      "lab.js",
+      "package.json",
+      "route-device.css",
+      "route-frame.css",
+      "route-grade.css",
+      "route-mark.css",
+      "route.html"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/tools/lib": [
+      "chart.js",
+      "colour.js",
+      "common.js",
+      "contours.js",
+      "device.js",
+      "divider.js",
+      "frame.js",
+      "grade.js",
+      "gradient.js",
+      "grain.js",
+      "object.js",
+      "palette.js",
+      "pattern.js",
+      "scribble.js",
+      "shadow.js",
+      "shape.js",
+      "share-marks.js",
+      "share.js",
+      "show-svg.js",
+      "show.js",
+      "surface.js",
+      "tile.js",
+      "typescale.js"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/tools/lib/draw": [
+      "iso.js",
+      "map.js",
+      "mark.js",
+      "objects.js",
+      "scene.js",
+      "style.js"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library": [
+      "blocks.json",
+      "directions.json",
+      "generic.json",
+      "ideas.json",
+      "moves.json",
+      "norms.json",
+      "palettes.json",
+      "patterns.json",
+      "sites.json",
+      "stories.json",
+      "studied-moves.json",
+      "styles.json",
+      "type.json"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts": [
+      "fx-gallery.template.html",
+      "fx-lab.template.html"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/character": [
+      "SKILL.md",
+      "drawing.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/mascot": [
+      "SKILL.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/mascot/example": [
+      "index.html",
+      "style.css"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/photographic": [
+      "SKILL.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/image-direction": [
+      "SKILL.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/image-direction/example": [
+      "index.html",
+      "style.css"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/data-picture": [
+      "SKILL.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/data-picture/example": [
+      "index.html",
+      "style.css"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/index": [
+      "SKILL.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/workspace": [
+      "SKILL.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/print": [
+      "SKILL.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/illustrate": [
+      "SKILL.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/illustrate/example": [
+      "index.html",
+      "style.css"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/operations": [
+      "SKILL.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/type": [
+      "SKILL.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/signal": [
+      "SKILL.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/brand-mark": [
+      "SKILL.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/brand-mark/example": [
+      "index.html",
+      "style.css"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/objects": [
+      "SKILL.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/subskills/space": [
+      "SKILL.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/references": [
+      "architecture.md",
+      "backgrounds.md",
+      "cards.md",
+      "compose.md",
+      "copy-moves.md",
+      "copy-registers.md",
+      "copy-tells.md",
+      "copy-voice.md",
+      "copy.md",
+      "craft-checklist.json",
+      "craft.md",
+      "diagrams.md",
+      "drawing.md",
+      "effects-creative.md",
+      "effects-objects.md",
+      "effects-usage.md",
+      "expressive.md",
+      "frameworks.md",
+      "gate.md",
+      "grounds.md",
+      "icons.md",
+      "interactions.md",
+      "kit.md",
+      "layout-v4.md",
+      "layouts.md",
+      "library.md",
+      "mockups.md",
+      "moments.md",
+      "motion.md",
+      "perf.md",
+      "photos.md",
+      "picture-idea.md",
+      "scene.md",
+      "scenes.md",
+      "sections-library.md",
+      "sections.md",
+      "story.md",
+      "studio.md",
+      "system.md",
+      "three.md",
+      "tools.md",
+      "type-elements.md",
+      "writing.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/apple-design": ["SKILL.md"],
+    "antigravity-headless/rootfs/opt/design-skills/impeccable": ["NOTICE.md", "SKILL.md"],
+    "antigravity-headless/rootfs/opt/design-skills/impeccable/scripts": [
+      "VERSION",
+      "command-metadata.json",
+      "engine-checksums.txt",
+      "live-browser-dom.js",
+      "live-browser-ignores.js",
+      "live-browser-session.js",
+      "live-browser.js",
+      "modern-screenshot.umd.js"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/impeccable/reference": [
+      "adapt.md",
+      "adapt.native.md",
+      "android.md",
+      "animate.md",
+      "audit.md",
+      "audit.native.md",
+      "bolder.md",
+      "clarify.md",
+      "colorize.md",
+      "component-review.md",
+      "craft-floor.md",
+      "craft.md",
+      "critique-rubric.md",
+      "critique.md",
+      "delight.md",
+      "distill.md",
+      "doctor.md",
+      "document.md",
+      "extract.md",
+      "generate.md",
+      "harden.md",
+      "hooks.md",
+      "init.md",
+      "ios.md",
+      "layout.md",
+      "live-setup.md",
+      "live.md",
+      "mode-operate.md",
+      "mode-persuade.md",
+      "mode-read.md",
+      "new-work-comp.md",
+      "new-work-world.md",
+      "new-work.md",
+      "onboard.md",
+      "operate.md",
+      "optimize.md",
+      "overdrive.md",
+      "polish.md",
+      "quieter.md",
+      "region-map.md",
+      "routing.md",
+      "shape.md",
+      "typeset.md",
+      "visualize.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/impeccable/reference/degraded": [
+      "asset-producer.md",
+      "documenter.md",
+      "finish-reviewer.md",
+      "manual-edit-applier.md",
+      "motion-reviewer.md"
+    ],
+    "antigravity-headless/rootfs/opt/design-skills/fix-layout-shift": ["CATALOG.md", "SKILL.md"],
+    "antigravity-headless/rootfs/opt/design-skills/frontend-design": ["LICENSE.txt", "SKILL.md"],
+    "antigravity-headless/rootfs/opt/design-skills/animate": ["RECIPES.md", "SKILL.md"],
     "antigravity-headless/rootfs/opt/agy-fleet-plugin": ["plugin.json"],
     "antigravity-headless/rootfs/opt/agy-fleet-plugin/agents": ["fleet-dispatcher.md"],
     "antigravity-headless/rootfs/opt/agy-fleet-plugin/skills/paseo": ["SKILL.md"],

@@ -5,7 +5,7 @@ Use the kit's fonts, palette, spacing, radius and button families throughout. Us
 ## Base
 
 - `*{box-sizing:border-box}`, `html,body{margin:0}` and `<meta name="viewport" content="width=device-width,
-  initial-scale=1, viewport-fit=cover">` (without the reset the hero ends at 908 and `.wrap` at x 88).
+initial-scale=1, viewport-fit=cover">` (without the reset the hero ends at 908 and `.wrap` at x 88).
 - Spacing scale 4, 8, 12, 16, 24, 32, 48, 64, 96, 128 (`--s-1` to `--s-10`) for every margin, gap
   and padding you write. One rhythm inside a section: heading to lead `--head-lead` (20px, 16 on a phone), lead to
   content `--head-gap` (56px, 48 on a phone), running text at most `--measure` (64ch); cards 24px apart (20). A kit
@@ -23,19 +23,19 @@ Use the kit's fonts, palette, spacing, radius and button families throughout. Us
 
 On `:root`, used everywhere (desktop / under 640px):
 
-| Token | Value | Use |
-|---|---|---|
-| `--nav` | 72 / 56 | the fixed header |
-| `--air-side` | 144 / 112 tablet / 88 phone | `--padt` and `--padb` of every section, after the hero too (open 173, compact 130 at 1440) |
-| `--air-same` | 288 / 224 tablet / 176 phone | total gap on one ground: never shortened |
-| `--air-thin` | 72 / 56 tablet / 48 phone | padding per side of `.section--thin` |
-| `--head-lead` | 20 / 16 | heading to its lead (`.section-head` gap, an h2 followed by a p) |
-| `--head-gap` | 56 / 48 | the heading block (heading and lead) to the content |
-| `--measure` | 64ch | the longest line of running text (`.measure`, a section head's lead, FAQ answers) |
-| `--container` | 1240 | the content column; `--gut` (80 / 48 tablet / 24 phone) is its least side margin: x 100 to 1340 at 1440 |
-| `--hgap` | 48 / 40 (place 40 / 24) | the local hero gap, subject to `--hero-clearance` (122 / 74px) for the opening copy |
-| `--hpadb` | 64 / 24 | the hero's bottom padding (plus `--bar`) |
-| `--bar` | 0, or `calc(64px + env(safe-area-inset-bottom))` with `nav.actionbar` under 640 | added to the footer's bottom padding (the hero's only without script: the bar is never on the first screen), so the page's end clears it; content is never cut to hide behind the bar |
+| Token         | Value                                                                           | Use                                                                                                                                                                                   |
+| ------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--nav`       | 72 / 56                                                                         | the fixed header                                                                                                                                                                      |
+| `--air-side`  | 144 / 112 tablet / 88 phone                                                     | `--padt` and `--padb` of every section, after the hero too (open 173, compact 130 at 1440)                                                                                            |
+| `--air-same`  | 288 / 224 tablet / 176 phone                                                    | total gap on one ground: never shortened                                                                                                                                              |
+| `--air-thin`  | 72 / 56 tablet / 48 phone                                                       | padding per side of `.section--thin`                                                                                                                                                  |
+| `--head-lead` | 20 / 16                                                                         | heading to its lead (`.section-head` gap, an h2 followed by a p)                                                                                                                      |
+| `--head-gap`  | 56 / 48                                                                         | the heading block (heading and lead) to the content                                                                                                                                   |
+| `--measure`   | 64ch                                                                            | the longest line of running text (`.measure`, a section head's lead, FAQ answers)                                                                                                     |
+| `--container` | 1240                                                                            | the content column; `--gut` (80 / 48 tablet / 24 phone) is its least side margin: x 100 to 1340 at 1440                                                                               |
+| `--hgap`      | 48 / 40 (place 40 / 24)                                                         | the local hero gap, subject to `--hero-clearance` (122 / 74px) for the opening copy                                                                                                   |
+| `--hpadb`     | 64 / 24                                                                         | the hero's bottom padding (plus `--bar`)                                                                                                                                              |
+| `--bar`       | 0, or `calc(64px + env(safe-area-inset-bottom))` with `nav.actionbar` under 640 | added to the footer's bottom padding (the hero's only without script: the bar is never on the first screen), so the page's end clears it; content is never cut to hide behind the bar |
 
 These air values are at regular density. The PLAN sets `data-density` on `html`. The kit scales the three distances by 1.2 (open), 1 or 0.9 (compact); a phone keeps 1. A closing footer ends with 64px plus `--bar`.
 
@@ -176,7 +176,6 @@ For the page as a story (`story.md`); each is complete without script and reacha
 ## Forms
 
 Match controls and form fields with `data-choice="name"`. A `data-choice-set="name:value"` link selects its tab or field before the jump.
-
 
 One recipe for every form (booking, enquiry, call request, newsletter); `starter.html` has it as
 `booking-form`, system.js runs it. A booking system the brief names replaces the form with its link.
