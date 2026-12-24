@@ -100,16 +100,16 @@ Declare the method on the first line:
 
 | #         | Heuristic                       | Score                   | Key Issue                                            |
 | --------- | ------------------------------- | ----------------------- | ---------------------------------------------------- |
-| 1         | Visibility of System Status     | ?                       | [specific finding and next point, or "n/a" if solid] |
-| 2         | Match System / Real World       | ?                       |                                                      |
-| 3         | User Control and Freedom        | ?                       |                                                      |
-| 4         | Consistency and Standards       | ?                       |                                                      |
-| 5         | Error Prevention                | ?                       |                                                      |
-| 6         | Recognition Rather Than Recall  | ?                       |                                                      |
-| 7         | Flexibility and Efficiency      | ?                       |                                                      |
-| 8         | Aesthetic and Minimalist Design | ?                       |                                                      |
-| 9         | Error Recovery                  | ?                       |                                                      |
-| 10        | Help and Documentation          | ?                       |                                                      |
+| 1         | Visibility of System Status     | [0-4]                   | [specific finding and next point, or "n/a" if solid] |
+| 2         | Match System / Real World       | [0-4]                   |                                                      |
+| 3         | User Control and Freedom        | [0-4]                   |                                                      |
+| 4         | Consistency and Standards       | [0-4]                   |                                                      |
+| 5         | Error Prevention                | [0-4]                   |                                                      |
+| 6         | Recognition Rather Than Recall  | [0-4]                   |                                                      |
+| 7         | Flexibility and Efficiency      | [0-4]                   |                                                      |
+| 8         | Aesthetic and Minimalist Design | [0-4]                   |                                                      |
+| 9         | Error Recovery                  | [0-4]                   |                                                      |
+| 10        | Help and Documentation          | [0-4]                   |                                                      |
 | **Total** |                                 | **??/[applicable max]** | **[Rating band]**                                    |
 
 The applicable maximum is 4 times the number of scored heuristics (never print `/40` over a partial set). Score honestly: a 4 means genuinely excellent, and most real interfaces land between 20 and 32 out of 40. On Persuade and Experience surfaces, heuristics 7, 10, or any genuinely inapplicable heuristic may be marked `n/a` with a one-line reason, renormalizing the total and rating band (for example **24/32**) and recording both `max_score` and `na_heuristics` in the snapshot.
