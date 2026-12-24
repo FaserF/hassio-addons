@@ -282,4 +282,14 @@ export TELEGRAM_ALLOWED_USER_ID="$(read_opt telegram_allowed_user_id "")"
 export HUB_PORT="8198"
 export DATA_DIR="/data"
 
+if [ -z "${HUB_SESSION_SECRET:-}" ]; then
+	SECRET_FILE="/data/.hub_session_secret"
+	if [ ! -s "$SECRET_FILE" ]; then
+		python3 -c "import secrets; print(secrets.token_urlsafe(32))" >"$SECRET_FILE"
+		chmod 600 "$SECRET_FILE"
+	fi
+	HUB_SESSION_SECRET="$(cat "$SECRET_FILE")"
+	export HUB_SESSION_SECRET
+fi
+
 exec python3 -m server.entrypoint
