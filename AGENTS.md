@@ -43,6 +43,24 @@ Mandatory operational guidelines and standards for AI coding agents (Antigravity
 
 ---
 
+## 5. Fast Access, Add-on Testing & Release Workflow
+
+Privacy-safe access patterns for building, testing, and releasing Home Assistant Apps/add-ons and standalone Docker images (no personal domains, private/Tailscale IPs, user-home paths, or secrets).
+
+| Target / Tool | Access Pattern | Best Used For |
+|---|---|---|
+| **SSH: `dell-worker`** | `ssh dell-worker` (often already local) | Fast `docker build`, `ruff`, `mypy`, `pytest`, `shellcheck`, and standalone container tests |
+| **SSH: `oracle-vm`** | `ssh oracle-vm` | Live standalone Docker containers (`antigravity-remote`, Komodo stacks, health logs) |
+| **SSH: `ha`** | `ssh ha` | Native HA OS add-on checks (`ha apps info <slug>`, `ha store reload`, add-on logs) |
+| **HA Dev Instance** | Isolated dev add-on / `ha-dev` (`:8124`) | Testing `config.yaml` schemas, Ingress UI, and Supervisor API helpers |
+| **MCPHub Gateway** | `$MCPHUB_URL` (`Authorization: Bearer $MCPHUB_TOKEN`) | Unified MCP access (Home Assistant, Playwright, ADB for `antigravity-headless` Android) |
+| **Infisical** | `$INFISICAL_HOST` / `infisical run -- ...` | Inject API/bot tokens for local add-on and API tests; never edit `.env` with raw secrets |
+
+- **Release workflow:** Use `gh workflow run orchestrator-release.yaml -f App=<slug> -f version=patch` (never pass unsupported inputs to reusable workflows). Strip UTF-8 BOMs and keep all workflows `<= 500` lines with `concurrency` and `timeout-minutes`.
+- **Add-on checks:** Validate `config.yaml`, EN/DE `translations/`, `Dockerfile` / `Dockerfile-standalone`, `bash -n` on entrypoints, and `ruff`/`pytest` on Python backends before pushing.
+
+---
+
 <!-- faserf-agents-tooling-v10 -->
 
 ## Tooling, MCPHub & Template-First Centralization (`v10`)
