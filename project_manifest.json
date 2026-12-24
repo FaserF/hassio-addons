@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-24T18:01:37.709629",
+  "timestamp": "2026-12-24T18:15:42.632043",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -590,7 +590,7 @@
   },
   "file_tree": {
     ".": [
-      "AGENTS.MD",
+      "AGENTS.md",
       "README.md",
       "SECURITY.md",
       "mypy.local.ini",
