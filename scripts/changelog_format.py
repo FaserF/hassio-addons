@@ -12,7 +12,7 @@ if __package__ == "scripts":
 else:
     from changelog_lib import linkify_references  # type: ignore[import-not-found,no-redef]
 
-__version__ = "8.9.0"
+__version__ = "8.10.0"
 
 MAX_PER_SECTION = 15
 MAX_HASHES_PER_ITEM = 3
@@ -24,7 +24,10 @@ def is_ignored_author(login: str | None, author_name: str) -> bool:
     check_str = f"{login or ''} {author_name}".lower()
     if not check_str.strip():
         return True
-    return any(k in check_str for k in ("faserf", "action", "bot", "dependabot", "fabian", "seitz"))
+    return any(
+        k in check_str
+        for k in ("faserf", "action", "bot", "dependabot", "fabian", "seitz")
+    )
 
 
 def get_formatted_item(
@@ -40,7 +43,10 @@ def get_formatted_item(
         return linked_display
 
     shown = hashes[:MAX_HASHES_PER_ITEM]
-    links = [f"[{h}](https://github.com/{repo}/commit/{h})" if repo else f"`{h}`" for h in shown]
+    links = [
+        f"[{h}](https://github.com/{repo}/commit/{h})" if repo else f"`{h}`"
+        for h in shown
+    ]
     if len(hashes) > MAX_HASHES_PER_ITEM:
         links.append(f"+{len(hashes) - MAX_HASHES_PER_ITEM} more")
 
@@ -80,8 +86,12 @@ def format_latest_commit(
             commit_hash = meta.split(" ", 1)[0]
         else:
             m = re.match(r"^([0-9a-fA-F]+)\s+(.*)$", line)
-            commit_hash, msg = (m.group(1), m.group(2).strip()) if m else ("", line.strip())
-        msg_clean = re.sub(r"\s*\[skip[\s-][^\]]+\]\s*", " ", msg, flags=re.IGNORECASE).strip()
+            commit_hash, msg = (
+                (m.group(1), m.group(2).strip()) if m else ("", line.strip())
+            )
+        msg_clean = re.sub(
+            r"\s*\[skip[\s-][^\]]+\]\s*", " ", msg, flags=re.IGNORECASE
+        ).strip()
         if not msg_clean:
             continue
         if fallback is None:
@@ -109,7 +119,11 @@ def format_latest_commit(
     else:
         subject = raw_msg[0].upper() + raw_msg[1:] if raw_msg else raw_msg
     linked = linkify_references(subject, repo)
-    sha_ref = f"[`{sha}`](https://github.com/{repo}/commit/{sha})" if (repo and sha) else (f"`{sha}`" if sha else "")
+    sha_ref = (
+        f"[`{sha}`](https://github.com/{repo}/commit/{sha})"
+        if (repo and sha)
+        else (f"`{sha}`" if sha else "")
+    )
     author_note = ""
     if commit_authors and sha in commit_authors:
         login, author_name = commit_authors[sha]
@@ -117,7 +131,11 @@ def format_latest_commit(
             credit = f"@{login}" if login else author_name
             if credit:
                 author_note = f" by {credit}"
-    return f"**{linked}** ({sha_ref}{author_note})" if sha_ref else f"**{linked}**{author_note}"
+    return (
+        f"**{linked}** ({sha_ref}{author_note})"
+        if sha_ref
+        else f"**{linked}**{author_note}"
+    )
 
 
 def render_bucket_items(
@@ -134,15 +152,23 @@ def render_bucket_items(
     visible = items[:limit] if limit else items
     if collapse and len(visible) > MAX_PER_SECTION:
         for entry in visible[:MAX_PER_SECTION]:
-            out.append(f"- {get_formatted_item(entry['display'], entry['hashes'], repo, commit_authors, contributors)}")
+            out.append(
+                f"- {get_formatted_item(entry['display'], entry['hashes'], repo, commit_authors, contributors)}"
+            )
         remaining = len(visible) - MAX_PER_SECTION
-        out.extend(["", "<details>", f"<summary>Show {remaining} more changes…</summary>", ""])
+        out.extend(
+            ["", "<details>", f"<summary>Show {remaining} more changes…</summary>", ""]
+        )
         for entry in visible[MAX_PER_SECTION:]:
-            out.append(f"- {get_formatted_item(entry['display'], entry['hashes'], repo, commit_authors, contributors)}")
+            out.append(
+                f"- {get_formatted_item(entry['display'], entry['hashes'], repo, commit_authors, contributors)}"
+            )
         out.extend(["", "</details>"])
     else:
         for entry in visible:
-            out.append(f"- {get_formatted_item(entry['display'], entry['hashes'], repo, commit_authors, contributors)}")
+            out.append(
+                f"- {get_formatted_item(entry['display'], entry['hashes'], repo, commit_authors, contributors)}"
+            )
 
 
 def read_deprecation_caution() -> str:
@@ -160,7 +186,9 @@ def read_deprecation_caution() -> str:
         re.MULTILINE | re.IGNORECASE,
     ):
         return ""
-    repl_m = re.search(r'^\s*replacement\s*:\s*["\']?([^"\'\n]+?)["\']?\s*$', text, re.MULTILINE)
+    repl_m = re.search(
+        r'^\s*replacement\s*:\s*["\']?([^"\'\n]+?)["\']?\s*$', text, re.MULTILINE
+    )
     repl = repl_m.group(1).strip() if repl_m else ""
     caution = (
         "> [!CAUTION]\n"

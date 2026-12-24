@@ -19,7 +19,7 @@
   --shadow: 0 12px 32px oklch(0.25 0.03 var(--brand-h) / 0.1);
 }
 
-:root[data-theme='dark'],
+:root[data-faserf-theme='dark'],
 :root[data-faserf-theme='dark'] {
   --accent: oklch(0.74 0.14 var(--brand-h));
   --accent-strong: oklch(0.82 0.13 var(--brand-h));
@@ -38,7 +38,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']):not([data-faserf-theme='light']) {
+  :root:not([data-faserf-theme='light']):not([data-faserf-theme='light']) {
     --accent: oklch(0.74 0.14 var(--brand-h));
     --accent-strong: oklch(0.82 0.13 var(--brand-h));
     --accent-soft: oklch(0.74 0.14 var(--brand-h) / 0.16);
@@ -69,7 +69,7 @@ body { background-image: radial-gradient(900px 420px at 12% -5%, oklch(0.68 0.14
 .btn:hover { background: var(--surface-hover); border-color: var(--accent); }
 .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .btn-primary { background: var(--accent); color: oklch(0.99 0 0); border-color: transparent; }
-:root[data-theme='dark'] .btn-primary, :root[data-faserf-theme='dark'] .btn-primary { color: oklch(0.14 0.02 var(--brand-h)); }
+:root[data-faserf-theme='dark'] .btn-primary, :root[data-faserf-theme='dark'] .btn-primary { color: oklch(0.14 0.02 var(--brand-h)); }
 .btn-primary:hover { background: var(--accent-strong); border-color: transparent; }
 .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.78rem; }
 

@@ -8,7 +8,20 @@ export {
 } from "./mock-fetch";
 export { AddonShell, type AddonShellProps } from "./AddonShell";
 export { ChangelogModal, type ChangelogEntry, type ChangelogModalProps } from "./ChangelogModal";
-export { ChatStream, type AddonChatMessage, type ChatStreamProps } from "./ChatStream";
+export {
+  ChatStream,
+  CopyTextButton,
+  type AddonChatMessage,
+  type ChatActionItem,
+  type ChatStreamProps,
+} from "./ChatStream";
+export {
+  ThreadChatWorkspace,
+  formatRoleBadge,
+  type ThreadChatSsePayload,
+  type ThreadChatWorkspaceProps,
+  type ThreadSummary,
+} from "./ThreadChatWorkspace";
 export { CopyableCell, type CopyableCellProps } from "./CopyableCell";
 export { EqualizerBars, type EqualizerBarsProps } from "./EqualizerBars";
 export { FaserfFooter, type FaserfFooterProps } from "./FaserfFooter";

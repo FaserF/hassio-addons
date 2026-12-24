@@ -1,4 +1,4 @@
-faserf-ha-templates[test] @ https://github.com/FaserF/repo-template/releases/download/v8.10.0/faserf_ha_templates-8.9.0-py3-none-any.whl
+faserf-ha-templates[test] @ https://github.com/FaserF/repo-template/releases/download/v8.10.0/faserf_ha_templates-8.10.0-py3-none-any.whl
 pyyaml
 fastapi
 httpx
