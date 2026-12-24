@@ -175,10 +175,7 @@ jobs:
   release:
     name: 🚀 Release ${{ matrix.App }}
     needs: [detect, verify]
-    if: |
-      !cancelled() &&
-      needs.detect.outputs.should_release == 'true' &&
-      (needs.verify.result == 'success' || needs.verify.result == 'skipped' || github.event.inputs.skip_verification == 'true')
+    if: "${{ !cancelled() && needs.detect.outputs.should_release == 'true' && (needs.verify.result == 'success' || needs.verify.result == 'skipped' || github.event.inputs.skip_verification == 'true') }}"
     concurrency:
       group: release-${{ matrix.App }}
       cancel-in-progress: true
@@ -462,10 +459,7 @@ jobs:
   cleanup-registry:
     name: 🧹 Cleanup Docker Registry
     needs: [detect, release, monitor-failures]
-    if: |
-      always() &&
-      needs.detect.outputs.is_all == 'true' &&
-      (needs.release.result == 'success' || needs.release.result == 'failure' || needs.release.result == 'cancelled')
+    if: always() && needs.detect.outputs.is_all == 'true' && (needs.release.result == 'success' || needs.release.result == 'failure' || needs.release.result == 'cancelled')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
