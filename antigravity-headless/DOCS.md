@@ -95,8 +95,8 @@ Enable dynamic syncing of `FaserF/repo-template` `.agents/rules/`, `.agents/skil
 
 ```yaml
 sync_repo_template_agy: true
-repo_template_url: "https://github.com/FaserF/repo-template.git"
-repo_template_branch: "main"
+repo_template_url: 'https://github.com/FaserF/repo-template.git'
+repo_template_branch: 'main'
 ```
 
 - In standalone Docker, set `SYNC_REPO_TEMPLATE_AGY=true` (optional `REPO_TEMPLATE_URL` / `REPO_TEMPLATE_BRANCH`).
@@ -169,11 +169,11 @@ mcp_read_only: false
 
 To keep container permissions strict while reusing host SSH aliases, `known_hosts`, and optional `id_*` keys, mount your host `.ssh` files read-only into a staging path and enable opt-in mapping:
 
-| Add-on Option | Env Var (Docker) | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `enable_ssh_config_map` | `ENABLE_SSH_CONFIG_MAP` | `false` | Copy `config` and `known_hosts` into `/root/.ssh` with `0700`/`0600` permissions. |
-| `ssh_config_source_dir` | `SSH_CONFIG_SOURCE_DIR` | `/run/secrets/ssh` (Docker) / `/config/.ssh` (HA) | Read-only source directory containing SSH files. |
-| `ssh_map_keys` | `SSH_MAP_KEYS` | `false` | Also copy `id_*` key files (`0600` private, `0644` `.pub`), skipping `authorized_keys*`. |
+| Add-on Option           | Env Var (Docker)        | Default                                           | Description                                                                              |
+| :---------------------- | :---------------------- | :------------------------------------------------ | :--------------------------------------------------------------------------------------- |
+| `enable_ssh_config_map` | `ENABLE_SSH_CONFIG_MAP` | `false`                                           | Copy `config` and `known_hosts` into `/root/.ssh` with `0700`/`0600` permissions.        |
+| `ssh_config_source_dir` | `SSH_CONFIG_SOURCE_DIR` | `/run/secrets/ssh` (Docker) / `/config/.ssh` (HA) | Read-only source directory containing SSH files.                                         |
+| `ssh_map_keys`          | `SSH_MAP_KEYS`          | `false`                                           | Also copy `id_*` key files (`0600` private, `0644` `.pub`), skipping `authorized_keys*`. |
 
 When no `id_ed25519` is copied and `HOST_SSH_KEY` (default `/run/secrets/host_ssh_key`) exists, `/root/.ssh/id_ed25519` is symlinked to that fallback key so host `IdentityFile ~/.ssh/id_ed25519` entries work unchanged.
 

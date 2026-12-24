@@ -208,8 +208,11 @@ def _collect_vector_memory_status() -> dict[str, Any]:
     enabled = os.environ.get("AGY_VECTOR_SYNC_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
     base: dict[str, Any] = {
         "sync_enabled": enabled,
-        "query_enabled": os.environ.get("AGY_VECTOR_QUERY_ENABLED", "true").strip().lower() in {"1", "true", "yes", "on"},
-        "db_configured": bool(os.environ.get("AGY_VECTOR_PG_DSN") or os.environ.get("AGY_VECTOR_PG_HOST") or os.environ.get("PGHOST")),
+        "query_enabled": os.environ.get("AGY_VECTOR_QUERY_ENABLED", "true").strip().lower()
+        in {"1", "true", "yes", "on"},
+        "db_configured": bool(
+            os.environ.get("AGY_VECTOR_PG_DSN") or os.environ.get("AGY_VECTOR_PG_HOST") or os.environ.get("PGHOST")
+        ),
         "db_reachable": False,
         "indexed_chats": 0,
         "indexed_artifacts": 0,
@@ -439,7 +442,12 @@ async def api_vector_backfill(request: Request) -> JSONResponse:
     except Exception:
         body = {}
     dry_run = bool((body or {}).get("dry_run", False))
-    if not dry_run and os.environ.get("AGY_VECTOR_SYNC_ENABLED", "false").strip().lower() not in {"1", "true", "yes", "on"}:
+    if not dry_run and os.environ.get("AGY_VECTOR_SYNC_ENABLED", "false").strip().lower() not in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }:
         return JSONResponse({"ok": False, "error": "vector_sync_disabled"}, status_code=400)
     cmd = ["agy-vector-sync", "--backfill"]
     if dry_run:

@@ -52,14 +52,10 @@ def resolve_sync_config(
     env_enabled = os.environ.get("SYNC_REPO_TEMPLATE_AGY") or os.environ.get("AGY_SYNC_REPO_TEMPLATE")
     enabled = _parse_bool(env_enabled) if env_enabled is not None else _parse_bool(opts.get("sync_repo_template_agy"))
     repo_url = (
-        os.environ.get("REPO_TEMPLATE_URL")
-        or str(opts.get("repo_template_url") or "")
-        or DEFAULT_REPO_URL
+        os.environ.get("REPO_TEMPLATE_URL") or str(opts.get("repo_template_url") or "") or DEFAULT_REPO_URL
     ).strip()
     branch = (
-        os.environ.get("REPO_TEMPLATE_BRANCH")
-        or str(opts.get("repo_template_branch") or "")
-        or DEFAULT_BRANCH
+        os.environ.get("REPO_TEMPLATE_BRANCH") or str(opts.get("repo_template_branch") or "") or DEFAULT_BRANCH
     ).strip()
     base = gemini_dir or Path(os.environ.get("AGY_GEMINI_DIR", "/root/.gemini"))
     return {

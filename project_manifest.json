@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-24T18:15:42.632043",
+  "timestamp": "2026-12-24T18:57:56.426614",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -78,7 +78,7 @@
       "slug": "antigravity-headless",
       "rel_path": "antigravity-headless",
       "name": "Antigravity Headless",
-      "version": "1.5.2",
+      "version": "1.5.4",
       "description": "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}",
@@ -847,7 +847,7 @@
       "build.yaml",
       "config.yaml"
     ],
-    "antigravity-headless/tests": ["test_agy_watchdog_locks.py"],
+    "antigravity-headless/tests": ["test_agy_watchdog_locks.py", "test_setup_ssh_config.py"],
     "antigravity-headless/scripts": ["check_zero_docker_android.py", "compile_android_release.py"],
     "antigravity-headless/dist": ["agy-headless-android.sh"],
     "antigravity-headless/rootfs/opt/design-skills": ["THIRD_PARTY_NOTICES.md"],
@@ -1131,6 +1131,7 @@
       "quota_cli_probe.py",
       "quota_ranking.py",
       "quota_service.py",
+      "repo_template_sync.py",
       "sdk_runner.py",
       "session_cleanup.py",
       "test_a2a_and_runner.py",
@@ -1146,6 +1147,7 @@
       "test_omniroute_sync.py",
       "test_os_updater.py",
       "test_quota_service.py",
+      "test_repo_template_sync.py",
       "test_session_cleanup.py",
       "test_token_inspector.py",
       "token_inspector.py"
@@ -1240,6 +1242,7 @@
       "register-discovery.sh",
       "setup-agy-governance.sh",
       "setup-ha-harness.sh",
+      "setup-ssh-config.sh",
       "sync_omniroute_models.py"
     ],
     "antigravity-headless/rootfs/usr/local/bin/_agy_quota_probe": [

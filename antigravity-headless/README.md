@@ -4,7 +4,7 @@
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_antigravity-headless)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-1.5.2-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-antigravity-headless)
+[![Docker Image](https://img.shields.io/badge/docker-1.5.4-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-antigravity-headless)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
 > Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.
@@ -59,6 +59,7 @@ enable_ha_harness: true
 enable_ha_mcp: true
 enable_model_bridge: false
 enable_safety_hooks: true
+enable_ssh_config_map: false
 enable_supervisor_helpers: true
 enable_terminal_tab: true
 execution_mode: auto
@@ -103,9 +104,23 @@ quotanap_enabled: true
 quotanap_max_burn_rate_pct_hr: 75
 quotanap_max_session_weekly_pct: 15
 quotanap_max_turn_pct: 8
+repo_template_branch: main
+repo_template_url: https://github.com/FaserF/repo-template.git
+ssh_config_source_dir: ''
+ssh_map_keys: false
 sync_accounts_on_start: true
+sync_repo_template_agy: false
 thermal_throttle_c: 42
 ui_auth_mode: oidc
+vector_embed_url: ''
+vector_learn_lessons: true
+vector_pg_database: hermes_memory
+vector_pg_host: ''
+vector_pg_password: ''
+vector_pg_port: 5432
+vector_pg_user: ''
+vector_query_enabled: true
+vector_sync_enabled: false
 working_directory: /homeassistant
 ```
 
