@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.1 (2026-12-24)
+
+### 🐛 Bug Fixes
+
+- **shielddns:** Bump ShieldDNS to `1.13.19` (fixes DNS UDP `TC=1` truncation on multi-record Google/Cloud Run responses, Smart BlockEngine-aware memory watchdog to eliminate load-shedding flapping, and expanded Google Home/Nest/Antigravity allowlist & false-positive fixes)
+
 ## 2.6.0 (2026-12-17)
 
 ### ✨ New Features
