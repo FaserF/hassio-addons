@@ -131,6 +131,14 @@ def record_peer_snapshot(snapshot: dict[str, Any]) -> None:
                 )
         except ImportError:
             LOG.debug("agy_quota_probe unavailable; family_config sync skipped")
+    peer_bans = snapshot.get("tos_bans")
+    if isinstance(peer_bans, dict) and peer_bans:
+        try:
+            from tos_log_watcher import merge_tos_bans
+
+            merge_tos_bans(peer_bans)
+        except ImportError:
+            LOG.debug("tos_log_watcher unavailable; tos_bans sync skipped")
 
 
 def _get_primary_node() -> str:
@@ -204,6 +212,13 @@ def sync_with_peers(local_state: dict[str, Any]) -> dict[str, Any]:
             from agy_quota_probe import load_family_config
 
             outbound["family_config"] = load_family_config()
+        except ImportError:
+            pass
+    if "tos_bans" not in outbound:
+        try:
+            from tos_log_watcher import load_tos_bans
+
+            outbound["tos_bans"] = load_tos_bans()
         except ImportError:
             pass
     payload = json.dumps(outbound).encode("utf-8")

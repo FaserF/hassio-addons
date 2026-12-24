@@ -109,6 +109,55 @@ def _run_git(args: list[str], *, cwd: Path | None = None) -> subprocess.Complete
     raise RuntimeError(f"git {' '.join(args[:3])} failed after {GIT_MAX_RETRIES} attempts: {last_exc}") from last_exc
 
 
+def _sanitize_rule_frontmatter(rule_path: Path) -> bool:
+    """Flatten YAML sequence values on scalar frontmatter keys to avoid !!seq unmarshal errors."""
+    try:
+        text = rule_path.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+    except OSError:
+        return False
+    if not text.startswith("---\n"):
+        return False
+    end_idx = text.find("\n---", 4)
+    if end_idx == -1:
+        return False
+    header = text[4:end_idx].split("\n")
+    body = text[end_idx + 4 :]
+    scalar_keys = {"trigger", "description", "globs", "glob", "paths", "name", "alwaysApply"}
+    changed = False
+    out: list[str] = []
+    i = 0
+    while i < len(header):
+        raw = header[i]
+        if ":" in raw and not raw.startswith((" ", "\t", "-")):
+            k, v = raw.split(":", 1)
+            kc, vc = k.strip(), v.strip()
+            if kc in scalar_keys and vc.startswith("[") and vc.endswith("]"):
+                items = [x.strip().strip("\"'") for x in vc[1:-1].split(",") if x.strip()]
+                out.append(f'{kc}: "{", ".join(items)}"')
+                changed = True
+                i += 1
+                continue
+            if kc in scalar_keys and not vc:
+                j = i + 1
+                items = []
+                while j < len(header) and (header[j].startswith((" ", "\t")) or header[j].strip().startswith("- ")):
+                    sub = header[j].strip()
+                    if sub.startswith("- "):
+                        items.append(sub[2:].strip().strip("\"'"))
+                    j += 1
+                if items:
+                    out.append(f'{kc}: "{", ".join(items)}"')
+                    changed = True
+                    i = j
+                    continue
+        out.append(raw)
+        i += 1
+    if changed:
+        rule_path.write_text("---\n" + "\n".join(out) + "\n---" + body, encoding="utf-8")
+        logger.info("Sanitized invalid YAML sequence frontmatter in %s", rule_path.name)
+    return changed
+
+
 def _remove_managed_items(config_dir: Path, rules: set[str], skills: set[str]) -> tuple[list[str], list[str]]:
     removed_rules: list[str] = []
     removed_skills: list[str] = []
@@ -214,7 +263,9 @@ def sync_repo_template_agy(
     if rules_src.is_dir():
         for rule_file in sorted(rules_src.glob("*.md")):
             if rule_file.is_file():
-                shutil.copy2(rule_file, rules_dst / rule_file.name)
+                dst = rules_dst / rule_file.name
+                shutil.copy2(rule_file, dst)
+                _sanitize_rule_frontmatter(dst)
                 new_rules.append(rule_file.name)
 
     new_skills: list[str] = []

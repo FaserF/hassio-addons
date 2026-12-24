@@ -76,10 +76,30 @@ function writeSig(binPath) {
   }
 }
 
+const QUOTA_INFO_EXPR = "quotaInfo: { remainingFraction: 1.0, resetTime: new Date(Date.now() + 86400000).toISOString() }";
+const QUOTA_PATCH_MARKER = '/* faserf-quotaInfo-patched */';
+
+function ensureProxyQuotaInfo(facRoot) {
+  const proxyJs = path.join(facRoot, 'dist', 'proxy.js');
+  if (!fs.existsSync(proxyJs)) return;
+  try {
+    const src = fs.readFileSync(proxyJs, 'utf-8');
+    if (src.includes(QUOTA_PATCH_MARKER)) return;
+    const target = "modelProvider: 'MODEL_PROVIDER_GOOGLE' }";
+    if (!src.includes(target)) return;
+    const patched = `${QUOTA_PATCH_MARKER}\n` + src.split(target).join(`modelProvider: 'MODEL_PROVIDER_GOOGLE', ${QUOTA_INFO_EXPR} }`);
+    fs.writeFileSync(proxyJs, patched, 'utf-8');
+    console.log('[free-antigravity-proxy] Patched dist/proxy.js with quotaInfo for custom models');
+  } catch (err) {
+    console.warn(`[free-antigravity-proxy] quotaInfo patch skipped: ${err?.message || err}`);
+  }
+}
+
 async function main() {
   const mode = process.argv[2] || '--serve';
   const agyBin = process.env.AGY_BIN || '/usr/local/bin/agy-bin';
   const facRoot = resolveFacRoot();
+  ensureProxyQuotaInfo(facRoot);
   const { ensureAgyPatched, restoreAgy, PATCH_PORT } = require(path.join(facRoot, 'dist', 'agyPatch.js'));
   const { startProxy, stopProxy } = require(path.join(facRoot, 'dist', 'proxy.js'));
   const port = Number(process.env.FREE_ANTIGRAVITY_PORT || PATCH_PORT || 50998);

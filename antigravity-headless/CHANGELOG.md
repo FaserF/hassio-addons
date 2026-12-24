@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.7 (2026-12-24)
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Patch `free-antigravity-cli/dist/proxy.js` idempotently on startup to include `quotaInfo: { remainingFraction: 1.0 }` on custom OmniRoute/Local models so Antigravity CLI 1.6.4+ and Mobile App no longer display `Out of quota`.
+- **antigravity-headless:** Add 5-second zero-API live ToS-ban watcher (`tos_log_watcher.py`) over `cli-*.log` with cluster-wide `/data/tos_bans.json` persistence (immune to `agy usage --json` returning `100%`), automatic switch-away, and in-place conversation resume.
+- **antigravity-headless:** Fix `recovery_engine.execute_acp_resume()` to resume the exact interrupted `session_id` in-place instead of creating empty new chats.
+- **antigravity-headless:** Sanitize malformed YAML sequence frontmatter in synced `rules/*.md` files inside `repo_template_sync.py` and `setup-agy-governance.sh`.
+
 ## 1.5.6 (2026-12-24)
 
 ### ✨ New Features

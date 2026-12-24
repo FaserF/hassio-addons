@@ -77,5 +77,5 @@ def test_manual_actions_and_acp_resume(tmp_path: Path, monkeypatch) -> None:
             switch_fn=lambda: {"ok": True, "active_account": "next@example.com"},
         )
     )
-    assert res == {"ok": True, "switched_to": "next@example.com", "requeued": 1}
+    assert res == {"ok": True, "switched_to": "next@example.com", "requeued": 1, "in_place": False}
     acp.requeue_cleaned_prompts.assert_awaited_once()

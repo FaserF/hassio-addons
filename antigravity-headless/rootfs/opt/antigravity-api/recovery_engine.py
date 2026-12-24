@@ -252,7 +252,7 @@ class RecoveryEngine:
         switch_fn: Any = None,
         prompt: str = "Continue the interrupted task from the last checkpoint.",
     ) -> dict[str, Any]:
-        """Clean ACP queue, optionally switch account, restart ACP, resume, and re-enqueue."""
+        """Clean ACP queue, optionally switch account, restart ACP, and resume existing session in-place."""
         cleaned_queue: list[dict[str, Any]] = []
         if hasattr(acp_client, "snapshot_and_clean_queue"):
             try:
@@ -267,10 +267,30 @@ class RecoveryEngine:
                 switched_to = sw.get("active_account")
         if hasattr(acp_client, "restart"):
             await acp_client.restart()
-        if hasattr(acp_client, "new_session"):
-            await acp_client.new_session()
-        if hasattr(acp_client, "send_prompt"):
-            await acp_client.send_prompt(prompt)
+
+        resumed_in_place = False
+        sid = str(session_id or "").strip()
+        is_real_sid = bool(sid and sid.lower() != "active" and len(sid) >= 8)
+        if is_real_sid and hasattr(acp_client, "resume_session"):
+            try:
+                await acp_client.resume_session(sid)
+                resumed_in_place = True
+            except Exception as exc:
+                logger.debug("ACP resume_session(%s) failed: %s", sid, exc)
+        elif is_real_sid:
+            try:
+                from agy_watchdog import resume_conversation
+
+                r = await asyncio.to_thread(resume_conversation, conv_id=sid, prompt=prompt, trigger="recovery")
+                resumed_in_place = bool(isinstance(r, dict) and r.get("ok"))
+            except Exception as exc:
+                logger.debug("tmux resume_conversation(%s) failed: %s", sid, exc)
+
+        if not resumed_in_place:
+            if hasattr(acp_client, "new_session"):
+                await acp_client.new_session()
+            if hasattr(acp_client, "send_prompt"):
+                await acp_client.send_prompt(prompt)
         if cleaned_queue and getattr(acp_client, "active_session_id", None) and hasattr(acp_client, "requeue_cleaned_prompts"):
             await acp_client.requeue_cleaned_prompts(acp_client.active_session_id, cleaned_queue)
-        return {"ok": True, "switched_to": switched_to, "requeued": len(cleaned_queue)}
+        return {"ok": True, "switched_to": switched_to, "requeued": len(cleaned_queue), "in_place": resumed_in_place}

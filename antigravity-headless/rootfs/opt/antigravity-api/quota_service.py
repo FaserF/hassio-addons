@@ -226,7 +226,20 @@ def _probe_account_payload(
         tok_health = inspect_token_health(oauth_data, file_mtime=_file_mtime(ACCOUNTS_DIR / f"{email}.json"))
 
     if not force and cached and (now - cached[0]) < _QUOTA_CACHE_TTL:
-        return {**cached[1], **tok_health}
+        out_cached = {**cached[1], **tok_health}
+        ban = _get_confirmed_tos_ban(email)
+        if ban:
+            out_cached.update(
+                {
+                    "tos_healthy": False,
+                    "tos_status": ban.get("status") or "tos_violation",
+                    "tos_reason": ban.get("reason"),
+                    "eligible": False,
+                    "quota_exhausted": True,
+                    "gemini_rem": 0.0,
+                }
+            )
+        return out_cached
 
     raw_usage_res = _run_agy_usage_json(oauth_data)
     if isinstance(raw_usage_res, tuple):
@@ -242,7 +255,15 @@ def _probe_account_payload(
         # Preserve last known quota on timeout/transient CLI failure rather than wiping data.
         return {**prev_info, **tok_health, "stale": True}
 
-    if buckets.get("tos_healthy") is False:
+    ban = _get_confirmed_tos_ban(email)
+    if ban:
+        # Confirmed ToS bans in /data/tos_bans.json can NEVER be cleared by `agy usage --json` returning 100%.
+        tos_ok = False
+        tos_status = str(ban.get("status") or "tos_violation")
+        g_rem = 0.0
+        g_wk = 0.0
+        exhausted = True
+    elif buckets.get("tos_healthy") is False:
         tos_ok = False
         tos_status = str(buckets.get("tos_status") or "tos_violation")
         with _CACHE_LOCK:
@@ -256,16 +277,17 @@ def _probe_account_payload(
         tos_ok = bool(buckets.get("tos_healthy", prev_info.get("tos_healthy", True)))
         tos_status = str(buckets.get("tos_status") or prev_info.get("tos_status") or ("ok" if tos_ok else "violation"))
 
-    g_rem = buckets.get("gemini_rem")
-    g_wk = buckets.get("gemini_weekly_rem")
-    if isinstance(g_rem, (int, float)) and float(g_rem) <= 0.01:
-        g_rem = 0.0
-    if isinstance(g_wk, (int, float)) and float(g_wk) <= 0.01:
-        g_wk = 0.0
-        g_rem = 0.0
-    exhausted = bool(buckets.get("quota_exhausted", False)) or (
-        isinstance(g_rem, (int, float)) and float(g_rem) <= 0.01
-    )
+    if not ban:
+        g_rem = buckets.get("gemini_rem")
+        g_wk = buckets.get("gemini_weekly_rem")
+        if isinstance(g_rem, (int, float)) and float(g_rem) <= 0.01:
+            g_rem = 0.0
+        if isinstance(g_wk, (int, float)) and float(g_wk) <= 0.01:
+            g_wk = 0.0
+            g_rem = 0.0
+        exhausted = bool(buckets.get("quota_exhausted", False)) or (
+            isinstance(g_rem, (int, float)) and float(g_rem) <= 0.01
+        )
 
     if tos_ok and tos_status not in ("ok", "rate_limited") and (force or (isinstance(g_rem, (int, float)) and float(g_rem) > 0.01)):
         tos_ok, tos_status = _probe_tos_via_cli(oauth_data, email, force=force)
@@ -333,6 +355,23 @@ def _probe_account_payload(
     return info
 
 
+def _get_confirmed_tos_ban(email: str) -> dict[str, Any] | None:
+    try:
+        from tos_log_watcher import is_account_banned
+
+        return is_account_banned(email)
+    except ImportError:
+        return None
+
+
+def verify_account_not_banned(email: str) -> tuple[bool, str]:
+    """Verify whether an account has any confirmed ToS ban in /data/tos_bans.json."""
+    ban = _get_confirmed_tos_ban(email)
+    if ban:
+        return False, str(ban.get("status") or "tos_violation")
+    return True, "ok"
+
+
 def _assemble_snapshot(
     active_email: str | None,
     accounts: list[str],
@@ -341,6 +380,16 @@ def _assemble_snapshot(
     *,
     cache_warm: bool,
 ) -> dict[str, Any]:
+    for em, info in account_quotas.items():
+        ban = _get_confirmed_tos_ban(em)
+        if ban and isinstance(info, dict):
+            info["tos_healthy"] = False
+            info["tos_status"] = str(ban.get("status") or "tos_violation")
+            info["tos_reason"] = ban.get("reason")
+            info["eligible"] = False
+            info["quota_exhausted"] = True
+            info["gemini_rem"] = 0.0
+            info["gemini_weekly_rem"] = 0.0
     family_groups = reconcile_family_accounts(account_quotas)
     presented = {em: _present_account(info) for em, info in account_quotas.items()}
     ranked = rank_accounts(presented)

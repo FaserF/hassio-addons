@@ -162,10 +162,50 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.remote_gpu = remote_gpu
     app.state.goal_manager = goal_manager
     from recovery_engine import RecoveryEngine
+    from tos_log_watcher import TosLogWatcher
 
     recovery_engine = RecoveryEngine()
+    tos_watcher = TosLogWatcher()
     app.state.audit_log = audit_log
     app.state.recovery_engine = recovery_engine
+    app.state.tos_watcher = tos_watcher
+
+    async def _tos_log_watch_tick() -> None:
+        snap = await asyncio.to_thread(get_cached_accounts_snapshot)
+        active_em = str(snap.get("active_account") or "").strip() or None
+        events = await asyncio.to_thread(tos_watcher.poll, active_email=active_em)
+        if not events:
+            return
+        for ev in events:
+            banned_em = str(ev.get("email") or "").strip().lower()
+            cascade_id = str(ev.get("cascade_id") or "").strip()
+            reason_txt = str(ev.get("reason") or "tos_violation")
+            audit_log.record("tos_ban_detected", "warn", {"email": banned_em, "cascade_id": cascade_id, "reason": reason_txt})
+            esc_sid = cascade_id or banned_em
+            decision = recovery_engine.evaluate(esc_sid, "auth_or_tos", summary=f"ToS ban detected on {banned_em}: {reason_txt[:160]}")
+            if decision.get("decision") == "escalate":
+                await broadcast({"type": "recovery_escalation", "data": decision["escalation"]})
+            if active_em and banned_em == active_em.lower():
+                fresh = await asyncio.to_thread(get_cached_accounts_snapshot)
+                selection = await asyncio.to_thread(
+                    select_best_account,
+                    list(fresh.get("accounts") or []),
+                    dict(fresh.get("account_quotas") or {}),
+                    active_em,
+                )
+                target = selection.get("recommended")
+                if target and str(target).lower() != active_em.lower():
+                    sw = await asyncio.to_thread(switch_active_account, str(target))
+                    if sw.get("ok"):
+                        record_local_switch(active_em, str(target), "tos_ban_auto_switch", "switched")
+                        if getattr(acp_client, "connected", False):
+                            await acp_client.restart()
+                        await asyncio.to_thread(_restart_remote_control_with_name, _get_remote_name(), True)
+                        updated = await asyncio.to_thread(get_cached_accounts_snapshot)
+                        await broadcast({"type": "accounts_quota", "data": updated})
+                        audit_log.record("tos_auto_switch", "ok", {"from": active_em, "to": target})
+                        if cascade_id:
+                            await recovery_engine.execute_acp_resume(acp_client, cascade_id, needs_switch=False)
 
     async def _watchdog_tick() -> None:
         if not await asyncio.to_thread(is_auto_resume_enabled):
@@ -347,6 +387,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         asyncio.create_task(_supervised_loop("quota_probe", 120.0, _quota_probe_tick, stop_event)),
         asyncio.create_task(_supervised_loop("blackice_guard", 30.0, _blackice_guard_tick, stop_event)),
         asyncio.create_task(_supervised_loop("watchdog_tick", 60.0, _watchdog_tick, stop_event)),
+        asyncio.create_task(_supervised_loop("tos_log_watch", 5.0, _tos_log_watch_tick, stop_event)),
         asyncio.create_task(_supervised_loop("cluster_sync", 180.0, _cluster_sync_tick, stop_event)),
         asyncio.create_task(_supervised_loop("local_auto_switch", 60.0, _local_auto_switch_tick, stop_event)),
         asyncio.create_task(_supervised_loop("os_update_check", 3600.0, _os_update_check_tick, stop_event)),

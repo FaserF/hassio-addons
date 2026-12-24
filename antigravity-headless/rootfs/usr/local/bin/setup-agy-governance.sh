@@ -192,30 +192,52 @@ install_faserf_memory_plugin() {
 }
 install_faserf_memory_plugin || echo "[governance] faserf-agy-memory release not yet published; skipping."
 
-# 4. FaserF AGY Offload Plugin (enabled by default; opt-out via AGY_FASERF_OFFLOAD=false)
-OFFLOAD_DIR="${GEMINI_DIR}/config/plugins/faserf-agy-offload"
-ENABLE_OFFLOAD="${AGY_FASERF_OFFLOAD:-true}"
-
-install_faserf_offload() {
-	local tmp_dir tar_url
-	tmp_dir="$(mktemp -d)"
-	trap 'rm -rf "$tmp_dir"' RETURN
-	tar_url="https://github.com/${THEME_REPO}/archive/refs/heads/main.tar.gz"
-	curl -fsSL --max-time 45 "$tar_url" -o "${tmp_dir}/repo-template.tar.gz" || return 1
-	mkdir -p "${tmp_dir}/extract"
-	tar -xzf "${tmp_dir}/repo-template.tar.gz" -C "${tmp_dir}/extract" --strip-components=1 --wildcards "*/packages/faserf-agy-offload/*" || return 1
-	if [ -f "${tmp_dir}/extract/packages/faserf-agy-offload/plugin.json" ]; then
-		rm -rf "${OFFLOAD_DIR}"
-		mkdir -p "${OFFLOAD_DIR}"
-		cp -Rf "${tmp_dir}/extract/packages/faserf-agy-offload/." "${OFFLOAD_DIR}/"
-		echo "[governance] Installed faserf-agy-offload plugin -> ${OFFLOAD_DIR}"
-		return 0
-	fi
-	return 1
-}
-
 if [ "${ENABLE_OFFLOAD}" = "true" ]; then
 	install_faserf_offload || echo "[governance] Warning: faserf-agy-offload install skipped (offline or unavailable)."
 else
 	echo "[governance] faserf-agy-offload opted out (AGY_FASERF_OFFLOAD=false)."
+fi
+
+# 6. Sanitize YAML frontmatter in all rules/*.md (prevents !!seq -> string parse errors)
+if command -v python3 >/dev/null 2>&1 && [ -d "${GEMINI_DIR}/config/rules" ]; then
+	python3 - "${GEMINI_DIR}/config/rules" <<'PYEOF' || true
+from pathlib import Path
+import sys
+root = Path(sys.argv[1])
+keys = {"trigger", "description", "globs", "glob", "paths", "name", "alwaysApply"}
+for p in sorted(root.rglob("*.md")):
+    txt = p.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+    if not txt.startswith("---\n"):
+        continue
+    end = txt.find("\n---", 4)
+    if end == -1:
+        continue
+    hdr, body = txt[4:end].split("\n"), txt[end + 4:]
+    out, changed, i = [], False, 0
+    while i < len(hdr):
+        raw = hdr[i]
+        if ":" in raw and not raw.startswith((" ", "\t", "-")):
+            k, v = raw.split(":", 1)
+            kc, vc = k.strip(), v.strip()
+            if kc in keys and vc.startswith("[") and vc.endswith("]"):
+                items = [x.strip().strip("\"'") for x in vc[1:-1].split(",") if x.strip()]
+                out.append(f'{kc}: "{", ".join(items)}"')
+                changed, i = True, i + 1
+                continue
+            if kc in keys and not vc:
+                j, items = i + 1, []
+                while j < len(hdr) and (hdr[j].startswith((" ", "\t")) or hdr[j].strip().startswith("- ")):
+                    sub = hdr[j].strip()
+                    if sub.startswith("- "):
+                        items.append(sub[2:].strip().strip("\"'"))
+                    j += 1
+                if items:
+                    out.append(f'{kc}: "{", ".join(items)}"')
+                    changed, i = True, j
+                    continue
+        out.append(raw)
+        i += 1
+    if changed:
+        p.write_text("---\n" + "\n".join(out) + "\n---" + body, encoding="utf-8")
+PYEOF
 fi
