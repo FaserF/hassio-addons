@@ -144,3 +144,50 @@ for legacy_skill in jules-orchestration paseo-orchestration hermes-agent-acp-ski
 		echo "[governance] Removed legacy skill: ${legacy_skill}"
 	fi
 done
+
+# 5. FaserF AGY Vector Memory Plugin (read-only query when DB configured; chat sync strictly opt-in)
+install_faserf_memory_plugin() {
+	local mem_dst="${GEMINI_DIR}/config/plugins/faserf-agy-memory"
+	if [ -d /opt/faserf-agy-memory ]; then
+		rm -rf "${mem_dst}"
+		mkdir -p "${mem_dst}"
+		cp -a /opt/faserf-agy-memory/. "${mem_dst}/"
+		chmod +x "${mem_dst}/scripts/"*.py 2>/dev/null || true
+		echo "[governance] Installed bundled faserf-agy-memory plugin -> ${mem_dst}"
+		return 0
+	fi
+	local tmp_dir rel_json zip_url sums_url expected actual
+	tmp_dir="$(mktemp -d)"
+	trap 'rm -rf "$tmp_dir"' RETURN
+	rel_json=""
+	if command -v faserf_github_api_get >/dev/null 2>&1; then
+		if [ "$(faserf_github_api_get "/repos/${THEME_REPO}/releases/latest" "${tmp_dir}/mem_rel.json" "" 15 2>/dev/null || echo "000")" = "200" ]; then
+			rel_json="$(cat "${tmp_dir}/mem_rel.json")"
+		fi
+	else
+		rel_json="$(curl -fsSL --max-time 15 -H "Accept: application/vnd.github+json" \
+			"https://api.github.com/repos/${THEME_REPO}/releases/latest" 2>/dev/null || true)"
+	fi
+	[ -n "$rel_json" ] || return 1
+	zip_url="$(echo "$rel_json" | jq -r '.assets[]? | select(.name == "faserf-agy-memory.zip") | .browser_download_url' | head -n1)"
+	sums_url="$(echo "$rel_json" | jq -r '.assets[]? | select(.name == "SHA256SUMS.txt") | .browser_download_url' | head -n1)"
+	[ -n "$zip_url" ] || return 1
+	curl -fsSL --max-time 30 "$zip_url" -o "${tmp_dir}/faserf-agy-memory.zip" || return 1
+	if [ -n "$sums_url" ]; then
+		curl -fsSL --max-time 15 "$sums_url" -o "${tmp_dir}/SHA256SUMS.txt" || return 1
+		expected="$(awk '$2 ~ /faserf-agy-memory\.zip$/ { print $1 }' "${tmp_dir}/SHA256SUMS.txt" | head -n1)"
+		if [ -n "$expected" ]; then
+			actual="$(sha256sum "${tmp_dir}/faserf-agy-memory.zip" | awk '{ print $1 }')"
+			if [ "$expected" != "$actual" ]; then
+				echo "[governance] faserf-agy-memory SHA-256 mismatch; keeping existing plugin." >&2
+				return 1
+			fi
+		fi
+	fi
+	rm -rf "${mem_dst}"
+	mkdir -p "${mem_dst}"
+	unzip -qo "${tmp_dir}/faserf-agy-memory.zip" -d "${mem_dst}"
+	chmod +x "${mem_dst}/scripts/"*.py 2>/dev/null || true
+	echo "[governance] Updated faserf-agy-memory plugin -> ${mem_dst}"
+}
+install_faserf_memory_plugin || echo "[governance] faserf-agy-memory release not yet published; skipping."

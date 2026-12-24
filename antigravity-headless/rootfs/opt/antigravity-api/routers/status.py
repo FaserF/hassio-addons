@@ -197,7 +197,41 @@ async def _collect_status_payload(request: Request) -> dict[str, Any]:
         "subagent_stats": usage.get("subagent_stats") if isinstance(usage.get("subagent_stats"), dict) else {},
         "usage": usage,
         "os_updates": get_cached_os_updates_summary(),
+        "vector_memory": await asyncio.to_thread(_collect_vector_memory_status),
     }
+
+
+def _collect_vector_memory_status() -> dict[str, Any]:
+    import json
+    import subprocess
+
+    enabled = os.environ.get("AGY_VECTOR_SYNC_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
+    base: dict[str, Any] = {
+        "sync_enabled": enabled,
+        "query_enabled": os.environ.get("AGY_VECTOR_QUERY_ENABLED", "true").strip().lower() in {"1", "true", "yes", "on"},
+        "db_configured": bool(os.environ.get("AGY_VECTOR_PG_DSN") or os.environ.get("AGY_VECTOR_PG_HOST") or os.environ.get("PGHOST")),
+        "db_reachable": False,
+        "indexed_chats": 0,
+        "indexed_artifacts": 0,
+        "learned_lessons": 0,
+        "total_agy_items": 0,
+        "last_sync_at": None,
+    }
+    try:
+        proc = subprocess.run(
+            ["agy-vector-sync", "--status"],
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=False,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            parsed = json.loads(proc.stdout)
+            if isinstance(parsed, dict):
+                base.update(parsed)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        pass
+    return base
 
 
 @router.get("/health")
@@ -385,6 +419,46 @@ async def api_auto_resume(request: Request) -> dict[str, Any]:
     enabled = bool((body or {}).get("enabled", True))
     res = await asyncio.to_thread(set_auto_resume_enabled, enabled)
     return {"ok": True, "auto_resume": bool(res)}
+
+
+@router.post("/config/vector-sync")
+async def api_vector_sync(request: Request) -> dict[str, Any]:
+    body = await request.json()
+    enabled = bool((body or {}).get("enabled", False))
+    os.environ["AGY_VECTOR_SYNC_ENABLED"] = "true" if enabled else "false"
+    status_info = await asyncio.to_thread(_collect_vector_memory_status)
+    return {"ok": True, "vector_sync_enabled": enabled, "vector_memory": status_info}
+
+
+@router.post("/api/vector/backfill")
+async def api_vector_backfill(request: Request) -> JSONResponse:
+    import subprocess
+
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    dry_run = bool((body or {}).get("dry_run", False))
+    if not dry_run and os.environ.get("AGY_VECTOR_SYNC_ENABLED", "false").strip().lower() not in {"1", "true", "yes", "on"}:
+        return JSONResponse({"ok": False, "error": "vector_sync_disabled"}, status_code=400)
+    cmd = ["agy-vector-sync", "--backfill"]
+    if dry_run:
+        cmd.append("--dry-run")
+    proc = await asyncio.to_thread(
+        subprocess.run,
+        cmd,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    import json
+
+    try:
+        payload = json.loads(proc.stdout) if proc.stdout.strip() else {"ok": proc.returncode == 0}
+    except ValueError:
+        payload = {"ok": proc.returncode == 0, "stdout": proc.stdout[:500], "stderr": proc.stderr[:500]}
+    return JSONResponse(payload, status_code=200 if proc.returncode == 0 else 500)
 
 
 @router.post("/api/generate")

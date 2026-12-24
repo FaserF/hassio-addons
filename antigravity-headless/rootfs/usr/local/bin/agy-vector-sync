@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+GEMINI_DIR="${AGY_GEMINI_DIR:-/root/.gemini}"
+for cand in \
+	"${GEMINI_DIR}/config/plugins/faserf-agy-memory/scripts/cli_sync.py" \
+	"/opt/faserf-agy-memory/scripts/cli_sync.py" \
+	"/root/workspaces/repo-template/packages/faserf-agy-memory/scripts/cli_sync.py" \
+	"/root/GitHub/repo-template/packages/faserf-agy-memory/scripts/cli_sync.py"; do
+	if [ -f "${cand}" ]; then
+		exec python3 "${cand}" "$@"
+	fi
+done
+
+echo '{"ok": false, "error": "faserf-agy-memory plugin not installed"}' >&2
+exit 1
