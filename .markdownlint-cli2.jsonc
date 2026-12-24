@@ -24,6 +24,7 @@
     ".venv/**",
     "venv/**",
     "site/**",
-    ".git/**"
+    ".git/**",
+    "antigravity-headless/rootfs/opt/design-skills/**"
   ]
 }

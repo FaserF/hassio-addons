@@ -4,3 +4,4 @@ node_modules
 dist
 build
 tmp/
+antigravity-headless/rootfs/opt/design-skills/**
