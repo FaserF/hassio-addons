@@ -151,7 +151,11 @@ def build_changelog_markdown(
 ) -> str:
     """Build grouped Markdown changelog tables for Home Assistant release_notes."""
     if not updates:
-        header = f"All system packages on **{os_name}** are up to date." if os_name else "All system packages are up to date."
+        header = (
+            f"All system packages on **{os_name}** are up to date."
+            if os_name
+            else "All system packages are up to date."
+        )
         if warnings:
             header += "\n\n> **Note:** " + " | ".join(warnings)
         return header
@@ -225,21 +229,27 @@ def _check_apt() -> tuple[list[dict[str, str]], list[str]]:
     prefix = _sudo_prefix()
     env = {**os.environ, "DEBIAN_FRONTEND": "noninteractive", "LC_ALL": "C"}
     try:
-        upd = subprocess.run([*prefix, "apt-get", "update", "-qq"], capture_output=True, text=True, timeout=120, env=env, check=False)
+        upd = subprocess.run(
+            [*prefix, "apt-get", "update", "-qq"], capture_output=True, text=True, timeout=120, env=env, check=False
+        )
         if upd.returncode != 0:
             err = (upd.stderr or upd.stdout or "").strip().splitlines()
             warnings.append(f"APT update warning: {err[-1] if err else f'exit {upd.returncode}'}")
     except (OSError, subprocess.SubprocessError) as exc:
         return [], [f"APT update failed: {exc}"]
     try:
-        lst = subprocess.run(["apt", "list", "--upgradable"], capture_output=True, text=True, timeout=30, env=env, check=False)
+        lst = subprocess.run(
+            ["apt", "list", "--upgradable"], capture_output=True, text=True, timeout=30, env=env, check=False
+        )
     except (OSError, subprocess.SubprocessError) as exc:
         return [], [*warnings, f"APT list failed: {exc}"]
     updates: list[dict[str, str]] = []
     for line in (lst.stdout or "").splitlines():
         m = _APT_LINE_RE.match(line.strip())
         if m:
-            updates.append({"source": "apt", "name": m.group(1), "current": m.group(3).strip(), "latest": m.group(2).strip()})
+            updates.append(
+                {"source": "apt", "name": m.group(1), "current": m.group(3).strip(), "latest": m.group(2).strip()}
+            )
     return updates, warnings
 
 
@@ -256,7 +266,10 @@ def _check_pip_venv() -> tuple[list[dict[str, str]], list[str]]:
     try:
         proc = subprocess.run(
             [str(pip_bin), "list", "--outdated", "--format=json", "--disable-pip-version-check"],
-            capture_output=True, text=True, timeout=90, check=False,
+            capture_output=True,
+            text=True,
+            timeout=90,
+            check=False,
         )
         if proc.returncode != 0:
             return [], [f"pip outdated check exited {proc.returncode}"]
@@ -282,7 +295,9 @@ def _check_npm_global() -> tuple[list[dict[str, str]], list[str]]:
     if not shutil.which("npm"):
         return [], []
     try:
-        proc = subprocess.run(["npm", "outdated", "-g", "--json"], capture_output=True, text=True, timeout=90, check=False)
+        proc = subprocess.run(
+            ["npm", "outdated", "-g", "--json"], capture_output=True, text=True, timeout=90, check=False
+        )
         out = (proc.stdout or "").strip()
         if not out:
             return [], []
@@ -438,12 +453,20 @@ def _upgrade_cli_tool(name: str, latest: str) -> None:
             subprocess.run([str(helper), "--update"], check=True, capture_output=True, text=True, timeout=120)
             return
     spec_map = {
-        "tokrim": (f"https://github.com/devxdh/tokrim/releases/download/{tag}/tkr-{arch_gnu}-unknown-linux-gnu.tar.gz", "tkr", True),
+        "tokrim": (
+            f"https://github.com/devxdh/tokrim/releases/download/{tag}/tkr-{arch_gnu}-unknown-linux-gnu.tar.gz",
+            "tkr",
+            True,
+        ),
         "ttyd": (f"https://github.com/tsl0922/ttyd/releases/download/{ver}/ttyd.{arch_gnu}", "ttyd", False),
         "yq": (f"https://github.com/mikefarah/yq/releases/download/{tag}/yq_linux_{arch_deb}", "yq", False),
         "shfmt": (f"https://github.com/mvdan/sh/releases/download/{tag}/shfmt_{tag}_linux_{arch_deb}", "shfmt", False),
         "ha": (f"https://github.com/home-assistant/cli/releases/download/{ver}/ha_{arch_deb}", "ha", False),
-        "uv": (f"https://github.com/astral-sh/uv/releases/download/{ver}/uv-{arch_gnu}-unknown-linux-gnu.tar.gz", "uv", True),
+        "uv": (
+            f"https://github.com/astral-sh/uv/releases/download/{ver}/uv-{arch_gnu}-unknown-linux-gnu.tar.gz",
+            "uv",
+            True,
+        ),
     }
     if name in spec_map:
         url, bin_name, is_tar = spec_map[name]
@@ -456,7 +479,9 @@ def _restart_services_if_needed(upgraded: list[str]) -> list[str]:
         return restarted
     joined = " ".join(u.lower() for u in upgraded)
     if any(tok in joined for tok in ("ttyd", "openssl", "ca-certificates")):
-        proc = subprocess.run(["systemctl", "try-restart", "agy-ttyd.service"], capture_output=True, timeout=30, check=False)
+        proc = subprocess.run(
+            ["systemctl", "try-restart", "agy-ttyd.service"], capture_output=True, timeout=30, check=False
+        )
         if proc.returncode == 0:
             restarted.append("agy-ttyd.service")
     return restarted
@@ -480,20 +505,37 @@ def install_os_updates() -> dict[str, Any]:
 
         apt_items = [u for u in pending if u.get("source") == "apt"]
         if apt_items and shutil.which("apt-get"):
-            cmd = [*prefix, "apt-get", "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold", "upgrade", "-y"]
+            cmd = [
+                *prefix,
+                "apt-get",
+                "-o",
+                "Dpkg::Options::=--force-confdef",
+                "-o",
+                "Dpkg::Options::=--force-confold",
+                "upgrade",
+                "-y",
+            ]
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600, env=env, check=False)
             if proc.returncode != 0:
                 errors.append(f"APT upgrade failed (exit {proc.returncode}): {(proc.stderr or '').strip()[-300:]}")
             else:
                 upgraded.extend(f"apt:{u['name']}" for u in apt_items)
-                subprocess.run([*prefix, "apt-get", "autoremove", "-y"], capture_output=True, timeout=180, env=env, check=False)
+                subprocess.run(
+                    [*prefix, "apt-get", "autoremove", "-y"], capture_output=True, timeout=180, env=env, check=False
+                )
                 subprocess.run([*prefix, "apt-get", "clean"], capture_output=True, timeout=60, env=env, check=False)
 
         pip_items = [u for u in pending if u.get("source") == "pip"]
         pip_bin = _find_venv_pip()
         if pip_items and pip_bin is not None:
             names = [str(u["name"]) for u in pip_items if u.get("name")]
-            proc = subprocess.run([str(pip_bin), "install", "--no-cache-dir", "--upgrade", *names], capture_output=True, text=True, timeout=300, check=False)
+            proc = subprocess.run(
+                [str(pip_bin), "install", "--no-cache-dir", "--upgrade", *names],
+                capture_output=True,
+                text=True,
+                timeout=300,
+                check=False,
+            )
             if proc.returncode != 0:
                 errors.append(f"pip upgrade failed (exit {proc.returncode}): {(proc.stderr or '').strip()[-300:]}")
             else:
@@ -502,7 +544,9 @@ def install_os_updates() -> dict[str, Any]:
         npm_items = [u for u in pending if u.get("source") == "npm"]
         if npm_items and shutil.which("npm"):
             specs = [f"{u['name']}@{u['latest']}" for u in npm_items if u.get("name") and u.get("latest")]
-            proc = subprocess.run(["npm", "install", "-g", *specs], capture_output=True, text=True, timeout=300, check=False)
+            proc = subprocess.run(
+                ["npm", "install", "-g", *specs], capture_output=True, text=True, timeout=300, check=False
+            )
             if proc.returncode != 0:
                 errors.append(f"npm upgrade failed (exit {proc.returncode}): {(proc.stderr or '').strip()[-300:]}")
             else:
@@ -519,7 +563,13 @@ def install_os_updates() -> dict[str, Any]:
         if upgraded:
             restarted = _restart_services_if_needed(upgraded)
         refreshed = check_os_updates(force=True)
-        refreshed["last_install"] = {"at": round(time.time(), 1), "ok": not errors, "upgraded": upgraded, "services_restarted": restarted, "error": "; ".join(errors) if errors else None}
+        refreshed["last_install"] = {
+            "at": round(time.time(), 1),
+            "ok": not errors,
+            "upgraded": upgraded,
+            "services_restarted": restarted,
+            "error": "; ".join(errors) if errors else None,
+        }
         _write_json_atomic(_cache_path(), {k: v for k, v in refreshed.items() if k != "in_progress"})
         return {"ok": not errors, **refreshed}
     finally:

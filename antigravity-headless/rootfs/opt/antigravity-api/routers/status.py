@@ -462,7 +462,9 @@ async def api_install_os_updates(request: Request) -> JSONResponse:
         await broadcast({"type": "os_updates", "data": res})
     audit = getattr(request.app.state, "audit_log", None)
     if audit is not None:
-        audit.record("os_updates_install", "ok" if res.get("ok") else "error", {"last_install": res.get("last_install")})
+        audit.record(
+            "os_updates_install", "ok" if res.get("ok") else "error", {"last_install": res.get("last_install")}
+        )
     return JSONResponse(res, status_code=200 if res.get("ok") else 500)
 
 

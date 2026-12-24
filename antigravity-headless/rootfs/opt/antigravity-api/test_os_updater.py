@@ -113,7 +113,9 @@ def test_check_pip_and_npm_parsing(tmp_path: Path) -> None:
 
 def test_check_cli_tools_rate_limit_graceful(tmp_path: Path) -> None:
     etag_file = tmp_path / "etags.json"
-    err_429 = urllib.error.HTTPError("https://api.github.com/repos/tsl0922/ttyd/releases/latest", 429, "Too Many", {}, BytesIO())  # type: ignore[arg-type]
+    err_429 = urllib.error.HTTPError(
+        "https://api.github.com/repos/tsl0922/ttyd/releases/latest", 429, "Too Many", {}, BytesIO()
+    )  # type: ignore[arg-type]
     with (
         patch("os_updater.shutil.which", side_effect=lambda x: f"/usr/local/bin/{x}" if x in ("ttyd", "yq") else None),
         patch("os_updater._detect_tool_version", return_value="1.7.0"),

@@ -22,8 +22,16 @@ try:
         load_cached_os_updates,
     )
 except ImportError:
+
     def _os_upd_unavailable() -> dict[str, Any]:
-        return {"ok": False, "error": "os_updater_unavailable", "pending_count": 0, "installed_version": "Up to date", "latest_version": "Up to date", "updates": []}
+        return {
+            "ok": False,
+            "error": "os_updater_unavailable",
+            "pending_count": 0,
+            "installed_version": "Up to date",
+            "latest_version": "Up to date",
+            "updates": [],
+        }
 
     def check_os_updates(*, force: bool = False) -> dict[str, Any]:
         return _os_upd_unavailable()
@@ -36,6 +44,7 @@ except ImportError:
 
     def load_cached_os_updates() -> dict[str, Any]:
         return _os_upd_unavailable()
+
 
 CONFIG_ENV = Path(os.environ.get("AGY_CONFIG_ENV", "/etc/agy-headless/config.env"))
 SETTINGS_JSON = Path.home() / ".gemini" / "antigravity-cli" / "settings.json"
