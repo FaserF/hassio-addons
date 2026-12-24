@@ -54,7 +54,9 @@ def test_watcher_poll_is_incremental(tmp_path: Path, monkeypatch) -> None:
     log_dir = tmp_path / "logs"
     log_dir.mkdir()
     log_file = log_dir / "cli-20261224_220000.log"
-    log_file.write_text("I1224 22:00:00 applyAuthResult: email=ban@example.com, authMethod=consumer\n", encoding="utf-8")
+    log_file.write_text(
+        "I1224 22:00:00 applyAuthResult: email=ban@example.com, authMethod=consumer\n", encoding="utf-8"
+    )
     monkeypatch.setenv("AGY_TOS_BANS_FILE", str(tmp_path / "tos_bans.json"))
 
     watcher = tlw.TosLogWatcher(log_dir=log_dir)

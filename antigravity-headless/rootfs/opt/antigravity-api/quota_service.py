@@ -268,7 +268,9 @@ def _probe_account_payload(
         tos_status = str(buckets.get("tos_status") or "tos_violation")
         with _CACHE_LOCK:
             _TOS_CACHE[email] = (now, (tos_ok, tos_status))
-    elif isinstance(usage, dict) and (buckets.get("gemini_rem") is not None or buckets.get("gemini_weekly_rem") is not None):
+    elif isinstance(usage, dict) and (
+        buckets.get("gemini_rem") is not None or buckets.get("gemini_weekly_rem") is not None
+    ):
         tos_ok = True
         tos_status = str(buckets.get("tos_status") or "ok")
         with _CACHE_LOCK:
@@ -289,7 +291,11 @@ def _probe_account_payload(
             isinstance(g_rem, (int, float)) and float(g_rem) <= 0.01
         )
 
-    if tos_ok and tos_status not in ("ok", "rate_limited") and (force or (isinstance(g_rem, (int, float)) and float(g_rem) > 0.01)):
+    if (
+        tos_ok
+        and tos_status not in ("ok", "rate_limited")
+        and (force or (isinstance(g_rem, (int, float)) and float(g_rem) > 0.01))
+    ):
         tos_ok, tos_status = _probe_tos_via_cli(oauth_data, email, force=force)
 
     sub_label = buckets.get("subscription") or prev_info.get("subscription")

@@ -180,9 +180,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             banned_em = str(ev.get("email") or "").strip().lower()
             cascade_id = str(ev.get("cascade_id") or "").strip()
             reason_txt = str(ev.get("reason") or "tos_violation")
-            audit_log.record("tos_ban_detected", "warn", {"email": banned_em, "cascade_id": cascade_id, "reason": reason_txt})
+            audit_log.record(
+                "tos_ban_detected", "warn", {"email": banned_em, "cascade_id": cascade_id, "reason": reason_txt}
+            )
             esc_sid = cascade_id or banned_em
-            decision = recovery_engine.evaluate(esc_sid, "auth_or_tos", summary=f"ToS ban detected on {banned_em}: {reason_txt[:160]}")
+            decision = recovery_engine.evaluate(
+                esc_sid, "auth_or_tos", summary=f"ToS ban detected on {banned_em}: {reason_txt[:160]}"
+            )
             if decision.get("decision") == "escalate":
                 await broadcast({"type": "recovery_escalation", "data": decision["escalation"]})
             if active_em and banned_em == active_em.lower():
@@ -243,11 +247,20 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 acp_client,
                 sid,
                 needs_switch=needs_switch,
-                switch_fn=(lambda: switch_active_account(str(select_best_account(
-                    list((get_cached_accounts_snapshot().get("accounts") or [])),
-                    dict((get_cached_accounts_snapshot().get("account_quotas") or {})),
-                    get_cached_accounts_snapshot().get("active_account"),
-                ).get("recommended") or ""))) if needs_switch else None,
+                switch_fn=(
+                    lambda: switch_active_account(
+                        str(
+                            select_best_account(
+                                list((get_cached_accounts_snapshot().get("accounts") or [])),
+                                dict((get_cached_accounts_snapshot().get("account_quotas") or {})),
+                                get_cached_accounts_snapshot().get("active_account"),
+                            ).get("recommended")
+                            or ""
+                        )
+                    )
+                )
+                if needs_switch
+                else None,
             )
             audit_log.record("recovery_auto_resume", "ok", {"session_id": sid, "mode": "acp", "category": category})
         elif try_claim_resume(sid, age_min):

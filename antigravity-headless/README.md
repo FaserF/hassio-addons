@@ -20,7 +20,7 @@ Headless Google Antigravity CLI (`agy`) running inside a persistent `tmux` sessi
 ### ✨ Features
 
 * **Persistent Remote Control**: Runs `agy --remote-control` inside `tmux` with web terminal Ingress and automatic OAuth sign-in wizard.
-* **Multi-Account & Cluster Sync**: Manages multiple Google accounts, freshest-wins Google Family quota/ToS reconciliation (manual `/data/family_groups.json` synced across peers + exact weekly-reset matching), passive zero-token ToS/auth detection via `agy usage --json` stderr/`ineligibleTiers`, and deadlock-free local auto-switch with pre-switch probing.
+* **Multi-Account & Cluster Sync**: Manages multiple Google accounts, Google Family quota/ToS reconciliation, and ToS-safe cluster peer syncing.
 * **Local Telemetry & Token Guard**: Integrates `AGY-Context-Plugin` and `antigravity-token-guard` for local context/cost tracking and instant `429` exhaustion detection.
 * **Pre-installed Dev CLI Tools**: Includes `ripgrep` (`rg`), `fd-find` (`fd`), GitHub CLI (`gh`), `uv`/`uvx`, and optional HA MCP + Paseo integration.
 

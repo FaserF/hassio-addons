@@ -44,11 +44,7 @@ def load_tos_bans() -> dict[str, dict[str, Any]]:
     try:
         raw = json.loads(fp.read_text(encoding="utf-8"))
         if isinstance(raw, dict):
-            return {
-                str(k).strip().lower(): dict(v)
-                for k, v in raw.items()
-                if str(k).strip() and isinstance(v, dict)
-            }
+            return {str(k).strip().lower(): dict(v) for k, v in raw.items() if str(k).strip() and isinstance(v, dict)}
     except (OSError, json.JSONDecodeError) as exc:
         logger.debug("Failed loading tos_bans.json: %s", exc)
     return {}

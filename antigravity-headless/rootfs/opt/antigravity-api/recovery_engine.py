@@ -155,7 +155,9 @@ class RecoveryEngine:
             return {"decision": "skip", "reason": "missing_session_id"}
         ts = time.time() if now is None else float(now)
         with self._lock:
-            entry = dict(self._ledger.get(key) or {"retries": 0, "last_attempt_ts": 0.0, "escalated": False, "cancelled": False})
+            entry = dict(
+                self._ledger.get(key) or {"retries": 0, "last_attempt_ts": 0.0, "escalated": False, "cancelled": False}
+            )
             if entry.get("cancelled"):
                 return {"decision": "skip", "reason": "cancelled"}
             if category in ("auth_or_tos", "destructive_prompt"):
@@ -211,7 +213,9 @@ class RecoveryEngine:
         key = str(session_id or "").strip() or "active"
         act = str(action or "").strip().lower()
         with self._lock:
-            entry = dict(self._ledger.get(key) or {"retries": 0, "last_attempt_ts": 0.0, "escalated": False, "cancelled": False})
+            entry = dict(
+                self._ledger.get(key) or {"retries": 0, "last_attempt_ts": 0.0, "escalated": False, "cancelled": False}
+            )
             if act == "cancel":
                 entry["cancelled"] = True
                 entry["escalated"] = False
@@ -291,6 +295,10 @@ class RecoveryEngine:
                 await acp_client.new_session()
             if hasattr(acp_client, "send_prompt"):
                 await acp_client.send_prompt(prompt)
-        if cleaned_queue and getattr(acp_client, "active_session_id", None) and hasattr(acp_client, "requeue_cleaned_prompts"):
+        if (
+            cleaned_queue
+            and getattr(acp_client, "active_session_id", None)
+            and hasattr(acp_client, "requeue_cleaned_prompts")
+        ):
             await acp_client.requeue_cleaned_prompts(acp_client.active_session_id, cleaned_queue)
         return {"ok": True, "switched_to": switched_to, "requeued": len(cleaned_queue), "in_place": resumed_in_place}
