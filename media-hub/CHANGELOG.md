@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.5 (2026-12-24)
+
+### 📌 Release Note
+- fix(gateway,auth): route /api/v1/status to media_hub and fall back to .api_token file
+
 ## 2.0.4 (2026-12-24)
 
 - Manual release via Orchestrator
