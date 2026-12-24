@@ -282,6 +282,16 @@ export TELEGRAM_ALLOWED_USER_ID="$(read_opt telegram_allowed_user_id "")"
 export HUB_PORT="8198"
 export DATA_DIR="/data"
 
+if [ -z "${ADDON_API_TOKEN:-}" ]; then
+	API_TOKEN_FILE="/data/.api_token"
+	if [ ! -s "$API_TOKEN_FILE" ]; then
+		tr -dc 'a-zA-Z0-9' </dev/urandom | head -c 32 >"$API_TOKEN_FILE"
+		chmod 600 "$API_TOKEN_FILE"
+	fi
+	ADDON_API_TOKEN="$(cat "$API_TOKEN_FILE")"
+	export ADDON_API_TOKEN
+fi
+
 if [ -z "${HUB_SESSION_SECRET:-}" ]; then
 	SECRET_FILE="/data/.hub_session_secret"
 	if [ ! -s "$SECRET_FILE" ]; then
