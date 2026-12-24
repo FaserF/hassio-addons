@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fcntl
 import json
 import logging
 import os
@@ -131,20 +132,80 @@ def inspect_unfinished_tasks(cli_data_dir: Path, max_age_hours: int = 24) -> dic
     }
 
 
+def is_presence_lock_held(cli_data_dir: Path, conv_id: str | None) -> bool:
+    """Return True if presence/<conv_id>.lock is currently flocked by another process."""
+    if not conv_id:
+        return False
+    lock_path = cli_data_dir / "presence" / f"{conv_id}.lock"
+    if not lock_path.is_file():
+        return False
+    try:
+        with open(lock_path, "a+", encoding="utf-8") as fh:
+            try:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return True
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+    except OSError as exc:
+        LOG.debug("Presence lock probe failed for %s: %s", conv_id, exc)
+    return False
+
+
+def cleanup_stale_presence_locks(cli_data_dir: Path, max_age_seconds: int = 900) -> int:
+    """Remove unlocked presence/*.lock files older than max_age_seconds."""
+    pdir = cli_data_dir / "presence"
+    if not pdir.is_dir():
+        return 0
+    now = time.time()
+    removed = 0
+    for lock_path in pdir.glob("*.lock"):
+        try:
+            age = now - lock_path.stat().st_mtime
+            if age < max_age_seconds:
+                continue
+            with open(lock_path, "a+", encoding="utf-8") as fh:
+                try:
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    continue
+                lock_path.unlink(missing_ok=True)
+                removed += 1
+        except OSError as exc:
+            LOG.debug("Stale lock cleanup skipped %s: %s", lock_path.name, exc)
+    if removed:
+        LOG.info("Removed %d stale unlocked presence lock file(s)", removed)
+    return removed
+
+
 def resume_conversation(
     conv_id: str | None = None,
     prompt: str | None = None,
     trigger: str = "manual",
+    cli_data_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Respawn or start tmux 'agy' session resuming the interrupted conversation."""
+    """Resume an interrupted conversation without leaving persistent presence locks."""
     if shutil.which("tmux") is None:
         return {"ok": False, "error": "tmux_not_installed"}
-    rc_flag = "--remote-control " if os.environ.get("AUTO_START_REMOTE_CONTROL", "true") == "true" else ""
+    if cli_data_dir is not None and is_presence_lock_held(cli_data_dir, conv_id):
+        LOG.info("Skipping resume for %s: presence lock held by another app", conv_id)
+        return {
+            "ok": False,
+            "error": "conversation_locked_by_other_app",
+            "conversation_id": conv_id,
+            "trigger": trigger,
+        }
     msg = (prompt or "Continue and complete the interrupted task.").strip()
-    if conv_id:
-        cmd = f"agy {rc_flag}--resume {shlex.quote(conv_id)} -i {shlex.quote(msg)}"
+    if trigger == "interactive":
+        rc_flag = "--remote-control " if os.environ.get("AUTO_START_REMOTE_CONTROL", "true") == "true" else ""
+        if conv_id:
+            cmd = f"agy {rc_flag}--resume {shlex.quote(conv_id)} -i {shlex.quote(msg)}"
+        else:
+            cmd = f"agy {rc_flag}--continue -i {shlex.quote(msg)}"
     else:
-        cmd = f"agy {rc_flag}--continue -i {shlex.quote(msg)}"
+        if conv_id:
+            cmd = f"agy --resume {shlex.quote(conv_id)} -p {shlex.quote(msg)}"
+        else:
+            cmd = f"agy --continue -p {shlex.quote(msg)}"
     has = subprocess.run(["tmux", "has-session", "-t", "agy"], capture_output=True, check=False)
     if has.returncode == 0:
         res = subprocess.run(["tmux", "respawn-pane", "-k", "-t", "agy", cmd], check=False)
@@ -207,6 +268,7 @@ def start_watchdog(
         while True:
             time.sleep(interval_seconds)
             try:
+                cleanup_stale_presence_locks(cli_data_dir)
                 if shutil.which("tmux") and os.environ.get("AUTO_START_REMOTE_CONTROL", "true") == "true":
                     has = subprocess.run(["tmux", "has-session", "-t", "agy"], capture_output=True, check=False)
                     if has.returncode != 0:
@@ -240,7 +302,7 @@ def start_watchdog(
                 age_min = tasks.get("unfinished_task_age_minutes")
                 if not try_claim_resume(conv_id, age_min):
                     continue
-                resume_conversation(conv_id, trigger="watchdog")
+                resume_conversation(conv_id, trigger="watchdog", cli_data_dir=cli_data_dir)
             except Exception as exc:
                 LOG.debug("Watchdog iteration error: %s", exc)
 
