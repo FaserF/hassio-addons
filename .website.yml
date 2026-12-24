@@ -1,0 +1,220 @@
+site:
+  title: "FaserF Home Assistant Apps"
+  description: "31 curated multi-architecture Home Assistant Supervisor Apps (Add-ons) with Glassmorphic Ingress UIs, live YAML configurator, and automated releases."
+  url: "https://faserf.github.io/hassio-addons/"
+  base_path: "/hassio-addons"
+  repo_url: "https://github.com/FaserF/hassio-addons"
+  branch: "master"
+  author: "Fabian Seitz (FaserF)"
+  sponsor_url: "https://github.com/sponsors/FaserF"
+  default_lang: "en"
+  languages:
+    - code: "en"
+      label: "English"
+    - code: "de"
+      label: "Deutsch"
+  nav:
+    - label: "Overview"
+      short_label: "Home"
+      href: "/"
+      i18n_key: "nav.home"
+    - label: "App Store"
+      short_label: "Store"
+      href: "/demo/"
+      i18n_key: "nav.demo"
+    - label: "Add-on Docs"
+      short_label: "Docs"
+      href: "/docs/addons/"
+      i18n_key: "nav.docs"
+    - label: "GitHub"
+      short_label: "GitHub"
+      href: "https://github.com/FaserF/hassio-addons"
+  legal:
+    name: "Fabian Seitz"
+    hosting_provider: "github-pages"
+    uses_turnstile: false
+    uses_github_api: false
+
+theme:
+  brand_hue: 198
+  brand_chroma: 0.14
+  default_mode: "auto"
+  eco: "ha"
+
+hero:
+  status_pill: "31 Active Add-ons · 24 Ingress Web UIs · Multi-Arch"
+  status_tone: "accent"
+  status_icon: "home"
+  title: "Home Assistant Apps,"
+  highlight: "ready to run."
+  subtitle: "Curated multi-architecture Supervisor Add-ons for AI agents, DNS privacy, WhatsApp gateways, dashboards, web servers, and self-hosted tools — with an interactive App Store and live YAML configurator."
+  actions:
+    - label: "Open Interactive App Store"
+      href: "/demo/"
+      variant: "primary"
+      icon: "sparkles"
+    - label: "Browse Complete Docs"
+      href: "/docs/addons/"
+      variant: "ghost"
+      icon: "book"
+    - label: "Add Repository in HA"
+      href: "https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons"
+      variant: "ghost"
+      icon: "download"
+      external: true
+
+notice:
+  title: "One Repository — Stable & Edge Channels"
+  badge: "Supervisor Ready"
+  icon: "server"
+  tone: "ok"
+  body: "Add the stable repository once in Home Assistant for pre-built GHCR containers on amd64 and aarch64. Use the #edge branch for early beta builds compiled directly from source."
+  links:
+    - label: "Full Ecosystem Catalog (fabiseitz.de/ha)"
+      href: "https://fabiseitz.de/ha"
+    - label: "App Requests & Issues"
+      href: "https://github.com/FaserF/hassio-addons/issues"
+
+bento:
+  heading: "Built for Modern Home Assistant OS"
+  lead: "Every add-on ships with typed options, multi-architecture images, clean documentation, and zero-friction Ingress integration."
+  cards:
+    - title: "Interactive App Store & YAML Builder"
+      eyebrow: "LIVE DEMO"
+      body: "Filter all 31 add-ons by category, architecture, Ingress, or stage. Configure real config.yaml schemas with instant validation and copy-ready YAML."
+      icon: "sliders"
+      col_span: 8
+      href: "/demo/"
+      link_label: "Launch App Store"
+    - title: "24 Glassmorphic Ingress UIs"
+      eyebrow: "ONE-CLICK ACCESS"
+      body: "Secure sidebar integration with zero extra port forwarding for WhatsApp Gateway, ShieldDNS, Smart Home Launcher Hub, BentoPDF, DBF, Wiki.js, and more."
+      icon: "shield"
+      col_span: 4
+      href: "/demo/?addon=shielddns"
+      link_label: "Preview ShieldDNS"
+    - title: "AI & Developer Automation"
+      eyebrow: "AGENT SUITE"
+      body: "Run AegisBot, Antigravity Headless CLI, Paseo Web IDE, Komodo, and Planka directly alongside Home Assistant Core with configurable CPU priority."
+      icon: "bot"
+      col_span: 4
+      href: "/docs/addons/aegisbot/"
+      link_label: "Explore AI Apps"
+    - title: "Web, Publishing & Media"
+      eyebrow: "SELF-HOSTED"
+      body: "Apache2, Apache2 Minimal, NGINX with PHP 8.5, WordPress, Wiki.js, Tiny Tiny RSS, BentoPDF, and ER-Startseite with MariaDB/SQLite flexibility."
+      icon: "globe"
+      col_span: 4
+      href: "/docs/addons/nginx/"
+      link_label: "Browse Web Apps"
+    - title: "Multi-Arch & Automated CI"
+      eyebrow: "AMD64 & AARCH64"
+      body: "Consistent container builds, Renovate base-image updates, automated security scanning, and full changelog generation across every active add-on."
+      icon: "cpu"
+      col_span: 4
+      href: "/docs/addons/"
+      link_label: "View Catalog"
+
+editions_or_downloads:
+  heading: "Quick Installation Channels"
+  lead: "Choose pre-built container images for production or the Edge channel for testing."
+  items:
+    - title: "Stable Repository"
+      subtitle: "Pre-built GHCR images with automated releases and verified Supervisor manifests."
+      badge: "Recommended"
+      icon: "check"
+      href: "https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons"
+      cta_label: "Add to Home Assistant"
+      meta:
+        - "amd64 & aarch64"
+        - "24 stable add-ons"
+    - title: "Edge Channel (#edge)"
+      subtitle: "Early development builds and experimental add-ons compiled directly from source."
+      badge: "Beta / Dev"
+      icon: "terminal"
+      href: "https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons%23edge"
+      cta_label: "Add Edge Channel"
+      meta:
+        - "Source builds"
+        - "7 experimental add-ons"
+    - title: "GitHub Repository"
+      subtitle: "Inspect Dockerfiles, Supervisor configs, CI workflows, or contribute pull requests."
+      badge: "MIT License"
+      icon: "github"
+      href: "https://github.com/FaserF/hassio-addons"
+      cta_label: "View Source"
+      meta:
+        - "Open source"
+        - "Full issue tracker"
+
+docs:
+  enabled: true
+  dir: "docs"
+  title: "Add-ons Documentation"
+  include_changelog: false
+  include_security: true
+  include_architecture: false
+
+demo:
+  enabled: true
+  label: "App Store Demo"
+  mode: "addons-store"
+  source_dir: "demo"
+  dist_subdir: "."
+  routes:
+    - "/demo/"
+    - "/demo/?addon=whatsapp"
+    - "/demo/?addon=shielddns"
+    - "/demo/?addon=media-hub"
+  scenarios:
+    - "stable_user"
+    - "edge_tester"
+  expected_api_endpoints:
+    - "/api/demo/whatsapp/send-test"
+    - "/api/demo/shielddns/toggle-pause"
+    - "/api/demo/media-hub/next-track"
+  interactive_selectors:
+    - "#search-input"
+    - "#ingress-toggle"
+    - "#faserf-demo-reset-btn"
+    - "#faserf-demo-api-btn"
+
+i18n:
+  en:
+    nav:
+      home: "Overview"
+      demo: "App Store"
+      docs: "Add-on Docs"
+    hero:
+      status_pill: "31 Active Add-ons · 24 Ingress Web UIs · Multi-Arch"
+      title: "Home Assistant Apps,"
+      highlight: "ready to run."
+      subtitle: "Curated multi-architecture Supervisor Add-ons for AI agents, DNS privacy, WhatsApp gateways, dashboards, web servers, and self-hosted tools — with an interactive App Store and live YAML configurator."
+      action:
+        "0": "Open Interactive App Store"
+        "1": "Browse Complete Docs"
+        "2": "Add Repository in HA"
+  de:
+    nav:
+      home: "Übersicht"
+      demo: "App Store"
+      docs: "Add-on-Docs"
+    hero:
+      status_pill: "31 aktive Add-ons · 24 Ingress Web-UIs · Multi-Arch"
+      title: "Home Assistant Apps,"
+      highlight: "sofort startklar."
+      subtitle: "Kuratierte Multi-Architektur-Supervisor-Add-ons für KI-Agenten, DNS-Datenschutz, WhatsApp-Gateways, Dashboards, Webserver und Self-Hosted-Tools — mit interaktivem App Store und Live-YAML-Konfigurator."
+      action:
+        "0": "Interaktiven App Store öffnen"
+        "1": "Vollständige Docs ansehen"
+        "2": "Repository in HA hinzufügen"
+    notice:
+      title: "Ein Repository — Stable & Edge Channel"
+      badge: "Supervisor-fähig"
+      body: "Füge das Stable-Repository einmalig in Home Assistant hinzu, um vorgebaute GHCR-Container für amd64 und aarch64 zu nutzen. Der #edge-Branch bietet frühe Beta-Builds direkt aus dem Quellcode."
+    bento:
+      heading: "Entwickelt für modernes Home Assistant OS"
+      lead: "Jedes Add-on liefert typisierte Optionen, Multi-Architektur-Images, vollständige Dokumentation und nahtlose Ingress-Integration."
+    editions:
+      heading: "Installations-Kanäle"
+      lead: "Wähle vorgebaute Container-Images für den Produktivbetrieb oder den Edge-Channel zum Testen."

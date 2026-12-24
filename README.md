@@ -12,17 +12,18 @@
 [![Last Commit](https://img.shields.io/github/last-commit/FaserF/hassio-addons?style=flat-square)](https://github.com/FaserF/hassio-addons/commits)
 [![License](https://img.shields.io/github/license/FaserF/hassio-addons.svg?style=flat-square)](LICENSE)
 [![Hermes Agent](https://img.shields.io/badge/managed_by-Hermes_Fleet_AI-blue.svg)](https://github.com/apps/faserf-hermes-agent)
-[![Documentation](https://img.shields.io/badge/docs-Astro_Starlight-blue.svg?style=flat-square)](https://github.com/apps/faserf-hermes-agent)
+[![Documentation](https://img.shields.io/badge/docs-Flagship_Website-00a4dc.svg?style=flat-square)](https://faserf.github.io/hassio-addons/)
+[![Live App Store](https://img.shields.io/badge/demo-Interactive_App_Store-00a4dc.svg?style=flat-square)](https://faserf.github.io/hassio-addons/demo/)
 <!-- ha-marketplace:exclude-end -->
 
-Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & add-ons at fabiseitz.de/ha.
+Curated Home Assistant Supervisor Add-ons — explore the interactive [App Store & YAML Configurator](https://faserf.github.io/hassio-addons/demo/), full [docs](https://faserf.github.io/hassio-addons/docs/addons/), and catalog at [fabiseitz.de/ha](https://fabiseitz.de/ha).
 
 ## 🧭 Quick Links
 
 | | | | |
 | :--- | :--- | :--- | :--- |
-| [📖 Docs](https://github.com/apps/faserf-hermes-agent) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/hassio-addons/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+| [🌐 Website](https://faserf.github.io/hassio-addons/) | [🧩 Interactive App Store](https://faserf.github.io/hassio-addons/demo/) | [📖 Add-on Docs](https://faserf.github.io/hassio-addons/docs/addons/) | [🏠 All HA Projects](https://fabiseitz.de/ha) |
+| [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/hassio-addons/issues) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) |
 <!-- readme:header-end -->
 
 <!-- readme:auto-start -->

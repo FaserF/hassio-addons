@@ -1,0 +1,38 @@
+name: Deploy Website
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - ".website.yml"
+      - "README.md"
+      - "SECURITY.md"
+      - "docs/**"
+      - "demo/**"
+      - "scripts/generate_addons_site_data.mjs"
+      - "scripts/addons_site/**"
+      - "*/config.yaml"
+      - "*/DOCS.md"
+      - "*/README.md"
+      - ".github/workflows/deploy_website.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  website:
+    uses: FaserF/repo-template/.github/workflows/reusable-website.yml@main
+    with:
+      deploy_target: github-pages
+      config_path: .website.yml
+      live_url: "https://faserf.github.io/hassio-addons/"
+      node_version: "24"
+    secrets:
+      LEGAL_IMPRESSUM_ADDRESS: ${{ secrets.LEGAL_IMPRESSUM_ADDRESS }}
