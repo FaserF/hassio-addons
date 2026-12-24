@@ -230,3 +230,39 @@ configuration:
   mcp_read_only:
     name: MCP-Schreibschutzmodus
     description: Blendet schreibende MCP-Tools aus und blockiert sie bei Aktivierung.
+  enable_ssh_config_map:
+    name: SSH-Konfigurationszuordnung aktivieren
+    description: Bindet SSH-Konfigurationseinträge und Schlüssel aus dem Quellverzeichnis in den Container ein.
+  ssh_config_source_dir:
+    name: SSH-Konfigurations-Quellverzeichnis
+    description: Host-Verzeichnis mit SSH-Konfigurationsdateien für die Einbindung in den Container.
+  ssh_map_keys:
+    name: SSH-Schlüssel zuordnen
+    description: Bindet auch private/öffentliche SSH-Schlüssel aus dem Quellverzeichnis ein.
+  vector_query_enabled:
+    name: Vektor-Speicher-Abfrage aktivieren
+    description: Aktiviert semantische Vektor-Speicher-Abfragen gegen PostgreSQL pgvector.
+  vector_sync_enabled:
+    name: Vektor-Speicher-Synchronisation aktivieren
+    description: Synchronisiert Gesprächserinnerungen automatisch nach PostgreSQL pgvector.
+  vector_learn_lessons:
+    name: Lektionen im Vektor-Speicher lernen
+    description: Speichert dauerhafte Lektionen und Fehlerbehebungen in PostgreSQL pgvector.
+  vector_pg_host:
+    name: Vektor-PostgreSQL-Host
+    description: Hostname oder IP des PostgreSQL-pgvector-Datenbankservers.
+  vector_pg_port:
+    name: Vektor-PostgreSQL-Port
+    description: TCP-Port des PostgreSQL-pgvector-Datenbankservers.
+  vector_pg_database:
+    name: Vektor-PostgreSQL-Datenbank
+    description: Datenbankname für den Vektor-Speicher.
+  vector_pg_user:
+    name: Vektor-PostgreSQL-Benutzer
+    description: Datenbankbenutzer für den Vektor-Speicher.
+  vector_pg_password:
+    name: Vektor-PostgreSQL-Passwort
+    description: Datenbankpasswort für den Vektor-Speicher.
+  vector_embed_url:
+    name: Vektor-Embedding-URL
+    description: HTTP-Endpunkt-URL zur Berechnung von Text-Embeddings.

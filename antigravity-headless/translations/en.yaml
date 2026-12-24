@@ -230,3 +230,39 @@ configuration:
   mcp_read_only:
     name: MCP Read-Only Mode
     description: When enabled, hides and rejects all mutating MCP tools.
+  enable_ssh_config_map:
+    name: Enable SSH Config Mapping
+    description: Map SSH config entries and keys from the configured source directory into the container.
+  ssh_config_source_dir:
+    name: SSH Config Source Directory
+    description: Host directory containing SSH config files to map into the container.
+  ssh_map_keys:
+    name: Map SSH Keys
+    description: Also map private/public SSH keys from the configured source directory.
+  vector_query_enabled:
+    name: Enable Vector Memory Query
+    description: Enable semantic vector memory queries against PostgreSQL pgvector.
+  vector_sync_enabled:
+    name: Enable Vector Memory Sync
+    description: Automatically sync conversation memories into PostgreSQL pgvector.
+  vector_learn_lessons:
+    name: Learn Lessons into Vector Memory
+    description: Store durable lessons and error fixes in PostgreSQL pgvector.
+  vector_pg_host:
+    name: Vector PostgreSQL Host
+    description: Hostname or IP of the PostgreSQL pgvector database server.
+  vector_pg_port:
+    name: Vector PostgreSQL Port
+    description: TCP port of the PostgreSQL pgvector database server.
+  vector_pg_database:
+    name: Vector PostgreSQL Database
+    description: Database name used for vector memory storage.
+  vector_pg_user:
+    name: Vector PostgreSQL User
+    description: Database user for vector memory storage.
+  vector_pg_password:
+    name: Vector PostgreSQL Password
+    description: Database password for vector memory storage.
+  vector_embed_url:
+    name: Vector Embedding URL
+    description: HTTP endpoint URL used to compute text embeddings.
