@@ -117,6 +117,20 @@ def record_peer_snapshot(snapshot: dict[str, Any]) -> None:
             merge_peer_events(peer_events)
         except ImportError:
             LOG.debug("account_events unavailable; peer events kept in memory only")
+    peer_fam = snapshot.get("family_config")
+    if isinstance(peer_fam, dict) and isinstance(peer_fam.get("groups"), dict):
+        try:
+            from agy_quota_probe import load_family_config, save_family_config
+
+            local_fam = load_family_config()
+            if float(peer_fam.get("updated_at") or 0.0) > float(local_fam.get("updated_at") or 0.0):
+                save_family_config(
+                    peer_fam["groups"],
+                    peer_fam.get("unlinked") if isinstance(peer_fam.get("unlinked"), list) else [],
+                    updated_at=float(peer_fam.get("updated_at") or 0.0),
+                )
+        except ImportError:
+            LOG.debug("agy_quota_probe unavailable; family_config sync skipped")
 
 
 def _get_primary_node() -> str:
@@ -183,6 +197,13 @@ def sync_with_peers(local_state: dict[str, Any]) -> dict[str, Any]:
             from account_events import list_account_events
 
             outbound["account_events"] = list_account_events(limit=40)
+        except ImportError:
+            pass
+    if "family_config" not in outbound:
+        try:
+            from agy_quota_probe import load_family_config
+
+            outbound["family_config"] = load_family_config()
         except ImportError:
             pass
     payload = json.dumps(outbound).encode("utf-8")
@@ -262,6 +283,9 @@ def select_best_account(
             continue
         if str(q.get("token_status") or "") in ("expired_no_refresh", "corrupt"):
             skipped_reasons[em] = str(q.get("token_status"))
+            continue
+        if bool(q.get("stale", False)):
+            skipped_reasons[em] = "stale_quota"
             continue
         rem_5h = q.get("gemini_rem")
         rem_wk = q.get("gemini_weekly_rem")

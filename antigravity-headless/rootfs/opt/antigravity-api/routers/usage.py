@@ -30,8 +30,26 @@ _USAGE_CACHE_VAL: dict[str, Any] | None = None
 _USAGE_REFRESH_TASK: asyncio.Task[None] | None = None
 
 
+_PRESET_LABELS_EN = {
+    "今日": "Today",
+    "近 5 小时": "Last 5 hours",
+    "近 24 小时": "Last 24 hours",
+    "本周": "This week",
+    "近 7 天": "Last 7 days",
+    "近 14 天": "Last 14 days",
+    "近 30 天": "Last 30 days",
+    "当前周期": "Current cycle",
+    "全部时间": "All time",
+}
+
+
+def _clean_preset_label(raw_label: Any) -> str:
+    txt = str(raw_label or "").strip()
+    return _PRESET_LABELS_EN.get(txt, txt)
+
+
 def _normalize_period_bucket(raw: Any) -> dict[str, Any]:
-    """Flatten usage-monitor period buckets (camelCase / nested account/session) to snake_case."""
+    """Flatten usage-monitor period buckets (camelCase / nested account/session) to compact snake_case."""
     if not isinstance(raw, dict):
         return {}
     acct = raw.get("account") if isinstance(raw.get("account"), dict) else {}
@@ -45,37 +63,34 @@ def _normalize_period_bucket(raw: Any) -> dict[str, Any]:
                     return val
         return default
 
-    total_tokens = int(_pick("total_tokens", "totalTokens", "tokens", default=0) or 0)
-    input_tokens = int(_pick("input_tokens", "inputTokens", default=0) or 0)
-    output_tokens = int(_pick("output_tokens", "outputTokens", default=0) or 0)
-    cached_tokens = int(_pick("cached_tokens", "cachedTokens", "cacheReadTokens", "cachedInputTokens", default=0) or 0)
-    cost_usd = round(float(_pick("cost_usd", "costUsd", "cost", default=0.0) or 0.0), 4)
-    requests = int(_pick("requests", "calls", "requestCount", default=0) or 0)
-    sessions = int(_pick("sessions", "conversationsCount", "conversations", "sessionCount", default=0) or 0)
     return {
-        **raw,
-        "total_tokens": total_tokens,
-        "input_tokens": input_tokens,
-        "output_tokens": output_tokens,
-        "cached_tokens": cached_tokens,
-        "cost_usd": cost_usd,
-        "requests": requests,
-        "sessions": sessions,
+        "label": _clean_preset_label(raw.get("label")),
+        "total_tokens": int(_pick("total_tokens", "totalTokens", "tokens", default=0) or 0),
+        "input_tokens": int(_pick("input_tokens", "inputTokens", default=0) or 0),
+        "output_tokens": int(_pick("output_tokens", "outputTokens", default=0) or 0),
+        "cached_tokens": int(_pick("cached_tokens", "cachedTokens", "cacheReadTokens", "cachedInputTokens", default=0) or 0),
+        "cost_usd": round(float(_pick("cost_usd", "costUsd", "cost", default=0.0) or 0.0), 4),
+        "requests": int(_pick("requests", "calls", "requestCount", default=0) or 0),
+        "sessions": int(_pick("sessions", "conversationsCount", "conversations", "sessionCount", default=0) or 0),
     }
 
 
 def _normalize_subagent_stats(raw: Any) -> dict[str, Any]:
-    """Ensure subagent_stats is always a dict (never a list)."""
-    if isinstance(raw, dict):
-        return raw
-    if isinstance(raw, list):
-        out: dict[str, Any] = {}
-        for idx, item in enumerate(raw):
-            if isinstance(item, dict):
-                key = str(item.get("name") or item.get("source") or item.get("id") or f"item_{idx}")
-                out[key] = item
-        return out
-    return {}
+    """Return compact dict summary of subagent/source stats (no bloated nested arrays)."""
+    items = raw.items() if isinstance(raw, dict) else (
+        ((str(x.get("name") or x.get("source") or f"item_{i}"), x) for i, x in enumerate(raw))
+        if isinstance(raw, list)
+        else ()
+    )
+    out: dict[str, Any] = {}
+    for key, val in items:
+        if isinstance(val, dict):
+            out[str(key)] = {
+                "calls": int(val.get("calls") or 0),
+                "total_tokens": int(val.get("totalTokens") or val.get("total_tokens") or 0),
+                "cost_usd": round(float(val.get("costUsd") or val.get("cost_usd") or 0.0), 4),
+            }
+    return out
 
 
 def _cli_usage_script() -> Path:
@@ -157,8 +172,11 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
             continue
         norm_models.append(
             {
-                **m,
                 "name": m.get("name") or m.get("label") or m.get("model") or m.get("shortName") or "unknown",
+                "calls": int(m.get("calls") or m.get("turns") or 0),
+                "total_tokens": int(m.get("totalTokens") or m.get("total_tokens") or 0),
+                "cost_usd": round(float(m.get("costUsd") or m.get("cost_usd") or 0.0), 4),
+                "cache_hit_pct": m.get("cacheHitPct") if m.get("cacheHitPct") is not None else m.get("cache_hit_pct"),
             }
         )
 
@@ -243,11 +261,16 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
             continue
         projects.append(
             {
-                **p,
                 "name": p.get("name") or p.get("project") or p.get("workspace") or p.get("label") or "CLI Project",
+                "calls": int(p.get("calls") or p.get("count") or 0),
+                "sessions": int(p.get("sessionCount") or p.get("sessions") or 0),
+                "total_tokens": int(p.get("totalTokens") or p.get("total_tokens") or 0),
+                "cost_usd": round(float(p.get("costUsd") or p.get("cost_usd") or 0.0), 4),
             }
         )
 
+    u7d = _normalize_period_bucket(raw.get("last7d") or raw.get("usage_7d") or presets.get("7d") or presets.get("week") or {})
+    u30d = _normalize_period_bucket(raw.get("last30d") or raw.get("usage_30d") or presets.get("30d") or presets.get("month") or {})
     return {
         "available": True,
         "tps": tps,
@@ -255,24 +278,18 @@ def normalize_usage_summary(raw: dict[str, Any] | None) -> dict[str, Any]:
         "cache_hit_rate_pct": cache_hit,
         "context_usage_pct": ctx_pct,
         "today_tokens": int(today.get("totalTokens") or today.get("tokens") or raw.get("today_tokens") or 0),
-        "today_cost_usd": round(
-            float(today.get("costUsd") or today.get("cost") or raw.get("today_cost_usd") or 0.0), 4
-        ),
-        "usage_7d": _normalize_period_bucket(
-            raw.get("last7d") or raw.get("usage_7d") or presets.get("7d") or presets.get("week") or {}
-        ),
-        "usage_30d": _normalize_period_bucket(
-            raw.get("last30d") or raw.get("usage_30d") or presets.get("30d") or presets.get("month") or {}
-        ),
-        "top_models": norm_models[:10],
-        "top_projects": projects[:10],
+        "today_cost_usd": round(float(today.get("costUsd") or today.get("cost") or raw.get("today_cost_usd") or 0.0), 4),
+        "cost_30d_usd": round(float(u30d.get("cost_usd") or raw.get("cost_30d_usd") or 0.0), 4),
+        "usage_7d": u7d,
+        "usage_30d": u30d,
+        "top_models": norm_models[:5],
+        "top_projects": projects[:5],
         "subagent_stats": _normalize_subagent_stats(
             raw.get("subagents") or raw.get("subagent_stats") or consumption.get("sourcesBreakdown") or {}
         ),
         "active_session_tokens": int(
             ctx.get("totalTokens") or active_conv.get("totalTokens") or raw.get("active_session_tokens") or 0
         ),
-        "raw": raw,
     }
 
 

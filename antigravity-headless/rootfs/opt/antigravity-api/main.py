@@ -213,22 +213,42 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         needs_switch = bool(state.get("quota_exhausted")) or low_5h or low_wk or not state.get("tos_healthy", True)
         if not needs_switch:
             return
-        # Allow HA central coordinator 5 minutes to orchestrate before local fallback kicks in.
-        if ha_age is not None and float(ha_age) < 300.0:
+        # Allow HA central coordinator 60 seconds to explicitly claim/switch before local fallback kicks in.
+        if ha_age is not None and float(ha_age) < 60.0:
             return
-        selection = await asyncio.to_thread(
-            select_best_account,
-            list(state.get("accounts") or []),
-            dict(state.get("account_quotas") or {}),
-            cur or None,
-        )
-        target = selection.get("recommended")
-        if not target or (cur and str(target).lower() == cur.lower()):
+        from quota_service import probe_single_account
+
+        quotas_map = dict(state.get("account_quotas") or {})
+        accounts_list = list(state.get("accounts") or [])
+        target: str | None = None
+        selection: dict[str, Any] = {}
+        for _attempt in range(3):
+            selection = await asyncio.to_thread(select_best_account, accounts_list, quotas_map, cur or None)
+            cand = selection.get("recommended")
+            if not cand or (cur and str(cand).lower() == cur.lower()):
+                return
+            probed = await asyncio.to_thread(probe_single_account, str(cand), force=True)
+            if isinstance(probed, dict):
+                quotas_map[str(cand)] = probed
+                p5 = probed.get("gemini_rem")
+                pw = probed.get("gemini_weekly_rem")
+                p_bad = (
+                    probed.get("tos_healthy") is False
+                    or bool(probed.get("quota_exhausted"))
+                    or (isinstance(p5, (int, float)) and float(p5) <= 0.05)
+                    or (isinstance(pw, (int, float)) and float(pw) <= 0.02)
+                )
+                if p_bad:
+                    logger.info("Pre-switch probe rejected %s (exhausted/ToS); trying next candidate", cand)
+                    continue
+            target = str(cand)
+            break
+        if not target:
             return
-        res = await asyncio.to_thread(switch_active_account, str(target))
+        res = await asyncio.to_thread(switch_active_account, target)
         if res.get("ok"):
             reason = f"local_fallback_{selection.get('decision_reason') or 'auto'}"
-            record_local_switch(cur or None, str(target), reason, "switched")
+            record_local_switch(cur or None, target, reason, "switched")
             if getattr(acp_client, "connected", False):
                 await acp_client.restart()
             await asyncio.to_thread(_restart_remote_control_with_name, _get_remote_name(), True)
@@ -279,8 +299,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         res = await asyncio.to_thread(sync_repo_template_agy)
         await broadcast({"type": "repo_template_sync", "data": res})
 
+    async def _usage_warmup() -> None:
+        try:
+            from routers.usage import get_cached_usage_summary
+
+            await get_cached_usage_summary(http_client)
+        except Exception as exc:
+            logger.debug("Usage summary warmup deferred: %s", exc)
+
     tasks = [
         asyncio.create_task(_acp_warmup()),
+        asyncio.create_task(_usage_warmup()),
         asyncio.create_task(_supervised_loop("scrum_tick", 15.0, scrum_orchestrator.tick, stop_event)),
         asyncio.create_task(_supervised_loop("proactive_tick", 30.0, proactive_engine.run_due_routines, stop_event)),
         asyncio.create_task(_supervised_loop("quota_probe", 120.0, _quota_probe_tick, stop_event)),

@@ -17,7 +17,6 @@ from typing import Any
 from account_switcher import logout_active_account_impl, switch_active_account_impl
 from agy_quota_probe import (
     extract_quota_buckets,
-    probe_oauth_cloudcode,
     reconcile_family_accounts,
 )
 from config import ACCOUNTS_DIR, OAUTH_FILE
@@ -50,6 +49,7 @@ __all__ = [
     "list_accounts",
     "logout_active_account",
     "probe_all_accounts_quota",
+    "probe_single_account",
     "rank_accounts",
     "refresh_cache_from_disk",
     "switch_active_account",
@@ -188,7 +188,7 @@ def _refresh_local_token_file(oauth_data: dict[str, Any], email: str, is_active:
     )
 
 
-def _run_agy_usage_json(oauth_data: dict[str, Any]) -> dict[str, Any] | None:
+def _run_agy_usage_json(oauth_data: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[str, Any]]:
     return run_agy_usage_json(oauth_data)
 
 
@@ -228,22 +228,34 @@ def _probe_account_payload(
     if not force and cached and (now - cached[0]) < _QUOTA_CACHE_TTL:
         return {**cached[1], **tok_health}
 
-    usage = _run_agy_usage_json(oauth_data)
+    raw_usage_res = _run_agy_usage_json(oauth_data)
+    if isinstance(raw_usage_res, tuple):
+        usage, cli_err = raw_usage_res
+    else:
+        usage, cli_err = raw_usage_res, {}
     buckets = extract_quota_buckets(usage) if isinstance(usage, dict) else {}
-    if not buckets or buckets.get("gemini_rem") is None:
-        cloud = probe_oauth_cloudcode(oauth_data)
-        if isinstance(cloud, dict) and cloud:
-            cc_buckets = extract_quota_buckets(cloud)
-            for k, v in {**cloud, **cc_buckets}.items():
-                if k not in buckets or buckets[k] is None:
-                    buckets[k] = v
+    if isinstance(cli_err, dict) and cli_err:
+        for k, v in cli_err.items():
+            buckets[k] = v
 
     if not buckets and prev_info:
         # Preserve last known quota on timeout/transient CLI failure rather than wiping data.
         return {**prev_info, **tok_health, "stale": True}
 
-    tos_ok = bool(buckets.get("tos_healthy", True))
-    tos_status = str(buckets.get("tos_status") or ("ok" if tos_ok else "violation"))
+    if buckets.get("tos_healthy") is False:
+        tos_ok = False
+        tos_status = str(buckets.get("tos_status") or "tos_violation")
+        with _CACHE_LOCK:
+            _TOS_CACHE[email] = (now, (tos_ok, tos_status))
+    elif isinstance(usage, dict) and (buckets.get("gemini_rem") is not None or buckets.get("gemini_weekly_rem") is not None):
+        tos_ok = True
+        tos_status = str(buckets.get("tos_status") or "ok")
+        with _CACHE_LOCK:
+            _TOS_CACHE[email] = (now, (tos_ok, tos_status))
+    else:
+        tos_ok = bool(buckets.get("tos_healthy", prev_info.get("tos_healthy", True)))
+        tos_status = str(buckets.get("tos_status") or prev_info.get("tos_status") or ("ok" if tos_ok else "violation"))
+
     g_rem = buckets.get("gemini_rem")
     g_wk = buckets.get("gemini_weekly_rem")
     if isinstance(g_rem, (int, float)) and float(g_rem) <= 0.01:
@@ -255,7 +267,7 @@ def _probe_account_payload(
         isinstance(g_rem, (int, float)) and float(g_rem) <= 0.01
     )
 
-    if tos_ok and (force or (isinstance(g_rem, (int, float)) and float(g_rem) > 0.01)):
+    if tos_ok and tos_status not in ("ok", "rate_limited") and (force or (isinstance(g_rem, (int, float)) and float(g_rem) > 0.01)):
         tos_ok, tos_status = _probe_tos_via_cli(oauth_data, email, force=force)
 
     sub_label = buckets.get("subscription") or prev_info.get("subscription")
@@ -462,6 +474,21 @@ def probe_all_accounts_quota(*, force: bool = False, max_accounts_per_tick: int 
     _LAST_PROBE_ISO = datetime.now(UTC).isoformat()
     _persist_cache()
     return _assemble_snapshot(active_email, accounts, account_quotas, _LAST_PROBE_ISO, cache_warm=True)
+
+
+def probe_single_account(email: str, *, force: bool = True) -> dict[str, Any] | None:
+    """Force-probe a single account locally (e.g. before auto-switching onto it)."""
+    target = str(email or "").strip()
+    if not target:
+        return None
+    refresh_cache_from_disk(force=not _CACHE_LOADED)
+    files = _account_files_map()
+    if target not in files:
+        return None
+    oauth_data, mtime = files[target]
+    info = _probe_account_payload(oauth_data, target, force=force, is_active=False, file_mtime=mtime)
+    _persist_cache()
+    return _present_account(info)
 
 
 def switch_active_account(email: str) -> dict[str, Any]:

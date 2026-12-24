@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.5 (2026-12-24)
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Fix passive zero-token ToS/auth/rate-limit detection by parsing `agy usage --json` stderr/exit codes/`ineligibleTiers` instead of returning a hardcoded `ok` status, and remove the direct CloudCode probe fallback.
+- **antigravity-headless:** Fix auto-switch deadlock where passive `GET /status` polls reset `last_ha_control_ts`; reduce local fallback grace to `60s` and pre-switch-probe candidate accounts before switching.
+- **antigravity-headless:** Clear stale `family_*` labels and obsolete reset timestamps (`None` overwrites on fresh probes); switch family reconciliation to freshest-timestamp wins and sync `/data/family_groups.json` across cluster peers.
+- **antigravity-headless:** Normalize usage-monitor preset labels to English, populate `cost_30d_usd` from `usage_30d.cost_usd`, warm usage summary on startup, and trim `top_models`/`top_projects`/`subagent_stats` payloads.
+
 ## 1.5.4 (2026-12-24)
 
 ### ✨ New Features

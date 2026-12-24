@@ -121,7 +121,7 @@ def _schedule_cli_version_refresh() -> None:
 async def _collect_status_payload(request: Request) -> dict[str, Any]:
     """Assemble full node status, quota, CLI version, watchdog, and SDK availability."""
     global _LAST_QUOTAS, _LAST_USAGE
-    if str(request.headers.get("X-Agy-Coordinator") or "").lower() == "ha":
+    if str(request.headers.get("X-Agy-Auto-Switch-Claim") or "").lower() == "true":
         record_ha_control_heartbeat()
     acp = request.app.state.acp_client
     sdk = request.app.state.sdk_runner
@@ -192,6 +192,7 @@ async def _collect_status_payload(request: Request) -> dict[str, Any]:
         "context_tokens_used": int(usage.get("context_tokens_used") or 0),
         "context_limit": int(usage.get("context_limit") or 0),
         "cost_today_usd": float(usage.get("today_cost_usd") or 0.0),
+        "cost_30d_usd": float(usage.get("cost_30d_usd") or 0.0),
         "usage_7d": usage.get("usage_7d") if isinstance(usage.get("usage_7d"), dict) else {},
         "usage_30d": usage.get("usage_30d") if isinstance(usage.get("usage_30d"), dict) else {},
         "subagent_stats": usage.get("subagent_stats") if isinstance(usage.get("subagent_stats"), dict) else {},
@@ -292,7 +293,7 @@ async def accounts_quotas(request: Request, force: int = 0) -> dict[str, Any]:
 @router.post("/api/accounts/switch")
 async def api_switch_account(request: Request) -> JSONResponse:
     global _LAST_QUOTAS
-    if str(request.headers.get("X-Agy-Coordinator") or "").lower() == "ha":
+    if str(request.headers.get("X-Agy-Auto-Switch-Claim") or "").lower() == "true":
         record_ha_control_heartbeat()
     try:
         body = await request.json()

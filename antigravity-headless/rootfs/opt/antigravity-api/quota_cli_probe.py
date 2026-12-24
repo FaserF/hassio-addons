@@ -87,11 +87,17 @@ def refresh_local_token_file(
     return oauth_data
 
 
-def run_agy_usage_json(oauth_data: dict[str, Any]) -> dict[str, Any] | None:
-    """Run `agy usage --json` in an isolated temporary HOME for the given OAuth payload."""
+def run_agy_usage_json(
+    oauth_data: dict[str, Any],
+) -> tuple[dict[str, Any] | None, dict[str, Any]]:
+    """Run `agy usage --json` in an isolated temporary HOME and return (payload, cli_error)."""
     agy_bin = resolve_unpatched_agy_bin()
     if not agy_bin:
-        return None
+        return None, {}
+    try:
+        from agy_quota_probe import detect_cli_tos_error
+    except ImportError:
+        detect_cli_tos_error = None  # type: ignore[assignment]
     try:
         with tempfile.TemporaryDirectory(prefix="agy_usage_") as tmp_home:
             cli_dir = Path(tmp_home) / ".gemini" / "antigravity-cli"
@@ -107,12 +113,29 @@ def run_agy_usage_json(oauth_data: dict[str, Any]) -> dict[str, Any] | None:
                 timeout=35,
                 check=False,
             )
+            cli_err: dict[str, Any] = {}
+            if callable(detect_cli_tos_error):
+                cli_err = detect_cli_tos_error(proc.returncode, proc.stdout or "", proc.stderr or "")
             if proc.returncode == 0 and proc.stdout.strip():
-                data = json.loads(proc.stdout)
-                return data if isinstance(data, dict) else None
+                try:
+                    data = json.loads(proc.stdout)
+                except json.JSONDecodeError as exc:
+                    logger.debug("agy usage --json returned invalid JSON: %s", exc)
+                    return None, cli_err
+                if isinstance(data, dict):
+                    return data, cli_err
+            if cli_err:
+                logger.info(
+                    "Passive CLI usage probe detected status=%s (rc=%s)",
+                    cli_err.get("tos_status"),
+                    proc.returncode,
+                )
+            elif proc.returncode != 0:
+                logger.debug("agy usage --json failed (rc=%s): %s", proc.returncode, (proc.stderr or "")[:200])
+            return None, cli_err
     except Exception as exc:
         logger.debug("agy usage --json failed: %s", exc)
-    return None
+    return None, {}
 
 
 def probe_tos_via_cli(
@@ -124,13 +147,10 @@ def probe_tos_via_cli(
     ttl_seconds: float,
     force: bool = False,
 ) -> tuple[bool, str]:
-    """Return cached local ToS status without invoking `agy -p ok` (zero-token policy)."""
+    """Return last passively observed ToS/auth status without invoking `agy -p ok` (zero-token policy)."""
     now = time.time()
     with cache_lock:
         cached = tos_cache.get(email)
     if cached and (now - cached[0]) < ttl_seconds:
         return cached[1]
-    res = (True, "ok")
-    with cache_lock:
-        tos_cache[email] = (now, res)
-    return res
+    return (True, "unknown")

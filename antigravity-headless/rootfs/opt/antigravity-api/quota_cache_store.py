@@ -17,6 +17,16 @@ _LOCK = threading.Lock()
 _LOCAL_TOKEN_KEYS = frozenset(
     {"token_status", "token_expires_at", "token_expiry_ts", "has_refresh_token", "token_updated_at"}
 )
+_CLEARABLE_ON_FRESH = frozenset(
+    {
+        "gemini_reset",
+        "claude_reset",
+        "gemini_weekly_reset",
+        "claude_weekly_reset",
+        "family_group",
+        "tos_source_account",
+    }
+)
 
 
 def _cache_path() -> Path:
@@ -126,10 +136,13 @@ def merge_peer_quotas(
         if inc_ts <= prev_ts:
             continue
         updated = dict(existing)
+        incoming_fresh = not bool(incoming.get("stale", False))
         for k, v in incoming.items():
             if k in _LOCAL_TOKEN_KEYS:
                 continue
             if v is None and updated.get(k) is not None:
+                if incoming_fresh and k in _CLEARABLE_ON_FRESH:
+                    updated[k] = None
                 continue
             updated[k] = v
         updated["email"] = em
