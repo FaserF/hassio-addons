@@ -22,6 +22,7 @@ Resolve one stable target, run two independent assessments, synthesize a design 
    ```
 
    Pass the resolved target directly to later commands and never hand-write a slug; if this exits non-zero, skip persistence and trend for this run and continue the critique.
+
 3. **Read `.impeccable/critique/ignore.md`** if present and silently drop matching findings. It is the only prior-run input the review and its scores consume.
 
 ### Assessment Orchestration
@@ -183,6 +184,7 @@ Save the report to `.impeccable/critique/` so `/impeccable polish` can inherit i
    ```
 
    Use the observed `<title>` or first h1 for `title`, omit N/A heuristics, set `max_score` to the applicable maximum, and count `p*_count` from All Findings. For local files the helper records an exact content fingerprint so polish detects edits. Leave the saved file open on disk (polish closes it). Echo any `Saved to Impeccable: <link>`, `Not saved to Impeccable: <reason>`, or the Pro history line (including detect's `savedTo`) word for word; `REPORTS OFF:` skips trend reading.
+
 3. Delete both temp files regardless of outcome (report `temp-file cleanup failed: <reason>` if deletion fails, without blocking).
 4. **Read the trend** for context:
 
@@ -191,6 +193,7 @@ Save the report to `.impeccable/critique/` so `/impeccable polish` can inherit i
    ```
 
    Append one human-readable line before the questions (never dump helper JSON):
+
    > **Trend for `<slug>` (last 5 runs): 24 → 28 → 32 → 29 → 32 (out of 40)**
    > Wrote `.impeccable/critique/<filename>`.
    > When entries have different `max_score` values (missing counts as 40), print each denominator (`24/32 → 30/40`) and note the heuristic sets differed. On the first run, say `"First run for this target, no trend yet."` Persistence errors never block closing the run.
