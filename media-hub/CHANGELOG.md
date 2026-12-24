@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.3 (2026-12-24)
+
+### 📌 Release Note
+- Route /api/v1/extensions/ to media_hub and bundle latest smarthome-launcher-hub (v0.5.6)
+
 ## 2.0.2 (2026-12-24)
 
 ### 🐛 Bug Fixes
