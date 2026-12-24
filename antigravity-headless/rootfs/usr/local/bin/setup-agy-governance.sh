@@ -191,3 +191,31 @@ install_faserf_memory_plugin() {
 	echo "[governance] Updated faserf-agy-memory plugin -> ${mem_dst}"
 }
 install_faserf_memory_plugin || echo "[governance] faserf-agy-memory release not yet published; skipping."
+
+# 4. FaserF AGY Offload Plugin (enabled by default; opt-out via AGY_FASERF_OFFLOAD=false)
+OFFLOAD_DIR="${GEMINI_DIR}/config/plugins/faserf-agy-offload"
+ENABLE_OFFLOAD="${AGY_FASERF_OFFLOAD:-true}"
+
+install_faserf_offload() {
+	local tmp_dir tar_url
+	tmp_dir="$(mktemp -d)"
+	trap 'rm -rf "$tmp_dir"' RETURN
+	tar_url="https://github.com/${THEME_REPO}/archive/refs/heads/main.tar.gz"
+	curl -fsSL --max-time 45 "$tar_url" -o "${tmp_dir}/repo-template.tar.gz" || return 1
+	mkdir -p "${tmp_dir}/extract"
+	tar -xzf "${tmp_dir}/repo-template.tar.gz" -C "${tmp_dir}/extract" --strip-components=1 --wildcards "*/packages/faserf-agy-offload/*" || return 1
+	if [ -f "${tmp_dir}/extract/packages/faserf-agy-offload/plugin.json" ]; then
+		rm -rf "${OFFLOAD_DIR}"
+		mkdir -p "${OFFLOAD_DIR}"
+		cp -Rf "${tmp_dir}/extract/packages/faserf-agy-offload/." "${OFFLOAD_DIR}/"
+		echo "[governance] Installed faserf-agy-offload plugin -> ${OFFLOAD_DIR}"
+		return 0
+	fi
+	return 1
+}
+
+if [ "${ENABLE_OFFLOAD}" = "true" ]; then
+	install_faserf_offload || echo "[governance] Warning: faserf-agy-offload install skipped (offline or unavailable)."
+else
+	echo "[governance] faserf-agy-offload opted out (AGY_FASERF_OFFLOAD=false)."
+fi
