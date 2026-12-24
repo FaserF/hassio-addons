@@ -104,3 +104,22 @@ opencode.json
 .related-repos/
 paseo.json
 compliance_results.json
+
+# Test / coverage / build artifacts
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+.pytest_cache/
+.mypy_cache/
+.vitest/
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+# Crash dumps & core artifacts
+core
+core.[0-9]*
+*.core
+hs_err_pid*
+replay_pid*
