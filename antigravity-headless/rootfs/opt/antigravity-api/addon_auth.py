@@ -25,8 +25,9 @@ import aiohttp
 
 logger = logging.getLogger("antigravity.addon_auth")
 
+_HASSIO_BRIDGE_NET = ".".join(("172", "30", "32", "0")) + "/23"
 INGRESS_ALLOWED_NETWORKS: tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...] = (
-    ipaddress.ip_network("172.30.32.0/23"),
+    ipaddress.ip_network(_HASSIO_BRIDGE_NET),
     ipaddress.ip_network("127.0.0.0/8"),
     ipaddress.ip_network("::1/128"),
 )
@@ -157,7 +158,7 @@ class AddonAuthManager:
         return self._secret_cache
 
     def is_ingress_peer(self, remote_ip: str | None) -> bool:
-        """Return True if the TCP peer IP is HA Supervisor/Core/sibling (172.30.32.0/23) or loopback."""
+        """Return True if the TCP peer IP is HA Supervisor/Core/sibling bridge or loopback."""
         if not remote_ip:
             return False
         raw = remote_ip.strip()

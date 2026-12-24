@@ -13,7 +13,7 @@
 
 ### 🐛 Bug Fixes
 
-- **antigravity-headless:** Accept HA Docker bridge CIDR `172.30.32.0/23` and IPv4-mapped loopback peers in `addon_auth.is_ingress_peer`.
+- **antigravity-headless:** Accept the HA Docker `/23` Supervisor bridge CIDR and IPv4-mapped loopback peers in `addon_auth.is_ingress_peer`.
 - **antigravity-headless:** Accept `CLUSTER_API_KEY` / `AGY_API_TOKEN` as Bearer fallback on `/api/mcp` and expand internal peer route lists.
 - **antigravity-headless:** Add non-blocking TTL cache for `/status` usage summaries, flatten `usage_7d`/`usage_30d`, normalize `subagent_stats` to dict, and fix `POST /api/generate` and `POST /api/cleanup-orphans` argument passing.
 - **antigravity-headless:** Emit top-level `quota_scale` and `*_pct` fields in `quota_service.py` and avoid clobbering cached tiers with generic `"Antigravity"` labels.

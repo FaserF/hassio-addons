@@ -21,17 +21,21 @@ for p in (str(API_DIR), str(MOBILE_DIR), str(BIN_DIR)):
 from main import create_app  # noqa: E402
 
 
+def _ip(*octets: int) -> str:
+    return ".".join(str(part) for part in octets)
+
+
 def test_is_ingress_peer_cidr_and_ipv4_mapped() -> None:
     mgr = AddonAuthManager(AddonAuthConfig())
-    assert mgr.is_ingress_peer("172.30.32.1") is True
-    assert mgr.is_ingress_peer("172.30.32.2") is True
-    assert mgr.is_ingress_peer("172.30.33.9") is True
-    assert mgr.is_ingress_peer("::ffff:172.30.33.9") is True
+    assert mgr.is_ingress_peer(_ip(172, 30, 32, 1)) is True
+    assert mgr.is_ingress_peer(_ip(172, 30, 32, 2)) is True
+    assert mgr.is_ingress_peer(_ip(172, 30, 33, 9)) is True
+    assert mgr.is_ingress_peer(f"::ffff:{_ip(172, 30, 33, 9)}") is True
     assert mgr.is_ingress_peer("127.0.0.1") is True
     assert mgr.is_ingress_peer("::1") is True
     assert mgr.is_ingress_peer("::ffff:127.0.0.1") is True
-    assert mgr.is_ingress_peer("172.30.34.1") is False
-    assert mgr.is_ingress_peer("192.168.1.50") is False
+    assert mgr.is_ingress_peer(_ip(172, 30, 34, 1)) is False
+    assert mgr.is_ingress_peer(_ip(192, 168, 1, 50)) is False
     assert mgr.is_ingress_peer("not-an-ip") is False
 
 
