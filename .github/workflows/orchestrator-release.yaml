@@ -1,5 +1,4 @@
 ﻿name: Orchestrator Release
-# Unified release workflow: manual dispatch, auto-release after Renovate PRs, and repository dispatch.
 on:
   workflow_dispatch:
     inputs:
@@ -51,7 +50,6 @@ on:
       - master
     paths:
       - ".github/workflows/orchestrator-release.yaml"
-
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   AUTO_RELEASE_IGNORE: |
@@ -63,15 +61,12 @@ env:
     vaultwarden-dev
   SAFE_LABELS: dependencies automerge
   BLOCK_LABELS: breaking-change major no-release needs-review
-
 permissions:
   contents: write
   packages: write
   actions: write
   pull-requests: read
-
 jobs:
-  # DETECT: Determine which Apps need release
   detect:
     name: 🔍 Detect Release Targets
     if: |
@@ -112,8 +107,6 @@ jobs:
           EVENT_BEFORE: ${{ github.event.before }}
           EVENT_SHA: ${{ github.sha }}
         run: bash .github/scripts/release/detect-targets.sh
-
-  # VERIFY: Lint and test build before release
   verify:
     name: ✅ Verify ${{ matrix.App }}
     needs: detect
@@ -174,8 +167,6 @@ jobs:
           secrets: ${{ steps.upstream_token.outputs.token != '' && format('github_token={0}', steps.upstream_token.outputs.token) || '' }}
           cache-from: type=gha,scope=${{ matrix.App }}
           cache-to: type=gha,mode=max,scope=${{ matrix.App }},ignore-error=true
-
-  # RELEASE: Build & Push
   release:
     name: 🚀 Release ${{ matrix.App }}
     needs: [detect, verify]
@@ -444,8 +435,6 @@ jobs:
             echo "**Unsupported:** ${IS_UNSUPPORTED}"
             echo "**Time:** $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
           } >> "$GITHUB_STEP_SUMMARY"
-
-  # MONITOR: Check for failure threshold (3 failures) and cancel remaining jobs
   monitor-failures:
     name: ⚠️ Monitor Release Failures
     needs: [detect]
@@ -463,8 +452,6 @@ jobs:
           GH_REPOSITORY: ${{ github.repository }}
           GH_RUN_ID: ${{ github.run_id }}
         run: bash .github/scripts/release/monitor-failures.sh
-
-  # CLEANUP: Prune Docker Registry after "all" releases
   cleanup-registry:
     name: 🧹 Cleanup Docker Registry
     needs: [detect, release, monitor-failures]
@@ -497,8 +484,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.PAT || secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
-
-  # LIVE TEST: Verify released add-on compatibility against HA Dev (non-blocking)
   ha-dev-live-test:
     name: 🧪 HA Dev Live Test
     needs: [detect, release]
