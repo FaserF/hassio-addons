@@ -22,4 +22,4 @@ permissions:
 jobs:
   link-checker:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft != true
-    uses: FaserF/repo-template/.github/workflows/reusable-link-checker.yml@v8
+    uses: FaserF/repo-template/.github/workflows/reusable-link-checker.yml@v10

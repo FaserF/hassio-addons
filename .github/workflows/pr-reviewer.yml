@@ -21,5 +21,5 @@ permissions:
 jobs:
   review:
     if: github.event.action == 'review_requested' || github.event.pull_request.draft != true
-    uses: FaserF/repo-template/.github/workflows/reusable-pr-reviewer.yml@v8
+    uses: FaserF/repo-template/.github/workflows/reusable-pr-reviewer.yml@v10
     secrets: inherit
