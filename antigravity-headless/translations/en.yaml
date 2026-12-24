@@ -230,3 +230,39 @@ configuration:
   mcp_read_only:
     name: MCP Read-Only Mode
     description: When enabled, hides and rejects all mutating MCP tools.
+  enable_ssh_config_map:
+    name: Enable SSH Config Mapping
+    description: Opt-in mapping of an existing SSH config directory into the Antigravity environment.
+  ssh_config_source_dir:
+    name: SSH Config Source Directory
+    description: Source directory containing SSH configuration files to map when enabled.
+  ssh_map_keys:
+    name: Map SSH Keys
+    description: Also map private SSH keys from the configured source directory (read-only).
+  vector_sync_enabled:
+    name: Enable Vector Memory Sync
+    description: Opt-in sync of Antigravity chat sessions and artifacts into PostgreSQL pgvector.
+  vector_query_enabled:
+    name: Enable Vector Memory Queries
+    description: Enable semantic search queries against the PostgreSQL pgvector memory store.
+  vector_learn_lessons:
+    name: Learn Vector Memory Lessons
+    description: Allow agents to persist durable lessons into the PostgreSQL pgvector memory store.
+  vector_pg_host:
+    name: Vector PostgreSQL Host
+    description: Hostname or IP address of the PostgreSQL pgvector server.
+  vector_pg_port:
+    name: Vector PostgreSQL Port
+    description: TCP port of the PostgreSQL pgvector server.
+  vector_pg_user:
+    name: Vector PostgreSQL User
+    description: Username for authenticating with the PostgreSQL pgvector database.
+  vector_pg_password:
+    name: Vector PostgreSQL Password
+    description: Password for the PostgreSQL pgvector database user.
+  vector_pg_database:
+    name: Vector PostgreSQL Database
+    description: Database name used for PostgreSQL pgvector memory storage.
+  vector_embed_url:
+    name: Vector Embedding URL
+    description: Endpoint URL of the embedding service used to generate vector embeddings.
