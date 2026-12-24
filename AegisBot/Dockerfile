@@ -13,7 +13,7 @@ ENV APP_UNSUPPORTED="false"
 RUN apk add --no-cache curl tar jq bash
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-ARG AEGISBOT_VERSION="v0.1.2"
+ARG AEGISBOT_VERSION="v0.2.0"
 ARG REQUIRE_PREBUILT="false"
 
 COPY rootfs/usr/local/lib/aegisbot/install_frontend.sh /tmp/install_frontend.sh
