@@ -1,27 +1,43 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Map Home Assistant Add-on / Docker options into Antigravity CLI 1.5.32+ MDM governance,
-# FaserF Dark v2 theme plugin (opt-out via AGY_FASERF_THEME=false), and tokrim (tkr) hooks.
+# Map Home Assistant Add-on / Docker options into Antigravity MDM governance
+# and install the single unified `faserf-agy-suite` plugin (removing legacy duplicates).
 
 GEMINI_DIR="${AGY_GEMINI_DIR:-/root/.gemini}"
-PLUGIN_DIR="${GEMINI_DIR}/config/plugins/faserf-agy-theme"
+SUITE_DST="${GEMINI_DIR}/config/plugins/faserf-agy-suite"
 THEMES_DIR="${GEMINI_DIR}/antigravity-cli/themes"
 CLI_SETTINGS="${GEMINI_DIR}/antigravity-cli/settings.json"
 MDM_DIR="/etc/antigravity"
 MDM_FILE="${MDM_DIR}/managed_settings.json"
 
 # renovate: datasource=github-releases depName=FaserF/repo-template
-THEME_REPO="${FASERF_THEME_REPO:-FaserF/repo-template}"
+SUITE_REPO="${FASERF_SUITE_REPO:-${FASERF_THEME_REPO:-FaserF/repo-template}}"
+ENABLE_SUITE="${AGY_FASERF_SUITE:-true}"
 ENABLE_THEME="${AGY_FASERF_THEME:-true}"
+ENABLE_OFFLOAD="${AGY_FASERF_OFFLOAD:-true}"
+ENABLE_FLEET="${AGY_FASERF_FLEET:-true}"
+ENABLE_MEMORY="${AGY_VECTOR_QUERY_ENABLED:-true}"
+ENABLE_MEMORY_SYNC="${AGY_VECTOR_SYNC_ENABLED:-false}"
+ENABLE_OPTIMIZER="${AGY_PROMPT_OPTIMIZER_ENABLED:-false}"
+RELAY_MODE="${AGY_RELAY_MODE:-off}"
 ALLOW_TURBO="${AGY_ALLOW_TURBO:-false}"
 ENABLE_HOOKS="${AGY_ENABLE_SAFETY_HOOKS:-true}"
 EXEC_MODE="${AGY_DEFAULT_MODE:-auto}"
 WORK_DIR="${AGY_WORK_DIR:-/homeassistant}"
 
-# Read Home Assistant add-on option if available and env var not explicitly set
-if [ -z "${AGY_FASERF_THEME:-}" ] && [ -f /data/options.json ] && command -v jq >/dev/null 2>&1; then
-	ENABLE_THEME="$(jq -r 'if has("enable_faserf_theme") then (.enable_faserf_theme | tostring) else "true" end' /data/options.json 2>/dev/null || echo "true")"
+# Read Home Assistant add-on options when available
+if [ -f /data/options.json ] && command -v jq >/dev/null 2>&1; then
+	opt_bool() { jq -r --arg k "$1" --arg d "$2" 'if has($k) then (.[$k] | tostring) else $d end' /data/options.json 2>/dev/null || echo "$2"; }
+	opt_str()  { jq -r --arg k "$1" --arg d "$2" 'if has($k) and .[$k] != null then (.[$k] | tostring) else $d end' /data/options.json 2>/dev/null || echo "$2"; }
+	[ -z "${AGY_FASERF_SUITE:-}" ] && ENABLE_SUITE="$(opt_bool enable_agy_suite true)"
+	[ -z "${AGY_FASERF_THEME:-}" ] && ENABLE_THEME="$(opt_bool enable_faserf_theme true)"
+	[ -z "${AGY_FASERF_OFFLOAD:-}" ] && ENABLE_OFFLOAD="$(opt_bool enable_offload true)"
+	[ -z "${AGY_FASERF_FLEET:-}" ] && ENABLE_FLEET="$(opt_bool enable_fleet true)"
+	[ -z "${AGY_VECTOR_QUERY_ENABLED:-}" ] && ENABLE_MEMORY="$(opt_bool vector_query_enabled true)"
+	[ -z "${AGY_VECTOR_SYNC_ENABLED:-}" ] && ENABLE_MEMORY_SYNC="$(opt_bool vector_sync_enabled false)"
+	[ -z "${AGY_PROMPT_OPTIMIZER_ENABLED:-}" ] && ENABLE_OPTIMIZER="$(opt_bool enable_prompt_optimizer false)"
+	[ -z "${AGY_RELAY_MODE:-}" ] && RELAY_MODE="$(opt_str relay_mode off)"
 fi
 
 mkdir -p "${MDM_DIR}" "${THEMES_DIR}" "${GEMINI_DIR}/config/plugins"
@@ -41,203 +57,100 @@ jq -nc \
 	}' >"${MDM_FILE}"
 chmod 644 "${MDM_FILE}"
 
-# 2. FaserF Dark v2 Theme Plugin (enabled by default; opt-out via AGY_FASERF_THEME=false)
-install_faserf_theme() {
-	local tmp_dir rel_json zip_url sums_url expected actual
-	tmp_dir="$(mktemp -d)"
-	trap 'rm -rf "$tmp_dir"' RETURN
-	rel_json=""
-	if [ -f /usr/lib/bashio/faserf_github_api.sh ]; then
-		# shellcheck source=/dev/null
-		source /usr/lib/bashio/faserf_github_api.sh 2>/dev/null || true
+# 2. Remove all legacy duplicate plugin folders and retired skills
+for legacy_plugin in faserf-agy-memory agy-fleet faserf-agy-offload faserf-agy-theme; do
+	if [ -e "${GEMINI_DIR}/config/plugins/${legacy_plugin}" ]; then
+		rm -rf "${GEMINI_DIR}/config/plugins/${legacy_plugin}"
+		echo "[governance] Removed legacy plugin: ${legacy_plugin}"
 	fi
-	if command -v faserf_github_api_get >/dev/null 2>&1; then
-		if [ "$(faserf_github_api_get "/repos/${THEME_REPO}/releases/latest" "${tmp_dir}/theme_rel.json" "" 15 2>/dev/null || echo "000")" = "200" ]; then
-			rel_json="$(cat "${tmp_dir}/theme_rel.json")"
-		fi
-	else
-		rel_json="$(curl -fsSL --max-time 15 -H "Accept: application/vnd.github+json" \
-			"https://api.github.com/repos/${THEME_REPO}/releases/latest" 2>/dev/null || true)"
-	fi
-	[ -n "$rel_json" ] || return 1
-	zip_url="$(echo "$rel_json" | jq -r '.assets[]? | select(.name == "faserf-agy-theme.zip") | .browser_download_url' | head -n1)"
-	sums_url="$(echo "$rel_json" | jq -r '.assets[]? | select(.name == "SHA256SUMS.txt") | .browser_download_url' | head -n1)"
-	[ -n "$zip_url" ] || return 1
-	curl -fsSL --max-time 30 "$zip_url" -o "${tmp_dir}/faserf-agy-theme.zip" || return 1
-	if [ -n "$sums_url" ]; then
-		curl -fsSL --max-time 15 "$sums_url" -o "${tmp_dir}/SHA256SUMS.txt" || return 1
-		expected="$(awk '$2 ~ /faserf-agy-theme\.zip$/ { print $1 }' "${tmp_dir}/SHA256SUMS.txt" | head -n1)"
-		if [ -n "$expected" ]; then
-			actual="$(sha256sum "${tmp_dir}/faserf-agy-theme.zip" | awk '{ print $1 }')"
-			if [ "$expected" != "$actual" ]; then
-				echo "[governance] faserf-agy-theme SHA-256 mismatch; keeping existing theme." >&2
-				return 1
-			fi
-		fi
-	fi
-	rm -rf "${PLUGIN_DIR}"
-	mkdir -p "${PLUGIN_DIR}"
-	unzip -qo "${tmp_dir}/faserf-agy-theme.zip" -d "${PLUGIN_DIR}"
-	if [ -f "${PLUGIN_DIR}/cli/faserf-dark.json" ]; then
-		cp -f "${PLUGIN_DIR}/cli/faserf-dark.json" "${THEMES_DIR}/faserf-dark.json"
-	fi
-	if [ -f "${PLUGIN_DIR}/scripts/update-scene.mjs" ] && command -v node >/dev/null 2>&1; then
-		node "${PLUGIN_DIR}/scripts/update-scene.mjs" --auto --out "${PLUGIN_DIR}" >/dev/null 2>&1 || true
-	fi
-	echo "[governance] Updated FaserF Dark v3 theme plugin -> ${PLUGIN_DIR}"
-}
-
-if [ "${ENABLE_THEME}" = "true" ]; then
-	install_faserf_theme || echo "[governance] Using local fallback FaserF Dark v2 CLI theme."
-
-	if [ ! -f "${THEMES_DIR}/faserf-dark.json" ]; then
-		cat <<'EOF' >"${THEMES_DIR}/faserf-dark.json"
-{
-  "name": "FaserF Dark",
-  "type": "dark",
-  "colors": {
-    "background": "#070b14",
-    "surface": "#0e1422",
-    "accent": "#3b5bdb",
-    "text": "#eef2f9",
-    "muted": "#8e9eb5",
-    "border": "#1e293d",
-    "success": "#4cc38a",
-    "warning": "#e6b450",
-    "error": "#ef6b6b"
-  }
-}
-EOF
-	fi
-
-	# Ensure settings.json defaults to FaserF Dark (migrating legacy FaserF Glass)
-	if [ -f "${CLI_SETTINGS}" ] && command -v jq >/dev/null 2>&1; then
-		TMP_CFG="${CLI_SETTINGS}.tmp"
-		if jq 'if (has("theme") | not) or .theme == "FaserF Glass" then . + {theme: "FaserF Dark"} else . end' "${CLI_SETTINGS}" >"${TMP_CFG}" 2>/dev/null; then
-			mv "${TMP_CFG}" "${CLI_SETTINGS}"
-		else
-			rm -f "${TMP_CFG}"
-		fi
-	fi
-else
-	echo "[governance] FaserF Dark theme opted out (AGY_FASERF_THEME=false); skipping download and default."
-fi
-
-# 3. Initialize tokrim (tkr) auto-rewrite hook & rules for Antigravity CLI
-if command -v tkr >/dev/null 2>&1; then
-	tkr init --agy --hook --yes >/dev/null 2>&1 || echo "[governance] Warning: tkr init --agy --hook failed."
-fi
-
-# 4. Install native agy-fleet plugin and remove legacy conflicting skills
-FLEET_SRC="/opt/agy-fleet-plugin"
-FLEET_DST="${GEMINI_DIR}/config/plugins/agy-fleet"
-if [ -d "${FLEET_SRC}" ]; then
-	rm -rf "${FLEET_DST}"
-	mkdir -p "${FLEET_DST}"
-	cp -a "${FLEET_SRC}/." "${FLEET_DST}/"
-	chmod +x "${FLEET_DST}/scripts/"*.py 2>/dev/null || true
-	echo "[governance] Installed agy-fleet plugin -> ${FLEET_DST}"
-fi
-for legacy_skill in jules-orchestration paseo-orchestration hermes-agent-acp-skill; do
+done
+for legacy_skill in jules-orchestration paseo-orchestration hermes-agent-acp-skill animate; do
 	if [ -e "${GEMINI_DIR}/config/skills/${legacy_skill}" ]; then
 		rm -rf "${GEMINI_DIR}/config/skills/${legacy_skill}"
 		echo "[governance] Removed legacy skill: ${legacy_skill}"
 	fi
 done
+for legacy_rule in FLEET_AGENTS.md agx-offload.md github-and-api.md repo-template-standards.md token-guard.md; do
+	if [ -e "${GEMINI_DIR}/config/rules/${legacy_rule}" ]; then
+		rm -f "${GEMINI_DIR}/config/rules/${legacy_rule}"
+		echo "[governance] Removed duplicate legacy rule: ${legacy_rule}"
+	fi
+done
+rm -f "${GEMINI_DIR}/GEMINI.md.bak."* 2>/dev/null || true
 
-# 5. FaserF AGY Vector Memory Plugin (read-only query when DB configured; chat sync strictly opt-in)
-install_faserf_memory_plugin() {
-	local mem_dst="${GEMINI_DIR}/config/plugins/faserf-agy-memory"
-	if [ -d /opt/faserf-agy-memory ]; then
-		rm -rf "${mem_dst}"
-		mkdir -p "${mem_dst}"
-		cp -a /opt/faserf-agy-memory/. "${mem_dst}/"
-		chmod +x "${mem_dst}/scripts/"*.py 2>/dev/null || true
-		echo "[governance] Installed bundled faserf-agy-memory plugin -> ${mem_dst}"
+# 3. Install unified faserf-agy-suite plugin (bundled /opt/faserf-agy-suite or verified GitHub release ZIP)
+install_faserf_suite() {
+	if [ -d /opt/faserf-agy-suite ]; then
+		rm -rf "${SUITE_DST}"
+		mkdir -p "${SUITE_DST}"
+		cp -a /opt/faserf-agy-suite/. "${SUITE_DST}/"
+		chmod +x "${SUITE_DST}/scripts/"*.py "${SUITE_DST}/scripts/"*.mjs 2>/dev/null || true
+		echo "[governance] Installed bundled faserf-agy-suite -> ${SUITE_DST}"
 		return 0
 	fi
 	local tmp_dir rel_json zip_url sums_url expected actual
 	tmp_dir="$(mktemp -d)"
 	trap 'rm -rf "$tmp_dir"' RETURN
-	rel_json=""
-	if command -v faserf_github_api_get >/dev/null 2>&1; then
-		if [ "$(faserf_github_api_get "/repos/${THEME_REPO}/releases/latest" "${tmp_dir}/mem_rel.json" "" 15 2>/dev/null || echo "000")" = "200" ]; then
-			rel_json="$(cat "${tmp_dir}/mem_rel.json")"
-		fi
-	else
-		rel_json="$(curl -fsSL --max-time 15 -H "Accept: application/vnd.github+json" \
-			"https://api.github.com/repos/${THEME_REPO}/releases/latest" 2>/dev/null || true)"
-	fi
+	rel_json="$(curl -fsSL --max-time 15 -H "Accept: application/vnd.github+json" \
+		"https://api.github.com/repos/${SUITE_REPO}/releases/latest" 2>/dev/null || true)"
 	[ -n "$rel_json" ] || return 1
-	zip_url="$(echo "$rel_json" | jq -r '.assets[]? | select(.name == "faserf-agy-memory.zip") | .browser_download_url' | head -n1)"
+	zip_url="$(echo "$rel_json" | jq -r '.assets[]? | select(.name == "faserf-agy-suite.zip") | .browser_download_url' | head -n1)"
 	sums_url="$(echo "$rel_json" | jq -r '.assets[]? | select(.name == "SHA256SUMS.txt") | .browser_download_url' | head -n1)"
 	[ -n "$zip_url" ] || return 1
-	curl -fsSL --max-time 30 "$zip_url" -o "${tmp_dir}/faserf-agy-memory.zip" || return 1
+	curl -fsSL --max-time 45 "$zip_url" -o "${tmp_dir}/faserf-agy-suite.zip" || return 1
 	if [ -n "$sums_url" ]; then
 		curl -fsSL --max-time 15 "$sums_url" -o "${tmp_dir}/SHA256SUMS.txt" || return 1
-		expected="$(awk '$2 ~ /faserf-agy-memory\.zip$/ { print $1 }' "${tmp_dir}/SHA256SUMS.txt" | head -n1)"
+		expected="$(awk '$2 ~ /faserf-agy-suite\.zip$/ { print $1 }' "${tmp_dir}/SHA256SUMS.txt" | head -n1)"
 		if [ -n "$expected" ]; then
-			actual="$(sha256sum "${tmp_dir}/faserf-agy-memory.zip" | awk '{ print $1 }')"
+			actual="$(sha256sum "${tmp_dir}/faserf-agy-suite.zip" | awk '{ print $1 }')"
 			if [ "$expected" != "$actual" ]; then
-				echo "[governance] faserf-agy-memory SHA-256 mismatch; keeping existing plugin." >&2
+				echo "[governance] faserf-agy-suite SHA-256 mismatch; keeping existing plugin." >&2
 				return 1
 			fi
 		fi
 	fi
-	rm -rf "${mem_dst}"
-	mkdir -p "${mem_dst}"
-	unzip -qo "${tmp_dir}/faserf-agy-memory.zip" -d "${mem_dst}"
-	chmod +x "${mem_dst}/scripts/"*.py 2>/dev/null || true
-	echo "[governance] Updated faserf-agy-memory plugin -> ${mem_dst}"
+	rm -rf "${SUITE_DST}"
+	mkdir -p "${SUITE_DST}"
+	unzip -qo "${tmp_dir}/faserf-agy-suite.zip" -d "${SUITE_DST}"
+	chmod +x "${SUITE_DST}/scripts/"*.py "${SUITE_DST}/scripts/"*.mjs 2>/dev/null || true
+	echo "[governance] Updated faserf-agy-suite -> ${SUITE_DST}"
 }
-install_faserf_memory_plugin || echo "[governance] faserf-agy-memory release not yet published; skipping."
 
-if [ "${ENABLE_OFFLOAD}" = "true" ]; then
-	install_faserf_offload || echo "[governance] Warning: faserf-agy-offload install skipped (offline or unavailable)."
-else
-	echo "[governance] faserf-agy-offload opted out (AGY_FASERF_OFFLOAD=false)."
+if [ "${ENABLE_SUITE}" = "true" ]; then
+	install_faserf_suite || echo "[governance] faserf-agy-suite release unavailable; keeping existing state."
+	if [ -f "${SUITE_DST}/scripts/suite_cli.py" ] && command -v python3 >/dev/null 2>&1; then
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.theme.enabled "${ENABLE_THEME}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.offload.enabled "${ENABLE_OFFLOAD}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.fleet.enabled "${ENABLE_FLEET}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.memory.enabled "${ENABLE_MEMORY}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.memory.sync_enabled "${ENABLE_MEMORY_SYNC}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.prompt_optimizer.enabled "${ENABLE_OPTIMIZER}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" relay --set-mode "${RELAY_MODE}" >/dev/null || true
+	fi
+	if [ "${ENABLE_THEME}" = "true" ]; then
+		[ -f "${SUITE_DST}/cli/faserf-dark.json" ] && cp -f "${SUITE_DST}/cli/faserf-dark.json" "${THEMES_DIR}/faserf-dark.json"
+		if [ -f "${SUITE_DST}/scripts/update-scene.mjs" ] && command -v node >/dev/null 2>&1; then
+			node "${SUITE_DST}/scripts/update-scene.mjs" --auto --out "${SUITE_DST}" >/dev/null 2>&1 || true
+		fi
+		if [ -f "${CLI_SETTINGS}" ] && command -v jq >/dev/null 2>&1; then
+			TMP_CFG="${CLI_SETTINGS}.tmp"
+			if jq 'if (has("theme") | not) or .theme == "FaserF Glass" then . + {theme: "FaserF Dark"} else . end' "${CLI_SETTINGS}" >"${TMP_CFG}" 2>/dev/null; then
+				mv "${TMP_CFG}" "${CLI_SETTINGS}"
+			else
+				rm -f "${TMP_CFG}"
+			fi
+		fi
+	else
+		echo "[governance] FaserF Dark theme opted out (AGY_FASERF_THEME=false)."
+	fi
 fi
 
-# 6. Sanitize YAML frontmatter in all rules/*.md (prevents !!seq -> string parse errors)
-if command -v python3 >/dev/null 2>&1 && [ -d "${GEMINI_DIR}/config/rules" ]; then
-	python3 - "${GEMINI_DIR}/config/rules" <<'PYEOF' || true
-from pathlib import Path
-import sys
-root = Path(sys.argv[1])
-keys = {"trigger", "description", "globs", "glob", "paths", "name", "alwaysApply"}
-for p in sorted(root.rglob("*.md")):
-    txt = p.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
-    if not txt.startswith("---\n"):
-        continue
-    end = txt.find("\n---", 4)
-    if end == -1:
-        continue
-    hdr, body = txt[4:end].split("\n"), txt[end + 4:]
-    out, changed, i = [], False, 0
-    while i < len(hdr):
-        raw = hdr[i]
-        if ":" in raw and not raw.startswith((" ", "\t", "-")):
-            k, v = raw.split(":", 1)
-            kc, vc = k.strip(), v.strip()
-            if kc in keys and vc.startswith("[") and vc.endswith("]"):
-                items = [x.strip().strip("\"'") for x in vc[1:-1].split(",") if x.strip()]
-                out.append(f'{kc}: "{", ".join(items)}"')
-                changed, i = True, i + 1
-                continue
-            if kc in keys and not vc:
-                j, items = i + 1, []
-                while j < len(hdr) and (hdr[j].startswith((" ", "\t")) or hdr[j].strip().startswith("- ")):
-                    sub = hdr[j].strip()
-                    if sub.startswith("- "):
-                        items.append(sub[2:].strip().strip("\"'"))
-                    j += 1
-                if items:
-                    out.append(f'{kc}: "{", ".join(items)}"')
-                    changed, i = True, j
-                    continue
-        out.append(raw)
-        i += 1
-    if changed:
-        p.write_text("---\n" + "\n".join(out) + "\n---" + body, encoding="utf-8")
-PYEOF
+# 4. Initialize tokrim (tkr) auto-rewrite hook & rules for Antigravity CLI
+if command -v tkr >/dev/null 2>&1; then
+	tkr init --agy --hook --yes >/dev/null 2>&1 || echo "[governance] Warning: tkr init --agy --hook failed."
+fi
+
+# 5. Sanitize YAML frontmatter in all rules/*.md via SSoT helper
+if [ -f "${SUITE_DST}/scripts/sanitize_rules_frontmatter.py" ] && [ -d "${GEMINI_DIR}/config/rules" ] && command -v python3 >/dev/null 2>&1; then
+	python3 "${SUITE_DST}/scripts/sanitize_rules_frontmatter.py" "${GEMINI_DIR}/config/rules" >/dev/null || true
 fi

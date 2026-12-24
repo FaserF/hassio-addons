@@ -120,7 +120,6 @@ COPY examples/free-antigravity /usr/local/share/antigravity/free-antigravity
 COPY ha_addon_base /usr/lib/python3/dist-packages/ha_addon_base
 COPY rootfs/opt/antigravity-api /opt/antigravity-api
 COPY rootfs/opt/antigravity-mobile /opt/antigravity-mobile
-COPY rootfs/opt/agy-fleet-plugin /opt/agy-fleet-plugin
 COPY rootfs/opt/ha-agy-harness /opt/ha-agy-harness
 COPY rootfs/opt/design-skills /opt/design-skills
 COPY rootfs/usr/share/ttyd/link-fix.js /usr/share/ttyd/link-fix.js
@@ -148,7 +147,7 @@ COPY rootfs/usr/local/bin/agy-vector-sync /usr/local/bin/agy-vector-sync
 COPY rootfs/usr/local/bin/agy-vector-query /usr/local/bin/agy-vector-query
 COPY rootfs/etc/cron.d/antigravity-token-guard /etc/cron.d/antigravity-token-guard
 
-RUN chmod +x /usr/local/bin/agy /usr/local/bin/free-antigravity-proxy.mjs /usr/local/bin/sync_omniroute_models.py /usr/local/bin/agy-attach /usr/local/bin/agy_watchdog.py /usr/local/bin/atg /usr/local/bin/entrypoint-standalone.sh /usr/local/bin/host-exec /usr/local/bin/ha-api /usr/local/bin/prepare-ttyd-ui /usr/local/bin/terminal-entrypoint /usr/local/bin/setup-ha-harness.sh /usr/local/bin/setup-agy-governance.sh /usr/local/bin/setup-ssh-config.sh /usr/local/bin/sync-repo-template-agy /usr/local/bin/agy-vector-sync /usr/local/bin/agy-vector-query /opt/agy-fleet-plugin/scripts/*.py /opt/ha-agy-harness/hooks/*.sh \
+RUN chmod +x /usr/local/bin/agy /usr/local/bin/free-antigravity-proxy.mjs /usr/local/bin/sync_omniroute_models.py /usr/local/bin/agy-attach /usr/local/bin/agy_watchdog.py /usr/local/bin/atg /usr/local/bin/entrypoint-standalone.sh /usr/local/bin/host-exec /usr/local/bin/ha-api /usr/local/bin/prepare-ttyd-ui /usr/local/bin/terminal-entrypoint /usr/local/bin/setup-ha-harness.sh /usr/local/bin/setup-agy-governance.sh /usr/local/bin/setup-ssh-config.sh /usr/local/bin/sync-repo-template-agy /usr/local/bin/agy-vector-sync /usr/local/bin/agy-vector-query /opt/ha-agy-harness/hooks/*.sh \
     && chmod 0644 /etc/cron.d/antigravity-token-guard \
     && /usr/local/bin/prepare-ttyd-ui || true
 

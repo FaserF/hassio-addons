@@ -44,7 +44,12 @@ options:
   execution_mode: "auto"
   allow_turbo_mode: false
   enable_safety_hooks: true
+  enable_agy_suite: true
   enable_faserf_theme: true
+  enable_offload: true
+  enable_fleet: true
+  enable_prompt_optimizer: false
+  relay_mode: "off"
   auto_backup_before_edit: true
   enable_ha_mcp: true
   ha_mcp_url: ""
@@ -134,7 +139,12 @@ schema:
   execution_mode: "list(default|accept-edits|auto|turbo|plan)"
   allow_turbo_mode: "bool"
   enable_safety_hooks: "bool"
+  enable_agy_suite: "bool?"
   enable_faserf_theme: "bool?"
+  enable_offload: "bool?"
+  enable_fleet: "bool?"
+  enable_prompt_optimizer: "bool?"
+  relay_mode: "list(off|omniroute|paseo)?"
   auto_backup_before_edit: "bool"
   enable_ha_mcp: "bool"
   ha_mcp_url: "str?"
