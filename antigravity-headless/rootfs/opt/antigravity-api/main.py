@@ -20,6 +20,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from goal_manager import AuditLog, GoalManager
 from login_manager import LoginManager
+from os_updater import check_os_updates, is_cache_stale
 from proactive_engine import ProactiveEngine
 from quota_service import get_cached_accounts_snapshot, probe_all_accounts_quota, switch_active_account
 from quotanap_engine import QuotaNapEngine
@@ -258,6 +259,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             goal_manager.pause(reason="deadline_reached")
             audit_log.record("goal_deadline", "ok")
 
+    async def _os_update_check_tick() -> None:
+        if not await asyncio.to_thread(is_cache_stale):
+            return
+        res = await asyncio.to_thread(check_os_updates, force=False)
+        await broadcast({"type": "os_updates", "data": res})
+
     tasks = [
         asyncio.create_task(_acp_warmup()),
         asyncio.create_task(_supervised_loop("scrum_tick", 15.0, scrum_orchestrator.tick, stop_event)),
@@ -267,6 +274,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         asyncio.create_task(_supervised_loop("watchdog_tick", 60.0, _watchdog_tick, stop_event)),
         asyncio.create_task(_supervised_loop("cluster_sync", 180.0, _cluster_sync_tick, stop_event)),
         asyncio.create_task(_supervised_loop("local_auto_switch", 60.0, _local_auto_switch_tick, stop_event)),
+        asyncio.create_task(_supervised_loop("os_update_check", 3600.0, _os_update_check_tick, stop_event)),
     ]
 
     logger.info("Unified Antigravity FastAPI started on :%s (sdk_available=%s)", PORT, sdk_runner.is_available())

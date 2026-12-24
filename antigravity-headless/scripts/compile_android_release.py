@@ -145,6 +145,9 @@ def build_payload_tar_gz(cfg: dict[str, Any]) -> bytes:
             src = ADDON_DIR / "rootfs" / "usr" / "local" / "bin" / script_name
             if src.is_file():
                 _add_bytes(f"bin/{script_name}", src.read_bytes(), mode=0o755)
+        os_upd_src = ADDON_DIR / "rootfs" / "opt" / "antigravity-api" / "os_updater.py"
+        if os_upd_src.is_file():
+            _add_bytes("bin/os_updater.py", os_upd_src.read_bytes(), mode=0o755)
 
     return buf.getvalue()
 

@@ -1,0 +1,11 @@
+[Unit]
+Description=Antigravity Headless Daily OS & System Package Update Check Timer
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=15m
+Persistent=true
+Unit=agy-os-update-check.service
+
+[Install]
+WantedBy=timers.target

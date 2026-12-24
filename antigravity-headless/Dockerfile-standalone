@@ -87,6 +87,9 @@ RUN chmod +x /usr/local/bin/install-tokrim.sh \
 RUN git clone --depth 1 https://github.com/zackruce/antigravity-token-guard.git /usr/local/share/antigravity/antigravity-token-guard \
     && rm -rf /usr/local/share/antigravity/antigravity-token-guard/.git
 
+# Non-interactive APT defaults
+RUN echo 'Dpkg::Options { "--force-confdef"; "--force-confold"; };' > /etc/apt/apt.conf.d/99noninteractive
+
 # Pre-install HA integration & add-on dev/test + FastAPI tools in /opt/ha-dev-venv
 RUN python3 -m venv "${HA_DEV_VENV}" \
     && "${HA_DEV_VENV}/bin/pip" install --no-cache-dir --upgrade pip \

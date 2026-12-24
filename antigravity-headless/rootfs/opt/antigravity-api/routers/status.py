@@ -21,6 +21,12 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from hardware_probe import collect_hardware_metrics
 from login_manager import LoginManager
+from os_updater import (
+    check_os_updates,
+    get_cached_os_updates_summary,
+    install_os_updates,
+    load_cached_os_updates,
+)
 from quota_service import (
     get_cached_accounts_snapshot,
     logout_active_account,
@@ -190,6 +196,7 @@ async def _collect_status_payload(request: Request) -> dict[str, Any]:
         "usage_30d": usage.get("usage_30d") if isinstance(usage.get("usage_30d"), dict) else {},
         "subagent_stats": usage.get("subagent_stats") if isinstance(usage.get("subagent_stats"), dict) else {},
         "usage": usage,
+        "os_updates": get_cached_os_updates_summary(),
     }
 
 
@@ -224,6 +231,7 @@ async def health(request: Request) -> dict[str, Any]:
         "sdk_available": sdk.is_available(),
         "uptime_seconds": int(time.time() - _START_TS),
         "hardware": hw,
+        "os_updates": get_cached_os_updates_summary(),
     }
 
 
@@ -423,6 +431,38 @@ async def api_update_cli(request: Request) -> JSONResponse:
         logger.warning("CLI update failed: %s", res.get("error") or "unknown error")
         if audit is not None:
             audit.record("cli_update", "error", {"error": str(res.get("error") or "unknown")})
+    return JSONResponse(res, status_code=200 if res.get("ok") else 500)
+
+
+@router.get("/os-updates")
+@router.get("/api/os-updates")
+async def api_get_os_updates() -> dict[str, Any]:
+    return {"ok": True, **await asyncio.to_thread(load_cached_os_updates)}
+
+
+@router.post("/os-updates/check")
+@router.post("/api/os-updates/check")
+async def api_check_os_updates(request: Request) -> JSONResponse:
+    res = await asyncio.to_thread(check_os_updates, force=True)
+    broadcast = getattr(request.app.state, "broadcast", None)
+    if callable(broadcast):
+        await broadcast({"type": "os_updates", "data": res})
+    audit = getattr(request.app.state, "audit_log", None)
+    if audit is not None:
+        audit.record("os_updates_check", "ok", {"pending_count": res.get("pending_count", 0)})
+    return JSONResponse({"ok": True, **res})
+
+
+@router.post("/os-updates/install")
+@router.post("/api/os-updates/install")
+async def api_install_os_updates(request: Request) -> JSONResponse:
+    res = await asyncio.to_thread(install_os_updates)
+    broadcast = getattr(request.app.state, "broadcast", None)
+    if callable(broadcast):
+        await broadcast({"type": "os_updates", "data": res})
+    audit = getattr(request.app.state, "audit_log", None)
+    if audit is not None:
+        audit.record("os_updates_install", "ok" if res.get("ok") else "error", {"last_install": res.get("last_install")})
     return JSONResponse(res, status_code=200 if res.get("ok") else 500)
 
 

@@ -1,0 +1,10 @@
+[Unit]
+Description=Antigravity Headless Daily OS & System Package Update Check
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/agy-headless/config.env
+ExecStart=/usr/local/bin/agy-os-update-check
+TimeoutStartSec=300
