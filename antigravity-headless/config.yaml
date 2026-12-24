@@ -63,6 +63,7 @@ options:
   agx_api_key: ""
   enable_agx_relay: true
   enable_ha_harness: true
+  install_design_skills: true
   mcphub_smart_routing: true
   github_token: ""
   enable_terminal_tab: true
@@ -138,6 +139,7 @@ schema:
   agx_api_key: "password?"
   enable_agx_relay: "bool?"
   enable_ha_harness: "bool?"
+  install_design_skills: "bool?"
   mcphub_smart_routing: "bool?"
   github_token: "password?"
   enable_terminal_tab: "bool"

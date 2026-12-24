@@ -41,6 +41,9 @@ configuration:
   enable_ha_harness:
     name: HA-Harness aktivieren
     description: Installiert Home-Assistant-Regeln, Skills und YAML-Hooks (Standard true im HA-Add-on, false in standalone Docker).
+  install_design_skills:
+    name: Design-Engineering-Skills installieren
+    description: Installiert kuratierte UI-, Motion- und Layout-Shift-Skills (emil-design-eng, animate, fix-layout-shift, apple-design, impeccable, frontend-design, design-taste-frontend) in .gemini/config/skills/. Bei Deaktivierung werden nur diese verwalteten Skill-Ordner entfernt.
   mcphub_smart_routing:
     name: MCPHub Smart Routing
     description: Leitet MCPHub-Verbindungen ueber /mcp/$smart, sofern kein expliziter /mcp-Unterpfad angegeben ist.

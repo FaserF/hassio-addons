@@ -77,6 +77,7 @@ if [ -f "${OPTIONS_FILE}" ]; then
 	AGX_API_KEY_OPT="$(jq -r '.agx_api_key // ""' "${OPTIONS_FILE}")"
 	ENABLE_AGX_RELAY_OPT="$(jq -r '.enable_agx_relay // true' "${OPTIONS_FILE}")"
 	ENABLE_HA_HARNESS_OPT="$(jq -r '.enable_ha_harness // true' "${OPTIONS_FILE}")"
+	INSTALL_DESIGN_SKILLS_OPT="$(jq -r '.install_design_skills // true' "${OPTIONS_FILE}")"
 	MCPHUB_SMART_ROUTING_OPT="$(jq -r '.mcphub_smart_routing // true' "${OPTIONS_FILE}")"
 	GITHUB_TOKEN_OPT="$(jq -r '.github_token // ""' "${OPTIONS_FILE}")"
 	ENABLE_TERMINAL_OPT="$(jq -r '.enable_terminal_tab // true' "${OPTIONS_FILE}")"
@@ -253,7 +254,24 @@ export AGX_URL="${AGX_URL_OPT:-${AGX_URL:-}}"
 export AGX_API_KEY="${AGX_API_KEY_OPT:-${AGX_API_KEY:-}}"
 export ENABLE_AGX_RELAY="${ENABLE_AGX_RELAY_OPT:-${ENABLE_AGX_RELAY:-true}}"
 export AGY_ENABLE_HA_HARNESS="${ENABLE_HA_HARNESS_OPT:-${AGY_ENABLE_HA_HARNESS:-true}}"
+export INSTALL_DESIGN_SKILLS="${INSTALL_DESIGN_SKILLS_OPT:-${INSTALL_DESIGN_SKILLS:-true}}"
 export MCPHUB_SMART_ROUTING="${MCPHUB_SMART_ROUTING_OPT:-${MCPHUB_SMART_ROUTING:-true}}"
+_DESIGN_SKILLS_DIR="/opt/design-skills"
+_MANAGED_DESIGN_SKILLS="emil-design-eng animate fix-layout-shift apple-design impeccable frontend-design design-taste-frontend"
+if [ -d "${_DESIGN_SKILLS_DIR}" ]; then
+	if [ "${INSTALL_DESIGN_SKILLS}" = "true" ]; then
+		mkdir -p "${GEMINI_DIR}/config/skills"
+		for _sk in ${_MANAGED_DESIGN_SKILLS}; do
+			[ -d "${_DESIGN_SKILLS_DIR}/${_sk}" ] && rm -rf "${GEMINI_DIR}/config/skills/${_sk}" && cp -a "${_DESIGN_SKILLS_DIR}/${_sk}" "${GEMINI_DIR}/config/skills/${_sk}"
+		done
+		log_info "Installed managed design-engineering skills into ${GEMINI_DIR}/config/skills/"
+	else
+		for _sk in ${_MANAGED_DESIGN_SKILLS}; do
+			rm -rf "${GEMINI_DIR}/config/skills/${_sk}"
+		done
+		log_info "Removed managed design-engineering skills (install_design_skills=false)"
+	fi
+fi
 if [ -n "${GITHUB_TOKEN_OPT:-}" ] && [ "${GITHUB_TOKEN_OPT}" != "null" ]; then
 	if curl -fsS -m 5 -H "Authorization: Bearer ${GITHUB_TOKEN_OPT}" https://api.github.com/user >/dev/null 2>&1; then
 		export GH_TOKEN="${GITHUB_TOKEN_OPT}"

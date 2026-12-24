@@ -77,7 +77,22 @@ export AGX_URL="${AGX_URL:-}"
 export AGX_API_KEY="${AGX_API_KEY:-}"
 export ENABLE_AGX_RELAY="${ENABLE_AGX_RELAY:-true}"
 export AGY_ENABLE_HA_HARNESS="${ENABLE_HA_HARNESS:-false}"
+export INSTALL_DESIGN_SKILLS="${INSTALL_DESIGN_SKILLS:-true}"
 export MCPHUB_SMART_ROUTING="${MCPHUB_SMART_ROUTING:-true}"
+_DESIGN_SKILLS_DIR="/opt/design-skills"
+_MANAGED_DESIGN_SKILLS="emil-design-eng animate fix-layout-shift apple-design impeccable frontend-design design-taste-frontend"
+if [ -d "${_DESIGN_SKILLS_DIR}" ]; then
+	if [ "${INSTALL_DESIGN_SKILLS}" = "true" ]; then
+		mkdir -p /root/.gemini/config/skills
+		for _sk in ${_MANAGED_DESIGN_SKILLS}; do
+			[ -d "${_DESIGN_SKILLS_DIR}/${_sk}" ] && rm -rf "/root/.gemini/config/skills/${_sk}" && cp -a "${_DESIGN_SKILLS_DIR}/${_sk}" "/root/.gemini/config/skills/${_sk}"
+		done
+	else
+		for _sk in ${_MANAGED_DESIGN_SKILLS}; do
+			rm -rf "/root/.gemini/config/skills/${_sk}"
+		done
+	fi
+fi
 if [ "${ENABLE_MODEL_BRIDGE}" = "true" ] && command -v python3 >/dev/null 2>&1 && [ -x /usr/local/bin/sync_omniroute_models.py ]; then
 	python3 /usr/local/bin/sync_omniroute_models.py >/dev/null 2>&1 || true
 fi

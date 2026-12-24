@@ -17,3 +17,67 @@ line_limit:
       reason: "Legacy quota service module slightly over 500 lines (505 lines)"
     - path: demo/addons-catalog.json
       reason: "Auto-generated App Store catalog data bundle for flagship website."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/references/sections-library.md
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/consistency.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/copy-lint.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/direct.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/effects.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/finish-checks.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/gate.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/icons.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/inspect.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/lib/frame-sites.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/lib/idea.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/lib/look-assets.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/lib/look-page.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/lib/story-board.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/library.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/look.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/moments.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/motion-lint.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/perf.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/photos.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/picture-idea.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/rule-checks.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/scene-deal.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/screen-checks.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/slip-checks.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/start.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/study-checks.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/style.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/type.mjs
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/tools/lab-bundle.js
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/emil-design-eng/SKILL.md
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."
+    - path: antigravity-headless/rootfs/opt/design-skills/impeccable/scripts/live-browser.js
+      reason: "Vendored upstream design-engineering skill (MIT/Apache-2.0); kept unmodified for upstream parity."

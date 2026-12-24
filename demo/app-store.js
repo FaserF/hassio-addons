@@ -97,17 +97,18 @@ function resolveDocHref(addon) {
   return `${base}${addon.docsPath}`;
 }
 
-function applyTheme(next) {
+function applyTheme(next, persist = true) {
   const root = document.documentElement;
   const mode = next === 'light' || next === 'dark' ? next : 'auto';
-  root.dataset.theme =
+  const resolved =
     mode === 'auto'
       ? matchMedia('(prefers-color-scheme: dark)').matches
         ? 'dark'
         : 'light'
       : mode;
+  root.dataset.theme = resolved;
   root.dataset.faserfTheme = mode;
-  localStorage.setItem('faserf-theme', mode);
+  if (persist) localStorage.setItem('faserf-theme', mode);
   const sel = $('#theme-select');
   if (sel) sel.value = mode;
 }
@@ -277,7 +278,10 @@ function openAddon(dirOrSlug, tab = 'config') {
 
 async function init() {
   const savedTheme = localStorage.getItem('faserf-theme') || 'auto';
-  applyTheme(savedTheme);
+  applyTheme(savedTheme, false);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if ((localStorage.getItem('faserf-theme') || 'auto') === 'auto') applyTheme('auto', false);
+  });
   const res = await fetch('./addons-catalog.json');
   state.catalog = await res.json();
   applyLang();

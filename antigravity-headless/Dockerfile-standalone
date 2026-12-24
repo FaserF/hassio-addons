@@ -118,6 +118,7 @@ COPY rootfs/opt/antigravity-api /opt/antigravity-api
 COPY rootfs/opt/antigravity-mobile /opt/antigravity-mobile
 COPY rootfs/opt/agy-fleet-plugin /opt/agy-fleet-plugin
 COPY rootfs/opt/ha-agy-harness /opt/ha-agy-harness
+COPY rootfs/opt/design-skills /opt/design-skills
 COPY rootfs/usr/share/ttyd/link-fix.js /usr/share/ttyd/link-fix.js
 COPY rootfs/usr/local/bin/agy /usr/local/bin/agy
 COPY rootfs/usr/local/bin/free-antigravity-proxy.mjs /usr/local/bin/free-antigravity-proxy.mjs
