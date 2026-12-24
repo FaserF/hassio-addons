@@ -1,5 +1,5 @@
-homeassistant_api: true
 ---
+homeassistant_api: true
 name: Netboot.xyz
 version: 2.5.0
 slug: netboot-xyz
