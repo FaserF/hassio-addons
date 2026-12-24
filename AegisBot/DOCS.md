@@ -98,6 +98,12 @@ Configure external PostgreSQL credentials under `database`:
 
 During image builds, if `NODE_AUTH_TOKEN` / `github_token` is not supplied, the frontend build automatically falls back to public `FaserF/repo-template@v8` for `@faserf/*` UI assets.
 
+### DM Workspace, Offline Cockpit & Group Vector Analytics
+
+- **1:1 DM Thread Workspace**: Per-group threads and an RBAC-restricted Instance Admin thread, synced across Telegram Forum Topics (or inline group-switcher fallback) and the `/dashboard/workspace` web UI via `/api/v1/chats/threads` REST + SSE.
+- **Dual-Mode Operation**: Autonomous AI administration with `sendMessageDraft` streaming when OmniRoute is healthy, and a complete zero-LLM **Offline Inline Cockpit** (`LocalIntentRouter`) when AI is disabled or unreachable.
+- **60-Day Group Vector Analytics**: Redacted `vector(384)` HNSW + `TSVECTOR` GIN message indexing (`group_message_vectors`), cross-group spam clustering, recurring FAQ promotion, and GDPR `/privacy` self-service erasure.
+
 ### Application Settings
 
 **project_name**: Display name (default: `AegisBot`)
