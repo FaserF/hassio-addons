@@ -1,6 +1,6 @@
 ---
-title: "Imapsync"
-description: "Sync IMAP accounts easily and reliably."
+title: 'Imapsync'
+description: 'Sync IMAP accounts easily and reliably.'
 ---
 
 # Imapsync
@@ -11,29 +11,29 @@ description: "Sync IMAP accounts easily and reliably."
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `imapsync` |
-| **Directory** | `imapsync` |
-| **Version** | `0.5.0` |
-| **Category** | Messaging & Sync |
-| **Stage** | `experimental` |
-| **Architectures** | `aarch64`, `amd64` |
-| **Ingress** | No |
-| **Startup / Init** | `once` / `false` |
-| **Host Network** | `false` |
+| Property            | Value                     |
+| :------------------ | :------------------------ |
+| **Slug**            | `imapsync`                |
+| **Directory**       | `imapsync`                |
+| **Version**         | `0.5.0`                   |
+| **Category**        | Messaging & Sync          |
+| **Stage**           | `experimental`            |
+| **Architectures**   | `aarch64`, `amd64`        |
+| **Ingress**         | No                        |
+| **Startup / Init**  | `once` / `false`          |
+| **Host Network**    | `false`                   |
 | **Mounted Folders** | `homeassistant_config:rw` |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=imapsync).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `sync_interval` | `int(90,)` | `3600` | The time in seconds to wait between synchronization cycles. |
-| `log_level` | `list(trace|debug|info|notice|warning|error|fatal)?` | `info` | Adjust the verbosity of the add-on logs. |
-| `jobs` | `[object]` | `[{"source_host":"imap.example.com","source_user":"source@example.com","source_auth_type":"password","source_password":"","source_oauth2_client_id":"","source_oauth2_client_secret":"","source_oauth2_refresh_token":"","source_oauth2_tenant_id":"","destination_host":"imap.example.net","destination_user":"dest@example.net","destination_auth_type":"password","destination_password":"","destination_oauth2_client_id":"","destination_oauth2_client_secret":"","destination_oauth2_refresh_token":"","destination_oauth2_tenant_id":"","delete_after_sync":false,"included_folders":[],"excluded_folders":[],"max_age":0,"max_size":0,"sync_internal_dates":true,"subscribe_folders":true,"sync_gmail_labels":false,"dry_run":false,"additional_cli_args":[]}]` | List of all synchronization tasks. You can add multiple independent sync pairs (e.g. Account A to B, Account C to D). |
-| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option          | Type        | Default                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Description                                                                                                                                    |
+| :-------------- | :---------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sync_interval` | `int(90,)`  | `3600`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | The time in seconds to wait between synchronization cycles.                                                                                    |
+| `log_level`     | `list(trace | debug                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Adjust the verbosity of the add-on logs. |
+| `jobs`          | `[object]`  | `[{"source_host":"imap.example.com","source_user":"source@example.com","source_auth_type":"password","source_password":"","source_oauth2_client_id":"","source_oauth2_client_secret":"","source_oauth2_refresh_token":"","source_oauth2_tenant_id":"","destination_host":"imap.example.net","destination_user":"dest@example.net","destination_auth_type":"password","destination_password":"","destination_oauth2_client_id":"","destination_oauth2_client_secret":"","destination_oauth2_refresh_token":"","destination_oauth2_tenant_id":"","delete_after_sync":false,"included_folders":[],"excluded_folders":[],"max_age":0,"max_size":0,"sync_internal_dates":true,"subscribe_folders":true,"sync_gmail_labels":false,"dry_run":false,"additional_cli_args":[]}]` | List of all synchronization tasks. You can add multiple independent sync pairs (e.g. Account A to B, Account C to D).                          |
+| `github_token`  | `password?` | `(secret)`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 

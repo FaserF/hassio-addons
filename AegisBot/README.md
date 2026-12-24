@@ -36,6 +36,7 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 ### Options
 
 ```yaml
+aegis_node_role: standby
 ai_cascade_coding: auto/coding
 ai_cascade_embed: embed-latest
 ai_cascade_fast: auto/fast

@@ -1,6 +1,6 @@
 ---
-title: "Tiny Tiny RSS"
-description: "A web-based news feed (RSS/Atom) reader and aggregator"
+title: 'Tiny Tiny RSS'
+description: 'A web-based news feed (RSS/Atom) reader and aggregator'
 ---
 
 # Tiny Tiny RSS
@@ -11,40 +11,40 @@ description: "A web-based news feed (RSS/Atom) reader and aggregator"
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `tt-rss` |
-| **Directory** | `tt-rss` |
-| **Version** | `1.4.0` |
-| **Category** | Media & Dashboards |
-| **Stage** | `stable` |
-| **Architectures** | `aarch64`, `amd64` |
-| **Ingress** | Yes (port `8280`) |
-| **Startup / Init** | `services` / `false` |
-| **Host Network** | `false` |
-| **Mounted Folders** | `ssl:rw` |
+| Property            | Value                |
+| :------------------ | :------------------- |
+| **Slug**            | `tt-rss`             |
+| **Directory**       | `tt-rss`             |
+| **Version**         | `1.4.0`              |
+| **Category**        | Media & Dashboards   |
+| **Stage**           | `stable`             |
+| **Architectures**   | `aarch64`, `amd64`   |
+| **Ingress**         | Yes (port `8280`)    |
+| **Startup / Init**  | `services` / `false` |
+| **Host Network**    | `false`              |
+| **Mounted Folders** | `ssl:rw`             |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description |
-| :--- | :--- | :--- |
-| `8280/tcp` | `8280` | Service port |
-| `8281/tcp` | `8281` | Service port |
+| Container Port | Default Host Port | Description  |
+| :------------- | :---------------- | :----------- |
+| `8280/tcp`     | `8280`            | Service port |
+| `8281/tcp`     | `8281`            | Service port |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=tt-rss).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `self_url` | `str?` | `""` | The URL where this instance is accessible (e.g. http://ha.local:8280). |
-| `ssl` | `bool` | `false` | Enables/Disables SSL (HTTPS) on the web interface. |
-| `certfile` | `str` | `fullchain.pem` | The name of the SSL certificate file. |
-| `keyfile` | `str` | `privkey.pem` | The name of the SSL key file. |
-| `log_level` | `list(trace|debug|info|notice|warning|error|fatal)?` | `info` | Controls the level of log verbosity. |
-| `reset_database` | `bool?` | `false` | Enable this option to reset the database. WARNING - Deletes all data! |
-| `reset_database_confirm` | `bool?` | `false` | Confirm the database reset. Both options must be enabled. |
-| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option                   | Type        | Default         | Description                                                                                                                                    |
+| :----------------------- | :---------- | :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `self_url`               | `str?`      | `""`            | The URL where this instance is accessible (e.g. <http://ha.local:8280>).                                                                         |
+| `ssl`                    | `bool`      | `false`         | Enables/Disables SSL (HTTPS) on the web interface.                                                                                             |
+| `certfile`               | `str`       | `fullchain.pem` | The name of the SSL certificate file.                                                                                                          |
+| `keyfile`                | `str`       | `privkey.pem`   | The name of the SSL key file.                                                                                                                  |
+| `log_level`              | `list(trace | debug           | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Controls the level of log verbosity. |
+| `reset_database`         | `bool?`     | `false`         | Enable this option to reset the database. WARNING - Deletes all data!                                                                          |
+| `reset_database_confirm` | `bool?`     | `false`         | Confirm the database reset. Both options must be enabled.                                                                                      |
+| `github_token`           | `password?` | `(secret)`      | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## About & Usage
 

@@ -1,6 +1,6 @@
 ---
-title: "EntraMirror"
-description: "Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning for Home Assistant."
+title: 'EntraMirror'
+description: 'Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning for Home Assistant.'
 ---
 
 # EntraMirror
@@ -11,55 +11,55 @@ description: "Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloni
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `entramirror` |
-| **Directory** | `EntraMirror` |
-| **Version** | `0.3.1` |
-| **Category** | Messaging & Sync |
-| **Stage** | `experimental` |
-| **Architectures** | `aarch64`, `amd64` |
-| **Ingress** | Yes (port `8094`) |
-| **Startup / Init** | `services` / `false` |
-| **Host Network** | `false` |
+| Property            | Value                                 |
+| :------------------ | :------------------------------------ |
+| **Slug**            | `entramirror`                         |
+| **Directory**       | `EntraMirror`                         |
+| **Version**         | `0.3.1`                               |
+| **Category**        | Messaging & Sync                      |
+| **Stage**           | `experimental`                        |
+| **Architectures**   | `aarch64`, `amd64`                    |
+| **Ingress**         | Yes (port `8094`)                     |
+| **Startup / Init**  | `services` / `false`                  |
+| **Host Network**    | `false`                               |
 | **Mounted Folders** | `homeassistant_config:rw`, `share:rw` |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description |
-| :--- | :--- | :--- |
-| `8094/tcp` | `disabled` | Web Interface (HTTP) |
+| Container Port | Default Host Port | Description          |
+| :------------- | :---------------- | :------------------- |
+| `8094/tcp`     | `disabled`        | Web Interface (HTTP) |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=entramirror).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `version` | `str` | `latest` | Version of EntraMirror to install. Use 'latest' for the newest release, or specify a version tag like 'v0.1.0'. |
-| `github_token` | `password?` | `(secret)` | Optional: Personal Access Token (Classic or Fine-grained) for accessing private repositories. Required if the EntraMirror repository is private. |
-| `github_repo` | `str?` | `FaserF/EntraMirror` | GitHub repository to download from (format: owner/repo). Default: FaserF/EntraMirror |
-| `developer_mode` | `bool` | `false` | When enabled, the App will always download and use the latest code from the main branch on every restart. WARNING: This may include unstable features! |
-| `reset_database` | `bool` | `false` | ⚠️ WARNING: This will DELETE ALL DATA including tenants, snapshots, credentials and schedules! This action cannot be undone. Requires 'reset_database_confirm' to be enabled as well. |
-| `reset_database_confirm` | `bool?` | `false` | Additional confirmation for database reset. Must be enabled together with 'reset_database'. |
-| `log_level` | `list(trace|debug|info|notice|warning|error|fatal)?` | `info` | Controls the verbosity of log output. |
-| `secret_key` | `password?` | `(secret)` | Secret key for encryption and session tokens. Leave empty to auto-generate a secure key on first run (recommended). |
-| `debug` | `bool?` | `false` | Enable debug mode for detailed error messages (not recommended for production). |
-| `sso_enabled` | `bool?` | `false` | Enable "Sign in with Microsoft" using Microsoft Entra ID SSO tokens. |
-| `sso_client_id` | `str?` | `""` | Application (client) ID from Microsoft Entra App Registration. |
-| `sso_tenant_id` | `str?` | `common` | Directory (tenant) ID or 'common' for multi-tenant Microsoft Entra SSO. |
-| `oidc_enabled` | `bool?` | `false` | Enable generic OpenID Connect single sign-on. |
-| `oidc_force_sso` | `bool?` | `false` | Redirect logins directly to OIDC and disable local password login. |
-| `oidc_seamless_sso` | `bool?` | `true` | Automatically initiate OIDC login when unauthenticated. |
-| `oidc_provider_name` | `str?` | `SSO via OIDC` | Display name shown on the OIDC sign-in button. |
-| `oidc_issuer_url` | `str?` | `""` | Issuer base URL or discovery URL of the OIDC provider. |
-| `oidc_client_id` | `str?` | `""` | Client identifier registered with the OIDC provider. |
-| `oidc_client_secret` | `password?` | `(secret)` | Client secret registered with the OIDC provider. |
-| `oidc_redirect_uri` | `str?` | `""` | Optional callback URL override registered with the OIDC provider. |
-| `mcp_auth_mode` | `list(hybrid|oidc|apikey)?` | `hybrid` | Authentication mode used for the MCP endpoint. |
-| `mcp_resource_uri` | `str?` | `""` | Canonical resource URI advertised for MCP authentication. |
-| `mcp_oidc_default_scope` | `str?` | `entramirror:read` | Default OAuth/OIDC scope requested for MCP clients. |
-| `first_admin_password` | `password?` | `(secret)` | Initial password for the default admin user. |
+| Option                   | Type         | Default              | Description                                                                                                                                                                           |
+| :----------------------- | :----------- | :------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `version`                | `str`        | `latest`             | Version of EntraMirror to install. Use 'latest' for the newest release, or specify a version tag like 'v0.1.0'.                                                                       |
+| `github_token`           | `password?`  | `(secret)`           | Optional: Personal Access Token (Classic or Fine-grained) for accessing private repositories. Required if the EntraMirror repository is private.                                      |
+| `github_repo`            | `str?`       | `FaserF/EntraMirror` | GitHub repository to download from (format: owner/repo). Default: FaserF/EntraMirror                                                                                                  |
+| `developer_mode`         | `bool`       | `false`              | When enabled, the App will always download and use the latest code from the main branch on every restart. WARNING: This may include unstable features!                                |
+| `reset_database`         | `bool`       | `false`              | ⚠️ WARNING: This will DELETE ALL DATA including tenants, snapshots, credentials and schedules! This action cannot be undone. Requires 'reset_database_confirm' to be enabled as well. |
+| `reset_database_confirm` | `bool?`      | `false`              | Additional confirmation for database reset. Must be enabled together with 'reset_database'.                                                                                           |
+| `log_level`              | `list(trace  | debug                | info                                                                                                                                                                                  | notice   | warning                                        | error | fatal)?` | `info` | Controls the verbosity of log output. |
+| `secret_key`             | `password?`  | `(secret)`           | Secret key for encryption and session tokens. Leave empty to auto-generate a secure key on first run (recommended).                                                                   |
+| `debug`                  | `bool?`      | `false`              | Enable debug mode for detailed error messages (not recommended for production).                                                                                                       |
+| `sso_enabled`            | `bool?`      | `false`              | Enable "Sign in with Microsoft" using Microsoft Entra ID SSO tokens.                                                                                                                  |
+| `sso_client_id`          | `str?`       | `""`                 | Application (client) ID from Microsoft Entra App Registration.                                                                                                                        |
+| `sso_tenant_id`          | `str?`       | `common`             | Directory (tenant) ID or 'common' for multi-tenant Microsoft Entra SSO.                                                                                                               |
+| `oidc_enabled`           | `bool?`      | `false`              | Enable generic OpenID Connect single sign-on.                                                                                                                                         |
+| `oidc_force_sso`         | `bool?`      | `false`              | Redirect logins directly to OIDC and disable local password login.                                                                                                                    |
+| `oidc_seamless_sso`      | `bool?`      | `true`               | Automatically initiate OIDC login when unauthenticated.                                                                                                                               |
+| `oidc_provider_name`     | `str?`       | `SSO via OIDC`       | Display name shown on the OIDC sign-in button.                                                                                                                                        |
+| `oidc_issuer_url`        | `str?`       | `""`                 | Issuer base URL or discovery URL of the OIDC provider.                                                                                                                                |
+| `oidc_client_id`         | `str?`       | `""`                 | Client identifier registered with the OIDC provider.                                                                                                                                  |
+| `oidc_client_secret`     | `password?`  | `(secret)`           | Client secret registered with the OIDC provider.                                                                                                                                      |
+| `oidc_redirect_uri`      | `str?`       | `""`                 | Optional callback URL override registered with the OIDC provider.                                                                                                                     |
+| `mcp_auth_mode`          | `list(hybrid | oidc                 | apikey)?`                                                                                                                                                                             | `hybrid` | Authentication mode used for the MCP endpoint. |
+| `mcp_resource_uri`       | `str?`       | `""`                 | Canonical resource URI advertised for MCP authentication.                                                                                                                             |
+| `mcp_oidc_default_scope` | `str?`       | `entramirror:read`   | Default OAuth/OIDC scope requested for MCP clients.                                                                                                                                   |
+| `first_admin_password`   | `password?`  | `(secret)`           | Initial password for the default admin user.                                                                                                                                          |
 
 ## Documentation
 

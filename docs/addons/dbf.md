@@ -1,6 +1,6 @@
 ---
-title: "DBF (DB-Infoscreen)"
-description: "Railway departure display (formerly db-fakescreen) as a Home Assistant App."
+title: 'DBF (DB-Infoscreen)'
+description: 'Railway departure display (formerly db-fakescreen) as a Home Assistant App.'
 ---
 
 # DBF (DB-Infoscreen)
@@ -11,42 +11,42 @@ description: "Railway departure display (formerly db-fakescreen) as a Home Assis
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `dbf` |
-| **Directory** | `dbf` |
-| **Version** | `1.1.19` |
-| **Category** | Media & Dashboards |
-| **Stage** | `stable` |
-| **Architectures** | `aarch64`, `amd64` |
-| **Ingress** | Yes (port `8092`) |
-| **Startup / Init** | `services` / `false` |
-| **Host Network** | `true` |
+| Property            | Value                     |
+| :------------------ | :------------------------ |
+| **Slug**            | `dbf`                     |
+| **Directory**       | `dbf`                     |
+| **Version**         | `1.1.19`                  |
+| **Category**        | Media & Dashboards        |
+| **Stage**           | `stable`                  |
+| **Architectures**   | `aarch64`, `amd64`        |
+| **Ingress**         | Yes (port `8092`)         |
+| **Startup / Init**  | `services` / `false`      |
+| **Host Network**    | `true`                    |
 | **Mounted Folders** | `homeassistant_config:rw` |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description |
-| :--- | :--- | :--- |
-| `8092/tcp` | `8092` | Web Interface (Required for HA App integration, not needed for Ingress) |
+| Container Port | Default Host Port | Description                                                             |
+| :------------- | :---------------- | :---------------------------------------------------------------------- |
+| `8092/tcp`     | `8092`            | Web Interface (Required for HA App integration, not needed for Ingress) |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=dbf).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `log_level` | `list(trace|debug|info|notice|warning|error|fatal)?` | `info` | Controls the verbosity of the application logs. |
-| `workers` | `int?` | `2` | Number of worker processes for the hypnotoad web server (0 = auto based on CPU cores). |
-| `worker_accepts` | `int(50,100000)?` | `1000` | Maximum requests a worker handles before graceful restart to prevent memory growth (50-100000, default: 250). |
-| `worker_clients` | `int(1,500)?` | `100` | Maximum concurrent connections per worker process (1-200, default: 25). |
-| `worker_spare` | `int(0,10)?` | `1` | Number of spare worker processes kept ready during graceful restarts (0-10, default: 1). |
-| `lookahead` | `int(60,1440)?` | `180` | Departure board lookahead window in minutes (60-1440, default: 180). |
-| `imprint_name` | `str?` | `""` | The name to be displayed on the imprint page (Impressum). |
-| `imprint_address` | `str?` | `""` | The address to be displayed on the imprint page (Impressum). |
-| `privacy_policy_url` | `str?` | `""` | URL pointing to an external privacy policy. If empty, a default local placeholder is used. |
-| `auto_install_integration` | `bool?` | `true` | Automatically installs and updates the Home Assistant DBF integration in custom_components. |
-| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option                     | Type              | Default    | Description                                                                                                                                    |
+| :------------------------- | :---------------- | :--------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `log_level`                | `list(trace       | debug      | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Controls the verbosity of the application logs. |
+| `workers`                  | `int?`            | `2`        | Number of worker processes for the hypnotoad web server (0 = auto based on CPU cores).                                                         |
+| `worker_accepts`           | `int(50,100000)?` | `1000`     | Maximum requests a worker handles before graceful restart to prevent memory growth (50-100000, default: 250).                                  |
+| `worker_clients`           | `int(1,500)?`     | `100`      | Maximum concurrent connections per worker process (1-200, default: 25).                                                                        |
+| `worker_spare`             | `int(0,10)?`      | `1`        | Number of spare worker processes kept ready during graceful restarts (0-10, default: 1).                                                       |
+| `lookahead`                | `int(60,1440)?`   | `180`      | Departure board lookahead window in minutes (60-1440, default: 180).                                                                           |
+| `imprint_name`             | `str?`            | `""`       | The name to be displayed on the imprint page (Impressum).                                                                                      |
+| `imprint_address`          | `str?`            | `""`       | The address to be displayed on the imprint page (Impressum).                                                                                   |
+| `privacy_policy_url`       | `str?`            | `""`       | URL pointing to an external privacy policy. If empty, a default local placeholder is used.                                                     |
+| `auto_install_integration` | `bool?`           | `true`     | Automatically installs and updates the Home Assistant DBF integration in custom_components.                                                    |
+| `github_token`             | `password?`       | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 

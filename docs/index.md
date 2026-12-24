@@ -1,6 +1,6 @@
 ---
-title: "Documentation Overview"
-description: "Curated, multi-architecture Home Assistant Apps (Add-ons) with Glassmorphic Ingress UIs."
+title: 'Documentation Overview'
+description: 'Curated, multi-architecture Home Assistant Apps (Add-ons) with Glassmorphic Ingress UIs.'
 ---
 
 # FaserF's Home Assistant Apps
@@ -16,36 +16,36 @@ Curated, production-grade Home Assistant Apps (**31 active add-ons**, **24 stabl
 
 ## Available Home Assistant Apps
 
-| App | Slug | Version | Ingress | Stage | Docs & Config |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **AegisBot** | `aegisbot` | `0.8.1` | Yes | `experimental` | [Docs](addons/aegisbot.md) · [Configure](/hassio-addons/demo/?addon=aegisbot) |
-| **Antigravity Headless** | `antigravity-headless` | `1.5.0` | No | `stable` | [Docs](addons/antigravity-headless.md) · [Configure](/hassio-addons/demo/?addon=antigravity-headless) |
-| **Apache2** | `apache2` | `3.5.0` | Yes | `stable` | [Docs](addons/apache2.md) · [Configure](/hassio-addons/demo/?addon=apache2) |
-| **Apache2 Minimal** | `apache2-minimal` | `3.5.0` | Yes | `stable` | [Docs](addons/apache2-minimal.md) · [Configure](/hassio-addons/demo/?addon=apache2-minimal) |
-| **Apache2 Minimal with MariaDB Client** | `apache2-minimal-mariadb` | `3.5.0` | Yes | `stable` | [Docs](addons/apache2-minimal-mariadb.md) · [Configure](/hassio-addons/demo/?addon=apache2-minimal-mariadb) |
-| **Bash Script Executer** | `bashscriptexecuter` | `2.6.0` | No | `stable` | [Docs](addons/bashscriptexecuter.md) · [Configure](/hassio-addons/demo/?addon=bashscriptexecuter) |
-| **BentoPDF** | `bentopdf` | `1.4.1` | Yes | `stable` | [Docs](addons/bentopdf.md) · [Configure](/hassio-addons/demo/?addon=bentopdf) |
-| **DBF (DB-Infoscreen)** | `dbf` | `1.1.19` | Yes | `stable` | [Docs](addons/dbf.md) · [Configure](/hassio-addons/demo/?addon=dbf) |
-| **EntraMirror** | `entramirror` | `0.3.1` | Yes | `experimental` | [Docs](addons/entramirror.md) · [Configure](/hassio-addons/demo/?addon=entramirror) |
-| **ER-Startseite (Dashboard)** | `er-dashboard` | `1.5.0` | Yes | `stable` | [Docs](addons/er-dashboard.md) · [Configure](/hassio-addons/demo/?addon=er-dashboard) |
-| **Home Assistant Test Instance** | `ha_test_instance` | `1.4.1` | Yes | `stable` | [Docs](addons/ha_test_instance.md) · [Configure](/hassio-addons/demo/?addon=ha_test_instance) |
-| **Imapsync** | `imapsync` | `0.5.0` | No | `experimental` | [Docs](addons/imapsync.md) · [Configure](/hassio-addons/demo/?addon=imapsync) |
-| **Komodo** | `komodo` | `0.3.1` | Yes | `experimental` | [Docs](addons/komodo.md) · [Configure](/hassio-addons/demo/?addon=komodo) |
-| **Smart Home Launcher Hub** | `media-hub` | `2.0.0` | Yes | `stable` | [Docs](addons/media-hub.md) · [Configure](/hassio-addons/demo/?addon=media-hub) |
-| **Netboot.xyz** | `netboot-xyz` | `2.5.0` | Yes | `stable` | [Docs](addons/netboot-xyz.md) · [Configure](/hassio-addons/demo/?addon=netboot-xyz) |
-| **NGINX** | `nginx` | `0.5.4` | Yes | `experimental` | [Docs](addons/nginx.md) · [Configure](/hassio-addons/demo/?addon=nginx) |
-| **OpenSSL (Deprecated)** | `openssl` | `3.1.0` | No | `stable` | [Docs](addons/openssl.md) · [Configure](/hassio-addons/demo/?addon=openssl) |
-| **Paseo** | `paseo` | `0.4.1` | Yes | `experimental` | [Docs](addons/paseo.md) · [Configure](/hassio-addons/demo/?addon=paseo) |
-| **Planka** | `planka` | `1.5.0` | Yes | `stable` | [Docs](addons/planka.md) · [Configure](/hassio-addons/demo/?addon=planka) |
-| **pterodactyl Panel Gameserver** | `pterodactyl_panel` | `1.4.0` | Yes | `stable` | [Docs](addons/pterodactyl_panel.md) · [Configure](/hassio-addons/demo/?addon=pterodactyl_panel) |
-| **pterodactyl Wings Gameserver** | `pterodactyl_wings` | `2.5.0` | Yes | `stable` | [Docs](addons/pterodactyl_wings.md) · [Configure](/hassio-addons/demo/?addon=pterodactyl_wings) |
-| **ShieldDNS** | `shielddns` | `2.6.0` | Yes | `stable` | [Docs](addons/shielddns.md) · [Configure](/hassio-addons/demo/?addon=shielddns) |
-| **ShieldFile** | `shieldfile` | `2.5.0` | Yes | `stable` | [Docs](addons/shieldfile.md) · [Configure](/hassio-addons/demo/?addon=shieldfile) |
-| **Switch LAN Play Client** | `switch-lan-play` | `2.5.0` | No | `stable` | [Docs](addons/switch-lan-play.md) · [Configure](/hassio-addons/demo/?addon=switch-lan-play) |
-| **Switch LAN Play Server** | `switch-lan-play-server` | `2.5.0` | No | `stable` | [Docs](addons/switch-lan-play-server.md) · [Configure](/hassio-addons/demo/?addon=switch-lan-play-server) |
-| **Tado Auto Assist (Deprecated)** | `tado_aa` | `3.1.0` | No | `stable` | [Docs](addons/tado_aa.md) · [Configure](/hassio-addons/demo/?addon=tado_aa) |
-| **Trade Republic Session Keeper (Finance Hub Companion)** | `traderepublic` | `3.3.0` | Yes | `stable` | [Docs](addons/traderepublic.md) · [Configure](/hassio-addons/demo/?addon=traderepublic) |
-| **Tiny Tiny RSS** | `tt-rss` | `1.4.0` | Yes | `stable` | [Docs](addons/tt-rss.md) · [Configure](/hassio-addons/demo/?addon=tt-rss) |
-| **WhatsApp Gateway** | `whatsapp` | `2.3.3` | Yes | `stable` | [Docs](addons/whatsapp.md) · [Configure](/hassio-addons/demo/?addon=whatsapp) |
-| **Wiki.JS** | `wiki.js` | `4.0.1` | Yes | `stable` | [Docs](addons/wikijs.md) · [Configure](/hassio-addons/demo/?addon=wiki.js) |
-| **Wordpress** | `wordpress` | `0.5.0` | Yes | `experimental` | [Docs](addons/wordpress.md) · [Configure](/hassio-addons/demo/?addon=wordpress) |
+| App                                                       | Slug                      | Version  | Ingress | Stage          | Docs & Config                                                                                               |
+| :-------------------------------------------------------- | :------------------------ | :------- | :------ | :------------- | :---------------------------------------------------------------------------------------------------------- |
+| **AegisBot**                                              | `aegisbot`                | `0.8.1`  | Yes     | `experimental` | [Docs](addons/aegisbot.md) · [Configure](/hassio-addons/demo/?addon=aegisbot)                               |
+| **Antigravity Headless**                                  | `antigravity-headless`    | `1.5.0`  | No      | `stable`       | [Docs](addons/antigravity-headless.md) · [Configure](/hassio-addons/demo/?addon=antigravity-headless)       |
+| **Apache2**                                               | `apache2`                 | `3.5.0`  | Yes     | `stable`       | [Docs](addons/apache2.md) · [Configure](/hassio-addons/demo/?addon=apache2)                                 |
+| **Apache2 Minimal**                                       | `apache2-minimal`         | `3.5.0`  | Yes     | `stable`       | [Docs](addons/apache2-minimal.md) · [Configure](/hassio-addons/demo/?addon=apache2-minimal)                 |
+| **Apache2 Minimal with MariaDB Client**                   | `apache2-minimal-mariadb` | `3.5.0`  | Yes     | `stable`       | [Docs](addons/apache2-minimal-mariadb.md) · [Configure](/hassio-addons/demo/?addon=apache2-minimal-mariadb) |
+| **Bash Script Executer**                                  | `bashscriptexecuter`      | `2.6.0`  | No      | `stable`       | [Docs](addons/bashscriptexecuter.md) · [Configure](/hassio-addons/demo/?addon=bashscriptexecuter)           |
+| **BentoPDF**                                              | `bentopdf`                | `1.4.1`  | Yes     | `stable`       | [Docs](addons/bentopdf.md) · [Configure](/hassio-addons/demo/?addon=bentopdf)                               |
+| **DBF (DB-Infoscreen)**                                   | `dbf`                     | `1.1.19` | Yes     | `stable`       | [Docs](addons/dbf.md) · [Configure](/hassio-addons/demo/?addon=dbf)                                         |
+| **EntraMirror**                                           | `entramirror`             | `0.3.1`  | Yes     | `experimental` | [Docs](addons/entramirror.md) · [Configure](/hassio-addons/demo/?addon=entramirror)                         |
+| **ER-Startseite (Dashboard)**                             | `er-dashboard`            | `1.5.0`  | Yes     | `stable`       | [Docs](addons/er-dashboard.md) · [Configure](/hassio-addons/demo/?addon=er-dashboard)                       |
+| **Home Assistant Test Instance**                          | `ha_test_instance`        | `1.4.1`  | Yes     | `stable`       | [Docs](addons/ha_test_instance.md) · [Configure](/hassio-addons/demo/?addon=ha_test_instance)               |
+| **Imapsync**                                              | `imapsync`                | `0.5.0`  | No      | `experimental` | [Docs](addons/imapsync.md) · [Configure](/hassio-addons/demo/?addon=imapsync)                               |
+| **Komodo**                                                | `komodo`                  | `0.3.1`  | Yes     | `experimental` | [Docs](addons/komodo.md) · [Configure](/hassio-addons/demo/?addon=komodo)                                   |
+| **Smart Home Launcher Hub**                               | `media-hub`               | `2.0.0`  | Yes     | `stable`       | [Docs](addons/media-hub.md) · [Configure](/hassio-addons/demo/?addon=media-hub)                             |
+| **Netboot.xyz**                                           | `netboot-xyz`             | `2.5.0`  | Yes     | `stable`       | [Docs](addons/netboot-xyz.md) · [Configure](/hassio-addons/demo/?addon=netboot-xyz)                         |
+| **NGINX**                                                 | `nginx`                   | `0.5.4`  | Yes     | `experimental` | [Docs](addons/nginx.md) · [Configure](/hassio-addons/demo/?addon=nginx)                                     |
+| **OpenSSL (Deprecated)**                                  | `openssl`                 | `3.1.0`  | No      | `stable`       | [Docs](addons/openssl.md) · [Configure](/hassio-addons/demo/?addon=openssl)                                 |
+| **Paseo**                                                 | `paseo`                   | `0.4.1`  | Yes     | `experimental` | [Docs](addons/paseo.md) · [Configure](/hassio-addons/demo/?addon=paseo)                                     |
+| **Planka**                                                | `planka`                  | `1.5.0`  | Yes     | `stable`       | [Docs](addons/planka.md) · [Configure](/hassio-addons/demo/?addon=planka)                                   |
+| **pterodactyl Panel Gameserver**                          | `pterodactyl_panel`       | `1.4.0`  | Yes     | `stable`       | [Docs](addons/pterodactyl_panel.md) · [Configure](/hassio-addons/demo/?addon=pterodactyl_panel)             |
+| **pterodactyl Wings Gameserver**                          | `pterodactyl_wings`       | `2.5.0`  | Yes     | `stable`       | [Docs](addons/pterodactyl_wings.md) · [Configure](/hassio-addons/demo/?addon=pterodactyl_wings)             |
+| **ShieldDNS**                                             | `shielddns`               | `2.6.0`  | Yes     | `stable`       | [Docs](addons/shielddns.md) · [Configure](/hassio-addons/demo/?addon=shielddns)                             |
+| **ShieldFile**                                            | `shieldfile`              | `2.5.0`  | Yes     | `stable`       | [Docs](addons/shieldfile.md) · [Configure](/hassio-addons/demo/?addon=shieldfile)                           |
+| **Switch LAN Play Client**                                | `switch-lan-play`         | `2.5.0`  | No      | `stable`       | [Docs](addons/switch-lan-play.md) · [Configure](/hassio-addons/demo/?addon=switch-lan-play)                 |
+| **Switch LAN Play Server**                                | `switch-lan-play-server`  | `2.5.0`  | No      | `stable`       | [Docs](addons/switch-lan-play-server.md) · [Configure](/hassio-addons/demo/?addon=switch-lan-play-server)   |
+| **Tado Auto Assist (Deprecated)**                         | `tado_aa`                 | `3.1.0`  | No      | `stable`       | [Docs](addons/tado_aa.md) · [Configure](/hassio-addons/demo/?addon=tado_aa)                                 |
+| **Trade Republic Session Keeper (Finance Hub Companion)** | `traderepublic`           | `3.3.0`  | Yes     | `stable`       | [Docs](addons/traderepublic.md) · [Configure](/hassio-addons/demo/?addon=traderepublic)                     |
+| **Tiny Tiny RSS**                                         | `tt-rss`                  | `1.4.0`  | Yes     | `stable`       | [Docs](addons/tt-rss.md) · [Configure](/hassio-addons/demo/?addon=tt-rss)                                   |
+| **WhatsApp Gateway**                                      | `whatsapp`                | `2.3.3`  | Yes     | `stable`       | [Docs](addons/whatsapp.md) · [Configure](/hassio-addons/demo/?addon=whatsapp)                               |
+| **Wiki.JS**                                               | `wiki.js`                 | `4.0.1`  | Yes     | `stable`       | [Docs](addons/wikijs.md) · [Configure](/hassio-addons/demo/?addon=wiki.js)                                  |
+| **Wordpress**                                             | `wordpress`               | `0.5.0`  | Yes     | `experimental` | [Docs](addons/wordpress.md) · [Configure](/hassio-addons/demo/?addon=wordpress)                             |

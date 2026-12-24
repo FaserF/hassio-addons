@@ -1,6 +1,6 @@
 ---
-title: "Netboot.xyz"
-description: "PXE-Server to deploy a OS inside your local network"
+title: 'Netboot.xyz'
+description: 'PXE-Server to deploy a OS inside your local network'
 ---
 
 # Netboot.xyz
@@ -11,39 +11,39 @@ description: "PXE-Server to deploy a OS inside your local network"
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `netboot-xyz` |
-| **Directory** | `netboot-xyz` |
-| **Version** | `2.5.0` |
-| **Category** | Networking & Security |
-| **Stage** | `stable` |
-| **Architectures** | `aarch64`, `amd64` |
-| **Ingress** | Yes (port `3000`) |
-| **Startup / Init** | `system` / `false` |
-| **Host Network** | `true` |
-| **Mounted Folders** | `media:rw` |
+| Property            | Value                 |
+| :------------------ | :-------------------- |
+| **Slug**            | `netboot-xyz`         |
+| **Directory**       | `netboot-xyz`         |
+| **Version**         | `2.5.0`               |
+| **Category**        | Networking & Security |
+| **Stage**           | `stable`              |
+| **Architectures**   | `aarch64`, `amd64`    |
+| **Ingress**         | Yes (port `3000`)     |
+| **Startup / Init**  | `system` / `false`    |
+| **Host Network**    | `true`                |
+| **Mounted Folders** | `media:rw`            |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description |
-| :--- | :--- | :--- |
-| `85` | `85` | NGINX server for hosting boot assets - REQUIRED for PXE boot! (Fixed port, cannot be changed) |
-| `3000` | `3000` | Web configuration interface - REQUIRED for host_network mode (Fixed port, cannot be changed) |
-| `69/udp` | `69` | TFTP Port - REQUIRED for PXE boot! (Fixed port, cannot be changed) |
+| Container Port | Default Host Port | Description                                                                                   |
+| :------------- | :---------------- | :-------------------------------------------------------------------------------------------- |
+| `85`           | `85`              | NGINX server for hosting boot assets - REQUIRED for PXE boot! (Fixed port, cannot be changed) |
+| `3000`         | `3000`            | Web configuration interface - REQUIRED for host_network mode (Fixed port, cannot be changed)  |
+| `69/udp`       | `69`              | TFTP Port - REQUIRED for PXE boot! (Fixed port, cannot be changed)                            |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=netboot-xyz).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
-| `path` | `str` | `/media/netboot/image` | Directory where images are stored. |
-| `path_config` | `str` | `/media/netboot/config` | Directory for configuration files. |
-| `dhcp_range` | `str` | `192.0.2.200` | DHCP range for the PXE server. |
-| `log_level` | `list(trace|debug|info|notice|warning|error|fatal)?` | `info` | Controls the verbosity of the app logs. |
-| `menu_version` | `str?` | `latest` | Version of the netboot.xyz menus to use (e.g. latest or a specific tag). |
+| Option         | Type        | Default                 | Description                                                                                                                                    |
+| :------------- | :---------- | :---------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `github_token` | `password?` | `(secret)`              | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| `path`         | `str`       | `/media/netboot/image`  | Directory where images are stored.                                                                                                             |
+| `path_config`  | `str`       | `/media/netboot/config` | Directory for configuration files.                                                                                                             |
+| `dhcp_range`   | `str`       | `192.0.2.200`           | DHCP range for the PXE server.                                                                                                                 |
+| `log_level`    | `list(trace | debug                   | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Controls the verbosity of the app logs. |
+| `menu_version` | `str?`      | `latest`                | Version of the netboot.xyz menus to use (e.g. latest or a specific tag).                                                                       |
 
 ## Documentation
 

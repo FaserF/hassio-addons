@@ -83,7 +83,9 @@ function notify(msg) {
   el.textContent = msg;
   el.hidden = false;
   clearTimeout(notify._t);
-  notify._t = setTimeout(() => { el.hidden = true; }, 2200);
+  notify._t = setTimeout(() => {
+    el.hidden = true;
+  }, 2200);
 }
 
 function t(key) {
@@ -98,7 +100,12 @@ function resolveDocHref(addon) {
 function applyTheme(next) {
   const root = document.documentElement;
   const mode = next === 'light' || next === 'dark' ? next : 'auto';
-  root.dataset.theme = mode === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode;
+  root.dataset.theme =
+    mode === 'auto'
+      ? matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light'
+      : mode;
   root.dataset.faserfTheme = mode;
   localStorage.setItem('faserf-theme', mode);
   const sel = $('#theme-select');
@@ -131,7 +138,9 @@ function renderStats() {
     [s.ingress, t('ingressApps')],
     [s.arm64, t('arm64Apps')],
   ]
-    .map(([v, l]) => `<div class="stat-card"><strong>${v}</strong><span>${escapeHtml(l)}</span></div>`)
+    .map(
+      ([v, l]) => `<div class="stat-card"><strong>${v}</strong><span>${escapeHtml(l)}</span></div>`
+    )
     .join('');
 }
 
@@ -161,7 +170,8 @@ function getFilteredAddons() {
   });
   list.sort((a, b) => {
     if (state.sort === 'fields') return (b.fields?.length || 0) - (a.fields?.length || 0);
-    if (state.sort === 'version') return b.version.localeCompare(a.version, undefined, { numeric: true });
+    if (state.sort === 'version')
+      return b.version.localeCompare(a.version, undefined, { numeric: true });
     return a.name.localeCompare(b.name);
   });
   return list;
@@ -171,7 +181,8 @@ function renderGrid() {
   const list = getFilteredAddons();
   $('#results-meta').textContent = `${list.length} / ${state.catalog?.addons?.length || 0} add-ons`;
   if (!list.length) {
-    $('#addon-grid').innerHTML = `<div class="empty-state" style="grid-column:1/-1;">${escapeHtml(t('empty'))}</div>`;
+    $('#addon-grid').innerHTML =
+      `<div class="empty-state" style="grid-column:1/-1;">${escapeHtml(t('empty'))}</div>`;
     return;
   }
   $('#addon-grid').innerHTML = list
@@ -199,9 +210,10 @@ function renderGrid() {
 function renderInstallTab(container, addon) {
   const repo = state.catalog.repository;
   const myAddon = `https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_${encodeURIComponent(addon.slug)}`;
-  const ports = Object.entries(addon.ports || {})
-    .map(([k, v]) => `${k} → ${v ?? 'disabled'}`)
-    .join(', ') || 'None';
+  const ports =
+    Object.entries(addon.ports || {})
+      .map(([k, v]) => `${k} → ${v ?? 'disabled'}`)
+      .join(', ') || 'None';
   container.innerHTML = `<div class="install-grid">
     <div class="panel-box">
       <h3 style="margin:0 0 0.5rem;">1-Click Home Assistant Setup</h3>
@@ -250,7 +262,7 @@ function renderDialogBody() {
 function openAddon(dirOrSlug, tab = 'config') {
   const needle = String(dirOrSlug || '').toLowerCase();
   const addon = state.catalog?.addons?.find(
-    (a) => a.dir.toLowerCase() === needle || a.slug.toLowerCase() === needle,
+    (a) => a.dir.toLowerCase() === needle || a.slug.toLowerCase() === needle
   );
   if (!addon) return;
   state.activeAddon = addon;
@@ -270,10 +282,22 @@ async function init() {
   state.catalog = await res.json();
   applyLang();
 
-  $('#search-input').addEventListener('input', (e) => { state.query = e.target.value; renderGrid(); });
-  $('#stage-filter').addEventListener('change', (e) => { state.stage = e.target.value; renderGrid(); });
-  $('#arch-filter').addEventListener('change', (e) => { state.arch = e.target.value; renderGrid(); });
-  $('#sort-select').addEventListener('change', (e) => { state.sort = e.target.value; renderGrid(); });
+  $('#search-input').addEventListener('input', (e) => {
+    state.query = e.target.value;
+    renderGrid();
+  });
+  $('#stage-filter').addEventListener('change', (e) => {
+    state.stage = e.target.value;
+    renderGrid();
+  });
+  $('#arch-filter').addEventListener('change', (e) => {
+    state.arch = e.target.value;
+    renderGrid();
+  });
+  $('#sort-select').addEventListener('change', (e) => {
+    state.sort = e.target.value;
+    renderGrid();
+  });
   $('#ingress-toggle').addEventListener('click', (e) => {
     state.ingressOnly = !state.ingressOnly;
     e.currentTarget.setAttribute('aria-pressed', String(state.ingressOnly));
@@ -342,5 +366,6 @@ async function init() {
 
 init().catch((err) => {
   console.error('App Store init failed:', err);
-  $('#addon-grid').innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Failed to load addons-catalog.json</div>`;
+  $('#addon-grid').innerHTML =
+    `<div class="empty-state" style="grid-column:1/-1;">Failed to load addons-catalog.json</div>`;
 });

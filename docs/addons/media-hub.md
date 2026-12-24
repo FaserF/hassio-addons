@@ -1,6 +1,6 @@
 ---
-title: "Smart Home Launcher Hub"
-description: "Unified Smart Home Launcher Super-App Hub (Web PWA, Telegram Mini App, Media Hub, Cinema, Smart Home, TV Remote, Hermes AI & Webhooks)."
+title: 'Smart Home Launcher Hub'
+description: 'Unified Smart Home Launcher Super-App Hub (Web PWA, Telegram Mini App, Media Hub, Cinema, Smart Home, TV Remote, Hermes AI & Webhooks).'
 ---
 
 # Smart Home Launcher Hub
@@ -11,84 +11,84 @@ description: "Unified Smart Home Launcher Super-App Hub (Web PWA, Telegram Mini 
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `media-hub` |
-| **Directory** | `media-hub` |
-| **Version** | `2.0.0` |
-| **Category** | Media & Dashboards |
-| **Stage** | `stable` |
-| **Architectures** | `aarch64`, `amd64` |
-| **Ingress** | Yes (port `8198`) |
-| **Startup / Init** | `services` / `false` |
-| **Host Network** | `true` |
+| Property            | Value                                             |
+| :------------------ | :------------------------------------------------ |
+| **Slug**            | `media-hub`                                       |
+| **Directory**       | `media-hub`                                       |
+| **Version**         | `2.0.0`                                           |
+| **Category**        | Media & Dashboards                                |
+| **Stage**           | `stable`                                          |
+| **Architectures**   | `aarch64`, `amd64`                                |
+| **Ingress**         | Yes (port `8198`)                                 |
+| **Startup / Init**  | `services` / `false`                              |
+| **Host Network**    | `true`                                            |
 | **Mounted Folders** | `homeassistant_config:rw`, `media:rw`, `share:rw` |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description |
-| :--- | :--- | :--- |
-| `8198/tcp` | `8198` | Media Hub REST, WebSocket & Audio Stream API |
+| Container Port | Default Host Port | Description                                  |
+| :------------- | :---------------- | :------------------------------------------- |
+| `8198/tcp`     | `8198`            | Media Hub REST, WebSocket & Audio Stream API |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=media-hub).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `enable_media` | `bool?` | `true` | Enable Music, Cinema, Live TV, Cast, Together Rooms, Extensions & Launcher Backups. |
-| `enable_hermes` | `bool?` | `true` | Enable Hermes Chat, Agents, Conductor, A2A, Smart Queue, Topology & Telemetry. |
-| `enable_webhooks` | `bool?` | `true` | Enable inbound automation webhooks (WhatsApp, OpenWrt, Calendar, Paperless, etc.). |
-| `enable_calls` | `bool?` | `true` | Enable WebPush VAPID notifications and WebRTC voice call signaling. |
-| `enable_finance` | `bool?` | `false` | Opt-in personal finance, trading webhooks, and tax classification endpoints. |
-| `enable_ocr` | `bool?` | `false` | Opt-in document OCR bridge endpoints. |
-| `enable_shop` | `bool?` | `false` | Opt-in shop publishing workflow endpoints. |
-| `telegram_bot_token` | `password?` | `(secret)` | Optional Telegram bot token for Mini App HMAC authentication and notifications. |
-| `telegram_allowed_user_id` | `str?` | `""` | Comma-separated Telegram user IDs permitted to access the Hub. |
-| `log_level` | `list(trace|debug|info|notice|warning|error|fatal)?` | `info` | Logging verbosity for Media Hub and QuickJS workers. |
-| `auto_install_integration` | `bool` | `true` | Automatically install and update the FaserF/ha-smarthome-launcher custom component. |
-| `github_token` | `str?` | `""` | Optional GitHub personal access token for higher API rate limits when checking extension repositories. |
-| `audio_format` | `list(flac|mp3|pcm)` | `flac` | Format exposed by the PulseAudio ffmpeg capture stream (flac, mp3, or pcm). |
-| `audio_bitrate` | `str` | `320k` | Target bitrate for lossy stream formats (e.g. 320k). |
-| `novnc_enabled` | `bool` | `true` | Expose an interactive noVNC browser tab behind Home Assistant Ingress for logins. |
-| `plugin_repos` | `[url]` | `[]` | List of Revera/Orpheon index.json repository URLs to register automatically. |
-| `auto_install_plugins` | `[str]` | `[]` | Optional extension IDs to install automatically from configured repositories on first boot. |
-| `auto_update_plugins` | `bool` | `false` | Automatically apply safe extension updates (permission escalations still pause for approval). |
-| `private_plugins_dir` | `str?` | `/config/revera/private_plugins` | Host-mapped folder checked for local private extensions (e.g. /config/revera/private_plugins). |
-| `local_cli_bridge_enabled` | `bool` | `false` | Allow explicitly whitelisted local CLI binaries for optional bridge extensions (disabled by default). |
-| `allowed_cli_commands` | `[str]` | `[]` | Whitelist of local CLI executables permitted when Local CLI Bridge is enabled. |
-| `public_url` | `str?` | `""` | Public HTTPS base URL for group sessions, remote cast streams, and OIDC callbacks. |
-| `session_inactivity_cleanup_days` | `int(1,365)` | `7` | Automatically archive or delete inactive group session playlists after this many days. |
-| `default_deduplication_enabled` | `bool` | `true` | Enable cross-platform ISRC/title deduplication by default for new group sessions. |
-| `database_url` | `str?` | `""` | Optional MariaDB/MySQL DSN (leave empty to auto-detect HA MariaDB or fall back to SQLite). |
-| `cache_max_mb` | `int(64,102400)` | `512` | Maximum server-side metadata and pre-cache buffer size in megabytes. |
-| `cache_ttl_days` | `int(1,3650)` | `30` | Retention time in days for cached provider resolutions. |
-| `allowed_spotify_accounts` | `[str]` | `[]` | Optional list of approved Spotify account URLs or user IDs permitted to sign in. |
-| `allowed_youtube_accounts` | `[str]` | `[]` | Optional list of approved YouTube Music handles or channel URLs permitted to sign in. |
-| `allow_guest_mode` | `bool` | `true` | Allow read-only guest access without authentication. |
-| `oidc_enabled` | `bool?` | `false` | Enable OpenID Connect single sign-on for the standalone PWA and Android app. |
-| `oidc_force_sso` | `bool?` | `false` | Require OIDC authentication and hide local password login on the standalone PWA. |
-| `oidc_seamless_sso` | `bool?` | `true` | Automatically redirect unauthenticated users to the OIDC provider when Force OIDC SSO is enabled. |
-| `oidc_provider_name` | `str?` | `SSO via OIDC` | Display label shown on the OIDC sign-in button. |
-| `oidc_issuer_url` | `str?` | `""` | OpenID Connect discovery issuer URL. |
-| `oidc_client_id` | `str?` | `""` | Client identifier registered with the OIDC provider. |
-| `oidc_client_secret` | `password?` | `(secret)` | Client secret registered with the OIDC provider. |
-| `oidc_redirect_uri` | `str?` | `""` | Explicit OIDC callback URL (defaults to public_url + /api/v1/auth/oidc/callback). |
-| `oidc_scopes` | `str?` | `openid profile email groups` | OAuth/OIDC scopes requested during login. |
-| `oidc_allowed_emails` | `[str]` | `[]` | Comma-separated list of email addresses allowed via OIDC. |
-| `oidc_allowed_groups` | `[str]` | `[]` | Comma-separated list of groups allowed via OIDC. |
-| `local_admin_password` | `password?` | `(secret)` | Optional fallback password for standalone PWA owner sign-in. |
-| `mqtt_discovery_enabled` | `bool?` | `true` | Enable Home Assistant MQTT auto-discovery. |
-| `mqtt_topic_prefix` | `str?` | `faserf` | Topic prefix used for MQTT discovery and state messages. |
-| `jellyfin_url` | `str?` | `""` | Base URL of your Jellyfin server. |
-| `jellyfin_api_key` | `password?` | `(secret)` | API key used to authenticate with Jellyfin. |
-| `jellyfin_iptv_enabled` | `bool?` | `true` | Enable IPTV integration with Jellyfin. |
-| `seerr_url` | `str?` | `""` | Base URL of your Overseerr/Jellyseerr instance. |
-| `seerr_api_key` | `password?` | `(secret)` | API key used to authenticate with Overseerr/Jellyseerr. |
-| `launcher_backup_max_count` | `int(1,100)?` | `10` | Maximum number of launcher configuration backups to retain. |
-| `mcp_enabled` | `bool?` | `false` | Opt-in Streamable HTTP MCP server exposed at /api/mcp (disabled by default). |
-| `mcp_api_token` | `password?` | `(secret)` | Dedicated Bearer/?token= secret protecting /api/mcp (auto-generated if empty when enabled). |
-| `mcp_read_only` | `bool?` | `false` | When enabled, hides and rejects all mutating MCP tools. |
+| Option                            | Type             | Default                          | Description                                                                                            |
+| :-------------------------------- | :--------------- | :------------------------------- | :----------------------------------------------------------------------------------------------------- |
+| `enable_media`                    | `bool?`          | `true`                           | Enable Music, Cinema, Live TV, Cast, Together Rooms, Extensions & Launcher Backups.                    |
+| `enable_hermes`                   | `bool?`          | `true`                           | Enable Hermes Chat, Agents, Conductor, A2A, Smart Queue, Topology & Telemetry.                         |
+| `enable_webhooks`                 | `bool?`          | `true`                           | Enable inbound automation webhooks (WhatsApp, OpenWrt, Calendar, Paperless, etc.).                     |
+| `enable_calls`                    | `bool?`          | `true`                           | Enable WebPush VAPID notifications and WebRTC voice call signaling.                                    |
+| `enable_finance`                  | `bool?`          | `false`                          | Opt-in personal finance, trading webhooks, and tax classification endpoints.                           |
+| `enable_ocr`                      | `bool?`          | `false`                          | Opt-in document OCR bridge endpoints.                                                                  |
+| `enable_shop`                     | `bool?`          | `false`                          | Opt-in shop publishing workflow endpoints.                                                             |
+| `telegram_bot_token`              | `password?`      | `(secret)`                       | Optional Telegram bot token for Mini App HMAC authentication and notifications.                        |
+| `telegram_allowed_user_id`        | `str?`           | `""`                             | Comma-separated Telegram user IDs permitted to access the Hub.                                         |
+| `log_level`                       | `list(trace      | debug                            | info                                                                                                   | notice | warning                                                                     | error | fatal)?` | `info` | Logging verbosity for Media Hub and QuickJS workers. |
+| `auto_install_integration`        | `bool`           | `true`                           | Automatically install and update the FaserF/ha-smarthome-launcher custom component.                    |
+| `github_token`                    | `str?`           | `""`                             | Optional GitHub personal access token for higher API rate limits when checking extension repositories. |
+| `audio_format`                    | `list(flac       | mp3                              | pcm)`                                                                                                  | `flac` | Format exposed by the PulseAudio ffmpeg capture stream (flac, mp3, or pcm). |
+| `audio_bitrate`                   | `str`            | `320k`                           | Target bitrate for lossy stream formats (e.g. 320k).                                                   |
+| `novnc_enabled`                   | `bool`           | `true`                           | Expose an interactive noVNC browser tab behind Home Assistant Ingress for logins.                      |
+| `plugin_repos`                    | `[url]`          | `[]`                             | List of Revera/Orpheon index.json repository URLs to register automatically.                           |
+| `auto_install_plugins`            | `[str]`          | `[]`                             | Optional extension IDs to install automatically from configured repositories on first boot.            |
+| `auto_update_plugins`             | `bool`           | `false`                          | Automatically apply safe extension updates (permission escalations still pause for approval).          |
+| `private_plugins_dir`             | `str?`           | `/config/revera/private_plugins` | Host-mapped folder checked for local private extensions (e.g. /config/revera/private_plugins).         |
+| `local_cli_bridge_enabled`        | `bool`           | `false`                          | Allow explicitly whitelisted local CLI binaries for optional bridge extensions (disabled by default).  |
+| `allowed_cli_commands`            | `[str]`          | `[]`                             | Whitelist of local CLI executables permitted when Local CLI Bridge is enabled.                         |
+| `public_url`                      | `str?`           | `""`                             | Public HTTPS base URL for group sessions, remote cast streams, and OIDC callbacks.                     |
+| `session_inactivity_cleanup_days` | `int(1,365)`     | `7`                              | Automatically archive or delete inactive group session playlists after this many days.                 |
+| `default_deduplication_enabled`   | `bool`           | `true`                           | Enable cross-platform ISRC/title deduplication by default for new group sessions.                      |
+| `database_url`                    | `str?`           | `""`                             | Optional MariaDB/MySQL DSN (leave empty to auto-detect HA MariaDB or fall back to SQLite).             |
+| `cache_max_mb`                    | `int(64,102400)` | `512`                            | Maximum server-side metadata and pre-cache buffer size in megabytes.                                   |
+| `cache_ttl_days`                  | `int(1,3650)`    | `30`                             | Retention time in days for cached provider resolutions.                                                |
+| `allowed_spotify_accounts`        | `[str]`          | `[]`                             | Optional list of approved Spotify account URLs or user IDs permitted to sign in.                       |
+| `allowed_youtube_accounts`        | `[str]`          | `[]`                             | Optional list of approved YouTube Music handles or channel URLs permitted to sign in.                  |
+| `allow_guest_mode`                | `bool`           | `true`                           | Allow read-only guest access without authentication.                                                   |
+| `oidc_enabled`                    | `bool?`          | `false`                          | Enable OpenID Connect single sign-on for the standalone PWA and Android app.                           |
+| `oidc_force_sso`                  | `bool?`          | `false`                          | Require OIDC authentication and hide local password login on the standalone PWA.                       |
+| `oidc_seamless_sso`               | `bool?`          | `true`                           | Automatically redirect unauthenticated users to the OIDC provider when Force OIDC SSO is enabled.      |
+| `oidc_provider_name`              | `str?`           | `SSO via OIDC`                   | Display label shown on the OIDC sign-in button.                                                        |
+| `oidc_issuer_url`                 | `str?`           | `""`                             | OpenID Connect discovery issuer URL.                                                                   |
+| `oidc_client_id`                  | `str?`           | `""`                             | Client identifier registered with the OIDC provider.                                                   |
+| `oidc_client_secret`              | `password?`      | `(secret)`                       | Client secret registered with the OIDC provider.                                                       |
+| `oidc_redirect_uri`               | `str?`           | `""`                             | Explicit OIDC callback URL (defaults to public_url + /api/v1/auth/oidc/callback).                      |
+| `oidc_scopes`                     | `str?`           | `openid profile email groups`    | OAuth/OIDC scopes requested during login.                                                              |
+| `oidc_allowed_emails`             | `[str]`          | `[]`                             | Comma-separated list of email addresses allowed via OIDC.                                              |
+| `oidc_allowed_groups`             | `[str]`          | `[]`                             | Comma-separated list of groups allowed via OIDC.                                                       |
+| `local_admin_password`            | `password?`      | `(secret)`                       | Optional fallback password for standalone PWA owner sign-in.                                           |
+| `mqtt_discovery_enabled`          | `bool?`          | `true`                           | Enable Home Assistant MQTT auto-discovery.                                                             |
+| `mqtt_topic_prefix`               | `str?`           | `faserf`                         | Topic prefix used for MQTT discovery and state messages.                                               |
+| `jellyfin_url`                    | `str?`           | `""`                             | Base URL of your Jellyfin server.                                                                      |
+| `jellyfin_api_key`                | `password?`      | `(secret)`                       | API key used to authenticate with Jellyfin.                                                            |
+| `jellyfin_iptv_enabled`           | `bool?`          | `true`                           | Enable IPTV integration with Jellyfin.                                                                 |
+| `seerr_url`                       | `str?`           | `""`                             | Base URL of your Overseerr/Jellyseerr instance.                                                        |
+| `seerr_api_key`                   | `password?`      | `(secret)`                       | API key used to authenticate with Overseerr/Jellyseerr.                                                |
+| `launcher_backup_max_count`       | `int(1,100)?`    | `10`                             | Maximum number of launcher configuration backups to retain.                                            |
+| `mcp_enabled`                     | `bool?`          | `false`                          | Opt-in Streamable HTTP MCP server exposed at /api/mcp (disabled by default).                           |
+| `mcp_api_token`                   | `password?`      | `(secret)`                       | Dedicated Bearer/?token= secret protecting /api/mcp (auto-generated if empty when enabled).            |
+| `mcp_read_only`                   | `bool?`          | `false`                          | When enabled, hides and rejects all mutating MCP tools.                                                |
 
 ## Documentation
 

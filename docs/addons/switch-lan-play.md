@@ -1,6 +1,6 @@
 ---
-title: "Switch LAN Play Client"
-description: "Nintendo Switch Lan Play -Client"
+title: 'Switch LAN Play Client'
+description: 'Nintendo Switch Lan Play -Client'
 ---
 
 # Switch LAN Play Client
@@ -11,27 +11,27 @@ description: "Nintendo Switch Lan Play -Client"
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `switch-lan-play` |
-| **Directory** | `switch_lan_play` |
-| **Version** | `2.5.0` |
-| **Category** | DevOps & Gaming |
-| **Stage** | `stable` |
-| **Architectures** | `amd64` |
-| **Ingress** | No |
+| Property           | Value              |
+| :----------------- | :----------------- |
+| **Slug**           | `switch-lan-play`  |
+| **Directory**      | `switch_lan_play`  |
+| **Version**        | `2.5.0`            |
+| **Category**       | DevOps & Gaming    |
+| **Stage**          | `stable`           |
+| **Architectures**  | `amd64`            |
+| **Ingress**        | No                 |
 | **Startup / Init** | `system` / `false` |
-| **Host Network** | `true` |
+| **Host Network**   | `true`             |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=switch-lan-play).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `server` | `str` | `switch.lan-play.com:11451` | Address of the Lan Play server (e.g. switch.lan-play.com:11451). |
-| `log_level` | `list(trace|debug|info|notice|warning|error|fatal)?` | `info` | Set the logging level. Use 'debug' to see detailed debug messages, or 'info' to filter out debug messages (default: info). |
-| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option         | Type        | Default                     | Description                                                                                                                                    |
+| :------------- | :---------- | :-------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `server`       | `str`       | `switch.lan-play.com:11451` | Address of the Lan Play server (e.g. switch.lan-play.com:11451).                                                                               |
+| `log_level`    | `list(trace | debug                       | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Set the logging level. Use 'debug' to see detailed debug messages, or 'info' to filter out debug messages (default: info). |
+| `github_token` | `password?` | `(secret)`                  | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 

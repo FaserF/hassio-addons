@@ -1,6 +1,6 @@
 ---
-title: "WhatsApp Gateway"
-description: "Home Assistant WhatsApp App (Baileys/Node.js)."
+title: 'WhatsApp Gateway'
+description: 'Home Assistant WhatsApp App (Baileys/Node.js).'
 ---
 
 # WhatsApp Gateway
@@ -11,69 +11,69 @@ description: "Home Assistant WhatsApp App (Baileys/Node.js)."
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `whatsapp` |
-| **Directory** | `whatsapp` |
-| **Version** | `2.3.3` |
-| **Category** | Messaging & Sync |
-| **Stage** | `stable` |
-| **Architectures** | `aarch64`, `amd64` |
-| **Ingress** | Yes (port `8066`) |
-| **Startup / Init** | `services` / `false` |
-| **Host Network** | `true` |
+| Property            | Value                                 |
+| :------------------ | :------------------------------------ |
+| **Slug**            | `whatsapp`                            |
+| **Directory**       | `whatsapp`                            |
+| **Version**         | `2.3.3`                               |
+| **Category**        | Messaging & Sync                      |
+| **Stage**           | `stable`                              |
+| **Architectures**   | `aarch64`, `amd64`                    |
+| **Ingress**         | Yes (port `8066`)                     |
+| **Startup / Init**  | `services` / `false`                  |
+| **Host Network**    | `true`                                |
 | **Mounted Folders** | `homeassistant_config:rw`, `media:rw` |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description |
-| :--- | :--- | :--- |
-| `8066/tcp` | `8066` | Service port |
+| Container Port | Default Host Port | Description  |
+| :------------- | :---------------- | :----------- |
+| `8066/tcp`     | `8066`            | Service port |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=whatsapp).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `log_level` | `list(trace|debug|info|notice|warning|error|fatal)?` | `info` | Controls the verbosity of the logs. |
-| `ui_auth_mode` | `list(disabled|password|oidc|oauth2_proxy|both)` | `oidc` | Select a single Web UI protection method: oidc (default, native SSO), password (admin + UI Password), oauth2_proxy (external proxy headers), both (OIDC + Password), or disabled. |
-| `ui_auth_password` | `password?` | `(secret)` | Password for the Web UI when UI Authentication Mode is 'password' or 'both' (Username is always 'admin'). |
-| `oidc_force_sso` | `bool?` | `false` | Used when UI Authentication Mode is 'oidc' or 'both'. Redirect unauthenticated users directly to the OIDC provider (?local=1 for break-glass password login). |
-| `oidc_provider_name` | `str?` | `SSO via OIDC` | Display label on the SSO login button. |
-| `oidc_issuer_url` | `str?` | `""` | Base issuer URL of your OIDC provider (e.g., https://ha.example.com/oidc). |
-| `oidc_client_id` | `str?` | `""` | Client ID registered in your OIDC provider. |
-| `oidc_client_secret` | `password?` | `(secret)` | Optional confidential client secret (leave empty for public PKCE clients). |
-| `oidc_redirect_uri` | `str?` | `""` | Optional explicit callback URL (defaults to &lt;origin&gt;/api/auth/oidc/callback). |
-| `oidc_scopes` | `str?` | `openid profile email groups` | Space-separated OIDC scopes (default openid profile email groups). |
-| `oidc_allowed_emails` | `[str]` | `[]` | Optional list of allowed user email addresses (empty allows all authenticated users). |
-| `oidc_allowed_groups` | `[str]` | `[]` | Optional list of allowed OIDC groups (empty allows all authenticated users). |
-| `oidc_admin_groups` | `[str]` | `["owner","admin"]` | OIDC groups granted Super Admin permissions (default owner, admin; empty grants all OIDC users). |
-| `oauth2_proxy_url` | `url?` | `http://127.0.0.1:4180` | Internal URL of the OAuth2 Proxy instance (only used when UI Authentication Mode is 'oauth2_proxy'). |
-| `oauth2_proxy_bypass_paths` | `str?` | `/api/webhook,/webhook,/health` | Comma-separated paths bypassed by OAuth2 Proxy (only used when UI Authentication Mode is 'oauth2_proxy'). |
-| `reset_session` | `bool` | `false` | ⚠️ DANGER: Enabling this will delete your WhatsApp session data on the next startup. The toggle will automatically disable itself after reset. |
-| `send_message_timeout` | `int` | `25000` | Time in milliseconds to wait for a WhatsApp acknowledgement before timing out (Default: 25000). |
-| `keep_alive_interval` | `int` | `30000` | How often (in ms) to check the connection to detect stale connections (Default: 30000). |
-| `mask_sensitive_data` | `bool` | `false` | If enabled, phone numbers in logs will be partially hidden (e.g. 4917*****123). Useful when sharing logs. |
-| `webhook_enabled` | `bool` | `false` | If enabled, incoming WhatsApp messages will be forwarded to the specified Webhook URL. |
-| `webhook_url` | `str?` | `""` | The destination URL for forwarded messages (e.g. your Rocket.Chat app endpoint). |
-| `webhook_token` | `str?` | `""` | A secret token sent with the webhook request (X-Webhook-Token header) to secure the communication. |
-| `mark_online` | `bool` | `false` | Whether to mark the bot as online in WhatsApp. |
-| `sync_full_history` | `bool` | `false` | Controls whether to synchronize full WhatsApp message history during initial device pairing (disabled by default). |
-| `media_folder` | `str?` | `""` | Path to a public folder (e.g. /media/whatsapp) to save received media. If set, automatic cleanup is DISABLED. |
-| `incoming_media_chats` | `str?` | `""` | Exact chat IDs, comma-separated. Empty allows all chats. |
-| `incoming_media_types` | `str?` | `""` | Comma-separated MIME types, e.g. application/pdf. Empty allows all types. |
-| `incoming_media_ttl_minutes` | `int(0,10080)?` | `0` | 0 keeps normal storage. 1–10080 enables protected temporary files and deletion after processing. |
-| `admin_numbers` | `str?` | `""` | A comma-separated list of phone numbers (with country code, e.g. 491701234567) that should receive admin notifications. |
-| `welcome_message_enabled` | `bool` | `false` | Whether to send a one-time welcome message to users who message the bot for the first time. |
-| `admin_notifications_enabled` | `bool` | `true` | If enabled, the bot will send connection status and failure notifications to the listed admin numbers. |
-| `message_send_interval` | `int` | `1000` | Delay in milliseconds between sending consecutive messages to avoid rate limits (Default: 1000). |
-| `group_fetch_interval` | `int` | `300000` | Interval in milliseconds between refreshing group metadata (Default: 300000 / 5 minutes). |
-| `group_fetch_cooldown_on_error` | `int` | `60000` | Cooldown period in milliseconds after a generic group fetch error before retrying (Default: 60000). |
-| `group_fetch_cooldown_on_rate_limit` | `int` | `900000` | Cooldown period in milliseconds after hitting a WhatsApp rate limit for group fetches (Default: 900000 / 15 minutes). |
-| `reject_unauthorized` | `bool` | `true` | Whether to reject self-signed or unauthorized certificates when fetching media URLs or calling APIs (Disable to allow self-signed certificates). |
-| `auto_install_integration` | `bool` | `true` | Automatically installs and updates the Home Assistant WhatsApp integration in custom_components. |
-| `github_token` | `str?` | `""` | Personal Access Token to increase GitHub API rate limits during update checks. |
+| Option                               | Type            | Default                         | Description                                                                                                                                                   |
+| :----------------------------------- | :-------------- | :------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `log_level`                          | `list(trace     | debug                           | info                                                                                                                                                          | notice       | warning | error  | fatal)?`                                                                                                                                                                          | `info` | Controls the verbosity of the logs. |
+| `ui_auth_mode`                       | `list(disabled  | password                        | oidc                                                                                                                                                          | oauth2_proxy | both)`  | `oidc` | Select a single Web UI protection method: oidc (default, native SSO), password (admin + UI Password), oauth2_proxy (external proxy headers), both (OIDC + Password), or disabled. |
+| `ui_auth_password`                   | `password?`     | `(secret)`                      | Password for the Web UI when UI Authentication Mode is 'password' or 'both' (Username is always 'admin').                                                     |
+| `oidc_force_sso`                     | `bool?`         | `false`                         | Used when UI Authentication Mode is 'oidc' or 'both'. Redirect unauthenticated users directly to the OIDC provider (?local=1 for break-glass password login). |
+| `oidc_provider_name`                 | `str?`          | `SSO via OIDC`                  | Display label on the SSO login button.                                                                                                                        |
+| `oidc_issuer_url`                    | `str?`          | `""`                            | Base issuer URL of your OIDC provider (e.g., <https://ha.example.com/oidc>).                                                                                    |
+| `oidc_client_id`                     | `str?`          | `""`                            | Client ID registered in your OIDC provider.                                                                                                                   |
+| `oidc_client_secret`                 | `password?`     | `(secret)`                      | Optional confidential client secret (leave empty for public PKCE clients).                                                                                    |
+| `oidc_redirect_uri`                  | `str?`          | `""`                            | Optional explicit callback URL (defaults to &lt;origin&gt;/api/auth/oidc/callback).                                                                           |
+| `oidc_scopes`                        | `str?`          | `openid profile email groups`   | Space-separated OIDC scopes (default openid profile email groups).                                                                                            |
+| `oidc_allowed_emails`                | `[str]`         | `[]`                            | Optional list of allowed user email addresses (empty allows all authenticated users).                                                                         |
+| `oidc_allowed_groups`                | `[str]`         | `[]`                            | Optional list of allowed OIDC groups (empty allows all authenticated users).                                                                                  |
+| `oidc_admin_groups`                  | `[str]`         | `["owner","admin"]`             | OIDC groups granted Super Admin permissions (default owner, admin; empty grants all OIDC users).                                                              |
+| `oauth2_proxy_url`                   | `url?`          | `http://127.0.0.1:4180`         | Internal URL of the OAuth2 Proxy instance (only used when UI Authentication Mode is 'oauth2_proxy').                                                          |
+| `oauth2_proxy_bypass_paths`          | `str?`          | `/api/webhook,/webhook,/health` | Comma-separated paths bypassed by OAuth2 Proxy (only used when UI Authentication Mode is 'oauth2_proxy').                                                     |
+| `reset_session`                      | `bool`          | `false`                         | ⚠️ DANGER: Enabling this will delete your WhatsApp session data on the next startup. The toggle will automatically disable itself after reset.                |
+| `send_message_timeout`               | `int`           | `25000`                         | Time in milliseconds to wait for a WhatsApp acknowledgement before timing out (Default: 25000).                                                               |
+| `keep_alive_interval`                | `int`           | `30000`                         | How often (in ms) to check the connection to detect stale connections (Default: 30000).                                                                       |
+| `mask_sensitive_data`                | `bool`          | `false`                         | If enabled, phone numbers in logs will be partially hidden (e.g. 4917*****123). Useful when sharing logs.                                                     |
+| `webhook_enabled`                    | `bool`          | `false`                         | If enabled, incoming WhatsApp messages will be forwarded to the specified Webhook URL.                                                                        |
+| `webhook_url`                        | `str?`          | `""`                            | The destination URL for forwarded messages (e.g. your Rocket.Chat app endpoint).                                                                              |
+| `webhook_token`                      | `str?`          | `""`                            | A secret token sent with the webhook request (X-Webhook-Token header) to secure the communication.                                                            |
+| `mark_online`                        | `bool`          | `false`                         | Whether to mark the bot as online in WhatsApp.                                                                                                                |
+| `sync_full_history`                  | `bool`          | `false`                         | Controls whether to synchronize full WhatsApp message history during initial device pairing (disabled by default).                                            |
+| `media_folder`                       | `str?`          | `""`                            | Path to a public folder (e.g. /media/whatsapp) to save received media. If set, automatic cleanup is DISABLED.                                                 |
+| `incoming_media_chats`               | `str?`          | `""`                            | Exact chat IDs, comma-separated. Empty allows all chats.                                                                                                      |
+| `incoming_media_types`               | `str?`          | `""`                            | Comma-separated MIME types, e.g. application/pdf. Empty allows all types.                                                                                     |
+| `incoming_media_ttl_minutes`         | `int(0,10080)?` | `0`                             | 0 keeps normal storage. 1–10080 enables protected temporary files and deletion after processing.                                                              |
+| `admin_numbers`                      | `str?`          | `""`                            | A comma-separated list of phone numbers (with country code, e.g. 491701234567) that should receive admin notifications.                                       |
+| `welcome_message_enabled`            | `bool`          | `false`                         | Whether to send a one-time welcome message to users who message the bot for the first time.                                                                   |
+| `admin_notifications_enabled`        | `bool`          | `true`                          | If enabled, the bot will send connection status and failure notifications to the listed admin numbers.                                                        |
+| `message_send_interval`              | `int`           | `1000`                          | Delay in milliseconds between sending consecutive messages to avoid rate limits (Default: 1000).                                                              |
+| `group_fetch_interval`               | `int`           | `300000`                        | Interval in milliseconds between refreshing group metadata (Default: 300000 / 5 minutes).                                                                     |
+| `group_fetch_cooldown_on_error`      | `int`           | `60000`                         | Cooldown period in milliseconds after a generic group fetch error before retrying (Default: 60000).                                                           |
+| `group_fetch_cooldown_on_rate_limit` | `int`           | `900000`                        | Cooldown period in milliseconds after hitting a WhatsApp rate limit for group fetches (Default: 900000 / 15 minutes).                                         |
+| `reject_unauthorized`                | `bool`          | `true`                          | Whether to reject self-signed or unauthorized certificates when fetching media URLs or calling APIs (Disable to allow self-signed certificates).              |
+| `auto_install_integration`           | `bool`          | `true`                          | Automatically installs and updates the Home Assistant WhatsApp integration in custom_components.                                                              |
+| `github_token`                       | `str?`          | `""`                            | Personal Access Token to increase GitHub API rate limits during update checks.                                                                                |
 
 ## Documentation
 

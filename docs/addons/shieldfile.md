@@ -1,6 +1,6 @@
 ---
-title: "ShieldFile"
-description: "Secure, Web-based File Manager (SFTP over HTTPS)"
+title: 'ShieldFile'
+description: 'Secure, Web-based File Manager (SFTP over HTTPS)'
 ---
 
 # ShieldFile
@@ -11,39 +11,39 @@ description: "Secure, Web-based File Manager (SFTP over HTTPS)"
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `shieldfile` |
-| **Directory** | `ShieldFile` |
-| **Version** | `2.5.0` |
-| **Category** | Networking & Security |
-| **Stage** | `stable` |
-| **Architectures** | `aarch64`, `amd64` |
-| **Ingress** | Yes (port `8098`) |
-| **Startup / Init** | `services` / `false` |
-| **Host Network** | `false` |
+| Property            | Value                                                                    |
+| :------------------ | :----------------------------------------------------------------------- |
+| **Slug**            | `shieldfile`                                                             |
+| **Directory**       | `ShieldFile`                                                             |
+| **Version**         | `2.5.0`                                                                  |
+| **Category**        | Networking & Security                                                    |
+| **Stage**           | `stable`                                                                 |
+| **Architectures**   | `aarch64`, `amd64`                                                       |
+| **Ingress**         | Yes (port `8098`)                                                        |
+| **Startup / Init**  | `services` / `false`                                                     |
+| **Host Network**    | `false`                                                                  |
 | **Mounted Folders** | `homeassistant_config:rw`, `ssl:rw`, `share:rw`, `media:rw`, `backup:rw` |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description |
-| :--- | :--- | :--- |
-| `8443/tcp` | `8443` | Direct Secure Access (HTTPS) |
-| `8098/tcp` | `8098` | Service port |
+| Container Port | Default Host Port | Description                  |
+| :------------- | :---------------- | :--------------------------- |
+| `8443/tcp`     | `8443`            | Direct Secure Access (HTTPS) |
+| `8098/tcp`     | `8098`            | Service port                 |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=shieldfile).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `certfile` | `str` | `fullchain.pem` | The name of your SSL certificate file in /ssl/. |
-| `keyfile` | `str` | `privkey.pem` | The name of your private key file in /ssl/. |
-| `users` | `[object]` | `[{"username":"admin","password":"changeme1234"}]` | List of users to create/update. Warning: Modifying this might reset passwords. |
-| `base_directory` | `str` | `/share` | The root directory that ShieldFile will serve (e.g., /share, /media, /config). |
-| `port` | `port` | `8443` | The port ShieldFile will listen on (Default: 8443). |
-| `log_level` | `list(trace|debug|info|notice|warning|error|fatal)?` | `info` | Verbosity of logs. |
-| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option           | Type        | Default                                            | Description                                                                                                                                    |
+| :--------------- | :---------- | :------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `certfile`       | `str`       | `fullchain.pem`                                    | The name of your SSL certificate file in /ssl/.                                                                                                |
+| `keyfile`        | `str`       | `privkey.pem`                                      | The name of your private key file in /ssl/.                                                                                                    |
+| `users`          | `[object]`  | `[{"username":"admin","password":"changeme1234"}]` | List of users to create/update. Warning: Modifying this might reset passwords.                                                                 |
+| `base_directory` | `str`       | `/share`                                           | The root directory that ShieldFile will serve (e.g., /share, /media, /config).                                                                 |
+| `port`           | `port`      | `8443`                                             | The port ShieldFile will listen on (Default: 8443).                                                                                            |
+| `log_level`      | `list(trace | debug                                              | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Verbosity of logs. |
+| `github_token`   | `password?` | `(secret)`                                         | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 

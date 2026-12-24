@@ -1,6 +1,6 @@
 ---
-title: "Komodo"
-description: "A tool to build and deploy software on many servers"
+title: 'Komodo'
+description: 'A tool to build and deploy software on many servers'
 ---
 
 # Komodo
@@ -11,31 +11,31 @@ description: "A tool to build and deploy software on many servers"
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `komodo` |
-| **Directory** | `komodo` |
-| **Version** | `0.3.1` |
-| **Category** | DevOps & Gaming |
-| **Stage** | `experimental` |
-| **Architectures** | `amd64` |
-| **Ingress** | Yes (port `9120`) |
+| Property           | Value                |
+| :----------------- | :------------------- |
+| **Slug**           | `komodo`             |
+| **Directory**      | `komodo`             |
+| **Version**        | `0.3.1`              |
+| **Category**       | DevOps & Gaming      |
+| **Stage**          | `experimental`       |
+| **Architectures**  | `amd64`              |
+| **Ingress**        | Yes (port `9120`)    |
 | **Startup / Init** | `services` / `false` |
-| **Host Network** | `false` |
+| **Host Network**   | `false`              |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description |
-| :--- | :--- | :--- |
-| `9120/tcp` | `9120` | Web Interface |
+| Container Port | Default Host Port | Description   |
+| :------------- | :---------------- | :------------ |
+| `9120/tcp`     | `9120`            | Web Interface |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=komodo).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `log_level` | `list(trace|debug|info|notice|warning|error|fatal)?` | `info` | Controls the verbosity of the log output. |
+| Option         | Type        | Default    | Description                                                                                                                                    |
+| :------------- | :---------- | :--------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `log_level`    | `list(trace | debug      | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Controls the verbosity of the log output. |
 | `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## About & Usage
@@ -60,9 +60,9 @@ Komodo is an intuitive software build, deployment, and server orchestration mana
 
 ### ✨ Features
 
-* **Multi-Server Management**: Connect and manage deployments across multiple servers and nodes.
-* **Automated Builds & Sync**: Trigger builds, manage containerized services, and monitor deployment health.
-* **Modern Web Interface**: Built-in responsive UI directly accessible via Home Assistant Ingress.
+- **Multi-Server Management**: Connect and manage deployments across multiple servers and nodes.
+- **Automated Builds & Sync**: Trigger builds, manage containerized services, and monitor deployment health.
+- **Modern Web Interface**: Built-in responsive UI directly accessible via Home Assistant Ingress.
 
 ---
 

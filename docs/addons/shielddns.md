@@ -1,6 +1,6 @@
 ---
-title: "ShieldDNS"
-description: "DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI"
+title: 'ShieldDNS'
+description: 'DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI'
 ---
 
 # ShieldDNS
@@ -11,44 +11,44 @@ description: "DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI"
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `shielddns` |
-| **Directory** | `ShieldDNS` |
-| **Version** | `2.6.0` |
-| **Category** | Networking & Security |
-| **Stage** | `stable` |
-| **Architectures** | `aarch64`, `amd64` |
-| **Ingress** | Yes |
-| **Startup / Init** | `system` / `false` |
-| **Host Network** | `true` |
+| Property            | Value                               |
+| :------------------ | :---------------------------------- |
+| **Slug**            | `shielddns`                         |
+| **Directory**       | `ShieldDNS`                         |
+| **Version**         | `2.6.0`                             |
+| **Category**        | Networking & Security               |
+| **Stage**           | `stable`                            |
+| **Architectures**   | `aarch64`, `amd64`                  |
+| **Ingress**         | Yes                                 |
+| **Startup / Init**  | `system` / `false`                  |
+| **Host Network**    | `true`                              |
 | **Mounted Folders** | `homeassistant_config:rw`, `ssl:rw` |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=shielddns).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `certfile` | `str` | `fullchain.pem` | Your SSL certificate file name in /ssl/. |
-| `keyfile` | `str` | `privkey.pem` | Your SSL private key file name in /ssl/. |
-| `log_level` | `list(trace|debug|info|notice|warning|error|fatal)?` | `info` | Controls the verbosity of the app logs. |
-| `ui_auth_mode` | `list(disabled|oidc|password|both)` | `oidc` | Select how the Admin UI is protected: OIDC SSO (default), Password only, Both, or Disabled. |
-| `oidc_force_sso` | `bool?` | `true` | Automatically redirect unauthenticated users to the OIDC provider. |
-| `oidc_provider_name` | `str?` | `Home Assistant SSO` | Display label on the SSO login button. |
-| `oidc_issuer_url` | `str?` | `""` | Base issuer URL of your OIDC provider (e.g., https://ha.example.com/oidc). |
-| `oidc_client_id` | `str?` | `""` | Client ID registered in your OIDC provider. |
-| `oidc_client_secret` | `password?` | `(secret)` | Optional confidential client secret (leave empty for public PKCE clients). |
-| `oidc_redirect_uri` | `str?` | `""` | Optional explicit callback URL (defaults to &lt;origin&gt;/api/auth/oidc/callback). |
-| `oidc_allowed_users` | `str?` | `Fabian` | Comma-separated list of allowed usernames/subjects (e.g., Fabian). Leave empty to allow any authenticated OIDC user. |
-| `oidc_user_mapping` | `str?` | `fabian=Fabian` | Comma-separated mapping from OIDC claim to local ShieldDNS user (e.g., fabian=Fabian). |
-| `dot_port` | `port?` | `853` | Port to listen on for DNS-over-TLS (Default: 853 - required for native Android Private DNS). |
-| `doh_port` | `port?` | `443` | Port to listen on for DNS-over-HTTPS (Default: 443 - standard HTTPS). |
-| `database_type` | `list(sqlite|mariadb|external)?` | `sqlite` | Select 'sqlite' (default), 'mariadb' (auto-connects to the official Home Assistant MariaDB addon), or 'external' (custom PostgreSQL/MariaDB URL). |
-| `database_url` | `password?` | `(secret)` | Optional connection URL (postgres://... or mariadb://...) when Database Backend is set to 'external'. |
-| `developer_mode` | `bool?` | `false` | When enabled, the addon downloads and compiles the latest code from GitHub on every start. |
-| `github_token` | `password?` | `(secret)` | Optional Personal Access Token for GitHub API access (useful for private repositories or rate limits). |
-| `vault_key` | `password?` | `(secret)` | Optional master key for AES-256-GCM encryption of opt-in OpenWrt/Fritz!Box credentials (auto-generated in /data/.vault.key if empty). |
+| Option               | Type           | Default              | Description                                                                                                                           |
+| :------------------- | :------------- | :------------------- | :------------------------------------------------------------------------------------------------------------------------------------ |
+| `certfile`           | `str`          | `fullchain.pem`      | Your SSL certificate file name in /ssl/.                                                                                              |
+| `keyfile`            | `str`          | `privkey.pem`        | Your SSL private key file name in /ssl/.                                                                                              |
+| `log_level`          | `list(trace    | debug                | info                                                                                                                                  | notice   | warning                                                                                                                                           | error                                                                                       | fatal)?` | `info` | Controls the verbosity of the app logs. |
+| `ui_auth_mode`       | `list(disabled | oidc                 | password                                                                                                                              | both)`   | `oidc`                                                                                                                                            | Select how the Admin UI is protected: OIDC SSO (default), Password only, Both, or Disabled. |
+| `oidc_force_sso`     | `bool?`        | `true`               | Automatically redirect unauthenticated users to the OIDC provider.                                                                    |
+| `oidc_provider_name` | `str?`         | `Home Assistant SSO` | Display label on the SSO login button.                                                                                                |
+| `oidc_issuer_url`    | `str?`         | `""`                 | Base issuer URL of your OIDC provider (e.g., <https://ha.example.com/oidc>).                                                            |
+| `oidc_client_id`     | `str?`         | `""`                 | Client ID registered in your OIDC provider.                                                                                           |
+| `oidc_client_secret` | `password?`    | `(secret)`           | Optional confidential client secret (leave empty for public PKCE clients).                                                            |
+| `oidc_redirect_uri`  | `str?`         | `""`                 | Optional explicit callback URL (defaults to &lt;origin&gt;/api/auth/oidc/callback).                                                   |
+| `oidc_allowed_users` | `str?`         | `Fabian`             | Comma-separated list of allowed usernames/subjects (e.g., Fabian). Leave empty to allow any authenticated OIDC user.                  |
+| `oidc_user_mapping`  | `str?`         | `fabian=Fabian`      | Comma-separated mapping from OIDC claim to local ShieldDNS user (e.g., fabian=Fabian).                                                |
+| `dot_port`           | `port?`        | `853`                | Port to listen on for DNS-over-TLS (Default: 853 - required for native Android Private DNS).                                          |
+| `doh_port`           | `port?`        | `443`                | Port to listen on for DNS-over-HTTPS (Default: 443 - standard HTTPS).                                                                 |
+| `database_type`      | `list(sqlite   | mariadb              | external)?`                                                                                                                           | `sqlite` | Select 'sqlite' (default), 'mariadb' (auto-connects to the official Home Assistant MariaDB addon), or 'external' (custom PostgreSQL/MariaDB URL). |
+| `database_url`       | `password?`    | `(secret)`           | Optional connection URL (postgres://... or mariadb://...) when Database Backend is set to 'external'.                                 |
+| `developer_mode`     | `bool?`        | `false`              | When enabled, the addon downloads and compiles the latest code from GitHub on every start.                                            |
+| `github_token`       | `password?`    | `(secret)`           | Optional Personal Access Token for GitHub API access (useful for private repositories or rate limits).                                |
+| `vault_key`          | `password?`    | `(secret)`           | Optional master key for AES-256-GCM encryption of opt-in OpenWrt/Fritz!Box credentials (auto-generated in /data/.vault.key if empty). |
 
 ## Documentation
 

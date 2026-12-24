@@ -1,6 +1,6 @@
 ---
-title: "Switch LAN Play Server"
-description: "Nintendo Switch Lan Play -Server"
+title: 'Switch LAN Play Server'
+description: 'Nintendo Switch Lan Play -Server'
 ---
 
 # Switch LAN Play Server
@@ -11,33 +11,33 @@ description: "Nintendo Switch Lan Play -Server"
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `switch-lan-play-server` |
-| **Directory** | `switch_lan_play_server` |
-| **Version** | `2.5.0` |
-| **Category** | DevOps & Gaming |
-| **Stage** | `stable` |
-| **Architectures** | `amd64` |
-| **Ingress** | No |
-| **Startup / Init** | `system` / `false` |
-| **Host Network** | `false` |
+| Property           | Value                    |
+| :----------------- | :----------------------- |
+| **Slug**           | `switch-lan-play-server` |
+| **Directory**      | `switch_lan_play_server` |
+| **Version**        | `2.5.0`                  |
+| **Category**       | DevOps & Gaming          |
+| **Stage**          | `stable`                 |
+| **Architectures**  | `amd64`                  |
+| **Ingress**        | No                       |
+| **Startup / Init** | `system` / `false`       |
+| **Host Network**   | `false`                  |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description |
-| :--- | :--- | :--- |
-| `11451` | `11451` | Service port |
+| Container Port | Default Host Port | Description  |
+| :------------- | :---------------- | :----------- |
+| `11451`        | `11451`           | Service port |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=switch-lan-play-server).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `username` | `str?` | `""` | Username for the server. |
-| `password` | `str?` | `""` | Password for the server. |
-| `log_level` | `list(trace|debug|info|notice|warning|error|fatal)?` | `info` | Controls the verbosity of the app logs. |
+| Option         | Type        | Default    | Description                                                                                                                                    |
+| :------------- | :---------- | :--------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `username`     | `str?`      | `""`       | Username for the server.                                                                                                                       |
+| `password`     | `str?`      | `""`       | Password for the server.                                                                                                                       |
+| `log_level`    | `list(trace | debug      | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Controls the verbosity of the app logs. |
 | `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation

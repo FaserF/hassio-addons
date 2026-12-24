@@ -1,6 +1,6 @@
 ---
-title: "OpenSSL (Deprecated)"
-description: "[DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare."
+title: 'OpenSSL (Deprecated)'
+description: '[DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.'
 ---
 
 # OpenSSL (Deprecated)
@@ -11,27 +11,27 @@ description: "[DEPRECATED] No longer maintained. Replaced by native SSL certific
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `openssl` |
-| **Directory** | `openssl` |
-| **Version** | `3.1.0` |
-| **Category** | Networking & Security |
-| **Stage** | `stable` |
-| **Architectures** | `aarch64`, `amd64` |
-| **Ingress** | No |
-| **Startup / Init** | `once` / `false` |
-| **Host Network** | `false` |
+| Property            | Value                               |
+| :------------------ | :---------------------------------- |
+| **Slug**            | `openssl`                           |
+| **Directory**       | `openssl`                           |
+| **Version**         | `3.1.0`                             |
+| **Category**        | Networking & Security               |
+| **Stage**           | `stable`                            |
+| **Architectures**   | `aarch64`, `amd64`                  |
+| **Ingress**         | No                                  |
+| **Startup / Init**  | `once` / `false`                    |
+| **Host Network**    | `false`                             |
 | **Mounted Folders** | `ssl:rw`, `homeassistant_config:rw` |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=openssl).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `website_name` | `str` | `""` | The Common Name (CN) for which the certificate should be issued. |
-| `log_level` | `list(trace|debug|info|notice|warning|error|fatal)?` | `info` | Controls the verbosity of the app logs. |
+| Option         | Type        | Default    | Description                                                                                                                                    |
+| :------------- | :---------- | :--------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `website_name` | `str`       | `""`       | The Common Name (CN) for which the certificate should be issued.                                                                               |
+| `log_level`    | `list(trace | debug      | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Controls the verbosity of the app logs. |
 | `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation

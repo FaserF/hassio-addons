@@ -1,6 +1,6 @@
 ---
-title: "Wiki.JS"
-description: "The most powerful and extensible open source Wiki software (Wiki.js v3 with PostgreSQL)"
+title: 'Wiki.JS'
+description: 'The most powerful and extensible open source Wiki software (Wiki.js v3 with PostgreSQL)'
 ---
 
 # Wiki.JS
@@ -11,49 +11,49 @@ description: "The most powerful and extensible open source Wiki software (Wiki.j
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `wiki.js` |
-| **Directory** | `wiki.js` |
-| **Version** | `4.0.1` |
-| **Category** | Web & Publishing |
-| **Stage** | `stable` |
-| **Architectures** | `amd64` |
-| **Ingress** | Yes (port `3010`) |
-| **Startup / Init** | `services` / `false` |
-| **Host Network** | `false` |
+| Property            | Value                  |
+| :------------------ | :--------------------- |
+| **Slug**            | `wiki.js`              |
+| **Directory**       | `wiki.js`              |
+| **Version**         | `4.0.1`                |
+| **Category**        | Web & Publishing       |
+| **Stage**           | `stable`               |
+| **Architectures**   | `amd64`                |
+| **Ingress**         | Yes (port `3010`)      |
+| **Startup / Init**  | `services` / `false`   |
+| **Host Network**    | `false`                |
 | **Mounted Folders** | `ssl`, `app_config:rw` |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description |
-| :--- | :--- | :--- |
-| `3010/tcp` | `3000` | HTTP Entrance port (internal port 3010, external port 3000) |
-| `3443/tcp` | `3443` | HTTPS/SSL Entrance port |
+| Container Port | Default Host Port | Description                                                 |
+| :------------- | :---------------- | :---------------------------------------------------------- |
+| `3010/tcp`     | `3000`            | HTTP Entrance port (internal port 3010, external port 3000) |
+| `3443/tcp`     | `3443`            | HTTPS/SSL Entrance port                                     |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=wiki.js).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `ssl` | `bool` | `false` | Enables encrypted HTTPS connections. |
-| `certfile` | `str` | `fullchain.pem` | Path to the SSL certificate file inside /ssl. |
-| `keyfile` | `str` | `privkey.pem` | Path to the private key file inside /ssl. |
-| `log_level` | `list(trace|debug|info|notice|warning|error|fatal)?` | `info` | Controls the verbosity of the app logs. |
-| `db_mode` | `list(internal|external)` | `internal` | Choose 'internal' for the embedded PostgreSQL 18 server or 'external' for a remote PostgreSQL 17/18/19 database. |
-| `db_host` | `str?` | `""` | Hostname or IP address of the external PostgreSQL server (required when db_mode is 'external'). |
-| `db_port` | `port?` | `5432` | TCP port of the PostgreSQL server (default: 5432). |
-| `db_name` | `str?` | `wiki` | PostgreSQL database name for Wiki.js (default: wiki). |
-| `db_user` | `str?` | `wikijs` | PostgreSQL username for Wiki.js (default: wikijs). |
-| `db_password` | `password?` | `(secret)` | PostgreSQL password. Required for external mode; auto-generated and persisted if empty in internal mode. |
-| `db_schema` | `str?` | `wiki` | PostgreSQL schema used by Wiki.js v3 (default: wiki). |
-| `db_ssl` | `bool?` | `false` | Enable TLS/SSL when connecting to an external PostgreSQL server. |
-| `admin_email` | `str?` | `""` | Email address for the initial Wiki.js v3 administrator account (used on first boot). |
-| `admin_password` | `password?` | `(secret)` | Password for the initial Wiki.js v3 administrator account (used on first boot). |
-| `reset_database` | `bool?` | `false` | Resets the database/schema after taking a backup. CAUTION! Requires 'reset_database_confirm'. |
-| `reset_database_confirm` | `bool?` | `false` | Additional confirmation for database reset. Must be enabled together with 'reset_database'. |
-| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option                   | Type           | Default         | Description                                                                                                                                    |
+| :----------------------- | :------------- | :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ssl`                    | `bool`         | `false`         | Enables encrypted HTTPS connections.                                                                                                           |
+| `certfile`               | `str`          | `fullchain.pem` | Path to the SSL certificate file inside /ssl.                                                                                                  |
+| `keyfile`                | `str`          | `privkey.pem`   | Path to the private key file inside /ssl.                                                                                                      |
+| `log_level`              | `list(trace    | debug           | info                                                                                                                                           | notice                                                                                                           | warning | error | fatal)?` | `info` | Controls the verbosity of the app logs. |
+| `db_mode`                | `list(internal | external)`      | `internal`                                                                                                                                     | Choose 'internal' for the embedded PostgreSQL 18 server or 'external' for a remote PostgreSQL 17/18/19 database. |
+| `db_host`                | `str?`         | `""`            | Hostname or IP address of the external PostgreSQL server (required when db_mode is 'external').                                                |
+| `db_port`                | `port?`        | `5432`          | TCP port of the PostgreSQL server (default: 5432).                                                                                             |
+| `db_name`                | `str?`         | `wiki`          | PostgreSQL database name for Wiki.js (default: wiki).                                                                                          |
+| `db_user`                | `str?`         | `wikijs`        | PostgreSQL username for Wiki.js (default: wikijs).                                                                                             |
+| `db_password`            | `password?`    | `(secret)`      | PostgreSQL password. Required for external mode; auto-generated and persisted if empty in internal mode.                                       |
+| `db_schema`              | `str?`         | `wiki`          | PostgreSQL schema used by Wiki.js v3 (default: wiki).                                                                                          |
+| `db_ssl`                 | `bool?`        | `false`         | Enable TLS/SSL when connecting to an external PostgreSQL server.                                                                               |
+| `admin_email`            | `str?`         | `""`            | Email address for the initial Wiki.js v3 administrator account (used on first boot).                                                           |
+| `admin_password`         | `password?`    | `(secret)`      | Password for the initial Wiki.js v3 administrator account (used on first boot).                                                                |
+| `reset_database`         | `bool?`        | `false`         | Resets the database/schema after taking a backup. CAUTION! Requires 'reset_database_confirm'.                                                  |
+| `reset_database_confirm` | `bool?`        | `false`         | Additional confirmation for database reset. Must be enabled together with 'reset_database'.                                                    |
+| `github_token`           | `password?`    | `(secret)`      | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 

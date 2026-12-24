@@ -51,7 +51,10 @@ function formatYamlScalar(val) {
   if (typeof val === 'boolean' || typeof val === 'number') return String(val);
   const s = String(val ?? '');
   if (s === '') return '""';
-  if (/^[a-zA-Z0-9._/@-]+$/.test(s) && !['true', 'false', 'null', 'yes', 'no'].includes(s.toLowerCase())) {
+  if (
+    /^[a-zA-Z0-9._/@-]+$/.test(s) &&
+    !['true', 'false', 'null', 'yes', 'no'].includes(s.toLowerCase())
+  ) {
     return s;
   }
   return JSON.stringify(s);
@@ -108,7 +111,10 @@ export function renderConfigurator(container, addon, lang, onNotify) {
         inputHtml = `<label for="${inputId}" style="display:flex;align-items:center;gap:0.5rem;font-size:0.84rem;cursor:pointer;"><input id="${inputId}" type="checkbox" data-key="${escapeHtml(f.key)}" ${val ? 'checked' : ''} /><span>${escapeHtml(label)} — ${val ? 'enabled (true)' : 'disabled (false)'}</span></label>`;
       } else if (f.schema.type === 'enum') {
         const opts = (f.schema.choices || [])
-          .map((c) => `<option value="${escapeHtml(c)}" ${String(val) === c ? 'selected' : ''}>${escapeHtml(c)}</option>`)
+          .map(
+            (c) =>
+              `<option value="${escapeHtml(c)}" ${String(val) === c ? 'selected' : ''}>${escapeHtml(c)}</option>`
+          )
           .join('');
         inputHtml = `<select id="${inputId}" class="field-input" data-key="${escapeHtml(f.key)}" aria-label="${escapeHtml(label)}">${opts}</select>`;
       } else if (f.schema.type === 'int' || f.schema.type === 'port') {
@@ -123,9 +129,10 @@ export function renderConfigurator(container, addon, lang, onNotify) {
         const t = f.schema.type === 'url' ? 'url' : f.schema.type === 'email' ? 'email' : 'text';
         inputHtml = `<input id="${inputId}" class="field-input" type="${t}" data-key="${escapeHtml(f.key)}" value="${escapeHtml(val ?? '')}" />`;
       }
-      const headingHtml = f.schema.type === 'bool'
-        ? `<span class="field-label">${escapeHtml(label)}</span>`
-        : `<label class="field-label" for="${inputId}">${escapeHtml(label)}</label>`;
+      const headingHtml =
+        f.schema.type === 'bool'
+          ? `<span class="field-label">${escapeHtml(label)}</span>`
+          : `<label class="field-label" for="${inputId}">${escapeHtml(label)}</label>`;
       return `<div class="field-card" data-field-card="${escapeHtml(f.key)}">
         <div class="field-top">${headingHtml}<span class="field-type">${escapeHtml(f.schema.raw)}</span></div>
         ${desc ? `<p class="field-desc">${escapeHtml(desc)}</p>` : ''}
@@ -186,7 +193,10 @@ export function renderConfigurator(container, addon, lang, onNotify) {
       const lbl = fMeta ? (lang === 'de' ? fMeta.labelDe : fMeta.labelEn) : key;
       if (span) span.textContent = `${lbl} — ${el.checked ? 'enabled (true)' : 'disabled (false)'}`;
     } else if (el.dataset.array === '1') {
-      state[key] = el.value.split('\n').map((s) => s.trim()).filter(Boolean);
+      state[key] = el.value
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
     } else if (el.type === 'number') {
       state[key] = el.value === '' ? '' : Number(el.value);
     } else {

@@ -1,6 +1,6 @@
 ---
-title: "Paseo"
-description: "Autonomous AI Code Studio & Web IDE powered by OmniRoute and OpenCode."
+title: 'Paseo'
+description: 'Autonomous AI Code Studio & Web IDE powered by OmniRoute and OpenCode.'
 ---
 
 # Paseo
@@ -11,50 +11,50 @@ description: "Autonomous AI Code Studio & Web IDE powered by OmniRoute and OpenC
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `paseo` |
-| **Directory** | `paseo` |
-| **Version** | `0.4.1` |
-| **Category** | AI & Automation |
-| **Stage** | `experimental` |
-| **Architectures** | `aarch64`, `amd64` |
-| **Ingress** | Yes |
-| **Startup / Init** | `services` / `false` |
-| **Host Network** | `false` |
+| Property            | Value                                                                                  |
+| :------------------ | :------------------------------------------------------------------------------------- |
+| **Slug**            | `paseo`                                                                                |
+| **Directory**       | `paseo`                                                                                |
+| **Version**         | `0.4.1`                                                                                |
+| **Category**        | AI & Automation                                                                        |
+| **Stage**           | `experimental`                                                                         |
+| **Architectures**   | `aarch64`, `amd64`                                                                     |
+| **Ingress**         | Yes                                                                                    |
+| **Startup / Init**  | `services` / `false`                                                                   |
+| **Host Network**    | `false`                                                                                |
 | **Mounted Folders** | `homeassistant_config:rw`, `share:rw`, `ssl:rw`, `local_apps:rw`, `all_app_configs:rw` |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description |
-| :--- | :--- | :--- |
-| `6767/tcp` | `6767` | Direct Web & MCP Agent API Port (for remote control / Tailscale) |
+| Container Port | Default Host Port | Description                                                      |
+| :------------- | :---------------- | :--------------------------------------------------------------- |
+| `6767/tcp`     | `6767`            | Direct Web & MCP Agent API Port (for remote control / Tailscale) |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=paseo).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `omniroute_url` | `str` | `https://omniroute.example.com/v1` | The base URL of your OmniRoute instance (e.g., https://omniroute.example.com/v1). |
-| `omniroute_api_key` | `password?` | `(secret)` | API key used to authenticate with your OmniRoute instance. |
-| `model` | `str` | `omniroute/coding-cascade` | Main model cascade for complex coding, bug fixing, and automation generation (e.g., omniroute/coding-cascade). |
-| `small_model` | `str` | `omniroute/fast-cascade` | Fast model cascade for syntax checks and rapid edits (e.g., omniroute/fast-cascade). |
-| `workspace` | `str` | `/homeassistant` | The root directory to open inside the Paseo editor (defaults to /config). |
-| `developer_recommendations` | `bool?` | `false` | Pre-configure Paseo with the recommended multi-agent suite from the add-on developer (supervisor, coder, reviewer, explorer, searcher, tester, security-auditor, browser-qa, and OmniRoute cascades). |
-| `remote_access` | `bool` | `true` | Expose direct port 6767 for external agent control from your Oracle Cloud VM, Hermes, or Tailscale. |
-| `enable_ha_mcp` | `bool?` | `true` | Enable integration with the Home Assistant MCP server. |
-| `ha_mcp_url` | `str?` | `""` | Optional URL to the Home Assistant MCP server. |
-| `ha_mcp_token` | `password?` | `(secret)` | Optional bearer token for the Home Assistant MCP server. |
-| `auto_sync_integrations` | `bool?` | `true` | Automatically synchronize integrations on startup. |
-| `mcphub_url` | `str?` | `""` | Optional base URL of an external MCPHub instance. |
-| `mcphub_api_key` | `password?` | `(secret)` | Optional API key for authenticating with the external MCPHub instance. |
-| `agy_url` | `str?` | `""` | Optional base URL of the Antigravity gateway. |
-| `agy_api_key` | `password?` | `(secret)` | Optional API key for authenticating with the Antigravity gateway. |
-| `github_token` | `password?` | `(secret)` | Optional GitHub token for repository access. |
-| `max_memory_mb` | `int?` | `0` | Maximum RAM allocated to the Node.js/Paseo process (0 = Auto-detect dynamic maximum safely reserving RAM for Home Assistant OS). |
-| `cpu_priority` | `list(normal|low|idle)?` | `low` | CPU niceness level (low: nice 10, normal: nice 0, idle: nice 19) guaranteeing Home Assistant Core processes are never starved. |
-| `log_level` | `list(trace|debug|info|notice|warning|error|fatal)?` | `info` | Controls the verbosity of add-on logging (info, debug, warning, error). |
+| Option                      | Type         | Default                            | Description                                                                                                                                                                                           |
+| :-------------------------- | :----------- | :--------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `omniroute_url`             | `str`        | `https://omniroute.example.com/v1` | The base URL of your OmniRoute instance (e.g., <https://omniroute.example.com/v1>).                                                                                                                     |
+| `omniroute_api_key`         | `password?`  | `(secret)`                         | API key used to authenticate with your OmniRoute instance.                                                                                                                                            |
+| `model`                     | `str`        | `omniroute/coding-cascade`         | Main model cascade for complex coding, bug fixing, and automation generation (e.g., omniroute/coding-cascade).                                                                                        |
+| `small_model`               | `str`        | `omniroute/fast-cascade`           | Fast model cascade for syntax checks and rapid edits (e.g., omniroute/fast-cascade).                                                                                                                  |
+| `workspace`                 | `str`        | `/homeassistant`                   | The root directory to open inside the Paseo editor (defaults to /config).                                                                                                                             |
+| `developer_recommendations` | `bool?`      | `false`                            | Pre-configure Paseo with the recommended multi-agent suite from the add-on developer (supervisor, coder, reviewer, explorer, searcher, tester, security-auditor, browser-qa, and OmniRoute cascades). |
+| `remote_access`             | `bool`       | `true`                             | Expose direct port 6767 for external agent control from your Oracle Cloud VM, Hermes, or Tailscale.                                                                                                   |
+| `enable_ha_mcp`             | `bool?`      | `true`                             | Enable integration with the Home Assistant MCP server.                                                                                                                                                |
+| `ha_mcp_url`                | `str?`       | `""`                               | Optional URL to the Home Assistant MCP server.                                                                                                                                                        |
+| `ha_mcp_token`              | `password?`  | `(secret)`                         | Optional bearer token for the Home Assistant MCP server.                                                                                                                                              |
+| `auto_sync_integrations`    | `bool?`      | `true`                             | Automatically synchronize integrations on startup.                                                                                                                                                    |
+| `mcphub_url`                | `str?`       | `""`                               | Optional base URL of an external MCPHub instance.                                                                                                                                                     |
+| `mcphub_api_key`            | `password?`  | `(secret)`                         | Optional API key for authenticating with the external MCPHub instance.                                                                                                                                |
+| `agy_url`                   | `str?`       | `""`                               | Optional base URL of the Antigravity gateway.                                                                                                                                                         |
+| `agy_api_key`               | `password?`  | `(secret)`                         | Optional API key for authenticating with the Antigravity gateway.                                                                                                                                     |
+| `github_token`              | `password?`  | `(secret)`                         | Optional GitHub token for repository access.                                                                                                                                                          |
+| `max_memory_mb`             | `int?`       | `0`                                | Maximum RAM allocated to the Node.js/Paseo process (0 = Auto-detect dynamic maximum safely reserving RAM for Home Assistant OS).                                                                      |
+| `cpu_priority`              | `list(normal | low                                | idle)?`                                                                                                                                                                                               | `low`  | CPU niceness level (low: nice 10, normal: nice 0, idle: nice 19) guaranteeing Home Assistant Core processes are never starved. |
+| `log_level`                 | `list(trace  | debug                              | info                                                                                                                                                                                                  | notice | warning                                                                                                                        | error | fatal)?` | `info` | Controls the verbosity of add-on logging (info, debug, warning, error). |
 
 ## Documentation
 
