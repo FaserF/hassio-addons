@@ -1,5 +1,10 @@
 name: Orchestrator Auto-Merge
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
   pull-requests: write
@@ -20,6 +25,7 @@ jobs:
     name: 🤖 Enable Auto-Merge
     if: github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # Job runs on both success and failure to provide feedback
     # Only merges if CI succeeded (checked in steps)
     steps:

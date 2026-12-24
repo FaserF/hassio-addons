@@ -10,6 +10,11 @@ on:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   issues: write
   pull-requests: write
@@ -22,6 +27,7 @@ jobs:
   labeler:
     name: 🏷️ Auto Labeler
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Generate GitHub App token for Hermes
         id: app-token
@@ -165,6 +171,7 @@ jobs:
     name: 🧹 Stale Check
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/stale@v11
         with:
@@ -183,6 +190,7 @@ jobs:
     name: 🔒 Lock Threads
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: dessant/lock-threads@v6
         with:

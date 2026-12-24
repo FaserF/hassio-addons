@@ -1,4 +1,4 @@
-﻿name: Orchestrator Auto-Fix
+name: Orchestrator Auto-Fix
 
 permissions:
   contents: write
@@ -31,6 +31,7 @@ jobs:
       github.actor != 'coderabbitai[bot]'
     name: 🔧 Auto-Fix & Format
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Generate GitHub App token for Hermes
         id: app-token

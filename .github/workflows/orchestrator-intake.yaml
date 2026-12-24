@@ -1,4 +1,4 @@
-﻿name: Orchestrator New App Intake
+name: Orchestrator New App Intake
 
 on:
   pull_request:
@@ -29,6 +29,7 @@ jobs:
   intake:
     name: 🆕 New App Intake
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
       pull-requests: write

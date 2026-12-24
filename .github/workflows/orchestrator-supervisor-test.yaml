@@ -50,6 +50,7 @@ jobs:
   filter-ingress:
     name: "🔍 Filter Ingress Apps"
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs:
       ingress_Apps: ${{ steps.filter.outputs.ingress_Apps }}
       has_Apps: ${{ steps.filter.outputs.has_Apps }}

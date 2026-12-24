@@ -17,6 +17,11 @@ on:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -24,6 +29,7 @@ jobs:
   link-checker:
     name: 🔗 Link Checker
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: ⤵️ Check out code
         uses: actions/checkout@v7

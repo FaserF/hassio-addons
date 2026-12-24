@@ -10,10 +10,16 @@ on:
   workflow_dispatch:
   workflow_call:
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   whatsapp-live-integration-test:
     name: WhatsApp Addon App <-> HA Integration Live Test
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:

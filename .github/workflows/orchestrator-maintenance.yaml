@@ -1,4 +1,4 @@
-﻿name: Orchestrator Maintenance
+name: Orchestrator Maintenance
 
 on:
   workflow_dispatch:
@@ -33,6 +33,11 @@ on:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
   packages: write
@@ -49,6 +54,7 @@ jobs:
       github.event_name == 'schedule' ||
       (github.event_name == 'workflow_dispatch' && (github.event.inputs.task == 'cleanup' || github.event.inputs.task == ''))
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: 🗑️ Delete Old Workflow Runs
         uses: Mattraks/delete-workflow-runs@v2
@@ -89,6 +95,7 @@ jobs:
     name: ↩️ Retract Release
     if: github.event.inputs.task == 'retract'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: ⤵️ Check out code
         uses: actions/checkout@v7
@@ -109,6 +116,7 @@ jobs:
     name: 🏚️ Check Unsupported
     if: github.event.inputs.task == 'cleanup' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: ⤵️ Check out code
         uses: actions/checkout@v7
@@ -137,6 +145,7 @@ jobs:
     name: 🔄 Toggle Support State
     if: github.event.inputs.task == 'support-toggle'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: ⤵️ Check out code
         uses: actions/checkout@v7

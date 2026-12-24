@@ -1,13 +1,19 @@
-﻿name: Update README Integrations
+name: Update README Integrations
 
 on:
   schedule:
     - cron: '0 0 1 */2 *' # Every 2 months on the 1st
   workflow_dispatch: # Allow manual trigger
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   update-readme:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
     steps:

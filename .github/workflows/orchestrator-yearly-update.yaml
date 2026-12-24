@@ -1,4 +1,4 @@
-﻿name: Orchestrator Yearly Update
+name: Orchestrator Yearly Update
 
 on:
   schedule:
@@ -9,6 +9,11 @@ on:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
   pull-requests: write
@@ -17,6 +22,7 @@ jobs:
   update-year:
     name: 📅 Update Year References
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: ⤵️ Check out code
         uses: actions/checkout@v7

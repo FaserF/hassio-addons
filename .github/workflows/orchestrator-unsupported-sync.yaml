@@ -1,4 +1,4 @@
-﻿name: Orchestrator Unsupported Sync
+name: Orchestrator Unsupported Sync
 
 # This workflow keeps the 'unsupported' branch populated with ONLY unsupported Apps
 # moving them to the root level.
@@ -17,6 +17,11 @@ on:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -24,6 +29,7 @@ jobs:
   sync-unsupported:
     name: 💀 Sync Unsupported Branch
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: ⤵️ Checkout master
         uses: actions/checkout@v7
