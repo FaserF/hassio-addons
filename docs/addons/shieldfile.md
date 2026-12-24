@@ -35,15 +35,15 @@ description: 'Secure, Web-based File Manager (SFTP over HTTPS)'
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=shieldfile).
 
-| Option           | Type        | Default                                            | Description                                                                                                                                    |
-| :--------------- | :---------- | :------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `certfile`       | `str`       | `fullchain.pem`                                    | The name of your SSL certificate file in /ssl/.                                                                                                |
-| `keyfile`        | `str`       | `privkey.pem`                                      | The name of your private key file in /ssl/.                                                                                                    |
-| `users`          | `[object]`  | `[{"username":"admin","password":"changeme1234"}]` | List of users to create/update. Warning: Modifying this might reset passwords.                                                                 |
-| `base_directory` | `str`       | `/share`                                           | The root directory that ShieldFile will serve (e.g., /share, /media, /config).                                                                 |
-| `port`           | `port`      | `8443`                                             | The port ShieldFile will listen on (Default: 8443).                                                                                            |
-| `log_level`      | `list(trace | debug                                              | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Verbosity of logs. |
-| `github_token`   | `password?` | `(secret)`                                         | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option           | Type                                                       | Default                                            | Description                                                                                                                                    |
+| :--------------- | :--------------------------------------------------------- | :------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `certfile`       | `str`                                                      | `fullchain.pem`                                    | The name of your SSL certificate file in /ssl/.                                                                                                |
+| `keyfile`        | `str`                                                      | `privkey.pem`                                      | The name of your private key file in /ssl/.                                                                                                    |
+| `users`          | `[object]`                                                 | `[{"username":"admin","password":"changeme1234"}]` | List of users to create/update. Warning: Modifying this might reset passwords.                                                                 |
+| `base_directory` | `str`                                                      | `/share`                                           | The root directory that ShieldFile will serve (e.g., /share, /media, /config).                                                                 |
+| `port`           | `port`                                                     | `8443`                                             | The port ShieldFile will listen on (Default: 8443).                                                                                            |
+| `log_level`      | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`                                             | Verbosity of logs.                                                                                                                             |
+| `github_token`   | `password?`                                                | `(secret)`                                         | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 

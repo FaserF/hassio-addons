@@ -34,13 +34,13 @@ description: 'Self-hosted, privacy-first PDF toolkit'
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=bentopdf).
 
-| Option         | Type        | Default         | Description                                                                                                                                    |
-| :------------- | :---------- | :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ssl`          | `bool`      | `false`         | Enables encrypted HTTPS connections.                                                                                                           |
-| `certfile`     | `str?`      | `fullchain.pem` | The name of the certificate file for SSL/TLS.                                                                                                  |
-| `keyfile`      | `str?`      | `privkey.pem`   | The name of the private key file for SSL/TLS.                                                                                                  |
-| `log_level`    | `list(trace | debug           | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Controls the verbosity of the app logs. |
-| `github_token` | `password?` | `(secret)`      | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option         | Type                                                       | Default         | Description                                                                                                                                    |
+| :------------- | :--------------------------------------------------------- | :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ssl`          | `bool`                                                     | `false`         | Enables encrypted HTTPS connections.                                                                                                           |
+| `certfile`     | `str?`                                                     | `fullchain.pem` | The name of the certificate file for SSL/TLS.                                                                                                  |
+| `keyfile`      | `str?`                                                     | `privkey.pem`   | The name of the private key file for SSL/TLS.                                                                                                  |
+| `log_level`    | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`          | Controls the verbosity of the app logs.                                                                                                        |
+| `github_token` | `password?`                                                | `(secret)`      | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 

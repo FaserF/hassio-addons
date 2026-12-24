@@ -28,11 +28,11 @@ description: '[DEPRECATED] No longer maintained. Replaced by native SSL certific
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=openssl).
 
-| Option         | Type        | Default    | Description                                                                                                                                    |
-| :------------- | :---------- | :--------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `website_name` | `str`       | `""`       | The Common Name (CN) for which the certificate should be issued.                                                                               |
-| `log_level`    | `list(trace | debug      | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Controls the verbosity of the app logs. |
-| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option         | Type                                                       | Default    | Description                                                                                                                                    |
+| :------------- | :--------------------------------------------------------- | :--------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `website_name` | `str`                                                      | `""`       | The Common Name (CN) for which the certificate should be issued.                                                                               |
+| `log_level`    | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`     | Controls the verbosity of the app logs.                                                                                                        |
+| `github_token` | `password?`                                                | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 

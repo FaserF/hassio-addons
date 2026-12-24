@@ -28,11 +28,11 @@ description: 'Open Source Gameserver'
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=pterodactyl_wings).
 
-| Option         | Type        | Default                         | Description                                                                                                                                    |
-| :------------- | :---------- | :------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `config_file`  | `str`       | `/share/pterodactyl/config.yml` | Path to the configuration file.                                                                                                                |
-| `log_level`    | `list(trace | debug                           | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Controls the verbosity of the app logs. |
-| `github_token` | `password?` | `(secret)`                      | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option         | Type                                                       | Default                         | Description                                                                                                                                    |
+| :------------- | :--------------------------------------------------------- | :------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config_file`  | `str`                                                      | `/share/pterodactyl/config.yml` | Path to the configuration file.                                                                                                                |
+| `log_level`    | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`                          | Controls the verbosity of the app logs.                                                                                                        |
+| `github_token` | `password?`                                                | `(secret)`                      | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 

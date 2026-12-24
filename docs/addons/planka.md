@@ -34,17 +34,17 @@ description: 'The elegant open source project tracking tool'
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=planka).
 
-| Option                   | Type        | Default         | Description                                                                                                                                    |
-| :----------------------- | :---------- | :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ssl`                    | `bool`      | `false`         | Enables/Disables SSL (HTTPS) on the web interface.                                                                                             |
-| `certfile`               | `str`       | `fullchain.pem` | The name of the SSL certificate file.                                                                                                          |
-| `keyfile`                | `str`       | `privkey.pem`   | The name of the SSL key file.                                                                                                                  |
-| `log_level`              | `list(trace | debug           | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Controls the verbosity of the app logs. |
-| `secret_key`             | `str?`      | `""`            | Secret key used for session signing.                                                                                                           |
-| `base_url`               | `str?`      | `""`            | Custom base URL for Planka for CORS whitelisting (f.e. planka.example.com).                                                                    |
-| `reset_database`         | `bool?`     | `false`         | Enable this option to reset the database. WARNING - Deletes all data!                                                                          |
-| `reset_database_confirm` | `bool?`     | `false`         | Confirm the database reset. Both options must be enabled.                                                                                      |
-| `github_token`           | `password?` | `(secret)`      | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option                   | Type                                                       | Default         | Description                                                                                                                                    |
+| :----------------------- | :--------------------------------------------------------- | :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ssl`                    | `bool`                                                     | `false`         | Enables/Disables SSL (HTTPS) on the web interface.                                                                                             |
+| `certfile`               | `str`                                                      | `fullchain.pem` | The name of the SSL certificate file.                                                                                                          |
+| `keyfile`                | `str`                                                      | `privkey.pem`   | The name of the SSL key file.                                                                                                                  |
+| `log_level`              | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`          | Controls the verbosity of the app logs.                                                                                                        |
+| `secret_key`             | `str?`                                                     | `""`            | Secret key used for session signing.                                                                                                           |
+| `base_url`               | `str?`                                                     | `""`            | Custom base URL for Planka for CORS whitelisting (f.e. planka.example.com).                                                                    |
+| `reset_database`         | `bool?`                                                    | `false`         | Enable this option to reset the database. WARNING - Deletes all data!                                                                          |
+| `reset_database_confirm` | `bool?`                                                    | `false`         | Confirm the database reset. Both options must be enabled.                                                                                      |
+| `github_token`           | `password?`                                                | `(secret)`      | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## About & Usage
 

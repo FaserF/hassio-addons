@@ -148,7 +148,12 @@ def md_to_html(md: str) -> tuple[str, str]:
             continue
         if line.strip().startswith("|") and "|" in line.strip()[1:]:
             close_list()
-            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            row_str = line.strip()
+            if row_str.startswith("|"):
+                row_str = row_str[1:]
+            if row_str.endswith("|") and not row_str.endswith(r"\|"):
+                row_str = row_str[:-1]
+            cells = [c.strip().replace(r"\|", "|") for c in re.split(r"(?<!\\)\|", row_str)]
             table_rows.append(cells)
             i += 1
             continue

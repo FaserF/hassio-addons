@@ -36,14 +36,14 @@ description: 'PXE-Server to deploy a OS inside your local network'
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=netboot-xyz).
 
-| Option         | Type        | Default                 | Description                                                                                                                                    |
-| :------------- | :---------- | :---------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `github_token` | `password?` | `(secret)`              | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
-| `path`         | `str`       | `/media/netboot/image`  | Directory where images are stored.                                                                                                             |
-| `path_config`  | `str`       | `/media/netboot/config` | Directory for configuration files.                                                                                                             |
-| `dhcp_range`   | `str`       | `192.0.2.200`           | DHCP range for the PXE server.                                                                                                                 |
-| `log_level`    | `list(trace | debug                   | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Controls the verbosity of the app logs. |
-| `menu_version` | `str?`      | `latest`                | Version of the netboot.xyz menus to use (e.g. latest or a specific tag).                                                                       |
+| Option         | Type                                                       | Default                 | Description                                                                                                                                    |
+| :------------- | :--------------------------------------------------------- | :---------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `github_token` | `password?`                                                | `(secret)`              | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| `path`         | `str`                                                      | `/media/netboot/image`  | Directory where images are stored.                                                                                                             |
+| `path_config`  | `str`                                                      | `/media/netboot/config` | Directory for configuration files.                                                                                                             |
+| `dhcp_range`   | `str`                                                      | `192.0.2.200`           | DHCP range for the PXE server.                                                                                                                 |
+| `log_level`    | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`                  | Controls the verbosity of the app logs.                                                                                                        |
+| `menu_version` | `str?`                                                     | `latest`                | Version of the netboot.xyz menus to use (e.g. latest or a specific tag).                                                                       |
 
 ## Documentation
 

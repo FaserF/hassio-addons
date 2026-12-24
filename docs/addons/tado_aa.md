@@ -28,15 +28,15 @@ description: '[DEPRECATED] No longer maintained. Replaced by the native FaserF/h
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=tado_aa).
 
-| Option         | Type        | Default    | Description                                                                                                                                    |
-| :------------- | :---------- | :--------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `username`     | `str?`      | `""`       | Primary Tado account email address (optional if configured under Additional Accounts).                                                         |
-| `password`     | `password?` | `(secret)` | Primary Tado account password (optional if configured under Additional Accounts).                                                              |
-| `minTemp`      | `int?`      | `5`        | Default minimum temperature limit in Celsius.                                                                                                  |
-| `maxTemp`      | `int?`      | `25`       | Default maximum temperature limit in Celsius.                                                                                                  |
-| `accounts`     | `[object]`  | `[]`       | Optional list of Tado accounts to run in parallel, each with an isolated refresh token.                                                        |
-| `log_level`    | `list(trace | debug      | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Logging level. |
-| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option         | Type                                                       | Default    | Description                                                                                                                                    |
+| :------------- | :--------------------------------------------------------- | :--------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `username`     | `str?`                                                     | `""`       | Primary Tado account email address (optional if configured under Additional Accounts).                                                         |
+| `password`     | `password?`                                                | `(secret)` | Primary Tado account password (optional if configured under Additional Accounts).                                                              |
+| `minTemp`      | `int?`                                                     | `5`        | Default minimum temperature limit in Celsius.                                                                                                  |
+| `maxTemp`      | `int?`                                                     | `25`       | Default maximum temperature limit in Celsius.                                                                                                  |
+| `accounts`     | `[object]`                                                 | `[]`       | Optional list of Tado accounts to run in parallel, each with an isolated refresh token.                                                        |
+| `log_level`    | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`     | Logging level.                                                                                                                                 |
+| `github_token` | `password?`                                                | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 

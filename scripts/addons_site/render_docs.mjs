@@ -19,6 +19,13 @@ function escapeCell(val) {
     .trim();
 }
 
+function escapePipes(val) {
+  return String(val ?? '')
+    .replaceAll('|', '\\|')
+    .replace(/\r?\n/g, ' ')
+    .trim();
+}
+
 function demoteHeadings(md) {
   let inFence = false;
   return md
@@ -129,10 +136,10 @@ export function renderAddonDoc(addon, docsMd, readmeMd, changelogMd) {
       '| :--- | :--- | :--- | :--- |',
     );
     for (const field of addon.fields) {
-      const typeStr = `\`${field.schema.raw}\``;
-      const defVal = field.schema.type === 'password' ? '`(secret)`' : formatDefault(field.defaultValue);
+      const typeStr = `\`${escapePipes(field.schema.raw)}\``;
+      const defVal = field.schema.type === 'password' ? '`(secret)`' : escapePipes(formatDefault(field.defaultValue));
       const desc = escapeCell(field.descEn || field.labelEn);
-      lines.push(`| \`${field.key}\` | ${typeStr} | ${defVal} | ${desc} |`);
+      lines.push(`| \`${escapePipes(field.key)}\` | ${typeStr} | ${defVal} | ${desc} |`);
     }
   }
 

@@ -35,19 +35,19 @@ description: 'The most popular publication platform on the Web.'
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=wordpress).
 
-| Option                   | Type        | Default                  | Description                                                                                                                                    |
-| :----------------------- | :---------- | :----------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `wordpress_title`        | `str`       | `My Blog`                | Title of your WordPress site.                                                                                                                  |
-| `wordpress_admin_user`   | `str`       | `admin`                  | Username for the generic admin account.                                                                                                        |
-| `wordpress_admin_email`  | `email`     | `admin@example.com`      | Email address for the generic admin account.                                                                                                   |
-| `wordpress_url`          | `str?`      | `http://wordpress.local` | The URL where the WordPress site will be accessible.                                                                                           |
-| `ssl`                    | `bool`      | `false`                  | Enable SSL/HTTPS for the site.                                                                                                                 |
-| `certfile`               | `str`       | `fullchain.pem`          | Name of the SSL certificate file.                                                                                                              |
-| `keyfile`                | `str`       | `privkey.pem`            | Name of the private SSL key file.                                                                                                              |
-| `log_level`              | `list(trace | debug                    | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Adjust the verbosity of the logs. |
-| `reset_database`         | `bool?`     | `false`                  | Enable this option to reset the database. WARNING - Deletes all data!                                                                          |
-| `reset_database_confirm` | `bool?`     | `false`                  | Confirm the database reset. Both options must be enabled.                                                                                      |
-| `github_token`           | `password?` | `(secret)`               | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option                   | Type                                                       | Default                  | Description                                                                                                                                    |
+| :----------------------- | :--------------------------------------------------------- | :----------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wordpress_title`        | `str`                                                      | `My Blog`                | Title of your WordPress site.                                                                                                                  |
+| `wordpress_admin_user`   | `str`                                                      | `admin`                  | Username for the generic admin account.                                                                                                        |
+| `wordpress_admin_email`  | `email`                                                    | `admin@example.com`      | Email address for the generic admin account.                                                                                                   |
+| `wordpress_url`          | `str?`                                                     | `http://wordpress.local` | The URL where the WordPress site will be accessible.                                                                                           |
+| `ssl`                    | `bool`                                                     | `false`                  | Enable SSL/HTTPS for the site.                                                                                                                 |
+| `certfile`               | `str`                                                      | `fullchain.pem`          | Name of the SSL certificate file.                                                                                                              |
+| `keyfile`                | `str`                                                      | `privkey.pem`            | Name of the private SSL key file.                                                                                                              |
+| `log_level`              | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`                   | Adjust the verbosity of the logs.                                                                                                              |
+| `reset_database`         | `bool?`                                                    | `false`                  | Enable this option to reset the database. WARNING - Deletes all data!                                                                          |
+| `reset_database_confirm` | `bool?`                                                    | `false`                  | Confirm the database reset. Both options must be enabled.                                                                                      |
+| `github_token`           | `password?`                                                | `(secret)`               | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## About & Usage
 

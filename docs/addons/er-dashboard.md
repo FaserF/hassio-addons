@@ -34,15 +34,15 @@ description: 'A modern, highly customizable dashboard with a neon aesthetic.'
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=er-dashboard).
 
-| Option                   | Type        | Default         | Description                                                                                                                                    |
-| :----------------------- | :---------- | :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ssl`                    | `bool`      | `false`         | Enable SSL for external access.                                                                                                                |
-| `certfile`               | `str`       | `fullchain.pem` | Path to the SSL certificate file.                                                                                                              |
-| `keyfile`                | `str`       | `privkey.pem`   | Path to the SSL private key file.                                                                                                              |
-| `log_level`              | `list(trace | debug           | info                                                                                                                                           | notice | warning | error | fatal)?` | `info` | Controls the verbosity of the app logs. |
-| `reset_database`         | `bool?`     | `false`         | Enable this option to reset the database. WARNING - Deletes all data!                                                                          |
-| `reset_database_confirm` | `bool?`     | `false`         | Confirm the database reset. Both options must be enabled.                                                                                      |
-| `github_token`           | `password?` | `(secret)`      | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option                   | Type                                                       | Default         | Description                                                                                                                                    |
+| :----------------------- | :--------------------------------------------------------- | :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ssl`                    | `bool`                                                     | `false`         | Enable SSL for external access.                                                                                                                |
+| `certfile`               | `str`                                                      | `fullchain.pem` | Path to the SSL certificate file.                                                                                                              |
+| `keyfile`                | `str`                                                      | `privkey.pem`   | Path to the SSL private key file.                                                                                                              |
+| `log_level`              | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`          | Controls the verbosity of the app logs.                                                                                                        |
+| `reset_database`         | `bool?`                                                    | `false`         | Enable this option to reset the database. WARNING - Deletes all data!                                                                          |
+| `reset_database_confirm` | `bool?`                                                    | `false`         | Confirm the database reset. Both options must be enabled.                                                                                      |
+| `github_token`           | `password?`                                                | `(secret)`      | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 
