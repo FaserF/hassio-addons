@@ -1,22 +1,22 @@
-"""Tests validating AGENTS.MD rules, guidelines, and referenced architecture."""
+"""Tests validating AGENTS.md rules, guidelines, and referenced architecture."""
 
 import re
 import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-AGENTS_MD = REPO_ROOT / "AGENTS.MD"
+AGENTS_MD = REPO_ROOT / "AGENTS.md"
 
 
 class TestAgentsMd(unittest.TestCase):
     def test_agents_markdown_exists_and_not_empty(self) -> None:
-        """Ensure AGENTS.MD exists at repository root and has content."""
-        self.assertTrue(AGENTS_MD.is_file(), "AGENTS.MD must exist at root")
+        """Ensure AGENTS.md exists at repository root and has content."""
+        self.assertTrue(AGENTS_MD.is_file(), "AGENTS.md must exist at root")
         content = AGENTS_MD.read_text(encoding="utf-8")
-        self.assertGreater(len(content.strip()), 0, "AGENTS.MD must not be empty")
+        self.assertGreater(len(content.strip()), 0, "AGENTS.md must not be empty")
 
     def test_agents_manifest_files_exist(self) -> None:
-        """Ensure key manifest / connection files referenced in AGENTS.MD exist."""
+        """Ensure key manifest / connection files referenced in AGENTS.md exist."""
         content = AGENTS_MD.read_text(encoding="utf-8")
         referenced_files = ["project_manifest.json", "project_connections.json"]
         for filename in referenced_files:
