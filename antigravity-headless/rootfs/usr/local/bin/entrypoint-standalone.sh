@@ -162,8 +162,15 @@ fi
 
 export PORT=7681
 export PYTHONPATH="/opt/antigravity-api:/opt/antigravity-mobile:/usr/local/bin"
-PY_BIN="${AGY_API_VENV:-/opt/agy-api-venv}/bin/python"
-[ -x "${PY_BIN}" ] || PY_BIN="python3"
+if [ -n "${AGY_API_VENV:-}" ] && [ -x "${AGY_API_VENV}/bin/python" ]; then
+	PY_BIN="${AGY_API_VENV}/bin/python"
+elif [ -x /opt/agy-api-venv/bin/python ]; then
+	PY_BIN="/opt/agy-api-venv/bin/python"
+elif [ -x "${HA_DEV_VENV:-/opt/ha-dev-venv}/bin/python" ]; then
+	PY_BIN="${HA_DEV_VENV:-/opt/ha-dev-venv}/bin/python"
+else
+	PY_BIN="python3"
+fi
 cd /opt/antigravity-api
 while true; do
 	"${PY_BIN}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${UVICORN_LOG_LEVEL}" || true
