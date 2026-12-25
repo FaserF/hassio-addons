@@ -6,7 +6,7 @@ on:
       - master
     paths:
       - "**/*.md"
-      - ".github/workflows/orchestrator-link-checker.yaml"
+      - ".github/workflows/orchestrator-link-checker.yml"
   pull_request:
     branches:
       - master

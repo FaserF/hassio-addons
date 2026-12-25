@@ -1,0 +1,25 @@
+name: Link Checker
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "**/*.md"
+      - ".github/workflows/link-checker.yml"
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "**/*.md"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  link-checker:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft != true
+    uses: FaserF/repo-template/.github/workflows/reusable-link-checker.yml@v11

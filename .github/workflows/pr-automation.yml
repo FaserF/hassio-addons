@@ -3,6 +3,8 @@ name: PR Automation
 on:
   pull_request:
     branches: [main, master]
+    paths:
+      - "**/*.sh"
 
 permissions:
   contents: write
@@ -14,5 +16,5 @@ concurrency:
 
 jobs:
   automate:
-    uses: FaserF/repo-template/.github/workflows/reusable-pr-automation.yml@v8
+    uses: FaserF/repo-template/.github/workflows/reusable-pr-automation.yml@v11
     secrets: inherit

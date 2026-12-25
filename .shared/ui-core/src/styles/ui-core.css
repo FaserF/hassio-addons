@@ -1,0 +1,169 @@
+@layer faserf.components {
+  faserf-app-shell,
+  faserf-footer,
+  faserf-theme-switch,
+  faserf-about-sheet,
+  faserf-empty-state,
+  faserf-error-state,
+  faserf-skeleton,
+  faserf-status-banner,
+  faserf-toast,
+  faserf-card,
+  faserf-stat,
+  faserf-data-table,
+  faserf-connector-badge,
+  faserf-peer-onboarding {
+    display: block;
+    box-sizing: border-box;
+    font-family: var(--faserf-font-sans, "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif);
+    color: var(--faserf-text, #fafafa);
+  }
+
+  faserf-skeleton {
+    border-radius: var(--faserf-radius-md, 14px);
+  }
+
+  faserf-status-banner,
+  faserf-toast {
+    z-index: var(--faserf-z-toast, 100);
+  }
+
+  @starting-style {
+    dialog[open].faserf-dialog {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0) scale(0.98);
+    }
+  }
+
+  dialog.faserf-dialog {
+    padding: 0;
+    border: 1px solid var(--faserf-border, rgba(127, 127, 127, 0.25));
+    border-radius: var(--faserf-radius-xl, 24px);
+    background: var(--faserf-surface, #111113);
+    color: var(--faserf-text, #fafafa);
+    box-shadow: var(--faserf-shadow-4, 0 24px 64px rgba(0, 0, 0, 0.45));
+    max-width: min(36rem, calc(100vw - 2rem));
+    width: 100%;
+    max-height: min(88dvh, 48rem);
+    overflow: hidden;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity var(--faserf-duration-base, 220ms) var(--faserf-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+      transform var(--faserf-duration-base, 220ms) var(--faserf-ease-emphasized, cubic-bezier(0.22, 1, 0.36, 1)),
+      overlay var(--faserf-duration-base, 220ms) allow-discrete,
+      display var(--faserf-duration-base, 220ms) allow-discrete;
+  }
+
+  dialog.faserf-dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog.faserf-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: var(--faserf-overlay, rgba(0, 0, 0, 0.6));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .faserf-visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  :is(:user-invalid, .user-invalid-fallback) {
+    border-color: var(--faserf-err);
+  }
+
+  dialog.faserf-dialog:focus-visible {
+    outline: 2px solid var(--faserf-focus-ring, var(--faserf-accent));
+    outline-offset: 2px;
+  }
+
+  .faserf-vt-chrome {
+    view-transition-name: faserf-chrome;
+  }
+
+  .faserf-vt-nav {
+    view-transition-name: faserf-nav;
+  }
+
+  .faserf-vt-pill {
+    view-transition-name: faserf-active-pill;
+  }
+
+  .faserf-popover-menu {
+    margin: 0;
+    padding: var(--faserf-space-2xs, 0.25rem);
+    border-radius: var(--faserf-radius-md, 14px);
+    border: 1px solid var(--faserf-border, rgba(127, 127, 127, 0.25));
+    background: var(--faserf-surface-2, oklch(0.21 0.006 286));
+    color: var(--faserf-text, oklch(0.985 0 0));
+    box-shadow: var(--faserf-shadow-3, 0 18px 44px rgba(0, 0, 0, 0.35));
+    min-width: 10rem;
+    transform-origin: var(--faserf-popover-origin, top right);
+  }
+
+  .faserf-popover-menu[popover] {
+    opacity: 0;
+    transform: scale(0.94);
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: var(--faserf-duration-fast, 160ms);
+    transition-timing-function: var(--faserf-ease-emphasized, cubic-bezier(0.22, 1, 0.36, 1));
+    transition-behavior: allow-discrete;
+  }
+
+  .faserf-popover-menu[popover]:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  @starting-style {
+    .faserf-popover-menu[popover]:is(:popover-open, .\:popover-open) {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+
+  @supports (position-area: block-end) {
+    .faserf-popover-menu[popover] {
+      position: fixed;
+      inset: auto;
+      margin: 0;
+      margin-top: var(--faserf-space-2xs, 0.35rem);
+      position-anchor: var(--faserf-popover-anchor, --faserf-lang-anchor);
+      position-area: block-end span-inline-start;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+  }
+
+  faserf-card:has([slot="footer"]) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  @container (max-width: 34rem) {
+    .faserf-responsive-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog.faserf-dialog,
+    .faserf-popover-menu[popover],
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}

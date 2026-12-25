@@ -9,8 +9,6 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
@@ -31,7 +29,9 @@ if __package__:
         _detect_ci_workflow,
         _detect_docs_links,
         _detect_repo_slug,
+        _is_private_repo,
         _resolve_sponsors,
+        sanitize_docs_url,
     )
 else:
     try:
@@ -50,7 +50,9 @@ else:
             _detect_ci_workflow,
             _detect_docs_links,
             _detect_repo_slug,
+            _is_private_repo,
             _resolve_sponsors,
+            sanitize_docs_url,
         )
     except ModuleNotFoundError:
         import os
@@ -59,7 +61,7 @@ else:
         _dest = _HERE / "readme_sections.py"
         if not _dest.is_file():
             urllib.request.urlretrieve(
-                f"https://raw.githubusercontent.com/FaserF/repo-template/{os.environ.get('TPL_REF') or 'v8'}/scripts/readme_sections.py",
+                f"https://raw.githubusercontent.com/FaserF/repo-template/{os.environ.get('TPL_REF') or 'v10'}/scripts/readme_sections.py",
                 _dest,
             )
         from readme_sections import (  # type: ignore[no-redef]
@@ -77,10 +79,12 @@ else:
             _detect_ci_workflow,
             _detect_docs_links,
             _detect_repo_slug,
+            _is_private_repo,
             _resolve_sponsors,
+            sanitize_docs_url,
         )
 
-__version__ = "8.10.0"
+__version__ = "11.1.0"
 
 __all__ = [
     "DOC_LABEL_MAP",
@@ -105,12 +109,12 @@ __all__ = [
 
 
 def _load_hermes_config(repo_root: Path) -> dict[str, Any]:
-    for name in ("repo-config.yml", "hermes-repo.yml"):
-        cfg_path = repo_root / ".github" / name
-        if cfg_path.is_file():
-            data = yaml.safe_load(cfg_path.read_text(encoding="utf-8-sig"))
-            return data if isinstance(data, dict) else {}
-    return {}
+    try:
+        from scripts.repo_config import load_repo_config
+    except ImportError:
+        from repo_config import load_repo_config  # type: ignore[import-not-found,no-redef]
+
+    return load_repo_config(repo_root)
 
 
 def _strip_bom(text: str) -> str:
@@ -130,9 +134,13 @@ def _extract_custom_block(readme_path: Path) -> str:
         return _clean_migrated_body(m.group(1))
     body = text
     body = re.sub(r"^\s*<p[^>]*>.*?</p>\s*", "", body, flags=re.DOTALL | re.IGNORECASE)
-    body = re.sub(r"^\s*<div[^>]*>.*?</div>\s*", "", body, flags=re.DOTALL | re.IGNORECASE)
+    body = re.sub(
+        r"^\s*<div[^>]*>.*?</div>\s*", "", body, flags=re.DOTALL | re.IGNORECASE
+    )
     body = re.sub(r"^\s*<img[^>]*>\s*", "", body, flags=re.IGNORECASE)
-    body = re.sub(r"^\s*<h1[^>]*>.*?</h1>\s*", "", body, flags=re.DOTALL | re.IGNORECASE)
+    body = re.sub(
+        r"^\s*<h1[^>]*>.*?</h1>\s*", "", body, flags=re.DOTALL | re.IGNORECASE
+    )
     body = re.sub(r"^#\s+[^\n]+\n+", "", body)
     return _clean_migrated_body(body)
 
@@ -142,7 +150,9 @@ def _clean_migrated_body(body: str) -> str:
     text = _strip_bom(body).replace("\r\n", "\n").strip()
     for _ in range(4):
         prev = text
-        text = re.sub(r"^\s*<!--\s*ha-marketplace:exclude-(?:start|end)\s*-->\s*\n?", "", text)
+        text = re.sub(
+            r"^\s*<!--\s*ha-marketplace:exclude-(?:start|end)\s*-->\s*\n?", "", text
+        )
         text = re.sub(
             r"^\s*<p[^>]*>\s*(?:<a[^>]*>\s*)?<img[^>]*>(?:\s*</a>)?\s*</p>\s*",
             "",
@@ -150,15 +160,21 @@ def _clean_migrated_body(body: str) -> str:
             flags=re.DOTALL | re.IGNORECASE,
         )
         text = re.sub(r"^\s*<img[^>]*>\s*", "", text, flags=re.IGNORECASE)
-        text = re.sub(r"^\s*<h1[^>]*>.*?</h1>\s*", "", text, flags=re.DOTALL | re.IGNORECASE)
+        text = re.sub(
+            r"^\s*<h1[^>]*>.*?</h1>\s*", "", text, flags=re.DOTALL | re.IGNORECASE
+        )
         text = re.sub(r"^\s*#\s+[^\n]+\n+", "", text)
         if text == prev:
             break
-    lines = [ln for ln in text.splitlines() if not re.match(r"^\s*\[!\[[^\]]*\]\([^)]+\)\]\([^)]+\)\s*$", ln)]
+    lines = [
+        ln
+        for ln in text.splitlines()
+        if not re.match(r"^\s*\[!\[[^\]]*\]\([^)]+\)\]\([^)]+\)\s*$", ln)
+    ]
     text = "\n".join(lines).strip()
     for pattern in (
         r"(?mis)^##\s+(?:🧭\s*)?Quick Links\b.*?(?=^##\s|\Z)",
-        r"(?mis)^##\s+(?:📖\s*)?Documentation\s*&\s*Guides\b.*?(?=^##\s|\Z)",
+        r"(?mis)^##\s+(?:📖\s*)?(?:Website,\s*Live\s*Demo\s*&\s*Documentation|Documentation\s*&\s*Guides)\b.*?(?=^##\s|\Z)",
         r"(?mis)^##\s+(?:📦\s*)?Installation\b.*?(?=^##\s|\Z)",
         r"(?mis)^##\s+(?:❤️?\s*|☕\s*)?Support(?:\s+This\s+Project)?\b.*?(?=^##\s|\Z)",
         r"(?mis)^##\s+(?:🤖\s*)?Autonomous Agent Commands\b.*?(?=^##\s|\Z)",
@@ -173,7 +189,11 @@ def render_readme(repo_root: Path) -> str:
     """Render standardized README.md content from repository configuration."""
     cfg = _load_hermes_config(repo_root)
     readme_cfg = cfg.get("readme", {}) if isinstance(cfg.get("readme"), dict) else {}
-    ha_cfg = cfg.get("ha_integration", {}) if isinstance(cfg.get("ha_integration"), dict) else {}
+    ha_cfg = (
+        cfg.get("ha_integration", {})
+        if isinstance(cfg.get("ha_integration"), dict)
+        else {}
+    )
     repo_name = str(readme_cfg.get("repo_name") or repo_root.resolve().name)
     repo_slug = _detect_repo_slug(repo_root, repo_name, readme_cfg)
     owner = repo_slug.split("/", 1)[0]
@@ -187,23 +207,39 @@ def render_readme(repo_root: Path) -> str:
     logo = str(readme_cfg.get("logo") or "").strip()
     raw_pages = cfg.get("pages")
     pages_cfg: dict[str, Any] = raw_pages if isinstance(raw_pages, dict) else {}
-    docs_url = str(readme_cfg.get("docs_url") or pages_cfg.get("site_url") or "").strip()
+    docs_url = sanitize_docs_url(
+        str(readme_cfg.get("docs_url") or pages_cfg.get("site_url") or "")
+    )
     if not docs_url and pages_cfg.get("enabled"):
         docs_url = f"https://{owner.lower()}.github.io/{slug_repo}/"
+    is_private = _is_private_repo(cfg, readme_cfg)
     zip_name = str(readme_cfg.get("zip_name") or (f"{domain}.zip" if domain else ""))
     sponsors = _resolve_sponsors(cfg, readme_cfg, owner)
     show_support = bool(sponsors["enabled"])
-    show_agent_commands = bool(readme_cfg.get("show_agent_commands", owner.lower() == "faserf"))
+    show_agent_commands = bool(
+        readme_cfg.get("show_agent_commands", owner.lower() == "faserf")
+    )
     show_quick_links = bool(readme_cfg.get("quick_links", True))
     doc_links = _detect_docs_links(repo_root, docs_url)
 
     header_parts: list[str] = []
-    banner_md = _build_banner(repo_slug, title, tagline, repo_type, readme_cfg)
+    banner_md = _build_banner(
+        repo_slug,
+        title,
+        tagline,
+        repo_type,
+        readme_cfg,
+        is_private=is_private,
+    )
     if banner_md:
-        header_parts.append(f"<!-- ha-marketplace:exclude-start -->\n{banner_md}\n<!-- ha-marketplace:exclude-end -->")
+        header_parts.append(
+            f"<!-- ha-marketplace:exclude-start -->\n{banner_md}\n<!-- ha-marketplace:exclude-end -->"
+        )
     header_parts.append(f"# {title}")
     if logo:
-        header_parts.append(f'<img src="{logo}" alt="{title} Logo" align="right" width="128" height="128">')
+        header_parts.append(
+            f'<img src="{logo}" alt="{title} Logo" align="right" width="128" height="128">'
+        )
     badges = _build_badges(
         repo_slug,
         repo_type,
@@ -212,16 +248,25 @@ def render_readme(repo_root: Path) -> str:
         zip_name,
         repo_root=repo_root,
         has_releases=bool(readme_cfg.get("has_releases", True)),
+        is_private=is_private,
     )
     header_parts.append(
-        "<!-- ha-marketplace:exclude-start -->\n" + "\n".join(badges) + "\n<!-- ha-marketplace:exclude-end -->"
+        "<!-- ha-marketplace:exclude-start -->\n"
+        + "\n".join(badges)
+        + "\n<!-- ha-marketplace:exclude-end -->"
     )
     if tagline:
         header_parts.append(tagline)
     if show_quick_links:
-        header_parts.append(_build_quick_links(repo_slug, repo_type, docs_url, show_support, doc_links))
+        header_parts.append(
+            _build_quick_links(repo_slug, repo_type, docs_url, show_support, doc_links)
+        )
 
-    parts: list[str] = ["<!-- readme:header-start -->\n" + "\n\n".join(header_parts) + "\n<!-- readme:header-end -->"]
+    parts: list[str] = [
+        "<!-- readme:header-start -->\n"
+        + "\n\n".join(header_parts)
+        + "\n<!-- readme:header-end -->"
+    ]
     docs_callout = _build_docs_callout(docs_url, doc_links)
     if docs_callout:
         parts.append(docs_callout)
@@ -240,7 +285,9 @@ def render_readme(repo_root: Path) -> str:
             )
         )
     else:
-        custom_file = str(readme_cfg.get("custom_sections_file") or ".github/readme-sections.md")
+        custom_file = str(
+            readme_cfg.get("custom_sections_file") or ".github/readme-sections.md"
+        )
         custom_path = repo_root / custom_file
         custom_body = (
             _clean_migrated_body(custom_path.read_text(encoding="utf-8-sig"))
@@ -248,14 +295,18 @@ def render_readme(repo_root: Path) -> str:
             else _extract_custom_block(repo_root / "README.md")
         )
         if custom_body:
-            parts.append(f"<!-- readme:custom-start -->\n{custom_body}\n<!-- readme:custom-end -->")
+            parts.append(
+                f"<!-- readme:custom-start -->\n{custom_body}\n<!-- readme:custom-end -->"
+            )
         else:
             parts.append(
                 "<!-- readme:custom-start -->\n"
                 "<!-- Add your project-specific Features, Architecture, Screenshots & FAQ here. Everything outside these markers is auto-managed by repo-template. -->\n"
                 f"## ✨ Features\n\n- Built for **{repo_type}** with standardized CI, security scanning, and documentation.\n<!-- readme:custom-end -->"
             )
-    install_md = _build_installation(repo_slug, repo_name, repo_type, domain, readme_cfg)
+    install_md = _build_installation(
+        repo_slug, repo_name, repo_type, domain, readme_cfg
+    )
     if install_md:
         parts.append(install_md)
     if show_support and (support_md := _build_support_section(sponsors)):
@@ -273,7 +324,11 @@ def render_readme(repo_root: Path) -> str:
         f"## 🤝 Contributing\n\nContributions, issues, and feature requests are welcome via the [issues page](https://github.com/{repo_slug}/issues).\n\n"
         "## 📄 License\n\nDistributed under the [MIT License](LICENSE)."
     )
-    parts.append("<!-- readme:footer-start -->\n" + "\n\n".join(footer_parts) + "\n<!-- readme:footer-end -->")
+    parts.append(
+        "<!-- readme:footer-start -->\n"
+        + "\n\n".join(footer_parts)
+        + "\n<!-- readme:footer-end -->"
+    )
     return "\n\n".join(parts) + "\n"
 
 
@@ -296,7 +351,9 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Exit 1 if README.md differs from rendered output",
     )
-    parser.add_argument("--write", action="store_true", help="Write rendered output to README.md")
+    parser.add_argument(
+        "--write", action="store_true", help="Write rendered output to README.md"
+    )
     args = parser.parse_args(argv)
     root = args.root.resolve()
     rendered = render_readme(root)
@@ -304,7 +361,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.check:
         if not is_readme_managed(root):
             return 0
-        current = readme_path.read_text(encoding="utf-8") if readme_path.is_file() else ""
+        current = (
+            readme_path.read_text(encoding="utf-8") if readme_path.is_file() else ""
+        )
         if current != rendered:
             print(
                 "README.md is out of sync with .github/repo-config.yml; run scripts/render_readme.py --write",

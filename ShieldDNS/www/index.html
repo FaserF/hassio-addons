@@ -24,15 +24,15 @@
         --faserf-spring: cubic-bezier(0.22, 1, 0.36, 1);
       }
 
-      :root[data-theme="light"] {
+      :root[data-faserf-theme="light"] {
         color-scheme: light;
       }
 
-      :root[data-theme="dark"] {
+      :root[data-faserf-theme="dark"] {
         color-scheme: dark;
       }
 
-      :root[data-theme="oled"] {
+      :root[data-faserf-theme="oled"] {
         color-scheme: dark;
         --faserf-bg: oklch(0 0 0);
         --faserf-surface: oklch(0.08 0.002 286);
@@ -211,10 +211,10 @@
     <main class="container" aria-label="ShieldDNS DoH Endpoint Status">
       <div class="topbar">
         <div class="theme-group" role="radiogroup" aria-label="Color theme">
-          <button type="button" class="theme-btn" role="radio" aria-checked="true" data-theme-opt="auto">Auto</button>
-          <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-opt="light">Light</button>
-          <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-opt="dark">Dark</button>
-          <button type="button" class="theme-btn" role="radio" aria-checked="false" data-theme-opt="oled">OLED</button>
+          <button type="button" class="theme-btn" role="radio" aria-checked="true" data-faserf-theme-opt="auto">Auto</button>
+          <button type="button" class="theme-btn" role="radio" aria-checked="false" data-faserf-theme-opt="light">Light</button>
+          <button type="button" class="theme-btn" role="radio" aria-checked="false" data-faserf-theme-opt="dark">Dark</button>
+          <button type="button" class="theme-btn" role="radio" aria-checked="false" data-faserf-theme-opt="oled">OLED</button>
         </div>
       </div>
       <div class="logocontainer">
@@ -243,12 +243,12 @@
     <script>
       (function () {
         const root = document.documentElement;
-        const buttons = Array.from(document.querySelectorAll('[data-theme-opt]'));
+        const buttons = Array.from(document.querySelectorAll('[data-faserf-theme-opt]'));
         function applyTheme(theme) {
-          if (theme === 'auto') root.removeAttribute('data-theme');
-          else root.setAttribute('data-theme', theme);
+          if (theme === 'auto') root.removeAttribute('data-faserf-theme');
+          else root.setAttribute('data-faserf-theme', theme);
           buttons.forEach((btn) => {
-            const active = btn.getAttribute('data-theme-opt') === theme;
+            const active = btn.getAttribute('data-faserf-theme-opt') === theme;
             btn.setAttribute('aria-checked', String(active));
             btn.setAttribute('tabindex', active ? '0' : '-1');
           });
@@ -263,7 +263,7 @@
         } catch {}
         applyTheme(saved);
         buttons.forEach((btn, idx) => {
-          btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-opt')));
+          btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-faserf-theme-opt')));
           btn.addEventListener('keydown', (ev) => {
             let next = idx;
             if (ev.key === 'ArrowRight') next = (idx + 1) % buttons.length;
@@ -273,7 +273,7 @@
             else return;
             ev.preventDefault();
             buttons[next].focus();
-            applyTheme(buttons[next].getAttribute('data-theme-opt'));
+            applyTheme(buttons[next].getAttribute('data-faserf-theme-opt'));
           });
         });
       })();

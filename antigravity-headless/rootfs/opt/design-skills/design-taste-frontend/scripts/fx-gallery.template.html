@@ -187,11 +187,11 @@
 
   /* ---------------------------------------------------------------- 2. cards: the layouts of ui/cards.html, on their own theme */
   .cards-band { margin-top: 136px; padding: 112px 0 128px; background: var(--bg); color: var(--ink); }
-  .cards-band[data-theme="light"] {
+  .cards-band[data-faserf-theme="light"] {
     --bg: #f3f3f1; --card: #ffffff; --ink: #0f0f0e; --muted: #686863; --accent: #e5531c; --accent-ink: #ffffff; --surface: #ffffff;
     --action: #0f0f0e; --action-ink: #ffffff; --chip: #e9e8e4; color-scheme: light;
   }
-  .cards-band[data-theme="dark"] {
+  .cards-band[data-faserf-theme="dark"] {
     --bg: #070708; --card: #151517; --ink: #f2f2ef; --muted: #8f9094; --accent: #ff7a3c; --accent-ink: #120c08; --surface: #151517;
     --action: #f2f2ef; --action-ink: #070708; --chip: #18181a; color-scheme: dark;
   }
@@ -199,7 +199,7 @@
     --line: color-mix(in oklab, var(--ink) 11%, transparent); --line-strong: color-mix(in oklab, var(--ink) 20%, transparent);
     --fx-bg: var(--bg); --fx-surface: var(--surface); --fx-ink: var(--ink); --fx-muted: var(--muted); --fx-accent: var(--accent); --fx-accent-ink: var(--accent-ink);
   }
-  html[data-kind="light"] .cards-band[data-theme="light"], html[data-kind="dark"] .cards-band[data-theme="dark"] { margin-top: 24px; }
+  html[data-kind="light"] .cards-band[data-faserf-theme="light"], html[data-kind="dark"] .cards-band[data-faserf-theme="dark"] { margin-top: 24px; }
   .cards-band .sec-intro { margin-bottom: 28px; }
   .layout-nav { margin-bottom: 8px; }
   .cardlib .sec { padding-top: 88px; scroll-margin-top: 72px; }
@@ -398,7 +398,7 @@
   </section>
 
   <!-- 2. cards: ui/cards.html, its layouts on their own theme ------------------------------------- -->
-  <section class="cards-band" id="cards" data-theme="light">
+  <section class="cards-band" id="cards" data-faserf-theme="light">
     <div class="container">
       <div class="sec-intro">
         <div>
@@ -406,11 +406,11 @@
           <p>A sample support product, Relay, in every layout. The grounds are dealt from the quiet effects, a different one per group.</p>
         </div>
         <div class="seg" role="group" aria-label="Card theme" id="card-theme">
-          <button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button>
+          <button type="button" data-faserf-theme-set="light">Light</button><button type="button" data-faserf-theme-set="dark">Dark</button>
         </div>
       </div>
       <div class="chips layout-nav" id="layout-nav" aria-label="Layouts"></div>
-      <div class="cardlib" id="cardlib" data-theme="light"><p class="cardlib-load">Loading the card layouts</p></div>
+      <div class="cardlib" id="cardlib" data-faserf-theme="light"><p class="cardlib-load">Loading the card layouts</p></div>
     </div>
   </section>
 
@@ -1236,8 +1236,8 @@
     const half = Math.ceil(cardGroups.length / 2);
     $('[data-menu="cards"]').innerHTML = [cardGroups.slice(0, half), cardGroups.slice(half)].map((list, i) => `<div class="menu-col"><p class="t-label">${i ? 'Proof and plans' : 'Feature cards'}</p>${list.map(g =>
       `<a href="#${g.sec.id}">${esc(g.label)}<span>${esc((g.sec.querySelector('.sec__head h2')?.childNodes[0]?.textContent || '').trim())}</span></a>`).join('')}</div>`).join('')
-      + `<div class="menu-col"><p class="t-label">Themes</p><a href="#cards" data-theme-link="light">Light cards<span>White cards on a warm grey page</span></a><a href="#cards" data-theme-link="dark">Dark cards<span>Lit grounds behind dark UI</span></a></div>`;
-    for (const a of $$('[data-theme-link]')) a.addEventListener('click', () => setCardTheme(a.dataset.themeLink));
+      + `<div class="menu-col"><p class="t-label">Themes</p><a href="#cards" data-faserf-theme-link="light">Light cards<span>White cards on a warm grey page</span></a><a href="#cards" data-faserf-theme-link="dark">Dark cards<span>Lit grounds behind dark UI</span></a></div>`;
+    for (const a of $$('[data-faserf-theme-link]')) a.addEventListener('click', () => setCardTheme(a.dataset.themeLink));
     const ucols = [[], [], []];
     uses.forEach((u, i) => ucols[Math.floor(i / Math.ceil(uses.length / 3))].push(u));
     $('[data-menu="uses"]').innerHTML = ucols.filter(c => c.length).map((c, i) => `<div class="menu-col"><p class="t-label">${['On cards and panels', 'In type and controls', 'Charts, prices and photos'][i]}</p>${c.map(u => `<a href="#use-${u.id}">${esc(u.meta.name)}</a>`).join('')}</div>`).join('');
@@ -1249,12 +1249,12 @@
     const col = (title, links) => `<div><p class="t-label">${esc(title)}</p>${links.map(([href, label, extra = '']) => `<a href="${href}"${extra}>${esc(label)}</a>`).join('')}</div>`;
     $('#foot-cols').innerHTML = [
       col('Effects', [['#effects', `All ${N} effects`, ' data-family=""'], ...Object.keys(fams).sort((a, b) => famIndex(a) - famIndex(b)).map(f => ['#effects', `${famName(f)} (${fams[f].length})`, ` data-family="${f}"`])]),
-      col('Cards', [...cardGroups.map(g => [`#${g.sec.id}`, g.label]), ['#cards', 'Light cards', ' data-theme-link="light"'], ['#cards', 'Dark cards', ' data-theme-link="dark"']].slice(0, 10)),
+      col('Cards', [...cardGroups.map(g => [`#${g.sec.id}`, g.label]), ['#cards', 'Light cards', ' data-faserf-theme-link="light"'], ['#cards', 'Dark cards', ' data-faserf-theme-link="dark"']].slice(0, 10)),
       col('Creative uses', [...uses.slice(0, 7).map(u => [`#use-${u.id}`, u.meta.name]), ['#uses', `All ${uses.length} uses`]]),
       col('Real things', [['#real-objects', 'Objects modelled in 3D'], ['#real-photos', 'Photographs'], ['#real-scenes', 'Scenes'], [A('effects/lab.html'), 'Workbench']]),
     ].join('');
     for (const a of $$('#foot-cols [data-family]')) a.addEventListener('click', () => { family = a.dataset.family; filterTiles(); });
-    for (const a of $$('#foot-cols [data-theme-link]')) a.addEventListener('click', () => setCardTheme(a.dataset.themeLink));
+    for (const a of $$('#foot-cols [data-faserf-theme-link]')) a.addEventListener('click', () => setCardTheme(a.dataset.themeLink));
   }
   // a link to a scene picks it in the list
   document.addEventListener('click', e => {

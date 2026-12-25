@@ -1,0 +1,16 @@
+name: Auto-Close Fixed Issues
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  issues: write
+
+jobs:
+  close-fixed:
+    uses: FaserF/repo-template/.github/workflows/reusable-close-fixed-issues.yml@v11
+    secrets: inherit

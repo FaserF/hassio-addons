@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__version__ = "8.10.0"
+__version__ = "11.1.0"
 
 import datetime as dt
 import hashlib
@@ -103,7 +103,9 @@ def _default_cache_path() -> Path | None:
 class DiskGitHubCache:
     """Atomic JSON disk cache for ETags and immutable Git objects."""
 
-    def __init__(self, path: Path | None = None, *, max_entries: int = DEFAULT_MAX_CACHE_ENTRIES) -> None:
+    def __init__(
+        self, path: Path | None = None, *, max_entries: int = DEFAULT_MAX_CACHE_ENTRIES
+    ) -> None:
         self.path = path if path is not None else _default_cache_path()
         self.max_entries = max(16, max_entries)
         self._entries: dict[str, dict[str, Any]] = {}
@@ -121,7 +123,9 @@ class DiskGitHubCache:
             return
         entries = raw.get("entries") if isinstance(raw, dict) else None
         if isinstance(entries, dict):
-            self._entries = {str(k): v for k, v in entries.items() if isinstance(v, dict)}
+            self._entries = {
+                str(k): v for k, v in entries.items() if isinstance(v, dict)
+            }
 
     def get(self, key: str) -> dict[str, Any] | None:
         self._ensure_loaded()
@@ -199,7 +203,10 @@ def github_request(
     if cached is not None:
         if immutable and cached.get("immutable"):
             return cached.get("data")
-        if cache_ttl > 0 and (time.time() - float(cached.get("fetched_at") or 0.0)) < cache_ttl:
+        if (
+            cache_ttl > 0
+            and (time.time() - float(cached.get("fetched_at") or 0.0)) < cache_ttl
+        ):
             return cached.get("data")
 
     req_headers: dict[str, str] = {
@@ -220,7 +227,9 @@ def github_request(
 
     attempts = max_retries + 1 if verb in ("GET", "HEAD") else 1
     for attempt in range(attempts):
-        req = urllib.request.Request(url, data=payload_bytes, headers=req_headers, method=verb)
+        req = urllib.request.Request(
+            url, data=payload_bytes, headers=req_headers, method=verb
+        )
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 raw = resp.read().decode("utf-8", errors="replace")
@@ -261,7 +270,11 @@ def github_request(
                         status=err.code,
                         reset_at=rst_ts,
                         retry_after=retry_after,
-                        is_secondary=(err.code == 429 or retry_after is not None or "secondary" in lower),
+                        is_secondary=(
+                            err.code == 429
+                            or retry_after is not None
+                            or "secondary" in lower
+                        ),
                     ) from err
             if err.code >= 500 and attempt + 1 < attempts:
                 time.sleep((0.5 * (2**attempt)) + random.uniform(0.0, 0.25))
@@ -277,7 +290,9 @@ def github_request(
             if attempt + 1 < attempts:
                 time.sleep((0.5 * (2**attempt)) + random.uniform(0.0, 0.25))
                 continue
-            raise GitHubScriptError(_redact(f"GitHub network error on {rel_path}: {err}", token)) from err
+            raise GitHubScriptError(
+                _redact(f"GitHub network error on {rel_path}: {err}", token)
+            ) from err
     raise GitHubScriptError(f"GitHub API exhausted retries on {rel_path}")
 
 
