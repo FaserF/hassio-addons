@@ -14,7 +14,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from account_switcher import logout_active_account_impl, switch_active_account_impl
+from account_switcher import (
+    logout_active_account_impl,
+    rotate_active_account_impl,
+    switch_active_account_impl,
+)
 from agy_quota_probe import (
     extract_quota_buckets,
     reconcile_family_accounts,
@@ -52,6 +56,7 @@ __all__ = [
     "probe_single_account",
     "rank_accounts",
     "refresh_cache_from_disk",
+    "rotate_active_account",
     "switch_active_account",
     "sync_current_oauth_to_accounts",
 ]
@@ -378,6 +383,47 @@ def verify_account_not_banned(email: str) -> tuple[bool, str]:
     return True, "ok"
 
 
+def _get_agy_auth_overlay() -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """Return (summary, per_email_metadata) from `agy-auth` when available."""
+    try:
+        import agy_auth_client
+        from agy_auth_key_backup import get_key_backup_status
+
+        available = agy_auth_client.is_available()
+        if not available:
+            return {"available": False, "key_backup": get_key_backup_status()}, {}
+        summary: dict[str, Any] = {
+            "available": True,
+            "version": agy_auth_client.version(),
+            "key_backup": get_key_backup_status(),
+        }
+        try:
+            st = agy_auth_client.status()
+            summary["slot"] = st.get("slot")
+            summary["session_flag"] = st.get("session_flag")
+        except agy_auth_client.AgyAuthError as exc:
+            logger.debug("agy-auth status skipped: %s", exc)
+        meta: dict[str, dict[str, Any]] = {}
+        try:
+            listed = agy_auth_client.list_accounts(no_usage=True, no_sync=True)
+            for item in listed.get("accounts") or []:
+                if isinstance(item, dict) and item.get("email"):
+                    em = str(item["email"]).strip()
+                    meta[em] = {
+                        "account_id": item.get("id"),
+                        "alias": item.get("alias"),
+                        "auth_method": item.get("auth_method"),
+                        "gcp_project": item.get("gcp_project"),
+                        "plan": item.get("plan"),
+                    }
+        except agy_auth_client.AgyAuthError as exc:
+            logger.debug("agy-auth list metadata skipped: %s", exc)
+        return summary, meta
+    except Exception as exc:
+        logger.debug("agy-auth overlay skipped: %s", exc)
+        return {"available": False}, {}
+
+
 def _assemble_snapshot(
     active_email: str | None,
     accounts: list[str],
@@ -386,7 +432,12 @@ def _assemble_snapshot(
     *,
     cache_warm: bool,
 ) -> dict[str, Any]:
+    agy_auth_summary, agy_auth_meta = _get_agy_auth_overlay()
     for em, info in account_quotas.items():
+        if isinstance(info, dict) and em in agy_auth_meta:
+            for k, v in agy_auth_meta[em].items():
+                if v is not None and info.get(k) is None:
+                    info[k] = v
         ban = _get_confirmed_tos_ban(em)
         if ban and isinstance(info, dict):
             info["tos_healthy"] = False
@@ -440,6 +491,7 @@ def _assemble_snapshot(
         "plan_tier": active_info.get("plan_tier"),
         "last_probe": last_probe,
         "cache_warm": cache_warm,
+        "agy_auth": agy_auth_summary,
     }
 
 
@@ -554,6 +606,17 @@ def switch_active_account(email: str) -> dict[str, Any]:
         oauth_file=OAUTH_FILE,
         read_json=_read_json,
         sync_current=sync_current_oauth_to_accounts,
+        cache_lock=_CACHE_LOCK,
+        quota_cache=_QUOTA_CACHE,
+        persist_cache=_persist_cache,
+    )
+
+
+def rotate_active_account(*, force: bool = False) -> dict[str, Any]:
+    """Rotate to an account with remaining 5-hour quota via `agy-auth rotate`."""
+    return rotate_active_account_impl(
+        force=force,
+        target="cli",
         cache_lock=_CACHE_LOCK,
         quota_cache=_QUOTA_CACHE,
         persist_cache=_persist_cache,

@@ -266,3 +266,21 @@ configuration:
   vector_embed_url:
     name: Vector Embedding URL
     description: Endpoint URL of the embedding service used to generate vector embeddings.
+  agy_auth_home:
+    name: agy-auth Home Directory
+    description: Persistent directory for encrypted agy-auth account snapshots and encryption.key.
+  infisical_url:
+    name: Infisical Server URL
+    description: Optional Infisical URL used to automatically back up and restore agy-auth encryption.key.
+  infisical_token:
+    name: Infisical Token
+    description: Optional Infisical API token with read/write access to the project secret.
+  infisical_project_id:
+    name: Infisical Project ID
+    description: Optional Infisical project ID where agy-auth encryption.key is stored.
+  infisical_env:
+    name: Infisical Environment
+    description: Infisical environment slug (default prod).
+  infisical_key_secret_name:
+    name: Infisical Secret Name
+    description: Secret name used in Infisical for agy-auth encryption.key (default AGY_AUTH_ENCRYPTION_KEY).

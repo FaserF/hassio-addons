@@ -18,7 +18,7 @@ ACCOUNTS_DIR = Path(os.environ.get("AGY_ACCOUNTS_DIR", "/root/.gemini/antigravit
 
 
 def sync_current_oauth_to_accounts() -> str | None:
-    """Persist the currently active OAuth token into ACCOUNTS_DIR/<email>.json."""
+    """Return active account email (no longer duplicates plaintext token when agy-auth is present)."""
     try:
         if not OAUTH_FILE.is_file():
             return None
@@ -28,6 +28,10 @@ def sync_current_oauth_to_accounts() -> str | None:
         email = str(data.get("id_token_email") or "").strip()
         if not email:
             return None
+        import shutil
+
+        if shutil.which("agy-auth"):
+            return email
         ACCOUNTS_DIR.mkdir(parents=True, exist_ok=True)
         target = ACCOUNTS_DIR / f"{email}.json"
         target.write_text(json.dumps(data), encoding="utf-8")

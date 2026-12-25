@@ -116,12 +116,17 @@ RUN ARCH="$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')" \
     && (curl -fsSL https://herdr.dev/install.sh | sh || true) \
     && (curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh || true)
 
-# Install Node.js 26 (runtime for antigravity-usage-monitor & free-antigravity-cli)
+# Install Node.js 26+ stable (runtime for antigravity-usage-monitor, free-antigravity-cli & @fikrilal/agy-auth)
+# renovate: datasource=npm depName=@fikrilal/agy-auth
+ARG AGY_AUTH_VERSION="0.5.6"
+ENV AGY_AUTH_HOME="/data/agy-auth" \
+    AGY_AUTH_NO_UPDATE_CHECK="1"
 RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/* \
-    && npm install -g free-antigravity-cli markdownlint-cli2 prettier eslint \
-    && npm cache clean --force
+    && npm install -g "@fikrilal/agy-auth@${AGY_AUTH_VERSION}" free-antigravity-cli markdownlint-cli2 prettier eslint \
+    && npm cache clean --force \
+    && agy-auth version --json >/dev/null
 
 # Pre-install yuhuan-dev/antigravity-usage-monitor (unmodified upstream clone for easy updates)
 ARG USAGE_MONITOR_REF="main"

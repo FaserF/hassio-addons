@@ -226,6 +226,90 @@ def build_status_payload(install_root: Path, workspace_dir: Path) -> dict[str, A
     }
 
 
+def _run_agy_auth(args: list[str], timeout: int = 30) -> dict[str, Any]:
+    binary = shutil.which("agy-auth")
+    if not binary:
+        return {"ok": False, "error": "agy_auth_not_found"}
+    env = os.environ.copy()
+    env.setdefault("AGY_AUTH_HOME", str(Path(os.environ.get("AGY_ETC_DIR", "/etc/agy-headless")) / "agy-auth"))
+    env.setdefault("AGY_AUTH_NO_UPDATE_CHECK", "1")
+    try:
+        proc = subprocess.run(
+            [binary, *args, "--json"],
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=timeout,
+            check=False,
+        )
+        payload = json.loads((proc.stdout or "{}").strip() or "{}")
+        if isinstance(payload, dict) and isinstance(payload.get("error"), dict):
+            return {
+                "ok": False,
+                "error": str(payload["error"].get("message") or "agy-auth failed"),
+                "error_code": payload["error"].get("code"),
+            }
+        if proc.returncode != 0:
+            return {"ok": False, "error": (proc.stderr or proc.stdout or f"exit {proc.returncode}").strip()[:300]}
+        data = payload.get("data") if isinstance(payload, dict) else {}
+        return {"ok": True, **(data if isinstance(data, dict) else {})}
+    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+def _build_android_accounts_payload() -> dict[str, Any]:
+    listed = _run_agy_auth(["list"])
+    if not listed.get("ok"):
+        return {
+            "ok": True,
+            "tos_status": "ok",
+            "accounts": [],
+            "account_quotas": {},
+            "agy_auth": {"available": bool(shutil.which("agy-auth"))},
+        }
+    accounts_raw = listed.get("accounts") or []
+    account_quotas: dict[str, dict[str, Any]] = {}
+    emails: list[str] = []
+    active_email: str | None = None
+    for item in accounts_raw:
+        if not isinstance(item, dict) or not item.get("email"):
+            continue
+        em = str(item["email"]).strip()
+        emails.append(em)
+        if item.get("active"):
+            active_email = em
+        usage = item.get("usage") if isinstance(item.get("usage"), dict) else {}
+        five_h = usage.get("five_hour") if isinstance(usage.get("five_hour"), dict) else {}
+        weekly = usage.get("weekly") if isinstance(usage.get("weekly"), dict) else {}
+        account_quotas[em] = {
+            "email": em,
+            "account_id": item.get("id"),
+            "alias": item.get("alias"),
+            "auth_method": item.get("auth_method"),
+            "plan": item.get("plan"),
+            "gemini_5h_pct": five_h.get("remaining_percent"),
+            "gemini_weekly_pct": weekly.get("remaining_percent"),
+            "gemini_reset": five_h.get("resets_at"),
+            "gemini_weekly_reset": weekly.get("resets_at"),
+            "tos_healthy": True,
+            "tos_status": "ok",
+        }
+    st = _run_agy_auth(["status"], timeout=10)
+    return {
+        "ok": True,
+        "tos_status": "ok",
+        "active_account": active_email,
+        "accounts": emails,
+        "account_quotas": account_quotas,
+        "agy_auth": {
+            "available": True,
+            "slot": st.get("slot") if st.get("ok") else None,
+            "session_flag": st.get("session_flag") if st.get("ok") else None,
+        },
+    }
+
+
 def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", port: int = 7681) -> int:
     mdns_proc = start_mdns_advertisement(port=port)
 
@@ -281,7 +365,7 @@ def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", po
                 )
                 return
             if path in ("/accounts/quotas", "/api/accounts/quotas"):
-                self._send_json({"ok": True, "tos_status": "ok", "accounts": [], "account_quotas": {}})
+                self._send_json(_build_android_accounts_payload())
                 return
             if path in ("/os-updates", "/api/os-updates"):
                 self._send_json({"ok": True, **load_cached_os_updates()})
@@ -306,6 +390,21 @@ def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", po
             if path in ("/update-headless", "/api/update-headless", "/update"):
                 res = update_headless(install_root, apply=True)
                 self._send_json(res, 200 if res.get("ok") else 500)
+                return
+            if path in ("/switch", "/api/accounts/switch"):
+                target = str(body.get("account") or body.get("email") or "").strip()
+                if not target:
+                    self._send_json({"ok": False, "error": "missing_email"}, 400)
+                    return
+                res = _run_agy_auth(["switch", target, "--target=cli"])
+                self._send_json(res, 200 if res.get("ok") else 400)
+                return
+            if path == "/api/accounts/rotate":
+                args = ["rotate", "--target=cli"]
+                if body.get("force"):
+                    args.append("--force")
+                res = _run_agy_auth(args)
+                self._send_json(res, 200 if res.get("ok") else 400)
                 return
             if path in ("/os-updates/check", "/api/os-updates/check"):
                 res = check_os_updates(force=True)
