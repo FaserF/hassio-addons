@@ -258,7 +258,9 @@ def build_agy_addon_mcp_core(app_state_getter: Any) -> McpServerCore:
     async def _resume_task(args: dict[str, Any]) -> dict[str, Any]:
         cid = args.get("conversation_id")
         prompt = args.get("prompt")
-        return await asyncio.to_thread(resume_conversation, conv_id=cid, custom_prompt=prompt, trigger="mcp")
+        return await asyncio.to_thread(
+            resume_conversation, conv_id=cid, prompt=prompt, trigger="mcp", cli_data_dir=CLI_DATA_DIR
+        )
 
     @core.tool(
         "agy_run_prompt",

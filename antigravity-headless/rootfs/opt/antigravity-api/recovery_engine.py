@@ -22,9 +22,12 @@ DEFAULT_MAX_RETRIES = int(os.environ.get("AGY_RECOVERY_MAX_RETRIES", "3"))
 BACKOFF_SCHEDULE_SEC = (30.0, 120.0, 300.0)
 
 _QUOTA_RE = re.compile(
-    r"(resource_exhausted|http\s*429|429\s+too\s+many|quota\s+exceeded|rate[_\s-]?limit|too\s+many\s+requests)",
+    r"(quota_rate_limit|resource_exhausted|http\s*429|429\s+too\s+many|"
+    r"quota\s+exceeded|rate[\s_-]?limit[\s_-]?exceeded|too\s+many\s+requests)",
     re.IGNORECASE,
 )
+_PENDING_ONLY_VALUES: frozenset[str] = frozenset({"pending_response", "pending_tool_call"})
+_CONFLICT_ERRORS: frozenset[str] = frozenset({"conversation_locked_by_other_app", "conversation_active_or_locked"})
 _TRANSIENT_RE = re.compile(
     r"(http\s*50[0234]|bad\s+gateway|service\s+unavailable|gateway\s+timeout|timed?\s*out|"
     r"connection\s+reset|broken\s+pipe|eof\b|stream\s+ended|acp\s+disconnect|network\s+error|temporarily\s+unavailable)",
@@ -43,6 +46,21 @@ _DESTRUCTIVE_RE = re.compile(
 )
 
 
+def is_account_truly_exhausted(quota_snapshot: dict[str, Any] | None) -> bool:
+    """Return True only when the snapshot confirms quota exhaustion or unhealthy ToS."""
+    if not isinstance(quota_snapshot, dict) or not quota_snapshot:
+        return True
+    if quota_snapshot.get("tos_healthy") is False:
+        return True
+    if bool(quota_snapshot.get("quota_exhausted")):
+        return True
+    g5 = quota_snapshot.get("gemini_rem")
+    gw = quota_snapshot.get("gemini_weekly_rem")
+    if isinstance(g5, (int, float)) and not isinstance(g5, bool) and float(g5) <= 0.0:
+        return True
+    return bool(isinstance(gw, (int, float)) and not isinstance(gw, bool) and float(gw) <= 0.0)
+
+
 def classify_failure(
     text: str,
     *,
@@ -51,6 +69,10 @@ def classify_failure(
 ) -> str | None:
     """Classify a failure/tail message into recovery category or None if healthy."""
     sample = str(text or "").strip()
+    if sample.lower() in _PENDING_ONLY_VALUES or sample.lower() == "error_or_rate_limit":
+        if last_activity_age_sec is not None and float(last_activity_age_sec) >= float(stall_timeout_sec):
+            return "stalled"
+        return None
     if sample and _DESTRUCTIVE_RE.search(sample):
         return "destructive_prompt"
     if sample and _AUTH_TOS_RE.search(sample):
@@ -255,8 +277,29 @@ class RecoveryEngine:
         needs_switch: bool = False,
         switch_fn: Any = None,
         prompt: str = "Continue the interrupted task from the last checkpoint.",
+        quota_snapshot: dict[str, Any] | None = None,
+        cli_data_dir: Path | None = None,
+        active_session_ids: set[str] | list[str] | None = None,
     ) -> dict[str, Any]:
-        """Clean ACP queue, optionally switch account, restart ACP, and resume existing session in-place."""
+        """Clean ACP queue, optionally switch account if truly exhausted, restart ACP, and resume safely."""
+        sid = str(session_id or "").strip()
+        is_real_sid = bool(sid and sid.lower() != "active" and len(sid) >= 8)
+        if is_real_sid and (cli_data_dir is not None or active_session_ids is not None):
+            try:
+                from agy_watchdog import get_active_session_ids
+
+                active_set = {s.lower() for s in get_active_session_ids(cli_data_dir, active_session_ids)}
+                if sid.lower() in active_set:
+                    logger.info("Skipping ACP resume for active/locked session %s", sid)
+                    return {
+                        "ok": False,
+                        "skipped": "conversation_active_or_locked",
+                        "switched_to": None,
+                        "requeued": 0,
+                        "in_place": False,
+                    }
+            except Exception as exc:
+                logger.debug("Active-session check skipped for %s: %s", sid, exc)
         cleaned_queue: list[dict[str, Any]] = []
         if hasattr(acp_client, "snapshot_and_clean_queue"):
             try:
@@ -266,15 +309,20 @@ class RecoveryEngine:
                 logger.debug("ACP queue cleanup skipped: %s", exc)
         switched_to: str | None = None
         if needs_switch and callable(switch_fn):
-            sw = await asyncio.to_thread(switch_fn)
-            if isinstance(sw, dict) and sw.get("ok"):
-                switched_to = sw.get("active_account")
+            if quota_snapshot is not None and not is_account_truly_exhausted(quota_snapshot):
+                logger.info(
+                    "Skipping account switch during resume for %s: active account %s still healthy",
+                    sid,
+                    quota_snapshot.get("active_account"),
+                )
+            else:
+                sw = await asyncio.to_thread(switch_fn)
+                if isinstance(sw, dict) and sw.get("ok"):
+                    switched_to = sw.get("active_account")
         if hasattr(acp_client, "restart"):
             await acp_client.restart()
 
         resumed_in_place = False
-        sid = str(session_id or "").strip()
-        is_real_sid = bool(sid and sid.lower() != "active" and len(sid) >= 8)
         if is_real_sid and hasattr(acp_client, "resume_session"):
             try:
                 await acp_client.resume_session(sid)
@@ -285,7 +333,18 @@ class RecoveryEngine:
             try:
                 from agy_watchdog import resume_conversation
 
-                r = await asyncio.to_thread(resume_conversation, conv_id=sid, prompt=prompt, trigger="recovery")
+                kwargs: dict[str, Any] = {"conv_id": sid, "prompt": prompt, "trigger": "recovery"}
+                if cli_data_dir is not None:
+                    kwargs["cli_data_dir"] = cli_data_dir
+                r = await asyncio.to_thread(resume_conversation, **kwargs)
+                if isinstance(r, dict) and r.get("error") in _CONFLICT_ERRORS:
+                    return {
+                        "ok": False,
+                        "skipped": r["error"],
+                        "switched_to": switched_to,
+                        "requeued": 0,
+                        "in_place": False,
+                    }
                 resumed_in_place = bool(isinstance(r, dict) and r.get("ok"))
             except Exception as exc:
                 logger.debug("tmux resume_conversation(%s) failed: %s", sid, exc)

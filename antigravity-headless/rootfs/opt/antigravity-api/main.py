@@ -12,8 +12,15 @@ from typing import Any
 import aiohttp
 import config as _cfg  # noqa: F401 - ensures sys.path includes mobile/bin dirs
 from acp_client import ACPClient
-from agy_watchdog import inspect_unfinished_tasks, is_auto_resume_enabled, resume_conversation, try_claim_resume
+from agy_watchdog import (
+    get_active_session_ids,
+    inspect_unfinished_tasks,
+    is_auto_resume_enabled,
+    resume_conversation,
+    try_claim_resume,
+)
 from auth import build_auth_router, create_auth_manager, is_bearer_authorized, is_request_authorized
+from cli_history import count_active_cli_runs
 from cluster_sync import select_best_account, sync_accounts_from_peers, sync_with_peers
 from config import ACCOUNTS_DIR, CLI_DATA_DIR, PORT
 from fastapi import FastAPI, Request
@@ -221,28 +228,46 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                             {"from": active_em, "to": target, "rc_ok": bool(rc.get("ok"))},
                         )
                         if cascade_id:
-                            await recovery_engine.execute_acp_resume(acp_client, cascade_id, needs_switch=False)
+                            await recovery_engine.execute_acp_resume(
+                                acp_client, cascade_id, needs_switch=False, cli_data_dir=CLI_DATA_DIR
+                            )
+
+    idle_grace_sec = max(0.0, float(os.environ.get("AGY_IDLE_RETURN_GRACE_SEC", "600")))
+    last_activity_state: dict[str, float] = {"ts": __import__("time").time()}
+
+    async def _compute_node_activity() -> tuple[bool, set[str], bool]:
+        import time as _time
+
+        _cli_cnt, cli_ids = await asyncio.to_thread(count_active_cli_runs, CLI_DATA_DIR)
+        active_ids = await asyncio.to_thread(get_active_session_ids, CLI_DATA_DIR, set(cli_ids))
+        is_busy = bool(acp_client.is_running) or bool(active_ids)
+        now = _time.time()
+        if is_busy:
+            last_activity_state["ts"] = now
+        idle_for_switch = (not is_busy) and ((now - last_activity_state["ts"]) >= idle_grace_sec)
+        return is_busy, active_ids, idle_for_switch
 
     async def _watchdog_tick() -> None:
         if not await asyncio.to_thread(is_auto_resume_enabled):
             return
-        unfinished = await asyncio.to_thread(inspect_unfinished_tasks, CLI_DATA_DIR)
+        _is_busy, active_ids, _idle_ok = await _compute_node_activity()
+        unfinished = await asyncio.to_thread(
+            inspect_unfinished_tasks, CLI_DATA_DIR, active_session_ids=active_ids
+        )
         if not isinstance(unfinished, dict):
             return
         sid = str(unfinished.get("unfinished_task_id") or "").strip()
         age_min = unfinished.get("unfinished_task_age_minutes")
         raw_reason = str(unfinished.get("unfinished_task_reason") or "").strip()
-        if not sid:
+        if not sid or sid.lower() in {a.lower() for a in active_ids}:
             return
-        from recovery_engine import classify_failure
+        from recovery_engine import classify_failure, is_account_truly_exhausted
 
         category = classify_failure(
             raw_reason,
-            last_activity_age_sec=(float(age_min) * 60.0) if (acp_client.is_running and age_min is not None) else None,
+            last_activity_age_sec=(float(age_min) * 60.0) if age_min is not None else None,
             stall_timeout_sec=recovery_engine.stall_timeout_sec,
         )
-        if not category and not acp_client.is_running and age_min is not None and float(age_min) >= 2.0:
-            category = "transient_error"
         if not category:
             return
         decision = recovery_engine.evaluate(sid, category, summary=raw_reason or category)
@@ -253,19 +278,23 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             return
         if decision["decision"] != "retry":
             return
-        needs_switch = bool(decision.get("needs_switch"))
+        snap = await asyncio.to_thread(get_cached_accounts_snapshot)
+        needs_switch = bool(decision.get("needs_switch")) and is_account_truly_exhausted(snap)
         if getattr(acp_client, "connected", False) or acp_client.is_running:
-            await recovery_engine.execute_acp_resume(
+            res = await recovery_engine.execute_acp_resume(
                 acp_client,
                 sid,
                 needs_switch=needs_switch,
+                quota_snapshot=snap,
+                cli_data_dir=CLI_DATA_DIR,
+                active_session_ids=active_ids,
                 switch_fn=(
                     lambda: switch_active_account(
                         str(
                             select_best_account(
-                                list((get_cached_accounts_snapshot().get("accounts") or [])),
-                                dict((get_cached_accounts_snapshot().get("account_quotas") or {})),
-                                get_cached_accounts_snapshot().get("active_account"),
+                                list((snap.get("accounts") or [])),
+                                dict((snap.get("account_quotas") or {})),
+                                snap.get("active_account"),
                             ).get("recommended")
                             or ""
                         )
@@ -274,21 +303,33 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 if needs_switch
                 else None,
             )
-            audit_log.record("recovery_auto_resume", "ok", {"session_id": sid, "mode": "acp", "category": category})
+            if res.get("ok"):
+                audit_log.record(
+                    "recovery_auto_resume", "ok", {"session_id": sid, "mode": "acp", "category": category}
+                )
         elif try_claim_resume(sid, age_min):
-            await asyncio.to_thread(resume_conversation, conv_id=sid, trigger="watchdog")
-            audit_log.record("recovery_auto_resume", "ok", {"session_id": sid, "mode": "tmux", "category": category})
+            res = await asyncio.to_thread(
+                resume_conversation,
+                conv_id=sid,
+                trigger="watchdog",
+                cli_data_dir=CLI_DATA_DIR,
+                active_session_ids=active_ids,
+            )
+            if isinstance(res, dict) and res.get("ok"):
+                audit_log.record(
+                    "recovery_auto_resume", "ok", {"session_id": sid, "mode": "tmux", "category": category}
+                )
 
     local_cluster_state = {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT}
 
     async def _cluster_sync_tick() -> None:
         state = await asyncio.to_thread(get_cached_accounts_snapshot)
-        busy = bool(acp_client.is_running)
+        busy, active_ids, _ = await _compute_node_activity()
         payload = {
             **local_cluster_state,
             **state,
             "busy": busy,
-            "agents_running": 1 if busy else 0,
+            "agents_running": len(active_ids) + (1 if acp_client.is_running else 0),
         }
         await asyncio.to_thread(sync_with_peers, payload)
         sync_res = await asyncio.to_thread(sync_accounts_from_peers, ACCOUNTS_DIR)
@@ -304,14 +345,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         diag = get_auto_switch_diagnostics()
         policy = load_account_policy()
         state = await asyncio.to_thread(get_cached_accounts_snapshot)
+        _busy, _active_ids, idle_for_switch = await _compute_node_activity()
         cur = str(state.get("active_account") or "").strip()
         quotas_map = dict(state.get("account_quotas") or {})
         pref = str(policy.get("preferred_account") or "").strip()
-        if should_return_to_preferred(cur, quotas_map, policy, is_busy=bool(acp_client.is_running)):
+        if should_return_to_preferred(cur, quotas_map, policy, is_busy=not idle_for_switch):
             probed_p = await asyncio.to_thread(probe_single_account, pref, force=True)
             if isinstance(probed_p, dict):
                 quotas_map[pref] = probed_p
-            if should_return_to_preferred(cur, quotas_map, policy, is_busy=bool(acp_client.is_running)) and (
+            if should_return_to_preferred(cur, quotas_map, policy, is_busy=not idle_for_switch) and (
                 await asyncio.to_thread(switch_active_account, pref)
             ).get("ok"):
                 record_local_switch(cur or None, pref, "preferred_account_return", "switched")
@@ -337,10 +379,18 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             return
         g5 = state.get("gemini_rem")
         gw = state.get("gemini_weekly_rem")
+        hard_failure = (
+            bool(state.get("quota_exhausted"))
+            or (isinstance(g5, (int, float)) and float(g5) <= 0.0)
+            or (isinstance(gw, (int, float)) and float(gw) <= 0.0)
+            or not state.get("tos_healthy", True)
+        )
         low_5h = isinstance(g5, (int, float)) and float(g5) <= 0.05
         low_wk = isinstance(gw, (int, float)) and float(gw) <= 0.02
-        needs_switch = bool(state.get("quota_exhausted")) or low_5h or low_wk or not state.get("tos_healthy", True)
-        if not needs_switch or (ha_age is not None and float(ha_age) < 60.0):
+        low_quota = low_5h or low_wk
+        if not hard_failure and not (low_quota and idle_for_switch):
+            return
+        if ha_age is not None and float(ha_age) < 60.0:
             return
         accounts_list = list(state.get("accounts") or [])
         target: str | None = None

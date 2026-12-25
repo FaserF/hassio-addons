@@ -344,7 +344,8 @@ async def api_switch_account(request: Request) -> JSONResponse:
     if res.get("ok"):
         from remote_control_manager import restart_and_verify_remote_control
 
-        record_local_switch(prev_email, email, "manual_or_ha_switch", "switched")
+        reason = str((body or {}).get("reason") or "manual_or_ha_switch").strip() or "manual_or_ha_switch"
+        record_local_switch(prev_email, email, reason, "switched")
         acp = request.app.state.acp_client
         if getattr(acp, "connected", False):
             await acp.restart()
@@ -362,7 +363,9 @@ async def api_switch_account(request: Request) -> JSONResponse:
         audit = getattr(request.app.state, "audit_log", None)
         if audit is not None:
             audit.record(
-                "account_switch", "ok" if rc.get("ok") else "warn", {"account": email, "rc_ok": bool(rc.get("ok"))}
+                "account_switch",
+                "ok" if rc.get("ok") else "warn",
+                {"from": prev_email, "account": email, "reason": reason, "rc_ok": bool(rc.get("ok"))},
             )
     return JSONResponse(res, status_code=200 if res.get("ok") else 400)
 
@@ -604,7 +607,9 @@ async def api_resume(request: Request) -> dict[str, Any]:
     body = await request.json()
     conv_id = str((body or {}).get("conversation_id") or (body or {}).get("session_id") or "").strip() or None
     prompt = str((body or {}).get("prompt") or "").strip() or None
-    return await asyncio.to_thread(resume_conversation, conv_id=conv_id, prompt=prompt, trigger="api")
+    return await asyncio.to_thread(
+        resume_conversation, conv_id=conv_id, prompt=prompt, trigger="api", cli_data_dir=CLI_DATA_DIR
+    )
 
 
 @router.post("/config/auto-resume")
@@ -650,6 +655,8 @@ async def api_recovery_action(request: Request) -> JSONResponse:
             session_id,
             needs_switch=(action == "switch"),
             switch_fn=_do_switch if action == "switch" else None,
+            quota_snapshot=snap if action == "switch" else None,
+            cli_data_dir=CLI_DATA_DIR,
         )
         res["execution"] = run_res
     return JSONResponse(res)

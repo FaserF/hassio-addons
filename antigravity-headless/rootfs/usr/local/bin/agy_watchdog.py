@@ -18,11 +18,18 @@ from typing import Any
 
 LOG = logging.getLogger("agy-status-server")
 
-_ERROR_RE = re.compile(
-    r"(RESOURCE_EXHAUSTED|HTTP\s*429|quota\s+exceeded|rate[_\s-]?limit|interrupted|aborted|timed\s*out)",
+_QUOTA_ERROR_RE = re.compile(
+    r"(RESOURCE_EXHAUSTED|HTTP\s*429|429\s+too\s+many|quota\s+exceeded|"
+    r"rate[\s_-]?limit[\s_-]?exceeded|too\s+many\s+requests|quota_rate_limit)",
+    re.IGNORECASE,
+)
+_TRANSIENT_ERROR_RE = re.compile(
+    r"(interrupted|aborted|timed?\s*out|http\s*50[0234]|bad\s+gateway|"
+    r"service\s+unavailable|connection\s+reset|broken\s+pipe|\beof\b)",
     re.IGNORECASE,
 )
 _UUID_RE = re.compile(r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", re.IGNORECASE)
+_RESUME_ARG_RE = re.compile(r"--resume(?:=|\s+)([0-9a-f-]{8,})", re.IGNORECASE)
 
 _LOCK = threading.Lock()
 _STATE: dict[str, Any] = {
@@ -55,6 +62,32 @@ def _extract_conv_id(fp: Path) -> str:
     return m.group(1) if m else fp.parent.name
 
 
+def _effective_cli_data_dir(cli_data_dir: Path | None) -> Path:
+    if cli_data_dir is not None:
+        return cli_data_dir
+    return Path(os.environ.get("AGY_CLI_DATA_DIR", "/root/.gemini/antigravity-cli"))
+
+
+def _extract_structured_error_text(obj: dict[str, Any], status: str) -> str:
+    """Extract only structured error fields, never arbitrary assistant/tool prose."""
+    parts: list[str] = []
+    err = obj.get("error")
+    if isinstance(err, dict):
+        parts.extend(str(err.get(k) or "") for k in ("message", "reason", "code", "status", "details"))
+    elif err:
+        parts.append(str(err))
+    for k in ("error_message", "errorMessage", "reason"):
+        val = obj.get(k)
+        if val:
+            parts.append(str(val))
+    if status in {"error", "failed", "interrupted", "cancelled"}:
+        for k in ("message", "text"):
+            val = obj.get(k)
+            if isinstance(val, str) and val.strip():
+                parts.append(val[:1000])
+    return " ".join(p for p in parts if p).strip()
+
+
 def _classify_transcript_tail(fp: Path) -> str | None:
     """Return interruption reason if transcript tail indicates an unfinished turn, else None."""
     try:
@@ -76,19 +109,95 @@ def _classify_transcript_tail(fp: Path) -> str | None:
         role = str(obj.get("role") or obj.get("type") or "").lower()
         status = str(obj.get("status") or "").lower()
         if obj.get("error") or status in {"error", "failed", "interrupted", "cancelled"}:
-            return "error_or_rate_limit" if _ERROR_RE.search(last) else "interrupted"
+            err_text = _extract_structured_error_text(obj, status)
+            if err_text and _QUOTA_ERROR_RE.search(err_text):
+                return "quota_rate_limit"
+            if err_text and _TRANSIENT_ERROR_RE.search(err_text):
+                return "transient_error"
+            return "interrupted"
         if role in {"user", "tool", "tool_result", "function"}:
             return "pending_response"
         if obj.get("tool_calls") or obj.get("toolUse"):
             return "pending_tool_call"
-        if _ERROR_RE.search(last):
-            return "error_or_rate_limit"
     except OSError as exc:
         LOG.debug("Failed inspecting transcript %s: %s", fp, exc)
     return None
 
 
-def inspect_unfinished_tasks(cli_data_dir: Path, max_age_hours: int = 24) -> dict[str, Any]:
+def list_running_resume_session_ids() -> set[str]:
+    """Return conversation IDs that currently have a live agy/agy-bin --resume process."""
+    active: set[str] = set()
+    proc_dir = Path("/proc")
+    if not proc_dir.is_dir():
+        return active
+    my_pid = os.getpid()
+    for entry in proc_dir.iterdir():
+        if not entry.name.isdigit() or int(entry.name) == my_pid:
+            continue
+        try:
+            raw = (entry / "cmdline").read_bytes()
+        except OSError:
+            continue
+        if not raw:
+            continue
+        cmdline = raw.replace(b"\x00", b" ").decode("utf-8", errors="replace")
+        if "agy" not in cmdline or "--resume" not in cmdline:
+            continue
+        m = _RESUME_ARG_RE.search(cmdline)
+        if m:
+            active.add(m.group(1))
+    return active
+
+
+def is_session_process_running(conv_id: str | None) -> bool:
+    """Return True if a live agy/agy-bin --resume process exists for conv_id."""
+    if not conv_id:
+        return False
+    cid = str(conv_id).strip().lower()
+    return any(sid.lower() == cid for sid in list_running_resume_session_ids())
+
+
+def list_held_presence_locks(cli_data_dir: Path | None) -> set[str]:
+    """Return conversation IDs whose presence/*.lock file is currently flocked."""
+    eff_dir = _effective_cli_data_dir(cli_data_dir)
+    pdir = eff_dir / "presence"
+    held: set[str] = set()
+    if not pdir.is_dir():
+        return held
+    for lock_path in pdir.glob("*.lock"):
+        try:
+            with open(lock_path, "a+", encoding="utf-8") as fh:
+                try:
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    held.add(lock_path.stem)
+                    continue
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        except OSError:
+            continue
+    return held
+
+
+def get_active_session_ids(
+    cli_data_dir: Path | None,
+    extra_active_ids: set[str] | list[str] | None = None,
+) -> set[str]:
+    """Combine held presence locks, live --resume processes, and caller-supplied active IDs."""
+    eff_dir = _effective_cli_data_dir(cli_data_dir)
+    ids = set(extra_active_ids or ())
+    ids |= list_held_presence_locks(eff_dir)
+    ids |= list_running_resume_session_ids()
+    return {str(sid).strip() for sid in ids if str(sid).strip()}
+
+
+def inspect_unfinished_tasks(
+    cli_data_dir: Path,
+    max_age_hours: int = 24,
+    *,
+    active_session_ids: set[str] | list[str] | None = None,
+    min_error_age_seconds: float = 120.0,
+    min_pending_age_seconds: float = 900.0,
+) -> dict[str, Any]:
     """Scan recent local transcripts (0 external API calls) for unfinished/interrupted tasks."""
     now = time.time()
     cutoff = now - (max_age_hours * 3600)
@@ -100,6 +209,7 @@ def inspect_unfinished_tasks(cli_data_dir: Path, max_age_hours: int = 24) -> dic
             "unfinished_task_age_minutes": None,
             "unfinished_task_reason": None,
         }
+    skip_ids = {s.lower() for s in get_active_session_ids(cli_data_dir, active_session_ids)}
     try:
         candidates = sorted(
             cli_data_dir.rglob("transcript*.jsonl"),
@@ -110,9 +220,18 @@ def inspect_unfinished_tasks(cli_data_dir: Path, max_age_hours: int = 24) -> dic
             mtime = fp.stat().st_mtime
             if mtime < cutoff:
                 continue
+            conv_id = _extract_conv_id(fp)
+            if conv_id.lower() in skip_ids:
+                continue
             reason = _classify_transcript_tail(fp)
-            if reason:
-                unfinished.append((mtime, _extract_conv_id(fp), reason))
+            if not reason:
+                continue
+            age_sec = now - mtime
+            if reason in {"pending_response", "pending_tool_call"} and age_sec < min_pending_age_seconds:
+                continue
+            if age_sec < min_error_age_seconds:
+                continue
+            unfinished.append((mtime, conv_id, reason))
     except OSError as exc:
         LOG.debug("Unfinished task scan failed: %s", exc)
 
@@ -182,11 +301,13 @@ def resume_conversation(
     prompt: str | None = None,
     trigger: str = "manual",
     cli_data_dir: Path | None = None,
+    active_session_ids: set[str] | list[str] | None = None,
 ) -> dict[str, Any]:
-    """Resume an interrupted conversation without leaving persistent presence locks."""
+    """Resume an interrupted conversation without conflicting with active locks or processes."""
     if shutil.which("tmux") is None:
         return {"ok": False, "error": "tmux_not_installed"}
-    if cli_data_dir is not None and is_presence_lock_held(cli_data_dir, conv_id):
+    effective_dir = _effective_cli_data_dir(cli_data_dir)
+    if is_presence_lock_held(effective_dir, conv_id):
         LOG.info("Skipping resume for %s: presence lock held by another app", conv_id)
         return {
             "ok": False,
@@ -194,6 +315,16 @@ def resume_conversation(
             "conversation_id": conv_id,
             "trigger": trigger,
         }
+    if conv_id and trigger != "manual_force":
+        active_lower = {s.lower() for s in (active_session_ids or ())}
+        if conv_id.lower() in active_lower or is_session_process_running(conv_id):
+            LOG.info("Skipping resume for %s: conversation already active", conv_id)
+            return {
+                "ok": False,
+                "error": "conversation_active_or_locked",
+                "conversation_id": conv_id,
+                "trigger": trigger,
+            }
     msg = (prompt or "Continue and complete the interrupted task.").strip()
     if trigger == "interactive":
         agy_bin = shutil.which("agy") or shutil.which("agy-bin")

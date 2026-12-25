@@ -17,6 +17,11 @@ from recovery_engine import RecoveryEngine, classify_failure  # noqa: E402
 def test_classify_failure_categories() -> None:
     """Classifier distinguishes quota, transient, stall, auth/ToS, and destructive prompts."""
     assert classify_failure("HTTP 429 RESOURCE_EXHAUSTED") == "quota_exhausted"
+    assert classify_failure("quota_rate_limit") == "quota_exhausted"
+    assert classify_failure("error_or_rate_limit") is None
+    assert classify_failure("pending_tool_call", last_activity_age_sec=120, stall_timeout_sec=900) is None
+    assert classify_failure("pending_response", last_activity_age_sec=120, stall_timeout_sec=900) is None
+    assert classify_failure("pending_tool_call", last_activity_age_sec=1000, stall_timeout_sec=900) == "stalled"
     assert classify_failure("HTTP 502 Bad Gateway timeout") == "transient_error"
     assert classify_failure("invalid_grant token expired") == "auth_or_tos"
     assert classify_failure("please confirm git push --force") == "destructive_prompt"
@@ -79,3 +84,58 @@ def test_manual_actions_and_acp_resume(tmp_path: Path, monkeypatch) -> None:
     )
     assert res == {"ok": True, "switched_to": "next@example.com", "requeued": 1, "in_place": False}
     acp.requeue_cleaned_prompts.assert_awaited_once()
+
+
+def test_execute_acp_resume_skips_switch_when_healthy_and_blocks_active_session(tmp_path: Path, monkeypatch) -> None:
+    """Do not rotate a healthy account or spawn a duplicate session for an active chat."""
+    monkeypatch.setenv("AGY_RECOVERY_STATE_FILE", str(tmp_path / "rec.json"))
+    eng = RecoveryEngine(max_retries=3)
+
+    acp = MagicMock()
+    acp.active_session_id = "s_new"
+    acp.snapshot_and_clean_queue = AsyncMock(return_value=[])
+    acp.restart = AsyncMock()
+    acp.resume_session = AsyncMock()
+    acp.new_session = AsyncMock()
+    acp.send_prompt = AsyncMock()
+
+    switch_called = False
+
+    def _switch():
+        nonlocal switch_called
+        switch_called = True
+        return {"ok": True, "active_account": "other@example.com"}
+
+    healthy_snap = {
+        "active_account": "primary@example.com",
+        "quota_exhausted": False,
+        "tos_healthy": True,
+        "gemini_rem": 0.618,
+        "gemini_weekly_rem": 0.72,
+    }
+    res_healthy = asyncio.run(
+        eng.execute_acp_resume(
+            acp,
+            "11111111-1111-1111-1111-111111111111",
+            needs_switch=True,
+            switch_fn=_switch,
+            quota_snapshot=healthy_snap,
+        )
+    )
+    assert res_healthy["switched_to"] is None
+    assert switch_called is False
+
+    res_active = asyncio.run(
+        eng.execute_acp_resume(
+            acp,
+            "22222222-2222-2222-2222-222222222222",
+            needs_switch=True,
+            switch_fn=_switch,
+            active_session_ids={"22222222-2222-2222-2222-222222222222"},
+        )
+    )
+    assert res_active["ok"] is False
+    assert res_active["skipped"] == "conversation_active_or_locked"
+    assert switch_called is False
+    acp.new_session.assert_not_awaited()
+    acp.send_prompt.assert_not_awaited()

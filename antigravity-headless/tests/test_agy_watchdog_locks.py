@@ -90,3 +90,77 @@ def test_resume_skips_when_locked_and_uses_headless_prompt(tmp_path: Path, monke
     res = wd.resume_conversation("conv-2", prompt="Go", trigger="watchdog", cli_data_dir=tmp_path)
     assert res["ok"] is True
     assert any("-p" in " ".join(c) and "--remote-control" not in " ".join(c) for c in calls)
+
+
+def test_transcript_tail_ignores_prose_and_requires_structured_error(tmp_path: Path) -> None:
+    wd = _load_watchdog()
+    fp = tmp_path / "transcript.jsonl"
+
+    fp.write_text(
+        '{"role":"assistant","text":"Found bug: RESOURCE_EXHAUSTED and error_or_rate_limit in logs"}\n',
+        encoding="utf-8",
+    )
+    assert wd._classify_transcript_tail(fp) is None
+
+    fp.write_text(
+        '{"role":"assistant","status":"error","error":"HTTP 429 RESOURCE_EXHAUSTED"}\n',
+        encoding="utf-8",
+    )
+    assert wd._classify_transcript_tail(fp) == "quota_rate_limit"
+
+    fp.write_text(
+        '{"role":"assistant","status":"error","error":"timed out waiting for peer"}\n',
+        encoding="utf-8",
+    )
+    assert wd._classify_transcript_tail(fp) == "transient_error"
+
+
+def test_inspect_unfinished_skips_active_and_fresh_pending(tmp_path: Path) -> None:
+    wd = _load_watchdog()
+    active_id = "11111111-1111-1111-1111-111111111111"
+    fresh_pending_id = "22222222-2222-2222-2222-222222222222"
+    stale_err_id = "33333333-3333-3333-3333-333333333333"
+
+    for cid, line, age in (
+        (active_id, '{"status":"error","error":"HTTP 429"}', 600),
+        (fresh_pending_id, '{"role":"tool","text":"building"}', 180),
+        (stale_err_id, '{"status":"error","error":"connection reset"}', 600),
+    ):
+        d = tmp_path / "brain" / cid
+        d.mkdir(parents=True)
+        fp = d / "transcript.jsonl"
+        fp.write_text(line + "\n", encoding="utf-8")
+        ts = time.time() - age
+        os.utime(fp, (ts, ts))
+
+    res = wd.inspect_unfinished_tasks(tmp_path, active_session_ids={active_id})
+    assert res["unfinished_task_id"] == stale_err_id
+    assert res["unfinished_task_reason"] == "transient_error"
+
+
+def test_resume_uses_default_cli_dir_and_blocks_active_process(tmp_path: Path, monkeypatch) -> None:
+    wd = _load_watchdog()
+    monkeypatch.setenv("AGY_CLI_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(wd.shutil, "which", lambda _name: "/usr/bin/tmux")
+    monkeypatch.setattr(wd.subprocess, "run", lambda *_a, **_kw: subprocess.CompletedProcess([], 0, "", ""))
+
+    pdir = tmp_path / "presence"
+    pdir.mkdir()
+    lock_file = pdir / "conv-3.lock"
+    lock_file.write_text("", encoding="utf-8")
+    with open(lock_file, "a+", encoding="utf-8") as fh:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        res_locked = wd.resume_conversation("conv-3", trigger="api")
+        assert res_locked["ok"] is False
+        assert res_locked["error"] == "conversation_locked_by_other_app"
+
+    monkeypatch.setattr(wd, "is_session_process_running", lambda cid: cid == "conv-4")
+    res_proc = wd.resume_conversation("conv-4", trigger="watchdog", cli_data_dir=tmp_path)
+    assert res_proc["ok"] is False
+    assert res_proc["error"] == "conversation_active_or_locked"
+
+    res_active = wd.resume_conversation(
+        "conv-5", trigger="watchdog", cli_data_dir=tmp_path, active_session_ids={"conv-5"}
+    )
+    assert res_active["ok"] is False
+    assert res_active["error"] == "conversation_active_or_locked"
