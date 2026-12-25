@@ -18,13 +18,13 @@ function setStatusMessage(el, message, tone) {
 
 (function initThemeSwitcher() {
   const root = document.documentElement;
-  const buttons = Array.from(document.querySelectorAll('[data-theme-opt]'));
+  const buttons = Array.from(document.querySelectorAll('[data-faserf-theme-opt]'));
   if (!buttons.length) return;
   function applyTheme(theme) {
-    if (theme === 'auto') root.removeAttribute('data-theme');
-    else root.setAttribute('data-theme', theme);
+    if (theme === 'auto') root.removeAttribute('data-faserf-theme');
+    else root.setAttribute('data-faserf-theme', theme);
     buttons.forEach((btn) => {
-      const active = btn.getAttribute('data-theme-opt') === theme;
+      const active = btn.getAttribute('data-faserf-theme-opt') === theme;
       btn.setAttribute('aria-checked', String(active));
       btn.setAttribute('tabindex', active ? '0' : '-1');
     });
@@ -39,7 +39,7 @@ function setStatusMessage(el, message, tone) {
   } catch {}
   applyTheme(saved);
   buttons.forEach((btn, idx) => {
-    btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-opt')));
+    btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-faserf-theme-opt')));
     btn.addEventListener('keydown', (ev) => {
       let next = idx;
       if (ev.key === 'ArrowRight') next = (idx + 1) % buttons.length;
@@ -49,7 +49,7 @@ function setStatusMessage(el, message, tone) {
       else return;
       ev.preventDefault();
       buttons[next].focus();
-      applyTheme(buttons[next].getAttribute('data-theme-opt'));
+      applyTheme(buttons[next].getAttribute('data-faserf-theme-opt'));
     });
   });
 })();

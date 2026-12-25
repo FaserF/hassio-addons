@@ -31,4 +31,4 @@ SpeechRecognition==3.18.0
 zeroconf==0.154.1
 cryptography==51.0.1
 pyOpenSSL==26.5.1
-faserf-ai-core @ https://github.com/FaserF/repo-template/releases/download/v8.10.0/faserf_ai_core-8.10.0-py3-none-any.whl
+faserf-ai-core @ https://github.com/FaserF/repo-template/releases/download/v11.1.0/faserf_ai_core-11.1.0-py3-none-any.whl

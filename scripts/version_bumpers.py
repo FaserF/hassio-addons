@@ -7,7 +7,7 @@ import json
 import re
 from pathlib import Path
 
-__version__ = "8.10.0"
+__version__ = "11.1.0"
 
 
 def find_manifest() -> str | None:
@@ -44,8 +44,14 @@ def _write_cargo_version(cargo_path: Path, clean: str) -> None:
             section = stripped
             out.append(line)
             continue
-        if section in ("[workspace.package]", "[package]") and re.match(r'^version\s*=\s*"[^"]+"', stripped):
-            nl = "\r\n" if line.endswith("\r\n") else ("\n" if line.endswith("\n") else "")
+        if section in ("[workspace.package]", "[package]") and re.match(
+            r'^version\s*=\s*"[^"]+"', stripped
+        ):
+            nl = (
+                "\r\n"
+                if line.endswith("\r\n")
+                else ("\n" if line.endswith("\n") else "")
+            )
             new_line = f'version = "{clean}"{nl}'
             if new_line != line:
                 changed = True
@@ -74,10 +80,16 @@ def get_file_version(manifest_path: str | None = None) -> str | None:
     """Read current version from repository metadata files (ignoring git tags)."""
     manifest_path = manifest_path or find_manifest()
     if manifest_path and Path(manifest_path).is_file():
-        return str(json.loads(Path(manifest_path).read_text(encoding="utf-8")).get("version", "1.0.0"))
+        return str(
+            json.loads(Path(manifest_path).read_text(encoding="utf-8")).get(
+                "version", "1.0.0"
+            )
+        )
     if Path("config.yaml").is_file() and (
         Path("Dockerfile").is_file()
-        or re.search(r"^slug:", Path("config.yaml").read_text(encoding="utf-8"), re.MULTILINE)
+        or re.search(
+            r"^slug:", Path("config.yaml").read_text(encoding="utf-8"), re.MULTILINE
+        )
     ):
         m = re.search(
             r"""^version:\s*["']?([^"'\s]+)["']?""",
@@ -116,18 +128,24 @@ def get_file_version(manifest_path: str | None = None) -> str | None:
     return None
 
 
-def write_version_files(ver: str, rel_cfg: dict[str, object], manifest_path: str | None = None) -> None:
+def write_version_files(
+    ver: str, rel_cfg: dict[str, object], manifest_path: str | None = None
+) -> None:
     """Write updated version string to all supported repository metadata files."""
     clean = ver.lstrip("vV")
-    for mf in [manifest_path] if manifest_path else sorted(glob.glob("custom_components/*/manifest.json")):
+    for mf in (
+        [manifest_path]
+        if manifest_path
+        else sorted(glob.glob("custom_components/*/manifest.json"))
+    ):
         if mf and Path(mf).is_file():
             data = json.loads(Path(mf).read_text(encoding="utf-8"))
             data["version"] = clean
             Path(mf).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
-    for py_toml in ([Path("pyproject.toml")] if Path("pyproject.toml").is_file() else []) + sorted(
-        Path(".").glob("packages/*/pyproject.toml")
-    ):
+    for py_toml in (
+        [Path("pyproject.toml")] if Path("pyproject.toml").is_file() else []
+    ) + sorted(Path(".").glob("packages/*/pyproject.toml")):
         txt = py_toml.read_text(encoding="utf-8")
         new_txt = re.sub(
             r'^version\s*=\s*".*?"',
@@ -145,8 +163,15 @@ def write_version_files(ver: str, rel_cfg: dict[str, object], manifest_path: str
         pkg = json.loads(Path("package.json").read_text(encoding="utf-8"))
         if "version" in pkg:
             pkg["version"] = clean
-            Path("package.json").write_text(json.dumps(pkg, indent=2) + "\n", encoding="utf-8")
+            Path("package.json").write_text(
+                json.dumps(pkg, indent=2) + "\n", encoding="utf-8"
+            )
 
+    def _sv(v: object) -> tuple[int, int, int] | None:
+        m = re.match(r"^[\^~]?(\d+)\.(\d+)\.(\d+)", str(v or "").strip())
+        return (int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+
+    clean_sv = _sv(clean)
     for sub_pkg in sorted(
         list(Path(".").glob("frontend-template/package.json"))
         + list(Path(".").glob("frontend-template/*/package.json"))
@@ -155,13 +180,23 @@ def write_version_files(ver: str, rel_cfg: dict[str, object], manifest_path: str
         if not sub_pkg.is_file():
             continue
         pkg = json.loads(sub_pkg.read_text(encoding="utf-8"))
-        changed = pkg.get("version") != clean
-        pkg["version"] = clean
+        cur_sv = _sv(pkg.get("version"))
+        changed = False
+        if pkg.get("version") != clean and not (
+            cur_sv and clean_sv and cur_sv > clean_sv
+        ):
+            pkg["version"] = clean
+            changed = True
         for dep_key in ("dependencies", "peerDependencies"):
             deps = pkg.get(dep_key)
             if isinstance(deps, dict):
                 for k in list(deps):
-                    if k.startswith("@faserf/") and deps[k] != f"^{clean}":
+                    dep_sv = _sv(deps[k])
+                    if (
+                        k.startswith("@faserf/")
+                        and deps[k] != f"^{clean}"
+                        and not (dep_sv and clean_sv and dep_sv > clean_sv)
+                    ):
                         deps[k] = f"^{clean}"
                         changed = True
         if changed:
@@ -169,7 +204,9 @@ def write_version_files(ver: str, rel_cfg: dict[str, object], manifest_path: str
 
     if Path("config.yaml").is_file() and Path("Dockerfile").is_file():
         cfg = Path("config.yaml").read_text(encoding="utf-8")
-        new_cfg = re.sub(r"^version:\s*.*$", f'version: "{clean}"', cfg, count=1, flags=re.MULTILINE)
+        new_cfg = re.sub(
+            r"^version:\s*.*$", f'version: "{clean}"', cfg, count=1, flags=re.MULTILINE
+        )
         if new_cfg != cfg:
             Path("config.yaml").write_text(new_cfg, encoding="utf-8")
     if Path("VERSION").is_file():
@@ -179,6 +216,17 @@ def write_version_files(ver: str, rel_cfg: dict[str, object], manifest_path: str
             Path("VERSION").write_text(f"{clean}{suffix}", encoding="utf-8")
     if Path("pubspec.yaml").is_file():
         _write_pubspec_version(Path("pubspec.yaml"), clean)
+    for mp_path in sorted(Path(".").glob("plugins/mcphub/*/mcphub-plugin.json")):
+        try:
+            mp_data = json.loads(mp_path.read_text(encoding="utf-8"))
+            if isinstance(mp_data, dict) and mp_data.get("version") != clean:
+                mp_data["version"] = clean
+                mp_path.write_text(
+                    json.dumps(mp_data, indent=2, ensure_ascii=False) + "\n",
+                    encoding="utf-8",
+                )
+        except (OSError, json.JSONDecodeError):
+            continue
 
     extra_files = rel_cfg.get("extra_version_files")
     if isinstance(extra_files, list):

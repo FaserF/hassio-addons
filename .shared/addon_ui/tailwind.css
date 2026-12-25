@@ -1,0 +1,48 @@
+@import "tailwindcss";
+@import "@faserf/tokens/tailwind.css";
+@source "./dist";
+@source "./";
+
+@theme inline {
+  --color-accent: var(--faserf-accent);
+}
+
+.faserf-dialog {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity var(--faserf-duration-base, 220ms) var(--faserf-ease-emphasized, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform var(--faserf-duration-base, 220ms) var(--faserf-ease-emphasized, cubic-bezier(0.22, 1, 0.36, 1)),
+    overlay var(--faserf-duration-base, 220ms) allow-discrete,
+    display var(--faserf-duration-base, 220ms) allow-discrete;
+}
+
+@starting-style {
+  .faserf-dialog[open] {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  .faserf-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.faserf-dialog::backdrop {
+  opacity: 1;
+  transition:
+    opacity var(--faserf-duration-base, 220ms) ease,
+    overlay var(--faserf-duration-base, 220ms) allow-discrete,
+    display var(--faserf-duration-base, 220ms) allow-discrete;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faserf-dialog,
+  .faserf-dialog::backdrop {
+    transition: none;
+    transform: none;
+  }
+  .faserf-dialog::backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

@@ -9,15 +9,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@faserf/addon-ui": "^10.0.0",
-    "@faserf/pwa-core": "^10.0.0",
-    "@faserf/tokens": "^10.0.0",
-    "@faserf/ui-core": "^10.0.0",
+    "@faserf/addon-ui": "^11.0.0",
+    "@faserf/pwa-core": "^11.0.0",
+    "@faserf/tokens": "^11.0.0",
+    "@faserf/ui-core": "^11.0.0",
     "lucide-react": "^1.0.0",
     "motion": "^12.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@faserf/update-client": "^10.0.0",
+    "@faserf/update-client": "^11.0.0",
     "lit": "^3.3.0"
   },
   "devDependencies": {

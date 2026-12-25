@@ -5,11 +5,14 @@ from __future__ import annotations
 
 import argparse
 import io
-import re
+import os
 import sys
+import urllib.request
+from pathlib import Path
 from typing import Any
 
 if __package__ == "scripts":
+    from scripts.changelog_categorize import categorize_commits
     from scripts.changelog_format import (
         MAX_HASHES_PER_ITEM,
         MAX_PER_SECTION,
@@ -39,14 +42,13 @@ if __package__ == "scripts":
         resolve_github_login,
     )
 else:
-    import os
-    import urllib.request
-    from pathlib import Path
-
     _here = Path(__file__).resolve().parent
     if str(_here) not in sys.path:
         sys.path.insert(0, str(_here))
     try:
+        from changelog_categorize import (  # type: ignore[import-not-found,no-redef]
+            categorize_commits,
+        )
         from changelog_format import (  # type: ignore[import-not-found,no-redef]  # noqa: F401
             MAX_HASHES_PER_ITEM,
             MAX_PER_SECTION,
@@ -76,13 +78,16 @@ else:
             resolve_github_login,
         )
     except ModuleNotFoundError:
-        _ref = os.environ.get("TPL_REF") or "v8"
-        for _mod in ("changelog_lib.py", "changelog_format.py"):
+        _ref = os.environ.get("TPL_REF") or "v10"
+        for _mod in ("changelog_lib.py", "changelog_format.py", "changelog_categorize.py"):
             if not (_here / _mod).is_file():
                 urllib.request.urlretrieve(
                     f"https://raw.githubusercontent.com/FaserF/repo-template/{_ref}/scripts/{_mod}",
                     _here / _mod,
                 )
+        from changelog_categorize import (  # type: ignore[import-not-found,no-redef]
+            categorize_commits,
+        )
         from changelog_format import (  # type: ignore[import-not-found,no-redef]  # noqa: F401
             MAX_HASHES_PER_ITEM,
             MAX_PER_SECTION,
@@ -112,133 +117,11 @@ else:
             resolve_github_login,
         )
 
-__version__ = "8.10.0"
+__version__ = "11.1.0"
 
 _is_ignored_author = is_ignored_author
 _render_bucket_items = render_bucket_items
 _read_deprecation_caution = read_deprecation_caution
-
-
-def categorize_commits(
-    commit_lines: list[str],
-    repo: str = "",
-    addon_slug: str = "",
-    allow_api: bool = True,
-) -> tuple[dict[str, list[dict[str, Any]]], dict[str, tuple[str | None, str]]]:
-    """Parse, filter, deduplicate, and categorize raw git log lines."""
-    commit_authors: dict[str, tuple[str | None, str]] = {}
-    login_cache: dict[str, str | None] = {}
-    buckets: dict[str, list[dict[str, Any]]] = {k: [] for k in CATEGORY_ORDER}
-    seen_items: dict[str, dict[str, Any]] = {}
-
-    for line in commit_lines:
-        author = ""
-        author_email = ""
-        if " || " in line:
-            meta, msg = (p.strip() for p in line.split(" || ", 1))
-            meta_parts = meta.split(" ", 1)
-            commit_hash = meta_parts[0]
-            if len(meta_parts) > 1:
-                author_raw = meta_parts[1].strip()
-                m_email = re.match(r"^(.*)\s+<([^>]+)>$", author_raw)
-                if m_email:
-                    author, author_email = (
-                        m_email.group(1).strip(),
-                        m_email.group(2).strip(),
-                    )
-                else:
-                    author = author_raw
-        else:
-            match = re.match(r"^([0-9a-fA-F]+)\s+(.*)$", line)
-            commit_hash, msg = (match.group(1), match.group(2).strip()) if match else ("", line.strip())
-
-        if commit_hash and (author or author_email):
-            commit_authors[commit_hash] = resolve_github_login(
-                commit_hash,
-                author,
-                author_email,
-                repo,
-                login_cache,
-                allow_api=allow_api,
-            )
-        if not msg:
-            continue
-
-        msg_clean = re.sub(r"\s*\[skip[\s-][^\]]+\]\s*", " ", msg, flags=re.IGNORECASE).strip()
-        if any(re.search(p, msg, re.IGNORECASE) for p in NOISE_PATTERNS) or any(
-            re.search(p, msg_clean, re.IGNORECASE) for p in NOISE_PATTERNS
-        ):
-            continue
-        if re.search(r"release\(([^)]+)\)", msg_clean, re.IGNORECASE):
-            continue
-
-        bucket = "other"
-        display = msg_clean
-        is_break = False
-
-        conv_match = re.match(r"^([A-Za-z][A-Za-z0-9_-]*)(\([^)]*\))?(!)?:\s*(.+)$", msg_clean)
-        if conv_match:
-            raw_type = conv_match.group(1).lower()
-            raw_scope = re.sub(r"[()]", "", conv_match.group(2)).lower().strip() if conv_match.group(2) else ""
-            is_break = bool(conv_match.group(3))
-            desc = conv_match.group(4).strip()
-
-            if raw_scope and raw_scope in INTERNAL_SCOPES:
-                bucket = SCOPE_MAP.get(raw_scope, "ci")
-            elif raw_scope and raw_scope in SCOPE_MAP:
-                bucket = SCOPE_MAP[raw_scope]
-            elif raw_type in TYPE_MAP:
-                bucket = TYPE_MAP[raw_type]
-
-            desc_cap = desc[0].upper() + desc[1:] if desc else desc
-            display = f"**{raw_scope}:** {desc_cap}" if raw_scope else desc_cap
-        else:
-            display = msg_clean[0].upper() + msg_clean[1:] if msg_clean else msg_clean
-            bucket = classify_unconventional(msg_clean)
-
-        ver_match = re.search(r"\bv?(\d+\.\d+\.\d+(?:\.\d+)?)\b", display)
-        if ver_match:
-            v_str = ver_match.group(1)
-            v_link = make_version_link(display, v_str)
-            if v_link != v_str:
-                display = display.replace(v_str, v_link, 1)
-
-        norm_key = get_norm_key(display)
-        if not norm_key:
-            continue
-
-        issues = extract_resolved_issues(msg_clean)
-        if is_break:
-            break_key = f"breaking:{norm_key}"
-            if break_key in seen_items:
-                if commit_hash and commit_hash not in seen_items[break_key]["hashes"]:
-                    seen_items[break_key]["hashes"].append(commit_hash)
-            else:
-                break_item = {
-                    "display": f"**{display}**",
-                    "hashes": [commit_hash] if commit_hash else [],
-                    "issues": issues,
-                }
-                seen_items[break_key] = break_item
-                buckets["breaking"].append(break_item)
-
-        if norm_key in seen_items:
-            if commit_hash and commit_hash not in seen_items[norm_key]["hashes"]:
-                seen_items[norm_key]["hashes"].append(commit_hash)
-            for num in issues:
-                if num not in seen_items[norm_key].setdefault("issues", []):
-                    seen_items[norm_key]["issues"].append(num)
-            continue
-
-        item = {
-            "display": display,
-            "hashes": [commit_hash] if commit_hash else [],
-            "issues": issues,
-        }
-        seen_items[norm_key] = item
-        buckets[bucket].append(item)
-
-    return buckets, commit_authors
 
 
 def render_changelog(
@@ -268,7 +151,12 @@ def render_changelog(
 
     contributors: list[str] = []
     all_issues = sorted(
-        {num for cat_items in buckets.values() for entry in cat_items for num in entry.get("issues", [])}
+        {
+            num
+            for cat_items in buckets.values()
+            for entry in cat_items
+            for num in entry.get("issues", [])
+        }
     )
 
     if buckets["breaking"]:
@@ -280,7 +168,9 @@ def render_changelog(
             ]
         )
         for entry in buckets["breaking"]:
-            formatted = get_formatted_item(entry["display"], entry["hashes"], repo, commit_authors, contributors)
+            formatted = get_formatted_item(
+                entry["display"], entry["hashes"], repo, commit_authors, contributors
+            )
             out.append(f"> - {formatted}")
         out.append("")
 
@@ -292,10 +182,7 @@ def render_changelog(
         has_user = True
         out.extend([f"### {CATEGORY_EMOJI[key]}", ""])
         render_bucket_items(
-            out,
-            items,
-            repo=repo,
-            commit_authors=commit_authors,
+            out, items, repo=repo, commit_authors=commit_authors,
             contributors=contributors,
             collapse=(output_format == "github" and key not in NEVER_COLLAPSE),
             limit=30 if output_format == "changelog-md" else None,
@@ -311,13 +198,8 @@ def render_changelog(
             has_user = True
             out.extend([f"### {CATEGORY_EMOJI[key]}", ""])
             render_bucket_items(
-                out,
-                items,
-                repo=repo,
-                commit_authors=commit_authors,
-                contributors=contributors,
-                collapse=False,
-                limit=30,
+                out, items, repo=repo, commit_authors=commit_authors,
+                contributors=contributors, collapse=False, limit=30,
             )
             out.append("")
     else:
@@ -325,11 +207,7 @@ def render_changelog(
         if internal_total > 0:
             has_user = True
             out.extend(
-                [
-                    "<details>",
-                    f"<summary>🛠️ Developer & Maintenance Changes ({internal_total})</summary>",
-                    "",
-                ]
+                ["<details>", f"<summary>🛠️ Developer & Maintenance Changes ({internal_total})</summary>", ""]
             )
             for key in INTERNAL_CATEGORIES:
                 items = buckets[key]
@@ -337,12 +215,8 @@ def render_changelog(
                     continue
                 out.extend([f"#### {CATEGORY_EMOJI[key]}", ""])
                 render_bucket_items(
-                    out,
-                    items,
-                    repo=repo,
-                    commit_authors=commit_authors,
-                    contributors=contributors,
-                    collapse=False,
+                    out, items, repo=repo, commit_authors=commit_authors,
+                    contributors=contributors, collapse=False,
                 )
                 out.append("")
             out.extend(["</details>", ""])
@@ -355,16 +229,15 @@ def render_changelog(
         out.extend(["### 📌 Release Note", f"- {custom_note}", ""])
 
     if all_issues and output_format == "github":
-        issue_links = [f"[#{n}](https://github.com/{repo}/issues/{n})" if repo else f"#{n}" for n in all_issues[:20]]
+        issue_links = [
+            f"[#{n}](https://github.com/{repo}/issues/{n})" if repo else f"#{n}"
+            for n in all_issues[:20]
+        ]
         out.extend(["### 🔗 Resolved Issues", f"- {', '.join(issue_links)}", ""])
 
     if contributors and output_format == "github":
         out.extend(
-            [
-                "### 🙌 Contributors",
-                f"Thank you to {', '.join(contributors)} for contributing to this release!",
-                "",
-            ]
+            ["### 🙌 Contributors", f"Thank you to {', '.join(contributors)} for contributing to this release!", ""]
         )
 
     if not has_user and not buckets["breaking"]:
@@ -404,17 +277,13 @@ def main() -> int:
     parser.add_argument("--paths", nargs="*", default=[], help="Optional pathspecs")
     parser.add_argument("--addon-slug", default="", help="Optional monorepo app slug")
     parser.add_argument(
-        "--format",
-        dest="output_format",
-        choices=["github", "changelog-md"],
-        default="github",
+        "--format", dest="output_format", choices=["github", "changelog-md"], default="github",
         help="Output markdown format",
     )
     parser.add_argument("--heading", default="", help="Optional markdown heading")
     parser.add_argument("--custom-note", default="", help="Optional release note")
     parser.add_argument(
-        "--highlight-latest",
-        action="store_true",
+        "--highlight-latest", action="store_true",
         help="Highlight the newest trigger commit at the top (auto-enabled for -dev/edge headings)",
     )
     parser.add_argument("--no-api", action="store_true", help="Disable GitHub API author lookups")
@@ -427,10 +296,7 @@ def main() -> int:
         total_raw = len(commit_lines)
 
     buckets, commit_authors = categorize_commits(
-        commit_lines,
-        repo=args.repo,
-        addon_slug=args.addon_slug,
-        allow_api=not args.no_api,
+        commit_lines, repo=args.repo, addon_slug=args.addon_slug, allow_api=not args.no_api
     )
     is_edge_heading = "-dev" in args.heading.lower() or "edge" in args.heading.lower()
     latest_highlight = (
@@ -440,17 +306,9 @@ def main() -> int:
     )
     caution = read_deprecation_caution()
     rendered = render_changelog(
-        buckets,
-        commit_authors,
-        repo=args.repo,
-        from_tag=args.from_tag,
-        to_ref=args.to_ref,
-        total_raw=total_raw,
-        output_format=args.output_format,
-        heading=args.heading,
-        caution=caution,
-        custom_note=args.custom_note,
-        latest_highlight=latest_highlight,
+        buckets, commit_authors, repo=args.repo, from_tag=args.from_tag, to_ref=args.to_ref,
+        total_raw=total_raw, output_format=args.output_format, heading=args.heading,
+        caution=caution, custom_note=args.custom_note, latest_highlight=latest_highlight,
     )
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8")

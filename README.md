@@ -1,37 +1,24 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=41bdf5&height=200&section=header&text=FaserF%20Home%20Assistant%20Apps%20%28Add-ons%29&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Curated%20Home%20Assistant%20Supervisor%20Add-ons%20%E2%80%94%20browse%20the%20full%20catalog%20of%20all%20integrations...&descAlignY=68&descSize=18" alt="FaserF Home Assistant Apps (Add-ons) Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/hassio-addons" alt="FaserF Home Assistant Apps (Add-ons) Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # FaserF Home Assistant Apps (Add-ons)
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/hassio-addons/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/hassio-addons/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/hassio-addons/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/hassio-addons/actions/workflows/ci.yml)
 [![Last Commit](https://img.shields.io/github/last-commit/FaserF/hassio-addons?style=flat-square)](https://github.com/FaserF/hassio-addons/commits)
 [![License](https://img.shields.io/github/license/FaserF/hassio-addons.svg?style=flat-square)](LICENSE)
-[![Hermes Agent](https://img.shields.io/badge/managed_by-Hermes_Fleet_AI-blue.svg)](https://github.com/apps/faserf-hermes-agent)
-[![Documentation](https://img.shields.io/badge/docs-Astro_Starlight-blue.svg?style=flat-square)](https://github.com/apps/faserf-hermes-agent)
 <!-- ha-marketplace:exclude-end -->
 
 Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & add-ons at fabiseitz.de/ha.
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://github.com/apps/faserf-hermes-agent) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/hassio-addons/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Repository](https://github.com/FaserF/hassio-addons) · [✨ Features](#-features) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/hassio-addons/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
-
-<!-- readme:docs-start -->
-## 📖 Website, Live Demo & Documentation
-
-> Explore the website & interactive documentation at **[https://github.com/apps/faserf-hermes-agent](https://github.com/apps/faserf-hermes-agent)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
-
-[🛡️ Security](https://github.com/apps/faserf-hermes-agent/security/) · [🚀 Live Demo](https://github.com/apps/faserf-hermes-agent/demo/) · [📄 Requests](https://github.com/apps/faserf-hermes-agent/requests/) · [📄 Support](https://github.com/apps/faserf-hermes-agent/support/)
-<!-- readme:docs-end -->
 
 <!-- readme:auto-start -->
 

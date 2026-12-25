@@ -20,7 +20,7 @@
   --shadow: 0 8px 24px oklch(0.2 0.02 var(--brand-h) / 0.08);
 }
 
-:root[data-theme='dark'],
+:root[data-faserf-theme='dark'],
 :root[data-faserf-theme='dark'] {
   --accent: oklch(0.75 0.14 var(--brand-h));
   --accent-strong: oklch(0.83 0.13 var(--brand-h));
@@ -40,7 +40,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']):not([data-faserf-theme='light']) {
+  :root:not([data-faserf-theme='light']):not([data-faserf-theme='light']) {
     --accent: oklch(0.75 0.14 var(--brand-h));
     --accent-strong: oklch(0.83 0.13 var(--brand-h));
     --accent-soft: oklch(0.75 0.14 var(--brand-h) / 0.16);

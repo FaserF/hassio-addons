@@ -12,7 +12,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.issue.number || github.event.inputs.issue_number || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   triage:
-    uses: FaserF/repo-template/.github/workflows/reusable-issue-triage.yml@v8
+    uses: FaserF/repo-template/.github/workflows/reusable-issue-triage.yml@v11
     with:
       auto_ai_solver: true
       issue_number: ${{ github.event.inputs.issue_number || '' }}

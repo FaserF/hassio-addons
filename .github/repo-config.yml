@@ -1,6 +1,4 @@
-# FaserF Fleet Repository Configuration
-# Schema version: 1.3
-
+# Repository Configuration
 type: ha-addon
 profile: full
 openhands:
@@ -55,7 +53,7 @@ keep_local_workflows:
 - orchestrator-governance.yaml
 - orchestrator-intake.yaml
 - orchestrator-labeler.yaml
-- orchestrator-link-checker.yaml
+- orchestrator-link-checker.yml
 - orchestrator-maintenance.yaml
 - orchestrator-registry-prune.yaml
 - orchestrator-release.yaml
@@ -80,12 +78,11 @@ readme:
   owner: FaserF
   repo_name: hassio-addons
   title: FaserF Home Assistant Apps (Add-ons)
-  tagline: Curated Home Assistant Supervisor Add-ons — browse the full catalog of
-    all integrations & add-ons at fabiseitz.de/ha.
-  docs_url: https://github.com/apps/faserf-hermes-agent
+  tagline: "Curated Home Assistant Supervisor Add-ons \u2014 browse the full catalog\
+    \ of all integrations & add-ons at fabiseitz.de/ha."
   has_releases: false
   banner:
-    mode: capsule
+    mode: github
   quick_links: true
   show_support: true
   show_agent_commands: true

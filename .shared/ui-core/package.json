@@ -1,0 +1,64 @@
+{
+  "name": "@faserf/ui-core",
+  "version": "11.1.0",
+  "description": "Framework-agnostic FaserF Design System v6 Lit 3 web components, state contract, formatters, and canonical theme runtime",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FaserF/repo-template.git",
+    "directory": "frontend-template/ui-core"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./pure": {
+      "types": "./dist/pure.d.ts",
+      "import": "./dist/pure.js"
+    },
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "import": "./dist/theme.js"
+    },
+    "./format": {
+      "types": "./dist/format.d.ts",
+      "import": "./dist/format.js"
+    },
+    "./view-state": {
+      "types": "./dist/view-state.d.ts",
+      "import": "./dist/view-state.js"
+    },
+    "./logger": {
+      "types": "./dist/logger.d.ts",
+      "import": "./dist/logger.js"
+    },
+    "./motion": {
+      "types": "./dist/motion.d.ts",
+      "import": "./dist/motion.js"
+    },
+    "./media-connector": {
+      "types": "./dist/media-connector.d.ts",
+      "import": "./dist/media-connector.js"
+    },
+    "./styles.css": "./dist/ui-core.css",
+    "./bundle": "./dist/ui-core.js"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.build.json --noEmit",
+    "build": "tsc -p tsconfig.build.json && node ../fix-esm-ext.mjs dist && vite build"
+  },
+  "files": [
+    "dist/"
+  ],
+  "peerDependencies": {
+    "@faserf/tokens": "^11.1.0",
+    "lit": "^3.3.0"
+  }
+}

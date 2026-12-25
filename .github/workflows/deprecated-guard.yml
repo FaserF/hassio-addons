@@ -17,5 +17,5 @@ permissions:
 
 jobs:
   guard:
-    uses: FaserF/repo-template/.github/workflows/reusable-deprecated-guard.yml@v8
+    uses: FaserF/repo-template/.github/workflows/reusable-deprecated-guard.yml@v11
     secrets: inherit
