@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.6.0 (2026-12-25)
+
+### ✨ New Features
+
+- **antigravity-headless:** Consolidate multi-account auth onto fikrilal/agy-auth ([#1649](https://github.com/FaserF/hassio-addons/issues/1649)) ([d09f87c01](https://github.com/FaserF/hassio-addons/commit/d09f87c01))
+- **antigravity-headless:** Consolidate fleet plugin into faserf-agy-suite ([90e87483b](https://github.com/FaserF/hassio-addons/commit/90e87483b))
+- **antigravity-headless:** Auto-install faserf-agy-offload plugin on startup ([6ff2a7835](https://github.com/FaserF/hassio-addons/commit/6ff2a7835))
+- **antigravity-headless:** Add unified autonomous chat recovery engine and escalation API (1.5.6) ([93c078f2e](https://github.com/FaserF/hassio-addons/commit/93c078f2e))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Prune FTS spam, empty ghosts, orphans, and untitled subagents ([635101a64](https://github.com/FaserF/hassio-addons/commit/635101a64))
+- **antigravity-headless:** Patch OmniRoute quotaInfo, add live 5s ToS log watcher, in-place resume, and YAML sanitizer (1.5.7) ([6a2154266](https://github.com/FaserF/hassio-addons/commit/6a2154266))
+- **antigravity-headless:** Passive ToS detection, deadlock-free auto-switch, family sync, and English compact stats (1.5.5) ([d9a02859f](https://github.com/FaserF/hassio-addons/commit/d9a02859f))
+- **antigravity-headless:** Add missing en/de config translations ([472b00a33](https://github.com/FaserF/hassio-addons/commit/472b00a33))
+
+### ♻️ Code Improvements
+
+- **antigravity-headless:** Split oversized backend modules to <=500 lines ([8268ca027](https://github.com/FaserF/hassio-addons/commit/8268ca027))
+
 ## 1.5.7 (2026-12-24)
 
 ### 🐛 Bug Fixes

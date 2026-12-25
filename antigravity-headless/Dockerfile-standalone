@@ -1,7 +1,7 @@
 # Only for Docker (cannot be used as HA addon)
 FROM debian:trixie-slim
 
-ARG APP_VERSION="1.5.4"
+ARG APP_VERSION="1.6.0"
 ENV DEBIAN_FRONTEND=noninteractive \
     IN_DOCKER=1 \
     AGY_RUNTIME=antigravity-headless \
