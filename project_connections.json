@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-25T00:13:59.896914",
+  "timestamp": "2026-12-25T00:23:47.921041",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -111,7 +111,7 @@
     },
     "antigravity-headless": {
       "name": "Antigravity Headless",
-      "version": "1.5.7",
+      "version": "1.6.0",
       "description": "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}",
@@ -160,6 +160,7 @@
           "antigravity-headless/rootfs/opt/antigravity-api/routers/blackice.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/cluster.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/hub_proxy.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/routers/logs.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/mcp.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/quotanap.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/runtime.py",

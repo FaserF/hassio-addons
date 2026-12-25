@@ -4,7 +4,7 @@
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_antigravity-headless)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-1.5.7-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-antigravity-headless)
+[![Docker Image](https://img.shields.io/badge/docker-1.6.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-antigravity-headless)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
 > Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.
@@ -60,6 +60,7 @@ enable_fleet: true
 enable_ha_dev_instance: false
 enable_ha_harness: true
 enable_ha_mcp: true
+enable_issue_reporter: false
 enable_model_bridge: false
 enable_offload: true
 enable_prompt_optimizer: false
@@ -80,7 +81,10 @@ infisical_project_id: ''
 infisical_token: ''
 infisical_url: ''
 install_design_skills: true
+issue_reporter_mode: preview
+issue_reporter_repo: FaserF/repo-template
 local_admin_password: ''
+log_format: ha
 log_level: info
 mariadb_database: antigravity_headless
 mariadb_host: ''
