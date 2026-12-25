@@ -138,7 +138,9 @@ def test_account_switcher_delegates_to_agy_auth(tmp_path: Path) -> None:
     fake_auth = SimpleNamespace(
         AgyAuthError=agy_auth_client.AgyAuthError,
         switch=lambda q, target="cli": {"account": {"id": "acct_9", "email": "b@example.com", "alias": q}},
-        rotate=lambda target="cli", force=False: {"account": {"id": "acct_2", "email": "c@example.com", "alias": "alt"}},
+        rotate=lambda target="cli", force=False: {
+            "account": {"id": "acct_2", "email": "c@example.com", "alias": "alt"}
+        },
     )
     lock = threading.Lock()
     cache: dict[str, tuple[float, dict[str, object]]] = {"b@example.com": (1.0, {})}

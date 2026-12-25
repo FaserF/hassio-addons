@@ -25,6 +25,7 @@ OAUTH_URL_RE = re.compile(
 def Path_basename(cmd: str) -> str:
     return os.path.basename(cmd)
 
+
 BroadcastFn = Callable[[dict[str, Any]], Awaitable[None]]
 SuccessFn = Callable[[], Awaitable[None]]
 

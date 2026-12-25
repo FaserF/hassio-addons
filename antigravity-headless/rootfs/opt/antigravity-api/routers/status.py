@@ -431,7 +431,11 @@ async def api_export_accounts(request: Request) -> JSONResponse:
     except (ValueError, TypeError):
         body = {}
     queries = body.get("queries") if isinstance(body, dict) and isinstance(body.get("queries"), list) else None
-    export_dir = Path(str(body.get("dir") or "/data/agy-auth/exports")) if isinstance(body, dict) else Path("/data/agy-auth/exports")
+    export_dir = (
+        Path(str(body.get("dir") or "/data/agy-auth/exports"))
+        if isinstance(body, dict)
+        else Path("/data/agy-auth/exports")
+    )
     try:
         import agy_auth_client
 

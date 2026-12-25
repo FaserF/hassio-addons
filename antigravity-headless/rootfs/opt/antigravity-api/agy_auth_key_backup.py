@@ -30,10 +30,7 @@ def _infisical_config() -> dict[str, str] | None:
     token = os.environ.get("INFISICAL_TOKEN", "").strip()
     project_id = os.environ.get("INFISICAL_PROJECT_ID", "").strip()
     env_slug = os.environ.get("INFISICAL_ENV", "prod").strip() or "prod"
-    secret_name = (
-        os.environ.get("INFISICAL_AGY_KEY_SECRET_NAME", "").strip()
-        or _DEFAULT_SECRET_NAME
-    )
+    secret_name = os.environ.get("INFISICAL_AGY_KEY_SECRET_NAME", "").strip() or _DEFAULT_SECRET_NAME
     if not (url and token and project_id):
         return None
     return {
@@ -98,9 +95,7 @@ def restore_encryption_key_if_missing(auth_home: Path | None = None) -> dict[str
     if cfg is None:
         return {"ok": True, "action": "skipped_unconfigured", "configured": False}
 
-    query = urllib.parse.urlencode(
-        {"workspaceId": cfg["project_id"], "environment": cfg["env"]}
-    )
+    query = urllib.parse.urlencode({"workspaceId": cfg["project_id"], "environment": cfg["env"]})
     endpoint = f"{cfg['url']}/api/v3/secrets/raw/{urllib.parse.quote(cfg['secret_name'], safe='')}?{query}"
     code, payload = _infisical_request("GET", endpoint, cfg["token"])
     if code == 404:
