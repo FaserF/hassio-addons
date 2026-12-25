@@ -89,6 +89,16 @@ COPY rootfs/usr/local/bin/install-tokrim.sh /usr/local/bin/install-tokrim.sh
 RUN chmod +x /usr/local/bin/install-tokrim.sh \
     && TOKRIM_PINNED_VERSION="${TOKRIM_VERSION}" /usr/local/bin/install-tokrim.sh
 
+# Pin version for Renovate custom tracking
+# renovate: datasource=github-releases depName=gitleaks/gitleaks
+ARG GITLEAKS_VERSION="8.30.1"
+RUN GL_ARCH="$(uname -m | sed -e 's/x86_64/x64/' -e 's/aarch64/arm64/')" \
+    && curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${GL_ARCH}.tar.gz" -o /tmp/gitleaks.tar.gz \
+    && tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks \
+    && chmod +x /usr/local/bin/gitleaks \
+    && rm -f /tmp/gitleaks.tar.gz \
+    && gitleaks version
+
 # Pre-install zackruce/antigravity-token-guard (5-layer token-saving & prompt-cache pipeline)
 RUN git clone --depth 1 https://github.com/zackruce/antigravity-token-guard.git /usr/local/share/antigravity/antigravity-token-guard \
     && rm -rf /usr/local/share/antigravity/antigravity-token-guard/.git
