@@ -27,3 +27,19 @@ async def run_agy_auth_bootstrap() -> None:
             await asyncio.to_thread(backup_encryption_key)
     except Exception as exc:
         logger.debug("agy-auth bootstrap deferred: %s", exc)
+
+
+def import_synced_peer_accounts(accounts_dir: object) -> None:
+    """Import newly synced peer account JSON files into `agy-auth` automatically."""
+    from pathlib import Path
+
+    try:
+        import agy_auth_client
+
+        if not agy_auth_client.is_available():
+            return
+        path = Path(str(accounts_dir))
+        if path.is_dir() and any(path.glob("*.json")):
+            agy_auth_client.import_path(path)
+    except Exception as exc:
+        logger.debug("agy-auth peer account import skipped: %s", exc)

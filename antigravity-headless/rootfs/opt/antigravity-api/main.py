@@ -279,7 +279,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             "agents_running": 1 if busy else 0,
         }
         await asyncio.to_thread(sync_with_peers, payload)
-        await asyncio.to_thread(sync_accounts_from_peers, ACCOUNTS_DIR)
+        sync_res = await asyncio.to_thread(sync_accounts_from_peers, ACCOUNTS_DIR)
+        if isinstance(sync_res, dict) and sync_res.get("imported"):
+            from agy_auth_bootstrap import import_synced_peer_accounts
+
+            await asyncio.to_thread(import_synced_peer_accounts, ACCOUNTS_DIR)
 
     async def _local_auto_switch_tick() -> None:
         diag = get_auto_switch_diagnostics()
