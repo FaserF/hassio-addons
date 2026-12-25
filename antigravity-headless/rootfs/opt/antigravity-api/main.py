@@ -251,9 +251,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         if not await asyncio.to_thread(is_auto_resume_enabled):
             return
         _is_busy, active_ids, _idle_ok = await _compute_node_activity()
-        unfinished = await asyncio.to_thread(
-            inspect_unfinished_tasks, CLI_DATA_DIR, active_session_ids=active_ids
-        )
+        unfinished = await asyncio.to_thread(inspect_unfinished_tasks, CLI_DATA_DIR, active_session_ids=active_ids)
         if not isinstance(unfinished, dict):
             return
         sid = str(unfinished.get("unfinished_task_id") or "").strip()
@@ -304,9 +302,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 else None,
             )
             if res.get("ok"):
-                audit_log.record(
-                    "recovery_auto_resume", "ok", {"session_id": sid, "mode": "acp", "category": category}
-                )
+                audit_log.record("recovery_auto_resume", "ok", {"session_id": sid, "mode": "acp", "category": category})
         elif try_claim_resume(sid, age_min):
             res = await asyncio.to_thread(
                 resume_conversation,
