@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.1 (2026-12-25)
+
+### ✨ New Features
+
+- **antigravity-headless:** Install gitleaks v8.30.1 in Docker images ([0eb6487c0](https://github.com/FaserF/hassio-addons/commit/0eb6487c0))
+- **antigravity-headless:** Add preferred account pinning, auto-return, and verified remote-control restart ([180561147](https://github.com/FaserF/hassio-addons/commit/180561147))
+- **antigravity-headless:** Wire unified logging routes and opt-in issue reporter options ([f013cde2c](https://github.com/FaserF/hassio-addons/commit/f013cde2c))
+
 ## 1.6.0 (2026-12-25)
 
 ### ✨ New Features
