@@ -132,7 +132,9 @@ def restart_and_verify_remote_control(
     for attempt in range(2):
         try:
             if stop_first or attempt > 0:
-                subprocess.run([agy_bin, "remote-control", "stop"], capture_output=True, text=True, timeout=10, check=False)
+                subprocess.run(
+                    [agy_bin, "remote-control", "stop"], capture_output=True, text=True, timeout=10, check=False
+                )
                 time.sleep(0.5)
             res = subprocess.run(
                 [agy_bin, "remote-control", "start", "--name", name],

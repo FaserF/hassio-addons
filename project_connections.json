@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-25T00:23:47.921041",
+  "timestamp": "2026-12-25T00:56:58.173873",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -127,6 +127,7 @@
         "rootfs": [
           "antigravity-headless/rootfs/opt/antigravity-api/a2a_core.py",
           "antigravity-headless/rootfs/opt/antigravity-api/account_events.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/account_policy.py",
           "antigravity-headless/rootfs/opt/antigravity-api/account_switcher.py",
           "antigravity-headless/rootfs/opt/antigravity-api/addon_auth.py",
           "antigravity-headless/rootfs/opt/antigravity-api/agy_auth_bootstrap.py",
@@ -154,6 +155,7 @@
           "antigravity-headless/rootfs/opt/antigravity-api/quota_ranking.py",
           "antigravity-headless/rootfs/opt/antigravity-api/quota_service.py",
           "antigravity-headless/rootfs/opt/antigravity-api/recovery_engine.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/remote_control_manager.py",
           "antigravity-headless/rootfs/opt/antigravity-api/repo_template_sync.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/__init__.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/a2a.py",
@@ -174,6 +176,7 @@
           "antigravity-headless/rootfs/opt/antigravity-api/session_cleanup.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_a2a_and_runner.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_account_events.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/test_account_pin_and_rc.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_agy_auth.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_cache_monitor.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_cli_history.py",

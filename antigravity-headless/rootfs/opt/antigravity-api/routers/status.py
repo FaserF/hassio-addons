@@ -348,7 +348,9 @@ async def api_switch_account(request: Request) -> JSONResponse:
         acp = request.app.state.acp_client
         if getattr(acp, "connected", False):
             await acp.restart()
-        rc = await asyncio.to_thread(restart_and_verify_remote_control, _get_remote_name(), stop_first=True, expected_email=email)
+        rc = await asyncio.to_thread(
+            restart_and_verify_remote_control, _get_remote_name(), stop_first=True, expected_email=email
+        )
         res["remote_control"] = rc
         res["remote_control_restarted"] = bool(rc.get("ok"))
         data = await asyncio.to_thread(get_cached_accounts_snapshot)
@@ -359,7 +361,9 @@ async def api_switch_account(request: Request) -> JSONResponse:
             await broadcast({"type": "accounts_quota", "data": data})
         audit = getattr(request.app.state, "audit_log", None)
         if audit is not None:
-            audit.record("account_switch", "ok" if rc.get("ok") else "warn", {"account": email, "rc_ok": bool(rc.get("ok"))})
+            audit.record(
+                "account_switch", "ok" if rc.get("ok") else "warn", {"account": email, "rc_ok": bool(rc.get("ok"))}
+            )
     return JSONResponse(res, status_code=200 if res.get("ok") else 400)
 
 
@@ -398,7 +402,9 @@ async def api_set_account_pin(request: Request) -> JSONResponse:
             acp = request.app.state.acp_client
             if getattr(acp, "connected", False):
                 await acp.restart()
-            rc = await asyncio.to_thread(restart_and_verify_remote_control, _get_remote_name(), stop_first=True, expected_email=pref)
+            rc = await asyncio.to_thread(
+                restart_and_verify_remote_control, _get_remote_name(), stop_first=True, expected_email=pref
+            )
             payload["remote_control"] = rc
             payload["ok"] = bool(rc.get("ok"))
         else:

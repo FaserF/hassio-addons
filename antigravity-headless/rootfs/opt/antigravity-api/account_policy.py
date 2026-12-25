@@ -115,10 +115,9 @@ def _is_account_healthy_for_return(info: dict[str, Any], policy: dict[str, Any])
     gw = info.get("gemini_weekly_rem")
     if not isinstance(g5, (int, float)) or not isinstance(gw, (int, float)):
         return False
-    return (
-        float(g5) * 100.0 >= float(policy.get("min_return_5h_pct", DEFAULT_MIN_RETURN_5H_PCT))
-        and float(gw) * 100.0 >= float(policy.get("min_return_weekly_pct", DEFAULT_MIN_RETURN_WEEKLY_PCT))
-    )
+    return float(g5) * 100.0 >= float(policy.get("min_return_5h_pct", DEFAULT_MIN_RETURN_5H_PCT)) and float(
+        gw
+    ) * 100.0 >= float(policy.get("min_return_weekly_pct", DEFAULT_MIN_RETURN_WEEKLY_PCT))
 
 
 def should_return_to_preferred(

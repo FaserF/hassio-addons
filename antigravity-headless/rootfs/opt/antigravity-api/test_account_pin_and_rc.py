@@ -29,7 +29,9 @@ def test_strict_pin_blocks_auto_switch() -> None:
     policy = {"preferred_account": "primary@example.com", "pin_mode": "strict_pin"}
     assert account_policy.should_block_auto_switch("primary@example.com", policy) is True
     assert account_policy.should_block_auto_switch("backup@example.com", policy) is False
-    assert account_policy.should_block_auto_switch("primary@example.com", {**policy, "pin_mode": "auto_return"}) is False
+    assert (
+        account_policy.should_block_auto_switch("primary@example.com", {**policy, "pin_mode": "auto_return"}) is False
+    )
 
 
 def test_auto_return_checks_idle_and_quota_health() -> None:

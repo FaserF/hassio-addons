@@ -207,10 +207,19 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                         record_local_switch(active_em, str(target), "tos_ban_auto_switch", "switched")
                         if getattr(acp_client, "connected", False):
                             await acp_client.restart()
-                        rc = await asyncio.to_thread(restart_and_verify_remote_control, _get_remote_name(), stop_first=True, expected_email=str(target))
+                        rc = await asyncio.to_thread(
+                            restart_and_verify_remote_control,
+                            _get_remote_name(),
+                            stop_first=True,
+                            expected_email=str(target),
+                        )
                         updated = await asyncio.to_thread(get_cached_accounts_snapshot)
                         await broadcast({"type": "accounts_quota", "data": updated})
-                        audit_log.record("tos_auto_switch", "ok" if rc.get("ok") else "warn", {"from": active_em, "to": target, "rc_ok": bool(rc.get("ok"))})
+                        audit_log.record(
+                            "tos_auto_switch",
+                            "ok" if rc.get("ok") else "warn",
+                            {"from": active_em, "to": target, "rc_ok": bool(rc.get("ok"))},
+                        )
                         if cascade_id:
                             await recovery_engine.execute_acp_resume(acp_client, cascade_id, needs_switch=False)
 
@@ -308,9 +317,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 record_local_switch(cur or None, pref, "preferred_account_return", "switched")
                 if getattr(acp_client, "connected", False):
                     await acp_client.restart()
-                rc_p = await asyncio.to_thread(restart_and_verify_remote_control, _get_remote_name(), stop_first=True, expected_email=pref)
-                await broadcast({"type": "accounts_quota", "data": await asyncio.to_thread(get_cached_accounts_snapshot)})
-                audit_log.record("preferred_account_return", "ok" if rc_p.get("ok") else "warn", {"from": cur, "to": pref, "rc_ok": bool(rc_p.get("ok"))})
+                rc_p = await asyncio.to_thread(
+                    restart_and_verify_remote_control, _get_remote_name(), stop_first=True, expected_email=pref
+                )
+                await broadcast(
+                    {"type": "accounts_quota", "data": await asyncio.to_thread(get_cached_accounts_snapshot)}
+                )
+                audit_log.record(
+                    "preferred_account_return",
+                    "ok" if rc_p.get("ok") else "warn",
+                    {"from": cur, "to": pref, "rc_ok": bool(rc_p.get("ok"))},
+                )
                 return
         if not diag.get("enabled", True) or should_block_auto_switch(cur, policy):
             return
@@ -357,10 +374,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             record_local_switch(cur or None, target, reason, "switched")
             if getattr(acp_client, "connected", False):
                 await acp_client.restart()
-            rc = await asyncio.to_thread(restart_and_verify_remote_control, _get_remote_name(), stop_first=True, expected_email=target)
+            rc = await asyncio.to_thread(
+                restart_and_verify_remote_control, _get_remote_name(), stop_first=True, expected_email=target
+            )
             updated = await asyncio.to_thread(get_cached_accounts_snapshot)
             await broadcast({"type": "accounts_quota", "data": updated})
-            audit_log.record("local_auto_switch", "ok" if rc.get("ok") else "warn", {"from": cur, "to": target, "reason": reason, "rc_ok": bool(rc.get("ok"))})
+            audit_log.record(
+                "local_auto_switch",
+                "ok" if rc.get("ok") else "warn",
+                {"from": cur, "to": target, "reason": reason, "rc_ok": bool(rc.get("ok"))},
+            )
 
     async def _quota_probe_tick() -> None:
         state = await asyncio.to_thread(probe_all_accounts_quota)
