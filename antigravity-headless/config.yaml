@@ -89,6 +89,10 @@ options:
   max_memory_mb: 0
   cpu_priority: "low"
   log_level: "info"
+  log_format: "ha"
+  enable_issue_reporter: false
+  issue_reporter_mode: "preview"
+  issue_reporter_repo: "FaserF/repo-template"
   ui_auth_mode: "oidc"
   local_admin_password: ""
   oidc_force_sso: false
@@ -192,6 +196,10 @@ schema:
   max_memory_mb: "int?"
   cpu_priority: "list(normal|low|idle)?"
   log_level: "list(trace|debug|info|notice|warning|error|fatal)?"
+  log_format: "list(ha|json|text)?"
+  enable_issue_reporter: "bool?"
+  issue_reporter_mode: "list(preview|comment_on_duplicate|auto_submit)?"
+  issue_reporter_repo: "str?"
   ui_auth_mode: "list(disabled|oidc|password|both)"
   local_admin_password: "password?"
   oidc_force_sso: "bool?"

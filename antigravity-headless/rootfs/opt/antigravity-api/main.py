@@ -30,6 +30,8 @@ from routers.a2a import router as a2a_router
 from routers.blackice import router as blackice_router
 from routers.cluster import router as cluster_router
 from routers.hub_proxy import router as hub_proxy_router
+from routers.logs import install_backend_ring_buffer
+from routers.logs import router as logs_router
 from routers.mcp import build_mcp_router
 from routers.quotanap import router as quotanap_router
 from routers.runtime import router as runtime_router
@@ -55,6 +57,7 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 logger = logging.getLogger("antigravity.api")
+install_backend_ring_buffer()
 
 
 async def _supervised_loop(
@@ -461,6 +464,7 @@ def create_app() -> FastAPI:
     app.include_router(blackice_router)
     app.include_router(ttyd_router)
     app.include_router(hub_proxy_router)
+    app.include_router(logs_router)
     app.include_router(build_mcp_router(app))
 
     @app.get("/", response_class=HTMLResponse)
