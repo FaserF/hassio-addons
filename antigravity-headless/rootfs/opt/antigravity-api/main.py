@@ -279,7 +279,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             "agents_running": 1 if busy else 0,
         }
         await asyncio.to_thread(sync_with_peers, payload)
-        await asyncio.to_thread(sync_accounts_from_peers, ACCOUNTS_DIR)
+        sync_res = await asyncio.to_thread(sync_accounts_from_peers, ACCOUNTS_DIR)
+        if isinstance(sync_res, dict) and sync_res.get("imported"):
+            from agy_auth_bootstrap import import_synced_peer_accounts
+
+            await asyncio.to_thread(import_synced_peer_accounts, ACCOUNTS_DIR)
 
     async def _local_auto_switch_tick() -> None:
         diag = get_auto_switch_diagnostics()
@@ -392,7 +396,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         except Exception as exc:
             logger.debug("Usage summary warmup deferred: %s", exc)
 
+    from agy_auth_bootstrap import run_agy_auth_bootstrap
+
     tasks = [
+        asyncio.create_task(run_agy_auth_bootstrap()),
         asyncio.create_task(_acp_warmup()),
         asyncio.create_task(_usage_warmup()),
         asyncio.create_task(_supervised_loop("scrum_tick", 15.0, scrum_orchestrator.tick, stop_event)),

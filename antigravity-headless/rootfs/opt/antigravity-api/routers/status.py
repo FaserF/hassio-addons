@@ -7,6 +7,7 @@ import logging
 import os
 import platform
 import time
+from pathlib import Path
 from typing import Any
 
 from agy_generate_api import prune_orphaned_summaries, run_generate
@@ -31,6 +32,7 @@ from quota_service import (
     get_cached_accounts_snapshot,
     logout_active_account,
     probe_all_accounts_quota,
+    rotate_active_account,
     switch_active_account,
 )
 
@@ -275,7 +277,30 @@ async def health(request: Request) -> dict[str, Any]:
         "uptime_seconds": int(time.time() - _START_TS),
         "hardware": hw,
         "os_updates": get_cached_os_updates_summary(),
+        "agy_auth": await asyncio.to_thread(_collect_agy_auth_status),
     }
+
+
+def _collect_agy_auth_status() -> dict[str, Any]:
+    try:
+        import agy_auth_client
+        from agy_auth_key_backup import get_key_backup_status
+
+        info: dict[str, Any] = {
+            "available": agy_auth_client.is_available(),
+            "key_backup": get_key_backup_status(),
+        }
+        if info["available"]:
+            info["version"] = agy_auth_client.version()
+            try:
+                st = agy_auth_client.status()
+                info["slot"] = st.get("slot")
+                info["session_flag"] = st.get("session_flag")
+            except agy_auth_client.AgyAuthError:
+                pass
+        return info
+    except Exception:
+        return {"available": False}
 
 
 @router.get("/status")
@@ -329,6 +354,103 @@ async def api_switch_account(request: Request) -> JSONResponse:
     return JSONResponse(res, status_code=200 if res.get("ok") else 400)
 
 
+@router.post("/api/accounts/rotate")
+async def api_rotate_account(request: Request) -> JSONResponse:
+    global _LAST_QUOTAS
+    try:
+        body = await request.json()
+    except (ValueError, TypeError):
+        body = {}
+    force = bool(body.get("force", False)) if isinstance(body, dict) else False
+    res = await asyncio.to_thread(rotate_active_account, force=force)
+    if res.get("ok"):
+        acp = request.app.state.acp_client
+        if getattr(acp, "connected", False):
+            await acp.restart()
+        await asyncio.to_thread(_restart_remote_control_with_name, _get_remote_name(), True)
+        data = await asyncio.to_thread(get_cached_accounts_snapshot)
+        _LAST_QUOTAS = data
+        _schedule_quota_refresh()
+        broadcast = getattr(request.app.state, "broadcast", None)
+        if callable(broadcast):
+            await broadcast({"type": "accounts_quota", "data": data})
+        audit = getattr(request.app.state, "audit_log", None)
+        if audit is not None:
+            audit.record("account_rotate", "ok", {"account": res.get("active_account")})
+    return JSONResponse(res, status_code=200 if res.get("ok") else 400)
+
+
+@router.post("/api/accounts/alias")
+async def api_set_account_alias(request: Request) -> JSONResponse:
+    try:
+        body = await request.json()
+    except (ValueError, TypeError):
+        return JSONResponse({"ok": False, "error": "invalid_json"}, status_code=400)
+    if not isinstance(body, dict):
+        return JSONResponse({"ok": False, "error": "invalid_payload"}, status_code=400)
+    query = str(body.get("query") or body.get("account") or body.get("email") or "").strip()
+    alias = body.get("alias")
+    if not query:
+        return JSONResponse({"ok": False, "error": "missing_query"}, status_code=400)
+    try:
+        import agy_auth_client
+
+        if not agy_auth_client.is_available():
+            return JSONResponse({"ok": False, "error": "agy_auth_not_found"}, status_code=503)
+        if alias is None or str(alias).strip() == "":
+            res = await asyncio.to_thread(agy_auth_client.clear_alias, query)
+        else:
+            res = await asyncio.to_thread(agy_auth_client.set_alias, query, str(alias).strip())
+        return JSONResponse({"ok": True, **res})
+    except Exception as exc:
+        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+
+
+@router.post("/api/accounts/clean")
+async def api_clean_accounts(request: Request) -> JSONResponse:
+    try:
+        body = await request.json()
+    except (ValueError, TypeError):
+        body = {}
+    dry_run = bool(body.get("dry_run", False)) if isinstance(body, dict) else False
+    try:
+        import agy_auth_client
+
+        if not agy_auth_client.is_available():
+            return JSONResponse({"ok": False, "error": "agy_auth_not_found"}, status_code=503)
+        res = await asyncio.to_thread(agy_auth_client.clean, dry_run=dry_run)
+        return JSONResponse({"ok": True, **res})
+    except Exception as exc:
+        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+
+
+@router.post("/api/accounts/export")
+async def api_export_accounts(request: Request) -> JSONResponse:
+    try:
+        body = await request.json()
+    except (ValueError, TypeError):
+        body = {}
+    queries = body.get("queries") if isinstance(body, dict) and isinstance(body.get("queries"), list) else None
+    export_dir = (
+        Path(str(body.get("dir") or "/data/agy-auth/exports"))
+        if isinstance(body, dict)
+        else Path("/data/agy-auth/exports")
+    )
+    try:
+        import agy_auth_client
+
+        if not agy_auth_client.is_available():
+            return JSONResponse({"ok": False, "error": "agy_auth_not_found"}, status_code=503)
+        res = await asyncio.to_thread(
+            agy_auth_client.export_accounts,
+            export_dir,
+            [str(q) for q in queries] if queries else None,
+        )
+        return JSONResponse({"ok": True, "warning": "Exported credentials are plaintext; delete after use.", **res})
+    except Exception as exc:
+        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+
+
 @router.post("/accounts/logout")
 @router.post("/api/accounts/logout")
 async def api_logout_account(request: Request) -> JSONResponse:
@@ -380,7 +502,12 @@ async def api_login_account(request: Request) -> JSONResponse:
     if action == "cancel":
         await mgr.cancel(broadcast)
         return JSONResponse({"ok": True, **mgr.snapshot()})
-    res = await mgr.start(broadcast)
+    payload = body if isinstance(body, dict) else {}
+    alias = str(payload.get("alias") or "").strip() or None
+    gcp = bool(payload.get("gcp", False))
+    project = str(payload.get("project") or payload.get("gcp_project") or "").strip() or None
+    region = str(payload.get("region") or payload.get("gcp_region") or "").strip() or None
+    res = await mgr.start(broadcast, alias=alias, gcp=gcp, project=project, region=region)
     return JSONResponse({"ok": res.get("status") != "error", **res})
 
 

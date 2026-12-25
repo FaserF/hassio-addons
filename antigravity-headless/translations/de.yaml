@@ -266,3 +266,21 @@ configuration:
   vector_embed_url:
     name: Vector-Embedding-URL
     description: Endpunkt-URL des Embedding-Dienstes zur Erzeugung von Vektor-Embeddings.
+  agy_auth_home:
+    name: agy-auth Verzeichnis
+    description: Persistentes Verzeichnis fuer verschluesselte agy-auth Konto-Snapshots und encryption.key.
+  infisical_url:
+    name: Infisical Server-URL
+    description: Optionale Infisical-URL zur automatischen Sicherung und Wiederherstellung von agy-auth encryption.key.
+  infisical_token:
+    name: Infisical Token
+    description: Optionales Infisical-API-Token mit Lese-/Schreibzugriff auf das Projekt-Secret.
+  infisical_project_id:
+    name: Infisical Projekt-ID
+    description: Optionale Infisical-Projekt-ID fuer agy-auth encryption.key.
+  infisical_env:
+    name: Infisical Umgebung
+    description: Infisical-Umgebungs-Slug (Standard prod).
+  infisical_key_secret_name:
+    name: Infisical Secret-Name
+    description: Name des Secrets in Infisical fuer agy-auth encryption.key (Standard AGY_AUTH_ENCRYPTION_KEY).

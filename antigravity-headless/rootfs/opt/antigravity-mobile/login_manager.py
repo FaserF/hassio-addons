@@ -8,6 +8,7 @@ import os
 import pty
 import re
 import shlex
+import shutil
 import subprocess
 from collections.abc import Awaitable, Callable
 from typing import Any
@@ -19,6 +20,11 @@ OAUTH_URL_RE = re.compile(
     r"https://(?:accounts\.google\.com/o/oauth2/[^\s\"'<>]+|[^\s\"'<>]*oauth[^\s\"'<>]+)",
     re.IGNORECASE,
 )
+
+
+def Path_basename(cmd: str) -> str:
+    return os.path.basename(cmd)
+
 
 BroadcastFn = Callable[[dict[str, Any]], Awaitable[None]]
 SuccessFn = Callable[[], Awaitable[None]]
@@ -53,7 +59,28 @@ class LoginManager:
         raw = os.environ.get("AGY_LOGIN_CMD", "").strip()
         if raw:
             return shlex.split(raw)
+        if shutil.which("agy-auth"):
+            return ["agy-auth", "login", "--no-browser"]
         return ["agy", "acp", "--login"]
+
+    @staticmethod
+    def _build_command(
+        base_cmd: list[str],
+        *,
+        alias: str | None = None,
+        gcp: bool = False,
+        project: str | None = None,
+        region: str | None = None,
+    ) -> list[str]:
+        cmd = list(base_cmd)
+        if cmd and Path_basename(cmd[0]) == "agy-auth":
+            if alias:
+                cmd.extend(["--alias", alias])
+            if gcp and project:
+                cmd.extend(["--gcp", "--project", project])
+                if region:
+                    cmd.extend(["--region", region])
+        return cmd
 
     def snapshot(self) -> dict[str, Any]:
         return {
@@ -63,8 +90,16 @@ class LoginManager:
             "error": self.error,
         }
 
-    async def start(self, broadcast: BroadcastFn) -> dict[str, Any]:
-        """Start a fresh `agy acp --login` flow and wait for the OAuth URL."""
+    async def start(
+        self,
+        broadcast: BroadcastFn,
+        *,
+        alias: str | None = None,
+        gcp: bool = False,
+        project: str | None = None,
+        region: str | None = None,
+    ) -> dict[str, Any]:
+        """Start `agy-auth login --no-browser` (with `agy acp --login` fallback)."""
         async with self._lock:
             await self._cleanup()
             self.active = True
@@ -83,12 +118,14 @@ class LoginManager:
             proc_env.setdefault("TERM", "dumb")
             # Prevent CLI from trying to auto-open a non-existent container browser
             proc_env["BROWSER"] = "true"
+            proc_env.setdefault("AGY_AUTH_NO_UPDATE_CHECK", "1")
             if self.env:
                 proc_env.update(self.env)
 
+            cmd = self._build_command(self.command, alias=alias, gcp=gcp, project=project, region=region)
             try:
                 self._proc = subprocess.Popen(
-                    self.command,
+                    cmd,
                     stdin=slave_fd,
                     stdout=slave_fd,
                     stderr=slave_fd,
@@ -96,13 +133,33 @@ class LoginManager:
                     close_fds=True,
                 )
             except FileNotFoundError:
-                os.close(master_fd)
-                os.close(slave_fd)
-                self.active = False
-                self.status = "error"
-                self.error = f"Antigravity CLI not found ({self.command[0]})."
-                await broadcast({"type": "login_update", "login": self.snapshot()})
-                return self.snapshot()
+                fallback = ["agy", "acp", "--login"]
+                if cmd == fallback:
+                    os.close(master_fd)
+                    os.close(slave_fd)
+                    self.active = False
+                    self.status = "error"
+                    self.error = f"Antigravity CLI not found ({cmd[0]})."
+                    await broadcast({"type": "login_update", "login": self.snapshot()})
+                    return self.snapshot()
+                try:
+                    logger.warning("Login command %s not found; falling back to agy acp --login", cmd[0])
+                    self._proc = subprocess.Popen(
+                        fallback,
+                        stdin=slave_fd,
+                        stdout=slave_fd,
+                        stderr=slave_fd,
+                        env=proc_env,
+                        close_fds=True,
+                    )
+                except FileNotFoundError:
+                    os.close(master_fd)
+                    os.close(slave_fd)
+                    self.active = False
+                    self.status = "error"
+                    self.error = "Neither agy-auth nor agy CLI found."
+                    await broadcast({"type": "login_update", "login": self.snapshot()})
+                    return self.snapshot()
             finally:
                 try:
                     os.close(slave_fd)

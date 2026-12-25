@@ -303,6 +303,35 @@ if [[ -d /mnt/shared && ! -e "${AGY_WORKSPACE_DIR}/phone-shared" ]]; then
 	ln -sfn /mnt/shared "${AGY_WORKSPACE_DIR}/phone-shared"
 fi
 
+# Install standalone fikrilal/agy-auth binary (no Node.js on Android)
+# renovate: datasource=github-releases depName=fikrilal/agy-auth
+AGY_AUTH_VERSION="${AGY_AUTH_VERSION:-0.5.6}"
+AGY_AUTH_HOME="${AGY_AUTH_HOME:-${AGY_ETC_DIR}/agy-auth}"
+mkdir -p "${AGY_AUTH_HOME}" && chmod 700 "${AGY_AUTH_HOME}" 2>/dev/null || true
+if ! command -v agy-auth >/dev/null 2>&1 || [[ "$(agy-auth version --json 2>/dev/null | grep -o '"version":"[^"]*"' | cut -d'"' -f4 || true)" != "${AGY_AUTH_VERSION}" ]]; then
+	_arch="$(uname -m)"
+	case "${_arch}" in
+	aarch64 | arm64) _asset="agy-auth-linux-arm64" ;;
+	x86_64 | amd64) _asset="agy-auth-linux-x64" ;;
+	*) _asset="" ;;
+	esac
+	if [[ -n "${_asset}" ]] && command -v curl >/dev/null 2>&1; then
+		_base_url="https://github.com/fikrilal/agy-auth/releases/download/v${AGY_AUTH_VERSION}"
+		_tmp_dir="$(mktemp -d)"
+		if curl -fsSL "${_base_url}/${_asset}" -o "${_tmp_dir}/${_asset}" && curl -fsSL "${_base_url}/checksums.txt" -o "${_tmp_dir}/checksums.txt"; then
+			if (cd "${_tmp_dir}" && grep " ${_asset}\$" checksums.txt | sha256sum -c - >/dev/null 2>&1); then
+				install -m 0755 "${_tmp_dir}/${_asset}" /usr/local/bin/agy-auth
+				log_event OK "Installed standalone agy-auth v${AGY_AUTH_VERSION} (${_asset}, SHA-256 verified)"
+			else
+				log_event WARN "agy-auth SHA-256 verification failed; skipping install"
+			fi
+		else
+			log_event WARN "Failed downloading agy-auth v${AGY_AUTH_VERSION} (${_asset}); continuing"
+		fi
+		rm -rf "${_tmp_dir}"
+	fi
+fi
+
 # Seed options.json from defaults if absent
 if [[ ! -f "${AGY_ETC_DIR}/options.json" && -f "${REL_DIR}/defaults/options.json" ]]; then
 	cp -f "${REL_DIR}/defaults/options.json" "${AGY_ETC_DIR}/options.json"
