@@ -36,6 +36,7 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 additional_packages: []
 agx_api_key: ''
 agx_url: ''
+agy_auth_home: /data/agy-auth
 allow_turbo_mode: false
 auto_backup_before_edit: true
 auto_install_integration: true
@@ -73,6 +74,11 @@ ha_dev_config_dir: /data/ha-dev-test
 ha_dev_port: 8124
 ha_mcp_token: ''
 ha_mcp_url: ''
+infisical_env: prod
+infisical_key_secret_name: AGY_AUTH_ENCRYPTION_KEY
+infisical_project_id: ''
+infisical_token: ''
+infisical_url: ''
 install_design_skills: true
 local_admin_password: ''
 log_level: info
