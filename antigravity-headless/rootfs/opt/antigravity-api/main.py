@@ -392,27 +392,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         except Exception as exc:
             logger.debug("Usage summary warmup deferred: %s", exc)
 
-    async def _agy_auth_bootstrap() -> None:
-        try:
-            import agy_auth_client
-            from agy_auth_key_backup import backup_encryption_key, restore_encryption_key_if_missing
-            from config import ACCOUNTS_DIR, OAUTH_FILE
-
-            await asyncio.to_thread(restore_encryption_key_if_missing)
-            if agy_auth_client.is_available():
-                mig = await asyncio.to_thread(
-                    agy_auth_client.auto_migrate_legacy_accounts,
-                    ACCOUNTS_DIR,
-                    oauth_file=OAUTH_FILE,
-                )
-                if mig.get("imported"):
-                    logger.info("Auto-migrated %d legacy account(s) into agy-auth", len(mig["imported"]))
-                await asyncio.to_thread(backup_encryption_key)
-        except Exception as exc:
-            logger.debug("agy-auth bootstrap deferred: %s", exc)
+    from agy_auth_bootstrap import run_agy_auth_bootstrap
 
     tasks = [
-        asyncio.create_task(_agy_auth_bootstrap()),
+        asyncio.create_task(run_agy_auth_bootstrap()),
         asyncio.create_task(_acp_warmup()),
         asyncio.create_task(_usage_warmup()),
         asyncio.create_task(_supervised_loop("scrum_tick", 15.0, scrum_orchestrator.tick, stop_event)),
