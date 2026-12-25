@@ -73,6 +73,9 @@ def record_local_switch(from_email: str | None, to_email: str, reason: str, deci
 
 def get_auto_switch_diagnostics() -> dict[str, Any]:
     """Return compact local auto-switch diagnostics for /api/status."""
+    from account_policy import load_account_policy
+    from remote_control_manager import get_remote_control_health
+
     now = time.time()
     ha_ts = float(_AUTO_SWITCH_STATE.get("last_ha_control_ts") or 0.0)
     sw_ts = float(_AUTO_SWITCH_STATE.get("last_switch_ts") or 0.0)
@@ -84,6 +87,8 @@ def get_auto_switch_diagnostics() -> dict[str, Any]:
         "last_switch_to": _AUTO_SWITCH_STATE.get("last_switch_to"),
         "last_switch_reason": _AUTO_SWITCH_STATE.get("last_switch_reason"),
         "last_decision": _AUTO_SWITCH_STATE.get("last_decision"),
+        "account_policy": load_account_policy(),
+        "remote_control": get_remote_control_health(),
     }
 
 
@@ -337,11 +342,15 @@ async def api_switch_account(request: Request) -> JSONResponse:
     prev_email = (_LAST_QUOTAS or {}).get("active_account")
     res = await asyncio.to_thread(switch_active_account, email)
     if res.get("ok"):
+        from remote_control_manager import restart_and_verify_remote_control
+
         record_local_switch(prev_email, email, "manual_or_ha_switch", "switched")
         acp = request.app.state.acp_client
         if getattr(acp, "connected", False):
             await acp.restart()
-        await asyncio.to_thread(_restart_remote_control_with_name, _get_remote_name(), True)
+        rc = await asyncio.to_thread(restart_and_verify_remote_control, _get_remote_name(), stop_first=True, expected_email=email)
+        res["remote_control"] = rc
+        res["remote_control_restarted"] = bool(rc.get("ok"))
         data = await asyncio.to_thread(get_cached_accounts_snapshot)
         _LAST_QUOTAS = data
         _schedule_quota_refresh()
@@ -350,8 +359,51 @@ async def api_switch_account(request: Request) -> JSONResponse:
             await broadcast({"type": "accounts_quota", "data": data})
         audit = getattr(request.app.state, "audit_log", None)
         if audit is not None:
-            audit.record("account_switch", "ok", {"account": email})
+            audit.record("account_switch", "ok" if rc.get("ok") else "warn", {"account": email, "rc_ok": bool(rc.get("ok"))})
     return JSONResponse(res, status_code=200 if res.get("ok") else 400)
+
+
+@router.get("/api/accounts/pin")
+async def api_get_account_pin() -> dict[str, Any]:
+    from account_policy import load_account_policy
+    from remote_control_manager import get_remote_control_health
+
+    return {"ok": True, "policy": load_account_policy(), "remote_control": get_remote_control_health()}
+
+
+@router.post("/api/accounts/pin")
+async def api_set_account_pin(request: Request) -> JSONResponse:
+    from account_policy import save_account_policy
+    from remote_control_manager import restart_and_verify_remote_control
+
+    try:
+        body = await request.json()
+    except (ValueError, TypeError):
+        return JSONResponse({"ok": False, "error": "invalid_json"}, status_code=400)
+    if not isinstance(body, dict):
+        return JSONResponse({"ok": False, "error": "invalid_payload"}, status_code=400)
+    pref = str(body.get("preferred_account") or body.get("account") or body.get("email") or "").strip()
+    mode = str(body.get("pin_mode") or ("auto_return" if pref else "off")).strip().lower()
+    switch_now = bool(body.get("switch_now", bool(pref)))
+    try:
+        policy = await asyncio.to_thread(save_account_policy, pref, mode)
+    except ValueError as exc:
+        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+    payload: dict[str, Any] = {"ok": True, "policy": policy}
+    if switch_now and pref:
+        sw = await asyncio.to_thread(switch_active_account, pref)
+        payload["switch"] = sw
+        if sw.get("ok"):
+            record_local_switch((_LAST_QUOTAS or {}).get("active_account"), pref, "pin_switch", "switched")
+            acp = request.app.state.acp_client
+            if getattr(acp, "connected", False):
+                await acp.restart()
+            rc = await asyncio.to_thread(restart_and_verify_remote_control, _get_remote_name(), stop_first=True, expected_email=pref)
+            payload["remote_control"] = rc
+            payload["ok"] = bool(rc.get("ok"))
+        else:
+            payload["ok"] = False
+    return JSONResponse(payload, status_code=200 if payload["ok"] else 500)
 
 
 @router.post("/api/accounts/rotate")
@@ -733,35 +785,10 @@ def _get_remote_name() -> str:
 
 
 def _restart_remote_control_with_name(name: str, stop_first: bool = False) -> bool:
-    import shutil
-    import subprocess
+    from remote_control_manager import restart_and_verify_remote_control
 
-    agy_bin = shutil.which("agy") or shutil.which("agy-bin")
-    if not agy_bin:
-        return False
-    try:
-        if stop_first:
-            subprocess.run(
-                [agy_bin, "remote-control", "stop"],
-                capture_output=True,
-                text=True,
-                timeout=10,
-                check=False,
-            )
-        res = subprocess.run(
-            [agy_bin, "remote-control", "start", "--name", name],
-            capture_output=True,
-            text=True,
-            timeout=15,
-            check=False,
-        )
-        if res.returncode == 0:
-            tmux_bin = shutil.which("tmux")
-            if tmux_bin:
-                subprocess.run([tmux_bin, "kill-session", "-t", "agy"], capture_output=True, check=False)
-        return res.returncode == 0
-    except (OSError, subprocess.SubprocessError):
-        return False
+    res = restart_and_verify_remote_control(name, stop_first=stop_first)
+    return bool(res.get("ok"))
 
 
 @router.post("/api/node/rename")

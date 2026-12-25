@@ -1,0 +1,184 @@
+"""Verified remote-control daemon restart and identity health tracking."""
+
+from __future__ import annotations
+
+import json
+import logging
+import shutil
+import subprocess
+import threading
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from config import CLI_DATA_DIR, OAUTH_FILE
+from token_inspector import extract_account_email
+
+logger = logging.getLogger("antigravity.remote_control")
+
+_STATE_LOCK = threading.Lock()
+_LAST_RC_HEALTH: dict[str, Any] = {
+    "ok": None,
+    "connected": None,
+    "verified_email": None,
+    "expected_email": None,
+    "last_restart_at": None,
+    "error": None,
+}
+
+
+def get_remote_control_health() -> dict[str, Any]:
+    """Return copy of the last remote-control restart verification status."""
+    with _STATE_LOCK:
+        return dict(_LAST_RC_HEALTH)
+
+
+def _read_active_oauth_email(oauth_file: Path) -> str:
+    if not oauth_file.is_file():
+        return ""
+    try:
+        data = json.loads(oauth_file.read_text(encoding="utf-8"))
+        return extract_account_email(data) if isinstance(data, dict) else ""
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.warning("Failed reading OAuth file %s: %s", oauth_file, exc)
+        return ""
+
+
+def _latest_cli_log(cli_data_dir: Path) -> Path | None:
+    link = cli_data_dir / "cli.log"
+    if link.exists():
+        try:
+            return link.resolve()
+        except OSError:
+            return link
+    log_dir = cli_data_dir / "log"
+    if not log_dir.is_dir():
+        return None
+    logs = sorted(log_dir.glob("cli-*.log"), key=lambda p: p.stat().st_mtime, reverse=True)
+    return logs[0] if logs else None
+
+
+def _poll_connection_log(
+    cli_data_dir: Path,
+    *,
+    started_ts: float,
+    expected_email: str,
+    timeout_sec: float = 8.0,
+) -> tuple[bool, str, str]:
+    deadline = time.monotonic() + timeout_sec
+    last_err = ""
+    found_email = ""
+    while time.monotonic() < deadline:
+        log_file = _latest_cli_log(cli_data_dir)
+        if log_file and log_file.is_file():
+            try:
+                if log_file.stat().st_mtime >= started_ts - 2.0:
+                    text = log_file.read_text(encoding="utf-8", errors="replace")[-12000:]
+                    if expected_email and f'authenticated as "{expected_email}"' in text:
+                        found_email = expected_email
+                    if "Connection status: Connected" in text:
+                        return True, found_email, ""
+            except OSError as exc:
+                last_err = str(exc)
+        time.sleep(0.5)
+    return False, found_email, last_err or "timed_out_waiting_for_connected_log"
+
+
+def restart_and_verify_remote_control(
+    name: str,
+    *,
+    stop_first: bool = True,
+    expected_email: str | None = None,
+    cli_data_dir: Path = CLI_DATA_DIR,
+    oauth_file: Path = OAUTH_FILE,
+    verify_timeout_sec: float = 8.0,
+) -> dict[str, Any]:
+    """Restart agy remote-control, retry once on transient failure, and verify email + log."""
+    expected = str(expected_email or "").strip()
+    active_email = _read_active_oauth_email(oauth_file)
+    if expected and active_email and active_email.lower() != expected.lower():
+        result = {
+            "ok": False,
+            "connected": False,
+            "verified_email": active_email,
+            "expected_email": expected,
+            "last_restart_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+            "error": f"oauth_email_mismatch:{active_email}!={expected}",
+        }
+        logger.error("Remote-control restart aborted due to account mismatch: %s != %s", active_email, expected)
+        with _STATE_LOCK:
+            _LAST_RC_HEALTH.update(result)
+        return result
+
+    agy_bin = shutil.which("agy") or shutil.which("agy-bin")
+    if not agy_bin:
+        result = {
+            "ok": False,
+            "connected": False,
+            "verified_email": active_email or None,
+            "expected_email": expected or None,
+            "last_restart_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+            "error": "agy_binary_not_found",
+        }
+        logger.error("Cannot restart remote-control: agy binary not found")
+        with _STATE_LOCK:
+            _LAST_RC_HEALTH.update(result)
+        return result
+
+    started_ts = time.time()
+    last_error = ""
+    start_ok = False
+    for attempt in range(2):
+        try:
+            if stop_first or attempt > 0:
+                subprocess.run([agy_bin, "remote-control", "stop"], capture_output=True, text=True, timeout=10, check=False)
+                time.sleep(0.5)
+            res = subprocess.run(
+                [agy_bin, "remote-control", "start", "--name", name],
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=False,
+            )
+            if res.returncode == 0:
+                start_ok = True
+                tmux_bin = shutil.which("tmux")
+                if tmux_bin:
+                    subprocess.run([tmux_bin, "kill-session", "-t", "agy"], capture_output=True, check=False)
+                break
+            last_error = (res.stderr or res.stdout or f"exit_{res.returncode}").strip()[:200]
+            logger.warning("remote-control start attempt %d failed: %s", attempt + 1, last_error)
+            time.sleep(1.5)
+        except (OSError, subprocess.SubprocessError) as exc:
+            last_error = str(exc)
+            logger.warning("remote-control start attempt %d error: %s", attempt + 1, exc)
+            time.sleep(1.5)
+
+    connected = False
+    log_email = ""
+    if start_ok:
+        connected, log_email, poll_err = _poll_connection_log(
+            cli_data_dir,
+            started_ts=started_ts,
+            expected_email=expected or active_email,
+            timeout_sec=verify_timeout_sec,
+        )
+        if not connected:
+            last_error = poll_err
+
+    result = {
+        "ok": bool(start_ok and connected),
+        "connected": connected,
+        "verified_email": log_email or active_email or None,
+        "expected_email": expected or None,
+        "last_restart_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+        "error": None if (start_ok and connected) else (last_error or "restart_failed"),
+    }
+    if result["ok"]:
+        logger.info("Remote-control restarted & verified connected (email=%s)", result["verified_email"])
+    else:
+        logger.error("Remote-control restart verification failed: %s", result["error"])
+    with _STATE_LOCK:
+        _LAST_RC_HEALTH.update(result)
+    return result
