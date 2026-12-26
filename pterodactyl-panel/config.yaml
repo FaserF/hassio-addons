@@ -1,5 +1,5 @@
 name: pterodactyl Panel Gameserver
-version: 1.4.0
+version: 1.4.1
 slug: pterodactyl_panel
 description: Open-Source Gameserver Management Panel
 url: https://github.com/FaserF/hassio-addons/tree/master/pterodactyl-panel
@@ -41,3 +41,4 @@ ports_description:
   80/tcp: Web interface http
   443/tcp: SSL Web interface
 homeassistant_api: true
+hassio_api: true

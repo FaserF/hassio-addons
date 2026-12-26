@@ -9,7 +9,7 @@ ARG TARGETARCH
 ARG COREDNS_VERSION="1.15.0"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="2.6.2"
+ENV APP_VERSION="2.6.3"
 ENV APP_NAME="ShieldDNS"
 ENV APP_SLUG="shielddns"
 ENV APP_UNSUPPORTED="false"
@@ -50,7 +50,7 @@ ARG BUILD_DATE="1970-01-01T00:00:00Z"
 
 # App metadata (injected by CI)
 ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
-ENV APP_VERSION="2.6.1"
+ENV APP_VERSION="2.6.3"
 ENV APP_NAME="ShieldDNS"
 ENV APP_SLUG="shielddns"
 ENV APP_UNSUPPORTED="false"
@@ -81,8 +81,7 @@ RUN \
     unzip \
     jq \
     mariadb-client \
-    ca-certificates \
-    go
+    ca-certificates
 
 # Copy rootfs
 COPY rootfs /

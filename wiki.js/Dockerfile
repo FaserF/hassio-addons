@@ -8,7 +8,7 @@ FROM ghcr.io/requarks/wiki:${WIKIJS_VERSION}
 ARG BUILD_DATE="unknown"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="4.0.1"
+ENV APP_VERSION="4.0.2"
 ENV APP_NAME="Wiki.JS"
 ENV APP_SLUG="wiki.js"
 ENV APP_UNSUPPORTED="false"
@@ -16,7 +16,7 @@ ENV APP_UNSUPPORTED="false"
 # hadolint ignore=DL3002,DL3066
 USER root
 
-ENV APP_VERSION="4.0.0"
+ENV APP_VERSION="4.0.2"
 ENV APP_NAME="Wiki.JS"
 ENV APP_SLUG="wiki.js"
 ENV APP_UNSUPPORTED="false"

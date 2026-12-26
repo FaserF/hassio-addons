@@ -63,7 +63,7 @@ EOF
 {
   "version": 1,
   "app": {
-    "baseUrl": "https://code.fabiseitz.de"
+    "baseUrl": "http://localhost:6767"
   },
   "daemon": {
     "listen": "${LISTEN_HOST}:6767",

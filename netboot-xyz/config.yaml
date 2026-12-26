@@ -1,7 +1,7 @@
 ---
 homeassistant_api: true
 name: Netboot.xyz
-version: 2.5.0
+version: 2.5.1
 slug: netboot-xyz
 description: PXE-Server to deploy a OS inside your local network
 url: https://github.com/FaserF/hassio-addons/tree/master/netboot-xyz
@@ -13,9 +13,9 @@ host_network: true
 ingress: true
 ingress_port: 3000
 init: false
-full_access: true
 privileged:
   - NET_ADMIN
+  - NET_BIND_SERVICE
 startup: system
 map:
   - media:rw

@@ -19,14 +19,14 @@ ARG PHP_VERSION="8.5"
 ARG APACHE2_VERSION=""
 
 # App metadata (injected by CI)
-ENV APP_VERSION="3.4.14"
+ENV APP_VERSION="3.5.1"
 ENV APP_NAME="Apache2 Minimal with MariaDB Client"
 ENV APP_SLUG="apache2-minimal-mariadb"
 ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 ENV APP_UNSUPPORTED="false"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="3.5.0"
+ENV APP_VERSION="3.5.1"
 ENV APP_NAME="Apache2 Minimal with MariaDB Client"
 ENV APP_SLUG="apache2-minimal-mariadb"
 ENV APP_UNSUPPORTED="false"

@@ -1,5 +1,5 @@
 name: Apache2 Minimal with MariaDB Client
-version: 3.5.0
+version: 3.5.1
 slug: apache2-minimal-mariadb
 description: Open Source Webserver with MariaDB Client and some PHP Modules.
 url: https://github.com/FaserF/hassio-addons/tree/master/apache2-minimal-mariadb
@@ -52,3 +52,4 @@ ports_description:
   80/tcp: Web interface http
   443/tcp: SSL Web interface
 homeassistant_api: true
+hassio_api: true

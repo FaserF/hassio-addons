@@ -7,7 +7,7 @@ Autonomous AI Code Studio & Web IDE powered by OmniRoute and OpenCode, running n
 - **Native Ingress Experience**: Fully integrated into the Home Assistant web interface and sidebar with zero VNC lag.
 - **Home Assistant `/config` Workspace**: Automatically opens `/config` by default, giving you and your AI coding agents direct access to `configuration.yaml`, automations, scripts, and blueprints.
 - **OmniRoute Integration**: Native connection to OmniRoute (`coding-cascade`, `fast-cascade`, `reasoning-latest`) for intelligent automation generation, refactoring, and bug fixing.
-- **Remote Orchestration**: Optional port `6767` exposure allows controlling and steering the agent remotely from the central Oracle Cloud VM (`https://code.fabiseitz.de`), Hermes Telegram bot, or over Tailscale.
+- **Remote Orchestration**: Optional port `6767` exposure allows controlling and steering the agent remotely from a central orchestrator (e.g. `https://paseo.example.com`), Hermes Telegram bot, or over Tailscale.
 
 ## ⚙️ Configuration
 
@@ -16,7 +16,7 @@ Configure the add-on via the **Configuration** tab in Home Assistant.
 ### Example Configuration
 
 ```yaml
-omniroute_url: 'https://omniroute.fabiseitz.de/v1'
+omniroute_url: 'https://omniroute.example.com/v1'
 omniroute_api_key: ''
 model: 'omniroute/coding-cascade'
 small_model: 'omniroute/fast-cascade'
@@ -27,7 +27,7 @@ log_level: 'info'
 
 ### Options
 
-- `omniroute_url`: Base URL of the OmniRoute API proxy (e.g., `https://omniroute.fabiseitz.de/v1`).
+- `omniroute_url`: Base URL of the OmniRoute API proxy (e.g., `https://omniroute.example.com/v1`).
 - `omniroute_api_key`: API key for OmniRoute authentication.
 - `model`: Primary model or cascade for complex coding, automation fixes, and refactoring (`omniroute/coding-cascade`).
 - `small_model`: Fast model for rapid syntax checking and quick file edits (`omniroute/fast-cascade`).

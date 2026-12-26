@@ -31,7 +31,7 @@ Just like the official VS Code / Studio Code Server add-on, Paseo opens directly
 - 🚀 **Native Ingress Experience**: Integrated directly into Home Assistant's UI without any VNC or desktop window manager overhead.
 - 📁 **Automations & Config Out of the Box**: Mounts `/config` as the primary workspace by default.
 - 🤖 **OmniRoute AI Integration**: Connects to OmniRoute with cascaded LLM models (`coding-cascade`, `fast-cascade`, `reasoning-latest`).
-- 🌐 **Remote Control & Multi-Agent**: Exposes an optional direct port (`6767`) to enable remote steering from your primary Oracle Cloud VM (`https://code.fabiseitz.de`), Hermes Telegram bot, or across Tailscale.
+- 🌐 **Remote Control & Multi-Agent**: Exposes an optional direct port (`6767`) to enable remote steering from a central orchestrator (e.g. `https://paseo.example.com`), Hermes Telegram bot, or across Tailscale.
 - 🛡️ **Full Local Control**: Runs locally on your hardware with first-party credentials and transparent agent diffs.
 
 ---
@@ -58,7 +58,7 @@ mcphub_api_key: ''
 mcphub_url: ''
 model: omniroute/coding-cascade
 omniroute_api_key: ''
-omniroute_url: https://omniroute.fabiseitz.de/v1
+omniroute_url: ''
 remote_access: true
 small_model: omniroute/fast-cascade
 workspace: /homeassistant

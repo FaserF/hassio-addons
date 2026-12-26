@@ -17,6 +17,8 @@ SHARED_GH_SH_SRC = REPO_ROOT / ".scripts" / "shared" / "faserf_github_api.sh"
 
 PYTHON_BASE_TARGETS = [
     REPO_ROOT / "media-hub" / "app" / "ha_addon_base",
+    REPO_ROOT / "nginx" / "ha_addon_base",
+    REPO_ROOT / "apache2" / "ha_addon_base",
 ]
 
 ADDON_UI_TARGETS = [

@@ -11,13 +11,13 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # App metadata (injected by CI)
 ARG BUILD_DATE="1970-01-01T00:00:00Z"
-ENV APP_VERSION="1.4.0"
+ENV APP_VERSION="1.5.1"
 ENV APP_NAME="Planka"
 ENV APP_SLUG="planka"
 ENV APP_UNSUPPORTED="false"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.5.0"
+ENV APP_VERSION="1.5.1"
 ENV APP_NAME="Planka"
 ENV APP_SLUG="planka"
 ENV APP_UNSUPPORTED="false"

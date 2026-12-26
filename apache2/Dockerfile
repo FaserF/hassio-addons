@@ -12,7 +12,7 @@ SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 
 # App metadata (injected by CI)
-ENV APP_VERSION="3.5.0"
+ENV APP_VERSION="3.5.1"
 ENV APP_NAME="Apache2"
 ENV APP_SLUG="apache2"
 ENV APP_UNSUPPORTED="false"
@@ -95,6 +95,7 @@ RUN mkdir /run/apache2 \
     mosquitto \
     mariadb-client \
     ffmpeg \
+    python3 \
     musl-locales \
     && rm -f /var/www/localhost/htdocs/index.html
 
@@ -108,6 +109,7 @@ RUN sed -i -r 's@Errorlog .*@Errorlog /dev/stderr@i' /etc/apache2/httpd.conf \
  && (adduser -S -G www-data www-data || true)
 
 # Copy data for add-on
+COPY ha_addon_base /usr/lib/python3/dist-packages/ha_addon_base
 COPY rootfs /
 COPY index.html /
 

@@ -1,5 +1,5 @@
 name: Planka
-version: 1.5.0
+version: 1.5.1
 slug: planka
 image: ghcr.io/faserf/hassio-addons-planka-{arch}
 description: The elegant open source project tracking tool

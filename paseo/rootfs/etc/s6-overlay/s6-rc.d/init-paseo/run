@@ -27,7 +27,7 @@ GITHUB_TOKEN_OPT=$(bashio::config 'github_token' || echo '')
 [ -z "${WORKSPACE}" ] && { [ -d "/homeassistant" ] && WORKSPACE="/homeassistant" || WORKSPACE="/config"; }
 [ -z "${MODEL}" ] && MODEL="omniroute/coding-cascade"
 [ -z "${SMALL_MODEL}" ] && SMALL_MODEL="omniroute/fast-cascade"
-[ -z "${OMNIROUTE_URL}" ] && OMNIROUTE_URL="https://omniroute.fabiseitz.de/v1"
+[ -z "${OMNIROUTE_URL}" ] && OMNIROUTE_URL="http://localhost:20128/v1"
 [ -z "${USER_MAX_MEM}" ] && USER_MAX_MEM=0
 [ -z "${CPU_PRIORITY}" ] && CPU_PRIORITY="low"
 

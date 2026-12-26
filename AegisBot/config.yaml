@@ -1,5 +1,5 @@
 name: AegisBot
-version: 0.8.2
+version: 0.8.3
 slug: aegisbot
 image: ghcr.io/faserf/hassio-addons-aegisbot-{arch}
 description: Professional Telegram Group Defender — PostgreSQL + pgvector, OmniRoute
@@ -9,7 +9,6 @@ arch:
 - aarch64
 - amd64
 init: false
-host_network: true
 ingress: true
 ingress_port: 8077
 ingress_stream: true
@@ -122,3 +121,4 @@ schema:
   aegis_node_role: list(primary|standby)?
 stage: experimental
 homeassistant_api: true
+hassio_api: true

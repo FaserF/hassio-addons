@@ -1,5 +1,5 @@
 name: ShieldDNS
-version: 2.6.2
+version: 2.6.3
 slug: shielddns
 description: DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI
 url: https://github.com/FaserF/hassio-addons/tree/master/ShieldDNS
@@ -30,8 +30,8 @@ options:
   oidc_client_id: ''
   oidc_client_secret: ''
   oidc_redirect_uri: ''
-  oidc_allowed_users: Fabian
-  oidc_user_mapping: fabian=Fabian
+  oidc_allowed_users: ''
+  oidc_user_mapping: ''
   dot_port: 853
   doh_port: 443
   database_type: sqlite

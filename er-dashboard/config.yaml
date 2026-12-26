@@ -1,5 +1,5 @@
 name: ER-Startseite (Dashboard)
-version: 1.5.0
+version: 1.5.1
 slug: er-dashboard
 image: ghcr.io/faserf/hassio-addons-er-dashboard-{arch}
 description: A modern, highly customizable dashboard with a neon aesthetic.
@@ -31,3 +31,4 @@ panel_icon: mdi:view-dashboard-variant
 ports:
   9123/tcp: 9123
 homeassistant_api: true
+hassio_api: true

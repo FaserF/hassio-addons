@@ -1,7 +1,7 @@
 configuration:
   omniroute_url:
     name: "OmniRoute URL"
-    description: "The base URL of your OmniRoute instance (e.g., https://omniroute.fabiseitz.de/v1)."
+    description: "The base URL of your OmniRoute instance (e.g., https://omniroute.example.com/v1)."
   omniroute_api_key:
     name: "OmniRoute API Key"
     description: "API key used to authenticate with your OmniRoute instance."
