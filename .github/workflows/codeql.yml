@@ -23,6 +23,6 @@ permissions:
 jobs:
   codeql:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft != true
-    uses: FaserF/repo-template/.github/workflows/reusable-codeql.yml@v8
+    uses: FaserF/repo-template/.github/workflows/reusable-codeql.yml@v10
     with:
       language: "python"
