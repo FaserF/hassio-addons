@@ -24,7 +24,6 @@
     "ci_matrix_detect.py": "8.10.0",
     "ci_matrix_paths.py": "8.10.0",
     "ci_test_db.py": "8.10.0",
-    "collect_stats.py": "8.10.0",
     "fleet_sweep.py": "8.10.0",
     "generate_changelog.py": "8.10.0",
     "generate_manifest.py": "8.10.0",

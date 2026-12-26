@@ -1,0 +1,5 @@
+{
+  "type": "ha_addon",
+  "multi_addon": true,
+  "out": "docs/assets/project_stats.json"
+}
