@@ -8,8 +8,8 @@
 
 ### 🐛 Bug Fixes
 
+- **antigravity-headless:** Run build-time npm with NODE_OPTIONS=--jitless to avoid QEMU arm64 SIGILL ([3a7ccf406](https://github.com/FaserF/hassio-addons/commit/3a7ccf406))
 - **antigravity-headless:** Replace 3 silent except: pass with debug logs ([276f873b7](https://github.com/FaserF/hassio-addons/commit/276f873b7))
-
 ## 1.6.1 (2026-12-25)
 
 ### ✨ New Features
