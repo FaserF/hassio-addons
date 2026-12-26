@@ -24,9 +24,11 @@ MOUNT_SUMMARY=""
 if [ -r /proc/self/mountinfo ]; then
 	MOUNT_SUMMARY=$(awk '
 		$5 == "/root/GitHub" || $5 == "/root/workspaces" || $5 == "/root/.gemini" ||
-		$5 == "/opt/antigravity-config" || $5 ~ /^\/(host|hostfs|mnt\/host|rootfs)$/ {
-			mode = ($6 ~ /(^|,)rw(,|$)/) ? "rw" : "ro"
-			printf "%s%s(%s)", (seen++ ? ", " : ""), $5, mode
+		$5 == "/opt/antigravity-config" || $5 ~ /^\/(host(\/(opt|etc|var|home|root))?$|hostfs$|mnt\/host$|rootfs$)/ {
+			if (!seen[$5]++) {
+				mode = ($6 ~ /(^|,)rw(,|$)/) ? "rw" : "ro"
+				printf "%s%s(%s)", (n++ ? ", " : ""), $5, mode
+			}
 		}
 	' /proc/self/mountinfo 2>/dev/null || true)
 fi

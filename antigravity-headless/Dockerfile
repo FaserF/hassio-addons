@@ -72,29 +72,60 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && curl -fsSL "https://github.com/home-assistant/cli/releases/download/4.32.0/ha_${YQ_ARCH}" -o /usr/local/bin/ha || true \
     && chmod +x /usr/local/bin/ha || true
 
-# Pre-install HA integration & add-on dev/test tools in isolated /opt/ha-dev-venv
-RUN python3 -m venv "${HA_DEV_VENV}" \
-    && "${HA_DEV_VENV}/bin/pip" install --no-cache-dir --upgrade pip \
-    && "${HA_DEV_VENV}/bin/pip" install --no-cache-dir \
-        ruff \
-        mypy \
-        basedpyright \
-        pytest \
-        pytest-asyncio \
-        pytest-cov \
-        pytest-homeassistant-custom-component \
-        pyyaml \
-        aiohttp \
-        voluptuous \
-        fastapi \
-        "uvicorn[standard]" \
-        pydantic \
-    && ("${HA_DEV_VENV}/bin/pip" install --no-cache-dir google-antigravity || true) \
+# Pre-install Python 3.15 (fallback 3.14) via uv and build isolated /opt/ha-dev-venv
+# Keeps Debian trixie system python3 intact for apt packages.
+ENV UV_PYTHON_INSTALL_DIR=/opt/uv-python \
+    PYTHON_PRIMARY_VERSION=3.15 \
+    PYTHON_FALLBACK_VERSION=3.14
+RUN (curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh) \
+    && (uv python install "${PYTHON_PRIMARY_VERSION}" "${PYTHON_FALLBACK_VERSION}" \
+        || uv python install "${PYTHON_FALLBACK_VERSION}") \
+    && PY_BIN="$(uv python find "${PYTHON_PRIMARY_VERSION}" 2>/dev/null || uv python find "${PYTHON_FALLBACK_VERSION}")" \
+    && echo "Building ${HA_DEV_VENV} with ${PY_BIN} ($("${PY_BIN}" --version))" \
+    && (uv venv --python "${PY_BIN}" --seed "${HA_DEV_VENV}" \
+        && uv pip install --python "${HA_DEV_VENV}/bin/python" --no-cache \
+            ruff \
+            mypy \
+            basedpyright \
+            pytest \
+            pytest-asyncio \
+            pytest-cov \
+            pytest-homeassistant-custom-component \
+            pyyaml \
+            aiohttp \
+            voluptuous \
+            fastapi \
+            "uvicorn[standard]" \
+            pydantic \
+        || (rm -rf "${HA_DEV_VENV}" \
+            && PY_FB="$(uv python find "${PYTHON_FALLBACK_VERSION}")" \
+            && echo "Fallback: building ${HA_DEV_VENV} with ${PY_FB}" \
+            && uv venv --python "${PY_FB}" --seed "${HA_DEV_VENV}" \
+            && uv pip install --python "${HA_DEV_VENV}/bin/python" --no-cache \
+                ruff \
+                mypy \
+                basedpyright \
+                pytest \
+                pytest-asyncio \
+                pytest-cov \
+                pytest-homeassistant-custom-component \
+                pyyaml \
+                aiohttp \
+                voluptuous \
+                fastapi \
+                "uvicorn[standard]" \
+                pydantic)) \
+    && (uv pip install --python "${HA_DEV_VENV}/bin/python" --no-cache google-antigravity || true) \
+    && ln -sf "${HA_DEV_VENV}/bin/python" /usr/local/bin/python \
+    && ln -sf "${HA_DEV_VENV}/bin/python" /usr/local/bin/python3 \
+    && (PY315="$(uv python find "${PYTHON_PRIMARY_VERSION}" 2>/dev/null)" && [ -n "${PY315}" ] && ln -sf "${PY315}" /usr/local/bin/python3.15 || true) \
+    && (PY314="$(uv python find "${PYTHON_FALLBACK_VERSION}" 2>/dev/null)" && [ -n "${PY314}" ] && ln -sf "${PY314}" /usr/local/bin/python3.14 || true) \
     && ln -sf "${HA_DEV_VENV}/bin/ruff" /usr/local/bin/ruff \
     && ln -sf "${HA_DEV_VENV}/bin/mypy" /usr/local/bin/mypy \
     && ln -sf "${HA_DEV_VENV}/bin/basedpyright" /usr/local/bin/basedpyright \
     && ln -sf "${HA_DEV_VENV}/bin/basedpyright" /usr/local/bin/pyright \
-    && ln -sf "${HA_DEV_VENV}/bin/pytest" /usr/local/bin/pytest
+    && ln -sf "${HA_DEV_VENV}/bin/pytest" /usr/local/bin/pytest \
+    && python3 --version
 
 # Non-interactive APT defaults
 RUN echo 'Dpkg::Options { "--force-confdef"; "--force-confold"; };' > /etc/apt/apt.conf.d/99noninteractive
