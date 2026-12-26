@@ -246,7 +246,12 @@ class ACPTransportMixin:
                     fut.set_exception(ConnectionError("ACP subprocess exited"))
             self._pending_requests.clear()
             if was_connected:
-                logger.warning("ACP subprocess exited unexpectedly")
+                proc = getattr(self, "_proc", None)
+                rc = proc.returncode if proc is not None else None
+                if rc in (0, -15, -2):
+                    logger.info("ACP subprocess stopped cleanly (rc=%s)", rc)
+                else:
+                    logger.warning("ACP subprocess exited unexpectedly (rc=%s)", rc)
                 await self._broadcast(
                     {
                         "type": "status",

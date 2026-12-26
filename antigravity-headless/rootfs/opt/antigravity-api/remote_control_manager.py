@@ -159,6 +159,24 @@ def restart_and_verify_remote_control(
 
     connected = False
     log_email = ""
+    if not active_email and not expected:
+        result = {
+            "ok": bool(start_ok),
+            "connected": False,
+            "verified_email": None,
+            "expected_email": None,
+            "last_restart_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+            "error": None if start_ok else (last_error or "restart_failed"),
+            "skipped_reason": "unauthenticated",
+        }
+        if start_ok:
+            logger.info("Remote-control restarted (skipping connected-log verification: unauthenticated)")
+        else:
+            logger.warning("Remote-control restart failed while unauthenticated: %s", result["error"])
+        with _STATE_LOCK:
+            _LAST_RC_HEALTH.update(result)
+        return result
+
     if start_ok:
         connected, log_email, poll_err = _poll_connection_log(
             cli_data_dir,

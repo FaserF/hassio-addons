@@ -264,8 +264,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                     lambda: switch_active_account(
                         str(
                             select_best_account(
-                                list((snap.get("accounts") or [])),
-                                dict((snap.get("account_quotas") or {})),
+                                list(snap.get("accounts") or []),
+                                dict(snap.get("account_quotas") or {}),
                                 snap.get("active_account"),
                             ).get("recommended")
                             or ""

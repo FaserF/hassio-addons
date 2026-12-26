@@ -99,7 +99,7 @@ def run_agy_usage_json(
     except ImportError:
         detect_cli_tos_error = None  # type: ignore[assignment]
     try:
-        with tempfile.TemporaryDirectory(prefix="agy_usage_") as tmp_home:
+        with tempfile.TemporaryDirectory(prefix="agy_usage_", ignore_cleanup_errors=True) as tmp_home:
             cli_dir = Path(tmp_home) / ".gemini" / "antigravity-cli"
             cli_dir.mkdir(parents=True, exist_ok=True)
             oauth_dst = cli_dir / "antigravity-oauth-token"

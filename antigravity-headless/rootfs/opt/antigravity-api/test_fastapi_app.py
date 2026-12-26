@@ -135,13 +135,13 @@ def test_present_account_normalization() -> None:
             "gemini_rem": 0.0,
             "gemini_weekly_rem": 0.0,
             "gemini_reset": "2026-12-20T12:00:00Z",
-            "gemini_weekly_reset": "2026-12-22T12:00:00Z",
+            "gemini_weekly_reset": "2027-12-22T12:00:00Z",
         }
     )
     assert exh_acc["status"] == "quota_exhausted"
     assert exh_acc["eligible"] is False
     assert exh_acc["gemini_reset"] is None
-    assert exh_acc["available_at"] == "2026-12-22T12:00:00Z"
+    assert exh_acc["available_at"] == "2027-12-22T12:00:00Z"
 
     ok_acc = _present_account(
         {
@@ -150,13 +150,13 @@ def test_present_account_normalization() -> None:
             "tos_status": "ok",
             "gemini_rem": 0.68,
             "gemini_weekly_rem": 0.68,
-            "gemini_reset": "2026-12-20T12:00:00Z",
-            "gemini_weekly_reset": "2026-12-26T12:00:00Z",
+            "gemini_reset": "2027-12-20T12:00:00Z",
+            "gemini_weekly_reset": "2027-12-26T12:00:00Z",
         }
     )
     assert ok_acc["status"] == "ok"
     assert ok_acc["eligible"] is True
-    assert ok_acc["gemini_reset"] == "2026-12-20T12:00:00Z"
+    assert ok_acc["gemini_reset"] == "2027-12-20T12:00:00Z"
     assert ok_acc["available_at"] is None
 
 

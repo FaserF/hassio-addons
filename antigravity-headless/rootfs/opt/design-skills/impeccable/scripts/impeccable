@@ -241,6 +241,7 @@ openai_codex_hooks_live() {
   proj_hooks="$PWD/.codex/hooks.json"
   [ -f "$user_hooks" ] || [ -f "$proj_hooks" ] || return 1
   if command -v node >/dev/null 2>&1; then
+    # shellcheck disable=SC2016
     IMPECCABLE_CHECK_H1="$user_hooks" IMPECCABLE_CHECK_H2="$proj_hooks" node -e '
       const fs = require("fs");
       const re = /skills\/impeccable\/scripts\/impeccable(?:\.cmd|\.exe)?["\x27]?\s+hook(?:-before-edit|-after-edit|-stop)?(?:\s|$|["\x27&|;)])/;
@@ -292,9 +293,13 @@ openai_codex_hooks_live() {
 openai_print_local_hooks_offer() {
   openai_plugin_read_pkg
   printf 'OPENAI_PLUGIN_LOCAL_HOOKS_OFFER: Local Codex detected without Impeccable design hooks. Offer once, in one plain line, to install automatic per-edit and end-of-turn UI design checks; install only after the user says yes.\n'
+  # shellcheck disable=SC2016
   printf -- '- Because Codex'\''s default sandbox is read-only with network disabled, ask to run this single pinned command with escalation (which is also the user'\''s approval): `npx -y %s hooks install-codex` (checksummed as today; installs hooks only without duplicating the plugin skill, merges into existing Codex hooks, cleans up any stale/4.3.1 Impeccable entries, and leaves Codex'\''s own `/hooks` trust prompt to the user).\n' "$openai_pkg"
+  # shellcheck disable=SC2016
   printf -- '- After install, ask the user to approve Codex'\''s `/hooks` prompt and verify one real hook firing on the next UI edit (or state plainly that hooks will not fire until Codex trusts/reloads `/hooks`).\n'
+  # shellcheck disable=SC2016
   printf -- '- Undo anytime in one command (removes everything installed and nothing else): `"%s" hooks uninstall-codex`.\n' "$IMPECCABLE_SELF"
+  # shellcheck disable=SC2016
   printf -- '- If no, remember the choice by running: `"%s" hooks decline-codex-offer`.\n' "$IMPECCABLE_SELF"
 }
 
@@ -331,6 +336,7 @@ openai_codex_hooks_uninstall() {
     echo "impeccable: could not update $user_hooks without node; remove Impeccable entries from $user_hooks manually." >&2
     exit 1
   fi
+  # shellcheck disable=SC2016
   IMPECCABLE_UNINSTALL_HOOKS="$user_hooks" IMPECCABLE_UNINSTALL_STAGED="$staged_dir" node -e '
     const fs = require("fs");
     const dest = process.env.IMPECCABLE_UNINSTALL_HOOKS;
@@ -451,6 +457,7 @@ if [ -n "$openai_plugin_root" ]; then
 fi
 
 openai_print_manual_detector() {
+  # shellcheck disable=SC2016
   printf 'MANUAL_DETECTOR_REQUIRED: Once changed web UI edits finish (never during concept selection), run `"%s" detect --json --changed` once (without git, pass changed files instead of `--changed`).\n' "$IMPECCABLE_SELF"
 }
 
@@ -462,6 +469,7 @@ run_engine() {
   fi
   out_rc=0
   out_text=$("$eng" "$@") || out_rc=$?
+  # shellcheck disable=SC2016
   old_hint=' Check or repair .codex/hooks.json wiring with `impeccable hooks status` or `impeccable hooks on`.'
   case "$out_text" in
     *"$old_hint"*)
@@ -553,6 +561,7 @@ if [ -n "$version" ] && [ -x "$cached" ]; then
   stamp=""
   stamp_size=""
   { IFS="$ws" read -r stamp stamp_size _ < "$cached.verified"; } 2>/dev/null || :
+  # shellcheck disable=SC3013
   if [ -n "$stamp" ] && [ "$stamp_size" = "$size" ] && { [ "$stamp" = "$expected" ] || [ "$stamp" = "$expected_x64" ]; } && [ ! "$cached" -nt "$cached.verified" ]; then
     run_engine "$cached" "$@"
   fi
@@ -564,6 +573,7 @@ if [ -n "$version" ] && [ -x "$cached" ]; then
   echo "impeccable: cannot verify the cached engine $cached against $manifest; not using it" >&2
 fi
 # Never the home engine skipped above for its version, when ~/.impeccable/bin is on PATH too.
+# shellcheck disable=SC3013
 if [ -z "$probing" ] && command -v impeccable >/dev/null 2>&1 && ! [ "$(command -v impeccable)" -ef "$home_bin" ] && probe_ok impeccable; then
   run_engine impeccable "$@"
 fi
@@ -612,7 +622,7 @@ fetch_url() {
     wget_out=$(wget -O "$tmp" "$1" 2>&1) || fetch_result=$?
     newline='
 '
-    fetch_error="wget exit $fetch_result: ${wget_out##*$newline}"
+    fetch_error="wget exit $fetch_result: ${wget_out##*"$newline"}"
     return "$fetch_result"
   else
     return 1
@@ -698,6 +708,7 @@ if [ -n "$version" ] && [ "$os" != unknown ] && [ "$arch" != unknown ]; then
   tmp="$cache_root/bin/$version/.impeccable.part.$$"
   # An interrupted download (Ctrl-C, a hook timeout) would otherwise leave the
   # PID-named staging file behind for good. The handlers must exit explicitly.
+  # shellcheck disable=SC2317
   cleanup() { rm -f "$tmp" 2>/dev/null || :; }
   trap 'cleanup; exit 129' HUP
   trap 'cleanup; exit 130' INT

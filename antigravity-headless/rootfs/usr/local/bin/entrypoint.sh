@@ -383,51 +383,10 @@ export SSH_MAP_KEYS="${SSH_MAP_KEYS_OPT:-false}"
 if [ -x /usr/local/bin/setup-ssh-config.sh ]; then
 	/usr/local/bin/setup-ssh-config.sh || log_warn "setup-ssh-config.sh failed"
 fi
-cat >>/etc/profile.d/antigravity-ha.sh <<EOF
-export HOME="/root"
-export AGY_GEMINI_DIR="${GEMINI_DIR}"
-export AGY_OAUTH_FILE="${GEMINI_DIR}/antigravity-cli/antigravity-oauth-token"
-export AGY_ACCOUNTS_DIR="${GEMINI_DIR}/antigravity-cli/accounts"
-export AGY_CLI_DATA_DIR="${GEMINI_DIR}/antigravity-cli"
-export AGY_AUTH_HOME="${AGY_AUTH_HOME_OPT:-${AGY_AUTH_HOME:-/data/agy-auth}}"
-export AGY_AUTH_NO_UPDATE_CHECK="1"
-export INFISICAL_URL="${INFISICAL_URL_OPT:-${INFISICAL_URL:-}}"
-export INFISICAL_TOKEN="${INFISICAL_TOKEN_OPT:-${INFISICAL_TOKEN:-}}"
-export INFISICAL_PROJECT_ID="${INFISICAL_PROJECT_ID_OPT:-${INFISICAL_PROJECT_ID:-}}"
-export INFISICAL_ENV="${INFISICAL_ENV_OPT:-${INFISICAL_ENV:-prod}}"
-export INFISICAL_AGY_KEY_SECRET_NAME="${INFISICAL_AGY_KEY_SECRET_NAME_OPT:-${INFISICAL_AGY_KEY_SECRET_NAME:-AGY_AUTH_ENCRYPTION_KEY}}"
-export AGY_USAGE_MONITOR_DIR="/usr/local/share/antigravity/usage-monitor"
-export AGY_USAGE_MONITOR_URL="http://127.0.0.1:7683"
-export AGY_BIN="/usr/local/bin/agy-bin"
-export OMNIROUTE_URL="${OMNIROUTE_URL}"
-export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY}"
-export FREE_ANTIGRAVITY_HOME="${FREE_ANTIGRAVITY_HOME:-}"
-EOF
 # shellcheck disable=SC1091
-[ -f /etc/profile.d/antigravity-ha.sh ] && source /etc/profile.d/antigravity-ha.sh
-
-if [ "${ENABLE_MODEL_BRIDGE}" = "true" ] && command -v python3 >/dev/null 2>&1 && [ -x /usr/local/bin/sync_omniroute_models.py ]; then
-	python3 /usr/local/bin/sync_omniroute_models.py >/dev/null 2>&1 || true
-fi
-if [ "${ENABLE_MODEL_BRIDGE}" = "true" ] && [ -x /usr/local/bin/free-antigravity-proxy.mjs ] && command -v node >/dev/null 2>&1; then
-	_fac_home=""
-	for _cand in "/tmp/.free-antigravity-runtime" "${FREE_ANTIGRAVITY_HOME:-}" "/config/free-antigravity" "/data/free-antigravity" "/root/.free-antigravity"; do
-		if [ -n "${_cand}" ] && [ -s "${_cand}/models.json" ] && jq -e '(.models | type == "array") and (.models | length > 0)' "${_cand}/models.json" >/dev/null 2>&1; then
-			_fac_home="${_cand}"
-			break
-		fi
-	done
-	if [ -n "${_fac_home}" ]; then
-		export FREE_ANTIGRAVITY_HOME="${_fac_home}"
-		(
-			while true; do
-				FREE_ANTIGRAVITY_HOME="${_fac_home}" AGY_BIN="/usr/local/bin/agy-bin" /usr/local/bin/free-antigravity-proxy.mjs --serve >/tmp/free-antigravity-proxy.log 2>&1 || true
-				sleep 2
-			done
-		) &
-		sleep 0.5
-	fi
-fi
+source /usr/local/bin/entrypoint-helpers.sh
+write_antigravity_profile_env "${GEMINI_DIR}"
+start_model_bridge_if_enabled
 
 AGY_REMOTE_NAME="${AGY_REMOTE_NAME:-}"
 if [ -z "${AGY_REMOTE_NAME}" ]; then
@@ -490,7 +449,7 @@ fi
 log_info "Antigravity Headless HA App started (FastAPI=:7681, log_level=${LOG_LEVEL}, mode=${EXEC_MODE_OPT}, terminal=${ENABLE_TERMINAL_OPT})"
 log_debug "HA Dev Tools: ruff, mypy, pytest, yamllint, shellcheck, ha-dev"
 export PORT=7681
-export PYTHONPATH="/opt/antigravity-api:/opt/antigravity-mobile:/usr/local/bin"
+export PYTHONPATH="/opt/antigravity-api:/opt/antigravity-mobile:/usr/local/bin:/usr/lib/python3/dist-packages"
 cd /opt/antigravity-api
 while [ "${STOPPING}" -eq 0 ]; do
 	"${python3_bin}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${UVICORN_LOG_LEVEL}" &

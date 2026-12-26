@@ -211,7 +211,7 @@ if [ -f "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" ] && command -v
 fi
 
 export PORT=7681
-export PYTHONPATH="/opt/antigravity-api:/opt/antigravity-mobile:/usr/local/bin"
+export PYTHONPATH="/opt/antigravity-api:/opt/antigravity-mobile:/usr/local/bin:/usr/lib/python3/dist-packages"
 if [ -n "${AGY_API_VENV:-}" ] && [ -x "${AGY_API_VENV}/bin/python" ]; then
 	PY_BIN="${AGY_API_VENV}/bin/python"
 elif [ -x /opt/agy-api-venv/bin/python ]; then
