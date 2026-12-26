@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.3.2-dev-20261224-1525-8cf0309 (2026-12-26)
+
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
+
+> 🚀 **Latest Edge Update Trigger:** **Auto-fix (prettier,markdownlint) + update project manifests** ([`cccaae2e2`](https://github.com/FaserF/hassio-addons/commit/cccaae2e2))
+
+### 🎨 UI / Translations
+
+- **ui:** Migrate addons to @faserf v10.0.0 tokens, remove legacy UI & duplicates ([8cf03097b](https://github.com/FaserF/hassio-addons/commit/8cf03097b))
+
 ## 3.3.1 (2026-12-24)
 
 > [!CAUTION]

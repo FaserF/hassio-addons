@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.5.1-dev-20261224-0236-cd462ca (2026-12-26)
+
+> 🚀 **Latest Edge Update Trigger:** **netboot-xyz: Move homeassistant_api below YAML document separator** ([`cd462cac1`](https://github.com/FaserF/hassio-addons/commit/cd462cac1))
+
+### ✨ New Features
+
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+
+### 🐛 Bug Fixes
+
+- **netboot-xyz:** Move homeassistant_api below YAML document separator ([cd462cac1](https://github.com/FaserF/hassio-addons/commit/cd462cac1))
+
+### 🔧 Maintenance
+
+- **deps:** Update ghcr.io/hassio-addons/base docker tag to v22 ([#1597](https://github.com/FaserF/hassio-addons/issues/1597)) ([7ac59f742](https://github.com/FaserF/hassio-addons/commit/7ac59f742))
+
 ## 2.5.0 (2026-12-17)
 
 - Manual release via Orchestrator

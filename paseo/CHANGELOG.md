@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.2-dev-20261225-0126-b23e997 (2026-12-26)
+
+> 🚀 **Latest Edge Update Trigger:** **paseo: Install opencode-ai package instead of @opencode/cli** ([`b23e997d4`](https://github.com/FaserF/hassio-addons/commit/b23e997d4))
+
+### ✨ New Features
+
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+
+### 🐛 Bug Fixes
+
+- **paseo:** Install opencode-ai package instead of @opencode/cli ([b23e997d4](https://github.com/FaserF/hassio-addons/commit/b23e997d4))
+- **paseo:** Add missing English translations for add-on options ([0203816d8](https://github.com/FaserF/hassio-addons/commit/0203816d8))
+- **paseo:** Add missing German translations for add-on options ([f42b759e4](https://github.com/FaserF/hassio-addons/commit/f42b759e4))
+- **paseo:** Add missing mcphub English translations ([d3710f4b8](https://github.com/FaserF/hassio-addons/commit/d3710f4b8))
+- **paseo:** Add missing German translations for MCP options ([d88dfb497](https://github.com/FaserF/hassio-addons/commit/d88dfb497))
+- **privacy:** Remove private tailnet IP/domain from paseo/rootfs/usr/local/lib/paseo/opencode_config.sh ([28c44e758](https://github.com/FaserF/hassio-addons/commit/28c44e758))
+
 ## 0.4.1 (2026-12-23)
 
 ### ✨ New Features

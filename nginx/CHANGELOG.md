@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.5.5-dev-20261224-1525-8cf0309 (2026-12-26)
+
+> 🚀 **Latest Edge Update Trigger:** **ui: Migrate addons to @faserf v10.0.0 tokens, remove legacy UI & duplicates** ([`8cf03097b`](https://github.com/FaserF/hassio-addons/commit/8cf03097b))
+
+### ✨ New Features
+
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+
+### 🐛 Bug Fixes
+
+- **update:** Sync bash version normalizer fix from repo-template ([9218cea18](https://github.com/FaserF/hassio-addons/commit/9218cea18))
+- **update:** Source-safe integration installer honouring HA_CONFIG_ROOT ([7f977c526](https://github.com/FaserF/hassio-addons/commit/7f977c526))
+- **nginx:** Replace invalid AppArmor flag mediate_delegation with mediate_deleted ([8cf40bff7](https://github.com/FaserF/hassio-addons/commit/8cf40bff7))
+
+### 🎨 UI / Translations
+
+- **ui:** Migrate addons to @faserf v10.0.0 tokens, remove legacy UI & duplicates ([8cf03097b](https://github.com/FaserF/hassio-addons/commit/8cf03097b))
+
+### ♻️ Code Improvements
+
+- **update:** Unify companion integration installer and release cache ([9e70ce66b](https://github.com/FaserF/hassio-addons/commit/9e70ce66b))
+
 ## 0.5.4 (2026-12-23)
 
 ### ✨ New Features

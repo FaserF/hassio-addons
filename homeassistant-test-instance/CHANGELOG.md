@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.2-dev-20261223-2358-3e4c9f6 (2026-12-26)
+
+> 🚀 **Latest Edge Update Trigger:** **Merge remote-tracking branch 'origin/master'** ([`3e4c9f6f6`](https://github.com/FaserF/hassio-addons/commit/3e4c9f6f6))
+
+### ✨ New Features
+
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+
+### 🐛 Bug Fixes
+
+- **privacy:** Remove private tailnet IP/domain from homeassistant-test-instance/rootfs/usr/local/lib/ha-dev/sync_from_prod.py ([06992d7f2](https://github.com/FaserF/hassio-addons/commit/06992d7f2))
+- **privacy:** Remove private tailnet IP/domain from homeassistant-test-instance/config.yaml ([99f30ac2d](https://github.com/FaserF/hassio-addons/commit/99f30ac2d))
+- **privacy:** Remove private tailnet IP/domain from homeassistant-test-instance/run.sh ([32f29c995](https://github.com/FaserF/hassio-addons/commit/32f29c995))
+
 ## 1.4.1 (2026-12-23)
 
 ### ✨ New Features

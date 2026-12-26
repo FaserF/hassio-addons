@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.6.2-dev-20261226-1623-b611006 (2026-12-26)
+
+> 🚀 **Latest Edge Update Trigger:** **antigravity-headless: Split oversized modules, fix SC1007, drop retired media-hub tests** ([`b6110062a`](https://github.com/FaserF/hassio-addons/commit/b6110062a))
+
+### ✨ New Features
+
+- **antigravity-headless:** Integrate faserf-agy-suite v1.6 guardrails & mission control API ([498359152](https://github.com/FaserF/hassio-addons/commit/498359152))
+- **antigravity-headless:** Install python 3.15 (3.14 fallback) and tighten /host mount summary ([31a4b996e](https://github.com/FaserF/hassio-addons/commit/31a4b996e))
+- **antigravity-headless:** Include openjdk-25-jdk-headless in container image ([22a6455dc](https://github.com/FaserF/hassio-addons/commit/22a6455dc))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Split oversized modules, fix SC1007, drop retired media-hub tests ([b6110062a](https://github.com/FaserF/hassio-addons/commit/b6110062a))
+- **antigravity-headless:** Report accurate self-host Docker topology in session_start hook ([72558f701](https://github.com/FaserF/hassio-addons/commit/72558f701))
+- **antigravity-headless:** Stop false-positive quota switches, enforce idle & lock guards on resume ([6ef506c8a](https://github.com/FaserF/hassio-addons/commit/6ef506c8a))
+
+### 📚 Documentation
+
+- **antigravity-headless:** Replace legacy agy-fleet plugin refs with faserf-agy-suite ([004453c39](https://github.com/FaserF/hassio-addons/commit/004453c39))
+
 ## 1.6.1 (2026-12-25)
 
 ### ✨ New Features

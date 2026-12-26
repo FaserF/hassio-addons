@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.3-dev-20261224-0254-fa78f05 (2026-12-26)
+
+> 🚀 **Latest Edge Update Trigger:** **Auto-fix (shfmt,ruff,prettier,markdownlint) + update project manifests** ([`32b314014`](https://github.com/FaserF/hassio-addons/commit/32b314014))
+
+### 🔧 Maintenance
+
+- **aegisbot:** Add en/de translations for aegis_node_role ([fa78f05b3](https://github.com/FaserF/hassio-addons/commit/fa78f05b3))
+
 ## 0.8.2 (2026-12-24)
 
 ### ✨ New Features

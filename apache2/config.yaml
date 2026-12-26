@@ -1,12 +1,11 @@
-name: Apache2
-version: 3.5.0
+name: Apache2 (Edge)
+version: 3.5.1-dev-20261224-1525-8cf0309
 slug: apache2
 description: Open Source Webserver with PHP and MariaDB.
 url: https://github.com/FaserF/hassio-addons/tree/master/apache2
 arch:
 - aarch64
 - amd64
-image: ghcr.io/faserf/hassio-addons-apache2-{arch}
 map:
 - ssl:rw
 - media:rw
@@ -58,8 +57,9 @@ schema:
     bypass_paths: str?
   github_token: password?
 ports:
-  80/tcp: 80
-  443/tcp: 8324
+  80/tcp: 10080
+  443/tcp: 18324
 ports_description:
   80/tcp: Web interface http
   443/tcp: SSL Web interface
+stage: experimental

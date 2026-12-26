@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.0.2-dev-20261223-2330-3c0cb84 (2026-12-26)
+
+> 🚀 **Latest Edge Update Trigger:** **Auto-fix (shfmt,ruff,prettier,markdownlint) + update project manifests** ([`dfb5b841d`](https://github.com/FaserF/hassio-addons/commit/dfb5b841d))
+
+### ✨ New Features
+
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+
 ## 4.0.1 (2026-12-23)
 
 ### ✨ New Features

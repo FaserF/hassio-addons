@@ -1,15 +1,14 @@
 homeassistant_api: true
-name: "Home Assistant Test Instance"
-version: "1.4.1"
+name: "Home Assistant Test Instance (Edge)"
+version: "1.4.2-dev-20261223-2358-3e4c9f6"
 slug: "ha_test_instance"
-image: ghcr.io/faserf/hassio-addons-ha_test_instance-{arch}
 description: "A standalone Home Assistant Core instance (beta-ready) with isolated prod-to-dev sync, MariaDB support, and dev control API."
 url: "https://github.com/home-assistant/home-assistant"
 arch:
   - aarch64
   - amd64
 ports:
-  8123/tcp: 8124
+  8123/tcp: 18124
   8125/tcp: null
 ports_description:
   8123/tcp: "Web interface"
@@ -113,3 +112,4 @@ schema:
   dev_branding_color: str?
   ip_ban_enabled: bool?
   login_attempts_threshold: int?
+stage: experimental

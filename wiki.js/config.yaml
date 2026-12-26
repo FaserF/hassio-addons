@@ -1,7 +1,6 @@
-name: Wiki.JS
-version: 4.0.1
+name: Wiki.JS (Edge)
+version: 4.0.2-dev-20261223-2330-3c0cb84
 slug: wiki.js
-image: ghcr.io/faserf/hassio-addons-wiki.js-{arch}
 description: The most powerful and extensible open source Wiki software (Wiki.js v3
   with PostgreSQL)
 url: https://github.com/FaserF/hassio-addons/tree/master/wiki.js
@@ -53,9 +52,10 @@ schema:
   reset_database_confirm: bool?
   github_token: password?
 ports:
-  3010/tcp: 3000
-  3443/tcp: 3443
+  3010/tcp: 13000
+  3443/tcp: 13443
 ports_description:
   3010/tcp: HTTP Entrance port (internal port 3010, external port 3000)
   3443/tcp: HTTPS/SSL Entrance port
 homeassistant_api: true
+stage: experimental

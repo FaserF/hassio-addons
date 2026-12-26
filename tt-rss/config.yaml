@@ -1,5 +1,5 @@
-name: Tiny Tiny RSS
-version: 1.4.0
+name: Tiny Tiny RSS (Edge)
+version: 1.4.1-dev-20261223-2330-3c0cb84
 slug: tt-rss
 description: A web-based news feed (RSS/Atom) reader and aggregator
 url: https://tt-rss.org
@@ -28,10 +28,10 @@ schema:
 init: false
 hassio_api: true
 ports:
-  8280/tcp: 8280
-  8281/tcp: 8281
+  8280/tcp: 18280
+  8281/tcp: 18281
 ingress: true
 ingress_port: 8280
 panel_icon: mdi:rss
-image: ghcr.io/faserf/hassio-addons-tt-rss-{arch}
 homeassistant_api: true
+stage: experimental

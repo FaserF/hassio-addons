@@ -1,12 +1,11 @@
-name: pterodactyl Panel Gameserver
-version: 1.4.0
+name: pterodactyl Panel Gameserver (Edge)
+version: 1.4.1-dev-20261223-2330-3c0cb84
 slug: pterodactyl_panel
 description: Open-Source Gameserver Management Panel
 url: https://github.com/FaserF/hassio-addons/tree/master/pterodactyl-panel
 arch:
 - aarch64
 - amd64
-image: ghcr.io/faserf/hassio-addons-pterodactyl_panel-{arch}
 services:
 - mysql:need
 map:
@@ -35,9 +34,10 @@ schema:
   reset_database_confirm: bool?
   github_token: password?
 ports:
-  443/tcp: 8448
-  80/tcp: 8085
+  443/tcp: 18448
+  80/tcp: 18085
 ports_description:
   80/tcp: Web interface http
   443/tcp: SSL Web interface
 homeassistant_api: true
+stage: experimental

@@ -1,7 +1,6 @@
-name: Trade Republic Session Keeper (Finance Hub Companion)
-version: 3.3.1
+name: Trade Republic Session Keeper (Finance Hub Companion) (Edge)
+version: 3.3.2-dev-20261224-1525-8cf0309
 slug: traderepublic
-image: ghcr.io/faserf/hassio-addons-traderepublic-{arch}
 description: Active 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub
   (standalone ha-traderepublic integration is obsolete).
 url: https://github.com/FaserF/ha-finance-hub
@@ -47,3 +46,4 @@ ingress: true
 ingress_port: 8095
 ingress_entry: /
 homeassistant_api: true
+stage: experimental

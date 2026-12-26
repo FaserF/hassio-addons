@@ -1,7 +1,6 @@
-name: Planka
-version: 1.5.0
+name: Planka (Edge)
+version: 1.5.1-dev-20261223-2330-3c0cb84
 slug: planka
-image: ghcr.io/faserf/hassio-addons-planka-{arch}
 description: The elegant open source project tracking tool
 url: https://github.com/plankanban/planka
 arch:
@@ -40,3 +39,4 @@ ports:
 ports_description:
   '1337': Web Interface
 homeassistant_api: true
+stage: experimental

@@ -1,7 +1,6 @@
-name: AegisBot
-version: 0.8.2
+name: AegisBot (Edge)
+version: 0.8.3-dev-20261224-0254-fa78f05
 slug: aegisbot
-image: ghcr.io/faserf/hassio-addons-aegisbot-{arch}
 description: Professional Telegram Group Defender — PostgreSQL + pgvector, OmniRoute
   AI Cascades, Automated Moderation, and Community Management.
 url: https://github.com/FaserF/AegisBot

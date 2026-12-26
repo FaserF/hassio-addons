@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.1-dev-20261221-0534-454277a (2026-12-26)
+
+> [!CAUTION]
+> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.
+> **AUTOMATIC MIGRATION:** Updating to this release will **AUTOMATICALLY** install the native replacement integration, migrate your existing configuration/data, register it in **Home Assistant Marketplace**, and stop this add-on.
+> Replacement repository: [https://github.com/FaserF/ha-gamesfree](https://github.com/FaserF/ha-gamesfree)
+
+> 🚀 **Latest Edge Update Trigger:** **Auto-fix (shfmt,ruff,prettier,markdownlint) + update project manifests** ([`bbe91ee8e`](https://github.com/FaserF/hassio-addons/commit/bbe91ee8e))
+
+### ✨ New Features
+
+- **addons:** Graduate 5 addons to stable, move epicgamesfree to .dev, sync v6.2 UI, fix whatsapp LID and antigravity cli_updater ([454277ac5](https://github.com/FaserF/hassio-addons/commit/454277ac5))
+
 ## 1.1.0 (2026-12-17)
 
 > [!CAUTION]
