@@ -8,6 +8,10 @@ is_authenticated() {
 	[ -s "${OAUTH_FILE}" ] && jq -e '.id_token_email // empty | length > 0' "${OAUTH_FILE}" >/dev/null 2>&1
 }
 
+is_rc_daemon_active() {
+	agy remote-control status 2>/dev/null | grep -qi "daemon status: active"
+}
+
 if ! is_authenticated; then
 	clear 2>/dev/null || true
 	cat <<'EOF'
@@ -36,7 +40,11 @@ EOF
 	if tmux has-session -t agy 2>/dev/null; then
 		if [ "${AUTO_RC}" = "true" ]; then
 			[ -n "${AGY_REMOTE_NAME:-}" ] && agy remote-control start --name "${AGY_REMOTE_NAME}" >/dev/null 2>&1 || true
-			tmux respawn-pane -k -t agy "agy --remote-control" || true
+			if is_rc_daemon_active; then
+				tmux respawn-pane -k -t agy "bash -l" || true
+			else
+				tmux respawn-pane -k -t agy "agy --remote-control" || true
+			fi
 		fi
 	fi
 fi
@@ -44,9 +52,13 @@ fi
 if ! tmux has-session -t agy 2>/dev/null; then
 	if [ "${AUTO_RC}" = "true" ]; then
 		[ -n "${AGY_REMOTE_NAME:-}" ] && agy remote-control start --name "${AGY_REMOTE_NAME}" >/dev/null 2>&1 || true
-		tmux new-session -d -s agy "agy --remote-control"
+		if is_rc_daemon_active; then
+			tmux new-session -d -s agy "bash -l"
+		else
+			tmux new-session -d -s agy "agy --remote-control"
+		fi
 	else
-		tmux new-session -d -s agy "bash"
+		tmux new-session -d -s agy "bash -l"
 	fi
 fi
 

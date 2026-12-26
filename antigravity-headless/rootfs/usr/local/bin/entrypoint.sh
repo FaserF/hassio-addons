@@ -413,8 +413,12 @@ fi
 export AGY_REMOTE_NAME
 
 if [ "${AUTO_RC}" = "true" ]; then
-	agy remote-control start --name "${AGY_REMOTE_NAME}" >/dev/null 2>&1 || true
-	tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
+	if agy remote-control start --name "${AGY_REMOTE_NAME}" >/dev/null 2>&1; then
+		# Keep tmux as a plain shell to avoid spawning an empty interactive TUI chat.
+		tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "bash -l"
+	else
+		tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
+	fi
 fi
 
 STOPPING=0

@@ -62,13 +62,20 @@ def record_ha_control_heartbeat() -> None:
     _AUTO_SWITCH_STATE["last_ha_control_ts"] = time.time()
 
 
-def record_local_switch(from_email: str | None, to_email: str, reason: str, decision: str) -> None:
+def record_local_switch(
+    from_email: str | None,
+    to_email: str,
+    reason: str,
+    decision: str,
+    resumed_chats_count: int = 0,
+) -> None:
     """Record outcome of a local or HA-triggered account switch for diagnostics."""
     _AUTO_SWITCH_STATE["last_switch_ts"] = time.time()
     _AUTO_SWITCH_STATE["last_switch_from"] = from_email
     _AUTO_SWITCH_STATE["last_switch_to"] = to_email
     _AUTO_SWITCH_STATE["last_switch_reason"] = reason
     _AUTO_SWITCH_STATE["last_decision"] = decision
+    _AUTO_SWITCH_STATE["last_switch_resumed_chats_count"] = int(resumed_chats_count)
 
 
 def get_auto_switch_diagnostics() -> dict[str, Any]:

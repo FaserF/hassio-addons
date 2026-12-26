@@ -85,6 +85,32 @@ def _poll_connection_log(
     return False, found_email, last_err or "timed_out_waiting_for_connected_log"
 
 
+def _prune_empty_conversations(cli_data_dir: Path) -> int:
+    """Prune non-live empty/orphan conversations created by restarts or switches."""
+    try:
+        from agy_watchdog import get_active_session_ids
+        from session_cleanup import CleanupConfig, run_cleanup
+
+        live_ids = get_active_session_ids(cli_data_dir)
+        cfg = CleanupConfig(
+            dry_run=False,
+            older_than_days=0,
+            delete_spam=False,
+            delete_empty=True,
+            delete_orphans=True,
+            delete_archived_repos=False,
+            empty_grace_minutes=0,
+            include_desktop_store=False,
+            ingest_to_pgvector=False,
+        )
+        report = run_cleanup(cli_data_dir, cfg, live_session_ids=live_ids)
+        deleted = report.get("deleted_count") if isinstance(report, dict) else 0
+        return int(deleted or 0)
+    except Exception as exc:
+        logger.debug("Empty conversation prune after restart skipped: %s", exc)
+        return 0
+
+
 def restart_and_verify_remote_control(
     name: str,
     *,
@@ -187,12 +213,16 @@ def restart_and_verify_remote_control(
         if not connected:
             last_error = poll_err
 
+    pruned_empty = 0
+    if start_ok and connected:
+        pruned_empty = _prune_empty_conversations(cli_data_dir)
     result = {
         "ok": bool(start_ok and connected),
         "connected": connected,
         "verified_email": log_email or active_email or None,
         "expected_email": expected or None,
         "last_restart_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+        "pruned_empty_chats": pruned_empty,
         "error": None if (start_ok and connected) else (last_error or "restart_failed"),
     }
     if result["ok"]:

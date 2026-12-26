@@ -30,6 +30,7 @@ _ALLOWED_KEYS = (
     "status",
     "reason",
     "source",
+    "resumed_chats_count",
 )
 _TOS_BAD = frozenset(
     {
@@ -119,6 +120,7 @@ def record_account_event(
     source: str = "local",
     ts: float | None = None,
     event_id: str | None = None,
+    resumed_chats_count: int | None = None,
 ) -> dict[str, Any]:
     """Append an account switch or auth event to the bounded local ring log."""
     node = node_id or os.environ.get("AGY_NODE") or os.environ.get("HOSTNAME") or "local"
@@ -135,6 +137,7 @@ def record_account_event(
             "status": status,
             "reason": reason,
             "source": source,
+            "resumed_chats_count": resumed_chats_count,
         }
     )
     with _LOCK:
