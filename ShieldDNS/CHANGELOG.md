@@ -31,6 +31,7 @@
 - **version:** Downgrade manual bump before automated release ([40cf9440d](https://github.com/FaserF/hassio-addons/commit/40cf9440d))
 - **deps:** Update ghcr.io/hassio-addons/base docker tag to v22 ([#1597](https://github.com/FaserF/hassio-addons/issues/1597)) ([7ac59f742](https://github.com/FaserF/hassio-addons/commit/7ac59f742))
 - **deps:** Update dependency faserf/shielddns to v1.13.17 ([#1586](https://github.com/FaserF/hassio-addons/issues/1586)) ([3e07df8ab](https://github.com/FaserF/hassio-addons/commit/3e07df8ab))
+
 ## 2.6.1 (2026-12-24)
 
 ### ✨ New Features
