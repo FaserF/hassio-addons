@@ -55,6 +55,8 @@ cpu_priority: low
 db_backend: auto
 enable_agx_relay: true
 enable_agy_suite: true
+enable_command_guard: true
+enable_compaction_watch: true
 enable_faserf_theme: true
 enable_fleet: true
 enable_ha_dev_instance: false
@@ -63,11 +65,14 @@ enable_ha_mcp: true
 enable_issue_reporter: false
 enable_model_bridge: false
 enable_offload: true
+enable_plugin_update_alerts: false
 enable_prompt_optimizer: false
 enable_safety_hooks: true
 enable_ssh_config_map: false
+enable_stop_gate: true
 enable_supervisor_helpers: true
 enable_terminal_tab: true
+enable_three_lens_review: true
 execution_mode: auto
 gemini_api_key: ''
 github_token: ''

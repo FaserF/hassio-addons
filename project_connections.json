@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-26T09:01:52.424051",
+  "timestamp": "2026-12-26T16:14:41.836130",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -164,6 +164,7 @@
           "antigravity-headless/rootfs/opt/antigravity-api/routers/hub_proxy.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/logs.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/mcp.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/routers/mission_control.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/quotanap.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/runtime.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/runtime_ws.py",
