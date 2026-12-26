@@ -20,6 +20,13 @@ mkdir -p /root/.gemini/config/plugins/apt-package-persistence/rules /root/worksp
 if [ ! -e /root/GitHub ]; then
 	ln -sfn /root/workspaces /root/GitHub
 fi
+if [ -d /home/ubuntu/GitHub ] && [ ! -L /home/ubuntu/GitHub ] && ! mountpoint -q /home/ubuntu/GitHub 2>/dev/null; then
+	rmdir /home/ubuntu/GitHub 2>/dev/null || true
+fi
+if [ ! -e /home/ubuntu/GitHub ]; then
+	mkdir -p /home/ubuntu
+	ln -sfn /root/GitHub /home/ubuntu/GitHub
+fi
 
 # Configure yuhuan-dev/antigravity-usage-monitor CLI statusLine
 UM_PANEL="/usr/local/share/antigravity/usage-monitor/sidecars/panel"
@@ -66,6 +73,9 @@ if [ ! -f /root/.gitconfig ]; then
 [safe]
 	directory = *
 EOF
+fi
+if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+	gh auth setup-git || echo "[entrypoint] Warning: gh auth setup-git failed"
 fi
 
 rm -f /var/run/crond.pid /run/crond.pid

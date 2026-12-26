@@ -171,6 +171,9 @@ cat <<'EOF' >/root/.gitconfig
 [safe]
 	directory = *
 EOF
+if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+	gh auth setup-git || log_warn "gh auth setup-git failed"
+fi
 
 # Configure yuhuan-dev/antigravity-usage-monitor CLI statusLine
 UM_PANEL="/usr/local/share/antigravity/usage-monitor/sidecars/panel"
