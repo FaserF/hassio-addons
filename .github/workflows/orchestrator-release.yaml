@@ -423,7 +423,12 @@ jobs:
           APP_NAME: ${{ matrix.App }}
           RELEASE_VERSION: ${{ steps.info_build.outputs.version }}
           SYNC_COUNTERPART: ${{ github.event.inputs.sync_counterpart != false }}
-        run: PYTHONPATH=scripts python3 scripts/release_sync.py --release-version "$RELEASE_VERSION" --app "$APP_NAME" --sync "$SYNC_COUNTERPART"
+        run: |
+          mkdir -p /tmp/tpl-sync
+          for f in release_sync.py repo_config.py; do
+            curl -fsSL --connect-timeout 10 --max-time 30 --retry 2 "https://raw.githubusercontent.com/FaserF/repo-template/v12/scripts/$f" -o "/tmp/tpl-sync/$f" || cp "scripts/$f" "/tmp/tpl-sync/$f"
+          done
+          PYTHONPATH=/tmp/tpl-sync:scripts python3 /tmp/tpl-sync/release_sync.py --release-version "$RELEASE_VERSION" --app "$APP_NAME" --sync "$SYNC_COUNTERPART"
       - name: 📢 Release Summary
         env:
           APP_NAME: ${{ matrix.App }}
