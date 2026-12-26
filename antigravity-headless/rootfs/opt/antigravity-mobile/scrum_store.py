@@ -60,7 +60,11 @@ class ScrumStore:
                 _db.init_mariadb_schema(self.sqlite_path, self.mariadb_config)
                 self.backend = "mariadb"
             except Exception as exc:
-                logger.warning("MariaDB init failed (%s); falling back to SQLite", exc)
+                mode = (os.environ.get("AGY_DB_BACKEND") or "auto").strip().lower()
+                if mode == "mariadb":
+                    logger.warning("MariaDB init failed (%s); falling back to SQLite", exc)
+                else:
+                    logger.info("MariaDB unavailable in auto mode (%s); using SQLite", exc)
                 self.mariadb_config = None
                 self.backend = "sqlite"
         if self.backend == "sqlite":

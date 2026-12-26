@@ -116,8 +116,9 @@ RUN (curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/
                 "uvicorn[standard]" \
                 pydantic)) \
     && (uv pip install --python "${HA_DEV_VENV}/bin/python" --no-cache google-antigravity || true) \
-    && ln -sf "${HA_DEV_VENV}/bin/python" /usr/local/bin/python \
-    && ln -sf "${HA_DEV_VENV}/bin/python" /usr/local/bin/python3 \
+    && printf '#!/bin/sh\nexec "%s/bin/python" "$@"\n' "${HA_DEV_VENV}" > /usr/local/bin/python \
+    && printf '#!/bin/sh\nexec "%s/bin/python" "$@"\n' "${HA_DEV_VENV}" > /usr/local/bin/python3 \
+    && chmod 0755 /usr/local/bin/python /usr/local/bin/python3 \
     && (PY315="$(uv python find "${PYTHON_PRIMARY_VERSION}" 2>/dev/null)" && [ -n "${PY315}" ] && ln -sf "${PY315}" /usr/local/bin/python3.15 || true) \
     && (PY314="$(uv python find "${PYTHON_FALLBACK_VERSION}" 2>/dev/null)" && [ -n "${PY314}" ] && ln -sf "${PY314}" /usr/local/bin/python3.14 || true) \
     && ln -sf "${HA_DEV_VENV}/bin/ruff" /usr/local/bin/ruff \
@@ -205,7 +206,7 @@ EOF
 COPY examples/free-antigravity /usr/local/share/antigravity/free-antigravity
 COPY ha_addon_base /usr/lib/python3/dist-packages/ha_addon_base
 COPY rootfs /
-RUN for sp in /usr/local/lib/python3.*/site-packages /opt/ha-dev-venv/lib/python3.*/site-packages; do \
+RUN for sp in /usr/local/lib/python3.*/site-packages /opt/ha-dev-venv/lib/python3.*/site-packages /opt/uv-python/*/lib/python3.*/site-packages; do \
         [ -d "${sp}" ] && printf '/usr/lib/python3/dist-packages\n/usr/local/bin\n' > "${sp}/ha-addon-base.pth" || true; \
     done
 RUN chmod a+x /usr/local/bin/* /opt/ha-agy-harness/hooks/*.sh /opt/ha-agy-harness/skills/ha-diagnostics/scripts/*.sh || true
