@@ -85,7 +85,8 @@ EOF
 		# HTTPS server block
 		cat >/etc/nginx/sites-enabled/default-ssl.conf <<EOF
 server {
-    listen 443 ssl http2;
+    listen 443 ssl;
+    http2 on;
     server_name ${website_name} _;
 
     root ${webrootdocker};

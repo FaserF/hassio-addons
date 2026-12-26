@@ -1,5 +1,5 @@
 name: NGINX
-version: 0.5.4
+version: 0.5.5
 slug: nginx
 description: Open Source Webserver with PHP and MariaDB (with optional OIDC SSO, Rclone
   Cloud Mount, and Media Stream Gateway).
@@ -28,6 +28,7 @@ discovery:
 options:
   document_root: /share/htdocs
   php_ini: default
+  php_enabled: true
   default_conf: default
   default_ssl_conf: default
   website_name: web.local
@@ -36,6 +37,7 @@ options:
   keyfile: privkey.pem
   log_level: notice
   init_commands: []
+  public_microcache_proxies: []
   stream_gateway:
     enabled: false
     port: 8097
@@ -83,6 +85,7 @@ options:
 schema:
   document_root: str
   php_ini: str
+  php_enabled: bool?
   default_conf: str
   default_ssl_conf: str
   website_name: str
@@ -94,6 +97,14 @@ schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)?
   init_commands:
   - str?
+  public_microcache_proxies:
+  - listen_port: port
+    upstream_url: url
+    server_name: str?
+    cache_ttl: str?
+    cache_size: str?
+    rate_limit_rps: int(1,1000)?
+    burst: int(1,500)?
   stream_gateway:
     enabled: bool?
     port: port?

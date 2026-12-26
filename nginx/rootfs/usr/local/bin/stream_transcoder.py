@@ -7,6 +7,7 @@ import json
 import os
 import shutil
 import subprocess
+import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, unquote, urlparse
@@ -17,6 +18,7 @@ UPSTREAM_BASE = os.environ.get("TRANSCODE_UPSTREAM", "http://127.0.0.1:8098").rs
 HWACCEL_MODE = os.environ.get("TRANSCODE_HWACCEL", "auto").strip().lower()
 ALLOWED_PREFIXES = ("tv/", "movies/", "anime-crunchyroll/")
 _VAAPI_READY: bool | None = None
+_TRANSCODE_SEMAPHORE = threading.BoundedSemaphore(2)
 
 
 def has_vaapi() -> bool:
@@ -117,59 +119,65 @@ class TranscodeHandler(BaseHTTPRequestHandler):
         if not src_url.startswith(("http://", "https://")) or any(ch.isspace() for ch in src_url):
             self.send_error(HTTPStatus.FORBIDDEN, "Invalid upstream URL")
             return
-        cmd = [
-            "ffmpeg",
-            "-hide_banner",
-            "-loglevel",
-            "error",
-            "-readrate",
-            "2.0",
-            "-readrate_initial_burst",
-            "10",
-            "-i",
-            src_url,
-            "-map",
-            "0:v:0",
-            "-map",
-            "0:a:0?",
-        ]
-        if has_vaapi():
-            cmd.extend(
-                [
-                    "-vaapi_device",
-                    "/dev/dri/renderD128",
-                    "-vf",
-                    "format=nv12,hwupload",
-                    "-c:v",
-                    "h264_vaapi",
-                    "-qp",
-                    "22",
-                ]
-            )
-        else:
-            cmd.extend(
-                ["-c:v", "libx264", "-preset", "ultrafast", "-crf", "22", "-pix_fmt", "yuv420p", "-threads", "4"]
-            )
-        cmd.extend(["-c:a", "aac", "-ac", "2", "-b:a", "192k", "-f", "matroska", "pipe:1"])
-
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        self.send_response(HTTPStatus.OK)
-        self.send_header("Content-Type", "video/x-matroska")
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("Connection", "close")
-        self.end_headers()
+        if not _TRANSCODE_SEMAPHORE.acquire(blocking=False):
+            self.send_error(HTTPStatus.SERVICE_UNAVAILABLE, "Max concurrent transcodes reached")
+            return
+        proc = None
         try:
-            assert proc.stdout is not None
-            shutil.copyfileobj(proc.stdout, self.wfile, length=65536)
-        except (BrokenPipeError, ConnectionResetError):
-            pass
+            cmd = [
+                "ffmpeg",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-readrate",
+                "2.0",
+                "-readrate_initial_burst",
+                "10",
+                "-i",
+                src_url,
+                "-map",
+                "0:v:0",
+                "-map",
+                "0:a:0?",
+            ]
+            if has_vaapi():
+                cmd.extend(
+                    [
+                        "-vaapi_device",
+                        "/dev/dri/renderD128",
+                        "-vf",
+                        "format=nv12,hwupload",
+                        "-c:v",
+                        "h264_vaapi",
+                        "-qp",
+                        "22",
+                    ]
+                )
+            else:
+                cmd.extend(
+                    ["-c:v", "libx264", "-preset", "ultrafast", "-crf", "22", "-pix_fmt", "yuv420p", "-threads", "4"]
+                )
+            cmd.extend(["-c:a", "aac", "-ac", "2", "-b:a", "192k", "-f", "matroska", "pipe:1"])
+
+            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "video/x-matroska")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            try:
+                assert proc.stdout is not None
+                shutil.copyfileobj(proc.stdout, self.wfile, length=65536)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
         finally:
-            if proc.poll() is None:
+            if proc is not None and proc.poll() is None:
                 proc.kill()
                 try:
                     proc.wait(timeout=3)
                 except subprocess.TimeoutExpired:
                     pass
+            _TRANSCODE_SEMAPHORE.release()
 
 
 def main() -> int:

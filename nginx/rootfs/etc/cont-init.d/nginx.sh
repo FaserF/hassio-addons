@@ -91,6 +91,7 @@ nginx_configure_sites
 nginx_configure_php_fpm_and_fastcgi
 nginx_configure_stream_gateway
 nginx_configure_oauth2_proxy
+nginx_configure_public_microcache_proxies
 
 # Remove legacy wealth_ui artifacts if present
 rm -rf /var/www/wealth-ui /etc/nginx/snippets/wealth_ui.conf /etc/nginx/sites-enabled/wealth_ui_server.conf

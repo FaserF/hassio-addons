@@ -13,7 +13,7 @@ SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 ARG PHP_VERSION="8.5"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="0.5.4"
+ENV APP_VERSION="0.5.5"
 ENV APP_NAME="NGINX"
 ENV APP_SLUG="nginx"
 ENV APP_UNSUPPORTED="false"
@@ -99,6 +99,7 @@ RUN sed -i 's|access_log /var/log/nginx/access.log;|access_log /dev/stdout;|g' /
  && (adduser -S -G www-data www-data || true)
 
 # Copy data for add-on
+COPY ha_addon_base /usr/lib/python3/dist-packages/ha_addon_base
 COPY rootfs /
 COPY index.html /
 
@@ -107,7 +108,7 @@ RUN grep -qxF "user_allow_other" /etc/fuse.conf 2>/dev/null || echo "user_allow_
     chmod +x /etc/cont-init.d/nginx.sh /etc/services.d/*/run /usr/bin/webserver_app_integration.sh /usr/local/bin/setup_cloud_mount.sh
 
 # Health check
-HEALTHCHECK --interval=60s --timeout=15s --retries=3 CMD ["/bin/sh", "-c", "curl --fail http://127.0.0.1:80 || exit 1"]
+HEALTHCHECK --interval=60s --timeout=15s --retries=3 CMD ["/bin/sh", "-c", "curl --fail --max-time 10 http://127.0.0.1:8080/nginx_status || exit 1"]
 
 # Labels
 LABEL org.opencontainers.image.title="NGINX"

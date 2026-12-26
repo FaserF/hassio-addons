@@ -197,3 +197,106 @@ EOF
 		rm -f /etc/nginx/snippets/oauth2_proxy.conf
 	fi
 }
+
+nginx_configure_public_microcache_proxies() {
+	local conf="/etc/nginx/sites-enabled/public_microcache.conf"
+	local count
+	count=$(bashio::config 'public_microcache_proxies | length' 2>/dev/null || echo "0")
+	if [ -z "${count}" ] || [ "${count}" = "null" ] || [ "${count}" -eq 0 ] 2>/dev/null; then
+		rm -f "${conf}"
+		return 0
+	fi
+
+	bashio::log.info "Configuring ${count} public micro-cache reverse proxy site(s)..."
+	mkdir -p /etc/nginx/sites-enabled /tmp/nginx_microcache
+	chown -R www-data:www-data /tmp/nginx_microcache 2>/dev/null || true
+
+	cat >"${conf}" <<'EOF'
+# Declarative public micro-cache reverse proxies (auto-generated)
+gzip on;
+gzip_vary on;
+gzip_proxied any;
+gzip_min_length 256;
+gzip_types text/plain text/css text/javascript application/javascript application/json image/svg+xml;
+
+# Restore client IP from Cloudflare edge
+set_real_ip_from 173.245.48.0/20;
+set_real_ip_from 103.21.244.0/22;
+set_real_ip_from 103.22.200.0/22;
+set_real_ip_from 103.31.4.0/22;
+set_real_ip_from 141.101.64.0/18;
+set_real_ip_from 108.162.192.0/18;
+set_real_ip_from 190.93.240.0/20;
+set_real_ip_from 188.114.96.0/20;
+set_real_ip_from 197.234.240.0/22;
+set_real_ip_from 198.41.128.0/17;
+set_real_ip_from 162.158.0.0/15;
+set_real_ip_from 104.16.0.0/13;
+set_real_ip_from 104.24.0.0/14;
+set_real_ip_from 172.64.0.0/13;
+set_real_ip_from 131.0.72.0/22;
+set_real_ip_from 2400:cb00::/32;
+set_real_ip_from 2606:4700::/32;
+set_real_ip_from 2803:f800::/32;
+set_real_ip_from 2405:b500::/32;
+set_real_ip_from 2405:8100::/32;
+set_real_ip_from 2a06:98c0::/29;
+set_real_ip_from 2c0f:f248::/32;
+set_real_ip_from 127.0.0.1;
+set_real_ip_from 172.30.0.0/16;
+real_ip_header CF-Connecting-IP;
+real_ip_recursive on;
+EOF
+
+	local idx
+	for ((idx = 0; idx < count; idx++)); do
+		local listen_port upstream_url server_name cache_ttl cache_size rate_limit_rps burst zone
+		listen_port=$(bashio::config "public_microcache_proxies[${idx}].listen_port")
+		upstream_url=$(bashio::config "public_microcache_proxies[${idx}].upstream_url")
+		server_name=$(bashio::config "public_microcache_proxies[${idx}].server_name" "_")
+		cache_ttl=$(bashio::config "public_microcache_proxies[${idx}].cache_ttl" "20s")
+		cache_size=$(bashio::config "public_microcache_proxies[${idx}].cache_size" "64m")
+		rate_limit_rps=$(bashio::config "public_microcache_proxies[${idx}].rate_limit_rps" "10")
+		burst=$(bashio::config "public_microcache_proxies[${idx}].burst" "20")
+		[ -z "${server_name}" ] || [ "${server_name}" = "null" ] && server_name="_"
+		[ -z "${cache_ttl}" ] || [ "${cache_ttl}" = "null" ] && cache_ttl="20s"
+		[ -z "${cache_size}" ] || [ "${cache_size}" = "null" ] && cache_size="64m"
+		[ -z "${rate_limit_rps}" ] || [ "${rate_limit_rps}" = "null" ] && rate_limit_rps="10"
+		[ -z "${burst}" ] || [ "${burst}" = "null" ] && burst="20"
+		zone="microcache_${idx}"
+
+		cat >>"${conf}" <<EOF
+
+proxy_cache_path /tmp/nginx_microcache/${zone} levels=1:2 keys_zone=${zone}:10m max_size=${cache_size} inactive=10m use_temp_path=off;
+limit_req_zone \$binary_remote_addr zone=${zone}_rl:10m rate=${rate_limit_rps}r/s;
+
+server {
+    listen 127.0.0.1:${listen_port};
+    server_name ${server_name};
+
+    location / {
+        limit_req zone=${zone}_rl burst=${burst} nodelay;
+        limit_req_status 429;
+
+        proxy_pass ${upstream_url};
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+
+        proxy_cache ${zone};
+        proxy_cache_key "\$scheme\$request_method\$host\$request_uri";
+        proxy_cache_valid 200 ${cache_ttl};
+        proxy_cache_valid 301 302 10s;
+        proxy_cache_lock on;
+        proxy_cache_lock_timeout 10s;
+        proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+        proxy_cache_background_update on;
+        add_header X-Cache-Status \$upstream_cache_status always;
+    }
+}
+EOF
+	done
+}

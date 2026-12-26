@@ -56,6 +56,11 @@ fi
 mkdir -p /etc/nginx/snippets
 cat >"${HEALTH_SNIPPET}" <<'EOF'
 location = /mount-health {
+    allow 127.0.0.1;
+    allow 172.30.0.0/16;
+    allow 10.0.0.0/8;
+    allow 192.168.0.0/16;
+    deny all;
     proxy_pass http://127.0.0.1:5576/vfs/stats;
     proxy_method POST;
     proxy_set_header Content-Type "application/json";
