@@ -21,7 +21,7 @@
 | `custom_fork_image`             | Optional custom fork container image reference (applied via `build.yaml` on rebuild).                        |
 | `database_url`                  | Optional PostgreSQL or MariaDB/MySQL URL (`DATABASE_URL`). Leave empty for SQLite.                           |
 | `key_connector_enabled`         | Enable Key Connector support (`KEY_CONNECTOR_ENABLED=true`).                                                 |
-| `key_connector_url`             | Public HTTPS URL of your **Vaultwarden Key Connector** app (e.g., `https://key-connector.example.com`).    |
+| `key_connector_url`             | Public HTTPS URL of your **Vaultwarden Key Connector** app (e.g., `https://key-connector.example.com`).      |
 | `key_connector_org_name`        | Organization name shown on the client Key Connector confirmation screen.                                     |
 | `key_connector_exempt_admins`   | Exempt org owners/admins from Key Connector (default `true`; set `false` to test admin enrollment).          |
 | `env_vars`                      | Optional list of `KEY=VALUE` environment variables passed to Vaultwarden.                                    |

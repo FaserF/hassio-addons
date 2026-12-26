@@ -4,7 +4,7 @@
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_ShieldDNS)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-2.6.2-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-shielddns)
+[![Docker Image](https://img.shields.io/badge/docker-2.6.3-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-shielddns)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
 > DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI
@@ -108,14 +108,14 @@ dot_port: 853
 github_token: ''
 keyfile: privkey.pem
 log_level: info
-oidc_allowed_users: Fabian
+oidc_allowed_users: ''
 oidc_client_id: ''
 oidc_client_secret: ''
 oidc_force_sso: true
 oidc_issuer_url: ''
 oidc_provider_name: Home Assistant SSO
 oidc_redirect_uri: ''
-oidc_user_mapping: fabian=Fabian
+oidc_user_mapping: ''
 ui_auth_mode: oidc
 vault_key: ''
 ```
