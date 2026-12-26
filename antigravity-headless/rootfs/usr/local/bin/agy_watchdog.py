@@ -436,7 +436,9 @@ def start_watchdog(
                             remote_name = os.environ.get("AGY_REMOTE_NAME", "").strip()
                             started_daemon = False
                             if agy_bin and remote_name:
-                                LOG.warning("Watchdog: remote-control daemon inactive; restarting daemon (%s)", remote_name)
+                                LOG.warning(
+                                    "Watchdog: remote-control daemon inactive; restarting daemon (%s)", remote_name
+                                )
                                 rs = subprocess.run(
                                     [agy_bin, "remote-control", "start", "--name", remote_name],
                                     capture_output=True,
