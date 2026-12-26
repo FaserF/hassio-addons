@@ -9,6 +9,7 @@
 ### 🐛 Bug Fixes
 
 - **antigravity-headless:** Replace 3 silent except: pass with debug logs ([276f873b7](https://github.com/FaserF/hassio-addons/commit/276f873b7))
+
 ## 1.6.1 (2026-12-25)
 
 ### ✨ New Features
