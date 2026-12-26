@@ -158,16 +158,16 @@ ENV AGY_AUTH_HOME="/data/agy-auth" \
 RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/* \
-    && npm install -g "@fikrilal/agy-auth@${AGY_AUTH_VERSION}" "free-antigravity-cli@${FREE_ANTIGRAVITY_CLI_VERSION}" markdownlint-cli2 prettier eslint \
-    && npm cache clean --force \
-    && agy-auth version --json >/dev/null
+    && NODE_OPTIONS="--jitless" npm install -g "@fikrilal/agy-auth@${AGY_AUTH_VERSION}" "free-antigravity-cli@${FREE_ANTIGRAVITY_CLI_VERSION}" markdownlint-cli2 prettier eslint \
+    && NODE_OPTIONS="--jitless" npm cache clean --force \
+    && NODE_OPTIONS="--jitless" agy-auth version --json >/dev/null
 
 # Pre-install yuhuan-dev/antigravity-usage-monitor (unmodified upstream clone for easy updates)
 ARG USAGE_MONITOR_REF="main"
 RUN git clone --depth 1 --branch "${USAGE_MONITOR_REF}" https://github.com/yuhuan-dev/antigravity-usage-monitor.git /usr/local/share/antigravity/usage-monitor \
     && rm -rf /usr/local/share/antigravity/usage-monitor/.git \
     && if [ -f /usr/local/share/antigravity/usage-monitor/package.json ]; then \
-         (cd /usr/local/share/antigravity/usage-monitor && (npm ci --omit=dev || npm install --omit=dev) && (npm run build || true) && npm cache clean --force); \
+         (cd /usr/local/share/antigravity/usage-monitor && NODE_OPTIONS="--jitless" sh -c '(npm ci --omit=dev || npm install --omit=dev) && (npm run build || true) && npm cache clean --force'); \
        fi
 
 # Pin version for Renovate custom tracking
