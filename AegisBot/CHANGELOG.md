@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.3 (2026-12-26)
+
+### 🐛 Bug Fixes
+
+- **fleet:** Fix supervisor URLs, add hassio_api/boot_loop_lock, scrub private URLs, tighten privileges ([0b333704b](https://github.com/FaserF/hassio-addons/commit/0b333704b))
+
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([a115cb5c7](https://github.com/FaserF/hassio-addons/commit/a115cb5c7))
+- **aegisbot:** Add en/de translations for aegis_node_role ([fa78f05b3](https://github.com/FaserF/hassio-addons/commit/fa78f05b3))
+
 ## 0.8.2 (2026-12-24)
 
 ### ✨ New Features
