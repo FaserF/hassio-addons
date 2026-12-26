@@ -180,7 +180,7 @@ jobs:
       group: release-${{ matrix.App }}
       cancel-in-progress: true
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     continue-on-error: ${{ matrix.App == 'solumati' }}
     strategy:
       fail-fast: false

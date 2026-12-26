@@ -1,41 +1,10 @@
 {
   "models": [
     {
-      "name": "models/omniroute-auto-smart",
-      "displayName": "OmniRoute Auto Smart",
-      "provider": "custom",
-      "apiKey": "${OMNIROUTE_API_KEY}",
-      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-      "externalModelName": "auto/smart"
-    },
-    {
-      "name": "models/omniroute-auto-coding",
-      "displayName": "OmniRoute Auto Coding",
-      "provider": "custom",
-      "apiKey": "${OMNIROUTE_API_KEY}",
-      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-      "externalModelName": "auto/coding"
-    },
-    {
-      "name": "models/omniroute-auto-fast",
-      "displayName": "OmniRoute Auto Fast",
-      "provider": "custom",
-      "apiKey": "${OMNIROUTE_API_KEY}",
-      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-      "externalModelName": "auto/fast"
-    },
-    {
-      "name": "models/local-qwen4",
-      "displayName": "Local Qwen4",
-      "provider": "custom",
-      "apiKey": "${OMNIROUTE_API_KEY}",
-      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-      "externalModelName": "local/qwen4"
-    },
-    {
       "name": "models/agx-gemini-4-carbon-max",
       "displayName": "AGX Gemini 4 Carbon (Max)",
       "provider": "custom",
+      "tier": "agx",
       "apiKey": "${AGX_API_KEY}",
       "apiUrl": "${AGX_URL}/v1/chat/completions",
       "externalModelName": "gemini-4-carbon-max"
@@ -44,6 +13,7 @@
       "name": "models/agx-gemini-4-neon-xhigh",
       "displayName": "AGX Gemini 4 Neon (Extra High)",
       "provider": "custom",
+      "tier": "agx",
       "apiKey": "${AGX_API_KEY}",
       "apiUrl": "${AGX_URL}/v1/chat/completions",
       "externalModelName": "gemini-4-neon-xhigh"
@@ -52,9 +22,47 @@
       "name": "models/agx-gemini-4-hydrogen",
       "displayName": "AGX Gemini 4 Hydrogen (Fast)",
       "provider": "custom",
+      "tier": "agx",
       "apiKey": "${AGX_API_KEY}",
       "apiUrl": "${AGX_URL}/v1/chat/completions",
       "externalModelName": "gemini-4-hydrogen"
+    },
+    {
+      "name": "models/omniroute-auto-smart",
+      "displayName": "OmniRoute Auto Smart",
+      "provider": "custom",
+      "tier": "omniroute",
+      "apiKey": "${OMNIROUTE_API_KEY}",
+      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+      "externalModelName": "auto/smart"
+    },
+    {
+      "name": "models/omniroute-auto-coding",
+      "displayName": "OmniRoute Auto Coding",
+      "provider": "custom",
+      "tier": "omniroute",
+      "apiKey": "${OMNIROUTE_API_KEY}",
+      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+      "externalModelName": "auto/coding"
+    },
+    {
+      "name": "models/omniroute-auto-fast",
+      "displayName": "OmniRoute Auto Fast",
+      "provider": "custom",
+      "tier": "omniroute",
+      "apiKey": "${OMNIROUTE_API_KEY}",
+      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+      "externalModelName": "auto/fast"
+    },
+    {
+      "name": "models/local-qwen4",
+      "displayName": "Local Qwen4",
+      "provider": "custom",
+      "tier": "local",
+      "wakeOnDemand": true,
+      "apiKey": "${OMNIROUTE_API_KEY}",
+      "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+      "externalModelName": "local/qwen4"
     }
   ]
 }

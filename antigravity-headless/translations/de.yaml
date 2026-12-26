@@ -161,6 +161,21 @@ configuration:
   oidc_seamless_sso:
     name: Nahtloses OIDC-SSO
     description: Leitet nicht angemeldete Benutzer automatisch zum OIDC-Anbieter weiter.
+  local_qwen_health_url:
+    name: Local Qwen Health-URL
+    description: Optionaler OpenAI-kompatibler Health- oder /models-Endpunkt fuer den lokalen Qwen-Worker.
+  local_qwen_wake_timeout_s:
+    name: Local Qwen Wake-Timeout (Sekunden)
+    description: Maximale Wartezeit, bis der lokale Qwen-Worker nach dem Aufwecken erreichbar ist.
+  local_qwen_wake_token:
+    name: Local Qwen Wake-Token
+    description: Optionales Bearer-Token fuer Wake- und Health-Anfragen an den lokalen Qwen-Worker.
+  local_qwen_wake_url:
+    name: Local Qwen Wake-URL
+    description: Optionaler Webhook- oder HTTP-POST-Endpunkt zum Aufwecken des lokalen Qwen-Workers bei Bedarf.
+  provider_probe_interval_s:
+    name: Provider-Pruefintervall (Sekunden)
+    description: Intervall zwischen Hintergrund-Gesundheitspruefungen fuer AGX, OmniRoute und Local Qwen.
   omniroute_api_key:
     name: OmniRoute-API-Key
     description: API-Key fuer die Authentifizierung an OmniRoute.

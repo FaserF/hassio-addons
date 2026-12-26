@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Auto-provision and sync OmniRoute custom models for free-antigravity-cli."""
+"""Auto-provision, sort, sanitize, and health-probe custom models for free-antigravity-cli."""
 
 from __future__ import annotations
 
@@ -8,8 +8,10 @@ import logging
 import os
 import re
 import shutil
+import time
 import urllib.error
 import urllib.request
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -20,39 +22,17 @@ TEMPLATE_DIR = Path(os.environ.get("FREE_ANTIGRAVITY_TEMPLATE_DIR", "/usr/local/
 RUNTIME_DIR = Path("/tmp/.free-antigravity-runtime")
 
 FALLBACK_MODELS: list[dict[str, Any]] = [
-    {
-        "name": "models/omniroute-auto-smart",
-        "displayName": "OmniRoute Auto Smart",
-        "provider": "custom",
-        "apiKey": "${OMNIROUTE_API_KEY}",
-        "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-        "externalModelName": "auto/smart",
-    },
-    {
-        "name": "models/omniroute-auto-coding",
-        "displayName": "OmniRoute Auto Coding",
-        "provider": "custom",
-        "apiKey": "${OMNIROUTE_API_KEY}",
-        "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-        "externalModelName": "auto/coding",
-    },
-    {
-        "name": "models/omniroute-auto-fast",
-        "displayName": "OmniRoute Auto Fast",
-        "provider": "custom",
-        "apiKey": "${OMNIROUTE_API_KEY}",
-        "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-        "externalModelName": "auto/fast",
-    },
-    {
-        "name": "models/local-qwen4",
-        "displayName": "Local Qwen4",
-        "provider": "custom",
-        "apiKey": "${OMNIROUTE_API_KEY}",
-        "apiUrl": "${OMNIROUTE_URL}/chat/completions",
-        "externalModelName": "local/qwen4",
-    },
+    {"name": "models/agx-gemini-4-carbon-max", "displayName": "AGX Gemini 4 Carbon (Max)", "provider": "custom", "tier": "agx", "apiKey": "${AGX_API_KEY}", "apiUrl": "${AGX_URL}/v1/chat/completions", "externalModelName": "gemini-4-carbon-max"},
+    {"name": "models/agx-gemini-4-neon-xhigh", "displayName": "AGX Gemini 4 Neon (Extra High)", "provider": "custom", "tier": "agx", "apiKey": "${AGX_API_KEY}", "apiUrl": "${AGX_URL}/v1/chat/completions", "externalModelName": "gemini-4-neon-xhigh"},
+    {"name": "models/agx-gemini-4-hydrogen", "displayName": "AGX Gemini 4 Hydrogen (Fast)", "provider": "custom", "tier": "agx", "apiKey": "${AGX_API_KEY}", "apiUrl": "${AGX_URL}/v1/chat/completions", "externalModelName": "gemini-4-hydrogen"},
+    {"name": "models/omniroute-auto-smart", "displayName": "OmniRoute Auto Smart", "provider": "custom", "tier": "omniroute", "apiKey": "${OMNIROUTE_API_KEY}", "apiUrl": "${OMNIROUTE_URL}/chat/completions", "externalModelName": "auto/smart"},
+    {"name": "models/omniroute-auto-coding", "displayName": "OmniRoute Auto Coding", "provider": "custom", "tier": "omniroute", "apiKey": "${OMNIROUTE_API_KEY}", "apiUrl": "${OMNIROUTE_URL}/chat/completions", "externalModelName": "auto/coding"},
+    {"name": "models/omniroute-auto-fast", "displayName": "OmniRoute Auto Fast", "provider": "custom", "tier": "omniroute", "apiKey": "${OMNIROUTE_API_KEY}", "apiUrl": "${OMNIROUTE_URL}/chat/completions", "externalModelName": "auto/fast"},
+    {"name": "models/local-qwen4", "displayName": "Local Qwen4", "provider": "custom", "tier": "local", "wakeOnDemand": True, "apiKey": "${OMNIROUTE_API_KEY}", "apiUrl": "${OMNIROUTE_URL}/chat/completions", "externalModelName": "local/qwen4"},
 ]
+
+_TIER_ORDER = {"agx": 10, "omniroute": 20, "local": 30, "other": 40}
+_RAW_ID_SUFFIX_RE = re.compile(r"\s*\([^)]*[/:][^)]*\)\s*$")
 
 
 def _parse_bool(raw: str | bool | None, default: bool = False) -> bool:
@@ -86,6 +66,48 @@ def _parse_model_override(raw: str | list[str] | None) -> list[str]:
     return [part.strip() for part in text.split(",") if part.strip()]
 
 
+def sanitize_display_name(raw: str | None) -> str:
+    """Strip ugly backend identifier suffixes like '(node/local:src-iq4_xs:hash)'."""
+    text = str(raw or "").strip()
+    if not text:
+        return text
+    cleaned = _RAW_ID_SUFFIX_RE.sub("", text).strip()
+    return cleaned or text
+
+
+def classify_tier(model: dict[str, Any]) -> str:
+    explicit = str(model.get("tier") or "").strip().lower()
+    if explicit in _TIER_ORDER:
+        return explicit
+    haystack = " ".join(
+        str(model.get(k) or "") for k in ("name", "displayName", "externalModelName", "apiUrl")
+    ).lower()
+    if "${agx_" in haystack or "agx" in haystack:
+        return "agx"
+    if "local-qwen" in haystack or "local/qwen" in haystack or "local qwen" in haystack:
+        return "local"
+    if "${omniroute_" in haystack or "omniroute" in haystack:
+        return "omniroute"
+    return "other"
+
+
+def normalize_model_entry(model: dict[str, Any]) -> dict[str, Any]:
+    out = dict(model)
+    out["displayName"] = sanitize_display_name(out.get("displayName"))
+    tier = classify_tier(out)
+    out.setdefault("tier", tier)
+    if tier == "local":
+        out.setdefault("wakeOnDemand", True)
+    return out
+
+
+def sort_models_by_tier(models: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return models ordered AGX -> OmniRoute -> Local -> Other, preserving relative order."""
+    indexed = [(i, normalize_model_entry(m)) for i, m in enumerate(models)]
+    indexed.sort(key=lambda pair: (_TIER_ORDER.get(classify_tier(pair[1]), 40), pair[0]))
+    return [m for _, m in indexed]
+
+
 def _is_dir_writable(path: Path) -> bool:
     if not path.is_dir():
         return False
@@ -99,7 +121,6 @@ def _is_dir_writable(path: Path) -> bool:
 
 
 def resolve_persistent_dir() -> Path:
-    """Select the persistent free-antigravity config directory."""
     override = os.environ.get("FREE_ANTIGRAVITY_HOME", "").strip()
     if override and Path(override) != RUNTIME_DIR:
         return Path(override)
@@ -112,8 +133,7 @@ def resolve_persistent_dir() -> Path:
 
 
 def _slugify(value: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
-    return slug or "model"
+    return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-") or "model"
 
 
 def _load_template_models(template_dir: Path = TEMPLATE_DIR) -> list[dict[str, Any]]:
@@ -123,16 +143,14 @@ def _load_template_models(template_dir: Path = TEMPLATE_DIR) -> list[dict[str, A
             data = json.loads(tpl.read_text(encoding="utf-8"))
             models = data.get("models")
             if isinstance(models, list) and models:
-                return [dict(m) for m in models if isinstance(m, dict)]
+                return sort_models_by_tier([dict(m) for m in models if isinstance(m, dict)])
         except Exception as exc:
             logger.warning("Failed to parse template %s: %s", tpl, exc)
-    return [dict(m) for m in FALLBACK_MODELS]
+    return sort_models_by_tier([dict(m) for m in FALLBACK_MODELS])
 
 
-def fetch_omniroute_model_ids(omniroute_url: str, api_key: str, timeout: float = 5.0) -> list[str]:
-    """Query OmniRoute GET /models and return discovered model IDs."""
-    base = omniroute_url.rstrip("/")
-    url = f"{base}/models"
+def _probe_models_endpoint(url: str, api_key: str, timeout: float = 5.0) -> tuple[bool, list[str], float, str]:
+    started = time.monotonic()
     req = urllib.request.Request(
         url,
         headers={
@@ -144,28 +162,26 @@ def fetch_omniroute_model_ids(omniroute_url: str, api_key: str, timeout: float =
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             payload = json.loads(resp.read().decode("utf-8", errors="replace"))
-    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
-        logger.debug("OmniRoute /models discovery skipped (%s): %s", url, exc)
-        return []
-
+        latency_ms = round((time.monotonic() - started) * 1000, 1)
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+        latency_ms = round((time.monotonic() - started) * 1000, 1)
+        return False, [], latency_ms, str(exc)
     raw_list = payload.get("data") if isinstance(payload, dict) else None
-    if not isinstance(raw_list, list):
-        return []
     ids: list[str] = []
-    for item in raw_list:
-        if isinstance(item, dict) and item.get("id"):
-            ids.append(str(item["id"]).strip())
-        elif isinstance(item, str) and item.strip():
-            ids.append(item.strip())
+    if isinstance(raw_list, list):
+        for item in raw_list:
+            if isinstance(item, dict) and item.get("id"):
+                ids.append(str(item["id"]).strip())
+            elif isinstance(item, str) and item.strip():
+                ids.append(item.strip())
+    return True, ids, latency_ms, ""
+
+
+def fetch_omniroute_model_ids(omniroute_url: str, api_key: str, timeout: float = 5.0) -> list[str]:
+    ok, ids, _, err = _probe_models_endpoint(f"{omniroute_url.rstrip('/')}/models", api_key, timeout=timeout)
+    if not ok:
+        logger.debug("OmniRoute /models discovery skipped: %s", err)
     return ids
-
-
-def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    tmp.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    os.chmod(tmp, 0o600)
-    os.replace(tmp, path)
 
 
 def _normalize_agx_v1(agx_url: str) -> str:
@@ -176,11 +192,97 @@ def _normalize_agx_v1(agx_url: str) -> str:
 
 
 def fetch_agx_model_ids(agx_url: str, api_key: str, timeout: float = 5.0) -> list[str]:
-    """Query agx GET /v1/models and return discovered model IDs."""
     v1 = _normalize_agx_v1(agx_url)
-    if not v1:
-        return []
-    return fetch_omniroute_model_ids(v1, api_key, timeout=timeout)
+    return fetch_omniroute_model_ids(v1, api_key, timeout=timeout) if v1 else []
+
+
+def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, path)
+
+
+def probe_providers(
+    *,
+    omniroute_url: str | None = None,
+    api_key: str | None = None,
+    agx_url: str | None = None,
+    agx_api_key: str | None = None,
+    local_qwen_health_url: str | None = None,
+    local_qwen_wake_url: str | None = None,
+    config_dir: Path | None = None,
+    timeout: float = 4.0,
+) -> dict[str, Any]:
+    """Probe AGX, OmniRoute, and optional Local Qwen worker health and persist provider-status.json."""
+    o_url = (omniroute_url if omniroute_url is not None else os.environ.get("OMNIROUTE_URL", "")).strip().rstrip("/")
+    o_key = (api_key if api_key is not None else os.environ.get("OMNIROUTE_API_KEY", "")).strip()
+    a_url = _normalize_agx_v1(agx_url if agx_url is not None else os.environ.get("AGX_URL", ""))
+    a_key = (agx_api_key if agx_api_key is not None else os.environ.get("AGX_API_KEY", "")).strip()
+    q_health = (
+        local_qwen_health_url if local_qwen_health_url is not None else os.environ.get("LOCAL_QWEN_HEALTH_URL", "")
+    ).strip()
+    q_wake = (
+        local_qwen_wake_url if local_qwen_wake_url is not None else os.environ.get("LOCAL_QWEN_WAKE_URL", "")
+    ).strip()
+
+    providers: dict[str, Any] = {}
+    if a_url and a_key:
+        ok, ids, ms, err = _probe_models_endpoint(f"{a_url}/models", a_key, timeout=timeout)
+        providers["agx"] = {
+            "configured": True,
+            "online": ok,
+            "status": "online" if ok else "offline",
+            "latencyMs": ms,
+            "modelCount": len(ids),
+            "error": err,
+        }
+    else:
+        providers["agx"] = {"configured": False, "online": False, "status": "unconfigured", "modelCount": 0}
+
+    if o_url and o_key:
+        ok, ids, ms, err = _probe_models_endpoint(f"{o_url}/models", o_key, timeout=timeout)
+        providers["omniroute"] = {
+            "configured": True,
+            "online": ok,
+            "status": "online" if ok else "offline",
+            "latencyMs": ms,
+            "modelCount": len(ids),
+            "error": err,
+        }
+    else:
+        providers["omniroute"] = {"configured": False, "online": False, "status": "unconfigured", "modelCount": 0}
+
+    if q_health:
+        ok, _, ms, err = _probe_models_endpoint(q_health, os.environ.get("LOCAL_QWEN_WAKE_TOKEN", ""), timeout=timeout)
+        status = "online" if ok else ("sleeping_on_demand" if q_wake else "offline")
+        providers["local_qwen"] = {
+            "configured": True,
+            "online": ok,
+            "wakeConfigured": bool(q_wake),
+            "status": status,
+            "latencyMs": ms,
+            "error": "" if ok else err,
+        }
+    else:
+        providers["local_qwen"] = {
+            "configured": bool(q_wake),
+            "online": False,
+            "wakeConfigured": bool(q_wake),
+            "status": "sleeping_on_demand" if q_wake else "unknown",
+        }
+
+    report = {
+        "checkedAt": datetime.now(UTC).isoformat(),
+        "providers": providers,
+    }
+    target_dir = config_dir or resolve_persistent_dir()
+    try:
+        _atomic_write_json(target_dir / "provider-status.json", report)
+    except OSError as exc:
+        logger.debug("Could not persist provider-status.json: %s", exc)
+    return report
 
 
 def _write_runtime_copy(
@@ -208,7 +310,7 @@ def _write_runtime_copy(
     tmp.write_text(resolved, encoding="utf-8")
     os.chmod(tmp, 0o600)
     os.replace(tmp, runtime_dir / "models.json")
-    for extra in ("agent-models.json", ".credentials-key"):
+    for extra in ("agent-models.json", ".credentials-key", "provider-status.json"):
         src = config_dir / extra
         if src.is_file():
             dst = runtime_dir / extra
@@ -230,7 +332,7 @@ def sync_omniroute_models(
     model_override: str | list[str] | None = None,
     force: bool = False,
 ) -> dict[str, Any]:
-    """Provision or refresh models.json from curated OmniRoute + optional agx discovery."""
+    """Provision or refresh models.json in tiered order (AGX -> OmniRoute -> Local)."""
     env_bridge = os.environ.get("ENABLE_MODEL_BRIDGE")
     if enable_bridge is False or (
         enable_bridge is None and env_bridge is not None and not _parse_bool(env_bridge, True)
@@ -243,9 +345,7 @@ def sync_omniroute_models(
             "path": str(target_dir / "models.json"),
         }
 
-    url = (omniroute_url if omniroute_url is not None else os.environ.get("OMNIROUTE_URL", "")).strip()
-    if not url:
-        url = DEFAULT_OMNIROUTE_URL
+    url = (omniroute_url if omniroute_url is not None else os.environ.get("OMNIROUTE_URL", "")).strip() or DEFAULT_OMNIROUTE_URL
     url = url.rstrip("/")
     key = (api_key if api_key is not None else os.environ.get("OMNIROUTE_API_KEY", "")).strip()
     a_url = (agx_url if agx_url is not None else os.environ.get("AGX_URL", "")).strip().rstrip("/")
@@ -302,12 +402,13 @@ def sync_omniroute_models(
                         "name": f"models/omniroute-{_slugify(model_id)}",
                         "displayName": f"OmniRoute: {model_id}",
                         "provider": "custom",
+                        "tier": "omniroute",
                         "apiKey": "${OMNIROUTE_API_KEY}",
                         "apiUrl": "${OMNIROUTE_URL}/chat/completions",
                         "externalModelName": model_id,
                     }
                 )
-        curated = selected + agx_curated
+        curated = agx_curated + selected
 
     discovered_ids: list[str] = []
     if has_omni and discover:
@@ -322,6 +423,7 @@ def sync_omniroute_models(
                     "name": f"models/omniroute-{_slugify(model_id)}",
                     "displayName": f"OmniRoute: {model_id}",
                     "provider": "custom",
+                    "tier": "omniroute",
                     "apiKey": "${OMNIROUTE_API_KEY}",
                     "apiUrl": "${OMNIROUTE_URL}/chat/completions",
                     "externalModelName": model_id,
@@ -329,7 +431,7 @@ def sync_omniroute_models(
             )
 
     agx_discovered_ids: list[str] = []
-    if has_agx:
+    if has_agx and discover:
         seen_agx = {
             str(m.get("externalModelName") or "").strip() for m in curated if "${AGX_" in str(m.get("apiUrl") or "")
         }
@@ -343,33 +445,41 @@ def sync_omniroute_models(
                     "name": f"models/agx-{_slugify(model_id)}",
                     "displayName": f"AGX: {model_id}",
                     "provider": "custom",
+                    "tier": "agx",
                     "apiKey": "${AGX_API_KEY}",
                     "apiUrl": "${AGX_URL}/v1/chat/completions",
                     "externalModelName": model_id,
                 }
             )
 
-    _atomic_write_json(models_path, {"managedBy": "omniroute-auto-sync", "models": curated})
+    ordered = sort_models_by_tier(curated)
+    _atomic_write_json(models_path, {"managedBy": "omniroute-auto-sync", "models": ordered})
     agent_tpl = template_dir / "agent-models.json.example"
     agent_dst = target_dir / "agent-models.json"
     if agent_tpl.is_file() and (not agent_dst.exists() or force):
         shutil.copy2(agent_tpl, agent_dst)
         os.chmod(agent_dst, 0o600)
 
+    status = probe_providers(omniroute_url=url, api_key=key, agx_url=a_url, agx_api_key=a_key, config_dir=target_dir)
     _write_runtime_copy(target_dir, url, key, agx_url=a_url, agx_api_key=a_key, runtime_dir=runtime_dir)
     return {
         "ok": True,
-        "count": len(curated),
+        "count": len(ordered),
         "discovered": len(discovered_ids),
         "agxDiscovered": len(agx_discovered_ids),
         "discoverAll": discover,
         "path": str(models_path),
+        "providers": status.get("providers", {}),
     }
 
 
 def main() -> int:
-    force = "--force" in os.sys.argv[1:]
-    res = sync_omniroute_models(force=force)
+    args = set(os.sys.argv[1:])
+    if "--probe-only" in args:
+        res = probe_providers()
+        print(json.dumps(res))
+        return 0
+    res = sync_omniroute_models(force="--force" in args)
     print(json.dumps(res))
     return 0
 

@@ -69,6 +69,11 @@ options:
   omniroute_discover_all: false
   omniroute_models: []
   enable_model_bridge: false
+  local_qwen_wake_url: ""
+  local_qwen_wake_token: ""
+  local_qwen_health_url: ""
+  local_qwen_wake_timeout_s: 180
+  provider_probe_interval_s: 300
   agx_url: ""
   agx_api_key: ""
   enable_agx_relay: true
@@ -180,6 +185,11 @@ schema:
   omniroute_models:
     - str
   enable_model_bridge: "bool?"
+  local_qwen_wake_url: "str?"
+  local_qwen_wake_token: "password?"
+  local_qwen_health_url: "str?"
+  local_qwen_wake_timeout_s: "int(30,600)?"
+  provider_probe_interval_s: "int(60,3600)?"
   agx_url: "str?"
   agx_api_key: "password?"
   enable_agx_relay: "bool?"

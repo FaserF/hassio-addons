@@ -161,6 +161,21 @@ configuration:
   oidc_seamless_sso:
     name: Seamless OIDC SSO
     description: Automatically redirect unauthenticated users to the OIDC provider.
+  local_qwen_health_url:
+    name: Local Qwen Health URL
+    description: Optional OpenAI-compatible health or /models endpoint for local Qwen worker probing.
+  local_qwen_wake_timeout_s:
+    name: Local Qwen Wake Timeout (seconds)
+    description: Maximum time to wait for the local Qwen worker to become healthy after triggering wake.
+  local_qwen_wake_token:
+    name: Local Qwen Wake Token
+    description: Optional bearer token sent when calling the local Qwen wake or health endpoint.
+  local_qwen_wake_url:
+    name: Local Qwen Wake URL
+    description: Optional webhook or HTTP POST endpoint to wake the sleeping local Qwen worker on demand.
+  provider_probe_interval_s:
+    name: Provider Probe Interval (seconds)
+    description: Interval between background health probes for AGX, OmniRoute, and local Qwen providers.
   omniroute_api_key:
     name: OmniRoute API Key
     description: API key for authenticating against OmniRoute.

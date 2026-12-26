@@ -93,6 +93,11 @@ export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY:-}"
 export OMNIROUTE_DISCOVER_ALL="${OMNIROUTE_DISCOVER_ALL:-false}"
 export OMNIROUTE_MODELS="${OMNIROUTE_MODELS:-}"
 export ENABLE_MODEL_BRIDGE="${ENABLE_MODEL_BRIDGE:-false}"
+export LOCAL_QWEN_WAKE_URL="${LOCAL_QWEN_WAKE_URL:-}"
+export LOCAL_QWEN_WAKE_TOKEN="${LOCAL_QWEN_WAKE_TOKEN:-}"
+export LOCAL_QWEN_HEALTH_URL="${LOCAL_QWEN_HEALTH_URL:-}"
+export LOCAL_QWEN_WAKE_TIMEOUT_S="${LOCAL_QWEN_WAKE_TIMEOUT_S:-180}"
+export PROVIDER_PROBE_INTERVAL_S="${PROVIDER_PROBE_INTERVAL_S:-300}"
 export AGX_URL="${AGX_URL:-}"
 export AGX_API_KEY="${AGX_API_KEY:-}"
 export ENABLE_AGX_RELAY="${ENABLE_AGX_RELAY:-true}"
@@ -128,27 +133,10 @@ if [ -d "${_DESIGN_SKILLS_DIR}" ]; then
 		done
 	fi
 fi
-if [ "${ENABLE_MODEL_BRIDGE}" = "true" ] && command -v python3 >/dev/null 2>&1 && [ -x /usr/local/bin/sync_omniroute_models.py ]; then
-	python3 /usr/local/bin/sync_omniroute_models.py >/dev/null 2>&1 || true
-fi
-if [ "${ENABLE_MODEL_BRIDGE}" = "true" ] && [ -x /usr/local/bin/free-antigravity-proxy.mjs ] && command -v node >/dev/null 2>&1; then
-	_fac_home=""
-	for _cand in "/tmp/.free-antigravity-runtime" "${FREE_ANTIGRAVITY_HOME:-}" "/config/free-antigravity" "/data/free-antigravity" "/root/.free-antigravity"; do
-		if [ -n "${_cand}" ] && [ -s "${_cand}/models.json" ] && jq -e '(.models | type == "array") and (.models | length > 0)' "${_cand}/models.json" >/dev/null 2>&1; then
-			_fac_home="${_cand}"
-			break
-		fi
-	done
-	if [ -n "${_fac_home}" ]; then
-		export FREE_ANTIGRAVITY_HOME="${_fac_home}"
-		(
-			while true; do
-				FREE_ANTIGRAVITY_HOME="${_fac_home}" AGY_BIN="/usr/local/bin/agy-bin" /usr/local/bin/free-antigravity-proxy.mjs --serve >/tmp/free-antigravity-proxy.log 2>&1 || true
-				sleep 2
-			done
-		) &
-		sleep 0.5
-	fi
+if [ -f /usr/local/bin/entrypoint-helpers.sh ]; then
+	# shellcheck disable=SC1091
+	source /usr/local/bin/entrypoint-helpers.sh
+	start_model_bridge_if_enabled
 fi
 
 if [ -x /usr/local/bin/setup-ha-harness.sh ]; then

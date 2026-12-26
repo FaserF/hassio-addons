@@ -135,6 +135,63 @@ async def api_sdk_run(request: Request) -> JSONResponse:
     return JSONResponse(payload, status_code=code)
 
 
+@router.get("/api/providers/status")
+async def api_providers_status(refresh: bool = False) -> JSONResponse:
+    """Return cached or freshly probed AGX, OmniRoute, and Local Qwen provider health."""
+    import json
+    import socket
+
+    from sync_omniroute_models import probe_providers, resolve_persistent_dir
+
+    target_dir = resolve_persistent_dir()
+    status_file = target_dir / "provider-status.json"
+    models_file = target_dir / "models.json"
+    report: dict[str, Any]
+    if refresh or not status_file.is_file():
+        report = await asyncio.to_thread(probe_providers)
+    else:
+        try:
+            report = json.loads(status_file.read_text(encoding="utf-8"))
+        except Exception:
+            report = await asyncio.to_thread(probe_providers)
+
+    proxy_port = int(os.environ.get("FREE_ANTIGRAVITY_PORT", "50998"))
+    proxy_up = False
+    try:
+        with socket.create_connection(("127.0.0.1", proxy_port), timeout=0.3):
+            proxy_up = True
+    except OSError:
+        proxy_up = False
+
+    models_summary: list[dict[str, Any]] = []
+    if models_file.is_file():
+        try:
+            data = json.loads(models_file.read_text(encoding="utf-8"))
+            for m in data.get("models") or []:
+                if isinstance(m, dict):
+                    models_summary.append(
+                        {
+                            "name": m.get("name"),
+                            "displayName": m.get("displayName"),
+                            "tier": m.get("tier", "other"),
+                            "wakeOnDemand": bool(m.get("wakeOnDemand", False)),
+                        }
+                    )
+        except Exception:
+            models_summary = []
+
+    return JSONResponse(
+        {
+            "ok": True,
+            "proxyUp": proxy_up,
+            "proxyPort": proxy_port,
+            "checkedAt": report.get("checkedAt"),
+            "providers": report.get("providers", {}),
+            "models": models_summary,
+        }
+    )
+
+
 @router.post("/api/omniroute/sync-models")
 async def api_omniroute_sync_models(request: Request) -> JSONResponse:
     """Sync OmniRoute custom models into models.json and optionally restart ACP."""

@@ -68,12 +68,14 @@ RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr
 # Install Node.js 26+ stable (runtime for antigravity-usage-monitor, free-antigravity-cli & @fikrilal/agy-auth)
 # renovate: datasource=npm depName=@fikrilal/agy-auth
 ARG AGY_AUTH_VERSION="0.5.6"
+# renovate: datasource=npm depName=free-antigravity-cli
+ARG FREE_ANTIGRAVITY_CLI_VERSION="1.2.4"
 ENV AGY_AUTH_HOME="/data/agy-auth" \
     AGY_AUTH_NO_UPDATE_CHECK="1"
 RUN curl -fsSL https://deb.nodesource.com/setup_26.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/* \
-    && npm install -g "@fikrilal/agy-auth@${AGY_AUTH_VERSION}" free-antigravity-cli markdownlint-cli2 prettier eslint \
+    && npm install -g "@fikrilal/agy-auth@${AGY_AUTH_VERSION}" "free-antigravity-cli@${FREE_ANTIGRAVITY_CLI_VERSION}" markdownlint-cli2 prettier eslint \
     && npm cache clean --force \
     && agy-auth version --json >/dev/null
 
@@ -139,7 +141,9 @@ COPY rootfs/opt/ha-agy-harness /opt/ha-agy-harness
 COPY rootfs/opt/design-skills /opt/design-skills
 COPY rootfs/usr/share/ttyd/link-fix.js /usr/share/ttyd/link-fix.js
 COPY rootfs/usr/local/bin/agy /usr/local/bin/agy
+COPY rootfs/usr/local/lib/agy-model-proxy /usr/local/lib/agy-model-proxy
 COPY rootfs/usr/local/bin/free-antigravity-proxy.mjs /usr/local/bin/free-antigravity-proxy.mjs
+COPY rootfs/usr/local/bin/entrypoint-helpers.sh /usr/local/bin/entrypoint-helpers.sh
 COPY rootfs/usr/local/bin/sync_omniroute_models.py /usr/local/bin/sync_omniroute_models.py
 COPY rootfs/usr/local/bin/agy-attach /usr/local/bin/agy-attach
 COPY rootfs/usr/local/bin/agy_generate_api.py /usr/local/bin/agy_generate_api.py

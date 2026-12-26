@@ -21,6 +21,11 @@ export AGY_USAGE_MONITOR_URL="http://127.0.0.1:7683"
 export AGY_BIN="/usr/local/bin/agy-bin"
 export OMNIROUTE_URL="${OMNIROUTE_URL}"
 export OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY}"
+export LOCAL_QWEN_WAKE_URL="${LOCAL_QWEN_WAKE_URL:-}"
+export LOCAL_QWEN_WAKE_TOKEN="${LOCAL_QWEN_WAKE_TOKEN:-}"
+export LOCAL_QWEN_HEALTH_URL="${LOCAL_QWEN_HEALTH_URL:-}"
+export LOCAL_QWEN_WAKE_TIMEOUT_S="${LOCAL_QWEN_WAKE_TIMEOUT_S:-180}"
+export PROVIDER_PROBE_INTERVAL_S="${PROVIDER_PROBE_INTERVAL_S:-300}"
 export FREE_ANTIGRAVITY_HOME="${FREE_ANTIGRAVITY_HOME:-}"
 EOF
 	# shellcheck disable=SC1091
@@ -30,6 +35,17 @@ EOF
 start_model_bridge_if_enabled() {
 	if [ "${ENABLE_MODEL_BRIDGE}" = "true" ] && command -v python3 >/dev/null 2>&1 && [ -x /usr/local/bin/sync_omniroute_models.py ]; then
 		python3 /usr/local/bin/sync_omniroute_models.py >/dev/null 2>&1 || true
+		local _probe_interval="${PROVIDER_PROBE_INTERVAL_S:-300}"
+		case "${_probe_interval}" in
+		'' | *[!0-9]*) _probe_interval=300 ;;
+		esac
+		[ "${_probe_interval}" -lt 60 ] && _probe_interval=60
+		(
+			while true; do
+				sleep "${_probe_interval}"
+				python3 /usr/local/bin/sync_omniroute_models.py --probe-only >/dev/null 2>&1 || true
+			done
+		) &
 	fi
 	if [ "${ENABLE_MODEL_BRIDGE}" = "true" ] && [ -x /usr/local/bin/free-antigravity-proxy.mjs ] && command -v node >/dev/null 2>&1; then
 		local _fac_home=""
