@@ -113,3 +113,117 @@ preflight:
   - package-lock.json
   - CHANGELOG.md
   - AGENTS.md
+line_limit:
+  exclude:
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/blocks.json
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/directions.json
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/ideas.json
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/moves.json
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/norms.json
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/palettes.json
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/patterns.json
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/sites.json
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/studied-moves.json
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/styles.json
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/type.json
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/references/sections-library.md
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/consistency.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/copy-lint.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/direct.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/effects.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/finish-checks.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/fx-gallery.template.html
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/gate.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/icons.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/inspect.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/lib/frame-sites.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/lib/idea.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/lib/look-assets.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/lib/look-page.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/lib/story-board.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/library.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/look.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/moments.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/motion-lint.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/perf.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/photos.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/picture-idea.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/rule-checks.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/scene-deal.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/screen-checks.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/slip-checks.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/start.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/study-checks.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/style.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/scripts/type.mjs
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/tools/lab-bundle.js
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/tools/lib/draw/objects.js
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/tools/lib/draw/scene.js
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/emil-design-eng/SKILL.md
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/impeccable/reference/critique-rubric.md
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/impeccable/scripts/impeccable
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/impeccable/scripts/impeccable.cmd
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/impeccable/scripts/live-browser.js
+    reason: Vendored upstream design-engineering skill file
+  - path: antigravity-headless/rootfs/opt/design-skills/impeccable/scripts/modern-screenshot.umd.js
+    reason: Vendored upstream design-engineering skill file
+  - path: imapsync/imapsync_script.pl
+    reason: Vendored upstream imapsync Perl script
+  - path: imapsync/imapsync_ref
+    reason: Vendored upstream imapsync reference file
+  - path: demo/addons-catalog.json
+    reason: Auto-generated add-on catalog JSON
+  - path: project_connections.json
+    reason: Auto-generated fleet project connections manifest
+  - path: antigravity-headless/rootfs/opt/antigravity-api/routers/status.py
+    reason: Pre-existing status router scheduled for follow-up split
+  - path: antigravity-headless/rootfs/opt/antigravity-api/quota_service.py
+    reason: Pre-existing quota service scheduled for follow-up split

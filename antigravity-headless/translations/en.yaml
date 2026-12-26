@@ -299,3 +299,30 @@ configuration:
   enable_plugin_update_alerts:
     name: Enable Plugin Update Alerts
     description: Opt-in 24h cached release check for faserf-agy-suite updates on SessionStart (disabled by default).
+  enable_agy_suite:
+    name: Enable FaserF AGY Suite
+    description: Install and configure the unified faserf-agy-suite plugin on startup.
+  enable_offload:
+    name: Enable Offload Routing
+    description: Enable token-saving offload hints and routing helpers (OmniRoute, Paseo, AGX).
+  enable_fleet:
+    name: Enable Fleet Orchestration
+    description: Enable multi-node Fleet/A2A discovery and delegation tools.
+  enable_prompt_optimizer:
+    name: Enable Prompt Optimizer
+    description: Enable lossless OmniRoute prompt optimization in the PreInvocation hook.
+  relay_mode:
+    name: Emergency Relay Mode
+    description: Quota fallback relay target (off, omniroute, paseo, or agx).
+  log_format:
+    name: Log Format
+    description: Structured output format for backend logs (ha, json, or text).
+  enable_issue_reporter:
+    name: Enable Issue Reporter
+    description: Enable opt-in redacted GitHub issue draft/submission reporting.
+  issue_reporter_mode:
+    name: Issue Reporter Mode
+    description: Handling mode for issue reports (preview, comment_on_duplicate, or auto_submit).
+  issue_reporter_repo:
+    name: Issue Reporter Repository
+    description: Target GitHub repository (owner/name) for issue reports.
