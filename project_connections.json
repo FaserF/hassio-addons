@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-26T19:18:19.406177",
+  "timestamp": "2026-12-26T20:35:03.378416",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -460,6 +460,7 @@
           "antigravity-headless/rootfs/usr/local/bin/cluster_policy.py",
           "antigravity-headless/rootfs/usr/local/bin/cluster_sync.py",
           "antigravity-headless/rootfs/usr/local/bin/cluster_sync_daemon.py",
+          "antigravity-headless/rootfs/usr/local/bin/entrypoint-helpers.sh",
           "antigravity-headless/rootfs/usr/local/bin/entrypoint-standalone.sh",
           "antigravity-headless/rootfs/usr/local/bin/entrypoint.sh",
           "antigravity-headless/rootfs/usr/local/bin/install-integration.sh",
@@ -813,6 +814,7 @@
           "planka/README.md"
         ],
         "rootfs": [
+          "planka/rootfs/etc/s6-overlay/s6-rc.d/svc-planka/patch-ingress.sh",
           "planka/rootfs/usr/lib/bashio/app.sh",
           "planka/rootfs/usr/lib/bashio/banner.sh",
           "planka/rootfs/usr/lib/bashio/faserf_github_api.sh"

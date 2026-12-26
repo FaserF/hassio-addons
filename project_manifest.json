@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-26T19:18:18.390209",
+  "timestamp": "2026-12-26T20:35:02.513619",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -711,6 +711,7 @@
     "netboot-xyz/root/etc/cont-init.d": ["10-prerequisite.sh"],
     "planka": ["CHANGELOG.md", "Dockerfile", "README.md", "build.yaml", "config.yaml"],
     "planka/rootfs/usr/lib/bashio": ["app.sh", "banner.sh", "faserf_github_api.sh"],
+    "planka/rootfs/etc/s6-overlay/s6-rc.d/svc-planka": ["patch-ingress.sh"],
     "planka/translations": ["de.yaml", "en.yaml"],
     "demo": [
       "addons-catalog.json",
@@ -1253,6 +1254,7 @@
       "cluster_policy.py",
       "cluster_sync.py",
       "cluster_sync_daemon.py",
+      "entrypoint-helpers.sh",
       "entrypoint-standalone.sh",
       "entrypoint.sh",
       "install-integration.sh",
