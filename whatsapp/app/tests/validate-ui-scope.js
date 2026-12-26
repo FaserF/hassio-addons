@@ -13,6 +13,7 @@
  * Run: node tests/validate-ui-scope.js
  */
 
+import { existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -52,19 +53,33 @@ const ctx = { uiDir, apiDir, error, info };
 console.log('\n🔍 WhatsApp UI Scope & Reference Validation\n');
 console.log('='.repeat(60));
 
+const hasLegacyUi = existsSync(uiDir);
+
 console.log('\n📋 Test 1: window.X = X Export Scope Validation\n');
-checkWindowExports(ctx, 'helpers.js');
-checkWindowExports(ctx, 'dashboard.js');
-checkWindowExports(ctx, 'chat.js');
+if (hasLegacyUi) {
+  checkWindowExports(ctx, 'helpers.js');
+  checkWindowExports(ctx, 'dashboard.js');
+  checkWindowExports(ctx, 'chat.js');
+} else {
+  info('Legacy src/routes/ui/ directory not present (SPA mode) — skipping window export checks');
+}
 
 console.log('\n📋 Test 2: HTML Event Handler Reference Validation\n');
-checkHtmlHandlers(ctx);
+if (hasLegacyUi) {
+  checkHtmlHandlers(ctx);
+} else {
+  info('Legacy src/routes/ui/ directory not present (SPA mode) — skipping HTML handler checks');
+}
 
 console.log('\n📋 Test 3: Syntax Balance & ES Module Keyword Validation\n');
-checkSyntax(ctx, 'helpers.js');
-checkSyntax(ctx, 'dashboard.js');
-checkSyntax(ctx, 'chat.js');
-checkNoEsModuleKeywords(ctx);
+if (hasLegacyUi) {
+  checkSyntax(ctx, 'helpers.js');
+  checkSyntax(ctx, 'dashboard.js');
+  checkSyntax(ctx, 'chat.js');
+  checkNoEsModuleKeywords(ctx);
+} else {
+  info('Legacy src/routes/ui/ directory not present (SPA mode) — skipping inline UI syntax checks');
+}
 
 console.log('\n📋 Test 4: Duplicate Route Detection\n');
 checkDuplicateRoutes(ctx);

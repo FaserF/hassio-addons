@@ -251,7 +251,7 @@ jobs:
         env:
           APP_NAME: ${{ matrix.App }}
         run: |
-          BASE_RAW="https://raw.githubusercontent.com/FaserF/repo-template/v8/scripts"
+          BASE_RAW="https://raw.githubusercontent.com/FaserF/repo-template/v9.2.1/scripts"
           curl -fsSL "$BASE_RAW/i18n_formats.py" -o /tmp/i18n_formats.py
           curl -fsSL "$BASE_RAW/i18n_formats_addons.py" -o /tmp/i18n_formats_addons.py
           curl -fsSL "$BASE_RAW/i18n_code_scan.py" -o /tmp/i18n_code_scan.py

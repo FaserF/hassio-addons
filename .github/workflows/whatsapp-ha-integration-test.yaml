@@ -62,7 +62,7 @@ jobs:
       - name: Install Python Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install ruff mypy pyyaml pytest pytest-asyncio pytest-cov aiohttp pytest-homeassistant-custom-component "habluetooth<10" beautifulsoup4 "https://github.com/FaserF/repo-template/releases/download/v8.0.8/faserf_ha_templates-8.0.8-py3-none-any.whl"
+          pip install ruff mypy pyyaml pytest pytest-asyncio pytest-cov aiohttp pytest-homeassistant-custom-component "habluetooth<10" beautifulsoup4 "https://github.com/FaserF/repo-template/releases/download/v9.2.1/faserf_ha_templates-9.2.1-py3-none-any.whl"
           if [ -f ha-whatsapp/requirements_test.txt ]; then pip install -r ha-whatsapp/requirements_test.txt; fi
 
       - name: Sync Missing Translation Keys in ha-whatsapp

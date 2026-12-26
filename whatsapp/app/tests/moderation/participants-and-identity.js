@@ -226,6 +226,34 @@ export async function runParticipantAndIdentityTests(mockSession, groupConfig) {
   assert.strictEqual(normalizeJid(':'.repeat(1000)), ':'.repeat(1000));
   console.log('✅ PASSED: normalizeJid ReDoS protection and JID normalization verified');
 
+  // Regression guard for #1626: every src file referencing normalizeJid must import or define it
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const srcRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src');
+  const stack = [srcRoot];
+  while (stack.length > 0) {
+    const dir = stack.pop();
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        stack.push(full);
+      } else if (entry.name.endsWith('.js')) {
+        const content = fs.readFileSync(full, 'utf8');
+        if (/\bnormalizeJid\b/.test(content)) {
+          const hasBinding =
+            /import\s*\{[^}]*\bnormalizeJid\b[^}]*\}\s*from/s.test(content) ||
+            /(export\s+)?function\s+normalizeJid\s*\(/.test(content);
+          assert.ok(
+            hasBinding,
+            `Missing normalizeJid import or definition in ${path.relative(srcRoot, full)}`
+          );
+        }
+      }
+    }
+  }
+  console.log('✅ PASSED: All src files referencing normalizeJid properly import or define it');
+
   // Test formatMessageTemplate with extended placeholders
   const sampleTemplate =
     'Welcome {pushname} ({user}) to {title}! Member #{count} of {group}. Rules: {rules}. Date: {date} {time}';

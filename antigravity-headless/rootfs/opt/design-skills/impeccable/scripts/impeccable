@@ -1,4 +1,5 @@
 #!/bin/sh
+# shellcheck disable=SC2016,SC2295,SC2329
 # Impeccable launcher. Runs the platform binary shipped next to this script:
 #   <this dir>/bin/<os>-<arch>/impeccable
 # Order: $IMPECCABLE_BIN, the sibling binary, ~/.impeccable/bin/impeccable,
@@ -91,7 +92,7 @@ case $0 in
 esac
 [ -n "$dir" ] || dir=/
 caller_pwd=$PWD
-CDPATH= cd -- "$dir" || { echo "impeccable: cannot enter the launcher directory $dir" >&2; exit 127; }
+CDPATH='' cd -- "$dir" || { echo "impeccable: cannot enter the launcher directory $dir" >&2; exit 127; }
 dir=$PWD
 skill_dir=${dir%/*}
 [ -n "$skill_dir" ] || skill_dir=/

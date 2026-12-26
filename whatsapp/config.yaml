@@ -5,16 +5,16 @@ image: ghcr.io/faserf/hassio-addons-whatsapp-{arch}
 description: Home Assistant WhatsApp App (Baileys/Node.js).
 url: https://github.com/FaserF/ha-whatsapp
 arch:
-- aarch64
-- amd64
+  - aarch64
+  - amd64
 init: false
 host_network: true
 startup: services
 discovery:
-- whatsapp
+  - whatsapp
 map:
-- homeassistant_config:rw
-- media:rw
+  - homeassistant_config:rw
+  - media:rw
 panel_icon: mdi:whatsapp
 panel_title: WhatsApp Gateway
 options:
@@ -31,8 +31,8 @@ options:
   oidc_allowed_emails: []
   oidc_allowed_groups: []
   oidc_admin_groups:
-  - owner
-  - admin
+    - owner
+    - admin
   oauth2_proxy_url: http://127.0.0.1:4180
   oauth2_proxy_bypass_paths: /api/webhook,/webhook,/health
   reset_session: false
@@ -70,11 +70,11 @@ schema:
   oidc_redirect_uri: str?
   oidc_scopes: str?
   oidc_allowed_emails:
-  - str
+    - str
   oidc_allowed_groups:
-  - str
+    - str
   oidc_admin_groups:
-  - str
+    - str
   oauth2_proxy_url: url?
   oauth2_proxy_bypass_paths: str?
   reset_session: bool
