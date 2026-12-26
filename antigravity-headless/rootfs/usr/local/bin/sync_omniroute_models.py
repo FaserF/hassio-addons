@@ -61,8 +61,8 @@ def _parse_model_override(raw: str | list[str] | None) -> list[str]:
             parsed = json.loads(text)
             if isinstance(parsed, list):
                 return [str(x).strip() for x in parsed if str(x).strip()]
-        except ValueError:
-            pass
+        except ValueError as exc:
+            logging.getLogger(__name__).debug("Falling back to CSV split for model list: %s", exc)
     return [part.strip() for part in text.split(",") if part.strip()]
 
 
@@ -115,8 +115,8 @@ def _is_dir_writable(path: Path) -> bool:
         st = os.statvfs(path)
         if st.f_flag & os.ST_RDONLY:
             return False
-    except (AttributeError, OSError):
-        pass
+    except (AttributeError, OSError) as exc:
+        logging.getLogger(__name__).debug("statvfs check skipped for %s: %s", path, exc)
     return os.access(path, os.W_OK)
 
 

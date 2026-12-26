@@ -295,8 +295,8 @@ async def api_update_settings(request: Request) -> JSONResponse:
                 from ha_addon_base.node_naming import persist_remote_name
 
                 persist_remote_name(new_name, CLI_DATA_DIR / "remote_name")
-            except ImportError:
-                pass
+            except ImportError as exc:
+                logger.debug("ha_addon_base.node_naming unavailable; skipping persist_remote_name: %s", exc)
             os.environ["AGY_REMOTE_NAME"] = new_name
             result["remote_name"] = new_name
         agy_patch = updates.get("agy_settings") if isinstance(updates.get("agy_settings"), dict) else None
