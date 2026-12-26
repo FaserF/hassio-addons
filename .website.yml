@@ -18,13 +18,17 @@ site:
       short_label: "Home"
       href: "/"
       i18n_key: "nav.home"
-    - label: "App Store"
+    - label: "Store"
       short_label: "Store"
+      href: "/store/"
+      i18n_key: "nav.store"
+    - label: "YAML Demo"
+      short_label: "Demo"
       href: "/demo/"
       i18n_key: "nav.demo"
-    - label: "Add-on Docs"
+    - label: "Docs"
       short_label: "Docs"
-      href: "/docs/addons/"
+      href: "/docs/"
       i18n_key: "nav.docs"
     - label: "GitHub"
       short_label: "GitHub"
@@ -33,7 +37,7 @@ site:
     name: "Fabian Seitz"
     hosting_provider: "github-pages"
     uses_turnstile: false
-    uses_github_api: false
+    uses_github_api: true
 
 theme:
   brand_hue: 198
@@ -49,14 +53,14 @@ hero:
   highlight: "ready to run."
   subtitle: "Curated multi-architecture Supervisor Add-ons for AI agents, DNS privacy, WhatsApp gateways, dashboards, web servers, and self-hosted tools — with an interactive App Store and live YAML configurator."
   actions:
-    - label: "Open Interactive App Store"
-      href: "/demo/"
+    - label: "Browse Unified HA Store"
+      href: "/store/"
       variant: "primary"
       icon: "sparkles"
-    - label: "Browse Complete Docs"
-      href: "/docs/addons/"
+    - label: "Open YAML Configurator"
+      href: "/demo/"
       variant: "ghost"
-      icon: "book"
+      icon: "sliders"
     - label: "Add Repository in HA"
       href: "https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons"
       variant: "ghost"
@@ -98,21 +102,21 @@ bento:
       body: "Run AegisBot, Antigravity Headless CLI, Paseo Web IDE, Komodo, and Planka directly alongside Home Assistant Core with configurable CPU priority."
       icon: "bot"
       col_span: 4
-      href: "/docs/addons/aegisbot/"
+      href: "/store/aegisbot/"
       link_label: "Explore AI Apps"
     - title: "Web, Publishing & Media"
       eyebrow: "SELF-HOSTED"
       body: "Apache2, Apache2 Minimal, NGINX with PHP 8.5, WordPress, Wiki.js, Tiny Tiny RSS, BentoPDF, and ER-Startseite with MariaDB/SQLite flexibility."
       icon: "globe"
       col_span: 4
-      href: "/docs/addons/nginx/"
+      href: "/store/nginx/"
       link_label: "Browse Web Apps"
     - title: "Multi-Arch & Automated CI"
       eyebrow: "AMD64 & AARCH64"
       body: "Consistent container builds, Renovate base-image updates, automated security scanning, and full changelog generation across every active add-on."
       icon: "cpu"
       col_span: 4
-      href: "/docs/addons/"
+      href: "/store/"
       link_label: "View Catalog"
 
 editions_or_downloads:
@@ -155,6 +159,21 @@ docs:
   include_security: true
   include_architecture: false
 
+store:
+  enabled: true
+  mode: "ha-ecosystem"
+  title: "FaserF Home Assistant Store"
+  subtitle: "All FaserF Supervisor Add-ons and fleet-managed HACS integrations — dynamically discovered, filterable, with auto-generated docs and 1-click Home Assistant links."
+  github_owner: "FaserF"
+  include_forks: true
+  addon_repo_url: "https://github.com/FaserF/hassio-addons"
+  edge_repo_url: "https://github.com/FaserF/hassio-addons#edge"
+  demo_configurator_base: "/demo/?addon="
+  live_github_refresh: true
+  app_scheme: "homeassistant"
+  releases_url: "https://github.com/FaserF/hassio-addons/releases"
+  my_enabled: true
+
 demo:
   enabled: true
   label: "App Store Demo"
@@ -183,30 +202,32 @@ i18n:
   en:
     nav:
       home: "Overview"
-      demo: "App Store"
-      docs: "Add-on Docs"
+      store: "Store"
+      demo: "YAML Demo"
+      docs: "Docs"
     hero:
       status_pill: "31 Active Add-ons · 24 Ingress Web UIs · Multi-Arch"
       title: "Home Assistant Apps,"
       highlight: "ready to run."
       subtitle: "Curated multi-architecture Supervisor Add-ons for AI agents, DNS privacy, WhatsApp gateways, dashboards, web servers, and self-hosted tools — with an interactive App Store and live YAML configurator."
       action:
-        "0": "Open Interactive App Store"
-        "1": "Browse Complete Docs"
+        "0": "Browse Unified HA Store"
+        "1": "Open YAML Configurator"
         "2": "Add Repository in HA"
   de:
     nav:
       home: "Übersicht"
-      demo: "App Store"
-      docs: "Add-on-Docs"
+      store: "Store"
+      demo: "YAML-Demo"
+      docs: "Docs"
     hero:
       status_pill: "31 aktive Add-ons · 24 Ingress Web-UIs · Multi-Arch"
       title: "Home Assistant Apps,"
       highlight: "sofort startklar."
       subtitle: "Kuratierte Multi-Architektur-Supervisor-Add-ons für KI-Agenten, DNS-Datenschutz, WhatsApp-Gateways, Dashboards, Webserver und Self-Hosted-Tools — mit interaktivem App Store und Live-YAML-Konfigurator."
       action:
-        "0": "Interaktiven App Store öffnen"
-        "1": "Vollständige Docs ansehen"
+        "0": "Einheitlichen HA-Store öffnen"
+        "1": "YAML-Konfigurator öffnen"
         "2": "Repository in HA hinzufügen"
     notice:
       title: "Ein Repository — Stable & Edge Channel"

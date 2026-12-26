@@ -15,6 +15,8 @@ on:
       - "*/DOCS.md"
       - "*/README.md"
       - ".github/workflows/deploy_website.yml"
+  schedule:
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -34,6 +36,6 @@ jobs:
       deploy_target: github-pages
       config_path: .website.yml
       live_url: "https://faserf.github.io/hassio-addons/"
-      node_version: "24"
+      node_version: "26"
     secrets:
       LEGAL_IMPRESSUM_ADDRESS: ${{ secrets.LEGAL_IMPRESSUM_ADDRESS }}
