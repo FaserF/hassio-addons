@@ -46,7 +46,7 @@ test('validateSafeHttpUrl blocks SSRF cloud metadata and invalid schemes', async
   assert.equal(validateSafeHttpUrl('http://169.254.170.2/v2/metadata'), null);
   assert.equal(validateSafeHttpUrl('http://user:pass@192.168.1.100:8000'), null);
   assert.equal(validateSafeHttpUrl('ftp://192.168.1.100'), null);
-  assert.equal(validateSafeHttpUrl('javascript:alert(1)'), null);
+  assert.equal(validateSafeHttpUrl('javascript:alert(1)'), null); // @allow-native-dialog
 
   // Valid AegisBot local URLs
   const validLocal = validateSafeHttpUrl('http://localhost:8000/');

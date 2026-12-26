@@ -708,7 +708,7 @@ if [ -n "$version" ] && [ "$os" != unknown ] && [ "$arch" != unknown ]; then
   tmp="$cache_root/bin/$version/.impeccable.part.$$"
   # An interrupted download (Ctrl-C, a hook timeout) would otherwise leave the
   # PID-named staging file behind for good. The handlers must exit explicitly.
-  # shellcheck disable=SC2317
+  # shellcheck disable=SC2317,SC2329
   cleanup() { rm -f "$tmp" 2>/dev/null || :; }
   trap 'cleanup; exit 129' HUP
   trap 'cleanup; exit 130' INT

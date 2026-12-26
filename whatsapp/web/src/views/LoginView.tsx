@@ -34,7 +34,7 @@ export function LoginView() {
         method: "POST",
         body: JSON.stringify({ phone, code }),
       });
-      window.location.href = getBasePath();
+      window.location.href = getBasePath(); // @allow-window-location
     } catch (e) {
       setError(e instanceof Error ? e.message : "Invalid code");
     } finally {

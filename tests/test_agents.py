@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-AGENTS_MD = REPO_ROOT / "AGENTS.MD"
+AGENTS_MD = REPO_ROOT / "AGENTS.md"
 
 
 class TestAgentsMd(unittest.TestCase):

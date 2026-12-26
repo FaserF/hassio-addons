@@ -5021,7 +5021,7 @@
   async function onPendingPillClick() {
     const count = parseInt(pendingPillEl?.dataset.count || '0', 10);
     if (count <= 0 || pendingApplyInFlight) return;
-    const ok = confirm('Apply ' + count + ' edit' + (count === 1 ? '' : 's') + ' to source?');
+    const ok = confirm('Apply ' + count + ' edit' + (count === 1 ? '' : 's') + ' to source?'); // @allow-native-dialog
     if (!ok) return;
     let waitForSseCompletion = false;
     resetManualApplyProgress(count);
