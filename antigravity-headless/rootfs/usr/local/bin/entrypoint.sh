@@ -449,7 +449,6 @@ STOPPING=0
 HUB_LOOP_PID=""
 TTYD_LOOP_PID=""
 UVICORN_PID=""
-
 cleanup_children() {
 	STOPPING=1
 	log_info "Shutdown signal received; stopping child services gracefully..."
@@ -462,7 +461,6 @@ cleanup_children() {
 	exit 0
 }
 trap cleanup_children SIGTERM SIGINT
-
 # Start shared Antigravity 1.6.0 local CLI server and native --hub Web UI (:4400)
 agy --add-dir "${AGY_WORK_DIR}" server start >/tmp/agy-server.log 2>&1 || true
 (
@@ -474,10 +472,8 @@ agy --add-dir "${AGY_WORK_DIR}" server start >/tmp/agy-server.log 2>&1 || true
 	done
 ) &
 HUB_LOOP_PID=$!
-
 python3_bin="${HA_DEV_VENV:-/opt/ha-dev-venv}/bin/python"
 [ -x "${python3_bin}" ] || python3_bin="python3"
-
 if [ "${ENABLE_TERMINAL_OPT}" = "true" ]; then
 	(
 		while [ "${STOPPING}" -eq 0 ]; do
@@ -488,10 +484,8 @@ if [ "${ENABLE_TERMINAL_OPT}" = "true" ]; then
 	) &
 	TTYD_LOOP_PID=$!
 fi
-
 log_info "Antigravity Headless HA App started (FastAPI=:7681, log_level=${LOG_LEVEL}, mode=${EXEC_MODE_OPT}, terminal=${ENABLE_TERMINAL_OPT})"
 log_debug "HA Dev Tools: ruff, mypy, pytest, yamllint, shellcheck, ha-dev"
-
 export PORT=7681
 export PYTHONPATH="/opt/antigravity-api:/opt/antigravity-mobile:/usr/local/bin"
 cd /opt/antigravity-api

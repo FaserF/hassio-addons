@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from cluster_policy import apply_primary_policy, plan_tier_rank
+from cluster_sync_daemon import run_daemon
 
 LOG = logging.getLogger("agy-cluster-sync")
 
@@ -464,37 +465,6 @@ def sync_accounts_from_peers(accounts_dir: Path) -> dict[str, Any]:
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
             errors[peer["id"]] = str(exc)
     return {"ok": True, "imported": imported_all, "errors": errors}
-
-
-def run_daemon(interval_sec: int = 60) -> None:
-    """Run periodic peer/HA heartbeat sync without crashing when unconfigured."""
-    logging.basicConfig(level=logging.INFO, format="[%(name)s] %(levelname)s %(message)s")
-    ha_url = os.environ.get("AGY_HA_URL", "").strip().rstrip("/")
-    token = (os.environ.get("AGY_CLUSTER_TOKEN") or os.environ.get("AGY_HA_TOKEN") or CLUSTER_API_KEY).strip()
-    interval = max(15, int(os.environ.get("AGY_SYNC_INTERVAL_SEC", str(interval_sec))))
-    LOG.info(
-        "Cluster sync daemon started (node_id=%s, interval=%ds, ha_configured=%s)",
-        NODE_ID,
-        interval,
-        bool(ha_url and token),
-    )
-    while True:
-        try:
-            state: dict[str, Any] = {"node_id": NODE_ID, "state": "online", "ts": int(time.time())}
-            if _load_peers():
-                sync_with_peers(state)
-            if ha_url and token:
-                req = urllib.request.Request(
-                    f"{ha_url}/api/agy_headless/node/state",
-                    data=json.dumps(state).encode("utf-8"),
-                    headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-                    method="POST",
-                )
-                with urllib.request.urlopen(req, timeout=8) as resp:
-                    resp.read()
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
-            LOG.debug("Cluster sync cycle skipped: %s", exc)
-        time.sleep(interval)
 
 
 if __name__ == "__main__":

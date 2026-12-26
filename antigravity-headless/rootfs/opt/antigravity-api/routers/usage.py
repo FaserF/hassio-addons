@@ -13,10 +13,19 @@ from typing import Any
 
 import aiohttp
 from cache_monitor import collect_cache_snapshot
-from cli_history import compute_cli_usage_stats, list_sessions
+from cli_history import compute_cli_usage_stats
 from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse
 from insights_collector import collect_insights, render_insights_html
+
+from routers.usage_extra import (
+    extra_router,
+    usage_accounts_overview,
+    usage_export,
+    usage_heatmap,
+    usage_sessions,
+    usage_sessions_migrate,
+)
 
 logger = logging.getLogger("antigravity.routers.usage")
 
@@ -455,73 +464,12 @@ async def usage_summary(request: Request) -> dict[str, Any]:
     return {"ok": True, **data}
 
 
-@router.get("/sessions")
-async def usage_sessions(request: Request) -> dict[str, Any]:
-    data = await _fetch_um_json(request.app.state.http_client, "/api/sessions/list")
-    if data is not None:
-        return {"ok": True, "sessions": data.get("sessions", data.get("items", []))}
-    cli_data = await asyncio.to_thread(list_sessions, include_empty=False, limit=100)
-    return {"ok": True, "sessions": cli_data.get("sessions", []), "source": "cli_db"}
-
-
-@router.post("/sessions/migrate")
-async def usage_sessions_migrate(request: Request) -> JSONResponse:
-    hc: aiohttp.ClientSession = request.app.state.http_client
-    body = await request.json()
-    try:
-        async with hc.post(
-            f"{UM_URL}/api/session-migration/migrate",
-            json=body,
-            timeout=aiohttp.ClientTimeout(total=15),
-        ) as resp:
-            data = await resp.json(content_type=None)
-            return JSONResponse(data if isinstance(data, dict) else {"ok": resp.status < 400}, status_code=resp.status)
-    except Exception as exc:
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=502)
-
-
-@router.get("/heatmap")
-async def usage_heatmap(request: Request) -> dict[str, Any]:
-    data = await _fetch_um_json(request.app.state.http_client, "/api/telemetry")
-    consumption = (data or {}).get("consumption") or {}
-    return {
-        "ok": data is not None,
-        "trendSeries": consumption.get("trendSeries", []),
-        "monthlySeries": consumption.get("monthlySeries", []),
-    }
-
-
-@router.get("/export")
-async def usage_export(request: Request, format: str = "json") -> JSONResponse:
-    summary = await collect_usage_summary(request.app.state.http_client)
-    return JSONResponse({"ok": True, "format": format, "data": summary})
-
-
-@router.get("/accounts/overview")
-async def usage_accounts_overview(
-    provider: str = "all",
-    status: str = "all",
-    node: str = "",
-    q: str = "",
-    sort: str = "priority",
-    events_limit: int = 30,
-) -> JSONResponse:
-    """Return filterable central account health/quota overview with switch & re-auth events (0 API calls)."""
-    from account_events import build_accounts_overview
-    from quota_service import get_cached_accounts_snapshot
-
-    snap = await asyncio.to_thread(get_cached_accounts_snapshot)
-    items = list((snap.get("account_quotas") or {}).values())
-    overview = await asyncio.to_thread(
-        build_accounts_overview,
-        items,
-        provider=provider,
-        status_filter=status,
-        node_filter=node,
-        search=q,
-        sort_by=sort,
-        events_limit=events_limit,
-    )
-    overview["active_account"] = snap.get("active_account")
-    overview["last_probe"] = snap.get("last_probe")
-    return JSONResponse(overview)
+router.include_router(extra_router)
+__all__ = [
+    "router",
+    "usage_accounts_overview",
+    "usage_export",
+    "usage_heatmap",
+    "usage_sessions",
+    "usage_sessions_migrate",
+]
