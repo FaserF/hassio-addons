@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-25T20:18:46.731707",
+  "timestamp": "2026-12-26T09:01:51.538032",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -46,7 +46,7 @@
       "slug": "ShieldDNS",
       "rel_path": "ShieldDNS",
       "name": "ShieldDNS",
-      "version": "2.6.1",
+      "version": "2.6.2",
       "description": "DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-shielddns-{arch}",
