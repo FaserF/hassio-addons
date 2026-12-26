@@ -50,6 +50,11 @@ options:
   enable_fleet: true
   enable_prompt_optimizer: false
   relay_mode: "off"
+  enable_command_guard: true
+  enable_stop_gate: true
+  enable_compaction_watch: true
+  enable_three_lens_review: true
+  enable_plugin_update_alerts: false
   auto_backup_before_edit: true
   enable_ha_mcp: true
   ha_mcp_url: ""
@@ -154,7 +159,12 @@ schema:
   enable_offload: "bool?"
   enable_fleet: "bool?"
   enable_prompt_optimizer: "bool?"
-  relay_mode: "list(off|omniroute|paseo)?"
+  relay_mode: "list(off|omniroute|paseo|agx)?"
+  enable_command_guard: "bool?"
+  enable_stop_gate: "bool?"
+  enable_compaction_watch: "bool?"
+  enable_three_lens_review: "bool?"
+  enable_plugin_update_alerts: "bool?"
   auto_backup_before_edit: "bool"
   enable_ha_mcp: "bool"
   ha_mcp_url: "str?"

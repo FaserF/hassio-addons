@@ -190,3 +190,15 @@ volumes:
   - ~/.ssh/config:/run/secrets/ssh/config:ro
   - ~/.ssh/known_hosts:/run/secrets/ssh/known_hosts:ro
 ```
+
+## `faserf-agy-suite` v1.6 Guardrails, 3-Lens Review & Mission Control API
+
+`setup-agy-governance.sh` automatically wires the `faserf-agy-suite` v1.6 guardrails and exposes read-only Live Swarm Mission Control endpoints on the FastAPI server (`GET /api/mission-control` and `GET /api/mission-control/recap`, protected by standard add-on auth):
+
+| Add-on Option | Env Var (Docker) | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `enable_command_guard` | `AGY_ENABLE_COMMAND_GUARD` | `true` | `PreToolUse` destructive command & git-bypass protection. |
+| `enable_stop_gate` | `AGY_ENABLE_STOP_GATE` | `true` | `Stop` diff hygiene & `docs/{adr,bdr}/INDEX.md` parity gate (2x loop-breaker). |
+| `enable_compaction_watch` | `AGY_ENABLE_COMPACTION_WATCH` | `true` | `PostInvocation` 550 KB active-transcript compaction watch. |
+| `enable_three_lens_review` | `AGY_ENABLE_THREE_LENS_REVIEW` | `true` | 3-lens Plan/Blind/Acceptance review chain in `/swarm-review` Phase 5. |
+| `enable_plugin_update_alerts` | `AGY_ENABLE_PLUGIN_UPDATE_ALERTS` | `false` | Opt-in 24h cached upstream `plugin.json` version check on `SessionStart`. |

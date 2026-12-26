@@ -26,6 +26,11 @@ LOG_FORMAT="${AGY_LOG_FORMAT:-ha}"
 ENABLE_ISSUE_REPORTER="${AGY_ISSUE_REPORTER_ENABLED:-false}"
 ISSUE_REPORTER_MODE="${AGY_ISSUE_REPORTER_MODE:-preview}"
 ISSUE_REPORTER_REPO="${AGY_ISSUE_REPORTER_REPO:-FaserF/repo-template}"
+ENABLE_COMMAND_GUARD="${AGY_ENABLE_COMMAND_GUARD:-true}"
+ENABLE_STOP_GATE="${AGY_ENABLE_STOP_GATE:-true}"
+ENABLE_COMPACTION_WATCH="${AGY_ENABLE_COMPACTION_WATCH:-true}"
+ENABLE_THREE_LENS_REVIEW="${AGY_ENABLE_THREE_LENS_REVIEW:-true}"
+ENABLE_PLUGIN_UPDATE_ALERTS="${AGY_ENABLE_PLUGIN_UPDATE_ALERTS:-false}"
 ALLOW_TURBO="${AGY_ALLOW_TURBO:-false}"
 ENABLE_HOOKS="${AGY_ENABLE_SAFETY_HOOKS:-true}"
 EXEC_MODE="${AGY_DEFAULT_MODE:-auto}"
@@ -48,6 +53,11 @@ if [ -f /data/options.json ] && command -v jq >/dev/null 2>&1; then
 	[ -z "${AGY_ISSUE_REPORTER_ENABLED:-}" ] && ENABLE_ISSUE_REPORTER="$(opt_bool enable_issue_reporter false)"
 	[ -z "${AGY_ISSUE_REPORTER_MODE:-}" ] && ISSUE_REPORTER_MODE="$(opt_str issue_reporter_mode preview)"
 	[ -z "${AGY_ISSUE_REPORTER_REPO:-}" ] && ISSUE_REPORTER_REPO="$(opt_str issue_reporter_repo FaserF/repo-template)"
+	[ -z "${AGY_ENABLE_COMMAND_GUARD:-}" ] && ENABLE_COMMAND_GUARD="$(opt_bool enable_command_guard true)"
+	[ -z "${AGY_ENABLE_STOP_GATE:-}" ] && ENABLE_STOP_GATE="$(opt_bool enable_stop_gate true)"
+	[ -z "${AGY_ENABLE_COMPACTION_WATCH:-}" ] && ENABLE_COMPACTION_WATCH="$(opt_bool enable_compaction_watch true)"
+	[ -z "${AGY_ENABLE_THREE_LENS_REVIEW:-}" ] && ENABLE_THREE_LENS_REVIEW="$(opt_bool enable_three_lens_review true)"
+	[ -z "${AGY_ENABLE_PLUGIN_UPDATE_ALERTS:-}" ] && ENABLE_PLUGIN_UPDATE_ALERTS="$(opt_bool enable_plugin_update_alerts false)"
 fi
 
 mkdir -p "${MDM_DIR}" "${THEMES_DIR}" "${GEMINI_DIR}/config/plugins"
@@ -140,6 +150,11 @@ if [ "${ENABLE_SUITE}" = "true" ]; then
 		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.issue_reporter.enabled "${ENABLE_ISSUE_REPORTER}" >/dev/null || true
 		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.issue_reporter.mode "${ISSUE_REPORTER_MODE}" >/dev/null || true
 		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.issue_reporter.repo "${ISSUE_REPORTER_REPO}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.guardrails.command_guard_enabled "${ENABLE_COMMAND_GUARD}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.guardrails.stop_gate_enabled "${ENABLE_STOP_GATE}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.guardrails.compaction_watch_enabled "${ENABLE_COMPACTION_WATCH}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.review_lens.enabled "${ENABLE_THREE_LENS_REVIEW}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.updates.enabled "${ENABLE_PLUGIN_UPDATE_ALERTS}" >/dev/null || true
 		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" relay --set-mode "${RELAY_MODE}" >/dev/null || true
 	fi
 	if [ "${ENABLE_THEME}" = "true" ]; then

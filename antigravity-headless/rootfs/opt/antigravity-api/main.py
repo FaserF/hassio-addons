@@ -41,6 +41,7 @@ from routers.hub_proxy import router as hub_proxy_router
 from routers.logs import install_backend_ring_buffer
 from routers.logs import router as logs_router
 from routers.mcp import build_mcp_router
+from routers.mission_control import router as mission_control_router
 from routers.quotanap import router as quotanap_router
 from routers.runtime import router as runtime_router
 from routers.scrum import router as scrum_router
@@ -548,6 +549,7 @@ def create_app() -> FastAPI:
     app.include_router(ttyd_router)
     app.include_router(hub_proxy_router)
     app.include_router(logs_router)
+    app.include_router(mission_control_router)
     app.include_router(build_mcp_router(app))
 
     @app.get("/", response_class=HTMLResponse)

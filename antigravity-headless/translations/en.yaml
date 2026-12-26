@@ -284,3 +284,18 @@ configuration:
   infisical_key_secret_name:
     name: Infisical Secret Name
     description: Secret name used in Infisical for agy-auth encryption.key (default AGY_AUTH_ENCRYPTION_KEY).
+  enable_command_guard:
+    name: Enable PreToolUse Command Guard
+    description: Block destructive shell/git bypasses and prompt on risky git clean/force-push commands via faserf-agy-suite.
+  enable_stop_gate:
+    name: Enable Stop Quality & ADR Gate
+    description: Check git diff hygiene and docs/{adr,bdr}/INDEX.md parity before finishing turns (with 2x loop-breaker).
+  enable_compaction_watch:
+    name: Enable Transcript Compaction Watch
+    description: Prompt for /compact with a structured Preserve block once active transcript size exceeds 550 KB.
+  enable_three_lens_review:
+    name: Enable 3-Lens Review Chain
+    description: Enable independent Plan, Blind Diff, and Acceptance review runners in /swarm-review Phase 5.
+  enable_plugin_update_alerts:
+    name: Enable Plugin Update Alerts
+    description: Opt-in 24h cached release check for faserf-agy-suite updates on SessionStart (disabled by default).
