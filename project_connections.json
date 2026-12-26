@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-26T16:14:41.836130",
+  "timestamp": "2026-12-26T16:23:22.168660",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -143,6 +143,7 @@
           "antigravity-headless/rootfs/opt/antigravity-api/hardware_probe.py",
           "antigravity-headless/rootfs/opt/antigravity-api/insights_collector.py",
           "antigravity-headless/rootfs/opt/antigravity-api/main.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/main_lifespan.py",
           "antigravity-headless/rootfs/opt/antigravity-api/mcp_core.py",
           "antigravity-headless/rootfs/opt/antigravity-api/mcp_server.py",
           "antigravity-headless/rootfs/opt/antigravity-api/mcp_tools.py",
@@ -173,8 +174,10 @@
           "antigravity-headless/rootfs/opt/antigravity-api/routers/status.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/ttyd_proxy.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/usage.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/routers/usage_extra.py",
           "antigravity-headless/rootfs/opt/antigravity-api/sdk_runner.py",
           "antigravity-headless/rootfs/opt/antigravity-api/session_cleanup.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/session_cleanup_rag.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_a2a_and_runner.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_account_events.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_account_pin_and_rc.py",
@@ -456,6 +459,7 @@
           "antigravity-headless/rootfs/usr/local/bin/agy_watchdog.py",
           "antigravity-headless/rootfs/usr/local/bin/cluster_policy.py",
           "antigravity-headless/rootfs/usr/local/bin/cluster_sync.py",
+          "antigravity-headless/rootfs/usr/local/bin/cluster_sync_daemon.py",
           "antigravity-headless/rootfs/usr/local/bin/entrypoint-standalone.sh",
           "antigravity-headless/rootfs/usr/local/bin/entrypoint.sh",
           "antigravity-headless/rootfs/usr/local/bin/install-integration.sh",

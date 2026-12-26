@@ -485,5 +485,3 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await quotanap_engine.stop_ipc_server()
         await acp_client.stop()
         await http_client.close()
-
-
