@@ -1,5 +1,5 @@
 name: DBF (DB-Infoscreen)
-version: 1.1.19
+version: 1.1.20
 slug: dbf
 description: Railway departure display (formerly db-fakescreen) as a Home Assistant
   App.
@@ -8,7 +8,9 @@ arch:
 - aarch64
 - amd64
 init: false
-host_network: true
+startup: services
+timeout: 180
+watchdog: http://[HOST]:[PORT:8092]/_impressum
 ingress: true
 ingress_port: 8092
 ingress_entry: /
@@ -24,8 +26,8 @@ ports_description:
 options:
   log_level: info
   workers: 2
-  worker_accepts: 1000
-  worker_clients: 100
+  worker_accepts: 500
+  worker_clients: 20
   worker_spare: 1
   lookahead: 180
   imprint_name: ''
@@ -47,3 +49,4 @@ schema:
   github_token: password?
 image: ghcr.io/faserf/hassio-addons-dbf-{arch}
 homeassistant_api: true
+hassio_api: true

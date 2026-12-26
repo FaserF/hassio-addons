@@ -16,17 +16,21 @@ close $fh;
 
 my $hook_code = <<'EOF';
 
-	# --- Ingress Patch Start (v13: Dynamic Ingress Engine + Tx/Timeout Guard) ---
-	# Guard controller response methods against destroyed transactions (prevents
-	# "Unhandled rejected promise: Transaction already destroyed" when clients disconnect)
+	# --- Ingress Patch Start (v14: Dynamic Ingress Engine + Tx/Timeout/Hypnotoad Guard) ---
+	# Guard Mojo::Promise::DESTROY against unhandled destroyed-transaction rejections
+	# when clients disconnect mid-request, and guard controller response methods.
 	{
 		no warnings 'redefine';
 		no strict 'refs';
-		if (my $orig_rej = Mojo::Promise->can('_unhandled_rejection')) {
-			*Mojo::Promise::_unhandled_rejection = sub {
-				my ($self, @reason) = @_;
-				return if defined $reason[0] && "$reason[0]" =~ /Transaction already destroyed/;
-				return $self->$orig_rej(@reason);
+		if (my $orig_destroy = Mojo::Promise->can('DESTROY')) {
+			*Mojo::Promise::DESTROY = sub {
+				my ($self) = @_;
+				local $SIG{__WARN__} = sub {
+					my $msg = shift;
+					return if defined $msg && $msg =~ /Transaction already destroyed/;
+					warn $msg;
+				};
+				return $self->$orig_destroy();
 			};
 		}
 		for my $method (qw(render redirect_to respond_to rendered finish)) {
@@ -44,7 +48,27 @@ my $hook_code = <<'EOF';
 				return $c->$orig_rts(@_);
 			};
 		}
+		for my $reply_method (qw(exception not_found)) {
+			my $helper = $self->renderer->helpers->{"reply.$reply_method"};
+			if ($helper) {
+				$self->helper("reply.$reply_method" => sub {
+					my $c = shift;
+					return $c unless $c->tx;
+					return $c->$helper(@_);
+				});
+			}
+		}
 	}
+
+	# Bound Hypnotoad server timeouts and reverse-proxy handling
+	$self->config->{hypnotoad} = {
+		%{$self->config->{hypnotoad} || {}},
+		heartbeat_timeout  => $ENV{DBFAKEDISPLAY_HEARTBEAT_TIMEOUT} // 120,
+		inactivity_timeout => 30,
+		keep_alive_timeout => 15,
+		graceful_timeout   => 35,
+		proxy              => 1,
+	};
 
 	# Bound default UserAgent timeouts to avoid stalled upstream connections
 	$self->ua->connect_timeout(5);
@@ -57,6 +81,7 @@ my $hook_code = <<'EOF';
 		no warnings 'redefine';
 		*Mojolicious::Controller::url_for = sub {
 			my $c = shift;
+			return Mojo::URL->new unless $c->tx;
 			my $url = $c->$orig_url_for(@_);
 			if (ref $url && $url->isa('Mojo::URL')) {
 				if (!$url->is_abs && defined $url->path && !$url->path->leading_slash) {
@@ -69,6 +94,7 @@ my $hook_code = <<'EOF';
 
 	$self->hook(before_dispatch => sub {
 		my ($c) = @_;
+		return unless $c->tx;
 		
 		my $prefix = $c->req->headers->header("X-Ingress-Path");
 		my $fproto = $c->req->headers->header("X-Forwarded-Proto") // 'http';
@@ -106,6 +132,7 @@ my $hook_code = <<'EOF';
 
 	$self->hook(after_dispatch => sub {
 		my ($c) = @_;
+		return unless $c->tx;
 		
 		# Rewrite redirect Location header under Ingress
 		my $prefix = $c->req->headers->header("X-Ingress-Path");
@@ -138,14 +165,18 @@ $content =~ s/\n\s*# --- Ingress Patch Start.*?# --- Ingress Patch End ---\n//gs
 if ($content !~ /Ingress Patch Start/) {
     # Bound Cache::File sizes so iris_cache / irisrt_cache cannot grow unbounded
     $content =~ s/(cache_iris_main => sub \{.*?lock_level\s*=>\s*Cache::File::LOCK_LOCAL\(\),)/$1\n\t\t\t\tsize_limit      => 256 * 1024 * 1024,/s;
-    $content =~ s/(cache_iris_rt => sub \{.*?lock_level\s*=>\s*Cache::File::LOCK_LOCAL\(\),)/$1\n\t\t\t\tsize_limit      => 128 * 1024 * 1024,/s;
+    $content =~ s/(cache_iris_rt => sub \{.*?cache_root\s*=>\s*)(?:[^,\n]+)/$1'\/tmp\/irisrt_cache'/s;
+    $content =~ s/(cache_iris_rt => sub \{.*?lock_level\s*=>\s*Cache::File::LOCK_LOCAL\(\),)/$1\n\t\t\t\tsize_limit      => 32 * 1024 * 1024,/s;
+
+    # Guard direct $self->res / $c->res accesses in error handlers against destroyed tx
+    $content =~ s/(error\s*=>\s*sub\s*\{\s*my\s*\(\$c[^)]*\)\s*=\s*\@_;)/$1 return unless \$c->tx;/gs;
 
     # Match the sub startup declaration specifically
     if ($content =~ s/(sub startup \{\r?\n\s*my \(\$self\) = \@_;)/$1$hook_code/s) {
         open my $wh, '>', $file or die "Can't open $file for writing: $!\n";
         print $wh $content;
         close $wh;
-        print "Successfully applied Ingress Patch v13 to $file.\n";
+        print "Successfully applied Ingress Patch v14 to $file.\n";
     } else {
         die "Error: Startup method signature not found in $file.\n";
     }

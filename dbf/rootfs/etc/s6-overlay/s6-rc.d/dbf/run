@@ -262,7 +262,7 @@ if [ ! -f "/data/stats.json" ] || grep -q "{" "/data/stats.json"; then
 fi
 
 # Ensure cache directories exist
-mkdir -p /data/iris_cache /data/irisrt_cache /app/share
+mkdir -p /data/iris_cache /tmp/irisrt_cache /app/share
 
 # Set environment variables from options
 # Dynamically calculate workers based on available CPU cores to protect low-power hosts (e.g., thin clients)
@@ -277,10 +277,10 @@ else
         NUM_WORKERS=2
     fi
 fi
-CONFIG_ACCEPTS=$(bashio::config 'worker_accepts' '1000')
-[ -z "$CONFIG_ACCEPTS" ] || [ "$CONFIG_ACCEPTS" = "null" ] && CONFIG_ACCEPTS=1000
-CONFIG_CLIENTS=$(bashio::config 'worker_clients' '100')
-[ -z "$CONFIG_CLIENTS" ] || [ "$CONFIG_CLIENTS" = "null" ] && CONFIG_CLIENTS=100
+CONFIG_ACCEPTS=$(bashio::config 'worker_accepts' '500')
+[ -z "$CONFIG_ACCEPTS" ] || [ "$CONFIG_ACCEPTS" = "null" ] && CONFIG_ACCEPTS=500
+CONFIG_CLIENTS=$(bashio::config 'worker_clients' '20')
+[ -z "$CONFIG_CLIENTS" ] || [ "$CONFIG_CLIENTS" = "null" ] && CONFIG_CLIENTS=20
 CONFIG_SPARE=$(bashio::config 'worker_spare' '1')
 [ -z "$CONFIG_SPARE" ] || [ "$CONFIG_SPARE" = "null" ] && CONFIG_SPARE=1
 export DBFAKEDISPLAY_WORKERS="$NUM_WORKERS"
@@ -288,7 +288,7 @@ export DBFAKEDISPLAY_ACCEPTS="$CONFIG_ACCEPTS"
 export DBFAKEDISPLAY_CLIENTS="$CONFIG_CLIENTS"
 export DBFAKEDISPLAY_SPARE="$CONFIG_SPARE"
 export MOJO_CONNECT_TIMEOUT="${MOJO_CONNECT_TIMEOUT:-5}"
-export MOJO_INACTIVITY_TIMEOUT="${MOJO_INACTIVITY_TIMEOUT:-15}"
+export MOJO_INACTIVITY_TIMEOUT="${MOJO_INACTIVITY_TIMEOUT:-30}"
 export HYPNOTOAD_HEARTBEAT_TIMEOUT="${HYPNOTOAD_HEARTBEAT_TIMEOUT:-120}"
 bashio::log.info "Configured Hypnotoad workers=${DBFAKEDISPLAY_WORKERS}, spare=${DBFAKEDISPLAY_SPARE}, accepts=${DBFAKEDISPLAY_ACCEPTS}, clients=${DBFAKEDISPLAY_CLIENTS}"
 LOOKAHEAD=$(bashio::config 'lookahead' '180')
@@ -296,7 +296,7 @@ export DBFAKEDISPLAY_LOOKAHEAD="${LOOKAHEAD}"
 bashio::log.info "Configured departure lookahead window: ${DBFAKEDISPLAY_LOOKAHEAD} minutes"
 export DBFAKEDISPLAY_STATS="/data/stats.json"
 export DBFAKEDISPLAY_IRIS_CACHE="/data/iris_cache"
-export DBFAKEDISPLAY_IRISRT_CACHE="/data/irisrt_cache"
+export DBFAKEDISPLAY_IRISRT_CACHE="/tmp/irisrt_cache"
 export DBFAKEDISPLAY_LISTEN="http://*:8092"
 export MOJO_REVERSE_PROXY=1
 
@@ -354,9 +354,6 @@ cat <<EOF > /app/ext-templates/privacy.html.ep
 EOF
 fi
 
-# Run initial data update
-/usr/bin/dbf-update-data
-
 # Run integration manager (install/update integration)
 /usr/bin/dbf-integration-manager
 
@@ -368,29 +365,33 @@ fi
 
 bashio::log.info "Starting DBF (DB-Infoscreen)..."
 
-# Reset ephemeral 70s realtime cache on startup to prevent bloat and recover from corruption
-if [ -d "/data/irisrt_cache" ]; then
-    rm -rf /data/irisrt_cache/* 2>/dev/null || true
+# Reset ephemeral realtime cache in /tmp on startup to prevent bloat and recover from corruption
+if [ -d "/tmp/irisrt_cache" ]; then
+    rm -rf /tmp/irisrt_cache/* 2>/dev/null || true
 fi
 
-# Safely purge expired entries in main cache; wipe only if Berkeley DB index is corrupted
-if [ -d "/data/iris_cache" ]; then
-    if ! perl -MCache::File -e '
-        my $c = Cache::File->new(
-            cache_root => "/data/iris_cache",
-            lock_level => Cache::File::LOCK_LOCAL(),
-        );
-        $c->purge();
-    ' 2>/dev/null; then
-        bashio::log.warning "Main IRIS cache index corrupted; resetting /data/iris_cache..."
-        rm -rf /data/iris_cache/* 2>/dev/null || true
+# Defer initial station data refresh and main cache purge to background so :8092 binds in <3s
+(
+    sleep 15
+    /usr/bin/dbf-update-data || true
+    if [ -d "/data/iris_cache" ]; then
+        if ! perl -MCache::File -e '
+            my $c = Cache::File->new(
+                cache_root => "/data/iris_cache",
+                lock_level => Cache::File::LOCK_LOCAL(),
+            );
+            $c->purge();
+        ' 2>/dev/null; then
+            bashio::log.warning "Main IRIS cache index corrupted; resetting /data/iris_cache..."
+            rm -rf /data/iris_cache/* 2>/dev/null || true
+        fi
     fi
-fi
+) &
 
 # Change directory to app root
 cd /app || exit 1
 
-# Start Hypnotoad in foreground with extended heartbeat timeout for slow upstream IRIS fetches
-export DBFAKEDISPLAY_HEARTBEAT_TIMEOUT="${DBFAKEDISPLAY_HEARTBEAT_TIMEOUT:-180}"
+# Start Hypnotoad in foreground with bounded heartbeat timeout
+export DBFAKEDISPLAY_HEARTBEAT_TIMEOUT="${DBFAKEDISPLAY_HEARTBEAT_TIMEOUT:-120}"
 bashio::log.info "Starting Hypnotoad (heartbeat_timeout=${DBFAKEDISPLAY_HEARTBEAT_TIMEOUT}s)..."
 exec hypnotoad -f index.pl

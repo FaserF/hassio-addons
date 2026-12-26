@@ -1,0 +1,36 @@
+#include <tunables/global>
+
+profile dbf flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  capability net_bind_service,
+  capability setuid,
+  capability setgid,
+  capability chown,
+  capability dac_override,
+  capability fowner,
+  capability kill,
+
+  network,
+  signal,
+
+  /dev/null rw,
+  /dev/urandom r,
+  /dev/random r,
+  /dev/zero r,
+
+  /app/** rwkix,
+  /data/** rwk,
+  /config/** rwk,
+  /run/** mrwkl,
+  /tmp/** mrwkl,
+  /var/** mrwkl,
+
+  /usr/** mrwix,
+  /bin/** mrwix,
+  /sbin/** mrwix,
+  /lib/** mr,
+  /etc/** rwk,
+  /proc/** r,
+  /sys/** r,
+}

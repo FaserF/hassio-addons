@@ -14,16 +14,16 @@ ENV \
     LANG="C.UTF-8" \
     PS1="$(whoami)@$(hostname):$(pwd)$ " \
     DBFAKEDISPLAY_IRIS_CACHE="/data/iris_cache" \
-    DBFAKEDISPLAY_IRISRT_CACHE="/data/irisrt_cache" \
+    DBFAKEDISPLAY_IRISRT_CACHE="/tmp/irisrt_cache" \
     DBFAKEDISPLAY_STATS="/data/stats.json" \
     DBFAKEDISPLAY_LISTEN="http://*:8092" \
-    DBFAKEDISPLAY_WORKERS=1
+    DBFAKEDISPLAY_WORKERS=2
 
 # Build arguments
 ARG DBF_VERSION="4.37.28"
 
 # App metadata (injected by CI)
-ENV APP_VERSION="1.1.19"
+ENV APP_VERSION="1.1.20"
 ENV APP_NAME="DBF (DB-Infoscreen)"
 ENV APP_SLUG="dbf"
 ENV APP_UNSUPPORTED="false"
@@ -114,6 +114,6 @@ LABEL \
 
 WORKDIR /app
 
-# Healthcheck against lightweight local imprint route to prevent false-positive restarts under IRIS load
-HEALTHCHECK --interval=45s --timeout=20s --start-period=120s --retries=4 \
-    CMD ["/bin/sh", "-c", "curl --fail --max-time 15 http://127.0.0.1:8092/_impressum || exit 1"]
+# Healthcheck against lightweight local imprint route for fast startup detection
+HEALTHCHECK --interval=15s --timeout=10s --start-period=90s --retries=4 \
+    CMD ["/bin/sh", "-c", "curl --fail --max-time 8 http://127.0.0.1:8092/_impressum || exit 1"]
