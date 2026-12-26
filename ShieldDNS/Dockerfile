@@ -31,7 +31,7 @@ RUN apk add --no-cache curl \
 FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS admin-build
 ARG TARGETARCH
 # renovate: datasource=github-releases depName=FaserF/ShieldDNS
-ARG SHIELDDNS_VERSION="1.13.19"
+ARG SHIELDDNS_VERSION="1.13.20"
 WORKDIR /app
 RUN apk add --no-cache curl \
     && curl -L "https://github.com/FaserF/ShieldDNS/archive/refs/tags/v${SHIELDDNS_VERSION}.tar.gz" -o source.tar.gz \
@@ -39,7 +39,9 @@ RUN apk add --no-cache curl \
 
 WORKDIR /app/admin
 RUN go mod download \
-    && GOOS=linux GOARCH=$TARGETARCH go build -o shielddns-admin .
+    && GOOS=linux GOARCH=$TARGETARCH go build \
+         -ldflags "-s -w -X main.Version=v${SHIELDDNS_VERSION}" \
+         -o shielddns-admin .
 
 # --- STAGE 3: RUNTIME IMAGE ---
 # hadolint ignore=DL3006

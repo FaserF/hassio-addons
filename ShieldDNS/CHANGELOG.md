@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.2 (2026-12-26)
+
+### 🐛 Bug Fixes
+
+- **shielddns:** Bump ShieldDNS to `v1.13.20` and inject `main.Version` via Go `-ldflags` so HA update entities report the exact running version.
+
 ## 2.6.1 (2026-12-24)
 
 ### ✨ New Features
