@@ -305,13 +305,35 @@ class ACPTransportMixin:
         self._pending_permissions[req_id] = perm
         if not session_id or session_id == self.active_session_id:
             await self._broadcast({"type": "permission_request", "permission": perm.to_dict()})
+        try:
+            from webhook_dispatcher import emit_webhook_event
+
+            emit_webhook_event(
+                "permission_request",
+                {
+                    **perm.to_dict(),
+                    "request_id": req_id,
+                    "session_id": session_id,
+                    "kind": "permission",
+                },
+            )
+        except Exception as exc:
+            logger.debug("Webhook emit skipped for permission_request: %s", exc)
         await self._broadcast_session_statuses()
+
+    def list_pending_permissions(self: Any) -> list[dict[str, Any]]:
+        """Return all pending ACP permission requests as serializable dicts."""
+        return [
+            {**perm.to_dict(), "request_id": req_id, "session_id": perm.session_id, "kind": "permission"}
+            for req_id, perm in list(self._pending_permissions.items())
+        ]
 
     async def respond_permission(
         self: Any,
         request_id: str,
         option_id: str | None = None,
         cancelled: bool = False,
+        resolved_by: str = "acp",
     ) -> bool:
         """Send a permission decision back to the ACP server."""
         perm = self._pending_permissions.pop(request_id, None)
@@ -330,7 +352,23 @@ class ACPTransportMixin:
                 "requestId": request_id,
                 "optionId": option_id,
                 "cancelled": cancelled,
+                "resolvedBy": resolved_by,
             }
         )
+        try:
+            from webhook_dispatcher import emit_webhook_event
+
+            emit_webhook_event(
+                "permission_resolved",
+                {
+                    "request_id": request_id,
+                    "session_id": perm.session_id,
+                    "option_id": option_id,
+                    "cancelled": cancelled,
+                    "resolved_by": resolved_by,
+                },
+            )
+        except Exception as exc:
+            logger.debug("Webhook emit skipped for permission_resolved: %s", exc)
         await self._broadcast_session_statuses()
         return True

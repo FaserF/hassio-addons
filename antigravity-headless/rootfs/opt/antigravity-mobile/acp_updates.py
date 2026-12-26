@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from acp_models import SessionState
+
+logger = logging.getLogger("antigravity.acp_updates")
 
 
 class ACPUpdatesMixin:
@@ -125,6 +128,22 @@ class ACPUpdatesMixin:
                     self._awaiting_input_sessions.add(session_id)
                     if self._loading_session_id != session_id:
                         await self._broadcast_session_statuses()
+                        try:
+                            from webhook_dispatcher import emit_webhook_event
+
+                            emit_webhook_event(
+                                "ask_question",
+                                {
+                                    "request_id": tc_id or f"ask_{session_id[:8]}",
+                                    "session_id": session_id,
+                                    "tool_name": tc_name,
+                                    "summary": str(item.get("title") or item.get("rawInput") or "Input requested")[:600],
+                                    "kind": "question",
+                                    "destructive": False,
+                                },
+                            )
+                        except Exception as exc:
+                            logger.debug("Webhook emit skipped for ask_question: %s", exc)
             elif session_id and session_id in self._awaiting_input_sessions:
                 self._mark_asks_answered(st)
                 self._awaiting_input_sessions.discard(session_id)

@@ -370,6 +370,10 @@ export QUOTANAP_MAX_BURN_RATE_PCT_HR="$(jq -r '.quotanap_max_burn_rate_pct_hr //
 export QUOTANAP_CARBON_BURN_RATE_PCT_HR="$(jq -r '.quotanap_carbon_burn_rate_pct_hr // 45' /data/options.json 2>/dev/null || echo 45)"
 export QUOTANAP_AUTO_GIT_WIP="$(jq -r '.quotanap_auto_git_wip // true' /data/options.json 2>/dev/null || echo true)"
 export ALLOW_TURBO_MODE="$(jq -r '.allow_turbo_mode // false' /data/options.json 2>/dev/null || echo false)"
+export AGY_WEBHOOK_ENABLED="$(jq -r '.webhooks_enabled // true' /data/options.json 2>/dev/null || echo true)"
+export AGY_WEBHOOK_URLS="$(jq -c '.webhook_urls // []' /data/options.json 2>/dev/null || echo '[]')"
+export AGY_WEBHOOK_SECRET="$(jq -r '.webhook_secret // ""' /data/options.json 2>/dev/null || echo '')"
+export AGY_WEBHOOK_EVENTS="$(jq -r '.webhook_events // ""' /data/options.json 2>/dev/null || echo '')"
 
 # Auto-discover companions (oidc_provider, mcphub, paseo, ssh/vscode terminals) via ha_addon_base
 if command -v python3 >/dev/null 2>&1; then

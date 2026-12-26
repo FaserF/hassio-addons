@@ -245,6 +245,18 @@ configuration:
   mcp_read_only:
     name: MCP-Schreibschutzmodus
     description: Blendet schreibende MCP-Tools aus und blockiert sie bei Aktivierung.
+  webhooks_enabled:
+    name: Ausgehende Webhooks aktivieren
+    description: Sendet signierte Echtzeit-Events (Berechtigungen, Rückfragen, Quota, Lebenszyklus) an Hermes oder Hub.
+  webhook_urls:
+    name: Ausgehende Webhook-URLs
+    description: Liste der HTTP(S)-Endpunkte für signierte AGY-Events.
+  webhook_secret:
+    name: Ausgehendes Webhook-Secret
+    description: HMAC-SHA256-Signaturschlüssel für den Header X-Agy-Signature.
+  webhook_events:
+    name: Webhook-Event-Filter
+    description: Optionale kommagetrennte Event-Liste (leer sendet alle Events).
   enable_ssh_config_map:
     name: SSH-Konfigurationszuordnung aktivieren
     description: Optionale Zuordnung eines vorhandenen SSH-Konfigurationsverzeichnisses in die Antigravity-Umgebung.

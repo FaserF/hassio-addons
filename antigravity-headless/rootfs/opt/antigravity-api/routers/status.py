@@ -205,6 +205,7 @@ async def _collect_status_payload(request: Request) -> dict[str, Any]:
         ),
         "auto_switch_diagnostics": get_auto_switch_diagnostics(),
         "cluster_summary": cluster_summary,
+        **_collect_supervisor_fields(request),
         "context_plugin_available": bool(usage.get("available")),
         "prompt_cache_hit_pct": usage.get("prompt_cache_hit_pct", usage.get("cache_hit_rate_pct")),
         "context_usage_pct": usage.get("context_usage_pct"),
@@ -290,6 +291,40 @@ async def health(request: Request) -> dict[str, Any]:
         "hardware": hw,
         "os_updates": get_cached_os_updates_summary(),
         "agy_auth": await asyncio.to_thread(_collect_agy_auth_status),
+        **_collect_supervisor_fields(request),
+    }
+
+
+def _collect_supervisor_fields(request: Request) -> dict[str, Any]:
+    """Expose waiting-for-user, pending permissions, and latest account/recovery state."""
+    from account_events import list_account_events
+
+    acp = request.app.state.acp_client
+    pending_perms = acp.list_pending_permissions() if hasattr(acp, "list_pending_permissions") else []
+    awaiting = sorted(str(s) for s in (getattr(acp, "_awaiting_input_sessions", set()) or set()))
+    waiting_sids = sorted({*awaiting, *(str(p.get("session_id") or "") for p in pending_perms if p.get("session_id"))})
+    pending_q = None
+    if pending_perms:
+        pending_q = str(pending_perms[0].get("title") or pending_perms[0].get("summary") or "Permission requested")[:400]
+    elif awaiting:
+        pending_q = "Session awaiting user reply"
+
+    events = list_account_events(limit=10)
+    last_switch = next((e for e in events if e.get("event_type") == "account_switch"), None)
+    last_auth = next((e for e in events if e.get("event_type") == "auth_issue"), None)
+    rec_engine = getattr(request.app.state, "recovery_engine", None)
+    rec_status = rec_engine.status() if rec_engine is not None and hasattr(rec_engine, "status") else {}
+    return {
+        "waiting_for_user": bool(waiting_sids),
+        "pending_question": pending_q,
+        "pending_permissions_count": len(pending_perms),
+        "waiting_session_ids": waiting_sids,
+        "last_error": rec_status.get("last_error") if isinstance(rec_status, dict) else None,
+        "last_diagnosis": rec_status.get("last_diagnosis") if isinstance(rec_status, dict) else None,
+        "last_task_summary": rec_status.get("last_task_summary") if isinstance(rec_status, dict) else None,
+        "last_routine_triggered_at": rec_status.get("last_routine_triggered_at") if isinstance(rec_status, dict) else None,
+        "last_account_switch": last_switch,
+        "last_auth_issue": last_auth,
     }
 
 

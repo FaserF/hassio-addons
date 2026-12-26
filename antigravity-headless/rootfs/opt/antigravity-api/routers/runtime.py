@@ -402,3 +402,92 @@ async def api_prune_project_sessions(request: Request, project_name: str, keep: 
     except Exception as exc:
         logger.warning("Project session prune failed for %s: %s", project_name, exc)
         return JSONResponse({"ok": False, "error": str(exc)}, status_code=500)
+
+
+_DESTRUCTIVE_KEYWORDS = (
+    "rm -rf",
+    "git push --force",
+    "git reset --hard",
+    "drop table",
+    "mkfs",
+    "dd if=",
+    "docker system prune",
+    "shutdown",
+    "reboot",
+    "fabian-pc",
+    "gaming-pc",
+)
+
+
+def _is_destructive_text(text: str) -> bool:
+    lower = (text or "").lower()
+    return any(kw in lower for kw in _DESTRUCTIVE_KEYWORDS)
+
+
+def _collect_pending_permissions(acp: Any) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    if hasattr(acp, "list_pending_permissions"):
+        for raw in acp.list_pending_permissions():
+            summary = str(raw.get("title") or raw.get("summary") or raw.get("toolCall") or raw.get("params") or "")
+            items.append({**raw, "summary": summary[:800], "destructive": _is_destructive_text(summary)})
+    awaiting = getattr(acp, "_awaiting_input_sessions", set()) or set()
+    seen_sids = {str(x.get("session_id") or "") for x in items}
+    for sid in sorted(awaiting):
+        if str(sid) not in seen_sids:
+            items.append(
+                {
+                    "request_id": f"ask_{str(sid)[:12]}",
+                    "session_id": str(sid),
+                    "tool_name": "ask_question",
+                    "summary": "Session awaiting user reply",
+                    "options": [],
+                    "kind": "question",
+                    "destructive": False,
+                }
+            )
+    return items
+
+
+@router.get("/api/permissions")
+@router.get("/permissions")
+async def api_list_permissions(request: Request) -> JSONResponse:
+    """List pending ACP permission requests and awaiting-input question sessions."""
+    acp = request.app.state.acp_client
+    items = _collect_pending_permissions(acp)
+    return JSONResponse({"ok": True, "count": len(items), "permissions": items})
+
+
+@router.post("/api/permissions/{request_id}/respond")
+async def api_respond_permission(request: Request, request_id: str) -> JSONResponse:
+    """Resolve a pending ACP permission request or reply to an awaiting-input session."""
+    acp = request.app.state.acp_client
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    data = body if isinstance(body, dict) else {}
+    option_id = data.get("option_id") or data.get("optionId")
+    cancelled = bool(data.get("cancelled", False))
+    reply_text = str(data.get("reply_text") or "").strip()
+    resolved_by = str(data.get("resolved_by") or "api").strip()
+
+    if hasattr(acp, "respond_permission"):
+        ok = await acp.respond_permission(
+            request_id,
+            option_id=str(option_id) if option_id else None,
+            cancelled=cancelled,
+            resolved_by=resolved_by,
+        )
+        if ok:
+            return JSONResponse({"ok": True, "request_id": request_id, "kind": "permission", "resolved_by": resolved_by})
+
+    if request_id.startswith("ask_") and reply_text:
+        target_sid = request_id.removeprefix("ask_")
+        awaiting = getattr(acp, "_awaiting_input_sessions", set()) or set()
+        full_sid = next((str(s) for s in awaiting if str(s).startswith(target_sid)), target_sid)
+        code, res = await execute_node_prompt(request.app.state, {"prompt": reply_text, "session_id": full_sid})
+        if hasattr(acp, "_awaiting_input_sessions"):
+            acp._awaiting_input_sessions.discard(full_sid)
+        return JSONResponse({"ok": code < 400, "request_id": request_id, "kind": "question", "result": res}, status_code=code)
+
+    return JSONResponse({"ok": False, "error": "permission_not_found", "request_id": request_id}, status_code=404)

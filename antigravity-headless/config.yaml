@@ -144,6 +144,10 @@ options:
   infisical_project_id: ""
   infisical_env: "prod"
   infisical_key_secret_name: "AGY_AUTH_ENCRYPTION_KEY"
+  webhooks_enabled: true
+  webhook_urls: []
+  webhook_secret: ""
+  webhook_events: ""
 schema:
   auto_start_remote_control: "bool"
   auto_start_on_boot: "bool?"
@@ -261,4 +265,9 @@ schema:
   infisical_project_id: "str?"
   infisical_env: "str?"
   infisical_key_secret_name: "str?"
+  webhooks_enabled: "bool?"
+  webhook_urls:
+    - str
+  webhook_secret: "password?"
+  webhook_events: "str?"
 image: "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}"

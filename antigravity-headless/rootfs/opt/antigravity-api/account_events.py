@@ -155,6 +155,19 @@ def record_account_event(
                     return prev
         events.append(entry)
         _write_events_unlocked(events)
+    if source == "local":
+        try:
+            from webhook_dispatcher import emit_webhook_event
+
+            wh_type = (
+                "account_switched"
+                if event_type == "account_switch"
+                else ("tos_alert" if "tos" in status.lower() else ("quota_exhausted" if "quota" in reason.lower() else ""))
+            )
+            if wh_type:
+                emit_webhook_event(wh_type, entry, event_id=entry["event_id"])
+        except Exception as exc:
+            LOG.debug("Webhook emit skipped for account event: %s", exc)
     return entry
 
 

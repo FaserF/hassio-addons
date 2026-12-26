@@ -216,6 +216,21 @@ async def execute_node_prompt(app_state: Any, body: dict[str, Any]) -> tuple[int
     extra = {k: v for k, v in payload.items() if k not in ("ok", "response", "text", "conversation_id")}
     if forked_from_busy:
         extra["forked_from_busy"] = True
+    try:
+        from webhook_dispatcher import emit_webhook_event
+
+        emit_webhook_event(
+            "task_completed" if ok else "task_failed",
+            {
+                "session_id": str(out_cid) if out_cid else None,
+                "backend": "cli",
+                "ok": ok,
+                "summary": txt[:400] if ok else str(payload.get("error") or txt)[:400],
+                "compacted": compacted,
+            },
+        )
+    except Exception as exc:
+        logger.debug("Webhook emit skipped for CLI task: %s", exc)
     return code, _normalize_response(
         ok=ok,
         text=txt,
