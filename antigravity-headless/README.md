@@ -4,7 +4,7 @@
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_antigravity-headless)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-1.6.1-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-antigravity-headless)
+[![Docker Image](https://img.shields.io/badge/docker-1.6.2-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-antigravity-headless)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
 > Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.
@@ -89,6 +89,10 @@ install_design_skills: true
 issue_reporter_mode: preview
 issue_reporter_repo: FaserF/repo-template
 local_admin_password: ''
+local_qwen_health_url: ''
+local_qwen_wake_timeout_s: 180
+local_qwen_wake_token: ''
+local_qwen_wake_url: ''
 log_format: ha
 log_level: info
 mariadb_database: antigravity_headless
@@ -117,6 +121,7 @@ omniroute_url: ''
 paseo_api_key: ''
 paseo_url: ''
 power_save_on_battery: true
+provider_probe_interval_s: 300
 quotanap_auto_git_wip: true
 quotanap_carbon_burn_rate_pct_hr: 45
 quotanap_enabled: true

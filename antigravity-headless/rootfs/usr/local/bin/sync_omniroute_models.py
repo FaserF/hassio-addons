@@ -22,13 +22,70 @@ TEMPLATE_DIR = Path(os.environ.get("FREE_ANTIGRAVITY_TEMPLATE_DIR", "/usr/local/
 RUNTIME_DIR = Path("/tmp/.free-antigravity-runtime")
 
 FALLBACK_MODELS: list[dict[str, Any]] = [
-    {"name": "models/agx-gemini-4-carbon-max", "displayName": "AGX Gemini 4 Carbon (Max)", "provider": "custom", "tier": "agx", "apiKey": "${AGX_API_KEY}", "apiUrl": "${AGX_URL}/v1/chat/completions", "externalModelName": "gemini-4-carbon-max"},
-    {"name": "models/agx-gemini-4-neon-xhigh", "displayName": "AGX Gemini 4 Neon (Extra High)", "provider": "custom", "tier": "agx", "apiKey": "${AGX_API_KEY}", "apiUrl": "${AGX_URL}/v1/chat/completions", "externalModelName": "gemini-4-neon-xhigh"},
-    {"name": "models/agx-gemini-4-hydrogen", "displayName": "AGX Gemini 4 Hydrogen (Fast)", "provider": "custom", "tier": "agx", "apiKey": "${AGX_API_KEY}", "apiUrl": "${AGX_URL}/v1/chat/completions", "externalModelName": "gemini-4-hydrogen"},
-    {"name": "models/omniroute-auto-smart", "displayName": "OmniRoute Auto Smart", "provider": "custom", "tier": "omniroute", "apiKey": "${OMNIROUTE_API_KEY}", "apiUrl": "${OMNIROUTE_URL}/chat/completions", "externalModelName": "auto/smart"},
-    {"name": "models/omniroute-auto-coding", "displayName": "OmniRoute Auto Coding", "provider": "custom", "tier": "omniroute", "apiKey": "${OMNIROUTE_API_KEY}", "apiUrl": "${OMNIROUTE_URL}/chat/completions", "externalModelName": "auto/coding"},
-    {"name": "models/omniroute-auto-fast", "displayName": "OmniRoute Auto Fast", "provider": "custom", "tier": "omniroute", "apiKey": "${OMNIROUTE_API_KEY}", "apiUrl": "${OMNIROUTE_URL}/chat/completions", "externalModelName": "auto/fast"},
-    {"name": "models/local-qwen4", "displayName": "Local Qwen4", "provider": "custom", "tier": "local", "wakeOnDemand": True, "apiKey": "${OMNIROUTE_API_KEY}", "apiUrl": "${OMNIROUTE_URL}/chat/completions", "externalModelName": "local/qwen4"},
+    {
+        "name": "models/agx-gemini-4-carbon-max",
+        "displayName": "AGX Gemini 4 Carbon (Max)",
+        "provider": "custom",
+        "tier": "agx",
+        "apiKey": "${AGX_API_KEY}",
+        "apiUrl": "${AGX_URL}/v1/chat/completions",
+        "externalModelName": "gemini-4-carbon-max",
+    },
+    {
+        "name": "models/agx-gemini-4-neon-xhigh",
+        "displayName": "AGX Gemini 4 Neon (Extra High)",
+        "provider": "custom",
+        "tier": "agx",
+        "apiKey": "${AGX_API_KEY}",
+        "apiUrl": "${AGX_URL}/v1/chat/completions",
+        "externalModelName": "gemini-4-neon-xhigh",
+    },
+    {
+        "name": "models/agx-gemini-4-hydrogen",
+        "displayName": "AGX Gemini 4 Hydrogen (Fast)",
+        "provider": "custom",
+        "tier": "agx",
+        "apiKey": "${AGX_API_KEY}",
+        "apiUrl": "${AGX_URL}/v1/chat/completions",
+        "externalModelName": "gemini-4-hydrogen",
+    },
+    {
+        "name": "models/omniroute-auto-smart",
+        "displayName": "OmniRoute Auto Smart",
+        "provider": "custom",
+        "tier": "omniroute",
+        "apiKey": "${OMNIROUTE_API_KEY}",
+        "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+        "externalModelName": "auto/smart",
+    },
+    {
+        "name": "models/omniroute-auto-coding",
+        "displayName": "OmniRoute Auto Coding",
+        "provider": "custom",
+        "tier": "omniroute",
+        "apiKey": "${OMNIROUTE_API_KEY}",
+        "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+        "externalModelName": "auto/coding",
+    },
+    {
+        "name": "models/omniroute-auto-fast",
+        "displayName": "OmniRoute Auto Fast",
+        "provider": "custom",
+        "tier": "omniroute",
+        "apiKey": "${OMNIROUTE_API_KEY}",
+        "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+        "externalModelName": "auto/fast",
+    },
+    {
+        "name": "models/local-qwen4",
+        "displayName": "Local Qwen4",
+        "provider": "custom",
+        "tier": "local",
+        "wakeOnDemand": True,
+        "apiKey": "${OMNIROUTE_API_KEY}",
+        "apiUrl": "${OMNIROUTE_URL}/chat/completions",
+        "externalModelName": "local/qwen4",
+    },
 ]
 
 _TIER_ORDER = {"agx": 10, "omniroute": 20, "local": 30, "other": 40}
@@ -79,9 +136,7 @@ def classify_tier(model: dict[str, Any]) -> str:
     explicit = str(model.get("tier") or "").strip().lower()
     if explicit in _TIER_ORDER:
         return explicit
-    haystack = " ".join(
-        str(model.get(k) or "") for k in ("name", "displayName", "externalModelName", "apiUrl")
-    ).lower()
+    haystack = " ".join(str(model.get(k) or "") for k in ("name", "displayName", "externalModelName", "apiUrl")).lower()
     if "${agx_" in haystack or "agx" in haystack:
         return "agx"
     if "local-qwen" in haystack or "local/qwen" in haystack or "local qwen" in haystack:
@@ -345,7 +400,9 @@ def sync_omniroute_models(
             "path": str(target_dir / "models.json"),
         }
 
-    url = (omniroute_url if omniroute_url is not None else os.environ.get("OMNIROUTE_URL", "")).strip() or DEFAULT_OMNIROUTE_URL
+    url = (
+        omniroute_url if omniroute_url is not None else os.environ.get("OMNIROUTE_URL", "")
+    ).strip() or DEFAULT_OMNIROUTE_URL
     url = url.rstrip("/")
     key = (api_key if api_key is not None else os.environ.get("OMNIROUTE_API_KEY", "")).strip()
     a_url = (agx_url if agx_url is not None else os.environ.get("AGX_URL", "")).strip().rstrip("/")
