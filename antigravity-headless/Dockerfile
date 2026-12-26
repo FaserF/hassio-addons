@@ -59,6 +59,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
     yamllint \
     shellcheck \
+    openjdk-25-jdk-headless \
     && rm -rf /var/lib/apt/lists/* \
     && ARCH="$(uname -m)" \
     && curl -fsSL "https://github.com/tsl0922/ttyd/releases/latest/download/ttyd.${ARCH}" -o /usr/local/bin/ttyd \
