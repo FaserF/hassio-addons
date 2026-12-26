@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-26T18:33:12.583999",
+  "timestamp": "2026-12-26T19:18:19.406177",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -35,7 +35,7 @@
     },
     "EntraMirror": {
       "name": "EntraMirror",
-      "version": "0.3.2",
+      "version": "0.3.1",
       "description": "Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-entramirror-{arch}",
@@ -62,7 +62,7 @@
     },
     "ShieldDNS": {
       "name": "ShieldDNS",
-      "version": "2.6.3",
+      "version": "2.6.2",
       "description": "DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-shielddns-{arch}",
@@ -89,7 +89,7 @@
     },
     "ShieldFile": {
       "name": "ShieldFile",
-      "version": "2.5.1",
+      "version": "2.5.0",
       "description": "Secure, Web-based File Manager (SFTP over HTTPS)",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-shieldfile-{arch}",
@@ -480,7 +480,7 @@
     },
     "apache2": {
       "name": "Apache2",
-      "version": "3.5.1",
+      "version": "3.5.0",
       "description": "Open Source Webserver with PHP and MariaDB.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-apache2-{arch}",
@@ -506,7 +506,7 @@
     },
     "apache2-minimal": {
       "name": "Apache2 Minimal",
-      "version": "3.5.1",
+      "version": "3.5.0",
       "description": "Open Source Webserver without PHP and minimal extra modules.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-apache2-minimal-{arch}",
@@ -535,7 +535,7 @@
     },
     "apache2-minimal-mariadb": {
       "name": "Apache2 Minimal with MariaDB Client",
-      "version": "3.5.1",
+      "version": "3.5.0",
       "description": "Open Source Webserver with MariaDB Client and some PHP Modules.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-apache2-minimal-mariadb-{arch}",
@@ -613,7 +613,7 @@
     },
     "dbf": {
       "name": "DBF (DB-Infoscreen)",
-      "version": "1.1.20",
+      "version": "1.1.19",
       "description": "Railway departure display (formerly db-fakescreen) as a Home Assistant",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-dbf-{arch}",
@@ -635,7 +635,7 @@
     },
     "er-dashboard": {
       "name": "ER-Startseite (Dashboard)",
-      "version": "1.5.1",
+      "version": "1.5.0",
       "description": "A modern, highly customizable dashboard with a neon aesthetic.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-er-dashboard-{arch}",
@@ -704,7 +704,7 @@
     },
     "netboot-xyz": {
       "name": "Netboot.xyz",
-      "version": "2.5.1",
+      "version": "2.5.0",
       "description": "PXE-Server to deploy a OS inside your local network",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-netboot-xyz-{arch}",
@@ -722,7 +722,7 @@
     },
     "nginx": {
       "name": "NGINX",
-      "version": "0.5.5",
+      "version": "0.5.4",
       "description": "Open Source Webserver with PHP and MariaDB (with optional OIDC SSO, Rclone",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-nginx-{arch}",
@@ -774,7 +774,7 @@
     },
     "paseo": {
       "name": "Paseo",
-      "version": "0.4.2",
+      "version": "0.4.1",
       "description": "Autonomous AI Code Studio & Web IDE powered by OmniRoute and OpenCode.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-paseo-{arch}",
@@ -800,7 +800,7 @@
     },
     "planka": {
       "name": "Planka",
-      "version": "1.5.1",
+      "version": "1.5.0",
       "description": "The elegant open source project tracking tool",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-planka-{arch}",
@@ -822,7 +822,7 @@
     },
     "pterodactyl-panel": {
       "name": "pterodactyl Panel Gameserver",
-      "version": "1.4.1",
+      "version": "1.4.0",
       "description": "Open-Source Gameserver Management Panel",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-pterodactyl_panel-{arch}",
@@ -979,7 +979,7 @@
     },
     "tt-rss": {
       "name": "Tiny Tiny RSS",
-      "version": "1.4.1",
+      "version": "1.4.0",
       "description": "A web-based news feed (RSS/Atom) reader and aggregator",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-tt-rss-{arch}",
@@ -1004,7 +1004,7 @@
     },
     "whatsapp": {
       "name": "WhatsApp Gateway",
-      "version": "2.3.4",
+      "version": "2.3.3",
       "description": "Home Assistant WhatsApp App (Baileys/Node.js).",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-whatsapp-{arch}",
@@ -1035,7 +1035,7 @@
     },
     "wiki.js": {
       "name": "Wiki.JS",
-      "version": "4.0.2",
+      "version": "4.0.1",
       "description": "The most powerful and extensible open source Wiki software (Wiki.js v3",
       "arch": ["amd64"],
       "image": "ghcr.io/faserf/hassio-addons-wiki.js-{arch}",
