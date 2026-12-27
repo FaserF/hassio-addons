@@ -69,34 +69,57 @@ async def register_supervisor_discovery() -> None:
         "Authorization": f"Bearer {supervisor_token}",
         "Content-Type": "application/json",
     }
-    payload = {
-        "service": "traderepublic",
-        "config": {
-            "host": host_name,
-            "port": port,
-        },
-    }
+    services = ("finance_hub", "traderepublic")
+    pending = list(services)
     for attempt in range(10):
         await asyncio.sleep(5)
-        try:
-            async with (
-                aiohttp.ClientSession() as session,
-                session.post(
-                    "http://supervisor/discovery",
-                    json=payload,
-                    headers=headers,
-                    timeout=aiohttp.ClientTimeout(total=5),
-                ) as resp,
-            ):
-                if resp.status in (200, 201):
-                    _LOGGER.info(
-                        "Successfully registered Trade Republic discovery with Supervisor (host=%s)", host_name
+        still_pending: list[str] = []
+        for service in pending:
+            payload = {
+                "service": service,
+                "config": {
+                    "host": host_name,
+                    "port": port,
+                },
+            }
+            try:
+                async with (
+                    aiohttp.ClientSession() as session,
+                    session.post(
+                        "http://supervisor/discovery",
+                        json=payload,
+                        headers=headers,
+                        timeout=aiohttp.ClientTimeout(total=5),
+                    ) as resp,
+                ):
+                    if resp.status in (200, 201):
+                        _LOGGER.info(
+                            "Registered Supervisor discovery service=%s (host=%s, port=%s)",
+                            service,
+                            host_name,
+                            port,
+                        )
+                        continue
+                    resp_txt = await resp.text()
+                    _LOGGER.debug(
+                        "Supervisor discovery %s response (attempt %s) [%s]: %s",
+                        service,
+                        attempt + 1,
+                        resp.status,
+                        resp_txt,
                     )
-                    break
-                resp_txt = await resp.text()
-                _LOGGER.debug("Supervisor discovery response (attempt %s) [%s]: %s", attempt + 1, resp.status, resp_txt)
-        except Exception as exc:
-            _LOGGER.debug("Could not notify Supervisor discovery (attempt %s): %s", attempt + 1, exc)
+                    still_pending.append(service)
+            except Exception as exc:
+                _LOGGER.debug(
+                    "Could not notify Supervisor discovery %s (attempt %s): %s",
+                    service,
+                    attempt + 1,
+                    exc,
+                )
+                still_pending.append(service)
+        pending = still_pending
+        if not pending:
+            break
 
 
 def get_addon_version() -> str:
