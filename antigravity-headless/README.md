@@ -91,7 +91,8 @@ infisical_key_secret_name: AGY_AUTH_ENCRYPTION_KEY
 infisical_project_id: ''
 infisical_token: ''
 infisical_url: ''
-install_design_skills: true
+install_design_skills: false
+enable_superpowers: true
 issue_reporter_mode: preview
 issue_reporter_repo: FaserF/repo-template
 local_admin_password: ''

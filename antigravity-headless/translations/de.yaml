@@ -43,7 +43,7 @@ configuration:
     description: Installiert Home-Assistant-Regeln, Skills und YAML-Hooks (Standard true im HA-Add-on, false in standalone Docker).
   install_design_skills:
     name: Design-Engineering-Skills installieren
-    description: Installiert kuratierte UI-, Motion- und Layout-Shift-Skills (emil-design-eng, animate, fix-layout-shift, apple-design, impeccable, frontend-design, design-taste-frontend) in .gemini/config/skills/. Bei Deaktivierung werden nur diese verwalteten Skill-Ordner entfernt.
+    description: Installiert kuratierte UI-, Motion- und Layout-Shift-Skills (emil-design-eng, animate, fix-layout-shift, apple-design, impeccable, frontend-design, design-taste-frontend) in .gemini/config/skills/. Standard ist false, da faserf-agy-suite diese Skills bereits opt-in bereitstellt. Bei Deaktivierung werden nur diese verwalteten Skill-Ordner entfernt.
   mcphub_smart_routing:
     name: MCPHub Smart Routing
     description: Leitet MCPHub-Verbindungen ueber /mcp/$smart, sofern kein expliziter /mcp-Unterpfad angegeben ist.
@@ -329,6 +329,9 @@ configuration:
   enable_agy_suite:
     name: FaserF AGY Suite aktivieren
     description: Installiert und konfiguriert das vereinheitlichte faserf-agy-suite-Plugin beim Start.
+  enable_superpowers:
+    name: Superpowers-Plugin aktivieren
+    description: Installiert das vorinstallierte obra/superpowers-Plugin (Brainstorming, Planung, TDD, systematisches Debugging, Verifikation, Code-Review, Git-Worktrees) beim Start.
   enable_offload:
     name: Offload-Routing aktivieren
     description: Aktiviert tokensparende Offload-Hinweise und Routing-Helfer (OmniRoute, Paseo, AGX).

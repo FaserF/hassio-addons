@@ -6,6 +6,7 @@ set -euo pipefail
 
 GEMINI_DIR="${AGY_GEMINI_DIR:-/root/.gemini}"
 SUITE_DST="${GEMINI_DIR}/config/plugins/faserf-agy-suite"
+SUPERPOWERS_DST="${GEMINI_DIR}/config/plugins/superpowers"
 THEMES_DIR="${GEMINI_DIR}/antigravity-cli/themes"
 CLI_SETTINGS="${GEMINI_DIR}/antigravity-cli/settings.json"
 MDM_DIR="/etc/antigravity"
@@ -14,6 +15,7 @@ MDM_FILE="${MDM_DIR}/managed_settings.json"
 # renovate: datasource=github-releases depName=FaserF/repo-template
 SUITE_REPO="${FASERF_SUITE_REPO:-${FASERF_THEME_REPO:-FaserF/repo-template}}"
 ENABLE_SUITE="${AGY_FASERF_SUITE:-true}"
+ENABLE_SUPERPOWERS="${AGY_ENABLE_SUPERPOWERS:-true}"
 ENABLE_SCRUM_PLUGIN="${AGY_ENABLE_SCRUM_PLUGIN:-true}"
 ENABLE_THEME="${AGY_FASERF_THEME:-true}"
 ENABLE_OFFLOAD="${AGY_FASERF_OFFLOAD:-true}"
@@ -42,6 +44,7 @@ if [ -f /data/options.json ] && command -v jq >/dev/null 2>&1; then
 	opt_bool() { jq -r --arg k "$1" --arg d "$2" 'if has($k) then (.[$k] | tostring) else $d end' /data/options.json 2>/dev/null || echo "$2"; }
 	opt_str() { jq -r --arg k "$1" --arg d "$2" 'if has($k) and .[$k] != null then (.[$k] | tostring) else $d end' /data/options.json 2>/dev/null || echo "$2"; }
 	[ -z "${AGY_FASERF_SUITE:-}" ] && ENABLE_SUITE="$(opt_bool enable_agy_suite true)"
+	[ -z "${AGY_ENABLE_SUPERPOWERS:-}" ] && ENABLE_SUPERPOWERS="$(opt_bool enable_superpowers true)"
 	[ -z "${AGY_ENABLE_SCRUM_PLUGIN:-}" ] && ENABLE_SCRUM_PLUGIN="$(opt_bool enable_scrum_plugin true)"
 	[ -z "${AGY_FASERF_THEME:-}" ] && ENABLE_THEME="$(opt_bool enable_faserf_theme true)"
 	[ -z "${AGY_FASERF_OFFLOAD:-}" ] && ENABLE_OFFLOAD="$(opt_bool enable_offload true)"
@@ -86,7 +89,7 @@ for legacy_plugin in faserf-agy-memory agy-fleet faserf-agy-offload faserf-agy-t
 		echo "[governance] Removed legacy plugin: ${legacy_plugin}"
 	fi
 done
-for legacy_skill in jules-orchestration paseo-orchestration hermes-agent-acp-skill animate; do
+for legacy_skill in jules-orchestration paseo-orchestration hermes-agent-acp-skill animate multi-agent-orchestration git-pr-workflow python-quality quotanap security-and-guardrails; do
 	if [ -e "${GEMINI_DIR}/config/skills/${legacy_skill}" ]; then
 		rm -rf "${GEMINI_DIR}/config/skills/${legacy_skill}"
 		echo "[governance] Removed legacy skill: ${legacy_skill}"
@@ -206,6 +209,31 @@ EOF
 		fi
 	else
 		echo "[governance] FaserF Dark theme opted out (AGY_FASERF_THEME=false)."
+	fi
+fi
+
+install_superpowers() {
+	if [ -d /opt/superpowers ]; then
+		rm -rf "${SUPERPOWERS_DST}"
+		mkdir -p "${SUPERPOWERS_DST}"
+		cp -a /opt/superpowers/. "${SUPERPOWERS_DST}/"
+		echo "[governance] Installed bundled superpowers -> ${SUPERPOWERS_DST}"
+		return 0
+	fi
+	if command -v agy >/dev/null 2>&1; then
+		agy plugin install https://github.com/obra/superpowers >/dev/null 2>&1 || return 1
+		echo "[governance] Installed superpowers via agy plugin install"
+		return 0
+	fi
+	return 1
+}
+
+if [ "${ENABLE_SUPERPOWERS}" = "true" ]; then
+	install_superpowers || echo "[governance] superpowers unavailable; keeping existing state."
+else
+	if [ -e "${SUPERPOWERS_DST}" ]; then
+		rm -rf "${SUPERPOWERS_DST}"
+		echo "[governance] Removed superpowers plugin (enable_superpowers=false)"
 	fi
 fi
 

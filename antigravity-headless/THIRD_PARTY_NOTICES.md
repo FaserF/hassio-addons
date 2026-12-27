@@ -7,3 +7,4 @@
 - **pbakaus/impeccable** (Apache License 2.0, Copyright 2025 Paul Bakaus) — `impeccable` skill vendored in `rootfs/opt/design-skills/` (includes platform references distilled from `ehmo/platform-design-skills`, MIT License).
 - **anthropics/skills** (Apache License 2.0) — `frontend-design` skill vendored in `rootfs/opt/design-skills/`.
 - **Leonxlnx/taste-skill** (MIT License, Copyright (c) 2026 Leonxlnx) — `design-taste-frontend` skill (excluding bulky media assets) vendored in `rootfs/opt/design-skills/`.
+- **obra/superpowers** (MIT License, Copyright (c) Jesse Vincent) — Pre-baked at `/opt/superpowers` (`v7.1.0`) for brainstorming, planning, TDD, systematic debugging, verification, code review, and git worktrees.

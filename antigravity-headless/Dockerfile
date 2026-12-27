@@ -200,6 +200,12 @@ RUN GL_ARCH="$(uname -m | sed -e 's/x86_64/x64/' -e 's/aarch64/arm64/')" \
 RUN git clone --depth 1 https://github.com/zackruce/antigravity-token-guard.git /usr/local/share/antigravity/antigravity-token-guard \
     && rm -rf /usr/local/share/antigravity/antigravity-token-guard/.git
 
+# Pin version for Renovate custom tracking
+# renovate: datasource=github-releases depName=obra/superpowers
+ARG SUPERPOWERS_VERSION="7.1.0"
+RUN git clone --depth 1 --branch "v${SUPERPOWERS_VERSION}" https://github.com/obra/superpowers.git /opt/superpowers \
+    && rm -rf /opt/superpowers/.git
+
 # Container guardrail marker
 RUN cat <<'EOF' > /etc/container-guardrails
 RUNTIME=antigravity-headless

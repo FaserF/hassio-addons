@@ -53,6 +53,7 @@ AGY_OPTION_KEYS=(
   "enable_ha_mcp:AGY_OPT_ENABLE_HA_MCP"
   "enable_model_bridge:AGY_OPT_ENABLE_MODEL_BRIDGE"
   "enable_safety_hooks:AGY_OPT_ENABLE_SAFETY_HOOKS"
+  "enable_superpowers:AGY_OPT_ENABLE_SUPERPOWERS"
   "enable_supervisor_helpers:AGY_OPT_ENABLE_SUPERVISOR_HELPERS"
   "enable_terminal_tab:AGY_OPT_ENABLE_TERMINAL_TAB"
   "execution_mode:AGY_OPT_EXECUTION_MODE"

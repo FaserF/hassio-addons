@@ -45,6 +45,7 @@ options:
   allow_turbo_mode: false
   enable_safety_hooks: true
   enable_agy_suite: true
+  enable_superpowers: true
   enable_scrum_plugin: true
   enable_faserf_theme: true
   enable_offload: true
@@ -79,7 +80,7 @@ options:
   agx_api_key: ""
   enable_agx_relay: true
   enable_ha_harness: true
-  install_design_skills: true
+  install_design_skills: false
   mcphub_smart_routing: true
   github_token: ""
   enable_terminal_tab: true
@@ -174,6 +175,7 @@ schema:
   allow_turbo_mode: "bool"
   enable_safety_hooks: "bool"
   enable_agy_suite: "bool?"
+  enable_superpowers: "bool?"
   enable_scrum_plugin: "bool?"
   enable_faserf_theme: "bool?"
   enable_offload: "bool?"

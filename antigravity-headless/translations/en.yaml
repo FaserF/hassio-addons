@@ -43,7 +43,7 @@ configuration:
     description: Install Home Assistant rules, skills, and YAML hooks (defaults to true in HA add-on mode, false in standalone Docker).
   install_design_skills:
     name: Install Design Engineering Skills
-    description: Install curated UI, motion, and layout-shift prevention skills (emil-design-eng, animate, fix-layout-shift, apple-design, impeccable, frontend-design, design-taste-frontend) into .gemini/config/skills/. Disable to remove only those managed skill folders.
+    description: Install curated UI, motion, and layout-shift prevention skills (emil-design-eng, animate, fix-layout-shift, apple-design, impeccable, frontend-design, design-taste-frontend) into .gemini/config/skills/. Defaults to false because faserf-agy-suite already provides these skills opt-in. Disable to remove only those managed skill folders.
   mcphub_smart_routing:
     name: MCPHub Smart Routing
     description: Route MCPHub connections through /mcp/$smart unless an explicit /mcp subpath is already configured.
@@ -329,6 +329,9 @@ configuration:
   enable_agy_suite:
     name: Enable FaserF AGY Suite
     description: Install and configure the unified faserf-agy-suite plugin on startup.
+  enable_superpowers:
+    name: Enable Superpowers Plugin
+    description: Install the pre-baked obra/superpowers plugin (brainstorming, planning, TDD, systematic debugging, verification, code review, git worktrees) on startup.
   enable_offload:
     name: Enable Offload Routing
     description: Enable token-saving offload hints and routing helpers (OmniRoute, Paseo, AGX).
