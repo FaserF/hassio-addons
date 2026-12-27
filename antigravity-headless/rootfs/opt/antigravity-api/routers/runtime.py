@@ -57,8 +57,11 @@ async def runtime_post(request: Request) -> JSONResponse:
     except Exception:
         body = {}
     status_code, payload = await handle_runtime_post(
-        store, _norm_runtime_path(request.url.path), body if isinstance(body, dict) else {},
-        engine=engine, default_session_id=acp.active_session_id,
+        store,
+        _norm_runtime_path(request.url.path),
+        body if isinstance(body, dict) else {},
+        engine=engine,
+        default_session_id=acp.active_session_id,
     )
     return JSONResponse(payload, status_code=status_code)
 

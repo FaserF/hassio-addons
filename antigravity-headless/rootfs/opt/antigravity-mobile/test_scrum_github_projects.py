@@ -248,7 +248,9 @@ def test_security_alert_tasks_skip_github_project_and_issue_comments(tmp_path: P
         )
         store.add_comment(alert_task["task_id"], "alert update", visibility="external", kind="handoff")
         assert await sync.sync_external_comments("tok_test", alert_task) == 0
-        assert await sync._push_task_to_project("tok_test", {"id": "p1", "number": 1, "fields": {}}, alert_task) is False
+        assert (
+            await sync._push_task_to_project("tok_test", {"id": "p1", "number": 1, "fields": {}}, alert_task) is False
+        )
         await sync.sync_single_task(alert_task)
         assert http.calls == []
 
