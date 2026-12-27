@@ -46,7 +46,7 @@ options:
   hub_token: ""
   preset: "default"
   hdmi_only: true
-  max_heap_mb: 384
+  max_heap_mb: 256
   companion_port: 8765
   language: "auto"
   enable_oobe: false
@@ -67,7 +67,7 @@ options:
   github_token: ""
   audio_format: "flac"
   audio_bitrate: "320k"
-  novnc_enabled: true
+  novnc_enabled: false
   plugin_repos: []
   auto_install_plugins: []
   auto_update_plugins: false

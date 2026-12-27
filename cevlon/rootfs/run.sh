@@ -412,20 +412,14 @@ start_tv_os() {
 	(exec 3<>/dev/dri/card0) 2>/dev/null && dri_ok="true"
 	(exec 3<>/dev/tty0) 2>/dev/null && tty0_ok="true"
 	if [ "$ENABLE_CEC" = "true" ]; then
-		if compgen -G "/dev/cec*" >/dev/null; then
-			cec_status="native:$(ls /dev/cec* 2>/dev/null | head -n 1)"
-		elif compgen -G "/dev/ttyACM*" >/dev/null && command -v cec-client >/dev/null 2>&1; then
-			cec_status="usb-cec"
-		else
-			cec_status="software-bridge"
-		fi
+		if compgen -G "/dev/cec*" >/dev/null; then cec_status="native:$(ls /dev/cec* 2>/dev/null | head -n 1)"
+		elif compgen -G "/dev/ttyACM*" >/dev/null && command -v cec-client >/dev/null 2>&1; then cec_status="usb-cec"
+		else cec_status="software-bridge"; fi
 	fi
-
 	for conn in /sys/class/drm/card*-HDMI-*/status; do
 		[ -r "$conn" ] || continue
 		faserf_log_info "DRM $(basename "$(dirname "$conn")"): $(cat "$conn")"
 	done
-
 	export LIBSEAT_BACKEND="$(faserf_select_seat_backend)"
 	if [ "$dri_ok" = "true" ]; then
 		export WLR_DRM_DEVICES="${WLR_DRM_DEVICES:-/dev/dri/card0}"
@@ -437,20 +431,22 @@ start_tv_os() {
 		faserf_log_warn "/dev/dri/card0 inaccessible (check Protection Mode OFF & video access); using headless Wayland"
 		export WLR_BACKENDS=headless
 	fi
-
-	if [ ! -x /usr/bin/cevlon-launcher ]; then
-		faserf_log_error "/usr/bin/cevlon-launcher is not installed in image"
+	local launcher_bin="/usr/bin/cevlon-launcher"
+	if [ ! -x "$launcher_bin" ] && [ -x /opt/cevlon-launcher/bin/Cevlon ]; then
+		launcher_bin="/opt/cevlon-launcher/bin/Cevlon"
+	fi
+	if [ ! -x "$launcher_bin" ]; then
+		if [ "$ENABLE_HUB" = "true" ]; then
+			faserf_log_warn "cevlon-launcher binary not installed; continuing in Hub-only mode on :${HUB_PORT}"
+			TV_PID=""
+			return 0
+		fi
+		faserf_log_error "cevlon-launcher binary is not installed in image"
 		return 1
 	fi
-
 	if command -v pipewire >/dev/null 2>&1 && [ -d /dev/snd ]; then
-		pipewire >/dev/null 2>&1 &
-		PW_PID=$!
-		sleep 0.4
-		if command -v wireplumber >/dev/null 2>&1; then
-			wireplumber >/dev/null 2>&1 &
-			WP_PID=$!
-		fi
+		pipewire >/dev/null 2>&1 & PW_PID=$!; sleep 0.4
+		if command -v wireplumber >/dev/null 2>&1; then wireplumber >/dev/null 2>&1 & WP_PID=$!; fi
 	fi
 
 	local -a cage_args=(-s)
@@ -461,9 +457,9 @@ start_tv_os() {
 	faserf_log_info "Starting Cevlon TV OS (level=${FASERF_LOG_LEVEL}, heap=${MAX_HEAP_MB}MiB, companion=:${COMPANION_PORT}, seat=${LIBSEAT_BACKEND}, backends=${WLR_BACKENDS:-auto}, cec=${cec_status}, idle_min=${IDLE_SLEEP_MINUTES}, hdmi_only=${HDMI_ONLY}, dri=${dri_ok}, tty0=${tty0_ok})"
 	(
 		if [ "${FASERF_LOG_LEVEL,,}" = "debug" ] || [ "${FASERF_LOG_LEVEL,,}" = "trace" ]; then
-			exec cage "${cage_args[@]}" -- /usr/bin/cevlon-launcher "${extra_args[@]}" 2>&1 | tee -a "$FASERF_LOG_FILE"
+			exec cage "${cage_args[@]}" -- "$launcher_bin" "${extra_args[@]}" 2>&1 | tee -a "$FASERF_LOG_FILE"
 		else
-			exec cage "${cage_args[@]}" -- /usr/bin/cevlon-launcher "${extra_args[@]}" 2>&1 |
+			exec cage "${cage_args[@]}" -- "$launcher_bin" "${extra_args[@]}" 2>&1 |
 				grep -vE 'Unsupported maximum keycode 708|Could not resolve keysym XF86KbdInputAssist|Errors from xkbcomp are not fatal' |
 				tee -a "$FASERF_LOG_FILE"
 		fi

@@ -70,6 +70,9 @@ RUN set -eu; \
       echo "Skipping cevlon-launcher .deb install on arch=${ARCH} (CEVLON_VERSION=${CEVLON_VERSION})"; \
     fi; \
     if [ "${CEVLON_VERSION}" != "skip" ] && [ "$ARCH" = "amd64" ]; then \
+      if [ ! -x /usr/bin/cevlon-launcher ] && [ -x /opt/cevlon-launcher/bin/Cevlon ]; then \
+        ln -sf /opt/cevlon-launcher/bin/Cevlon /usr/bin/cevlon-launcher; \
+      fi; \
       test -x /usr/bin/cevlon-launcher; \
     fi; \
     rm -rf /tmp/local_debs /tmp/cevlon-launcher.deb /var/lib/apt/lists/*
