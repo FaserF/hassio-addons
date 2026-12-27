@@ -1,6 +1,6 @@
-ARG BUILD_FROM=debian:trixie-slim
-FROM ${BUILD_FROM}
+FROM debian:trixie-slim
 
+ARG BUILD_DATE=""
 ARG CEVLON_VERSION="0.8.9"
 ARG LOCAL_DEB=""
 ARG CEVLON_REPO="FaserF/cevlon"

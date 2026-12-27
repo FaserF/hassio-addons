@@ -1,3 +1,4 @@
+---
 build_from:
   amd64: debian:trixie-slim
 args:

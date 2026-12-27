@@ -58,11 +58,23 @@ export LIBVA_DRIVER_NAME=iHD
 export JAVA_TOOL_OPTIONS="-Xmx${MAX_HEAP_MB}m -XX:+UseCompactObjectHeaders"
 export _JAVA_AWT_WM_NONREPARENTING=1
 export WLR_RENDERER_ALLOW_SOFTWARE=1
+export WLR_LIBINPUT_NO_DEVICES=1
 
-if [ ! -e /dev/dri/card0 ]; then
+if [ ! -S /run/seatd.sock ] && [ ! -d /run/systemd/seats ]; then
+	export LIBSEAT_BACKEND="${LIBSEAT_BACKEND:-builtin}"
+fi
+
+# Log DRM HDMI connectors so display detection (e.g. HDMI-A-2) is visible in add-on logs.
+for conn in /sys/class/drm/card*-HDMI-*/status; do
+	[ -r "$conn" ] || continue
+	echo "[cevlon] DRM $(basename "$(dirname "$conn")"): $(cat "$conn")"
+done
+
+if [ -e /dev/dri/card0 ]; then
+	export WLR_DRM_DEVICES="${WLR_DRM_DEVICES:-/dev/dri/card0}"
+else
 	echo "[cevlon] WARNING: /dev/dri/card0 not found (enable Protection Mode OFF & video access). Starting headless Wayland fallback."
 	export WLR_BACKENDS=headless
-	export WLR_LIBINPUT_NO_DEVICES=1
 fi
 
 # Start PipeWire directly inside container (no systemd required).

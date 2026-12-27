@@ -16,14 +16,8 @@ video: true
 audio: true
 udev: true
 full_access: true
-devices:
-  - /dev/dri
-  - /dev/snd
-  - /dev/input
-  - /dev/tty0
-  - /dev/tty7
 privileged:
-  - SYS_TTY_CONFIG
+  - SYS_ADMIN
 options:
   hub_url: ""
   hub_token: ""
