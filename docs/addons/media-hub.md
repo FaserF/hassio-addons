@@ -1,13 +1,13 @@
 ---
 title: 'Smart Home Launcher Hub'
-description: 'Unified Smart Home Launcher Super-App Hub (Web PWA, Telegram Mini App, Media Hub, Cinema, Smart Home, TV Remote, Hermes AI & Webhooks).'
+description: 'Unified Smart Home Launcher Hub (Web PWA, Telegram Mini App, Media Hub, Cinema, Smart Home, TV Remote, Hermes AI & Webhooks).'
 ---
 
 # Smart Home Launcher Hub
 
-> Unified Smart Home Launcher Super-App Hub (Web PWA, Telegram Mini App, Media Hub, Cinema, Smart Home, TV Remote, Hermes AI & Webhooks).
+> Unified Smart Home Launcher Hub (Web PWA, Telegram Mini App, Media Hub, Cinema, Smart Home, TV Remote, Hermes AI & Webhooks).
 
-[Open in Interactive App Store](/hassio-addons/demo/?addon=media-hub) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_media-hub) | [Source on GitHub](https://github.com/FaserF/hassio-addons/tree/master/media-hub)
+[Open in Interactive App Store](/hassio-addons/demo/?addon=media-hub) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_media-hub)
 
 ## Overview & Runtime Metadata
 
@@ -92,9 +92,9 @@ Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo
 
 ## Documentation
 
-This add-on is a thin Home Assistant OS wrapper around the unified Super-App image
-`ghcr.io/faserf/smarthome-launcher-hub:latest`, maintained in
-[FaserF/smarthome-launcher](https://github.com/FaserF/smarthome-launcher).
+This add-on is a thin Home Assistant OS wrapper around the unified hub image
+`ghcr.io/faserf/cevlon-hub:latest`, maintained in
+[FaserF/cevlon](https://github.com/FaserF/cevlon).
 
 Keeping the add-on slug `media-hub` ensures seamless upgrades and preserves all
 existing `/data` volumes, backups, and Home Assistant configuration.
@@ -179,4 +179,4 @@ Toggle modules cleanly in the add-on Configuration tab:
 
 - **media-hub:** Transcode HLS streams via ffmpeg, unify mobile player/dock stack, persist SSO-bound providers ([34113f523](https://github.com/FaserF/hassio-addons/commit/34113f523))
 
-> Full changelog: [media-hub/CHANGELOG.md](https://github.com/FaserF/hassio-addons/blob/master/media-hub/CHANGELOG.md)
+> Full changelog: [CHANGELOG.md](https://github.com/FaserF/hassio-addons/blob/master/CHANGELOG.md)

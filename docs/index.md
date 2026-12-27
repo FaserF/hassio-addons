@@ -11,7 +11,7 @@ Curated, production-grade Home Assistant Apps (**31 active add-ons**, **24 stabl
 - [Add Repository in Home Assistant](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons)
 - [App Requests & Roadmap](requests.md)
 - [Support & Sponsors](support.md)
-- [Security Policy](security/)
+- [Security Policy](../SECURITY.md)
 - [Log Level Best Practices](https://github.com/FaserF/hassio-addons/blob/master/.docs/log_level_best_practices.md)
 
 ## Available Home Assistant Apps

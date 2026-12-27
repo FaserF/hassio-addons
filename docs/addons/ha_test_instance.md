@@ -162,7 +162,7 @@ Enable `enable_dev_control_api: true` with a strong `dev_control_token` (port `8
 | `/activity`                   | `POST` | Resets the idle auto-stop timer                                   |
 | `/stop`                       | `POST` | Stops the app gracefully via Supervisor API                       |
 
-See the reusable workflow [reusable-ha-dev-live-test.yml](https://github.com/FaserF/hassio-addons/blob/master/.github/workflows/reusable-ha-dev-live-test.yml) for wiring non-blocking live tests into your integration or add-on release pipelines.
+See the reusable workflow [reusable-ha-dev-live-test.yml](https://github.com/FaserF/repo-template/blob/main/.github/workflows/reusable-ha-dev-live-test.yml) for wiring non-blocking live tests into your integration or add-on release pipelines.
 
 ---
 

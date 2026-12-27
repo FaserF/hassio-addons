@@ -48,17 +48,10 @@ Welcome to the definitive guide for the Home Assistant Imapsync Add-on. This too
 3. [Global Configuration](#global-configuration)
 4. [Job Configuration](#job-configuration)
 5. [Multi-Account Sync Example](#multi-account-sync-example)
-6. [Provider-Specific Guide (Critical)](#provider-specific-guide)
+6. [Provider-Specific Guide](#provider-specific-guide)
    - [Gmail](#gmail)
    - [Yahoo Mail](#yahoo-mail)
    - [Outlook / Office 365](#outlook--office-365)
-   - [iCloud](#icloud)
-   - [GMX / Web.de](#gmx--webde)
-   - [Fastmail](#fastmail)
-7. [Advanced CLI Flags](#advanced-cli-flags)
-8. [Performance & Large Migrations](#performance--large-migrations)
-9. [Troubleshooting & FAQ](#troubleshooting--faq)
-10. [Security Best Practices](#security-best-practices)
 
 ---
 
