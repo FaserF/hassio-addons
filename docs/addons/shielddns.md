@@ -1,54 +1,54 @@
 ---
-title: 'ShieldDNS'
-description: 'DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI'
+title: "ShieldDNS"
+description: "DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI"
 ---
 
 # ShieldDNS
 
 > DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI
 
-[Open in Interactive App Store](/hassio-addons/demo/?addon=shielddns) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_shielddns) | [Source on GitHub](https://github.com/FaserF/hassio-addons/tree/master/ShieldDNS)
+[Store Page](https://faserf.github.io/hassio-addons/store/shielddns/) | [YAML Configurator](/hassio-addons/demo/?addon=shielddns) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_shielddns) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=shielddns) | [Source](https://github.com/FaserF/hassio-addons/tree/master/ShieldDNS)
 
 ## Overview & Runtime Metadata
 
-| Property            | Value                               |
-| :------------------ | :---------------------------------- |
-| **Slug**            | `shielddns`                         |
-| **Directory**       | `ShieldDNS`                         |
-| **Version**         | `2.6.0`                             |
-| **Category**        | Networking & Security               |
-| **Stage**           | `stable`                            |
-| **Architectures**   | `aarch64`, `amd64`                  |
-| **Ingress**         | Yes                                 |
-| **Startup / Init**  | `system` / `false`                  |
-| **Host Network**    | `true`                              |
+| Property | Value |
+| :--- | :--- |
+| **Slug** | `shielddns` |
+| **Directory** | `ShieldDNS` |
+| **Version** | `2.6.2` |
+| **Category** | Networking & Security |
+| **Stage** | `stable` |
+| **Architectures** | `aarch64`, `amd64` |
+| **Ingress** | Yes |
+| **Startup / Init** | `system` / `false` |
+| **Host Network** | `true` |
 | **Mounted Folders** | `homeassistant_config:rw`, `ssl:rw` |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=shielddns).
 
-| Option               | Type                                                       | Default              | Description                                                                                                                                       |
-| :------------------- | :--------------------------------------------------------- | :------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `certfile`           | `str`                                                      | `fullchain.pem`      | Your SSL certificate file name in /ssl/.                                                                                                          |
-| `keyfile`            | `str`                                                      | `privkey.pem`        | Your SSL private key file name in /ssl/.                                                                                                          |
-| `log_level`          | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`               | Controls the verbosity of the app logs.                                                                                                           |
-| `ui_auth_mode`       | `list(disabled\|oidc\|password\|both)`                     | `oidc`               | Select how the Admin UI is protected: OIDC SSO (default), Password only, Both, or Disabled.                                                       |
-| `oidc_force_sso`     | `bool?`                                                    | `true`               | Automatically redirect unauthenticated users to the OIDC provider.                                                                                |
-| `oidc_provider_name` | `str?`                                                     | `Home Assistant SSO` | Display label on the SSO login button.                                                                                                            |
-| `oidc_issuer_url`    | `str?`                                                     | `""`                 | Base issuer URL of your OIDC provider (e.g., <https://ha.example.com/oidc>).                                                                      |
-| `oidc_client_id`     | `str?`                                                     | `""`                 | Client ID registered in your OIDC provider.                                                                                                       |
-| `oidc_client_secret` | `password?`                                                | `(secret)`           | Optional confidential client secret (leave empty for public PKCE clients).                                                                        |
-| `oidc_redirect_uri`  | `str?`                                                     | `""`                 | Optional explicit callback URL (defaults to &lt;origin&gt;/api/auth/oidc/callback).                                                               |
-| `oidc_allowed_users` | `str?`                                                     | `Fabian`             | Comma-separated list of allowed usernames/subjects (e.g., Fabian). Leave empty to allow any authenticated OIDC user.                              |
-| `oidc_user_mapping`  | `str?`                                                     | `fabian=Fabian`      | Comma-separated mapping from OIDC claim to local ShieldDNS user (e.g., fabian=Fabian).                                                            |
-| `dot_port`           | `port?`                                                    | `853`                | Port to listen on for DNS-over-TLS (Default: 853 - required for native Android Private DNS).                                                      |
-| `doh_port`           | `port?`                                                    | `443`                | Port to listen on for DNS-over-HTTPS (Default: 443 - standard HTTPS).                                                                             |
-| `database_type`      | `list(sqlite\|mariadb\|external)?`                         | `sqlite`             | Select 'sqlite' (default), 'mariadb' (auto-connects to the official Home Assistant MariaDB addon), or 'external' (custom PostgreSQL/MariaDB URL). |
-| `database_url`       | `password?`                                                | `(secret)`           | Optional connection URL (postgres://... or mariadb://...) when Database Backend is set to 'external'.                                             |
-| `developer_mode`     | `bool?`                                                    | `false`              | When enabled, the addon downloads and compiles the latest code from GitHub on every start.                                                        |
-| `github_token`       | `password?`                                                | `(secret)`           | Optional Personal Access Token for GitHub API access (useful for private repositories or rate limits).                                            |
-| `vault_key`          | `password?`                                                | `(secret)`           | Optional master key for AES-256-GCM encryption of opt-in OpenWrt/Fritz!Box credentials (auto-generated in /data/.vault.key if empty).             |
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `certfile` | `str` | `fullchain.pem` | Your SSL certificate file name in /ssl/. |
+| `keyfile` | `str` | `privkey.pem` | Your SSL private key file name in /ssl/. |
+| `log_level` | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info` | Controls the verbosity of the app logs. |
+| `ui_auth_mode` | `list(disabled\|oidc\|password\|both)` | `oidc` | Select how the Admin UI is protected: OIDC SSO (default), Password only, Both, or Disabled. |
+| `oidc_force_sso` | `bool?` | `true` | Automatically redirect unauthenticated users to the OIDC provider. |
+| `oidc_provider_name` | `str?` | `Home Assistant SSO` | Display label on the SSO login button. |
+| `oidc_issuer_url` | `str?` | `""` | Base issuer URL of your OIDC provider (e.g., https://ha.example.com/oidc). |
+| `oidc_client_id` | `str?` | `""` | Client ID registered in your OIDC provider. |
+| `oidc_client_secret` | `password?` | `(secret)` | Optional confidential client secret (leave empty for public PKCE clients). |
+| `oidc_redirect_uri` | `str?` | `""` | Optional explicit callback URL (defaults to &lt;origin&gt;/api/auth/oidc/callback). |
+| `oidc_allowed_users` | `str?` | `""` | Comma-separated list of allowed usernames/subjects (e.g., Fabian). Leave empty to allow any authenticated OIDC user. |
+| `oidc_user_mapping` | `str?` | `""` | Comma-separated mapping from OIDC claim to local ShieldDNS user (e.g., fabian=Fabian). |
+| `dot_port` | `port?` | `853` | Port to listen on for DNS-over-TLS (Default: 853 - required for native Android Private DNS). |
+| `doh_port` | `port?` | `443` | Port to listen on for DNS-over-HTTPS (Default: 443 - standard HTTPS). |
+| `database_type` | `list(sqlite\|mariadb\|external)?` | `sqlite` | Select 'sqlite' (default), 'mariadb' (auto-connects to the official Home Assistant MariaDB addon), or 'external' (custom PostgreSQL/MariaDB URL). |
+| `database_url` | `password?` | `(secret)` | Optional connection URL (postgres://... or mariadb://...) when Database Backend is set to 'external'. |
+| `developer_mode` | `bool?` | `false` | When enabled, the addon downloads and compiles the latest code from GitHub on every start. |
+| `github_token` | `password?` | `(secret)` | Optional Personal Access Token for GitHub API access (useful for private repositories or rate limits). |
+| `vault_key` | `password?` | `(secret)` | Optional master key for AES-256-GCM encryption of opt-in OpenWrt/Fritz!Box credentials (auto-generated in /data/.vault.key if empty). |
 
 ## Documentation
 
@@ -100,64 +100,65 @@ For issues and feature requests, please use the GitHub repository issues.
 
 ## Recent Changelog
 
-## 2.6.0 (2026-12-17)
+## 2.6.2 (2026-12-26)
 
 ### ✨ New Features
 
-- **shielddns:** Add persistent credential vault key option and data dir env ([5dfa90fca](https://github.com/FaserF/hassio-addons/commit/5dfa90fca))
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+- **addons:** Graduate 5 addons to stable, move epicgamesfree to .dev, sync v6.2 UI, fix whatsapp LID and antigravity cli_updater ([454277ac5](https://github.com/FaserF/hassio-addons/commit/454277ac5))
+- **shielddns:** Enable Force SSO and add OIDC user mapping/allowlist options ([906a4d2ee](https://github.com/FaserF/hassio-addons/commit/906a4d2ee))
+- **shielddns:** Expose ui_auth_mode and native OIDC SSO options in standalone addon ([e096f0d96](https://github.com/FaserF/hassio-addons/commit/e096f0d96))
+
+### 🐛 Bug Fixes
+
+- **shielddns:** Bump ShieldDNS to v1.13.20 with ldflags version injection ([661889455](https://github.com/FaserF/hassio-addons/commit/661889455))
+- **shielddns:** Bump ShieldDNS to 1.13.19 (addon 2.6.1) ([ba99dd473](https://github.com/FaserF/hassio-addons/commit/ba99dd473))
+- **update:** Sync bash version normalizer fix from repo-template ([9218cea18](https://github.com/FaserF/hassio-addons/commit/9218cea18))
+- **update:** Source-safe integration installer honouring HA_CONFIG_ROOT ([7f977c526](https://github.com/FaserF/hassio-addons/commit/7f977c526))
 
 ### 🎨 UI / Translations
 
-- **ui:** Align googlehome, ShieldDNS, and traderepublic add-on UIs with faserf-tokens glassmorphism ([d3db74b42](https://github.com/FaserF/hassio-addons/commit/d3db74b42))
+- **ui:** Migrate addons to @faserf v10.0.0 tokens, remove legacy UI & duplicates ([8cf03097b](https://github.com/FaserF/hassio-addons/commit/8cf03097b))
+- **ui:** Modernize ShieldDNS endpoint & Trade Republic sunset card to FaserF v8 tokens ([df8bdc9f5](https://github.com/FaserF/hassio-addons/commit/df8bdc9f5))
 
-## 2.5.25 (2026-12-09)
+### ♻️ Code Improvements
 
-### 🔧 Maintenance
-
-- ⬆️ Update Add-on base images ([#1427](https://github.com/FaserF/hassio-addons/issues/1427)) ([9b446675](https://github.com/FaserF/hassio-addons/commit/9b446675))
-
-## 2.5.24 (2026-12-09)
-
-### 🐛 Bug Fixes
-
-- **ci,docs:** Resolve ShellCheck SC2336, markdownlint, broken links, hermes-bot permissions, and Python 3.15/3.14 fallback ([86effcfd](https://github.com/FaserF/hassio-addons/commit/86effcfd))
+- **update:** Unify companion integration installer and release cache ([9e70ce66b](https://github.com/FaserF/hassio-addons/commit/9e70ce66b))
+- Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
 
 ### 🔧 Maintenance
 
-- ⬆️ Update alpine Docker tag to v3.25 ([#1448](https://github.com/FaserF/hassio-addons/issues/1448)) ([0730a773](https://github.com/FaserF/hassio-addons/commit/0730a773))
+- **version:** Downgrade manual bump before automated release ([40cf9440d](https://github.com/FaserF/hassio-addons/commit/40cf9440d))
+- **deps:** Update ghcr.io/hassio-addons/base docker tag to v22 ([#1597](https://github.com/FaserF/hassio-addons/issues/1597)) ([7ac59f742](https://github.com/FaserF/hassio-addons/commit/7ac59f742))
+- **deps:** Update dependency faserf/shielddns to v1.13.17 ([#1586](https://github.com/FaserF/hassio-addons/issues/1586)) ([3e07df8ab](https://github.com/FaserF/hassio-addons/commit/3e07df8ab))
 
-## 2.5.23 (2026-12-07)
+## 2.6.1 (2026-12-24)
 
 ### ✨ New Features
 
-- **shielddns:** Keep port 53 alive with bootstrap CoreDNS during developer_mode compile ([06cd01b3](https://github.com/FaserF/hassio-addons/commit/06cd01b3))
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+- **addons:** Graduate 5 addons to stable, move epicgamesfree to .dev, sync v6.2 UI, fix whatsapp LID and antigravity cli_updater ([454277ac5](https://github.com/FaserF/hassio-addons/commit/454277ac5))
+- **shielddns:** Enable Force SSO and add OIDC user mapping/allowlist options ([906a4d2ee](https://github.com/FaserF/hassio-addons/commit/906a4d2ee))
+- **shielddns:** Expose ui_auth_mode and native OIDC SSO options in standalone addon ([e096f0d96](https://github.com/FaserF/hassio-addons/commit/e096f0d96))
 
 ### 🐛 Bug Fixes
 
-- **shielddns:** Fix hadolint DL3006 placement and bootstrap CoreDNS upstreams ([4603d080](https://github.com/FaserF/hassio-addons/commit/4603d080))
-- **shielddns:** Migrate s6-overlay v3, remove build.yaml, fix HA integration path & dev_mode cache ([71732f2e](https://github.com/FaserF/hassio-addons/commit/71732f2e))
-- **shielddns:** Prevent HTTP 000000 log noise and support github_token in integration check ([cff82d61](https://github.com/FaserF/hassio-addons/commit/cff82d61))
+- **shielddns:** Bump ShieldDNS to 1.13.19 (addon 2.6.1) ([ba99dd473](https://github.com/FaserF/hassio-addons/commit/ba99dd473))
+- **update:** Sync bash version normalizer fix from repo-template ([9218cea18](https://github.com/FaserF/hassio-addons/commit/9218cea18))
+- **update:** Source-safe integration installer honouring HA_CONFIG_ROOT ([7f977c526](https://github.com/FaserF/hassio-addons/commit/7f977c526))
 
-### 📚 Documentation
+### 🎨 UI / Translations
 
-- Docs,feat(marketplace,nginx): modernize HA Apps Marketplace, READMEs, DOCS.md & nginx stream_transcoder ([2b4a263b](https://github.com/FaserF/hassio-addons/commit/2b4a263b))
+- **ui:** Modernize ShieldDNS endpoint & Trade Republic sunset card to FaserF v8 tokens ([df8bdc9f5](https://github.com/FaserF/hassio-addons/commit/df8bdc9f5))
+
+### ♻️ Code Improvements
+
+- **update:** Unify companion integration installer and release cache ([9e70ce66b](https://github.com/FaserF/hassio-addons/commit/9e70ce66b))
+- Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
 
 ### 🔧 Maintenance
 
-- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) ([#1405](https://github.com/FaserF/hassio-addons/issues/1405)) ([2756ef60](https://github.com/FaserF/hassio-addons/commit/2756ef60))
-
-### 📦 Other Changes
-
-- Release 2.5.23 (FaserF/ShieldDNS v1.13.16) ([b7c06491](https://github.com/FaserF/hassio-addons/commit/b7c06491))
-- Release 2.5.22 (FaserF/ShieldDNS v1.13.15) ([dddc0bbb](https://github.com/FaserF/hassio-addons/commit/dddc0bbb))
-- Release 2.5.21 (FaserF/ShieldDNS v1.13.14) ([a0f04817](https://github.com/FaserF/hassio-addons/commit/a0f04817))
-
-## 2.5.22 (2026-12-07)
-
-### ✨ New Features
-
-- **shielddns:** Keep port 53 alive with bootstrap CoreDNS during developer_mode compile ([06cd01b3](https://github.com/FaserF/hassio-addons/commit/06cd01b3))
-
-### 🐛 Bug Fixes
+- **version:** Downgrade manual bump before automated release ([40cf9440d](https://github.com/FaserF/hassio-addons/commit/40cf9440d))
+- **deps:** Update ghcr.io/hassio-addons/base docker tag to v22 ([#1597](https://github.com/FaserF/hassio-addons/issues/1597)) ([7ac59f742](https://github.com/FaserF/hassio-addons/commit/7ac59f742))
 
 > Full changelog: [ShieldDNS/CHANGELOG.md](https://github.com/FaserF/hassio-addons/blob/master/ShieldDNS/CHANGELOG.md)

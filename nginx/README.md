@@ -9,7 +9,7 @@
 
 > Open Source Webserver with PHP and MariaDB (with optional OIDC SSO, Rclone Cloud Mount, and Media Stream Gateway).
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/nginx/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/nginx/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/nginx/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/nginx/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 
@@ -39,7 +39,7 @@ NGINX is a high-performance HTTP server and reverse proxy renowned for its stabi
 This Home Assistant App supports the **Webserver App** integration for Home Assistant.
 The integration is automatically installed/updated when the App starts.
 
-For more information and configuration details, please refer to the [Integration README](https://github.com/FaserF/ha-webserver).
+For more information and configuration details, please refer to the [Integration README](https://faserf.github.io/ha-webserver/).
 
 ---
 

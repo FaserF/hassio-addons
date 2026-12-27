@@ -9,7 +9,7 @@
 
 > Open Source Webserver with PHP and MariaDB.
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/apache2/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/apache2/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/apache2/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/apache2/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 
@@ -33,7 +33,7 @@ Apache HTTP Server is a powerful, flexible, and robust open-source web server. T
 This Home Assistant App supports the **Webserver App** integration for Home Assistant.
 The integration is automatically installed/updated when the App starts.
 
-For more information and configuration details, please refer to the [Integration README](https://github.com/FaserF/ha-webserver).
+For more information and configuration details, please refer to the [Integration README](https://faserf.github.io/ha-webserver/).
 
 ---
 

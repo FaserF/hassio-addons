@@ -9,7 +9,7 @@
 
 > Professional Telegram Group Defender — PostgreSQL + pgvector, OmniRoute AI Cascades, Automated Moderation, and Community Management.
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/AegisBot/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/AegisBot/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/aegisbot/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/AegisBot/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

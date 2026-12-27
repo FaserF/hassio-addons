@@ -1,54 +1,54 @@
 ---
-title: 'Apache2 Minimal'
-description: 'Open Source Webserver without PHP and minimal extra modules.'
+title: "Apache2 Minimal"
+description: "Open Source Webserver without PHP and minimal extra modules."
 ---
 
 # Apache2 Minimal
 
 > Open Source Webserver without PHP and minimal extra modules.
 
-[Open in Interactive App Store](/hassio-addons/demo/?addon=apache2-minimal) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_apache2-minimal) | [Source on GitHub](https://github.com/FaserF/hassio-addons/tree/master/apache2-minimal)
+[Store Page](https://faserf.github.io/hassio-addons/store/apache2-minimal/) | [YAML Configurator](/hassio-addons/demo/?addon=apache2-minimal) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_apache2-minimal) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=apache2-minimal) | [Source](https://github.com/FaserF/hassio-addons/tree/master/apache2-minimal)
 
 ## Overview & Runtime Metadata
 
-| Property            | Value                                                       |
-| :------------------ | :---------------------------------------------------------- |
-| **Slug**            | `apache2-minimal`                                           |
-| **Directory**       | `apache2-minimal`                                           |
-| **Version**         | `3.5.0`                                                     |
-| **Category**        | Web & Publishing                                            |
-| **Stage**           | `stable`                                                    |
-| **Architectures**   | `aarch64`, `amd64`                                          |
-| **Ingress**         | Yes (port `80`)                                             |
-| **Startup / Init**  | `services` / `false`                                        |
-| **Host Network**    | `false`                                                     |
+| Property | Value |
+| :--- | :--- |
+| **Slug** | `apache2-minimal` |
+| **Directory** | `apache2-minimal` |
+| **Version** | `3.5.0` |
+| **Category** | Web & Publishing |
+| **Stage** | `stable` |
+| **Architectures** | `aarch64`, `amd64` |
+| **Ingress** | Yes (port `80`) |
+| **Startup / Init** | `services` / `false` |
+| **Host Network** | `false` |
 | **Mounted Folders** | `ssl:rw`, `media:rw`, `share:rw`, `homeassistant_config:rw` |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description        |
-| :------------- | :---------------- | :----------------- |
-| `80/tcp`       | `80`              | Web interface http |
-| `443/tcp`      | `8324`            | SSL Web interface  |
+| Container Port | Default Host Port | Description |
+| :--- | :--- | :--- |
+| `80/tcp` | `80` | Web interface http |
+| `443/tcp` | `8324` | SSL Web interface |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=apache2-minimal).
 
-| Option             | Type                                                       | Default         | Description                                                                                                                                    |
-| :----------------- | :--------------------------------------------------------- | :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `document_root`    | `str`                                                      | `/share/htdocs` | Directory where the websites are located.                                                                                                      |
-| `default_conf`     | `str`                                                      | `default`       | Name of the Apache configuration file to use.                                                                                                  |
-| `default_ssl_conf` | `str`                                                      | `default`       | Name of the Apache SSL configuration file to use.                                                                                              |
-| `website_name`     | `str`                                                      | `web.local`     | Name of the website.                                                                                                                           |
-| `username`         | `str?`                                                     | `""`            | Username for Basic Authentication.                                                                                                             |
-| `password`         | `password?`                                                | `(secret)`      | Password for Basic Authentication.                                                                                                             |
-| `ssl`              | `bool`                                                     | `true`          | Enable SSL support.                                                                                                                            |
-| `certfile`         | `str`                                                      | `fullchain.pem` | Name of the certificate file.                                                                                                                  |
-| `keyfile`          | `str`                                                      | `privkey.pem`   | Name of the private key file.                                                                                                                  |
-| `log_level`        | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`          | Controls the verbosity of the app logs.                                                                                                        |
-| `init_commands`    | `[str?]`                                                   | `[]`            | List of custom commands to run at startup.                                                                                                     |
-| `github_token`     | `password?`                                                | `(secret)`      | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `document_root` | `str` | `/share/htdocs` | Directory where the websites are located. |
+| `default_conf` | `str` | `default` | Name of the Apache configuration file to use. |
+| `default_ssl_conf` | `str` | `default` | Name of the Apache SSL configuration file to use. |
+| `website_name` | `str` | `web.local` | Name of the website. |
+| `username` | `str?` | `""` | Username for Basic Authentication. |
+| `password` | `password?` | `(secret)` | Password for Basic Authentication. |
+| `ssl` | `bool` | `true` | Enable SSL support. |
+| `certfile` | `str` | `fullchain.pem` | Name of the certificate file. |
+| `keyfile` | `str` | `privkey.pem` | Name of the private key file. |
+| `log_level` | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info` | Controls the verbosity of the app logs. |
+| `init_commands` | `[str?]` | `[]` | List of custom commands to run at startup. |
+| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 

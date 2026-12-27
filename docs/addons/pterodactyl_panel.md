@@ -1,51 +1,51 @@
 ---
-title: 'pterodactyl Panel Gameserver'
-description: 'Open-Source Gameserver Management Panel'
+title: "pterodactyl Panel Gameserver"
+description: "Open-Source Gameserver Management Panel"
 ---
 
 # pterodactyl Panel Gameserver
 
 > Open-Source Gameserver Management Panel
 
-[Open in Interactive App Store](/hassio-addons/demo/?addon=pterodactyl_panel) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_pterodactyl_panel) | [Source on GitHub](https://github.com/FaserF/hassio-addons/tree/master/pterodactyl-panel)
+[Store Page](https://faserf.github.io/hassio-addons/store/pterodactyl_panel/) | [YAML Configurator](/hassio-addons/demo/?addon=pterodactyl_panel) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_pterodactyl_panel) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=pterodactyl_panel) | [Source](https://github.com/FaserF/hassio-addons/tree/master/pterodactyl-panel)
 
 ## Overview & Runtime Metadata
 
-| Property            | Value                |
-| :------------------ | :------------------- |
-| **Slug**            | `pterodactyl_panel`  |
-| **Directory**       | `pterodactyl-panel`  |
-| **Version**         | `1.4.0`              |
-| **Category**        | DevOps & Gaming      |
-| **Stage**           | `stable`             |
-| **Architectures**   | `aarch64`, `amd64`   |
-| **Ingress**         | Yes (port `80`)      |
-| **Startup / Init**  | `services` / `false` |
-| **Host Network**    | `false`              |
-| **Mounted Folders** | `share:rw`, `ssl`    |
+| Property | Value |
+| :--- | :--- |
+| **Slug** | `pterodactyl_panel` |
+| **Directory** | `pterodactyl-panel` |
+| **Version** | `1.4.0` |
+| **Category** | DevOps & Gaming |
+| **Stage** | `stable` |
+| **Architectures** | `aarch64`, `amd64` |
+| **Ingress** | Yes (port `80`) |
+| **Startup / Init** | `services` / `false` |
+| **Host Network** | `false` |
+| **Mounted Folders** | `share:rw`, `ssl` |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description        |
-| :------------- | :---------------- | :----------------- |
-| `443/tcp`      | `8448`            | SSL Web interface  |
-| `80/tcp`       | `8085`            | Web interface http |
+| Container Port | Default Host Port | Description |
+| :--- | :--- | :--- |
+| `443/tcp` | `8448` | SSL Web interface |
+| `80/tcp` | `8085` | Web interface http |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=pterodactyl_panel).
 
-| Option                   | Type                                                       | Default                    | Description                                                                                                                                    |
-| :----------------------- | :--------------------------------------------------------- | :------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `password`               | `password`                                                 | `(secret)`                 | Password for the database.                                                                                                                     |
-| `ssl`                    | `bool`                                                     | `false`                    | Enables SSL.                                                                                                                                   |
-| `certfile`               | `str`                                                      | `fullchain.pem`            | Path to the SSL certificate file.                                                                                                              |
-| `keyfile`                | `str`                                                      | `privkey.pem`              | Path to the private key file.                                                                                                                  |
-| `log_level`              | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`                     | Controls the verbosity of the app logs.                                                                                                        |
-| `app_url`                | `str`                                                      | `http://pterodactyl.local` | The external URL of your Pterodactyl Panel.                                                                                                    |
-| `reset_database`         | `bool?`                                                    | `false`                    | Resets the database. CAUTION! Requires 'reset_database_confirm' to be enabled as well.                                                         |
-| `reset_database_confirm` | `bool?`                                                    | `false`                    | Additional confirmation for database reset. Must be enabled together with 'reset_database'.                                                    |
-| `github_token`           | `password?`                                                | `(secret)`                 | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `password` | `password` | `(secret)` | Password for the database. |
+| `ssl` | `bool` | `false` | Enables SSL. |
+| `certfile` | `str` | `fullchain.pem` | Path to the SSL certificate file. |
+| `keyfile` | `str` | `privkey.pem` | Path to the private key file. |
+| `log_level` | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info` | Controls the verbosity of the app logs. |
+| `app_url` | `str` | `http://pterodactyl.local` | The external URL of your Pterodactyl Panel. |
+| `reset_database` | `bool?` | `false` | Resets the database. CAUTION! Requires 'reset_database_confirm' to be enabled as well. |
+| `reset_database_confirm` | `bool?` | `false` | Additional confirmation for database reset. Must be enabled together with 'reset_database'. |
+| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 

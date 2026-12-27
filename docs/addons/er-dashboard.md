@@ -1,48 +1,48 @@
 ---
-title: 'ER-Startseite (Dashboard)'
-description: 'A modern, highly customizable dashboard with a neon aesthetic.'
+title: "ER-Startseite (Dashboard)"
+description: "A modern, highly customizable dashboard with a neon aesthetic."
 ---
 
 # ER-Startseite (Dashboard)
 
 > A modern, highly customizable dashboard with a neon aesthetic.
 
-[Open in Interactive App Store](/hassio-addons/demo/?addon=er-dashboard) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_er-dashboard) | [Source on GitHub](https://github.com/FaserF/hassio-addons/tree/master/er-dashboard)
+[Store Page](https://faserf.github.io/hassio-addons/store/er-dashboard/) | [YAML Configurator](/hassio-addons/demo/?addon=er-dashboard) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_er-dashboard) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=er-dashboard) | [Source](https://github.com/FaserF/hassio-addons/tree/master/er-dashboard)
 
 ## Overview & Runtime Metadata
 
-| Property            | Value                |
-| :------------------ | :------------------- |
-| **Slug**            | `er-dashboard`       |
-| **Directory**       | `er-dashboard`       |
-| **Version**         | `1.5.0`              |
-| **Category**        | Media & Dashboards   |
-| **Stage**           | `stable`             |
-| **Architectures**   | `aarch64`, `amd64`   |
-| **Ingress**         | Yes                  |
-| **Startup / Init**  | `services` / `false` |
-| **Host Network**    | `false`              |
+| Property | Value |
+| :--- | :--- |
+| **Slug** | `er-dashboard` |
+| **Directory** | `er-dashboard` |
+| **Version** | `1.5.0` |
+| **Category** | Media & Dashboards |
+| **Stage** | `stable` |
+| **Architectures** | `aarch64`, `amd64` |
+| **Ingress** | Yes |
+| **Startup / Init** | `services` / `false` |
+| **Host Network** | `false` |
 | **Mounted Folders** | `share:rw`, `ssl:ro` |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description  |
-| :------------- | :---------------- | :----------- |
-| `9123/tcp`     | `9123`            | Service port |
+| Container Port | Default Host Port | Description |
+| :--- | :--- | :--- |
+| `9123/tcp` | `9123` | Service port |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=er-dashboard).
 
-| Option                   | Type                                                       | Default         | Description                                                                                                                                    |
-| :----------------------- | :--------------------------------------------------------- | :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ssl`                    | `bool`                                                     | `false`         | Enable SSL for external access.                                                                                                                |
-| `certfile`               | `str`                                                      | `fullchain.pem` | Path to the SSL certificate file.                                                                                                              |
-| `keyfile`                | `str`                                                      | `privkey.pem`   | Path to the SSL private key file.                                                                                                              |
-| `log_level`              | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`          | Controls the verbosity of the app logs.                                                                                                        |
-| `reset_database`         | `bool?`                                                    | `false`         | Enable this option to reset the database. WARNING - Deletes all data!                                                                          |
-| `reset_database_confirm` | `bool?`                                                    | `false`         | Confirm the database reset. Both options must be enabled.                                                                                      |
-| `github_token`           | `password?`                                                | `(secret)`      | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `ssl` | `bool` | `false` | Enable SSL for external access. |
+| `certfile` | `str` | `fullchain.pem` | Path to the SSL certificate file. |
+| `keyfile` | `str` | `privkey.pem` | Path to the SSL private key file. |
+| `log_level` | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info` | Controls the verbosity of the app logs. |
+| `reset_database` | `bool?` | `false` | Enable this option to reset the database. WARNING - Deletes all data! |
+| `reset_database_confirm` | `bool?` | `false` | Confirm the database reset. Both options must be enabled. |
+| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 

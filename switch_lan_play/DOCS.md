@@ -4,7 +4,7 @@ Nintendo Switch LAN-Play Client for Homeassistant OS
 
 To play with your CFW Nintendo Switch online, you can use this App + a public or private Server. This App can be used, to stop running the lan play client on a Desktop PC/Laptop.
 
-This is just the Client Software and NOT the Server Software. To use a lan-play server with Homeassistant OS, please have a look at my other App: [switch_lan_play_server](https://github.com/FaserF/hassio-addons/tree/master/switch_lan_play_server)
+This is just the Client Software and NOT the Server Software. To use a lan-play server with Homeassistant OS, please have a look at my other App: [switch_lan_play_server](https://faserf.github.io/hassio-addons/store/switch-lan-play-server/)
 
 This docker image will self-compile the latest lan-play software and run it based on your architecture. More information can be found here: <https://lan-play.com/>
 

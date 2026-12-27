@@ -1,6 +1,6 @@
 # WhatsApp App API Documentation
 
-This App exposes a REST API that acts as a bridge between Home Assistant (via the [ha-whatsapp integration](https://github.com/FaserF/ha-whatsapp)) and the WhatsApp network using `Baileys`.
+This App exposes a REST API that acts as a bridge between Home Assistant (via the [ha-whatsapp integration](https://faserf.github.io/ha-whatsapp/)) and the WhatsApp network using `Baileys`.
 
 - **[Official Documentation & Examples](https://faserf.github.io/ha-whatsapp/)**: Comprehensive guide on how to use the `notify` service, send buttons, polls, images, and creating bot automations.
 

@@ -5,7 +5,7 @@
 > **DEPRECATED — NO FURTHER UPDATES**
 >
 > This add-on is deprecated and will no longer receive any updates or bug fixes.
-> All functionality has been replaced natively by **[FaserF/ha-tado_aa](https://github.com/FaserF/ha-tado_aa)**.
+> All functionality has been replaced natively by **[FaserF/ha-tado-aa](https://faserf.github.io/ha-tado-aa/)**.
 <!-- /DEPRECATION_NOTICE -->
 
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/tado_aa/logo.png" width="100" alt="Logo" />
@@ -15,9 +15,9 @@
 [![Docker Image](https://img.shields.io/badge/docker-3.1.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-tado_aa)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
-> [DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-tado_aa Home Assistant integration.
+> [DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-tado-aa Home Assistant integration.
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/tado_aa/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/tado_aa/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/tado_aa/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/tado_aa/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

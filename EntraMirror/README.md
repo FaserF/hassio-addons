@@ -9,7 +9,7 @@
 
 > Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning for Home Assistant.
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/EntraMirror/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/EntraMirror/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/entramirror/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/EntraMirror/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

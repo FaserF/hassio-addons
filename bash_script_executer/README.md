@@ -9,7 +9,7 @@
 
 > Execute your own bash scripts inside this Homeassistant App environment.
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/bash_script_executer/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/bash_script_executer/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/bashscriptexecuter/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/bash_script_executer/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

@@ -4,7 +4,7 @@ name: Netboot.xyz
 version: 2.5.0
 slug: netboot-xyz
 description: PXE-Server to deploy a OS inside your local network
-url: https://github.com/FaserF/hassio-addons/tree/master/netboot-xyz
+url: https://faserf.github.io/hassio-addons/store/netboot-xyz/
 arch:
   - aarch64
   - amd64

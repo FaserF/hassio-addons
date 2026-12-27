@@ -11,20 +11,30 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/FaserF/hassio-addons/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/hassio-addons/actions/workflows/ci.yml)
 [![Last Commit](https://img.shields.io/github/last-commit/FaserF/hassio-addons?style=flat-square)](https://github.com/FaserF/hassio-addons/commits)
 [![License](https://img.shields.io/github/license/FaserF/hassio-addons?style=flat-square)](LICENSE)
+[![Documentation](https://img.shields.io/badge/docs-Documentation-blue?style=flat-square)](https://faserf.github.io/hassio-addons/)
+[![Live Demo](https://img.shields.io/badge/demo-Live_Demo-10b981?style=flat-square)](https://faserf.github.io/hassio-addons/demo/)
 <!-- ha-marketplace:exclude-end -->
 
-Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & add-ons at fabiseitz.de/ha.
+Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & apps at https://faserf.github.io/hassio-addons/store/.
 
 ## 🧭 Quick Links
 
-[📖 Repository](https://github.com/FaserF/hassio-addons) · [🚀 Quickstart](#-quickstart) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/hassio-addons/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
+[📖 Docs](https://faserf.github.io/hassio-addons/) · [🚀 Quickstart](#-quickstart) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/hassio-addons/issues) · [🏠 All HA Projects](https://faserf.github.io/hassio-addons/store/) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
+
+<!-- readme:docs-start -->
+## 📖 Website, Live Demo & Documentation
+
+> Explore the documentation at **[https://faserf.github.io/hassio-addons/](https://faserf.github.io/hassio-addons/)** — configuration guides, usage examples, and troubleshooting.
+
+[🚀 Live Demo](https://faserf.github.io/hassio-addons/demo/) · [🛡️ Security](https://faserf.github.io/hassio-addons/docs/security/) · [📄 Requests](https://faserf.github.io/hassio-addons/docs/requests/) · [📄 Support](https://faserf.github.io/hassio-addons/docs/support/)
+<!-- readme:docs-end -->
 
 <!-- readme:auto-start -->
 
 ## 🏗️ Overview
 
-Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & add-ons at fabiseitz.de/ha.
+Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & apps at https://faserf.github.io/hassio-addons/store/.
 
 ## 📋 Prerequisites
 
@@ -66,9 +76,17 @@ Or add `https://github.com/FaserF/hassio-addons` under **Settings → Apps → A
 
 Add `https://github.com/FaserF/hassio-addons#edge` for pre-release builds.
 
-> 💡 **Browse all FaserF Home Assistant integrations & add-ons:** [https://fabiseitz.de/ha](https://fabiseitz.de/ha)
+> 💡 **Browse all FaserF Home Assistant integrations & add-ons:** [https://faserf.github.io/hassio-addons/store/](https://faserf.github.io/hassio-addons/store/)
 
 <!-- readme:install-end -->
+
+<!-- readme:ecosystem-start -->
+## 🌐 FaserF Ecosystem
+
+> Browse all FaserF Home Assistant Apps & integrations in the **[Unified HA Store](https://faserf.github.io/hassio-addons/store/)** or preview schemas in the **[Interactive YAML Configurator](https://faserf.github.io/hassio-addons/demo/)**.
+
+- **Optional Companion:** [HA Sentinel](https://faserf.github.io/ha-sentinel/) — privacy-first redacted issue reporting across FaserF integrations.
+<!-- readme:ecosystem-end -->
 
 <!-- readme:support-start -->
 ## ❤️ Support This Project

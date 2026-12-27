@@ -194,7 +194,7 @@ When `cloud_mount.enabled` is set to `true` (default `false`), the add-on expose
 
 ## 💬 Support & Links
 
-- 📖 [App Overview (`README.md`)](https://github.com/FaserF/hassio-addons/blob/master/nginx/README.md)
+- 📖 [App Overview (`README.md`)](https://faserf.github.io/hassio-addons/store/nginx/)
 - 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/nginx/CHANGELOG.md)
-- 🏠 [Webserver App Integration](https://github.com/FaserF/ha-webserver)
+- 🏠 [Webserver App Integration](https://faserf.github.io/ha-webserver/)
 - 🐛 [Report an Issue](https://github.com/FaserF/hassio-addons/issues)

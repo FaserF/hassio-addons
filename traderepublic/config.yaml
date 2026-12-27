@@ -4,7 +4,7 @@ slug: traderepublic
 image: ghcr.io/faserf/hassio-addons-traderepublic-{arch}
 description: Active 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub
   (standalone ha-traderepublic integration is obsolete).
-url: https://github.com/FaserF/ha-finance-hub
+url: https://faserf.github.io/hassio-addons/store/traderepublic/
 arch:
 - aarch64
 - amd64

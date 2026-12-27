@@ -1,53 +1,53 @@
 ---
-title: 'Wordpress'
-description: 'The most popular publication platform on the Web.'
+title: "Wordpress"
+description: "The most popular publication platform on the Web."
 ---
 
 # Wordpress
 
 > The most popular publication platform on the Web.
 
-[Open in Interactive App Store](/hassio-addons/demo/?addon=wordpress) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_wordpress) | [Source on GitHub](https://github.com/FaserF/hassio-addons/tree/master/wordpress)
+[Store Page](https://faserf.github.io/hassio-addons/store/wordpress/) | [YAML Configurator](/hassio-addons/demo/?addon=wordpress) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_wordpress) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=wordpress) | [Source](https://github.com/FaserF/hassio-addons/tree/master/wordpress)
 
 ## Overview & Runtime Metadata
 
-| Property            | Value                |
-| :------------------ | :------------------- |
-| **Slug**            | `wordpress`          |
-| **Directory**       | `wordpress`          |
-| **Version**         | `0.5.0`              |
-| **Category**        | Web & Publishing     |
-| **Stage**           | `experimental`       |
-| **Architectures**   | `aarch64`, `amd64`   |
-| **Ingress**         | Yes (port `80`)      |
-| **Startup / Init**  | `services` / `false` |
-| **Host Network**    | `false`              |
-| **Mounted Folders** | `ssl:rw`             |
+| Property | Value |
+| :--- | :--- |
+| **Slug** | `wordpress` |
+| **Directory** | `wordpress` |
+| **Version** | `0.5.1` |
+| **Category** | Web & Publishing |
+| **Stage** | `experimental` |
+| **Architectures** | `aarch64`, `amd64` |
+| **Ingress** | Yes (port `80`) |
+| **Startup / Init** | `services` / `false` |
+| **Host Network** | `false` |
+| **Mounted Folders** | `ssl:rw` |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description         |
-| :------------- | :---------------- | :------------------ |
-| `80/tcp`       | `8099`            | Web Interface HTTP  |
-| `443/tcp`      | `8449`            | Web Interface HTTPS |
+| Container Port | Default Host Port | Description |
+| :--- | :--- | :--- |
+| `80/tcp` | `8099` | Web Interface HTTP |
+| `443/tcp` | `8449` | Web Interface HTTPS |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=wordpress).
 
-| Option                   | Type                                                       | Default                  | Description                                                                                                                                    |
-| :----------------------- | :--------------------------------------------------------- | :----------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `wordpress_title`        | `str`                                                      | `My Blog`                | Title of your WordPress site.                                                                                                                  |
-| `wordpress_admin_user`   | `str`                                                      | `admin`                  | Username for the generic admin account.                                                                                                        |
-| `wordpress_admin_email`  | `email`                                                    | `admin@example.com`      | Email address for the generic admin account.                                                                                                   |
-| `wordpress_url`          | `str?`                                                     | `http://wordpress.local` | The URL where the WordPress site will be accessible.                                                                                           |
-| `ssl`                    | `bool`                                                     | `false`                  | Enable SSL/HTTPS for the site.                                                                                                                 |
-| `certfile`               | `str`                                                      | `fullchain.pem`          | Name of the SSL certificate file.                                                                                                              |
-| `keyfile`                | `str`                                                      | `privkey.pem`            | Name of the private SSL key file.                                                                                                              |
-| `log_level`              | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`                   | Adjust the verbosity of the logs.                                                                                                              |
-| `reset_database`         | `bool?`                                                    | `false`                  | Enable this option to reset the database. WARNING - Deletes all data!                                                                          |
-| `reset_database_confirm` | `bool?`                                                    | `false`                  | Confirm the database reset. Both options must be enabled.                                                                                      |
-| `github_token`           | `password?`                                                | `(secret)`               | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `wordpress_title` | `str` | `My Blog` | Title of your WordPress site. |
+| `wordpress_admin_user` | `str` | `admin` | Username for the generic admin account. |
+| `wordpress_admin_email` | `email` | `admin@example.com` | Email address for the generic admin account. |
+| `wordpress_url` | `str?` | `http://wordpress.local` | The URL where the WordPress site will be accessible. |
+| `ssl` | `bool` | `false` | Enable SSL/HTTPS for the site. |
+| `certfile` | `str` | `fullchain.pem` | Name of the SSL certificate file. |
+| `keyfile` | `str` | `privkey.pem` | Name of the private SSL key file. |
+| `log_level` | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info` | Adjust the verbosity of the logs. |
+| `reset_database` | `bool?` | `false` | Enable this option to reset the database. WARNING - Deletes all data! |
+| `reset_database_confirm` | `bool?` | `false` | Confirm the database reset. Both options must be enabled. |
+| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## About & Usage
 
@@ -71,9 +71,9 @@ WordPress is the world's most popular open-source content management and bloggin
 
 ### ✨ Features
 
-- **Pre-configured Environment**: Built on Apache with PHP and MariaDB database connectivity.
-- **Extensible & Customizable**: Full access to themes, plugins, and custom PHP scripts.
-- **Ingress & Direct Access**: Accessible through Home Assistant Ingress and dedicated web ports.
+* **Pre-configured Environment**: Built on Apache with PHP and MariaDB database connectivity.
+* **Extensible & Customizable**: Full access to themes, plugins, and custom PHP scripts.
+* **Ingress & Direct Access**: Accessible through Home Assistant Ingress and dedicated web ports.
 
 ---
 
@@ -103,6 +103,25 @@ This project is open-source and available under the MIT License.
 Maintained by **FaserF**.
 
 ## Recent Changelog
+
+## 0.5.1 (2026-12-26)
+
+### ✨ New Features
+
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+
+### 🐛 Bug Fixes
+
+- **fleet:** Fix supervisor URLs, add hassio_api/boot_loop_lock, scrub private URLs, tighten privileges ([0b333704b](https://github.com/FaserF/hassio-addons/commit/0b333704b))
+
+### ♻️ Code Improvements
+
+- Enforce universal 500-line file limit ([0ea6bafc9](https://github.com/FaserF/hassio-addons/commit/0ea6bafc9))
+
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([a115cb5c7](https://github.com/FaserF/hassio-addons/commit/a115cb5c7))
+- **deps:** Update ghcr.io/hassio-addons/base docker tag to v22 ([#1597](https://github.com/FaserF/hassio-addons/issues/1597)) ([7ac59f742](https://github.com/FaserF/hassio-addons/commit/7ac59f742))
 
 ## 0.5.0 (2026-12-17)
 
@@ -144,25 +163,5 @@ Maintained by **FaserF**.
 ### 📦 Dependencies
 
 - ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.10](https://github.com/hassio-addons/addon-base/releases/tag/21.0.10) (#1249) ([`9e8edc58`](https://github.com/FaserF/hassio-addons/commit/9e8edc584addd18c3afcb56e0e89bfb19f03fd49))
-
-## 0.4.6 (2026-10-24)
-
-### 📦 Dependencies
-
-- ⬆️ Update Add-on base images ([`a71a0f24`](https://github.com/FaserF/hassio-addons/commit/a71a0f24f4b8e347a94e4dce7d37511ce2cfa561))
-
-## 0.4.5 (2026-10-15)
-
-### 📦 Dependencies
-
-- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.8](https://github.com/hassio-addons/addon-base/releases/tag/21.0.8) (#1143) ([`fb91491d`](https://github.com/FaserF/hassio-addons/commit/fb91491d911770ad22afeb32af7db9ed69a05be1))
-
-## 0.4.4 (2026-10-05)
-
-### 📦 Dependencies
-
-- ⬆️ Update Add-on base images ([`835dff8e`](https://github.com/FaserF/hassio-addons/commit/835dff8e77d525c2bbc80c93fe500b885da641d1))
-
-## 0.4.3 (2026-08-28)
 
 > Full changelog: [wordpress/CHANGELOG.md](https://github.com/FaserF/hassio-addons/blob/master/wordpress/CHANGELOG.md)

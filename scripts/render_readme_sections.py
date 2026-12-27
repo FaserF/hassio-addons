@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-HA_OVERVIEW_URL = "https://fabiseitz.de/ha"
+HA_OVERVIEW_URL = "https://faserf.github.io/hassio-addons/store/"
 SPONSOR_PAGE_URL = "https://github.com/sponsors/FaserF"
 
 TYPE_ACCENTS: dict[str, str] = {

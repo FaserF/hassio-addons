@@ -2,7 +2,7 @@ name: ShieldFile
 version: 2.5.0
 slug: shieldfile
 description: Secure, Web-based File Manager (SFTP over HTTPS)
-url: https://github.com/FaserF/hassio-addons/tree/master/ShieldFile
+url: https://faserf.github.io/hassio-addons/store/shieldfile/
 arch:
 - aarch64
 - amd64

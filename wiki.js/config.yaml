@@ -4,7 +4,7 @@ slug: wiki.js
 image: ghcr.io/faserf/hassio-addons-wiki.js-{arch}
 description: The most powerful and extensible open source Wiki software (Wiki.js v3
   with PostgreSQL)
-url: https://github.com/FaserF/hassio-addons/tree/master/wiki.js
+url: https://faserf.github.io/hassio-addons/store/wikijs/
 arch:
 - amd64
 services:

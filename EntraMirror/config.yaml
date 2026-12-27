@@ -4,7 +4,7 @@ slug: entramirror
 image: ghcr.io/faserf/hassio-addons-entramirror-{arch}
 description: Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning
   for Home Assistant.
-url: https://github.com/FaserF/EntraMirror
+url: https://faserf.github.io/hassio-addons/store/entramirror/
 arch:
 - aarch64
 - amd64

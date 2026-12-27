@@ -234,7 +234,8 @@ def process_addon(addon_path):
 
     doc_links = []
     if has_docs_md:
-        doc_links.append(f"📖 [Documentation]({REPO_URL}/blob/master/{rel_path}/DOCS.md)")
+        slug_clean = str(config.get("slug") or os.path.basename(addon_path)).strip().lower()
+        doc_links.append(f"📖 [Documentation](https://faserf.github.io/hassio-addons/store/{slug_clean}/)")
     if has_changelog_md:
         doc_links.append(f"📝 [Changelog]({REPO_URL}/blob/master/{rel_path}/CHANGELOG.md)")
     doc_links.append(f"🐛 [Report Issue]({REPO_URL}/issues)")

@@ -9,7 +9,7 @@
 
 > Self-hosted, privacy-first PDF toolkit
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/bentopdf/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/bentopdf/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/bentopdf/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/bentopdf/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

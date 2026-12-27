@@ -9,7 +9,7 @@
 
 > Ultra-minimal Wayland HDMI TV OS launcher reusing the canonical cevlon-launcher.deb package with Intel VA-API, PipeWire audio, Companion :8765 remote, and auto HA Supervisor link.
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/cevlon/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/cevlon/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/cevlon/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/cevlon/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

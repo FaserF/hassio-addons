@@ -9,7 +9,7 @@
 
 > Railway departure display (formerly db-fakescreen) as a Home Assistant App.
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/dbf/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/dbf/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/dbf/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/dbf/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 
@@ -26,14 +26,14 @@ This add-on brings the powerful `db-infoscreen` software to Home Assistant, allo
 - 🚋 **Wagon Orders**: View the composition of IC/ICE trains.
 - 🎨 **Customizable**: Multiple display modes including a dedicated "Infoscreen" mode.
 - 🔒 **Privacy First**: Self-hosted and privacy-focused.
-- 🧩 **Automatic Integration**: Automatically installs and updates the [DB Infoscreen Integration](https://github.com/FaserF/ha-db_infoscreen).
+- 🧩 **Automatic Integration**: Automatically installs and updates the [DB Infoscreen Integration](https://faserf.github.io/ha-db_infoscreen/).
 
 ## 🧩 Home Assistant Integration
 
 This add-on is designed to work seamlessly with the **DB Infoscreen Integration**.
 
 - **Auto-Installation**: When you start this add-on, it will automatically check if the integration is installed in your `custom_components` folder. If missing or outdated, it will dynamically fetch and install the latest release directly from GitHub.
-- **Manual Control**: You can also find the source code and report issues for the integration at: [github.com/FaserF/ha-db_infoscreen](https://github.com/FaserF/ha-db_infoscreen).
+- **Manual Control**: You can also find the source code and report issues for the integration at: [github.com/FaserF/ha-db_infoscreen](https://faserf.github.io/ha-db_infoscreen/).
 
 ## 📦 Installation
 

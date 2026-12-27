@@ -2,7 +2,7 @@ name: Switch LAN Play Server
 version: 2.5.0
 slug: switch-lan-play-server
 description: Nintendo Switch Lan Play -Server
-url: https://github.com/FaserF/hassio-addons/tree/master/switch_lan_play_server
+url: https://faserf.github.io/hassio-addons/store/switch-lan-play-server/
 arch:
 - amd64
 image: ghcr.io/faserf/hassio-addons-switch-lan-play-server-{arch}

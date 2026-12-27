@@ -1,37 +1,37 @@
 ---
-title: 'Switch LAN Play Client'
-description: 'Nintendo Switch Lan Play -Client'
+title: "Switch LAN Play Client"
+description: "Nintendo Switch Lan Play -Client"
 ---
 
 # Switch LAN Play Client
 
 > Nintendo Switch Lan Play -Client
 
-[Open in Interactive App Store](/hassio-addons/demo/?addon=switch-lan-play) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_switch-lan-play) | [Source on GitHub](https://github.com/FaserF/hassio-addons/tree/master/switch_lan_play)
+[Store Page](https://faserf.github.io/hassio-addons/store/switch-lan-play/) | [YAML Configurator](/hassio-addons/demo/?addon=switch-lan-play) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_switch-lan-play) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=switch-lan-play) | [Source](https://github.com/FaserF/hassio-addons/tree/master/switch_lan_play)
 
 ## Overview & Runtime Metadata
 
-| Property           | Value              |
-| :----------------- | :----------------- |
-| **Slug**           | `switch-lan-play`  |
-| **Directory**      | `switch_lan_play`  |
-| **Version**        | `2.5.0`            |
-| **Category**       | DevOps & Gaming    |
-| **Stage**          | `stable`           |
-| **Architectures**  | `amd64`            |
-| **Ingress**        | No                 |
+| Property | Value |
+| :--- | :--- |
+| **Slug** | `switch-lan-play` |
+| **Directory** | `switch_lan_play` |
+| **Version** | `2.5.0` |
+| **Category** | DevOps & Gaming |
+| **Stage** | `stable` |
+| **Architectures** | `amd64` |
+| **Ingress** | No |
 | **Startup / Init** | `system` / `false` |
-| **Host Network**   | `true`             |
+| **Host Network** | `true` |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=switch-lan-play).
 
-| Option         | Type                                                       | Default                     | Description                                                                                                                                    |
-| :------------- | :--------------------------------------------------------- | :-------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `server`       | `str`                                                      | `switch.lan-play.com:11451` | Address of the Lan Play server (e.g. switch.lan-play.com:11451).                                                                               |
-| `log_level`    | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`                      | Set the logging level. Use 'debug' to see detailed debug messages, or 'info' to filter out debug messages (default: info).                     |
-| `github_token` | `password?`                                                | `(secret)`                  | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `server` | `str` | `switch.lan-play.com:11451` | Address of the Lan Play server (e.g. switch.lan-play.com:11451). |
+| `log_level` | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info` | Set the logging level. Use 'debug' to see detailed debug messages, or 'info' to filter out debug messages (default: info). |
+| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 
@@ -39,7 +39,7 @@ Nintendo Switch LAN-Play Client for Homeassistant OS
 
 To play with your CFW Nintendo Switch online, you can use this App + a public or private Server. This App can be used, to stop running the lan play client on a Desktop PC/Laptop.
 
-This is just the Client Software and NOT the Server Software. To use a lan-play server with Homeassistant OS, please have a look at my other App: [switch_lan_play_server](https://github.com/FaserF/hassio-addons/tree/master/switch_lan_play_server)
+This is just the Client Software and NOT the Server Software. To use a lan-play server with Homeassistant OS, please have a look at my other App: [switch_lan_play_server](https://faserf.github.io/hassio-addons/store/switch-lan-play-server/)
 
 This docker image will self-compile the latest lan-play software and run it based on your architecture. More information can be found here: <https://lan-play.com/>
 

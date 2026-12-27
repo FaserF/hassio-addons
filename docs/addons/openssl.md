@@ -1,44 +1,44 @@
 ---
-title: 'OpenSSL (Deprecated)'
-description: '[DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.'
+title: "OpenSSL (Deprecated)"
+description: "[DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare."
 ---
 
 # OpenSSL (Deprecated)
 
 > [DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.
 
-[Open in Interactive App Store](/hassio-addons/demo/?addon=openssl) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_openssl) | [Source on GitHub](https://github.com/FaserF/hassio-addons/tree/master/openssl)
+[Store Page](https://faserf.github.io/hassio-addons/store/openssl/) | [YAML Configurator](/hassio-addons/demo/?addon=openssl) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_openssl) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=openssl) | [Source](https://github.com/FaserF/hassio-addons/tree/master/openssl)
 
 ## Overview & Runtime Metadata
 
-| Property            | Value                               |
-| :------------------ | :---------------------------------- |
-| **Slug**            | `openssl`                           |
-| **Directory**       | `openssl`                           |
-| **Version**         | `3.1.0`                             |
-| **Category**        | Networking & Security               |
-| **Stage**           | `stable`                            |
-| **Architectures**   | `aarch64`, `amd64`                  |
-| **Ingress**         | No                                  |
-| **Startup / Init**  | `once` / `false`                    |
-| **Host Network**    | `false`                             |
+| Property | Value |
+| :--- | :--- |
+| **Slug** | `openssl` |
+| **Directory** | `openssl` |
+| **Version** | `3.1.0` |
+| **Category** | Networking & Security |
+| **Stage** | `stable` |
+| **Architectures** | `aarch64`, `amd64` |
+| **Ingress** | No |
+| **Startup / Init** | `once` / `false` |
+| **Host Network** | `false` |
 | **Mounted Folders** | `ssl:rw`, `homeassistant_config:rw` |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=openssl).
 
-| Option         | Type                                                       | Default    | Description                                                                                                                                    |
-| :------------- | :--------------------------------------------------------- | :--------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `website_name` | `str`                                                      | `""`       | The Common Name (CN) for which the certificate should be issued.                                                                               |
-| `log_level`    | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`     | Controls the verbosity of the app logs.                                                                                                        |
-| `github_token` | `password?`                                                | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `website_name` | `str` | `""` | The Common Name (CN) for which the certificate should be issued. |
+| `log_level` | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info` | Controls the verbosity of the app logs. |
+| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 
 > [!CAUTION]
 > **This add-on is deprecated and no longer receives updates.**
-> Please migrate to the native `cloudflare_advanced.generate_ssl_certificate` service inside **[FaserF/ha-cloudflare](https://github.com/FaserF/ha-cloudflare)**.
+> Please migrate to the native `cloudflare_advanced.generate_ssl_certificate` service inside **[FaserF/ha-cloudflare](https://faserf.github.io/ha-cloudflare/)**.
 
 ## Recent Changelog
 

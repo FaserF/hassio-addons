@@ -95,7 +95,7 @@ export function renderAddonDoc(addon, docsMd, readmeMd, changelogMd) {
     '',
     `> ${addon.description}`,
     '',
-    `[Open in Interactive App Store](/hassio-addons/demo/?addon=${encodeURIComponent(addon.slug)}) | [Install in Home Assistant](${myAddonUrl}) | [Source on GitHub](${addon.repoUrl})`,
+    `[Store Page](https://faserf.github.io/hassio-addons/store/${encodeURIComponent(addon.slug)}/) | [YAML Configurator](/hassio-addons/demo/?addon=${encodeURIComponent(addon.slug)}) | [Install in Home Assistant](${myAddonUrl}) | [Issues](${REPO_URL}/issues?q=${encodeURIComponent(addon.slug)}) | [Source](${addon.repoUrl})`,
     '',
     '## Overview & Runtime Metadata',
     '',
@@ -151,7 +151,7 @@ export function renderAddonDoc(addon, docsMd, readmeMd, changelogMd) {
       const clipped = trimLines(clean, Math.min(140, remaining()));
       lines.push('', '## Documentation', '', clipped.text);
       if (clipped.truncated) {
-        lines.push('', `> Full documentation: [${addon.dir}/DOCS.md](${REPO_URL}/blob/master/${addon.dir}/DOCS.md)`);
+        lines.push('', `> Full documentation: [Store Page](https://faserf.github.io/hassio-addons/store/${encodeURIComponent(addon.slug)}/)`);
       }
     }
   }
@@ -194,9 +194,9 @@ export function renderAddonsIndex(addons) {
     '',
     `Auto-generated from **${addons.length} active add-ons** (**${stableCount} stable**, **${ingressCount} Ingress-enabled**).`,
     '',
+    `- [Unified HA Store](https://faserf.github.io/hassio-addons/store/)`,
     `- [Launch Interactive App Store & YAML Configurator](/hassio-addons/demo/)`,
     `- [Add Repository in Home Assistant](${MY_HA_REPO})`,
-    `- [Source Repository](${REPO_URL})`,
     '',
     '| Add-on | Version | Category | Arch | Ingress | Stage | Docs |',
     '| :--- | :--- | :--- | :--- | :--- | :--- | :--- |',
@@ -231,7 +231,7 @@ export function renderRootDocsIndex(addons) {
     '- [App Requests & Roadmap](requests.md)',
     '- [Support & Sponsors](support.md)',
     '- [Security Policy](security/)',
-    '- [Log Level Best Practices](https://github.com/FaserF/hassio-addons/blob/master/.docs/log_level_best_practices.md)',
+    '- [Log Level Best Practices](https://github.com/FaserF/hassio-addons/blob/master/.docs/log_level_best_practices.md) <!-- eco:keep -->',
     '',
     '## Available Home Assistant Apps',
     '',

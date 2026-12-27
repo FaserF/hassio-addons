@@ -2,7 +2,7 @@ name: ShieldDNS
 version: 2.6.2
 slug: shielddns
 description: DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI
-url: https://github.com/FaserF/hassio-addons/tree/master/ShieldDNS
+url: https://faserf.github.io/hassio-addons/store/shielddns/
 arch:
 - aarch64
 - amd64

@@ -8,7 +8,7 @@ WEBSERVER_INTEGRATION_NOTICE = """
 This Home Assistant App supports the **Webserver App** integration for Home Assistant.
 The integration is automatically installed/updated when the App starts.
 
-For more information and configuration details, please refer to the [Integration README](https://github.com/FaserF/ha-webserver).
+For more information and configuration details, please refer to the [Integration Documentation](https://faserf.github.io/ha-webserver/).
 """
 
 WEBSERVER_ADDONS = ["apache2", "apache2-minimal", "apache2-minimal-mariadb", "nginx"]

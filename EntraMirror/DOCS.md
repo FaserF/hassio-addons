@@ -47,7 +47,7 @@ This Home Assistant add-on packages the complete FastAPI backend, React frontend
 
 ## Support & Links
 
-- **Repository**: [https://github.com/FaserF/EntraMirror](https://github.com/FaserF/EntraMirror)
+- **Repository**: [https://faserf.github.io/hassio-addons/store/entramirror/](https://faserf.github.io/hassio-addons/store/entramirror/)
 - **Add-on Issues**: [https://github.com/FaserF/hassio-addons/issues](https://github.com/FaserF/hassio-addons/issues)
 
 ## Optional OIDC SSO & MCP OAuth 2.1

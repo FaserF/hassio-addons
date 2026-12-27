@@ -9,7 +9,7 @@
 
 > A standalone Home Assistant Core instance (beta-ready) with isolated prod-to-dev sync, MariaDB support, and dev control API.
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/homeassistant-test-instance/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/homeassistant-test-instance/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/ha_test_instance/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/homeassistant-test-instance/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

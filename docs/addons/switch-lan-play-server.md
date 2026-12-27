@@ -1,44 +1,44 @@
 ---
-title: 'Switch LAN Play Server'
-description: 'Nintendo Switch Lan Play -Server'
+title: "Switch LAN Play Server"
+description: "Nintendo Switch Lan Play -Server"
 ---
 
 # Switch LAN Play Server
 
 > Nintendo Switch Lan Play -Server
 
-[Open in Interactive App Store](/hassio-addons/demo/?addon=switch-lan-play-server) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_switch-lan-play-server) | [Source on GitHub](https://github.com/FaserF/hassio-addons/tree/master/switch_lan_play_server)
+[Store Page](https://faserf.github.io/hassio-addons/store/switch-lan-play-server/) | [YAML Configurator](/hassio-addons/demo/?addon=switch-lan-play-server) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_switch-lan-play-server) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=switch-lan-play-server) | [Source](https://github.com/FaserF/hassio-addons/tree/master/switch_lan_play_server)
 
 ## Overview & Runtime Metadata
 
-| Property           | Value                    |
-| :----------------- | :----------------------- |
-| **Slug**           | `switch-lan-play-server` |
-| **Directory**      | `switch_lan_play_server` |
-| **Version**        | `2.5.0`                  |
-| **Category**       | DevOps & Gaming          |
-| **Stage**          | `stable`                 |
-| **Architectures**  | `amd64`                  |
-| **Ingress**        | No                       |
-| **Startup / Init** | `system` / `false`       |
-| **Host Network**   | `false`                  |
+| Property | Value |
+| :--- | :--- |
+| **Slug** | `switch-lan-play-server` |
+| **Directory** | `switch_lan_play_server` |
+| **Version** | `2.5.0` |
+| **Category** | DevOps & Gaming |
+| **Stage** | `stable` |
+| **Architectures** | `amd64` |
+| **Ingress** | No |
+| **Startup / Init** | `system` / `false` |
+| **Host Network** | `false` |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description  |
-| :------------- | :---------------- | :----------- |
-| `11451`        | `11451`           | Service port |
+| Container Port | Default Host Port | Description |
+| :--- | :--- | :--- |
+| `11451` | `11451` | Service port |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=switch-lan-play-server).
 
-| Option         | Type                                                       | Default    | Description                                                                                                                                    |
-| :------------- | :--------------------------------------------------------- | :--------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `username`     | `str?`                                                     | `""`       | Username for the server.                                                                                                                       |
-| `password`     | `str?`                                                     | `""`       | Password for the server.                                                                                                                       |
-| `log_level`    | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`     | Controls the verbosity of the app logs.                                                                                                        |
-| `github_token` | `password?`                                                | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `username` | `str?` | `""` | Username for the server. |
+| `password` | `str?` | `""` | Password for the server. |
+| `log_level` | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info` | Controls the verbosity of the app logs. |
+| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 
@@ -46,7 +46,7 @@ Nintendo Switch LAN-Play Server for Homeassistant OS
 
 To play with your CFW Nintendo Switch online, you can use this App + a public or private Server. This App can be used, to stop running the lan play client on a Desktop PC/Laptop.
 
-This is just the Server Software and NOT the Client Software. To use a lan-play client with Homeassistant OS, please have a look at my other App: [switch_lan_play](https://github.com/FaserF/hassio-addons/tree/master/switch_lan_play)
+This is just the Server Software and NOT the Client Software. To use a lan-play client with Homeassistant OS, please have a look at my other App: [switch_lan_play](https://faserf.github.io/hassio-addons/store/switch-lan-play/)
 
 This docker image will self-compile the latest lan-play software and run it based on your architecture. More information can be found here: <https://lan-play.com/>
 

@@ -1,87 +1,87 @@
 ---
-title: 'AegisBot'
-description: 'Professional Telegram Group Defender — PostgreSQL + pgvector, OmniRoute AI Cascades, Automated Moderation, and Community Management.'
+title: "AegisBot"
+description: "Professional Telegram Group Defender — PostgreSQL + pgvector, OmniRoute AI Cascades, Automated Moderation, and Community Management."
 ---
 
 # AegisBot
 
 > Professional Telegram Group Defender — PostgreSQL + pgvector, OmniRoute AI Cascades, Automated Moderation, and Community Management.
 
-[Open in Interactive App Store](/hassio-addons/demo/?addon=aegisbot) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_aegisbot) | [Source on GitHub](https://github.com/FaserF/hassio-addons/tree/master/AegisBot)
+[Store Page](https://faserf.github.io/hassio-addons/store/aegisbot/) | [YAML Configurator](/hassio-addons/demo/?addon=aegisbot) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_aegisbot) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=aegisbot) | [Source](https://github.com/FaserF/hassio-addons/tree/master/AegisBot)
 
 ## Overview & Runtime Metadata
 
-| Property            | Value                                 |
-| :------------------ | :------------------------------------ |
-| **Slug**            | `aegisbot`                            |
-| **Directory**       | `AegisBot`                            |
-| **Version**         | `0.8.1`                               |
-| **Category**        | AI & Automation                       |
-| **Stage**           | `experimental`                        |
-| **Architectures**   | `aarch64`, `amd64`                    |
-| **Ingress**         | Yes (port `8077`)                     |
-| **Startup / Init**  | `services` / `false`                  |
-| **Host Network**    | `true`                                |
+| Property | Value |
+| :--- | :--- |
+| **Slug** | `aegisbot` |
+| **Directory** | `AegisBot` |
+| **Version** | `0.8.3` |
+| **Category** | AI & Automation |
+| **Stage** | `experimental` |
+| **Architectures** | `aarch64`, `amd64` |
+| **Ingress** | Yes (port `8077`) |
+| **Startup / Init** | `services` / `false` |
+| **Host Network** | `false` |
 | **Mounted Folders** | `homeassistant_config:rw`, `share:rw` |
 
 ## Exposed Ports
 
-| Container Port | Default Host Port | Description          |
-| :------------- | :---------------- | :------------------- |
-| `8077/tcp`     | `8077`            | Web Interface (HTTP) |
+| Container Port | Default Host Port | Description |
+| :--- | :--- | :--- |
+| `8077/tcp` | `8077` | Web Interface (HTTP) |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=aegisbot).
 
-| Option                      | Type                                                       | Default                   | Description                                                                                                                                       |
-| :-------------------------- | :--------------------------------------------------------- | :------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `telegram_bot_token`        | `password?`                                                | `(secret)`                | API Token for your Telegram Bot from @BotFather.                                                                                                  |
-| `telegram_bot_username`     | `str?`                                                     | `""`                      | Username of your Telegram bot (without @).                                                                                                        |
-| `version`                   | `str`                                                      | `latest`                  | Version of AegisBot to install. Use 'latest' for the newest release, or specify a version tag like 'v0.1.2'.                                      |
-| `github_token`              | `password?`                                                | `(secret)`                | Optional: Personal Access Token for accessing private repositories and private npm packages during frontend builds.                               |
-| `github_repo`               | `str?`                                                     | `FaserF/AegisBot`         | GitHub repository to download from (format: owner/repo). Default: FaserF/AegisBot                                                                 |
-| `auto_install_integration`  | `bool?`                                                    | `true`                    | Automatically install or update the Home Assistant custom integration on startup.                                                                 |
-| `developer_mode`            | `bool`                                                     | `false`                   | When enabled, the App will always download and use the latest code from the main branch on every restart. WARNING: May include unstable features! |
-| `reset_database`            | `bool`                                                     | `false`                   | WARNING: Deletes all persistent app data! Requires 'reset_database_confirm'.                                                                      |
-| `reset_database_confirm`    | `bool?`                                                    | `false`                   | Additional confirmation for database reset. Must be enabled together with 'reset_database'.                                                       |
-| `log_level`                 | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`                    | Controls the verbosity of log output.                                                                                                             |
-| `database`                  | `object`                                                   | `[object Object]`         | Configure the required PostgreSQL server with pgvector and pg_trgm extensions.                                                                    |
-| `secret_key`                | `password?`                                                | `(secret)`                | Secret key for encryption and session management. Leave empty to auto-generate.                                                                   |
-| `project_name`              | `str?`                                                     | `AegisBot`                | Display name for the application.                                                                                                                 |
-| `debug`                     | `bool?`                                                    | `false`                   | Enable debug mode for detailed error messages.                                                                                                    |
-| `demo_mode`                 | `bool`                                                     | `false`                   | Enable the showcase mode with simulated data.                                                                                                     |
-| `demo_mode_type`            | `list(ephemeral\|persistent)?`                             | `ephemeral`               | Choose between 'ephemeral' (UI-only) or 'persistent' (DB stress test) simulation.                                                                 |
-| `omniroute_base_url`        | `str?`                                                     | `""`                      | Base URL of your OmniRoute gateway (e.g. <https://omniroute.example.com/v1>).                                                                     |
-| `omniroute_api_key`         | `password?`                                                | `(secret)`                | API key used to authenticate against OmniRoute.                                                                                                   |
-| `ai_cascade_fast`           | `str?`                                                     | `auto/fast`               | Cascade slug for intent gate and translation (default auto/fast).                                                                                 |
-| `ai_cascade_smart`          | `str?`                                                     | `auto/smart`              | Cascade slug for grounded RAG answers (default auto/smart).                                                                                       |
-| `ai_cascade_reasoning`      | `str?`                                                     | `reasoning-latest`        | Cascade slug for self-learning verification and root-cause analysis (default reasoning-latest).                                                   |
-| `ai_cascade_coding`         | `str?`                                                     | `auto/coding`             | Cascade slug for logcat/stacktrace and regex diagnostics (default auto/coding).                                                                   |
-| `ai_cascade_security`       | `str?`                                                     | `security-threat-cascade` | Cascade slug for threat and gray-zone moderation (default security-threat-cascade).                                                               |
-| `ai_cascade_vision`         | `str?`                                                     | `vision-cascade`          | Cascade slug for image scanning and screenshot OCR (default vision-cascade).                                                                      |
-| `ai_cascade_stt`            | `str?`                                                     | `stt-latest`              | Cascade slug for voice transcription (default stt-latest).                                                                                        |
-| `ai_cascade_embed`          | `str?`                                                     | `embed-latest`            | Cascade slug for pgvector embeddings (default embed-latest).                                                                                      |
-| `openai_api_key`            | `password?`                                                | `(secret)`                | Optional backward-compatibility key mapped to omniroute_api_key if empty.                                                                         |
-| `openai_base_url`           | `str?`                                                     | `""`                      | Optional backward-compatibility URL mapped to omniroute_base_url if empty.                                                                        |
-| `ai_model`                  | `str?`                                                     | `""`                      | Optional backward-compatibility model override mapped to OmniRoute.                                                                               |
-| `security_scan_api_key`     | `password?`                                                | `(secret)`                | Optional additional API key for specialized security scanning.                                                                                    |
-| `mcp_enabled`               | `bool?`                                                    | `true`                    | Enable the built-in MCP server endpoint.                                                                                                          |
-| `outbound_blocked_chat_ids` | `str?`                                                     | `""`                      | Optional comma-separated Telegram chat IDs hard-blocked from all outbound bot actions.                                                            |
-| `release_type`              | `list(developer\|nightly\|pre-release\|stable)?`           | `stable`                  | Choose the update channel (stable, pre-release, nightly, developer).                                                                              |
-| `first_admin_password`      | `password?`                                                | `(secret)`                | Initial password for the first admin user on startup. Leave empty to auto-generate.                                                               |
-| `environment`               | `str?`                                                     | `production`              | Runtime environment (production, development, staging).                                                                                           |
-| `default_locale`            | `str?`                                                     | `en`                      | Default language for the bot and dashboard (e.g., en, de).                                                                                        |
-| `oidc_enabled`              | `bool?`                                                    | `false`                   | Enable OAuth/OIDC single sign-on authentication.                                                                                                  |
-| `oidc_force_sso`            | `bool?`                                                    | `false`                   | Redirect all logins directly to the configured OIDC provider.                                                                                     |
-| `oidc_provider_name`        | `str?`                                                     | `SSO via OIDC`            | Display name shown on the SSO login button.                                                                                                       |
-| `oidc_issuer_url`           | `str?`                                                     | `""`                      | Discovery issuer URL of your OIDC identity provider.                                                                                              |
-| `oidc_client_id`            | `str?`                                                     | `""`                      | OAuth/OIDC client identifier.                                                                                                                     |
-| `oidc_client_secret`        | `password?`                                                | `(secret)`                | OAuth/OIDC client secret.                                                                                                                         |
-| `oidc_redirect_uri`         | `str?`                                                     | `""`                      | Callback redirect URI registered with the OIDC provider.                                                                                          |
-| `mcp_auth_mode`             | `list(hybrid\|oidc\|apikey)?`                              | `hybrid`                  | Authentication mode used for the MCP endpoint.                                                                                                    |
-| `mcp_resource_uri`          | `str?`                                                     | `""`                      | Canonical resource URI advertised for MCP authentication.                                                                                         |
-| `mcp_oidc_default_scope`    | `str?`                                                     | `aegisbot:read`           | Default OAuth/OIDC scope for MCP clients.                                                                                                         |
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `telegram_bot_token` | `password?` | `(secret)` | API Token for your Telegram Bot from @BotFather. |
+| `telegram_bot_username` | `str?` | `""` | Username of your Telegram bot (without @). |
+| `version` | `str` | `latest` | Version of AegisBot to install. Use 'latest' for the newest release, or specify a version tag like 'v0.1.2'. |
+| `github_token` | `password?` | `(secret)` | Optional: Personal Access Token for accessing private repositories and private npm packages during frontend builds. |
+| `github_repo` | `str?` | `FaserF/AegisBot` | GitHub repository to download from (format: owner/repo). Default: FaserF/AegisBot |
+| `auto_install_integration` | `bool?` | `true` | Automatically install or update the Home Assistant custom integration on startup. |
+| `developer_mode` | `bool` | `false` | When enabled, the App will always download and use the latest code from the main branch on every restart. WARNING: May include unstable features! |
+| `reset_database` | `bool` | `false` | WARNING: Deletes all persistent app data! Requires 'reset_database_confirm'. |
+| `reset_database_confirm` | `bool?` | `false` | Additional confirmation for database reset. Must be enabled together with 'reset_database'. |
+| `log_level` | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info` | Controls the verbosity of log output. |
+| `database` | `object` | `[object Object]` | Configure the required PostgreSQL server with pgvector and pg_trgm extensions. |
+| `secret_key` | `password?` | `(secret)` | Secret key for encryption and session management. Leave empty to auto-generate. |
+| `project_name` | `str?` | `AegisBot` | Display name for the application. |
+| `debug` | `bool?` | `false` | Enable debug mode for detailed error messages. |
+| `demo_mode` | `bool` | `false` | Enable the showcase mode with simulated data. |
+| `demo_mode_type` | `list(ephemeral\|persistent)?` | `ephemeral` | Choose between 'ephemeral' (UI-only) or 'persistent' (DB stress test) simulation. |
+| `omniroute_base_url` | `str?` | `""` | Base URL of your OmniRoute gateway (e.g. https://omniroute.example.com/v1). |
+| `omniroute_api_key` | `password?` | `(secret)` | API key used to authenticate against OmniRoute. |
+| `ai_cascade_fast` | `str?` | `auto/fast` | Cascade slug for intent gate and translation (default auto/fast). |
+| `ai_cascade_smart` | `str?` | `auto/smart` | Cascade slug for grounded RAG answers (default auto/smart). |
+| `ai_cascade_reasoning` | `str?` | `reasoning-latest` | Cascade slug for self-learning verification and root-cause analysis (default reasoning-latest). |
+| `ai_cascade_coding` | `str?` | `auto/coding` | Cascade slug for logcat/stacktrace and regex diagnostics (default auto/coding). |
+| `ai_cascade_security` | `str?` | `security-threat-cascade` | Cascade slug for threat and gray-zone moderation (default security-threat-cascade). |
+| `ai_cascade_vision` | `str?` | `vision-cascade` | Cascade slug for image scanning and screenshot OCR (default vision-cascade). |
+| `ai_cascade_stt` | `str?` | `stt-latest` | Cascade slug for voice transcription (default stt-latest). |
+| `ai_cascade_embed` | `str?` | `embed-latest` | Cascade slug for pgvector embeddings (default embed-latest). |
+| `openai_api_key` | `password?` | `(secret)` | Optional backward-compatibility key mapped to omniroute_api_key if empty. |
+| `openai_base_url` | `str?` | `""` | Optional backward-compatibility URL mapped to omniroute_base_url if empty. |
+| `ai_model` | `str?` | `""` | Optional backward-compatibility model override mapped to OmniRoute. |
+| `security_scan_api_key` | `password?` | `(secret)` | Optional additional API key for specialized security scanning. |
+| `mcp_enabled` | `bool?` | `true` | Enable the built-in MCP server endpoint. |
+| `release_type` | `list(developer\|nightly\|pre-release\|stable)?` | `stable` | Choose the update channel (stable, pre-release, nightly, developer). |
+| `first_admin_password` | `password?` | `(secret)` | Initial password for the first admin user on startup. Leave empty to auto-generate. |
+| `environment` | `str?` | `production` | Runtime environment (production, development, staging). |
+| `default_locale` | `str?` | `en` | Default language for the bot and dashboard (e.g., en, de). |
+| `oidc_enabled` | `bool?` | `false` | Enable OAuth/OIDC single sign-on authentication. |
+| `oidc_force_sso` | `bool?` | `false` | Redirect all logins directly to the configured OIDC provider. |
+| `oidc_provider_name` | `str?` | `SSO via OIDC` | Display name shown on the SSO login button. |
+| `oidc_issuer_url` | `str?` | `""` | Discovery issuer URL of your OIDC identity provider. |
+| `oidc_client_id` | `str?` | `""` | OAuth/OIDC client identifier. |
+| `oidc_client_secret` | `password?` | `(secret)` | OAuth/OIDC client secret. |
+| `oidc_redirect_uri` | `str?` | `""` | Callback redirect URI registered with the OIDC provider. |
+| `mcp_auth_mode` | `list(hybrid\|oidc\|apikey)?` | `hybrid` | Authentication mode used for the MCP endpoint. |
+| `mcp_resource_uri` | `str?` | `""` | Canonical resource URI advertised for MCP authentication. |
+| `mcp_oidc_default_scope` | `str?` | `aegisbot:read` | Default OAuth/OIDC scope for MCP clients. |
+| `aegis_node_role` | `list(primary\|standby)?` | `standby` | Leader-lease role for shared PostgreSQL polling coordination (primary or standby). |
 
 ## Documentation
 
@@ -177,7 +177,6 @@ Configure external PostgreSQL credentials under `database`:
 - **omniroute_api_key**: API key for OmniRoute
 - **ai_cascade_***: Model cascade aliases (`auto/fast`, `auto/smart`, `reasoning-latest`, `auto/coding`, `security-threat-cascade`, `vision-cascade`, `stt-latest`, `embed-latest`)
 - **mcp_enabled**: Enable built-in MCP server (default: `true`)
-- **outbound_blocked_chat_ids**: Comma-separated chat IDs blocked from automated outbound actions
 
 ### Zero-Token Frontend Build Fallback
 
@@ -225,10 +224,55 @@ github_token: '<your-github-token>'
 telegram_bot_token: '<your-telegram-bot-token>'
 telegram_bot_username: 'YourBotName'
 log_level: info
+database:
 
-> Full documentation: [AegisBot/DOCS.md](https://github.com/FaserF/hassio-addons/blob/master/AegisBot/DOCS.md)
+> Full documentation: [Store Page](https://faserf.github.io/hassio-addons/store/aegisbot/)
 
 ## Recent Changelog
+
+## 0.8.3 (2026-12-26)
+
+### 🐛 Bug Fixes
+
+- **fleet:** Fix supervisor URLs, add hassio_api/boot_loop_lock, scrub private URLs, tighten privileges ([0b333704b](https://github.com/FaserF/hassio-addons/commit/0b333704b))
+
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([a115cb5c7](https://github.com/FaserF/hassio-addons/commit/a115cb5c7))
+- **aegisbot:** Add en/de translations for aegis_node_role ([fa78f05b3](https://github.com/FaserF/hassio-addons/commit/fa78f05b3))
+
+## 0.8.2 (2026-12-24)
+
+### ✨ New Features
+
+- **aegisbot:** Expose aegis_node_role option (default standby) for PG19 leader lease ([cfcd86ab7](https://github.com/FaserF/hassio-addons/commit/cfcd86ab7))
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+- **aegisbot:** Add zero-token repo-template@v8 fallback for @faserf/* frontend install ([ac8235fb7](https://github.com/FaserF/hassio-addons/commit/ac8235fb7))
+- **aegisbot:** Enforce PostgreSQL+pgvector, OmniRoute cascades, and runtime fixes ([584db79f3](https://github.com/FaserF/hassio-addons/commit/584db79f3))
+
+### 🐛 Bug Fixes
+
+- **aegisbot,style:** Bump pydantic[email] to 2.14.4 for cp315-musllinux wheel and format python ([e17f47a31](https://github.com/FaserF/hassio-addons/commit/e17f47a31))
+- **update:** Sync bash version normalizer fix from repo-template ([9218cea18](https://github.com/FaserF/hassio-addons/commit/9218cea18))
+- **privacy:** Remove private tailnet IP/domain from AegisBot/translations/en.yaml ([db7f7b1db](https://github.com/FaserF/hassio-addons/commit/db7f7b1db))
+- **privacy:** Remove private tailnet IP/domain from AegisBot/translations/de.yaml ([d1f84c666](https://github.com/FaserF/hassio-addons/commit/d1f84c666))
+- **update:** Source-safe integration installer honouring HA_CONFIG_ROOT ([7f977c526](https://github.com/FaserF/hassio-addons/commit/7f977c526))
+
+### 📚 Documentation
+
+- **aegisbot:** Document DM workspace, offline cockpit, and 60d group vector analytics ([7d51bb634](https://github.com/FaserF/hassio-addons/commit/7d51bb634))
+- **aegisbot:** Replace credential-like placeholders in DOCS.md ([4a84eb3e1](https://github.com/FaserF/hassio-addons/commit/4a84eb3e1))
+
+### ♻️ Code Improvements
+
+- **update:** Unify companion integration installer and release cache ([9e70ce66b](https://github.com/FaserF/hassio-addons/commit/9e70ce66b))
+
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([8df6c7534](https://github.com/FaserF/hassio-addons/commit/8df6c7534))
+- **aegisbot:** Pin faserf-ai-core to v8.10.0 release wheel ([c54659218](https://github.com/FaserF/hassio-addons/commit/c54659218))
+- **aegisbot:** Remove obsolete outbound_blocked_chat_ids and add faserf-ai-core ([9608e6f25](https://github.com/FaserF/hassio-addons/commit/9608e6f25))
+- **ci,docs:** Switch HA dev live test to repo-template@v8 and update AegisBot docs ([0d96d7266](https://github.com/FaserF/hassio-addons/commit/0d96d7266))
 
 ## 0.8.1 (2026-12-23)
 
@@ -246,50 +290,4 @@ log_level: info
 
 ### 🔧 Maintenance
 
-- **version:** Downgrade 5 unbuilt addon versions before release rebuild ([734e9717e](https://github.com/FaserF/hassio-addons/commit/734e9717e))
-- **deps:** Update dependency openai to v3.74.1 ([#1588](https://github.com/FaserF/hassio-addons/issues/1588)) ([b9a5e7768](https://github.com/FaserF/hassio-addons/commit/b9a5e7768))
-- ⬆️ Update dependency python-multipart to v0.0.37 ([#1559](https://github.com/FaserF/hassio-addons/issues/1559)) ([743903e10](https://github.com/FaserF/hassio-addons/commit/743903e10))
-- **deps:** Update dependency webauthn to v3.1.0 ([#1591](https://github.com/FaserF/hassio-addons/issues/1591)) ([7280ef8f8](https://github.com/FaserF/hassio-addons/commit/7280ef8f8))
-- ⬆️ Update dependency google-genai to v3.12.0 ([#1556](https://github.com/FaserF/hassio-addons/issues/1556)) ([f82d66d22](https://github.com/FaserF/hassio-addons/commit/f82d66d22))
-- ⬆️ Update dependency fastapi to v0.168.3 ([#1566](https://github.com/FaserF/hassio-addons/issues/1566)) ([5e5d92967](https://github.com/FaserF/hassio-addons/commit/5e5d92967))
-
-## 0.8.0 (2026-12-17)
-
-### 🔧 Maintenance
-
-- ⬆️ Update dependency qrcode to v8.3.1 ([#1554](https://github.com/FaserF/hassio-addons/issues/1554)) ([a98207662](https://github.com/FaserF/hassio-addons/commit/a98207662))
-- ⬆️ Update dependency openai to v3.72.0 ([#1555](https://github.com/FaserF/hassio-addons/issues/1555)) ([e05aec06a](https://github.com/FaserF/hassio-addons/commit/e05aec06a))
-- ⬆️ Update dependency google-genai to v3.11.0 ([#1551](https://github.com/FaserF/hassio-addons/issues/1551)) ([454274b94](https://github.com/FaserF/hassio-addons/commit/454274b94))
-- ⬆️ Update dependency qrcode to v8.3 ([#1543](https://github.com/FaserF/hassio-addons/issues/1543)) ([b715bf1be](https://github.com/FaserF/hassio-addons/commit/b715bf1be))
-- ⬆️ Update dependency uvicorn to v0.58.0 ([#1544](https://github.com/FaserF/hassio-addons/issues/1544)) ([1f85a27ea](https://github.com/FaserF/hassio-addons/commit/1f85a27ea))
-- ⬆️ Update dependency google-genai to v3.10.0 ([#1540](https://github.com/FaserF/hassio-addons/issues/1540)) ([955ae4e49](https://github.com/FaserF/hassio-addons/commit/955ae4e49))
-- ⬆️ Update dependency openai to v3.71.0 ([#1541](https://github.com/FaserF/hassio-addons/issues/1541)) ([f1d8c21fd](https://github.com/FaserF/hassio-addons/commit/f1d8c21fd))
-
-## 0.7.8 (2026-12-16)
-
-### ✨ New Features
-
-- **auth,oidc:** Add optional OIDC SSO, MCP metadata proxy, oauth2-proxy toggles, and remove wealth_ui ([cbf640457](https://github.com/FaserF/hassio-addons/commit/cbf640457))
-
-### 🔧 Maintenance
-
-- ⬆️ Update dependency PyYAML to v6.0.5 ([#1516](https://github.com/FaserF/hassio-addons/issues/1516)) ([1d79d4c10](https://github.com/FaserF/hassio-addons/commit/1d79d4c10))
-- ⬆️ Update dependency openai to v3.69.1 ([#1518](https://github.com/FaserF/hassio-addons/issues/1518)) ([84cd0ac7f](https://github.com/FaserF/hassio-addons/commit/84cd0ac7f))
-- ⬆️ Update dependency fastapi to v0.168.1 ([#1514](https://github.com/FaserF/hassio-addons/issues/1514)) ([628fc0b44](https://github.com/FaserF/hassio-addons/commit/628fc0b44))
-- ⬆️ Update dependency openai to v3.69.0 ([#1513](https://github.com/FaserF/hassio-addons/issues/1513)) ([6c19cd800](https://github.com/FaserF/hassio-addons/commit/6c19cd800))
-- ⬆️ Update dependency uvicorn to v0.57.0 ([#1511](https://github.com/FaserF/hassio-addons/issues/1511)) ([441345562](https://github.com/FaserF/hassio-addons/commit/441345562))
-
-## 0.7.7 (2026-12-12)
-
-### 🔧 Maintenance
-
-- ⬆️ Update dependency pyotp to v2.12.5 ([#1481](https://github.com/FaserF/hassio-addons/issues/1481)) ([ce06a678](https://github.com/FaserF/hassio-addons/commit/ce06a678))
-
-## 0.7.6 (2026-12-12)
-
-### 🔧 Maintenance
-
-- ⬆️ Update dependency fastapi to v0.168.0 ([#1483](https://github.com/FaserF/hassio-addons/issues/1483)) ([4e0b1551](https://github.com/FaserF/hassio-addons/commit/4e0b1551))
-
 > Full changelog: [AegisBot/CHANGELOG.md](https://github.com/FaserF/hassio-addons/blob/master/AegisBot/CHANGELOG.md)
-```

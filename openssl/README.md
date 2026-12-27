@@ -5,7 +5,7 @@
 > **DEPRECATED — NO FURTHER UPDATES**
 >
 > This add-on is deprecated and will no longer receive any updates or bug fixes.
-> All functionality has been replaced natively by **[FaserF/ha-cloudflare](https://github.com/FaserF/ha-cloudflare)**.
+> All functionality has been replaced natively by **[FaserF/ha-cloudflare](https://faserf.github.io/ha-cloudflare/)**.
 <!-- /DEPRECATION_NOTICE -->
 
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/openssl/logo.png" width="100" alt="Logo" />
@@ -17,7 +17,7 @@
 
 > [DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/openssl/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/openssl/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/openssl/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/openssl/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

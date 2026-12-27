@@ -9,7 +9,7 @@
 
 > A modern, highly customizable dashboard with a neon aesthetic.
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/er-dashboard/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/er-dashboard/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/er-dashboard/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/er-dashboard/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

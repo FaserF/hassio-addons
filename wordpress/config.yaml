@@ -2,7 +2,7 @@ name: Wordpress
 version: 0.5.1
 slug: wordpress
 description: The most popular publication platform on the Web.
-url: https://github.com/FaserF/hassio-addons/tree/master/wordpress
+url: https://faserf.github.io/hassio-addons/store/wordpress/
 arch:
 - aarch64
 - amd64

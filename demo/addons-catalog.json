@@ -9,10 +9,10 @@
   },
   "stats": {
     "total": 31,
-    "stable": 24,
-    "experimental": 7,
-    "ingress": 24,
-    "arm64": 27,
+    "stable": 23,
+    "experimental": 8,
+    "ingress": 23,
+    "arm64": 26,
     "amd64": 31
   },
   "categories": [
@@ -65,29 +65,35 @@
       "slug": "aegisbot",
       "docSlug": "aegisbot",
       "name": "AegisBot",
-      "version": "0.8.2",
+      "version": "0.8.3",
       "description": "Professional Telegram Group Defender — PostgreSQL + pgvector, OmniRoute AI Cascades, Automated Moderation, and Community Management.",
       "stage": "experimental",
       "category": "ai",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 8077,
       "panelIcon": "mdi:robot",
       "panelTitle": "AegisBot",
       "startup": "services",
       "init": false,
-      "hostNetwork": true,
-      "map": ["homeassistant_config:rw", "share:rw"],
+      "hostNetwork": false,
+      "map": [
+        "homeassistant_config:rw",
+        "share:rw"
+      ],
       "ports": {
         "8077/tcp": 8077
       },
       "portsDescription": {
         "8077/tcp": "Web Interface (HTTP)"
       },
-      "url": "https://github.com/FaserF/AegisBot",
+      "url": "https://faserf.github.io/hassio-addons/store/aegisbot/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/AegisBot",
       "docsPath": "docs/addons/aegisbot/",
-      "icon": "icons/aegisbot.webp",
+      "icon": null,
       "previewPreset": "aegisbot",
       "hasDocsMd": true,
       "fields": [
@@ -218,7 +224,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -303,7 +317,10 @@
           "schema": {
             "raw": "list(ephemeral|persistent)?",
             "type": "enum",
-            "choices": ["ephemeral", "persistent"],
+            "choices": [
+              "ephemeral",
+              "persistent"
+            ],
             "optional": true
           }
         },
@@ -512,7 +529,12 @@
           "schema": {
             "raw": "list(developer|nightly|pre-release|stable)?",
             "type": "enum",
-            "choices": ["developer", "nightly", "pre-release", "stable"],
+            "choices": [
+              "developer",
+              "nightly",
+              "pre-release",
+              "stable"
+            ],
             "optional": true
           }
         },
@@ -656,7 +678,11 @@
           "schema": {
             "raw": "list(hybrid|oidc|apikey)?",
             "type": "enum",
-            "choices": ["hybrid", "oidc", "apikey"],
+            "choices": [
+              "hybrid",
+              "oidc",
+              "apikey"
+            ],
             "optional": true
           }
         },
@@ -696,7 +722,10 @@
           "schema": {
             "raw": "list(primary|standby)?",
             "type": "enum",
-            "choices": ["primary", "standby"],
+            "choices": [
+              "primary",
+              "standby"
+            ],
             "optional": true
           }
         }
@@ -707,11 +736,14 @@
       "slug": "antigravity-headless",
       "docSlug": "antigravity-headless",
       "name": "Antigravity Headless",
-      "version": "1.5.1",
+      "version": "1.6.2",
       "description": "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.",
       "stage": "stable",
       "category": "ai",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": false,
       "ingressPort": null,
       "panelIcon": null,
@@ -736,10 +768,10 @@
         "7681/tcp": "Unified FastAPI, Web UI & Cluster Sync API",
         "8124/tcp": "Optional Integrated Home Assistant Dev Test Instance"
       },
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless",
+      "url": "https://faserf.github.io/hassio-addons/store/antigravity-headless/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless",
       "docsPath": "docs/addons/antigravity-headless/",
-      "icon": "icons/antigravity-headless.webp",
+      "icon": null,
       "previewPreset": "terminal",
       "hasDocsMd": true,
       "fields": [
@@ -898,7 +930,13 @@
           "schema": {
             "raw": "list(default|accept-edits|auto|turbo|plan)",
             "type": "enum",
-            "choices": ["default", "accept-edits", "auto", "turbo", "plan"],
+            "choices": [
+              "default",
+              "accept-edits",
+              "auto",
+              "turbo",
+              "plan"
+            ],
             "optional": false
           }
         },
@@ -929,12 +967,148 @@
           }
         },
         {
+          "key": "enable_agy_suite",
+          "labelEn": "Enable FaserF AGY Suite",
+          "labelDe": "FaserF AGY Suite aktivieren",
+          "descEn": "Install and configure the unified faserf-agy-suite plugin on startup.",
+          "descDe": "Installiert und konfiguriert das vereinheitlichte faserf-agy-suite-Plugin beim Start.",
+          "defaultValue": true,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
           "key": "enable_faserf_theme",
           "labelEn": "Enable FaserF Theme",
           "labelDe": "FaserF-Theme aktivieren",
           "descEn": "Enable the FaserF UI theme preset in the web interface.",
           "descDe": "Aktiviert das FaserF-Design-Preset in der Web-Oberflaeche.",
           "defaultValue": true,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
+          "key": "enable_offload",
+          "labelEn": "Enable Offload Routing",
+          "labelDe": "Offload-Routing aktivieren",
+          "descEn": "Enable token-saving offload hints and routing helpers (OmniRoute, Paseo, AGX).",
+          "descDe": "Aktiviert tokensparende Offload-Hinweise und Routing-Helfer (OmniRoute, Paseo, AGX).",
+          "defaultValue": true,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
+          "key": "enable_fleet",
+          "labelEn": "Enable Fleet Orchestration",
+          "labelDe": "Fleet-Orchestrierung aktivieren",
+          "descEn": "Enable multi-node Fleet/A2A discovery and delegation tools.",
+          "descDe": "Aktiviert Multi-Node-Fleet/A2A-Erkennung und Delegationswerkzeuge.",
+          "defaultValue": true,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
+          "key": "enable_prompt_optimizer",
+          "labelEn": "Enable Prompt Optimizer",
+          "labelDe": "Prompt-Optimizer aktivieren",
+          "descEn": "Enable lossless OmniRoute prompt optimization in the PreInvocation hook.",
+          "descDe": "Aktiviert verlustfreie OmniRoute-Prompt-Optimierung im PreInvocation-Hook.",
+          "defaultValue": false,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
+          "key": "relay_mode",
+          "labelEn": "Emergency Relay Mode",
+          "labelDe": "Notfall-Relay-Modus",
+          "descEn": "Quota fallback relay target (off, omniroute, paseo, or agx).",
+          "descDe": "Quota-Fallback-Relay-Ziel (off, omniroute, paseo oder agx).",
+          "defaultValue": "off",
+          "schema": {
+            "raw": "list(off|omniroute|paseo|agx)?",
+            "type": "enum",
+            "choices": [
+              "off",
+              "omniroute",
+              "paseo",
+              "agx"
+            ],
+            "optional": true
+          }
+        },
+        {
+          "key": "enable_command_guard",
+          "labelEn": "Enable PreToolUse Command Guard",
+          "labelDe": "PreToolUse-Befehlsschutz aktivieren",
+          "descEn": "Block destructive shell/git bypasses and prompt on risky git clean/force-push commands via faserf-agy-suite.",
+          "descDe": "Blockiert destruktive Shell-/Git-Bypasses und fragt bei riskanten git-clean-/force-push-Befehlen ueber faserf-agy-suite nach.",
+          "defaultValue": true,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
+          "key": "enable_stop_gate",
+          "labelEn": "Enable Stop Quality & ADR Gate",
+          "labelDe": "Stop-Qualitaets- und ADR-Pruefung aktivieren",
+          "descEn": "Check git diff hygiene and docs/{adr,bdr}/INDEX.md parity before finishing turns (with 2x loop-breaker).",
+          "descDe": "Prueft Git-Diff-Hygiene und docs/{adr,bdr}/INDEX.md vor Abschluss eines Turns (mit 2x Loop-Breaker).",
+          "defaultValue": true,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
+          "key": "enable_compaction_watch",
+          "labelEn": "Enable Transcript Compaction Watch",
+          "labelDe": "Transkript-Compaction-Wache aktivieren",
+          "descEn": "Prompt for /compact with a structured Preserve block once active transcript size exceeds 550 KB.",
+          "descDe": "Empfiehlt /compact mit strukturiertem Preserve-Block ab 550 KB aktivem Transkript.",
+          "defaultValue": true,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
+          "key": "enable_three_lens_review",
+          "labelEn": "Enable 3-Lens Review Chain",
+          "labelDe": "3-Linsen-Review-Kette aktivieren",
+          "descEn": "Enable independent Plan, Blind Diff, and Acceptance review runners in /swarm-review Phase 5.",
+          "descDe": "Aktiviert unabhaengige Plan-, Blind-Diff- und Acceptance-Reviewer in /swarm-review Phase 5.",
+          "defaultValue": true,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
+          "key": "enable_plugin_update_alerts",
+          "labelEn": "Enable Plugin Update Alerts",
+          "labelDe": "Plugin-Update-Hinweise aktivieren",
+          "descEn": "Opt-in 24h cached release check for faserf-agy-suite updates on SessionStart (disabled by default).",
+          "descDe": "Optionale 24h-gecachte Versionspruefung fuer faserf-agy-suite beim SessionStart (standardmaessig aus).",
+          "defaultValue": false,
           "schema": {
             "raw": "bool?",
             "type": "bool",
@@ -1125,6 +1299,75 @@
           }
         },
         {
+          "key": "local_qwen_wake_url",
+          "labelEn": "Local Qwen Wake URL",
+          "labelDe": "Local Qwen Wake-URL",
+          "descEn": "Optional webhook or HTTP POST endpoint to wake the sleeping local Qwen worker on demand.",
+          "descDe": "Optionaler Webhook- oder HTTP-POST-Endpunkt zum Aufwecken des lokalen Qwen-Workers bei Bedarf.",
+          "defaultValue": "",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
+            "optional": true
+          }
+        },
+        {
+          "key": "local_qwen_wake_token",
+          "labelEn": "Local Qwen Wake Token",
+          "labelDe": "Local Qwen Wake-Token",
+          "descEn": "Optional bearer token sent when calling the local Qwen wake or health endpoint.",
+          "descDe": "Optionales Bearer-Token fuer Wake- und Health-Anfragen an den lokalen Qwen-Worker.",
+          "defaultValue": "",
+          "schema": {
+            "raw": "password?",
+            "type": "password",
+            "optional": true
+          }
+        },
+        {
+          "key": "local_qwen_health_url",
+          "labelEn": "Local Qwen Health URL",
+          "labelDe": "Local Qwen Health-URL",
+          "descEn": "Optional OpenAI-compatible health or /models endpoint for local Qwen worker probing.",
+          "descDe": "Optionaler OpenAI-kompatibler Health- oder /models-Endpunkt fuer den lokalen Qwen-Worker.",
+          "defaultValue": "",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
+            "optional": true
+          }
+        },
+        {
+          "key": "local_qwen_wake_timeout_s",
+          "labelEn": "Local Qwen Wake Timeout (seconds)",
+          "labelDe": "Local Qwen Wake-Timeout (Sekunden)",
+          "descEn": "Maximum time to wait for the local Qwen worker to become healthy after triggering wake.",
+          "descDe": "Maximale Wartezeit, bis der lokale Qwen-Worker nach dem Aufwecken erreichbar ist.",
+          "defaultValue": 180,
+          "schema": {
+            "raw": "int(30,600)?",
+            "type": "int",
+            "min": 30,
+            "max": 600,
+            "optional": true
+          }
+        },
+        {
+          "key": "provider_probe_interval_s",
+          "labelEn": "Provider Probe Interval (seconds)",
+          "labelDe": "Provider-Pruefintervall (Sekunden)",
+          "descEn": "Interval between background health probes for AGX, OmniRoute, and local Qwen providers.",
+          "descDe": "Intervall zwischen Hintergrund-Gesundheitspruefungen fuer AGX, OmniRoute und Local Qwen.",
+          "defaultValue": 300,
+          "schema": {
+            "raw": "int(60,3600)?",
+            "type": "int",
+            "min": 60,
+            "max": 3600,
+            "optional": true
+          }
+        },
+        {
           "key": "agx_url",
           "labelEn": "AGX Gateway URL",
           "labelDe": "AGX-Gateway-URL",
@@ -1268,6 +1511,84 @@
           }
         },
         {
+          "key": "sync_repo_template_agy",
+          "labelEn": "Sync repo-template Rules & Skills",
+          "labelDe": "repo-template Rules & Skills synchronisieren",
+          "descEn": "Opt-in dynamic sync of FaserF/repo-template .agents/rules, .agents/skills, and playbooks on boot, every 6 hours, and via API. Overrides matching rule/skill names as the authoritative SSoT.",
+          "descDe": "Optionaler dynamischer Sync von FaserF/repo-template .agents/rules, .agents/skills und Playbooks beim Start, alle 6 Stunden und per API. Ueberschreibt namensgleiche Rules/Skills als zentrale SSoT.",
+          "defaultValue": false,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
+          "key": "repo_template_url",
+          "labelEn": "Template Repository URL",
+          "labelDe": "Template-Repository-URL",
+          "descEn": "Git URL for dynamic Antigravity template rule/skill sync (defaults to FaserF/repo-template).",
+          "descDe": "Git-URL fuer den dynamischen Antigravity-Template-Sync (Standard FaserF/repo-template).",
+          "defaultValue": "https://github.com/FaserF/repo-template.git",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
+            "optional": true
+          }
+        },
+        {
+          "key": "repo_template_branch",
+          "labelEn": "Template Repository Branch",
+          "labelDe": "Template-Repository-Branch",
+          "descEn": "Git branch or tag to track for dynamic Antigravity template rule/skill sync.",
+          "descDe": "Git-Branch oder Tag fuer den dynamischen Antigravity-Template-Sync.",
+          "defaultValue": "main",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
+            "optional": true
+          }
+        },
+        {
+          "key": "enable_ssh_config_map",
+          "labelEn": "Enable SSH Config Mapping",
+          "labelDe": "SSH-Konfigurationszuordnung aktivieren",
+          "descEn": "Opt-in mapping of an existing SSH config directory into the Antigravity environment.",
+          "descDe": "Optionale Zuordnung eines vorhandenen SSH-Konfigurationsverzeichnisses in die Antigravity-Umgebung.",
+          "defaultValue": false,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
+          "key": "ssh_config_source_dir",
+          "labelEn": "SSH Config Source Directory",
+          "labelDe": "SSH-Konfigurations-Quellverzeichnis",
+          "descEn": "Source directory containing SSH configuration files to map when enabled.",
+          "descDe": "Quellverzeichnis mit SSH-Konfigurationsdateien fuer die Zuordnung bei Aktivierung.",
+          "defaultValue": "",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
+            "optional": true
+          }
+        },
+        {
+          "key": "ssh_map_keys",
+          "labelEn": "Map SSH Keys",
+          "labelDe": "SSH-Schluessel zuordnen",
+          "descEn": "Also map private SSH keys from the configured source directory (read-only).",
+          "descDe": "Ordnet private SSH-Schluessel aus dem konfigurierten Quellverzeichnis ebenfalls schreibgeschuetzt zu.",
+          "defaultValue": false,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
           "key": "enable_supervisor_helpers",
           "labelEn": "Enable Supervisor Helpers",
           "labelDe": "Supervisor-Hilfstools aktivieren",
@@ -1356,7 +1677,11 @@
           "schema": {
             "raw": "list(normal|low|idle)?",
             "type": "enum",
-            "choices": ["normal", "low", "idle"],
+            "choices": [
+              "normal",
+              "low",
+              "idle"
+            ],
             "optional": true
           }
         },
@@ -1370,7 +1695,77 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
+            "optional": true
+          }
+        },
+        {
+          "key": "log_format",
+          "labelEn": "Log Format",
+          "labelDe": "Log-Format",
+          "descEn": "Structured output format for backend logs (ha, json, or text).",
+          "descDe": "Strukturiertes Ausgabeformat fuer Backend-Logs (ha, json oder text).",
+          "defaultValue": "ha",
+          "schema": {
+            "raw": "list(ha|json|text)?",
+            "type": "enum",
+            "choices": [
+              "ha",
+              "json",
+              "text"
+            ],
+            "optional": true
+          }
+        },
+        {
+          "key": "enable_issue_reporter",
+          "labelEn": "Enable Issue Reporter",
+          "labelDe": "Issue-Reporter aktivieren",
+          "descEn": "Enable opt-in redacted GitHub issue draft/submission reporting.",
+          "descDe": "Aktiviert optionale bereinigte GitHub-Issue-Entwuerfe und -Meldungen.",
+          "defaultValue": false,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
+          "key": "issue_reporter_mode",
+          "labelEn": "Issue Reporter Mode",
+          "labelDe": "Issue-Reporter-Modus",
+          "descEn": "Handling mode for issue reports (preview, comment_on_duplicate, or auto_submit).",
+          "descDe": "Verarbeitungsmodus fuer Issue-Meldungen (preview, comment_on_duplicate oder auto_submit).",
+          "defaultValue": "preview",
+          "schema": {
+            "raw": "list(preview|comment_on_duplicate|auto_submit)?",
+            "type": "enum",
+            "choices": [
+              "preview",
+              "comment_on_duplicate",
+              "auto_submit"
+            ],
+            "optional": true
+          }
+        },
+        {
+          "key": "issue_reporter_repo",
+          "labelEn": "Issue Reporter Repository",
+          "labelDe": "Issue-Reporter-Repository",
+          "descEn": "Target GitHub repository (owner/name) for issue reports.",
+          "descDe": "Ziel-GitHub-Repository (owner/name) fuer Issue-Meldungen.",
+          "defaultValue": "FaserF/repo-template",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
             "optional": true
           }
         },
@@ -1384,7 +1779,12 @@
           "schema": {
             "raw": "list(disabled|oidc|password|both)",
             "type": "enum",
-            "choices": ["disabled", "oidc", "password", "both"],
+            "choices": [
+              "disabled",
+              "oidc",
+              "password",
+              "both"
+            ],
             "optional": false
           }
         },
@@ -1502,7 +1902,11 @@
           "schema": {
             "raw": "list(auto|sqlite|mariadb)?",
             "type": "enum",
-            "choices": ["auto", "sqlite", "mariadb"],
+            "choices": [
+              "auto",
+              "sqlite",
+              "mariadb"
+            ],
             "optional": true
           }
         },
@@ -1721,6 +2125,254 @@
             "type": "bool",
             "optional": true
           }
+        },
+        {
+          "key": "vector_sync_enabled",
+          "labelEn": "Enable Vector Memory Sync",
+          "labelDe": "Vector-Memory-Synchronisierung aktivieren",
+          "descEn": "Opt-in sync of Antigravity chat sessions and artifacts into PostgreSQL pgvector.",
+          "descDe": "Optionale Synchronisierung von Antigravity-Chats und Artefakten nach PostgreSQL pgvector.",
+          "defaultValue": false,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
+          "key": "vector_query_enabled",
+          "labelEn": "Enable Vector Memory Queries",
+          "labelDe": "Vector-Memory-Abfragen aktivieren",
+          "descEn": "Enable semantic search queries against the PostgreSQL pgvector memory store.",
+          "descDe": "Aktiviert semantische Suchabfragen gegen den PostgreSQL-pgvector-Speicher.",
+          "defaultValue": true,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
+          "key": "vector_learn_lessons",
+          "labelEn": "Learn Vector Memory Lessons",
+          "labelDe": "Vector-Memory-Erkenntnisse speichern",
+          "descEn": "Allow agents to persist durable lessons into the PostgreSQL pgvector memory store.",
+          "descDe": "Erlaubt Agenten das Speichern dauerhafter Erkenntnisse im PostgreSQL-pgvector-Speicher.",
+          "defaultValue": true,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
+          "key": "vector_pg_host",
+          "labelEn": "Vector PostgreSQL Host",
+          "labelDe": "Vector-PostgreSQL-Host",
+          "descEn": "Hostname or IP address of the PostgreSQL pgvector server.",
+          "descDe": "Hostname oder IP-Adresse des PostgreSQL-pgvector-Servers.",
+          "defaultValue": "",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
+            "optional": true
+          }
+        },
+        {
+          "key": "vector_pg_port",
+          "labelEn": "Vector PostgreSQL Port",
+          "labelDe": "Vector-PostgreSQL-Port",
+          "descEn": "TCP port of the PostgreSQL pgvector server.",
+          "descDe": "TCP-Port des PostgreSQL-pgvector-Servers.",
+          "defaultValue": 5432,
+          "schema": {
+            "raw": "port?",
+            "type": "port",
+            "optional": true
+          }
+        },
+        {
+          "key": "vector_pg_user",
+          "labelEn": "Vector PostgreSQL User",
+          "labelDe": "Vector-PostgreSQL-Benutzer",
+          "descEn": "Username for authenticating with the PostgreSQL pgvector database.",
+          "descDe": "Benutzername fuer die Authentifizierung an der PostgreSQL-pgvector-Datenbank.",
+          "defaultValue": "",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
+            "optional": true
+          }
+        },
+        {
+          "key": "vector_pg_password",
+          "labelEn": "Vector PostgreSQL Password",
+          "labelDe": "Vector-PostgreSQL-Passwort",
+          "descEn": "Password for the PostgreSQL pgvector database user.",
+          "descDe": "Passwort fuer den PostgreSQL-pgvector-Datenbankbenutzer.",
+          "defaultValue": "",
+          "schema": {
+            "raw": "password?",
+            "type": "password",
+            "optional": true
+          }
+        },
+        {
+          "key": "vector_pg_database",
+          "labelEn": "Vector PostgreSQL Database",
+          "labelDe": "Vector-PostgreSQL-Datenbank",
+          "descEn": "Database name used for PostgreSQL pgvector memory storage.",
+          "descDe": "Datenbankname fuer die PostgreSQL-pgvector-Speicherung.",
+          "defaultValue": "hermes_memory",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
+            "optional": true
+          }
+        },
+        {
+          "key": "vector_embed_url",
+          "labelEn": "Vector Embedding URL",
+          "labelDe": "Vector-Embedding-URL",
+          "descEn": "Endpoint URL of the embedding service used to generate vector embeddings.",
+          "descDe": "Endpunkt-URL des Embedding-Dienstes zur Erzeugung von Vektor-Embeddings.",
+          "defaultValue": "",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
+            "optional": true
+          }
+        },
+        {
+          "key": "agy_auth_home",
+          "labelEn": "agy-auth Home Directory",
+          "labelDe": "agy-auth Verzeichnis",
+          "descEn": "Persistent directory for encrypted agy-auth account snapshots and encryption.key.",
+          "descDe": "Persistentes Verzeichnis fuer verschluesselte agy-auth Konto-Snapshots und encryption.key.",
+          "defaultValue": "/data/agy-auth",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
+            "optional": true
+          }
+        },
+        {
+          "key": "infisical_url",
+          "labelEn": "Infisical Server URL",
+          "labelDe": "Infisical Server-URL",
+          "descEn": "Optional Infisical URL used to automatically back up and restore agy-auth encryption.key.",
+          "descDe": "Optionale Infisical-URL zur automatischen Sicherung und Wiederherstellung von agy-auth encryption.key.",
+          "defaultValue": "",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
+            "optional": true
+          }
+        },
+        {
+          "key": "infisical_token",
+          "labelEn": "Infisical Token",
+          "labelDe": "Infisical Token",
+          "descEn": "Optional Infisical API token with read/write access to the project secret.",
+          "descDe": "Optionales Infisical-API-Token mit Lese-/Schreibzugriff auf das Projekt-Secret.",
+          "defaultValue": "",
+          "schema": {
+            "raw": "password?",
+            "type": "password",
+            "optional": true
+          }
+        },
+        {
+          "key": "infisical_project_id",
+          "labelEn": "Infisical Project ID",
+          "labelDe": "Infisical Projekt-ID",
+          "descEn": "Optional Infisical project ID where agy-auth encryption.key is stored.",
+          "descDe": "Optionale Infisical-Projekt-ID fuer agy-auth encryption.key.",
+          "defaultValue": "",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
+            "optional": true
+          }
+        },
+        {
+          "key": "infisical_env",
+          "labelEn": "Infisical Environment",
+          "labelDe": "Infisical Umgebung",
+          "descEn": "Infisical environment slug (default prod).",
+          "descDe": "Infisical-Umgebungs-Slug (Standard prod).",
+          "defaultValue": "prod",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
+            "optional": true
+          }
+        },
+        {
+          "key": "infisical_key_secret_name",
+          "labelEn": "Infisical Secret Name",
+          "labelDe": "Infisical Secret-Name",
+          "descEn": "Secret name used in Infisical for agy-auth encryption.key (default AGY_AUTH_ENCRYPTION_KEY).",
+          "descDe": "Name des Secrets in Infisical fuer agy-auth encryption.key (Standard AGY_AUTH_ENCRYPTION_KEY).",
+          "defaultValue": "AGY_AUTH_ENCRYPTION_KEY",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
+            "optional": true
+          }
+        },
+        {
+          "key": "webhooks_enabled",
+          "labelEn": "Enable Outbound Webhooks",
+          "labelDe": "Ausgehende Webhooks aktivieren",
+          "descEn": "Push real-time signed permission, question, quota, and lifecycle events to Hermes or Hub.",
+          "descDe": "Sendet signierte Echtzeit-Events (Berechtigungen, Rückfragen, Quota, Lebenszyklus) an Hermes oder Hub.",
+          "defaultValue": true,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
+          }
+        },
+        {
+          "key": "webhook_urls",
+          "labelEn": "Outbound Webhook URLs",
+          "labelDe": "Ausgehende Webhook-URLs",
+          "descEn": "List of HTTP(S) webhook endpoints receiving signed AGY events.",
+          "descDe": "Liste der HTTP(S)-Endpunkte für signierte AGY-Events.",
+          "defaultValue": [],
+          "schema": {
+            "raw": "[str]",
+            "type": "array",
+            "itemType": "str",
+            "optional": false
+          }
+        },
+        {
+          "key": "webhook_secret",
+          "labelEn": "Outbound Webhook Secret",
+          "labelDe": "Ausgehendes Webhook-Secret",
+          "descEn": "HMAC-SHA256 signing secret sent in X-Agy-Signature header.",
+          "descDe": "HMAC-SHA256-Signaturschlüssel für den Header X-Agy-Signature.",
+          "defaultValue": "",
+          "schema": {
+            "raw": "password?",
+            "type": "password",
+            "optional": true
+          }
+        },
+        {
+          "key": "webhook_events",
+          "labelEn": "Webhook Event Filter",
+          "labelDe": "Webhook-Event-Filter",
+          "descEn": "Optional comma-separated event allowlist (empty sends all canonical events).",
+          "descDe": "Optionale kommagetrennte Event-Liste (leer sendet alle Events).",
+          "defaultValue": "",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
+            "optional": true
+          }
         }
       ]
     },
@@ -1733,7 +2385,10 @@
       "description": "Open Source Webserver with PHP and MariaDB.",
       "stage": "stable",
       "category": "web",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 80,
       "panelIcon": "mdi:web-box",
@@ -1741,7 +2396,12 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": ["ssl:rw", "media:rw", "share:rw", "homeassistant_config:rw"],
+      "map": [
+        "ssl:rw",
+        "media:rw",
+        "share:rw",
+        "homeassistant_config:rw"
+      ],
       "ports": {
         "80/tcp": 80,
         "443/tcp": 8324
@@ -1750,10 +2410,10 @@
         "80/tcp": "Web interface http",
         "443/tcp": "SSL Web interface"
       },
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/apache2",
+      "url": "https://faserf.github.io/hassio-addons/store/apache2/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/apache2",
       "docsPath": "docs/addons/apache2/",
-      "icon": "icons/apache2.webp",
+      "icon": null,
       "previewPreset": "webserver",
       "hasDocsMd": true,
       "fields": [
@@ -1897,7 +2557,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -1957,7 +2625,10 @@
       "description": "Open Source Webserver without PHP and minimal extra modules.",
       "stage": "stable",
       "category": "web",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 80,
       "panelIcon": "mdi:web-box",
@@ -1965,7 +2636,12 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": ["ssl:rw", "media:rw", "share:rw", "homeassistant_config:rw"],
+      "map": [
+        "ssl:rw",
+        "media:rw",
+        "share:rw",
+        "homeassistant_config:rw"
+      ],
       "ports": {
         "80/tcp": 80,
         "443/tcp": 8324
@@ -1974,10 +2650,10 @@
         "80/tcp": "Web interface http",
         "443/tcp": "SSL Web interface"
       },
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/apache2-minimal",
+      "url": "https://faserf.github.io/hassio-addons/store/apache2-minimal/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/apache2-minimal",
       "docsPath": "docs/addons/apache2-minimal/",
-      "icon": "icons/apache2-minimal.webp",
+      "icon": null,
       "previewPreset": "webserver",
       "hasDocsMd": true,
       "fields": [
@@ -2108,7 +2784,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -2150,7 +2834,10 @@
       "description": "Open Source Webserver with MariaDB Client and some PHP Modules.",
       "stage": "stable",
       "category": "web",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 80,
       "panelIcon": "mdi:web-box",
@@ -2158,7 +2845,12 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": ["ssl:rw", "media:rw", "share:rw", "homeassistant_config:rw"],
+      "map": [
+        "ssl:rw",
+        "media:rw",
+        "share:rw",
+        "homeassistant_config:rw"
+      ],
       "ports": {
         "80/tcp": 80,
         "443/tcp": 8324
@@ -2167,10 +2859,10 @@
         "80/tcp": "Web interface http",
         "443/tcp": "SSL Web interface"
       },
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/apache2-minimal-mariadb",
+      "url": "https://faserf.github.io/hassio-addons/store/apache2-minimal-mariadb/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/apache2-minimal-mariadb",
       "docsPath": "docs/addons/apache2-minimal-mariadb/",
-      "icon": "icons/apache2-minimal-mariadb.webp",
+      "icon": null,
       "previewPreset": "webserver",
       "hasDocsMd": true,
       "fields": [
@@ -2314,7 +3006,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -2356,7 +3056,10 @@
       "description": "Execute your own bash scripts inside this Homeassistant App environment.",
       "stage": "stable",
       "category": "ai",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": false,
       "ingressPort": null,
       "panelIcon": "mdi:web-box",
@@ -2364,13 +3067,16 @@
       "startup": "once",
       "init": false,
       "hostNetwork": false,
-      "map": ["share:rw", "homeassistant_config:rw"],
+      "map": [
+        "share:rw",
+        "homeassistant_config:rw"
+      ],
       "ports": {},
       "portsDescription": {},
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/bash_script_executer",
+      "url": "https://faserf.github.io/hassio-addons/store/bashscriptexecuter/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/bash_script_executer",
       "docsPath": "docs/addons/bashscriptexecuter/",
-      "icon": "icons/bash_script_executer.webp",
+      "icon": null,
       "previewPreset": null,
       "hasDocsMd": true,
       "fields": [
@@ -2579,7 +3285,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -2607,7 +3321,10 @@
       "description": "Self-hosted, privacy-first PDF toolkit",
       "stage": "stable",
       "category": "media",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 8035,
       "panelIcon": "mdi:file-pdf-box",
@@ -2615,17 +3332,19 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": ["ssl:rw"],
+      "map": [
+        "ssl:rw"
+      ],
       "ports": {
         "8035/tcp": 8035
       },
       "portsDescription": {
         "8035/tcp": "Web Interface (HTTP/HTTPS)"
       },
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/bentopdf",
+      "url": "https://faserf.github.io/hassio-addons/store/bentopdf/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/bentopdf",
       "docsPath": "docs/addons/bentopdf/",
-      "icon": "icons/bentopdf.webp",
+      "icon": null,
       "previewPreset": "bentopdf",
       "hasDocsMd": true,
       "fields": [
@@ -2678,7 +3397,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -2698,6 +3425,205 @@
       ]
     },
     {
+      "dir": "cevlon",
+      "slug": "cevlon",
+      "docSlug": "cevlon",
+      "name": "Cevlon TV OS",
+      "version": "0.1.0",
+      "description": "Ultra-minimal Wayland HDMI TV OS launcher reusing the canonical cevlon-launcher.deb package with Intel VA-API, PipeWire audio, Companion :8765 remote, and auto HA Supervisor link.",
+      "stage": "experimental",
+      "category": "devops",
+      "arch": [
+        "amd64"
+      ],
+      "ingress": false,
+      "ingressPort": null,
+      "panelIcon": null,
+      "panelTitle": "Cevlon TV OS",
+      "startup": "application",
+      "init": false,
+      "hostNetwork": true,
+      "map": [],
+      "ports": {},
+      "portsDescription": {},
+      "url": "https://faserf.github.io/hassio-addons/store/cevlon/",
+      "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/cevlon",
+      "docsPath": "docs/addons/cevlon/",
+      "icon": null,
+      "previewPreset": null,
+      "hasDocsMd": true,
+      "fields": [
+        {
+          "key": "hub_url",
+          "labelEn": "Hub URL",
+          "labelDe": "Hub-URL",
+          "descEn": "Optional URL of your Cevlon / Hermes Hub server.",
+          "descDe": "Optionale URL deines Cevlon- / Hermes-Hub-Servers.",
+          "defaultValue": "",
+          "schema": {
+            "raw": "str?",
+            "type": "str",
+            "optional": true
+          }
+        },
+        {
+          "key": "hub_token",
+          "labelEn": "Hub Token",
+          "labelDe": "Hub-Token",
+          "descEn": "Optional bearer token for Hub account sync and exclusive Linux app discovery.",
+          "descDe": "Optionales Bearer-Token fuer Hub-Konto-Sync und exklusive Linux-App-Erkennung.",
+          "defaultValue": "",
+          "schema": {
+            "raw": "password?",
+            "type": "password",
+            "optional": true
+          }
+        },
+        {
+          "key": "preset",
+          "labelEn": "Plugin Preset",
+          "labelDe": "Plugin-Voreinstellung",
+          "descEn": "Initial plugin preset applied on first boot.",
+          "descDe": "Initiales Plugin-Preset beim ersten Start.",
+          "defaultValue": "default",
+          "schema": {
+            "raw": "list(minimal_standalone|default|faserf_default)",
+            "type": "enum",
+            "choices": [
+              "minimal_standalone",
+              "default",
+              "faserf_default"
+            ],
+            "optional": false
+          }
+        },
+        {
+          "key": "hdmi_only",
+          "labelEn": "HDMI Only Output",
+          "labelDe": "Nur HDMI-Ausgabe",
+          "descEn": "Prefer connected HDMI displays and turn off laptop panels when present.",
+          "descDe": "Bevorzugt verbundene HDMI-Displays und schaltet interne Panels ab.",
+          "defaultValue": true,
+          "schema": {
+            "raw": "bool",
+            "type": "bool",
+            "optional": false
+          }
+        },
+        {
+          "key": "max_heap_mb",
+          "labelEn": "Max JVM Heap (MiB)",
+          "labelDe": "Max. JVM-Heap (MiB)",
+          "descEn": "Maximum heap size for the launcher JVM.",
+          "descDe": "Maximaler Arbeitsspeicher fuer die Launcher-JVM.",
+          "defaultValue": 384,
+          "schema": {
+            "raw": "int(128,4096)",
+            "type": "int",
+            "min": 128,
+            "max": 4096,
+            "optional": false
+          }
+        },
+        {
+          "key": "companion_port",
+          "labelEn": "Companion API Port",
+          "labelDe": "Companion-API-Port",
+          "descEn": "LAN port for Smartphone remote, HA sync, wake, and exclusive-app streaming.",
+          "descDe": "LAN-Port fuer Smartphone-Remote, HA-Sync, Wake und App-Streaming.",
+          "defaultValue": 8765,
+          "schema": {
+            "raw": "int(1,65535)",
+            "type": "int",
+            "min": 1,
+            "max": 65535,
+            "optional": false
+          }
+        },
+        {
+          "key": "language",
+          "labelEn": "Language",
+          "labelDe": "Sprache",
+          "descEn": "Interface language (auto detects from system).",
+          "descDe": "Oberflaechensprache (auto erkennt automatisch).",
+          "defaultValue": "auto",
+          "schema": {
+            "raw": "list(auto|en|de)",
+            "type": "enum",
+            "choices": [
+              "auto",
+              "en",
+              "de"
+            ],
+            "optional": false
+          }
+        },
+        {
+          "key": "enable_oobe",
+          "labelEn": "Run Setup Wizard",
+          "labelDe": "Einrichtungsassistent starten",
+          "descEn": "Force the first-boot TV setup wizard on startup.",
+          "descDe": "Erzwingt den TV-Setup-Assistenten beim Start.",
+          "defaultValue": false,
+          "schema": {
+            "raw": "bool",
+            "type": "bool",
+            "optional": false
+          }
+        },
+        {
+          "key": "log_level",
+          "labelEn": "Log Level",
+          "labelDe": "Log-Level",
+          "descEn": "Logging verbosity for the add-on, Wayland compositor, and launcher.",
+          "descDe": "Protokollierdetailgrad fuer Add-on, Wayland-Compositor und Launcher.",
+          "defaultValue": "info",
+          "schema": {
+            "raw": "list(trace|debug|info|notice|warning|error|fatal)",
+            "type": "enum",
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
+            "optional": false
+          }
+        },
+        {
+          "key": "enable_cec",
+          "labelEn": "Enable HDMI-CEC",
+          "labelDe": "HDMI-CEC aktivieren",
+          "descEn": "Automatically bind /dev/cec* or USB-CEC adapters for native TV remote control and wake.",
+          "descDe": "Bindet /dev/cec* oder USB-CEC-Adapter fuer native TV-Fernbedienung und Auto-Wake ein.",
+          "defaultValue": true,
+          "schema": {
+            "raw": "bool",
+            "type": "bool",
+            "optional": false
+          }
+        },
+        {
+          "key": "idle_sleep_minutes",
+          "labelEn": "Idle Sleep (Minutes)",
+          "labelDe": "Energiespar-Timeout (Minuten)",
+          "descEn": "Pause rendering and blank HDMI output after inactivity (0 disables idle blanking).",
+          "descDe": "Pausiert Rendering und schaltet HDMI nach Inaktivitaet ab (0 deaktiviert).",
+          "defaultValue": 5,
+          "schema": {
+            "raw": "int(0,120)",
+            "type": "int",
+            "min": 0,
+            "max": 120,
+            "optional": false
+          }
+        }
+      ]
+    },
+    {
       "dir": "dbf",
       "slug": "dbf",
       "docSlug": "dbf",
@@ -2706,25 +3632,30 @@
       "description": "Railway departure display (formerly db-fakescreen) as a Home Assistant App.",
       "stage": "stable",
       "category": "media",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 8092,
       "panelIcon": "mdi:train",
       "panelTitle": "DBF (DB-Infoscreen)",
       "startup": "services",
       "init": false,
-      "hostNetwork": true,
-      "map": ["homeassistant_config:rw"],
+      "hostNetwork": false,
+      "map": [
+        "homeassistant_config:rw"
+      ],
       "ports": {
         "8092/tcp": 8092
       },
       "portsDescription": {
         "8092/tcp": "Web Interface (Required for HA App integration, not needed for Ingress)"
       },
-      "url": "https://github.com/FaserF/ha-db_infoscreen",
+      "url": "https://faserf.github.io/hassio-addons/store/dbf/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/dbf",
       "docsPath": "docs/addons/dbf/",
-      "icon": "icons/dbf.webp",
+      "icon": null,
       "previewPreset": "dbf",
       "hasDocsMd": true,
       "fields": [
@@ -2738,7 +3669,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -2761,7 +3700,7 @@
           "labelDe": "Max. Anfragen pro Worker (Accepts)",
           "descEn": "Maximum requests a worker handles before graceful restart to prevent memory growth (50-100000, default: 250).",
           "descDe": "Maximale Anzahl an Anfragen pro Worker vor einem Neustart zur Vermeidung von Speicherlecks (50-100000, Standard: 250).",
-          "defaultValue": 1000,
+          "defaultValue": 500,
           "schema": {
             "raw": "int(50,100000)?",
             "type": "int",
@@ -2776,7 +3715,7 @@
           "labelDe": "Max. gleichzeitige Verbindungen pro Worker",
           "descEn": "Maximum concurrent connections per worker process (1-200, default: 25).",
           "descDe": "Maximale gleichzeitige Verbindungen pro Worker-Prozess (1-200, Standard: 25).",
-          "defaultValue": 100,
+          "defaultValue": 20,
           "schema": {
             "raw": "int(1,500)?",
             "type": "int",
@@ -2891,7 +3830,10 @@
       "description": "Microsoft Entra ID Tenant Backup, Restore, Synchronization & Cloning for Home Assistant.",
       "stage": "experimental",
       "category": "messaging",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 8094,
       "panelIcon": "mdi:cloud-sync",
@@ -2899,17 +3841,20 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": ["homeassistant_config:rw", "share:rw"],
+      "map": [
+        "homeassistant_config:rw",
+        "share:rw"
+      ],
       "ports": {
         "8094/tcp": null
       },
       "portsDescription": {
         "8094/tcp": "Web Interface (HTTP)"
       },
-      "url": "https://github.com/FaserF/EntraMirror",
+      "url": "https://faserf.github.io/hassio-addons/store/entramirror/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/EntraMirror",
       "docsPath": "docs/addons/entramirror/",
-      "icon": "icons/entramirror.webp",
+      "icon": null,
       "previewPreset": "sync",
       "hasDocsMd": true,
       "fields": [
@@ -3001,7 +3946,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -3184,7 +4137,11 @@
           "schema": {
             "raw": "list(hybrid|oidc|apikey)?",
             "type": "enum",
-            "choices": ["hybrid", "oidc", "apikey"],
+            "choices": [
+              "hybrid",
+              "oidc",
+              "apikey"
+            ],
             "optional": true
           }
         },
@@ -3238,7 +4195,10 @@
       "description": "A modern, highly customizable dashboard with a neon aesthetic.",
       "stage": "stable",
       "category": "media",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": null,
       "panelIcon": "mdi:view-dashboard-variant",
@@ -3246,7 +4206,10 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": ["share:rw", "ssl:ro"],
+      "map": [
+        "share:rw",
+        "ssl:ro"
+      ],
       "ports": {
         "9123/tcp": 9123
       },
@@ -3254,7 +4217,7 @@
       "url": "https://github.com/Eidolf/ER-Startseite",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/er-dashboard",
       "docsPath": "docs/addons/er-dashboard/",
-      "icon": "icons/er-dashboard.webp",
+      "icon": null,
       "previewPreset": "dashboard",
       "hasDocsMd": true,
       "fields": [
@@ -3307,7 +4270,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -3361,7 +4332,10 @@
       "description": "A standalone Home Assistant Core instance (beta-ready) with isolated prod-to-dev sync, MariaDB support, and dev control API.",
       "stage": "stable",
       "category": "devops",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 8123,
       "panelIcon": null,
@@ -3369,7 +4343,9 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": ["homeassistant_config:ro"],
+      "map": [
+        "homeassistant_config:ro"
+      ],
       "ports": {
         "8123/tcp": 8124,
         "8125/tcp": null
@@ -3381,7 +4357,7 @@
       "url": "https://github.com/home-assistant/home-assistant",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/homeassistant-test-instance",
       "docsPath": "docs/addons/ha_test_instance/",
-      "icon": "icons/homeassistant-test-instance.webp",
+      "icon": null,
       "previewPreset": "ha-core",
       "hasDocsMd": true,
       "fields": [
@@ -3408,7 +4384,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -3457,7 +4441,11 @@
           "labelDe": "Vertrauenswürdige Proxies",
           "descEn": "List of reverse proxy IP addresses/CIDRs written to .storage/http.",
           "descDe": "Liste von Reverse-Proxy-IPs/CIDRs für .storage/http.",
-          "defaultValue": ["127.0.0.1", "::1", "172.30.32.0/23"],
+          "defaultValue": [
+            "127.0.0.1",
+            "::1",
+            "172.30.32.0/23"
+          ],
           "schema": {
             "raw": "[str?]",
             "type": "array",
@@ -3475,7 +4463,11 @@
           "schema": {
             "raw": "list(sqlite|mariadb_addon|custom_db_url)?",
             "type": "enum",
-            "choices": ["sqlite", "mariadb_addon", "custom_db_url"],
+            "choices": [
+              "sqlite",
+              "mariadb_addon",
+              "custom_db_url"
+            ],
             "optional": true
           }
         },
@@ -3554,7 +4546,12 @@
           "schema": {
             "raw": "list(off|on_startup|daily_on_start|scheduled)?",
             "type": "enum",
-            "choices": ["off", "on_startup", "daily_on_start", "scheduled"],
+            "choices": [
+              "off",
+              "on_startup",
+              "daily_on_start",
+              "scheduled"
+            ],
             "optional": true
           }
         },
@@ -3846,7 +4843,10 @@
       "description": "Sync IMAP accounts easily and reliably.",
       "stage": "experimental",
       "category": "messaging",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": false,
       "ingressPort": null,
       "panelIcon": null,
@@ -3854,13 +4854,15 @@
       "startup": "once",
       "init": false,
       "hostNetwork": false,
-      "map": ["homeassistant_config:rw"],
+      "map": [
+        "homeassistant_config:rw"
+      ],
       "ports": {},
       "portsDescription": {},
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/imapsync",
+      "url": "https://faserf.github.io/hassio-addons/store/imapsync/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/imapsync",
       "docsPath": "docs/addons/imapsync/",
-      "icon": "icons/imapsync.webp",
+      "icon": null,
       "previewPreset": null,
       "hasDocsMd": true,
       "fields": [
@@ -3889,7 +4891,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -3960,7 +4970,9 @@
       "description": "A tool to build and deploy software on many servers",
       "stage": "experimental",
       "category": "devops",
-      "arch": ["amd64"],
+      "arch": [
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 9120,
       "panelIcon": "mdi:lizard",
@@ -3978,7 +4990,7 @@
       "url": "https://github.com/moghtech/komodo",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/komodo",
       "docsPath": "docs/addons/komodo/",
-      "icon": "icons/komodo.webp",
+      "icon": null,
       "previewPreset": "devops",
       "hasDocsMd": false,
       "fields": [
@@ -3992,7 +5004,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -4012,745 +5032,6 @@
       ]
     },
     {
-      "dir": "media-hub",
-      "slug": "media-hub",
-      "docSlug": "media-hub",
-      "name": "Smart Home Launcher Hub",
-      "version": "2.0.0",
-      "description": "Unified Smart Home Launcher Hub (Web PWA, Messaging Mini App, Media Hub, Cinema, Smart Home, TV Remote, Hermes & Webhooks).",
-      "stage": "stable",
-      "category": "media",
-      "arch": ["aarch64", "amd64"],
-      "ingress": true,
-      "ingressPort": 8198,
-      "panelIcon": "mdi:home-assistant",
-      "panelTitle": "Smart Home Launcher Hub",
-      "startup": "services",
-      "init": false,
-      "hostNetwork": true,
-      "map": ["homeassistant_config:rw", "media:rw", "share:rw"],
-      "ports": {
-        "8198/tcp": 8198
-      },
-      "portsDescription": {
-        "8198/tcp": "Media Hub REST, WebSocket & Audio Stream API"
-      },
-      "url": "https://github.com/FaserF/smarthome-launcher",
-      "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/media-hub",
-      "docsPath": "docs/addons/media-hub/",
-      "icon": "icons/media-hub.webp",
-      "previewPreset": "media-hub",
-      "hasDocsMd": true,
-      "fields": [
-        {
-          "key": "enable_media",
-          "labelEn": "Enable Media Hub Engine",
-          "labelDe": "Medien-Hub-Engine aktivieren",
-          "descEn": "Enable Music, Cinema, Live TV, Cast, Together Rooms, Extensions & Launcher Backups.",
-          "descDe": "Aktiviert Musik, Kino, Live-TV, Cast, Together-Räume, Erweiterungen & Launcher-Backups.",
-          "defaultValue": true,
-          "schema": {
-            "raw": "bool?",
-            "type": "bool",
-            "optional": true
-          }
-        },
-        {
-          "key": "enable_hermes",
-          "labelEn": "Enable Hermes AI Hub",
-          "labelDe": "Hermes-KI-Hub aktivieren",
-          "descEn": "Enable Hermes Chat, Agents, Conductor, A2A, Smart Queue, Topology & Telemetry.",
-          "descDe": "Aktiviert Hermes-Chat, Agenten, Conductor, A2A, Warteschlange, Topologie & Telemetrie.",
-          "defaultValue": true,
-          "schema": {
-            "raw": "bool?",
-            "type": "bool",
-            "optional": true
-          }
-        },
-        {
-          "key": "enable_webhooks",
-          "labelEn": "Enable Webhooks",
-          "labelDe": "Webhooks aktivieren",
-          "descEn": "Enable inbound automation webhooks (WhatsApp, OpenWrt, Calendar, Paperless, etc.).",
-          "descDe": "Aktiviert eingehende Automatisierungs-Webhooks (WhatsApp, OpenWrt, Kalender, Paperless usw.).",
-          "defaultValue": true,
-          "schema": {
-            "raw": "bool?",
-            "type": "bool",
-            "optional": true
-          }
-        },
-        {
-          "key": "enable_calls",
-          "labelEn": "Enable Voice Calls & WebRTC",
-          "labelDe": "Sprachanrufe & WebRTC aktivieren",
-          "descEn": "Enable WebPush VAPID notifications and WebRTC voice call signaling.",
-          "descDe": "Aktiviert WebPush-Benachrichtigungen und WebRTC-Sprachanrufe.",
-          "defaultValue": true,
-          "schema": {
-            "raw": "bool?",
-            "type": "bool",
-            "optional": true
-          }
-        },
-        {
-          "key": "enable_finance",
-          "labelEn": "Enable Finance & Portfolio Module",
-          "labelDe": "Finanzen- & Depot-Modul aktivieren",
-          "descEn": "Opt-in personal finance, trading webhooks, and tax classification endpoints.",
-          "descDe": "Optionales Modul für Finanzen, Trading-Webhooks und Steuerklassifizierung.",
-          "defaultValue": false,
-          "schema": {
-            "raw": "bool?",
-            "type": "bool",
-            "optional": true
-          }
-        },
-        {
-          "key": "enable_ocr",
-          "labelEn": "Enable Document OCR Module",
-          "labelDe": "Dokumenten-OCR-Modul aktivieren",
-          "descEn": "Opt-in document OCR bridge endpoints.",
-          "descDe": "Optionales Modul für die Dokumenten-OCR-Anbindung.",
-          "defaultValue": false,
-          "schema": {
-            "raw": "bool?",
-            "type": "bool",
-            "optional": true
-          }
-        },
-        {
-          "key": "enable_shop",
-          "labelEn": "Enable Shop Studio Module",
-          "labelDe": "Shop-Studio-Modul aktivieren",
-          "descEn": "Opt-in shop publishing workflow endpoints.",
-          "descDe": "Optionales Modul für Shop-Veröffentlichungen.",
-          "defaultValue": false,
-          "schema": {
-            "raw": "bool?",
-            "type": "bool",
-            "optional": true
-          }
-        },
-        {
-          "key": "telegram_bot_token",
-          "labelEn": "Telegram Bot Token",
-          "labelDe": "Telegram-Bot-Token",
-          "descEn": "Optional Telegram bot token for Mini App HMAC authentication and notifications.",
-          "descDe": "Optionales Telegram-Bot-Token für Mini-App-Authentifizierung und Benachrichtigungen.",
-          "defaultValue": "",
-          "schema": {
-            "raw": "password?",
-            "type": "password",
-            "optional": true
-          }
-        },
-        {
-          "key": "telegram_allowed_user_id",
-          "labelEn": "Allowed Telegram User IDs",
-          "labelDe": "Erlaubte Telegram-Benutzer-IDs",
-          "descEn": "Comma-separated Telegram user IDs permitted to access the Hub.",
-          "descDe": "Kommagetrennte Telegram-Benutzer-IDs mit Zugriff auf den Hub.",
-          "defaultValue": "",
-          "schema": {
-            "raw": "str?",
-            "type": "str",
-            "optional": true
-          }
-        },
-        {
-          "key": "log_level",
-          "labelEn": "Log Level",
-          "labelDe": "Log-Level",
-          "descEn": "Logging verbosity for Media Hub and QuickJS workers.",
-          "descDe": "Protokollierungsstufe für Media Hub und QuickJS-Worker.",
-          "defaultValue": "info",
-          "schema": {
-            "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
-            "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
-            "optional": true
-          }
-        },
-        {
-          "key": "auto_install_integration",
-          "labelEn": "Auto-install Integration",
-          "labelDe": "Integration automatisch installieren",
-          "descEn": "Automatically install and update the FaserF/ha-smarthome-launcher custom component.",
-          "descDe": "Installiert und aktualisiert automatisch die Integration FaserF/ha-smarthome-launcher.",
-          "defaultValue": true,
-          "schema": {
-            "raw": "bool",
-            "type": "bool",
-            "optional": false
-          }
-        },
-        {
-          "key": "github_token",
-          "labelEn": "GitHub Token",
-          "labelDe": "GitHub-Token",
-          "descEn": "Optional GitHub personal access token for higher API rate limits when checking extension repositories.",
-          "descDe": "Optionales GitHub-Token für höhere API-Limits beim Abrufen von Extension-Repositories.",
-          "defaultValue": "",
-          "schema": {
-            "raw": "str?",
-            "type": "str",
-            "optional": true
-          }
-        },
-        {
-          "key": "audio_format",
-          "labelEn": "Audio Stream Format",
-          "labelDe": "Audio-Stream-Format",
-          "descEn": "Format exposed by the PulseAudio ffmpeg capture stream (flac, mp3, or pcm).",
-          "descDe": "Ausgabeformat des PulseAudio-ffmpeg-Streams (flac, mp3 oder pcm).",
-          "defaultValue": "flac",
-          "schema": {
-            "raw": "list(flac|mp3|pcm)",
-            "type": "enum",
-            "choices": ["flac", "mp3", "pcm"],
-            "optional": false
-          }
-        },
-        {
-          "key": "audio_bitrate",
-          "labelEn": "Audio Bitrate",
-          "labelDe": "Audio-Bitrate",
-          "descEn": "Target bitrate for lossy stream formats (e.g. 320k).",
-          "descDe": "Zielbitrate für verlustbehaftete Formate (z. B. 320k).",
-          "defaultValue": "320k",
-          "schema": {
-            "raw": "str",
-            "type": "str",
-            "optional": false
-          }
-        },
-        {
-          "key": "novnc_enabled",
-          "labelEn": "Enable noVNC Browser Setup",
-          "labelDe": "noVNC Browser-Setup aktivieren",
-          "descEn": "Expose an interactive noVNC browser tab behind Home Assistant Ingress for logins.",
-          "descDe": "Stellt einen interaktiven noVNC-Browser-Tab über Home Assistant Ingress für Logins bereit.",
-          "defaultValue": true,
-          "schema": {
-            "raw": "bool",
-            "type": "bool",
-            "optional": false
-          }
-        },
-        {
-          "key": "plugin_repos",
-          "labelEn": "Extension Repositories",
-          "labelDe": "Extension-Repositories",
-          "descEn": "List of index.json repository URLs to register automatically.",
-          "descDe": "Liste von index.json-URLs zur automatischen Registrierung.",
-          "defaultValue": [],
-          "schema": {
-            "raw": "[url]",
-            "type": "array",
-            "itemType": "url",
-            "optional": false
-          }
-        },
-        {
-          "key": "auto_install_plugins",
-          "labelEn": "Auto-install Extensions",
-          "labelDe": "Extensions automatisch installieren",
-          "descEn": "Optional extension IDs to install automatically from configured repositories on first boot.",
-          "descDe": "Optionale Extension-IDs, die beim ersten Start automatisch installiert werden.",
-          "defaultValue": [],
-          "schema": {
-            "raw": "[str]",
-            "type": "array",
-            "itemType": "str",
-            "optional": false
-          }
-        },
-        {
-          "key": "auto_update_plugins",
-          "labelEn": "Auto-update Extensions",
-          "labelDe": "Extensions automatisch aktualisieren",
-          "descEn": "Automatically apply safe extension updates (permission escalations still pause for approval).",
-          "descDe": "Sichere Extension-Updates automatisch einspielen (Rechte-Erweiterungen pausieren zur Freigabe).",
-          "defaultValue": false,
-          "schema": {
-            "raw": "bool",
-            "type": "bool",
-            "optional": false
-          }
-        },
-        {
-          "key": "private_plugins_dir",
-          "labelEn": "Private Plugins Directory",
-          "labelDe": "Privater Plugin-Ordner",
-          "descEn": "Host-mapped folder checked for local private extensions (e.g. /config/revera/private_plugins).",
-          "descDe": "Pfad für lokale private Erweiterungen (z. B. /config/revera/private_plugins).",
-          "defaultValue": "/config/revera/private_plugins",
-          "schema": {
-            "raw": "str?",
-            "type": "str",
-            "optional": true
-          }
-        },
-        {
-          "key": "local_cli_bridge_enabled",
-          "labelEn": "Enable Local CLI Bridge",
-          "labelDe": "Lokale CLI-Bridge aktivieren",
-          "descEn": "Allow explicitly whitelisted local CLI binaries for optional bridge extensions (disabled by default).",
-          "descDe": "Erlaubt explizit freigegebene lokale CLI-Programme für optionale Bridge-Extensions (standardmäßig aus).",
-          "defaultValue": false,
-          "schema": {
-            "raw": "bool",
-            "type": "bool",
-            "optional": false
-          }
-        },
-        {
-          "key": "allowed_cli_commands",
-          "labelEn": "Allowed CLI Commands",
-          "labelDe": "Erlaubte CLI-Befehle",
-          "descEn": "Whitelist of local CLI executables permitted when Local CLI Bridge is enabled.",
-          "descDe": "Whitelist erlaubter CLI-Befehle bei aktivierter lokaler CLI-Bridge.",
-          "defaultValue": [],
-          "schema": {
-            "raw": "[str]",
-            "type": "array",
-            "itemType": "str",
-            "optional": false
-          }
-        },
-        {
-          "key": "public_url",
-          "labelEn": "Public URL",
-          "labelDe": "Öffentliche URL",
-          "descEn": "Public HTTPS base URL for group sessions, remote cast streams, and OIDC callbacks.",
-          "descDe": "Öffentliche HTTPS-Basis-URL für Gruppensitzungen, Remote-Cast-Streams und OIDC-Callbacks.",
-          "defaultValue": "",
-          "schema": {
-            "raw": "str?",
-            "type": "str",
-            "optional": true
-          }
-        },
-        {
-          "key": "session_inactivity_cleanup_days",
-          "labelEn": "Session Inactivity Cleanup (Days)",
-          "labelDe": "Sitzungs-Bereinigung (Tage)",
-          "descEn": "Automatically archive or delete inactive group session playlists after this many days.",
-          "descDe": "Inaktive Gruppensitzungs-Playlists nach dieser Anzahl an Tagen automatisch bereinigen.",
-          "defaultValue": 7,
-          "schema": {
-            "raw": "int(1,365)",
-            "type": "int",
-            "min": 1,
-            "max": 365,
-            "optional": false
-          }
-        },
-        {
-          "key": "default_deduplication_enabled",
-          "labelEn": "Default Track Deduplication",
-          "labelDe": "Standard-Deduplizierung",
-          "descEn": "Enable cross-platform ISRC/title deduplication by default for new group sessions.",
-          "descDe": "Plattformübergreifende ISRC-/Titel-Deduplizierung standardmäßig für neue Sitzungen aktivieren.",
-          "defaultValue": true,
-          "schema": {
-            "raw": "bool",
-            "type": "bool",
-            "optional": false
-          }
-        },
-        {
-          "key": "database_url",
-          "labelEn": "Database URL",
-          "labelDe": "Datenbank-URL",
-          "descEn": "Optional MariaDB/MySQL DSN (leave empty to auto-detect HA MariaDB or fall back to SQLite).",
-          "descDe": "Optionale MariaDB/MySQL-DSN (leer lassen für automatische HA-MariaDB-Erkennung oder SQLite-Fallback).",
-          "defaultValue": "",
-          "schema": {
-            "raw": "str?",
-            "type": "str",
-            "optional": true
-          }
-        },
-        {
-          "key": "cache_max_mb",
-          "labelEn": "Cache Limit (MB)",
-          "labelDe": "Cache-Limit (MB)",
-          "descEn": "Maximum server-side metadata and pre-cache buffer size in megabytes.",
-          "descDe": "Maximale serverseitige Metadaten- und Pre-Cache-Größe in Megabyte.",
-          "defaultValue": 512,
-          "schema": {
-            "raw": "int(64,102400)",
-            "type": "int",
-            "min": 64,
-            "max": 102400,
-            "optional": false
-          }
-        },
-        {
-          "key": "cache_ttl_days",
-          "labelEn": "Cache TTL (Days)",
-          "labelDe": "Cache-TTL (Tage)",
-          "descEn": "Retention time in days for cached provider resolutions.",
-          "descDe": "Aufbewahrungsdauer in Tagen für zwischengespeicherte Provider-Auflösungen.",
-          "defaultValue": 30,
-          "schema": {
-            "raw": "int(1,3650)",
-            "type": "int",
-            "min": 1,
-            "max": 3650,
-            "optional": false
-          }
-        },
-        {
-          "key": "allowed_spotify_accounts",
-          "labelEn": "Allowed Spotify Accounts",
-          "labelDe": "Erlaubte Spotify-Konten",
-          "descEn": "Optional list of approved Spotify account URLs or user IDs permitted to sign in.",
-          "descDe": "Optionale Liste freigegebener Spotify-Konten oder Benutzer-IDs für den Login.",
-          "defaultValue": [],
-          "schema": {
-            "raw": "[str]",
-            "type": "array",
-            "itemType": "str",
-            "optional": false
-          }
-        },
-        {
-          "key": "allowed_youtube_accounts",
-          "labelEn": "Allowed YouTube Accounts",
-          "labelDe": "Erlaubte YouTube-Konten",
-          "descEn": "Optional list of approved YouTube Music handles or channel URLs permitted to sign in.",
-          "descDe": "Optionale Liste freigegebener YouTube-Music-Handles oder Kanal-URLs für den Login.",
-          "defaultValue": [],
-          "schema": {
-            "raw": "[str]",
-            "type": "array",
-            "itemType": "str",
-            "optional": false
-          }
-        },
-        {
-          "key": "allow_guest_mode",
-          "labelEn": "Allow Guest Mode",
-          "labelDe": "Gastmodus erlauben",
-          "descEn": "Allow read-only guest access without authentication.",
-          "descDe": "Erlaubt schreibgeschützten Gastzugriff ohne Authentifizierung.",
-          "defaultValue": true,
-          "schema": {
-            "raw": "bool",
-            "type": "bool",
-            "optional": false
-          }
-        },
-        {
-          "key": "oidc_enabled",
-          "labelEn": "Enable OIDC SSO",
-          "labelDe": "OIDC-SSO aktivieren",
-          "descEn": "Enable OpenID Connect single sign-on for the standalone PWA and Android app.",
-          "descDe": "OpenID Connect Single Sign-On für die eigenständige PWA und Android-App aktivieren.",
-          "defaultValue": false,
-          "schema": {
-            "raw": "bool?",
-            "type": "bool",
-            "optional": true
-          }
-        },
-        {
-          "key": "oidc_force_sso",
-          "labelEn": "Force OIDC SSO",
-          "labelDe": "OIDC-SSO erzwingen",
-          "descEn": "Require OIDC authentication and hide local password login on the standalone PWA.",
-          "descDe": "OIDC-Anmeldung erzwingen und lokalen Passwort-Login in der PWA ausblenden.",
-          "defaultValue": false,
-          "schema": {
-            "raw": "bool?",
-            "type": "bool",
-            "optional": true
-          }
-        },
-        {
-          "key": "oidc_seamless_sso",
-          "labelEn": "Seamless OIDC Redirect",
-          "labelDe": "Nahtlose OIDC-Weiterleitung",
-          "descEn": "Automatically redirect unauthenticated users to the OIDC provider when Force OIDC SSO is enabled.",
-          "descDe": "Nicht angemeldete Benutzer bei erzwungenem SSO automatisch zum OIDC-Provider weiterleiten.",
-          "defaultValue": true,
-          "schema": {
-            "raw": "bool?",
-            "type": "bool",
-            "optional": true
-          }
-        },
-        {
-          "key": "oidc_provider_name",
-          "labelEn": "OIDC Provider Label",
-          "labelDe": "OIDC-Anbietername",
-          "descEn": "Display label shown on the OIDC sign-in button.",
-          "descDe": "Anzeigetext auf dem OIDC-Anmeldebutton.",
-          "defaultValue": "SSO via OIDC",
-          "schema": {
-            "raw": "str?",
-            "type": "str",
-            "optional": true
-          }
-        },
-        {
-          "key": "oidc_issuer_url",
-          "labelEn": "OIDC Issuer URL",
-          "labelDe": "OIDC-Issuer-URL",
-          "descEn": "OpenID Connect discovery issuer URL.",
-          "descDe": "OpenID-Connect-Discovery-URL des Identity-Providers.",
-          "defaultValue": "",
-          "schema": {
-            "raw": "str?",
-            "type": "str",
-            "optional": true
-          }
-        },
-        {
-          "key": "oidc_client_id",
-          "labelEn": "OIDC Client ID",
-          "labelDe": "OIDC-Client-ID",
-          "descEn": "Client identifier registered with the OIDC provider.",
-          "descDe": "Beim OIDC-Provider registrierte Client-ID.",
-          "defaultValue": "",
-          "schema": {
-            "raw": "str?",
-            "type": "str",
-            "optional": true
-          }
-        },
-        {
-          "key": "oidc_client_secret",
-          "labelEn": "OIDC Client Secret",
-          "labelDe": "OIDC-Client-Secret",
-          "descEn": "Client secret registered with the OIDC provider.",
-          "descDe": "Beim OIDC-Provider registriertes Client-Secret.",
-          "defaultValue": "",
-          "schema": {
-            "raw": "password?",
-            "type": "password",
-            "optional": true
-          }
-        },
-        {
-          "key": "oidc_redirect_uri",
-          "labelEn": "OIDC Redirect URI",
-          "labelDe": "OIDC-Redirect-URI",
-          "descEn": "Explicit OIDC callback URL (defaults to public_url + /api/v1/auth/oidc/callback).",
-          "descDe": "Explizite OIDC-Callback-URL (Standard ist public_url + /api/v1/auth/oidc/callback).",
-          "defaultValue": "",
-          "schema": {
-            "raw": "str?",
-            "type": "str",
-            "optional": true
-          }
-        },
-        {
-          "key": "oidc_scopes",
-          "labelEn": "OIDC Scopes",
-          "labelDe": "OIDC-Scopes",
-          "descEn": "OAuth/OIDC scopes requested during login.",
-          "descDe": "Angeforderte OAuth/OIDC-Scopes beim Login.",
-          "defaultValue": "openid profile email groups",
-          "schema": {
-            "raw": "str?",
-            "type": "str",
-            "optional": true
-          }
-        },
-        {
-          "key": "oidc_allowed_emails",
-          "labelEn": "OIDC Allowed Emails",
-          "labelDe": "Erlaubte OIDC-E-Mails",
-          "descEn": "Comma-separated list of email addresses allowed via OIDC.",
-          "descDe": "Kommagetrennte Liste erlaubter E-Mail-Adressen für OIDC.",
-          "defaultValue": [],
-          "schema": {
-            "raw": "[str]",
-            "type": "array",
-            "itemType": "str",
-            "optional": false
-          }
-        },
-        {
-          "key": "oidc_allowed_groups",
-          "labelEn": "OIDC Allowed Groups",
-          "labelDe": "Erlaubte OIDC-Gruppen",
-          "descEn": "Comma-separated list of groups allowed via OIDC.",
-          "descDe": "Kommagetrennte Liste erlaubter Gruppen für OIDC.",
-          "defaultValue": [],
-          "schema": {
-            "raw": "[str]",
-            "type": "array",
-            "itemType": "str",
-            "optional": false
-          }
-        },
-        {
-          "key": "local_admin_password",
-          "labelEn": "Local Admin Password",
-          "labelDe": "Lokales Admin-Passwort",
-          "descEn": "Optional fallback password for standalone PWA owner sign-in.",
-          "descDe": "Optionales Fallback-Passwort für die Besitzer-Anmeldung in der eigenständigen PWA.",
-          "defaultValue": "",
-          "schema": {
-            "raw": "password?",
-            "type": "password",
-            "optional": true
-          }
-        },
-        {
-          "key": "mqtt_discovery_enabled",
-          "labelEn": "MQTT Discovery Enabled",
-          "labelDe": "MQTT-Discovery aktiviert",
-          "descEn": "Enable Home Assistant MQTT auto-discovery.",
-          "descDe": "Automatische Home Assistant MQTT-Erkennung aktivieren.",
-          "defaultValue": true,
-          "schema": {
-            "raw": "bool?",
-            "type": "bool",
-            "optional": true
-          }
-        },
-        {
-          "key": "mqtt_topic_prefix",
-          "labelEn": "MQTT Topic Prefix",
-          "labelDe": "MQTT-Topic-Präfix",
-          "descEn": "Topic prefix used for MQTT discovery and state messages.",
-          "descDe": "Topic-Präfix für MQTT-Discovery- und Statusnachrichten.",
-          "defaultValue": "faserf",
-          "schema": {
-            "raw": "str?",
-            "type": "str",
-            "optional": true
-          }
-        },
-        {
-          "key": "jellyfin_url",
-          "labelEn": "Jellyfin URL",
-          "labelDe": "Jellyfin-URL",
-          "descEn": "Base URL of your Jellyfin server.",
-          "descDe": "Basis-URL deines Jellyfin-Servers.",
-          "defaultValue": "",
-          "schema": {
-            "raw": "str?",
-            "type": "str",
-            "optional": true
-          }
-        },
-        {
-          "key": "jellyfin_api_key",
-          "labelEn": "Jellyfin API Key",
-          "labelDe": "Jellyfin API-Schlüssel",
-          "descEn": "API key used to authenticate with Jellyfin.",
-          "descDe": "API-Schlüssel zur Authentifizierung bei Jellyfin.",
-          "defaultValue": "",
-          "schema": {
-            "raw": "password?",
-            "type": "password",
-            "optional": true
-          }
-        },
-        {
-          "key": "jellyfin_iptv_enabled",
-          "labelEn": "Jellyfin IPTV Enabled",
-          "labelDe": "Jellyfin IPTV aktiviert",
-          "descEn": "Enable IPTV integration with Jellyfin.",
-          "descDe": "IPTV-Integration mit Jellyfin aktivieren.",
-          "defaultValue": true,
-          "schema": {
-            "raw": "bool?",
-            "type": "bool",
-            "optional": true
-          }
-        },
-        {
-          "key": "seerr_url",
-          "labelEn": "Seerr URL",
-          "labelDe": "Seerr-URL",
-          "descEn": "Base URL of your Overseerr/Jellyseerr instance.",
-          "descDe": "Basis-URL deiner Overseerr/Jellyseerr-Instanz.",
-          "defaultValue": "",
-          "schema": {
-            "raw": "str?",
-            "type": "str",
-            "optional": true
-          }
-        },
-        {
-          "key": "seerr_api_key",
-          "labelEn": "Seerr API Key",
-          "labelDe": "Seerr API-Schlüssel",
-          "descEn": "API key used to authenticate with Overseerr/Jellyseerr.",
-          "descDe": "API-Schlüssel zur Authentifizierung bei Overseerr/Jellyseerr.",
-          "defaultValue": "",
-          "schema": {
-            "raw": "password?",
-            "type": "password",
-            "optional": true
-          }
-        },
-        {
-          "key": "launcher_backup_max_count",
-          "labelEn": "Launcher Backup Max Count",
-          "labelDe": "Maximale Anzahl Launcher-Backups",
-          "descEn": "Maximum number of launcher configuration backups to retain.",
-          "descDe": "Maximale Anzahl aufzubewahrender Launcher-Konfigurationsbackups.",
-          "defaultValue": 10,
-          "schema": {
-            "raw": "int(1,100)?",
-            "type": "int",
-            "min": 1,
-            "max": 100,
-            "optional": true
-          }
-        },
-        {
-          "key": "mcp_enabled",
-          "labelEn": "Enable Built-in MCP Server",
-          "labelDe": "Integrierten MCP-Server aktivieren",
-          "descEn": "Opt-in Streamable HTTP MCP server exposed at /api/mcp (disabled by default).",
-          "descDe": "Optionaler Streamable-HTTP-MCP-Server unter /api/mcp (standardmäßig deaktiviert).",
-          "defaultValue": false,
-          "schema": {
-            "raw": "bool?",
-            "type": "bool",
-            "optional": true
-          }
-        },
-        {
-          "key": "mcp_api_token",
-          "labelEn": "MCP API Token",
-          "labelDe": "MCP-API-Token",
-          "descEn": "Dedicated Bearer/?token= secret protecting /api/mcp (auto-generated if empty when enabled).",
-          "descDe": "Dediziertes Bearer-/?token=-Secret zum Schutz von /api/mcp (wird bei Aktivierung automatisch erzeugt, wenn leer).",
-          "defaultValue": "",
-          "schema": {
-            "raw": "password?",
-            "type": "password",
-            "optional": true
-          }
-        },
-        {
-          "key": "mcp_read_only",
-          "labelEn": "MCP Read-Only Mode",
-          "labelDe": "MCP-Schreibschutzmodus",
-          "descEn": "When enabled, hides and rejects all mutating MCP tools.",
-          "descDe": "Blendet schreibende MCP-Tools aus und blockiert sie bei Aktivierung.",
-          "defaultValue": false,
-          "schema": {
-            "raw": "bool?",
-            "type": "bool",
-            "optional": true
-          }
-        }
-      ]
-    },
-    {
       "dir": "netboot-xyz",
       "slug": "netboot-xyz",
       "docSlug": "netboot-xyz",
@@ -4759,7 +5040,10 @@
       "description": "PXE-Server to deploy a OS inside your local network",
       "stage": "stable",
       "category": "network",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 3000,
       "panelIcon": "mdi:download-network",
@@ -4767,7 +5051,9 @@
       "startup": "system",
       "init": false,
       "hostNetwork": true,
-      "map": ["media:rw"],
+      "map": [
+        "media:rw"
+      ],
       "ports": {
         "85": 85,
         "3000": 3000,
@@ -4778,10 +5064,10 @@
         "3000": "Web configuration interface - REQUIRED for host_network mode (Fixed port, cannot be changed)",
         "69/udp": "TFTP Port - REQUIRED for PXE boot! (Fixed port, cannot be changed)"
       },
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/netboot-xyz",
+      "url": "https://faserf.github.io/hassio-addons/store/netboot-xyz/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/netboot-xyz",
       "docsPath": "docs/addons/netboot-xyz/",
-      "icon": "icons/netboot-xyz.webp",
+      "icon": null,
       "previewPreset": "network",
       "hasDocsMd": true,
       "fields": [
@@ -4847,7 +5133,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -4875,7 +5169,10 @@
       "description": "Open Source Webserver with PHP and MariaDB (with optional OIDC SSO, Rclone Cloud Mount, and Media Stream Gateway).",
       "stage": "experimental",
       "category": "web",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 80,
       "panelIcon": "mdi:web-box",
@@ -4883,7 +5180,11 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": ["ssl:rw", "share:rw", "homeassistant_config:rw"],
+      "map": [
+        "ssl:rw",
+        "share:rw",
+        "homeassistant_config:rw"
+      ],
       "ports": {
         "80/tcp": 80,
         "443/tcp": 8324,
@@ -4894,10 +5195,10 @@
         "443/tcp": "SSL Web interface",
         "8097/tcp": "Media stream gateway & rclone proxy"
       },
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/nginx",
+      "url": "https://faserf.github.io/hassio-addons/store/nginx/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/nginx",
       "docsPath": "docs/addons/nginx/",
-      "icon": "icons/nginx.webp",
+      "icon": null,
       "previewPreset": "webserver",
       "hasDocsMd": true,
       "fields": [
@@ -4925,6 +5226,19 @@
             "raw": "str",
             "type": "str",
             "optional": false
+          }
+        },
+        {
+          "key": "php_enabled",
+          "labelEn": "Php Enabled",
+          "labelDe": "Php Enabled",
+          "descEn": "",
+          "descDe": "",
+          "defaultValue": true,
+          "schema": {
+            "raw": "bool?",
+            "type": "bool",
+            "optional": true
           }
         },
         {
@@ -5041,7 +5355,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -5056,6 +5378,20 @@
             "raw": "[str?]",
             "type": "array",
             "itemType": "str",
+            "optional": true
+          }
+        },
+        {
+          "key": "public_microcache_proxies",
+          "labelEn": "Public Microcache Proxies",
+          "labelDe": "Public Microcache Proxies",
+          "descEn": "",
+          "descDe": "",
+          "defaultValue": [],
+          "schema": {
+            "raw": "[object]",
+            "type": "array",
+            "itemType": "object",
             "optional": true
           }
         },
@@ -5165,7 +5501,10 @@
       "description": "[DEPRECATED] No longer maintained. Replaced by native SSL certificate generation in FaserF/ha-cloudflare.",
       "stage": "stable",
       "category": "network",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": false,
       "ingressPort": null,
       "panelIcon": null,
@@ -5173,13 +5512,16 @@
       "startup": "once",
       "init": false,
       "hostNetwork": false,
-      "map": ["ssl:rw", "homeassistant_config:rw"],
+      "map": [
+        "ssl:rw",
+        "homeassistant_config:rw"
+      ],
       "ports": {},
       "portsDescription": {},
-      "url": "https://github.com/FaserF/ha-cloudflare",
+      "url": "https://faserf.github.io/ha-cloudflare/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/openssl",
       "docsPath": "docs/addons/openssl/",
-      "icon": "icons/openssl.webp",
+      "icon": null,
       "previewPreset": null,
       "hasDocsMd": true,
       "fields": [
@@ -5206,7 +5548,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -5234,7 +5584,10 @@
       "description": "Autonomous AI Code Studio & Web IDE powered by OmniRoute and OpenCode.",
       "stage": "experimental",
       "category": "ai",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": null,
       "panelIcon": "mdi:code-tags",
@@ -5255,10 +5608,10 @@
       "portsDescription": {
         "6767/tcp": "Direct Web & MCP Agent API Port (for remote control / Tailscale)"
       },
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/paseo",
+      "url": "https://faserf.github.io/hassio-addons/store/paseo/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/paseo",
       "docsPath": "docs/addons/paseo/",
-      "icon": "icons/paseo.webp",
+      "icon": null,
       "previewPreset": "terminal",
       "hasDocsMd": true,
       "fields": [
@@ -5268,7 +5621,7 @@
           "labelDe": "OmniRoute URL",
           "descEn": "The base URL of your OmniRoute instance (e.g., https://omniroute.example.com/v1).",
           "descDe": "Die Basis-URL deiner OmniRoute-Instanz (z. B. https://omniroute.example.com/v1).",
-          "defaultValue": "https://omniroute.example.com/v1",
+          "defaultValue": "",
           "schema": {
             "raw": "str",
             "type": "str",
@@ -5493,7 +5846,11 @@
           "schema": {
             "raw": "list(normal|low|idle)?",
             "type": "enum",
-            "choices": ["normal", "low", "idle"],
+            "choices": [
+              "normal",
+              "low",
+              "idle"
+            ],
             "optional": true
           }
         },
@@ -5507,7 +5864,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         }
@@ -5522,7 +5887,10 @@
       "description": "The elegant open source project tracking tool",
       "stage": "stable",
       "category": "devops",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 1337,
       "panelIcon": "mdi:kanban",
@@ -5530,7 +5898,9 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": ["ssl"],
+      "map": [
+        "ssl"
+      ],
       "ports": {
         "1337": 1337
       },
@@ -5540,7 +5910,7 @@
       "url": "https://github.com/plankanban/planka",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/planka",
       "docsPath": "docs/addons/planka/",
-      "icon": "icons/planka.webp",
+      "icon": null,
       "previewPreset": "devops",
       "hasDocsMd": false,
       "fields": [
@@ -5593,7 +5963,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -5673,7 +6051,10 @@
       "description": "Open-Source Gameserver Management Panel",
       "stage": "stable",
       "category": "devops",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 80,
       "panelIcon": "mdi:controller",
@@ -5681,7 +6062,10 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": ["share:rw", "ssl"],
+      "map": [
+        "share:rw",
+        "ssl"
+      ],
       "ports": {
         "443/tcp": 8448,
         "80/tcp": 8085
@@ -5690,10 +6074,10 @@
         "80/tcp": "Web interface http",
         "443/tcp": "SSL Web interface"
       },
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/pterodactyl-panel",
+      "url": "https://faserf.github.io/hassio-addons/store/pterodactyl_panel/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/pterodactyl-panel",
       "docsPath": "docs/addons/pterodactyl_panel/",
-      "icon": "icons/pterodactyl-panel.webp",
+      "icon": null,
       "previewPreset": "devops",
       "hasDocsMd": true,
       "fields": [
@@ -5759,7 +6143,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -5826,7 +6218,10 @@
       "description": "Open Source Gameserver",
       "stage": "stable",
       "category": "devops",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 8080,
       "panelIcon": "mdi:controller",
@@ -5834,13 +6229,15 @@
       "startup": "services",
       "init": false,
       "hostNetwork": true,
-      "map": ["share:rw"],
+      "map": [
+        "share:rw"
+      ],
       "ports": {},
       "portsDescription": {},
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/pterodactyl-wings",
+      "url": "https://faserf.github.io/hassio-addons/store/pterodactyl_wings/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/pterodactyl-wings",
       "docsPath": "docs/addons/pterodactyl_wings/",
-      "icon": "icons/pterodactyl-wings.webp",
+      "icon": null,
       "previewPreset": "devops",
       "hasDocsMd": true,
       "fields": [
@@ -5867,7 +6264,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -5891,11 +6296,14 @@
       "slug": "shielddns",
       "docSlug": "shielddns",
       "name": "ShieldDNS",
-      "version": "2.6.0",
+      "version": "2.6.2",
       "description": "DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI",
       "stage": "stable",
       "category": "network",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": null,
       "panelIcon": "mdi:shield-check-outline",
@@ -5903,13 +6311,16 @@
       "startup": "system",
       "init": false,
       "hostNetwork": true,
-      "map": ["homeassistant_config:rw", "ssl:rw"],
+      "map": [
+        "homeassistant_config:rw",
+        "ssl:rw"
+      ],
       "ports": {},
       "portsDescription": {},
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/ShieldDNS",
+      "url": "https://faserf.github.io/hassio-addons/store/shielddns/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/ShieldDNS",
       "docsPath": "docs/addons/shielddns/",
-      "icon": "icons/shielddns.webp",
+      "icon": null,
       "previewPreset": "shielddns",
       "hasDocsMd": true,
       "fields": [
@@ -5949,7 +6360,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -5963,7 +6382,12 @@
           "schema": {
             "raw": "list(disabled|oidc|password|both)",
             "type": "enum",
-            "choices": ["disabled", "oidc", "password", "both"],
+            "choices": [
+              "disabled",
+              "oidc",
+              "password",
+              "both"
+            ],
             "optional": false
           }
         },
@@ -6051,7 +6475,7 @@
           "labelDe": "Erlaubte OIDC-Benutzer",
           "descEn": "Comma-separated list of allowed usernames/subjects (e.g., Fabian). Leave empty to allow any authenticated OIDC user.",
           "descDe": "Kommagetrennte Liste erlaubter Benutzernamen/Subjects (z. B. Fabian). Leer lassen, um alle authentifizierten OIDC-Nutzer zuzulassen.",
-          "defaultValue": "Fabian",
+          "defaultValue": "",
           "schema": {
             "raw": "str?",
             "type": "str",
@@ -6064,7 +6488,7 @@
           "labelDe": "OIDC-Benutzerzuordnung",
           "descEn": "Comma-separated mapping from OIDC claim to local ShieldDNS user (e.g., fabian=Fabian).",
           "descDe": "Kommagetrennte Zuordnung vom OIDC-Claim zum lokalen ShieldDNS-Benutzer (z. B. fabian=Fabian).",
-          "defaultValue": "fabian=Fabian",
+          "defaultValue": "",
           "schema": {
             "raw": "str?",
             "type": "str",
@@ -6107,7 +6531,11 @@
           "schema": {
             "raw": "list(sqlite|mariadb|external)?",
             "type": "enum",
-            "choices": ["sqlite", "mariadb", "external"],
+            "choices": [
+              "sqlite",
+              "mariadb",
+              "external"
+            ],
             "optional": true
           }
         },
@@ -6174,7 +6602,10 @@
       "description": "Secure, Web-based File Manager (SFTP over HTTPS)",
       "stage": "stable",
       "category": "network",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 8098,
       "panelIcon": "mdi:shield-lock",
@@ -6182,7 +6613,13 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": ["homeassistant_config:rw", "ssl:rw", "share:rw", "media:rw", "backup:rw"],
+      "map": [
+        "homeassistant_config:rw",
+        "ssl:rw",
+        "share:rw",
+        "media:rw",
+        "backup:rw"
+      ],
       "ports": {
         "8443/tcp": 8443,
         "8098/tcp": 8098
@@ -6190,10 +6627,10 @@
       "portsDescription": {
         "8443/tcp": "Direct Secure Access (HTTPS)"
       },
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/ShieldFile",
+      "url": "https://faserf.github.io/hassio-addons/store/shieldfile/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/ShieldFile",
       "docsPath": "docs/addons/shieldfile/",
-      "icon": "icons/shieldfile.webp",
+      "icon": null,
       "previewPreset": "shieldfile",
       "hasDocsMd": true,
       "fields": [
@@ -6278,7 +6715,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -6306,7 +6751,9 @@
       "description": "Nintendo Switch Lan Play -Client",
       "stage": "stable",
       "category": "devops",
-      "arch": ["amd64"],
+      "arch": [
+        "amd64"
+      ],
       "ingress": false,
       "ingressPort": null,
       "panelIcon": "mdi:local-area-network",
@@ -6317,10 +6764,10 @@
       "map": [],
       "ports": {},
       "portsDescription": {},
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/switch_lan_play",
+      "url": "https://faserf.github.io/hassio-addons/store/switch-lan-play/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/switch_lan_play",
       "docsPath": "docs/addons/switch-lan-play/",
-      "icon": "icons/switch_lan_play.webp",
+      "icon": null,
       "previewPreset": null,
       "hasDocsMd": true,
       "fields": [
@@ -6347,7 +6794,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -6375,7 +6830,9 @@
       "description": "Nintendo Switch Lan Play -Server",
       "stage": "stable",
       "category": "devops",
-      "arch": ["amd64"],
+      "arch": [
+        "amd64"
+      ],
       "ingress": false,
       "ingressPort": null,
       "panelIcon": "mdi:local-area-network",
@@ -6390,10 +6847,10 @@
       "portsDescription": {
         "11451/tcp": "SLP Server Port"
       },
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/switch_lan_play_server",
+      "url": "https://faserf.github.io/hassio-addons/store/switch-lan-play-server/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/switch_lan_play_server",
       "docsPath": "docs/addons/switch-lan-play-server/",
-      "icon": "icons/switch_lan_play_server.webp",
+      "icon": null,
       "previewPreset": null,
       "hasDocsMd": true,
       "fields": [
@@ -6433,7 +6890,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -6458,10 +6923,13 @@
       "docSlug": "tado_aa",
       "name": "Tado Auto Assist (Deprecated)",
       "version": "3.1.0",
-      "description": "[DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-tado_aa Home Assistant integration.",
+      "description": "[DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-tado-aa Home Assistant integration.",
       "stage": "stable",
       "category": "network",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": false,
       "ingressPort": null,
       "panelIcon": null,
@@ -6469,13 +6937,15 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": ["homeassistant_config:rw"],
+      "map": [
+        "homeassistant_config:rw"
+      ],
       "ports": {},
       "portsDescription": {},
-      "url": "https://github.com/FaserF/ha-tado_aa",
+      "url": "https://faserf.github.io/ha-tado-aa/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/tado_aa",
       "docsPath": "docs/addons/tado_aa/",
-      "icon": "icons/tado_aa.webp",
+      "icon": null,
       "previewPreset": null,
       "hasDocsMd": true,
       "fields": [
@@ -6555,7 +7025,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -6579,11 +7057,14 @@
       "slug": "traderepublic",
       "docSlug": "traderepublic",
       "name": "Trade Republic Session Keeper (Finance Hub Companion)",
-      "version": "3.3.0",
+      "version": "3.3.1",
       "description": "Active 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub (standalone ha-traderepublic integration is obsolete).",
       "stage": "stable",
       "category": "messaging",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 8095,
       "panelIcon": "mdi:finance",
@@ -6591,15 +7072,17 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": ["homeassistant_config:rw"],
+      "map": [
+        "homeassistant_config:rw"
+      ],
       "ports": {},
       "portsDescription": {
         "8095/tcp": "Direct Web/API Access (disabled by default — use Ingress for secure access)"
       },
-      "url": "https://github.com/FaserF/ha-finance-hub",
+      "url": "https://faserf.github.io/hassio-addons/store/traderepublic/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/traderepublic",
       "docsPath": "docs/addons/traderepublic/",
-      "icon": "icons/traderepublic.webp",
+      "icon": null,
       "previewPreset": "finance",
       "hasDocsMd": true,
       "fields": [
@@ -6613,7 +7096,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -6745,7 +7236,10 @@
       "description": "A web-based news feed (RSS/Atom) reader and aggregator",
       "stage": "stable",
       "category": "media",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 8280,
       "panelIcon": "mdi:rss",
@@ -6753,7 +7247,9 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": ["ssl:rw"],
+      "map": [
+        "ssl:rw"
+      ],
       "ports": {
         "8280/tcp": 8280,
         "8281/tcp": 8281
@@ -6762,7 +7258,7 @@
       "url": "https://tt-rss.org",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/tt-rss",
       "docsPath": "docs/addons/tt-rss/",
-      "icon": "icons/tt-rss.webp",
+      "icon": null,
       "previewPreset": "reader",
       "hasDocsMd": false,
       "fields": [
@@ -6828,7 +7324,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -6882,23 +7386,29 @@
       "description": "Home Assistant WhatsApp App (Baileys/Node.js).",
       "stage": "stable",
       "category": "messaging",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 8066,
       "panelIcon": "mdi:whatsapp",
       "panelTitle": "WhatsApp Gateway",
       "startup": "services",
       "init": false,
-      "hostNetwork": true,
-      "map": ["homeassistant_config:rw", "media:rw"],
+      "hostNetwork": false,
+      "map": [
+        "homeassistant_config:rw",
+        "media:rw"
+      ],
       "ports": {
         "8066/tcp": 8066
       },
       "portsDescription": {},
-      "url": "https://github.com/FaserF/ha-whatsapp",
+      "url": "https://faserf.github.io/hassio-addons/store/whatsapp/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/whatsapp",
       "docsPath": "docs/addons/whatsapp/",
-      "icon": "icons/whatsapp.webp",
+      "icon": null,
       "previewPreset": "whatsapp",
       "hasDocsMd": true,
       "fields": [
@@ -6912,7 +7422,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -6926,7 +7444,13 @@
           "schema": {
             "raw": "list(disabled|password|oidc|oauth2_proxy|both)",
             "type": "enum",
-            "choices": ["disabled", "password", "oidc", "oauth2_proxy", "both"],
+            "choices": [
+              "disabled",
+              "password",
+              "oidc",
+              "oauth2_proxy",
+              "both"
+            ],
             "optional": false
           }
         },
@@ -7068,7 +7592,10 @@
           "labelDe": "OIDC: Superadmin-Gruppen",
           "descEn": "OIDC groups granted Super Admin permissions (default owner, admin; empty grants all OIDC users).",
           "descDe": "OIDC-Gruppen mit Superadmin-Rechten (Standard owner, admin).",
-          "defaultValue": ["owner", "admin"],
+          "defaultValue": [
+            "owner",
+            "admin"
+          ],
           "schema": {
             "raw": "[str]",
             "type": "array",
@@ -7414,7 +7941,9 @@
       "description": "The most powerful and extensible open source Wiki software (Wiki.js v3 with PostgreSQL)",
       "stage": "stable",
       "category": "web",
-      "arch": ["amd64"],
+      "arch": [
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 3010,
       "panelIcon": "mdi:wikipedia",
@@ -7422,7 +7951,10 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": ["ssl", "app_config:rw"],
+      "map": [
+        "ssl",
+        "app_config:rw"
+      ],
       "ports": {
         "3010/tcp": 3000,
         "3443/tcp": 3443
@@ -7431,10 +7963,10 @@
         "3010/tcp": "HTTP Entrance port (internal port 3010, external port 3000)",
         "3443/tcp": "HTTPS/SSL Entrance port"
       },
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/wiki.js",
+      "url": "https://faserf.github.io/hassio-addons/store/wikijs/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/wiki.js",
       "docsPath": "docs/addons/wikijs/",
-      "icon": "icons/wiki.js.webp",
+      "icon": null,
       "previewPreset": "wiki",
       "hasDocsMd": true,
       "fields": [
@@ -7487,7 +8019,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },
@@ -7501,7 +8041,10 @@
           "schema": {
             "raw": "list(internal|external)",
             "type": "enum",
-            "choices": ["internal", "external"],
+            "choices": [
+              "internal",
+              "external"
+            ],
             "optional": false
           }
         },
@@ -7668,11 +8211,14 @@
       "slug": "wordpress",
       "docSlug": "wordpress",
       "name": "Wordpress",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "description": "The most popular publication platform on the Web.",
       "stage": "experimental",
       "category": "web",
-      "arch": ["aarch64", "amd64"],
+      "arch": [
+        "aarch64",
+        "amd64"
+      ],
       "ingress": true,
       "ingressPort": 80,
       "panelIcon": "mdi:wordpress",
@@ -7680,7 +8226,9 @@
       "startup": "services",
       "init": false,
       "hostNetwork": false,
-      "map": ["ssl:rw"],
+      "map": [
+        "ssl:rw"
+      ],
       "ports": {
         "80/tcp": 8099,
         "443/tcp": 8449
@@ -7689,10 +8237,10 @@
         "80/tcp": "Web Interface HTTP",
         "443/tcp": "Web Interface HTTPS"
       },
-      "url": "https://github.com/FaserF/hassio-addons/tree/master/wordpress",
+      "url": "https://faserf.github.io/hassio-addons/store/wordpress/",
       "repoUrl": "https://github.com/FaserF/hassio-addons/tree/master/wordpress",
       "docsPath": "docs/addons/wordpress/",
-      "icon": "icons/wordpress.webp",
+      "icon": null,
       "previewPreset": "wiki",
       "hasDocsMd": false,
       "fields": [
@@ -7797,7 +8345,15 @@
           "schema": {
             "raw": "list(trace|debug|info|notice|warning|error|fatal)?",
             "type": "enum",
-            "choices": ["trace", "debug", "info", "notice", "warning", "error", "fatal"],
+            "choices": [
+              "trace",
+              "debug",
+              "info",
+              "notice",
+              "warning",
+              "error",
+              "fatal"
+            ],
             "optional": true
           }
         },

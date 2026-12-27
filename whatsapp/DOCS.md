@@ -385,9 +385,9 @@ The bot can automatically greet new users who send a direct message for the firs
 
 ## 💡 Acknowledgments & Inspiration
 
-The Group Moderation Engine, Content Locks, Security Federations, and Group Commands features in this project were inspired by the conceptual architecture of **Miss Rose** and **[AegisBot](https://github.com/FaserF/AegisBot)**.
+The Group Moderation Engine, Content Locks, Security Federations, and Group Commands features in this project were inspired by the conceptual architecture of **Miss Rose** and **[AegisBot](https://faserf.github.io/hassio-addons/store/aegisbot/)**.
 
-- **AegisBot Project**: [https://github.com/FaserF/AegisBot](https://github.com/FaserF/AegisBot)
+- **AegisBot Project**: [https://faserf.github.io/hassio-addons/store/aegisbot/](https://faserf.github.io/hassio-addons/store/aegisbot/)
 
 ### Restrict incoming media and remove files after processing
 

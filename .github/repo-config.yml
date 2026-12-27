@@ -76,9 +76,10 @@ readme:
   managed: true
   owner: FaserF
   repo_name: hassio-addons
+  docs_url: https://faserf.github.io/hassio-addons/
   title: FaserF Home Assistant Apps (Add-ons)
   tagline: Curated Home Assistant Supervisor Add-ons — browse the full catalog of
-    all integrations & add-ons at fabiseitz.de/ha.
+    all integrations & apps at https://faserf.github.io/hassio-addons/store/.
   has_releases: false
   banner:
     mode: github

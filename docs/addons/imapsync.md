@@ -1,39 +1,39 @@
 ---
-title: 'Imapsync'
-description: 'Sync IMAP accounts easily and reliably.'
+title: "Imapsync"
+description: "Sync IMAP accounts easily and reliably."
 ---
 
 # Imapsync
 
 > Sync IMAP accounts easily and reliably.
 
-[Open in Interactive App Store](/hassio-addons/demo/?addon=imapsync) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_imapsync) | [Source on GitHub](https://github.com/FaserF/hassio-addons/tree/master/imapsync)
+[Store Page](https://faserf.github.io/hassio-addons/store/imapsync/) | [YAML Configurator](/hassio-addons/demo/?addon=imapsync) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_imapsync) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=imapsync) | [Source](https://github.com/FaserF/hassio-addons/tree/master/imapsync)
 
 ## Overview & Runtime Metadata
 
-| Property            | Value                     |
-| :------------------ | :------------------------ |
-| **Slug**            | `imapsync`                |
-| **Directory**       | `imapsync`                |
-| **Version**         | `0.5.0`                   |
-| **Category**        | Messaging & Sync          |
-| **Stage**           | `experimental`            |
-| **Architectures**   | `aarch64`, `amd64`        |
-| **Ingress**         | No                        |
-| **Startup / Init**  | `once` / `false`          |
-| **Host Network**    | `false`                   |
+| Property | Value |
+| :--- | :--- |
+| **Slug** | `imapsync` |
+| **Directory** | `imapsync` |
+| **Version** | `0.5.0` |
+| **Category** | Messaging & Sync |
+| **Stage** | `experimental` |
+| **Architectures** | `aarch64`, `amd64` |
+| **Ingress** | No |
+| **Startup / Init** | `once` / `false` |
+| **Host Network** | `false` |
 | **Mounted Folders** | `homeassistant_config:rw` |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=imapsync).
 
-| Option          | Type                                                       | Default                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Description                                                                                                                                    |
-| :-------------- | :--------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sync_interval` | `int(90,)`                                                 | `3600`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | The time in seconds to wait between synchronization cycles.                                                                                    |
-| `log_level`     | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Adjust the verbosity of the add-on logs.                                                                                                       |
-| `jobs`          | `[object]`                                                 | `[{"source_host":"imap.example.com","source_user":"source@example.com","source_auth_type":"password","source_password":"","source_oauth2_client_id":"","source_oauth2_client_secret":"","source_oauth2_refresh_token":"","source_oauth2_tenant_id":"","destination_host":"imap.example.net","destination_user":"dest@example.net","destination_auth_type":"password","destination_password":"","destination_oauth2_client_id":"","destination_oauth2_client_secret":"","destination_oauth2_refresh_token":"","destination_oauth2_tenant_id":"","delete_after_sync":false,"included_folders":[],"excluded_folders":[],"max_age":0,"max_size":0,"sync_internal_dates":true,"subscribe_folders":true,"sync_gmail_labels":false,"dry_run":false,"additional_cli_args":[]}]` | List of all synchronization tasks. You can add multiple independent sync pairs (e.g. Account A to B, Account C to D).                          |
-| `github_token`  | `password?`                                                | `(secret)`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `sync_interval` | `int(90,)` | `3600` | The time in seconds to wait between synchronization cycles. |
+| `log_level` | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info` | Adjust the verbosity of the add-on logs. |
+| `jobs` | `[object]` | `[{"source_host":"imap.example.com","source_user":"source@example.com","source_auth_type":"password","source_password":"","source_oauth2_client_id":"","source_oauth2_client_secret":"","source_oauth2_refresh_token":"","source_oauth2_tenant_id":"","destination_host":"imap.example.net","destination_user":"dest@example.net","destination_auth_type":"password","destination_password":"","destination_oauth2_client_id":"","destination_oauth2_client_secret":"","destination_oauth2_refresh_token":"","destination_oauth2_tenant_id":"","delete_after_sync":false,"included_folders":[],"excluded_folders":[],"max_age":0,"max_size":0,"sync_internal_dates":true,"subscribe_folders":true,"sync_gmail_labels":false,"dry_run":false,"additional_cli_args":[]}]` | List of all synchronization tasks. You can add multiple independent sync pairs (e.g. Account A to B, Account C to D). |
+| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 
@@ -48,10 +48,17 @@ Welcome to the definitive guide for the Home Assistant Imapsync Add-on. This too
 3. [Global Configuration](#global-configuration)
 4. [Job Configuration](#job-configuration)
 5. [Multi-Account Sync Example](#multi-account-sync-example)
-6. [Provider-Specific Guide](#provider-specific-guide)
+6. [Provider-Specific Guide (Critical)](#provider-specific-guide)
    - [Gmail](#gmail)
    - [Yahoo Mail](#yahoo-mail)
    - [Outlook / Office 365](#outlook--office-365)
+   - [iCloud](#icloud)
+   - [GMX / Web.de](#gmx--webde)
+   - [Fastmail](#fastmail)
+7. [Advanced CLI Flags](#advanced-cli-flags)
+8. [Performance & Large Migrations](#performance--large-migrations)
+9. [Troubleshooting & FAQ](#troubleshooting--faq)
+10. [Security Best Practices](#security-best-practices)
 
 ---
 
@@ -170,7 +177,7 @@ Most issues arise from provider security settings. Follow these steps exactly.
 
 ### Outlook / Office 365
 
-> Full documentation: [imapsync/DOCS.md](https://github.com/FaserF/hassio-addons/blob/master/imapsync/DOCS.md)
+> Full documentation: [Store Page](https://faserf.github.io/hassio-addons/store/imapsync/)
 
 ## Recent Changelog
 

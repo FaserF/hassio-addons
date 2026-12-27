@@ -9,7 +9,7 @@
 
 > Open-Source Gameserver Management Panel
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/pterodactyl-panel/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/pterodactyl-panel/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/pterodactyl_panel/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/pterodactyl-panel/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

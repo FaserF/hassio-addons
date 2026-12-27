@@ -9,7 +9,7 @@
 
 > Open Source Webserver without PHP and minimal extra modules.
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/apache2-minimal/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/apache2-minimal/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/apache2-minimal/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/apache2-minimal/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 
@@ -33,7 +33,7 @@ A lightweight, security-focused version of the Apache HTTP Server. This App prov
 This Home Assistant App supports the **Webserver App** integration for Home Assistant.
 The integration is automatically installed/updated when the App starts.
 
-For more information and configuration details, please refer to the [Integration README](https://github.com/FaserF/ha-webserver).
+For more information and configuration details, please refer to the [Integration README](https://faserf.github.io/ha-webserver/).
 
 ---
 

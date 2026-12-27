@@ -9,7 +9,7 @@
 
 > Active 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub (standalone ha-traderepublic integration is obsolete).
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/traderepublic/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/traderepublic/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/traderepublic/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/traderepublic/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 
@@ -23,13 +23,13 @@ This Home Assistant App provides an automated headless browser service powered b
 - 📲 **QR-First & In-Integration Setup:** Complete authentication (QR scan, Credentials + In-App Approval / SMS) directly from `FaserF/ha-finance-hub` or the App Web UI.
 - 📱 **Modern Ingress Dashboard:** Clean Web UI with live connection health, Home Assistant query counters, diagnostic error alerts, and 1-click In-App verification.
 - 🔄 **Keep-Alive & Auto-Renewal:** Keeps the browser session alive and automatically refreshes tokens in the background.
-- 🔌 **Home Assistant Auto-Discovery & Zero-Touch Connect:** Automatically discovered by **[FaserF/ha-finance-hub](https://github.com/FaserF/ha-finance-hub)** (port `8095`) as the default Trade Republic auth mode.
+- 🔌 **Home Assistant Auto-Discovery & Zero-Touch Connect:** Automatically discovered by **[FaserF/ha-finance-hub](https://faserf.github.io/ha-finance-hub/)** (port `8095`) as the default Trade Republic auth mode.
 - 🌍 **Full International Support:** Formats and validates all international country codes (+49, +33, +34, +43, +41, etc.) and German national 01... numbers.
 - 📦 **Legacy Option:** `auto_install_integration` is kept disabled by default because the standalone `ha-traderepublic` integration is obsolete (use `FaserF/ha-finance-hub` instead).
 
 ## 🚀 Installation & Setup
 
-1. Add this repository to your Home Assistant App Store: <https://github.com/FaserF/hassio-addons>.
+1. Add this repository to your Home Assistant App Store: <https://faserf.github.io/hassio-addons/store/>.
 2. Install **Trade Republic Headless Browser** and start the app.
 3. Open **Settings → Devices & Services** in Home Assistant:
    - The Trade Republic integration will automatically discover the App!

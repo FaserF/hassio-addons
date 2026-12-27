@@ -1,6 +1,6 @@
 # Trade Republic Session Keeper (Finance Hub Companion) Documentation
 
-> **Note:** This add-on is actively maintained and recommended/required for permanent Trade Republic sessions. The standalone `ha-traderepublic` integration is obsolete — use **[FaserF/ha-finance-hub](https://github.com/FaserF/ha-finance-hub)**, which auto-detects this add-on on port `8095`.
+> **Note:** This add-on is actively maintained and recommended/required for permanent Trade Republic sessions. The standalone `ha-traderepublic` integration is obsolete — use **[FaserF/ha-finance-hub](https://faserf.github.io/ha-finance-hub/)**, which auto-detects this add-on on port `8095`.
 
 ## How It Works
 

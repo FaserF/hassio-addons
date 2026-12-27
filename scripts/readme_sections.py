@@ -11,7 +11,7 @@ from urllib.parse import quote
 
 __version__ = "8.10.0"
 
-HA_OVERVIEW_URL = "https://fabiseitz.de/ha"
+HA_OVERVIEW_URL = "https://faserf.github.io/hassio-addons/store/"
 SPONSOR_PAGE_URL = "https://github.com/sponsors/FaserF"
 
 TYPE_ACCENTS: dict[str, str] = {

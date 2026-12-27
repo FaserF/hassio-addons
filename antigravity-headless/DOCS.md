@@ -69,7 +69,7 @@ Android node features (`agy-ctl` + socket-activatable `:7681` API `agy_android_a
 - **Autodiscovery & Bootstrap**: Publishes `_agy-headless._tcp.local.` via mDNS (`avahi-publish-service`) for zero-config Home Assistant discovery (`cluster_enabled=false` by default). Supports generic `--default-repo <owner/repo>`, `--remote-name <NAME>`, `--auto-discover-ha`, `--cluster-enabled`, and `--clean-chats`.
 - **Battery-Saver Defaults**: `CPUQuota=30%` on battery (`25%` at `>=40°C`), `300s` battery / `1200s` charging idle timeout, `20%` critical battery shutdown, `120s` watchdog timer (`AccuracySec=30s`), and idle background quota probing disabled.
 
-Full integration reference (Reverse-WS `/api/agy_headless/ws/node`, `agy-ctl join`, `agy-phone`, `sleeping_idle`, and `agy_headless.wake_node`): [`FaserF/ha-agy-headless/docs/android17-avf.md`](https://github.com/FaserF/ha-agy-headless/blob/main/docs/android17-avf.md).
+Full integration reference (Reverse-WS `/api/agy_headless/ws/node`, `agy-ctl join`, `agy-phone`, `sleeping_idle`, and `agy_headless.wake_node`): [`FaserF/ha-agy-headless/docs/android17-avf.md`](https://faserf.github.io/ha-agy-headless/android17-avf/).
 
 ---
 

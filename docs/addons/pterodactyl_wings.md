@@ -1,38 +1,38 @@
 ---
-title: 'pterodactyl Wings Gameserver'
-description: 'Open Source Gameserver'
+title: "pterodactyl Wings Gameserver"
+description: "Open Source Gameserver"
 ---
 
 # pterodactyl Wings Gameserver
 
 > Open Source Gameserver
 
-[Open in Interactive App Store](/hassio-addons/demo/?addon=pterodactyl_wings) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_pterodactyl_wings) | [Source on GitHub](https://github.com/FaserF/hassio-addons/tree/master/pterodactyl-wings)
+[Store Page](https://faserf.github.io/hassio-addons/store/pterodactyl_wings/) | [YAML Configurator](/hassio-addons/demo/?addon=pterodactyl_wings) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_pterodactyl_wings) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=pterodactyl_wings) | [Source](https://github.com/FaserF/hassio-addons/tree/master/pterodactyl-wings)
 
 ## Overview & Runtime Metadata
 
-| Property            | Value                |
-| :------------------ | :------------------- |
-| **Slug**            | `pterodactyl_wings`  |
-| **Directory**       | `pterodactyl-wings`  |
-| **Version**         | `2.5.0`              |
-| **Category**        | DevOps & Gaming      |
-| **Stage**           | `stable`             |
-| **Architectures**   | `aarch64`, `amd64`   |
-| **Ingress**         | Yes (port `8080`)    |
-| **Startup / Init**  | `services` / `false` |
-| **Host Network**    | `true`               |
-| **Mounted Folders** | `share:rw`           |
+| Property | Value |
+| :--- | :--- |
+| **Slug** | `pterodactyl_wings` |
+| **Directory** | `pterodactyl-wings` |
+| **Version** | `2.5.0` |
+| **Category** | DevOps & Gaming |
+| **Stage** | `stable` |
+| **Architectures** | `aarch64`, `amd64` |
+| **Ingress** | Yes (port `8080`) |
+| **Startup / Init** | `services` / `false` |
+| **Host Network** | `true` |
+| **Mounted Folders** | `share:rw` |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=pterodactyl_wings).
 
-| Option         | Type                                                       | Default                         | Description                                                                                                                                    |
-| :------------- | :--------------------------------------------------------- | :------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `config_file`  | `str`                                                      | `/share/pterodactyl/config.yml` | Path to the configuration file.                                                                                                                |
-| `log_level`    | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info`                          | Controls the verbosity of the app logs.                                                                                                        |
-| `github_token` | `password?`                                                | `(secret)`                      | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `config_file` | `str` | `/share/pterodactyl/config.yml` | Path to the configuration file. |
+| `log_level` | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)?` | `info` | Controls the verbosity of the app logs. |
+| `github_token` | `password?` | `(secret)` | Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically. |
 
 ## Documentation
 

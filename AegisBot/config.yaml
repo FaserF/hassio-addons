@@ -4,7 +4,7 @@ slug: aegisbot
 image: ghcr.io/faserf/hassio-addons-aegisbot-{arch}
 description: Professional Telegram Group Defender — PostgreSQL + pgvector, OmniRoute
   AI Cascades, Automated Moderation, and Community Management.
-url: https://github.com/FaserF/AegisBot
+url: https://faserf.github.io/hassio-addons/store/aegisbot/
 arch:
 - aarch64
 - amd64

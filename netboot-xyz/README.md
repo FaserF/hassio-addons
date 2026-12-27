@@ -9,7 +9,7 @@
 
 > PXE-Server to deploy a OS inside your local network
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/netboot-xyz/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/netboot-xyz/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/netboot-xyz/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/netboot-xyz/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

@@ -109,7 +109,7 @@ _show_app_banner() {
 		bashio::log.error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 		bashio::log.error "🚨 DEPRECATED / UNSUPPORTED ADD-ON"
 		bashio::log.error "   This App is no longer maintained and will NOT start!"
-		local _SUC_URL="https://github.com/FaserF/ha-tado_aa"
+		local _SUC_URL="https://faserf.github.io/ha-tado-aa/"
 		if [ -n "$_SUC_URL" ]; then
 			bashio::log.error "   Successor: $_SUC_URL"
 		fi

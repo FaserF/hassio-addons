@@ -9,7 +9,7 @@
 
 > DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/ShieldDNS/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/ShieldDNS/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/shielddns/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/ShieldDNS/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 
@@ -88,7 +88,7 @@ Since you are exposing a DNS server to the public, you should secure it:
 ## 🏠 Home Assistant Addon
 
 ShieldDNS is available as an official Home Assistant Addon, featuring full **Ingress** support for the Admin Dashboard.
-[View Addon Repo](https://github.com/FaserF/hassio-addons/tree/master/ShieldDNS)
+[View Addon Repo](https://faserf.github.io/hassio-addons/store/shielddns/)
 
 ---
 

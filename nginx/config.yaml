@@ -3,7 +3,7 @@ version: 0.5.4
 slug: nginx
 description: Open Source Webserver with PHP and MariaDB (with optional OIDC SSO, Rclone
   Cloud Mount, and Media Stream Gateway).
-url: https://github.com/FaserF/hassio-addons/tree/master/nginx
+url: https://faserf.github.io/hassio-addons/store/nginx/
 arch:
 - aarch64
 - amd64

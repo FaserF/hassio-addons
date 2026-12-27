@@ -3,7 +3,7 @@ version: 1.4.1
 slug: bentopdf
 image: ghcr.io/faserf/hassio-addons-bentopdf-{arch}
 description: Self-hosted, privacy-first PDF toolkit
-url: https://github.com/FaserF/hassio-addons/tree/master/bentopdf
+url: https://faserf.github.io/hassio-addons/store/bentopdf/
 arch:
 - aarch64
 - amd64

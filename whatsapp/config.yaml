@@ -3,7 +3,7 @@ version: 2.3.3
 slug: whatsapp
 image: ghcr.io/faserf/hassio-addons-whatsapp-{arch}
 description: Home Assistant WhatsApp App (Baileys/Node.js).
-url: https://github.com/FaserF/ha-whatsapp
+url: https://faserf.github.io/hassio-addons/store/whatsapp/
 arch:
 - aarch64
 - amd64
