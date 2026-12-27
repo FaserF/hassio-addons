@@ -19,6 +19,7 @@
 - Fix broken anchors, orphans, hype terms, and non-English text ([c820479c1](https://github.com/FaserF/hassio-addons/commit/c820479c1))
 
 ### 📌 Release Note
+
 - Auto-install and preconfigure ha_sentinel with dev-safe update manager
 
 ## 1.4.1 (2026-12-23)
