@@ -1,5 +1,12 @@
 ARG BUILD_FROM=ghcr.io/faserf/cevlon-hub:0.9.0
 FROM ${BUILD_FROM}
+
+# App metadata (injected by CI)
+ENV APP_VERSION="0.1.0"
+ENV APP_NAME="Cevlon"
+ENV APP_SLUG="cevlon"
+ENV APP_UNSUPPORTED="false"
+
 USER root
 
 ARG BUILD_DATE=""
