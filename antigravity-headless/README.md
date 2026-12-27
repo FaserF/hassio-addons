@@ -71,6 +71,7 @@ enable_safety_hooks: true
 enable_scrum_plugin: true
 enable_ssh_config_map: false
 enable_stop_gate: true
+enable_superpowers: true
 enable_supervisor_helpers: true
 enable_terminal_tab: true
 enable_three_lens_review: true
@@ -92,7 +93,6 @@ infisical_project_id: ''
 infisical_token: ''
 infisical_url: ''
 install_design_skills: false
-enable_superpowers: true
 issue_reporter_mode: preview
 issue_reporter_repo: FaserF/repo-template
 local_admin_password: ''
