@@ -165,7 +165,9 @@ def _check_pip_venv() -> tuple[list[dict[str, str]], list[str]]:
             check=False,
         )
         if proc.returncode != 0:
-            return [], [f"pip outdated check exited {proc.returncode}"]
+            err_hint = (proc.stderr or proc.stdout or "").strip().splitlines()
+            detail = f": {err_hint[-1][:120]}" if err_hint else ""
+            return [], [f"pip outdated check exited {proc.returncode}{detail}"]
         raw = json.loads(proc.stdout or "[]")
         if not isinstance(raw, list):
             return [], []
