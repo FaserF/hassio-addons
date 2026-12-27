@@ -1,4 +1,4 @@
-# Cevlon TV OS
+# Cevlon
 
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/cevlon/logo.png" width="100" alt="Logo" />
 
@@ -7,64 +7,34 @@
 [![Docker Image](https://img.shields.io/badge/docker-0.1.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-cevlon)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
-> Ultra-minimal Wayland HDMI TV OS launcher reusing the canonical cevlon-launcher.deb package with Intel VA-API, PipeWire audio, Companion :8765 remote, and auto HA Supervisor link.
+> Unified Cevlon Hub (Web PWA, Telegram Mini App, Media Hub, Ingress `:8198`) and optional Wayland HDMI TV OS launcher (Companion `:8765`).
 
-📖 [Documentation](https://faserf.github.io/hassio-addons/store/cevlon/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/cevlon/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
-
----
-
-> [!CAUTION]
-> **Experimental / Beta Status**
->
-> This App is still in development and/or primarily developed for personal use.
-> It is not extensively tested yet, but is expected to work fundamentally.
+[Documentation](https://faserf.github.io/hassio-addons/store/cevlon/) | [Changelog](https://github.com/FaserF/hassio-addons/blob/master/cevlon/CHANGELOG.md) | [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 
-## 📖 About
+## About
 
-Ultra-minimal Wayland HDMI TV OS launcher for Home Assistant OS.
+This add-on supersedes the legacy `media-hub` add-on by unifying:
 
-## Overview
+- **Cevlon Hub** (`enable_hub: true`): Web PWA, Telegram Mini App, Media Hub, Ingress on `:8198`, and REST/WebSocket APIs powered by `ghcr.io/faserf/cevlon-hub:0.9.0`.
+- **Cevlon TV OS** (`enable_tv_os: true`): Minimal Wayland HDMI kiosk launcher using `cevlon-launcher.deb` with Intel VA-API, PipeWire audio, HDMI-CEC, and Companion remote on `:8765`.
 
-This add-on launches Cevlon TV OS on HDMI displays using a minimal Wayland stack with Intel VA-API acceleration, PipeWire audio, and Companion remote integration.
+Both services are supervised cleanly from `/run.sh` with `SIGTERM`/`SIGINT` forwarding. If the TV OS exits while `enable_hub` is enabled, the Hub stays online.
 
 ## Installation
 
-Add this repository and install the `cevlon` add-on from the add-on store.
+Add this repository and install **Cevlon** (`605cee21_cevlon`) from the Home Assistant add-on store.
+When migrating from `media-hub`, copy your existing options into `cevlon` and keep `enable_hub: true`.
 
-## Development
+## Key Options
 
-- Base image: Debian 13 (Trixie) slim
-- Runtime dependencies: cage, wlr-randr, libmpv2, intel-media-va-driver, mesa-vulkan-drivers
-- Launcher: cevlon-launcher.deb package from GitHub Releases
-- Audio: PipeWire with HDMI sink preference
+- `enable_hub` (`bool`, default `true`): Run the Cevlon Hub server on port `8198` with Ingress.
+- `enable_tv_os` (`bool`, default `true`): Launch the Wayland HDMI TV OS (`cevlon-launcher`) with Companion on port `8765`.
+- `preset` (`minimal_standalone|default|faserf_default`): Launcher profile.
+- `enable_media`, `enable_hermes`, `enable_webhooks`, `enable_calls`, `enable_finance`, `enable_ocr`, `enable_shop`: Hub feature toggles.
+- `telegram_bot_token`, `telegram_allowed_user_id`, `upstream_hub_url`, `oidc_*`, `jellyfin_*`, `seerr_*`, `mcp_*`: Full `media-hub` compatibility options.
 
----
+## Credits & License
 
-## ⚙️ Configuration
-
-Configure the app via the **Configuration** tab in the Home Assistant App page.
-
-### Options
-
-```yaml
-companion_port: 8765
-enable_cec: true
-enable_oobe: false
-hdmi_only: true
-hub_token: ''
-hub_url: ''
-idle_sleep_minutes: 5
-language: auto
-log_level: info
-max_heap_mb: 384
-preset: default
-```
-
----
-
-## 👨‍💻 Credits & License
-
-This project is open-source and available under the MIT License.
-Maintained by **FaserF**.
+MIT License. Maintained by **FaserF**.

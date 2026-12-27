@@ -1,33 +1,7 @@
-# Cevlon TV OS Add-on
+# Changelog
 
-- **Name:** Cevlon TV OS
-- **Slug:** cevlon
-- **Version:** 0.1.0
-- **Architecture:** amd64
+## 0.1.0
 
-## Features
-
-- Ultra-minimal Wayland HDMI TV OS launcher
-- Intel VA-API acceleration
-- PipeWire audio
-- Companion remote integration
-- Auto HA Supervisor link
-
-## Configuration Options
-
-- **hub_url**: URL of the Companion hub
-- **hub_token**: Companion hub token
-- **preset**: Configuration preset (minimal_standalone, default, faserf_default)
-- **hdmi_only**: Force HDMI-only output
-- **max_heap_mb**: Maximum heap memory (128-4096 MB)
-- **companion_port**: Companion hub port (1-65535)
-- **language**: Language selection (auto, en, de)
-- **enable_oobe**: Enable OOBE flow
-
-## Dependencies
-
-- cage, wlr-randr, libmpv2, intel-media-va-driver, mesa-vulkan-drivers, alsa-utils, pipewire, wireplumber, bluez, avahi-daemon, jq, curl, fonts-dejavu-core
-
-## Changelog
-
-- **0.1.0**: Initial release
+- Unify legacy `media-hub` (Cevlon Hub Web PWA, Telegram Mini App, Ingress `:8198`) and Wayland HDMI TV OS (`cevlon-launcher.deb`, Companion `:8765`) into a single stable `cevlon` add-on based on `ghcr.io/faserf/cevlon-hub:0.9.0`.
+- Add `enable_hub` and `enable_tv_os` toggles, full `media-hub` options/schema compatibility, and `USER root` supervisor entrypoint with clean `SIGTERM`/`SIGINT` handling.
+- Fix documentation label URL typo in `Dockerfile` and graduate add-on out of `experimental`.

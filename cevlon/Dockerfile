@@ -1,16 +1,22 @@
-FROM debian:trixie-slim
+ARG BUILD_FROM=ghcr.io/faserf/cevlon-hub:0.9.0
+FROM ${BUILD_FROM}
+USER root
 
 ARG BUILD_DATE=""
-ARG CEVLON_VERSION="0.8.9"
+ARG CEVLON_VERSION="0.9.0"
 ARG LOCAL_DEB=""
-ARG CEVLON_REPO="FaserF/cevlon"
+ARG CEVLON_REPO="FaserF/Cevlon"
 
 ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8 \
     TERM=xterm-256color \
     SKIKO_RENDER_API=OPENGL \
-    LIBVA_DRIVER_NAME=iHD
+    LIBVA_DRIVER_NAME=iHD \
+    HUB_HOST=0.0.0.0 \
+    HUB_PORT=8198 \
+    HUB_STATIC_DIR=/srv/web/dist \
+    DATA_DIR=/data
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     cage \
@@ -55,12 +61,12 @@ COPY icon.png /usr/share/cevlon/icon.png
 ENTRYPOINT ["/run.sh"]
 
 # Labels
-LABEL org.opencontainers.image.title="Cevlon TV OS"
-LABEL org.opencontainers.image.description="Ultra-minimal Wayland HDMI TV OS launcher reusing the canonical cevlon-launcher.deb package with Intel VA-API, PipeWire audio, Companion :8765 remote, and auto HA Supervisor link."
+LABEL org.opencontainers.image.title="Cevlon"
+LABEL org.opencontainers.image.description="Unified Cevlon Hub (Web PWA, Telegram Mini App, Media Hub, Ingress :8198) and optional Wayland HDMI TV OS launcher (Companion :8765)."
 LABEL org.opencontainers.image.vendor="FaserF's Home Assistant Apps"
 LABEL org.opencontainers.image.authors="FaserF <https://github.com/FaserF>"
 LABEL org.opencontainers.image.licenses="MIT"
 LABEL org.opencontainers.image.url="https://github.com/FaserF/hassio-addons/tree/master/cevlon"
 LABEL org.opencontainers.image.source="https://github.com/FaserF/hassio-addons/tree/master/cevlon"
-LABEL org.opencontainers.image.documentation="https://github.com/FaserF/hassio-addons/tree/master/cevlon/blob/master/cevlon/README.md"
+LABEL org.opencontainers.image.documentation="https://github.com/FaserF/hassio-addons/blob/master/cevlon/README.md"
 LABEL org.opencontainers.image.created="${BUILD_DATE}"
