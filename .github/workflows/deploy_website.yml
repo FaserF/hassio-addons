@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   website:
-    uses: FaserF/repo-template/.github/workflows/reusable-website.yml@main
+    uses: FaserF/repo-template/.github/workflows/reusable-website.yml@v12
     with:
       deploy_target: github-pages
       config_path: .website.yml

@@ -8,7 +8,6 @@ on:
       - "*/config.yml"
   workflow_dispatch:
 
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -23,14 +22,17 @@ jobs:
     steps:
       - name: Trigger catalog refresh on FaserF/fabiseitz.de
         env:
-          DISPATCH_TOKEN: ${{ secrets.GH_PAT || secrets.FLEET_DISPATCH_TOKEN || '' }}
+          GH_TOKEN: ${{ secrets.GH_PAT || secrets.FLEET_DISPATCH_TOKEN || '' }}
         run: |
-          if [ -z "$DISPATCH_TOKEN" ]; then
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then
             echo "No cross-repo dispatch token configured; fabiseitz.de will refresh via daily cron."
             exit 0
           fi
-          curl -fsSL -X POST \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer $DISPATCH_TOKEN" \
-            https://api.github.com/repos/FaserF/fabiseitz.de/dispatches \
-            -d '{"event_type":"ha-catalog-update","client_payload":{"source":"hassio-addons"}}'
+          mkdir -p /tmp/tpl
+          curl -fsSL "https://raw.githubusercontent.com/FaserF/repo-template/v12/scripts/fetch_template_scripts.sh" -o /tmp/fetch_tpl.sh
+          bash /tmp/fetch_tpl.sh v12 /tmp/tpl scripts/github_api.py scripts/ci_github_ops.py
+          python3 /tmp/tpl/scripts/ci_github_ops.py dispatch-repo \
+            --repo FaserF/fabiseitz.de \
+            --event-type ha-catalog-update \
+            --payload '{"source":"hassio-addons"}'
