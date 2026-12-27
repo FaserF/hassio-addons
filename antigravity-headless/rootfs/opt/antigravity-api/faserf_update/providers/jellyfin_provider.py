@@ -97,7 +97,9 @@ class JellyfinUpdateProvider:
         self._on_item_update = on_item_update
         self._github_release_url = github_release_url
         self._skipped_versions: dict[str, str] = {}
-        self.categories = [UpdateCategoryMeta(id=CATEGORY_JELLYFIN, label="Jellyfin", icon_key="jellyfin", sort_order=85)]
+        self.categories = [
+            UpdateCategoryMeta(id=CATEGORY_JELLYFIN, label="Jellyfin", icon_key="jellyfin", sort_order=85)
+        ]
 
     def capabilities(self) -> UpdateProviderCapabilities:
         return UpdateProviderCapabilities(
@@ -129,7 +131,9 @@ class JellyfinUpdateProvider:
             )
         return out
 
-    def _find_server(self, cfg: JellyfinUpdateProviderConfig, *, server_id: str = "", server_url: str = "") -> JellyfinServerConfig | None:
+    def _find_server(
+        self, cfg: JellyfinUpdateProviderConfig, *, server_id: str = "", server_url: str = ""
+    ) -> JellyfinServerConfig | None:
         servers = self._dedup_servers(cfg)
         if server_id:
             if hit := next((s for s in servers if s.server_id == server_id), None):
@@ -140,7 +144,8 @@ class JellyfinUpdateProvider:
     @staticmethod
     def _is_excluded(name: str, plugin_id: str, globs: list[str]) -> bool:
         return any(
-            (clean := pat.strip().lower()) and (fnmatch.fnmatch(name.lower(), clean) or fnmatch.fnmatch(plugin_id.lower(), clean))
+            (clean := pat.strip().lower())
+            and (fnmatch.fnmatch(name.lower(), clean) or fnmatch.fnmatch(plugin_id.lower(), clean))
             for pat in globs
         )
 
@@ -355,10 +360,14 @@ class JellyfinUpdateProvider:
     async def _restart_server(self, session: aiohttp.ClientSession, server: JellyfinServerConfig) -> UpdateActionResult:
         try:
             async with session.post(
-                f"{server.url}/System/Restart", headers=_auth_headers(server.api_key), timeout=aiohttp.ClientTimeout(total=15)
+                f"{server.url}/System/Restart",
+                headers=_auth_headers(server.api_key),
+                timeout=aiohttp.ClientTimeout(total=15),
             ) as resp:
                 if 200 <= resp.status < 300:
-                    return UpdateActionResult(ok=True, message=f"Restart requested for {server.name}", data={"restarted": True})
+                    return UpdateActionResult(
+                        ok=True, message=f"Restart requested for {server.name}", data={"restarted": True}
+                    )
                 return UpdateActionResult(ok=False, error=f"Jellyfin restart failed (HTTP {resp.status})")
         except (aiohttp.ClientError, TimeoutError) as exc:
             return UpdateActionResult(ok=False, error=str(exc))
@@ -370,13 +379,22 @@ class JellyfinUpdateProvider:
         if item.kind == "jellyfin_server":
             return UpdateActionResult(ok=False, error="Jellyfin server updates must be applied on the host/container")
         cfg = self._config_provider()
-        server = self._find_server(cfg, server_id=item.metadata.get("server_id", ""), server_url=item.metadata.get("server_url", ""))
+        server = self._find_server(
+            cfg, server_id=item.metadata.get("server_id", ""), server_url=item.metadata.get("server_url", "")
+        )
         if server is None:
             return UpdateActionResult(ok=False, error="Jellyfin server configuration not found")
         plugin_name = item.metadata.get("plugin_name") or item.package_name or item.title
         target_ver = (version or item.latest_version).strip()
         repo_url = item.metadata.get("repository_url") or item.source_ref
-        query = [p for p in (f"version={quote(target_ver, safe='')}" if target_ver else "", f"repositoryUrl={quote(repo_url, safe='')}" if repo_url else "") if p]
+        query = [
+            p
+            for p in (
+                f"version={quote(target_ver, safe='')}" if target_ver else "",
+                f"repositoryUrl={quote(repo_url, safe='')}" if repo_url else "",
+            )
+            if p
+        ]
         qs = f"?{'&'.join(query)}" if query else ""
         session = self._session_factory()
         try:
@@ -413,7 +431,11 @@ class JellyfinUpdateProvider:
     async def clear_skip(self, item: ManagedUpdateItem) -> UpdateActionResult:
         self._skipped_versions.pop(item.id, None)
         item.skipped_version = ""
-        if item.latest_version and item.installed_version and _safe_compare(item.latest_version, item.installed_version) > 0:
+        if (
+            item.latest_version
+            and item.installed_version
+            and _safe_compare(item.latest_version, item.installed_version) > 0
+        ):
             item.has_update = True
             if item.phase == "IDLE":
                 item.phase = "AVAILABLE"
@@ -426,7 +448,9 @@ class JellyfinUpdateProvider:
 
     async def refresh_item(self, item: ManagedUpdateItem) -> ManagedUpdateItem | None:
         cfg = self._config_provider()
-        server = self._find_server(cfg, server_id=item.metadata.get("server_id", ""), server_url=item.metadata.get("server_url", ""))
+        server = self._find_server(
+            cfg, server_id=item.metadata.get("server_id", ""), server_url=item.metadata.get("server_url", "")
+        )
         if server is None:
             return None
         session = self._session_factory()
@@ -441,7 +465,9 @@ class JellyfinUpdateProvider:
         if action_id != "restart_server":
             return UpdateActionResult(ok=False, error=f"Unsupported action: {action_id}")
         p = params or {}
-        server = self._find_server(self._config_provider(), server_id=str(p.get("server_id") or ""), server_url=str(p.get("server_url") or ""))
+        server = self._find_server(
+            self._config_provider(), server_id=str(p.get("server_id") or ""), server_url=str(p.get("server_url") or "")
+        )
         if server is None:
             return UpdateActionResult(ok=False, error="Jellyfin server not found")
         return await self._restart_server(self._session_factory(), server)

@@ -113,20 +113,13 @@ def format_source_breakdown(updates_or_counts: Iterable[Mapping[str, Any]] | Map
         counts = {k: int(updates_or_counts.get(k) or 0) for k in SOURCE_ORDER}
     else:
         counts = count_by_source(updates_or_counts)
-    parts = [
-        f"{SOURCE_LABELS_SHORT[key]} {counts[key]}"
-        for key in SOURCE_ORDER
-        if counts.get(key, 0) > 0
-    ]
+    parts = [f"{SOURCE_LABELS_SHORT[key]} {counts[key]}" for key in SOURCE_ORDER if counts.get(key, 0) > 0]
     return " · ".join(parts)
 
 
 def compute_system_fingerprint(updates: Iterable[Mapping[str, Any]]) -> str:
     """Return a stable 6-char SHA-256 fingerprint for an update set."""
-    tokens = sorted(
-        f"{u.get('source', '')}:{u.get('name', '')}:{u.get('latest', '')}"
-        for u in updates
-    )
+    tokens = sorted(f"{u.get('source', '')}:{u.get('name', '')}:{u.get('latest', '')}" for u in updates)
     if not tokens:
         return ""
     return hashlib.sha256("\n".join(tokens).encode("utf-8")).hexdigest()[:6]
@@ -191,8 +184,7 @@ def _render_source_details(
     for is_maj, _, item in enriched[:max_rows]:
         note = "⚠ major" if is_maj else ""
         lines.append(
-            f"| `{item.get('name', '?')}` | `{item.get('current', '?')}` "
-            f"| `{item.get('latest', '?')}` | {note} |"
+            f"| `{item.get('name', '?')}` | `{item.get('current', '?')}` | `{item.get('latest', '?')}` | {note} |"
         )
     if len(enriched) > max_rows:
         lines.append(f"| _… and {len(enriched) - max_rows} more_ | — | — | — |")
@@ -210,9 +202,7 @@ def render_system_changelog_markdown(
     include_advisory: bool = False,
 ) -> str:
     """Build compact, collapsible Markdown changelog grouped by package source."""
-    actionable, advisory = split_actionable_and_advisory(
-        updates, include_advisory=include_advisory
-    )
+    actionable, advisory = split_actionable_and_advisory(updates, include_advisory=include_advisory)
     short_os = shorten_os_name(os_name)
     warn_list = [w.strip() for w in (warnings or []) if str(w).strip()]
 
@@ -225,15 +215,11 @@ def render_system_changelog_markdown(
         return body
 
     all_major = sum(
-        1
-        for u in (*actionable, *advisory)
-        if is_major_bump(str(u.get("current") or ""), str(u.get("latest") or ""))
+        1 for u in (*actionable, *advisory) if is_major_bump(str(u.get("current") or ""), str(u.get("latest") or ""))
     )
     summary_parts = []
     if actionable:
-        summary_parts.append(
-            f"**{len(actionable)} actionable** ({format_source_breakdown(actionable)})"
-        )
+        summary_parts.append(f"**{len(actionable)} actionable** ({format_source_breakdown(actionable)})")
     else:
         summary_parts.append("**0 actionable**")
     if advisory:
@@ -241,25 +227,15 @@ def render_system_changelog_markdown(
     if all_major > 0:
         summary_parts.append(f"⚠ {all_major} major")
 
-    sections: list[str] = [
-        f"### System Updates ({os_name or short_os})\n\n" + " · ".join(summary_parts)
-    ]
+    sections: list[str] = [f"### System Updates ({os_name or short_os})\n\n" + " · ".join(summary_parts)]
     for src_key in SOURCE_ORDER:
         act_items = [u for u in actionable if str(u.get("source") or "").lower() == src_key]
         if act_items:
-            sections.append(
-                _render_source_details(
-                    src_key, act_items, advisory=False, max_rows=max_rows_per_source
-                )
-            )
+            sections.append(_render_source_details(src_key, act_items, advisory=False, max_rows=max_rows_per_source))
     for src_key in SOURCE_ORDER:
         adv_items = [u for u in advisory if str(u.get("source") or "").lower() == src_key]
         if adv_items:
-            sections.append(
-                _render_source_details(
-                    src_key, adv_items, advisory=True, max_rows=max_rows_per_source
-                )
-            )
+            sections.append(_render_source_details(src_key, adv_items, advisory=True, max_rows=max_rows_per_source))
     if warn_list:
         sections.append(
             "<details><summary>Notes ({})</summary>\n\n{}\n\n</details>".format(

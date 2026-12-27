@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-27T14:30:16.793811",
+  "timestamp": "2026-12-27T15:51:16.736049",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -1195,6 +1195,38 @@
       "token_inspector.py",
       "tos_log_watcher.py",
       "webhook_dispatcher.py"
+    ],
+    "antigravity-headless/rootfs/opt/antigravity-api/faserf_update": [
+      "__init__.py",
+      "assets.py",
+      "atom.py",
+      "cache.py",
+      "changelog.py",
+      "channel.py",
+      "desktop.py",
+      "download.py",
+      "gh_cli.py",
+      "github_api.py",
+      "github_release_sync.py",
+      "http_cache.py",
+      "http_client.py",
+      "install_fs.py",
+      "mcp_core.py",
+      "models.py",
+      "plugin_spi.py",
+      "rate_limit.py",
+      "source.py",
+      "system_updates.py",
+      "transport.py",
+      "version.py"
+    ],
+    "antigravity-headless/rootfs/opt/antigravity-api/faserf_update/providers": [
+      "__init__.py",
+      "github_provider.py",
+      "ha_provider.py",
+      "jellyfin_provider.py",
+      "os_provider.py",
+      "plugins_provider.py"
     ],
     "antigravity-headless/rootfs/opt/antigravity-api/routers": [
       "__init__.py",

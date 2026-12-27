@@ -109,9 +109,7 @@ def _hydrate_state(raw: dict[str, Any]) -> dict[str, Any]:
     include_pip = _include_pip_actionable()
     actionable, advisory = split_actionable_and_advisory(all_updates, include_advisory=include_pip)
     fp = compute_fingerprint(actionable)
-    inst_lbl, lat_lbl = format_system_version_labels(
-        os_name, actionable, fingerprint=fp, advisory_count=len(advisory)
-    )
+    inst_lbl, lat_lbl = format_system_version_labels(os_name, actionable, fingerprint=fp, advisory_count=len(advisory))
     state["os_name"] = os_name
     state["os_short"] = shorten_os_name(os_name)
     state["updates"] = actionable
@@ -352,9 +350,7 @@ def check_os_updates(*, force: bool = False, ttl_seconds: float = DEFAULT_CHECK_
             "sources": _count_by_source(actionable),
             "advisory_sources": _count_by_source(advisory),
             "warnings": warnings,
-            "changelog_md": build_changelog_markdown(
-                raw_updates, warnings, os_name, include_advisory=include_pip
-            ),
+            "changelog_md": build_changelog_markdown(raw_updates, warnings, os_name, include_advisory=include_pip),
             "last_install": prev.get("last_install") or _default_state()["last_install"],
         }
         _write_json_atomic(_cache_path(), state)

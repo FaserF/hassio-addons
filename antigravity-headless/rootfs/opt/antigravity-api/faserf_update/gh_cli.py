@@ -36,9 +36,7 @@ class GhCliError(RuntimeError):
         self.args_list = args
         self.returncode = returncode
         self.stderr = stderr
-        super().__init__(
-            f"gh {' '.join(args)} failed (exit {returncode}): {stderr.strip()}"
-        )
+        super().__init__(f"gh {' '.join(args)} failed (exit {returncode}): {stderr.strip()}")
 
 
 @dataclass(frozen=True)
@@ -76,9 +74,7 @@ def run_gh(
     )
     if check and proc.returncode != 0:
         raise GhCliError(args, proc.returncode, proc.stderr)
-    return GhCommandResult(
-        returncode=proc.returncode, stdout=proc.stdout, stderr=proc.stderr
-    )
+    return GhCommandResult(returncode=proc.returncode, stdout=proc.stdout, stderr=proc.stderr)
 
 
 def run_gh_json(

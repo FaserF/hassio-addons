@@ -45,9 +45,7 @@ class ResilientApiClient:
         session: aiohttp.ClientSession | None = None,
     ) -> None:
         if not user_agent or not user_agent.strip():
-            raise ValueError(
-                "user_agent must be non-empty (mandatory for API compliance)"
-            )
+            raise ValueError("user_agent must be non-empty (mandatory for API compliance)")
         self.user_agent = user_agent.strip()
         self.cache = cache or ConditionalHttpCache()
         self.guard = guard or RateLimitGuard()
@@ -62,24 +60,16 @@ class ResilientApiClient:
         if self._session is None or self._session.closed:
             import aiohttp
 
-            self._session = aiohttp.ClientSession(
-                timeout=aiohttp.ClientTimeout(total=self.timeout_s)
-            )
+            self._session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=self.timeout_s))
             self._owns_session = True
         return self._session
 
     async def close(self) -> None:
-        if (
-            self._owns_session
-            and self._session is not None
-            and not self._session.closed
-        ):
+        if self._owns_session and self._session is not None and not self._session.closed:
             await self._session.close()
         self.cache.close()
 
-    def _build_headers(
-        self, extra: dict[str, str] | None, cached: CachedResponse | None
-    ) -> dict[str, str]:
+    def _build_headers(self, extra: dict[str, str] | None, cached: CachedResponse | None) -> dict[str, str]:
         headers = {
             "User-Agent": self.user_agent,
             "Accept": "application/json",
@@ -113,12 +103,7 @@ class ResilientApiClient:
         key = self.cache.build_key(upper, url, params, scope=cache_scope)
         cached = self.cache.get(key) if is_cacheable else None
 
-        if (
-            is_cacheable
-            and cached is not None
-            and cached.is_fresh
-            and not force_refresh
-        ):
+        if is_cacheable and cached is not None and cached.is_fresh and not force_refresh:
             return cached
 
         if is_cacheable and key in self._inflight:
@@ -173,18 +158,14 @@ class ResilientApiClient:
                 wait = self.guard.check_allowed(host)
             except CircuitOpenError:
                 if cached is not None:
-                    logger.warning(
-                        "Serving stale cache for %s while circuit is open", host
-                    )
+                    logger.warning("Serving stale cache for %s while circuit is open", host)
                     return cached
                 raise
             if wait > 0:
                 await asyncio.sleep(wait)
             self.guard.mark_sent(host)
 
-            async with session.request(
-                method, url, params=params, headers=req_headers, json=body
-            ) as resp:
+            async with session.request(method, url, params=params, headers=req_headers, json=body) as resp:
                 resp_headers = {k.lower(): v for k, v in resp.headers.items()}
                 backoff = self.guard.record_response(host, resp.status, resp_headers)
                 if resp.status == 304 and cached is not None:
@@ -193,9 +174,7 @@ class ResilientApiClient:
                 text = await resp.text()
                 if 200 <= resp.status < 300:
                     if method in ("GET", "HEAD"):
-                        return self.cache.put(
-                            cache_key, url, resp.status, text, resp_headers, ttl_s=ttl_s
-                        )
+                        return self.cache.put(cache_key, url, resp.status, text, resp_headers, ttl_s=ttl_s)
                     return CachedResponse(
                         cache_key,
                         url,
@@ -207,9 +186,7 @@ class ResilientApiClient:
                         0.0,
                         0.0,
                     )
-                retryable = resp.status in (429, 502, 503, 504) or (
-                    resp.status == 403 and backoff > 0
-                )
+                retryable = resp.status in (429, 502, 503, 504) or (resp.status == 403 and backoff > 0)
                 if retryable and attempt < self.max_retries:
                     delay = backoff if backoff > 0 else min(30.0, (2.0**attempt) * 0.75)
                     logger.debug(

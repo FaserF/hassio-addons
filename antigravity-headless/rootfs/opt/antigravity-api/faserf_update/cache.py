@@ -37,9 +37,7 @@ class RepoCacheEntry:
             else "api"
         )
         raw_releases = data.get("releases") or []
-        releases = [
-            ReleaseInfo.from_dict(r) for r in raw_releases if isinstance(r, dict)
-        ]
+        releases = [ReleaseInfo.from_dict(r) for r in raw_releases if isinstance(r, dict)]
         last_err = data.get("last_error")
         return cls(
             etag=str(data.get("etag") or ""),
@@ -66,9 +64,7 @@ class RepoCacheEntry:
 class UpdateCacheStore:
     """Thread-safe JSON file cache written atomically via temp file + os.replace."""
 
-    def __init__(
-        self, cache_path: str | Path | None = None, *, lazy: bool = True
-    ) -> None:
+    def __init__(self, cache_path: str | Path | None = None, *, lazy: bool = True) -> None:
         self.cache_path = Path(cache_path) if cache_path is not None else None
         self._lock = threading.Lock()
         self._repos: dict[str, RepoCacheEntry] = {}
@@ -93,19 +89,13 @@ class UpdateCacheStore:
         try:
             raw = json.loads(self.cache_path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
-            _LOGGER.debug(
-                "Ignoring unreadable update cache %s: %s", self.cache_path, exc
-            )
+            _LOGGER.debug("Ignoring unreadable update cache %s: %s", self.cache_path, exc)
             return
         if not isinstance(raw, dict):
             return
         repos_raw = raw.get("repos")
         if isinstance(repos_raw, dict):
-            self._repos = {
-                str(k): RepoCacheEntry.from_dict(v)
-                for k, v in repos_raw.items()
-                if isinstance(v, dict)
-            }
+            self._repos = {str(k): RepoCacheEntry.from_dict(v) for k, v in repos_raw.items() if isinstance(v, dict)}
 
     def _save_locked(self) -> None:
         if self.cache_path is None:

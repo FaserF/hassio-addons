@@ -47,11 +47,7 @@ class AiohttpTransport:
             timeout=aiohttp.ClientTimeout(total=timeout_seconds),
         ) as resp:
             hdrs = {k.lower(): str(v) for k, v in resp.headers.items()}
-            text = (
-                ""
-                if resp.status == 304
-                else await resp.text(encoding="utf-8", errors="replace")
-            )
+            text = "" if resp.status == 304 else await resp.text(encoding="utf-8", errors="replace")
             return HttpResponse(status=resp.status, headers=hdrs, text=text)
 
 

@@ -239,9 +239,7 @@ class UpdateChecker:
             patterns=asset_patterns,
         )
         if sel.asset is not None and sel.sha256 is None and sel.checksum_url:
-            resp = await self._fetch_with_single_retry(
-                sel.checksum_url, self._headers()
-            )
+            resp = await self._fetch_with_single_retry(sel.checksum_url, self._headers())
             if resp is not None and resp.status == 200 and resp.text:
                 sel = select_asset(
                     result.target,
@@ -253,9 +251,7 @@ class UpdateChecker:
         result.sha256 = sel.sha256
         return result
 
-    async def _fetch_with_single_retry(
-        self, url: str, headers: dict[str, str]
-    ) -> HttpResponse | None:
+    async def _fetch_with_single_retry(self, url: str, headers: dict[str, str]) -> HttpResponse | None:
         for attempt in range(2):
             try:
                 resp = await self._transport.get(url, headers, self._timeout)
@@ -264,9 +260,7 @@ class UpdateChecker:
                     continue
                 return resp
             except Exception as exc:  # noqa: BLE001
-                _LOGGER.debug(
-                    "HTTP error fetching %s (attempt %d): %s", url, attempt, exc
-                )
+                _LOGGER.debug("HTTP error fetching %s (attempt %d): %s", url, attempt, exc)
                 if attempt == 0:
                     await asyncio.sleep(random.uniform(0.5, 2.0))
         return None
@@ -378,11 +372,7 @@ class UpdateChecker:
             try:
                 raw_data: Any = json.loads(resp.text)
                 if isinstance(raw_data, list):
-                    releases = [
-                        ReleaseInfo.from_dict(item)
-                        for item in raw_data
-                        if isinstance(item, dict)
-                    ]
+                    releases = [ReleaseInfo.from_dict(item) for item in raw_data if isinstance(item, dict)]
                     new_etag = resp.headers.get("etag") or entry.etag
                     entry = RepoCacheEntry(
                         etag=new_etag,
@@ -410,9 +400,7 @@ class UpdateChecker:
                         asset_patterns=asset_patterns,
                     )
             except ValueError as exc:
-                _LOGGER.debug(
-                    "Invalid JSON from GitHub API for %s: %s", owner_repo, exc
-                )
+                _LOGGER.debug("Invalid JSON from GitHub API for %s: %s", owner_repo, exc)
 
         # Compute backoff WITHOUT overwriting last known good releases/etag
         if resp is not None and _is_rate_limited(resp.status, resp.headers):
@@ -429,9 +417,7 @@ class UpdateChecker:
         if fb is not None:
             fb_releases, fb_source = fb
             if not (
-                entry.releases
-                and any(r.assets for r in entry.releases)
-                and not any(r.assets for r in fb_releases)
+                entry.releases and any(r.assets for r in entry.releases) and not any(r.assets for r in fb_releases)
             ):
                 entry.releases = fb_releases
                 entry.source = fb_source  # type: ignore[assignment]

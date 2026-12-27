@@ -83,11 +83,7 @@ class GitHubReleaseUpdateProvider:
                 supports_remote_trigger=False,
                 supports_release_notes=True,
                 origin=self.origin,
-                error=str(
-                    getattr(result, "error_reason", None)
-                    or getattr(result, "error", None)
-                    or ""
-                ),
+                error=str(getattr(result, "error_reason", None) or getattr(result, "error", None) or ""),
                 updated_at_ms=int(time.time() * 1000),
             )
         ]

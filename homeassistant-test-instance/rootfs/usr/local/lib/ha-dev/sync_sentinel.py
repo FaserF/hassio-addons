@@ -193,7 +193,10 @@ def main(argv: list[str] | None = None) -> int:
         rclone_offload_enabled=_parse_bool(args.rclone_offload_enabled, False),
         local_source_dir=local_src,
     )
-    print(f"INFO: ha_sentinel bootstrap complete (installed={res['installed']}, created={res.get('created')}, entry_id={res.get('entry_id')})", flush=True)
+    print(
+        f"INFO: ha_sentinel bootstrap complete (installed={res['installed']}, created={res.get('created')}, entry_id={res.get('entry_id')})",
+        flush=True,
+    )
     return 0
 
 

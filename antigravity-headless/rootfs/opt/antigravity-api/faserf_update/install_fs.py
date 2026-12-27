@@ -56,9 +56,7 @@ def is_owned_integration(target_dir: Path, *, owner: str = "faserf") -> bool:
         return False
     owner_low = owner.lower()
     codeowners = data.get("codeowners") or []
-    if isinstance(codeowners, list) and any(
-        owner_low in str(item).lower() for item in codeowners
-    ):
+    if isinstance(codeowners, list) and any(owner_low in str(item).lower() for item in codeowners):
         return True
     docs = str(data.get("documentation") or "").lower()
     return f"github.com/{owner_low}/" in docs

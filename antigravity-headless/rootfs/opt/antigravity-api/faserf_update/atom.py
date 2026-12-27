@@ -36,18 +36,10 @@ def parse_releases_atom(xml_text: str) -> list[ReleaseInfo]:
 
     results: list[ReleaseInfo] = []
     for entry in root.findall("a:entry", _ATOM_NS):
-        entry_id = (
-            entry.findtext("a:id", default="", namespaces=_ATOM_NS) or ""
-        ).strip()
-        title = (
-            entry.findtext("a:title", default="", namespaces=_ATOM_NS) or ""
-        ).strip()
-        updated = (
-            entry.findtext("a:updated", default="", namespaces=_ATOM_NS) or ""
-        ).strip()
-        content = (
-            entry.findtext("a:content", default="", namespaces=_ATOM_NS) or ""
-        ).strip()
+        entry_id = (entry.findtext("a:id", default="", namespaces=_ATOM_NS) or "").strip()
+        title = (entry.findtext("a:title", default="", namespaces=_ATOM_NS) or "").strip()
+        updated = (entry.findtext("a:updated", default="", namespaces=_ATOM_NS) or "").strip()
+        content = (entry.findtext("a:content", default="", namespaces=_ATOM_NS) or "").strip()
         link_el = entry.find("a:link", _ATOM_NS)
         href = (link_el.attrib.get("href", "") if link_el is not None else "").strip()
 

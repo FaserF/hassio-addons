@@ -271,7 +271,13 @@ class HomeAssistantUpdateProvider:
 
     async def fetch_release_notes(self, item: ManagedUpdateItem) -> str | None:
         cfg = self._config_provider()
-        if cfg.fetch_full_release_notes and item.supports_release_notes and cfg.use_websocket and cfg.ha_url and cfg.ha_token:
+        if (
+            cfg.fetch_full_release_notes
+            and item.supports_release_notes
+            and cfg.use_websocket
+            and cfg.ha_url
+            and cfg.ha_token
+        ):
             ws_notes = await self._fetch_release_notes_ws(cfg, item.id)
             if ws_notes:
                 return ws_notes

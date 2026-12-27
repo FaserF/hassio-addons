@@ -29,9 +29,7 @@ class GitHubResponse:
     auth_source: str = "anonymous"
 
     @classmethod
-    def from_http(
-        cls, resp: HttpResponse, *, auth_source: str = "anonymous"
-    ) -> GitHubResponse:
+    def from_http(cls, resp: HttpResponse, *, auth_source: str = "anonymous") -> GitHubResponse:
         return cls(
             status=resp.status,
             text=resp.text,
@@ -86,9 +84,7 @@ class GitHubApiClient:
     def has_local_token(self) -> bool:
         return self._github_token is not None
 
-    def _base_headers(
-        self, etag: str = "", extra_headers: dict[str, str] | None = None
-    ) -> dict[str, str]:
+    def _base_headers(self, etag: str = "", extra_headers: dict[str, str] | None = None) -> dict[str, str]:
         headers: dict[str, str] = {
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": GITHUB_API_VERSION,
@@ -130,9 +126,7 @@ class GitHubApiClient:
             except Exception as exc:  # noqa: BLE001 — gracefully fall back to anonymous
                 _LOGGER.debug("HA Sentinel proxy failed for %s: %s", path, exc)
                 proxy_resp = None
-            if proxy_resp is not None and not _should_fallback_from_sentinel(
-                proxy_resp
-            ):
+            if proxy_resp is not None and not _should_fallback_from_sentinel(proxy_resp):
                 proxy_resp.auth_source = "ha_sentinel"
                 return proxy_resp
 

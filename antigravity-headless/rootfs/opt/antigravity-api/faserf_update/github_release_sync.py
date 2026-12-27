@@ -141,9 +141,7 @@ def fetch_latest_tag_sync(
                 etag = str(resp.headers.get("ETag") or cached_etag)
                 tag = str(data.get("tag_name") or "").strip().lstrip("vV")
                 if tag:
-                    return ReleaseLookupResult(
-                        tag=tag, source="rest", etag=etag, rate_limit_until=0.0
-                    )
+                    return ReleaseLookupResult(tag=tag, source="rest", etag=etag, rate_limit_until=0.0)
         except urllib.error.HTTPError as exc:
             if exc.code == 304:
                 return ReleaseLookupResult(
@@ -163,17 +161,11 @@ def fetch_latest_tag_sync(
 
     gh_tag = _fetch_via_gh_cli(repo, run_fn=run_fn, which_fn=which_fn, timeout=timeout)
     if gh_tag:
-        return ReleaseLookupResult(
-            tag=gh_tag, source="gh", etag=cached_etag, rate_limit_until=new_rl_until
-        )
+        return ReleaseLookupResult(tag=gh_tag, source="gh", etag=cached_etag, rate_limit_until=new_rl_until)
 
-    atom_tag = _fetch_via_atom(
-        repo, urlopen_fn=urlopen_fn, user_agent=user_agent, timeout=timeout
-    )
+    atom_tag = _fetch_via_atom(repo, urlopen_fn=urlopen_fn, user_agent=user_agent, timeout=timeout)
     if atom_tag:
-        return ReleaseLookupResult(
-            tag=atom_tag, source="atom", etag=cached_etag, rate_limit_until=new_rl_until
-        )
+        return ReleaseLookupResult(tag=atom_tag, source="atom", etag=cached_etag, rate_limit_until=new_rl_until)
 
     if clean_cached:
         return ReleaseLookupResult(

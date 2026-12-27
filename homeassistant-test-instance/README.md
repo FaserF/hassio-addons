@@ -26,6 +26,7 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 ### Options
 
 ```yaml
+auto_install_sentinel: true
 copy_host_data: false
 custom_db_url: ''
 custom_integrations: []
@@ -49,7 +50,6 @@ disable_integrations:
   - cloudflare_advanced
   - hermes
   - hermes_agent
-  - ha_sentinel
   - webauthn_mfa
 disable_password_auth: false
 enable_automations: false
@@ -69,6 +69,13 @@ mariadb_database: homeassistant_dev
 mariadb_password: ''
 mariadb_username: ''
 preserve_dev_auth: true
+sentinel_issue_reporting_dry_run: true
+sentinel_notify_services: []
+sentinel_rclone_offload_enabled: false
+sentinel_ref: latest
+sentinel_update_manager_dry_run: false
+sentinel_update_manager_enabled: true
+sentinel_update_manager_preset: smart_autonomous
 sync_max_age_hours: 24
 sync_mode: 'off'
 sync_schedule: 0 3 * * *

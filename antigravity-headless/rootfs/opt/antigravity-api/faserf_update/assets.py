@@ -90,16 +90,10 @@ def select_asset(
                 continue
             if not _matches_qualifier(low, arch):
                 continue
-            score = sum(
-                1
-                for q in (abi, flavor, os_name, arch)
-                if q and q.strip().lower() in low
-            )
+            score = sum(1 for q in (abi, flavor, os_name, arch) if q and q.strip().lower() in low)
             candidates.append((score, item))
         if candidates:
-            candidates.sort(
-                key=lambda pair: (-pair[0], len(pair[1].name), pair[1].name)
-            )
+            candidates.sort(key=lambda pair: (-pair[0], len(pair[1].name), pair[1].name))
             chosen = candidates[0][1]
 
     if chosen is None:

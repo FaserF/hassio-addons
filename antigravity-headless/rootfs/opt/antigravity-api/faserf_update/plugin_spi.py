@@ -287,7 +287,9 @@ class UpdateEngine:
         for item in self.all_items():
             cats.setdefault(
                 item.category,
-                UpdateCategoryMeta(id=item.category, label=item.category_label or default_category_label(item.category)),
+                UpdateCategoryMeta(
+                    id=item.category, label=item.category_label or default_category_label(item.category)
+                ),
             )
         return sorted(cats.values(), key=lambda c: (c.sort_order, c.label.lower()))
 

@@ -43,9 +43,7 @@ def releases_from_changelog(
     for ver, (date_str, body) in sections.items():
         tag = f"v{ver}"
         published = f"{date_str}T00:00:00Z" if date_str else ""
-        html_url = (
-            f"https://github.com/{owner_repo}/releases/tag/{tag}" if owner_repo else ""
-        )
+        html_url = f"https://github.com/{owner_repo}/releases/tag/{tag}" if owner_repo else ""
         releases.append(
             ReleaseInfo(
                 tag_name=tag,

@@ -110,11 +110,7 @@ async def async_download_verified(
             mode = "wb"
             downloaded = 0
         content_len = int(resp.headers.get("Content-Length") or 0)
-        total = (
-            (downloaded + content_len)
-            if resp.status == 206
-            else (content_len or expected_size)
-        )
+        total = (downloaded + content_len) if resp.status == 206 else (content_len or expected_size)
         if total > max_bytes:
             raise ValueError(f"Download size {total} exceeds limit {max_bytes}")
 
@@ -131,9 +127,7 @@ async def async_download_verified(
                     await asyncio.to_thread(part.unlink, True)
                     raise ValueError(f"Download exceeded limit {max_bytes}")
                 now = time.monotonic()
-                if on_progress and (
-                    now - last_emit >= 0.1 or (total and downloaded >= total)
-                ):
+                if on_progress and (now - last_emit >= 0.1 or (total and downloaded >= total)):
                     last_emit = now
                     elapsed = max(0.001, now - started)
                     pct = min(100, int((downloaded * 100) / total)) if total > 0 else 0

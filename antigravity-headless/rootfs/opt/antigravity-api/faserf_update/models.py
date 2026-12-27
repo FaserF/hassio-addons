@@ -66,11 +66,7 @@ class ReleaseInfo:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> ReleaseInfo:
         raw_assets = data.get("assets") or []
-        assets = [
-            ReleaseAsset.from_dict(item)
-            for item in raw_assets
-            if isinstance(item, dict)
-        ]
+        assets = [ReleaseAsset.from_dict(item) for item in raw_assets if isinstance(item, dict)]
         tag = str(data.get("tag_name") or "").strip()
         return cls(
             tag_name=tag,
