@@ -113,13 +113,16 @@ def run_install_os_updates(
     find_venv_pip_fn: Callable[[], Path | None],
     urlopen_fn: Callable[..., Any],
     refresh_fn: Callable[..., dict[str, Any]],
+    include_advisory: bool = False,
 ) -> dict[str, Any]:
-    """Execute upgrades for pending APT, pip venv, npm global, and CLI tool updates."""
+    """Execute upgrades for pending APT, npm global, CLI tool (and optional advisory pip) updates."""
     upgraded: list[str] = []
     errors: list[str] = []
     restarted: list[str] = []
 
     pending = list(current.get("updates") or [])
+    if include_advisory:
+        pending.extend(list(current.get("advisory_updates") or []))
     prefix = _sudo_prefix()
     env = {**os.environ, "DEBIAN_FRONTEND": "noninteractive", "LC_ALL": "C"}
 

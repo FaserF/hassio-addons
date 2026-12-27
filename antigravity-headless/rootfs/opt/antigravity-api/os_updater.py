@@ -14,6 +14,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from faserf_update.github_release_sync import fetch_latest_tag_sync
 from os_updater_format import (
     _APT_LINE_RE,
     _CLI_TOOLS,
@@ -34,7 +35,10 @@ from os_updater_format import (
     _write_json_atomic,
     build_changelog_markdown,
     compute_fingerprint,
+    format_system_version_labels,
     format_version_label,
+    shorten_os_name,
+    split_actionable_and_advisory,
 )
 from os_updater_install import (
     _download_atomic_binary,
@@ -87,21 +91,46 @@ _LOCK = threading.Lock()
 _INSTALL_IN_PROGRESS = False
 
 
-def load_cached_os_updates() -> dict[str, Any]:
-    """Read persisted OS update cache without executing package commands."""
-    raw = _read_json(_cache_path())
+def _include_pip_actionable() -> bool:
+    return os.environ.get("AGY_OS_UPDATE_INCLUDE_PIP", "").strip().lower() in ("1", "true", "yes")
+
+
+def _hydrate_state(raw: dict[str, Any]) -> dict[str, Any]:
     state = _default_state()
     if raw:
         state.update(raw)
-    updates = list(state.get("updates") or [])
-    state["pending_count"] = len(updates)
-    state["sources"] = _count_by_source(updates)
-    fp = compute_fingerprint(updates)
+    os_name = str(state.get("os_name") or _detect_os_name())
+    all_updates: list[dict[str, Any]] = []
+    for item in (*list(state.get("updates") or []), *list(state.get("advisory_updates") or [])):
+        if isinstance(item, dict):
+            key = (str(item.get("source") or ""), str(item.get("name") or ""))
+            if not any((str(x.get("source") or ""), str(x.get("name") or "")) == key for x in all_updates):
+                all_updates.append(dict(item))
+    include_pip = _include_pip_actionable()
+    actionable, advisory = split_actionable_and_advisory(all_updates, include_advisory=include_pip)
+    fp = compute_fingerprint(actionable)
+    inst_lbl, lat_lbl = format_system_version_labels(
+        os_name, actionable, fingerprint=fp, advisory_count=len(advisory)
+    )
+    state["os_name"] = os_name
+    state["os_short"] = shorten_os_name(os_name)
+    state["updates"] = actionable
+    state["advisory_updates"] = advisory
+    state["pending_count"] = len(actionable)
+    state["actionable_count"] = len(actionable)
+    state["advisory_count"] = len(advisory)
+    state["sources"] = _count_by_source(actionable)
+    state["advisory_sources"] = _count_by_source(advisory)
     state["fingerprint"] = fp
-    state["installed_version"] = UP_TO_DATE_LABEL
-    state["latest_version"] = format_version_label(len(updates), fp)
+    state["installed_version"] = inst_lbl
+    state["latest_version"] = lat_lbl
     state["in_progress"] = _INSTALL_IN_PROGRESS
     return state
+
+
+def load_cached_os_updates() -> dict[str, Any]:
+    """Read persisted OS update cache without executing package commands."""
+    return _hydrate_state(_read_json(_cache_path()))
 
 
 def is_cache_stale(ttl_seconds: float = DEFAULT_CHECK_TTL_SECONDS) -> bool:
@@ -152,7 +181,9 @@ def _find_venv_pip() -> Path | None:
     return pip_bin if pip_bin.is_file() else None
 
 
-def _check_pip_venv() -> tuple[list[dict[str, str]], list[str]]:
+def _check_pip_venv() -> tuple[list[dict[str, Any]], list[str]]:
+    if os.environ.get("AGY_OS_UPDATE_CHECK_PIP", "1").strip().lower() in ("0", "false", "no"):
+        return [], []
     pip_bin = _find_venv_pip()
     if pip_bin is None:
         return [], []
@@ -165,9 +196,11 @@ def _check_pip_venv() -> tuple[list[dict[str, str]], list[str]]:
             check=False,
         )
         if proc.returncode != 0:
-            err_hint = (proc.stderr or proc.stdout or "").strip().splitlines()
-            detail = f": {err_hint[-1][:120]}" if err_hint else ""
-            return [], [f"pip outdated check exited {proc.returncode}{detail}"]
+            err_lines = [ln.strip() for ln in (proc.stderr or proc.stdout or "").splitlines() if ln.strip()]
+            detail = err_lines[-1][:140] if err_lines else f"exit {proc.returncode}"
+            logger.debug("pip outdated check skipped (%s): %s", pip_bin, detail)
+            # Only surface actionable details; omit opaque generic exit-1 noise.
+            return [], ([] if detail == "exit 1" else [f"pip dev-venv check skipped: {detail}"])
         raw = json.loads(proc.stdout or "[]")
         if not isinstance(raw, list):
             return [], []
@@ -177,13 +210,15 @@ def _check_pip_venv() -> tuple[list[dict[str, str]], list[str]]:
                 "name": str(item.get("name") or ""),
                 "current": str(item.get("version") or ""),
                 "latest": str(item.get("latest_version") or ""),
+                "advisory": True,
             }
             for item in raw
             if isinstance(item, dict) and item.get("name") and item.get("latest_version")
         ]
         return updates, []
     except (OSError, subprocess.SubprocessError, ValueError) as exc:
-        return [], [f"pip check failed: {exc}"]
+        logger.debug("pip dev-venv check failed: %s", exc)
+        return [], [f"pip dev-venv check failed: {exc}"]
 
 
 def _check_npm_global() -> tuple[list[dict[str, str]], list[str]]:
@@ -237,6 +272,8 @@ def _github_headers(etag: str | None = None) -> dict[str, str]:
 
 def _check_cli_tools(etag_file: Path) -> tuple[list[dict[str, str]], list[str]]:
     etags = _read_json(etag_file)
+    meta = etags.get("_meta") if isinstance(etags.get("_meta"), dict) else {}
+    rate_limit_until = float(meta.get("rate_limit_until") or 0.0)
     updates: list[dict[str, str]] = []
     warnings: list[str] = []
     etags_changed = False
@@ -248,66 +285,76 @@ def _check_cli_tools(etag_file: Path) -> tuple[list[dict[str, str]], list[str]]:
             continue
         repo = tool["repo"]
         cached = etags.get(repo) if isinstance(etags.get(repo), dict) else {}
-        url = f"https://api.github.com/repos/{repo}/releases/latest"
-        req = urllib.request.Request(url, headers=_github_headers(cached.get("etag")))
-        latest_tag = str(cached.get("tag") or "")
-        try:
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                data = json.loads(resp.read().decode("utf-8", errors="replace"))
-                new_etag = resp.headers.get("ETag")
-                latest_tag = str(data.get("tag_name") or "").strip().lstrip("vV")
-                etags[repo] = {"etag": new_etag or "", "tag": latest_tag}
+        res = fetch_latest_tag_sync(
+            repo,
+            cached_etag=str(cached.get("etag") or ""),
+            cached_tag=str(cached.get("tag") or ""),
+            rate_limit_until=rate_limit_until,
+            user_agent="antigravity-os-updater",
+            urlopen_fn=urllib.request.urlopen,
+            run_fn=subprocess.run,
+            which_fn=shutil.which,
+        )
+        if res.rate_limit_until > rate_limit_until:
+            rate_limit_until = res.rate_limit_until
+            etags["_meta"] = {"rate_limit_until": rate_limit_until}
+            etags_changed = True
+        if res.source in ("rest", "gh", "atom") and res.tag:
+            if res.tag != cached.get("tag") or (res.etag and res.etag != cached.get("etag")):
+                etags[repo] = {"etag": res.etag or str(cached.get("etag") or ""), "tag": res.tag}
                 etags_changed = True
-        except urllib.error.HTTPError as exc:
-            if exc.code == 304:
-                logger.debug("CLI tool %s release unchanged (304)", repo)
-            elif exc.code in (403, 429):
-                warnings.append(f"GitHub API rate-limited (HTTP {exc.code}); CLI tool checks paused")
-                break
-            else:
-                warnings.append(f"CLI check failed for {tool['name']}: HTTP {exc.code}")
-                continue
-        except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
-            warnings.append(f"CLI check failed for {tool['name']}: {exc}")
-            continue
-        if latest_tag and _version_differs_newer(cur, latest_tag):
-            updates.append({"source": "tool", "name": tool["name"], "current": cur, "latest": latest_tag})
+        if res.warning:
+            warnings.append(f"CLI check ({tool['name']}): {res.warning}")
+        if res.tag and _version_differs_newer(cur, res.tag):
+            updates.append({"source": "tool", "name": tool["name"], "current": cur, "latest": res.tag})
     if etags_changed:
         _write_json_atomic(etag_file, etags)
     return updates, warnings
 
 
 def check_os_updates(*, force: bool = False, ttl_seconds: float = DEFAULT_CHECK_TTL_SECONDS) -> dict[str, Any]:
-    """Check APT, pip venv, global npm, and standalone CLI tools; persist results atomically."""
+    """Check APT, pip venv (advisory), global npm, and standalone CLI tools; persist atomically."""
     if not force and not is_cache_stale(ttl_seconds):
         return load_cached_os_updates()
     with _LOCK:
         if not force and not is_cache_stale(ttl_seconds):
             return load_cached_os_updates()
         prev = _read_json(_cache_path())
-        updates: list[dict[str, str]] = []
+        raw_updates: list[dict[str, Any]] = []
         warnings: list[str] = []
         for fn in (_check_apt, _check_pip_venv, _check_npm_global):
             found, warn = fn()
-            updates.extend(found)
+            raw_updates.extend(found)
             warnings.extend(warn)
         tool_found, tool_warn = _check_cli_tools(_etag_path())
-        updates.extend(tool_found)
+        raw_updates.extend(tool_found)
         warnings.extend(tool_warn)
 
+        include_pip = _include_pip_actionable()
+        actionable, advisory = split_actionable_and_advisory(raw_updates, include_advisory=include_pip)
         os_name = _detect_os_name()
-        fp = compute_fingerprint(updates)
+        fp = compute_fingerprint(actionable)
+        inst_lbl, lat_lbl = format_system_version_labels(
+            os_name, actionable, fingerprint=fp, advisory_count=len(advisory)
+        )
         state: dict[str, Any] = {
             "checked_at": round(time.time(), 1),
             "os_name": os_name,
-            "pending_count": len(updates),
+            "os_short": shorten_os_name(os_name),
+            "pending_count": len(actionable),
+            "actionable_count": len(actionable),
+            "advisory_count": len(advisory),
             "fingerprint": fp,
-            "installed_version": UP_TO_DATE_LABEL,
-            "latest_version": format_version_label(len(updates), fp),
-            "updates": updates,
-            "sources": _count_by_source(updates),
+            "installed_version": inst_lbl,
+            "latest_version": lat_lbl,
+            "updates": actionable,
+            "advisory_updates": advisory,
+            "sources": _count_by_source(actionable),
+            "advisory_sources": _count_by_source(advisory),
             "warnings": warnings,
-            "changelog_md": build_changelog_markdown(updates, warnings, os_name),
+            "changelog_md": build_changelog_markdown(
+                raw_updates, warnings, os_name, include_advisory=include_pip
+            ),
             "last_install": prev.get("last_install") or _default_state()["last_install"],
         }
         _write_json_atomic(_cache_path(), state)
@@ -315,8 +362,8 @@ def check_os_updates(*, force: bool = False, ttl_seconds: float = DEFAULT_CHECK_
         return state
 
 
-def install_os_updates() -> dict[str, Any]:
-    """Silently upgrade pending APT, pip venv, npm global, and CLI tool updates."""
+def install_os_updates(*, include_advisory: bool = False) -> dict[str, Any]:
+    """Silently upgrade pending actionable updates (plus advisory pip if opted in)."""
     global _INSTALL_IN_PROGRESS
     with _LOCK:
         _INSTALL_IN_PROGRESS = True
@@ -331,6 +378,7 @@ def install_os_updates() -> dict[str, Any]:
             find_venv_pip_fn=_find_venv_pip,
             urlopen_fn=urllib.request.urlopen,
             refresh_fn=check_os_updates,
+            include_advisory=include_advisory or _include_pip_actionable(),
         )
     finally:
         with _LOCK:

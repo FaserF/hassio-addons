@@ -28,16 +28,16 @@ from main import create_app  # noqa: E402
 
 def test_fingerprint_and_version_label() -> None:
     assert os_updater.compute_fingerprint([]) == ""
-    assert os_updater.format_version_label(0, "") == "Up to date"
+    assert os_updater.format_version_label(0, "", os_name="Debian GNU/Linux 13 (trixie)") == "Debian 13 (current)"
 
     a = [{"source": "apt", "name": "curl", "current": "1.0", "latest": "1.1"}]
-    b = [{"source": "pip", "name": "ruff", "current": "0.1", "latest": "0.2"}]
+    b = [{"source": "npm", "name": "eslint", "current": "8.0", "latest": "9.0"}]
     fp1 = os_updater.compute_fingerprint(a + b)
     fp2 = os_updater.compute_fingerprint(b + a)
     assert fp1 == fp2
     assert len(fp1) == 6
-    assert os_updater.format_version_label(1, fp1) == f"1 update ({fp1})"
-    assert os_updater.format_version_label(2, fp1) == f"2 updates ({fp1})"
+    assert os_updater.format_version_label(1, fp1, updates=a) == f"APT 1 · #{fp1}"
+    assert os_updater.format_version_label(2, fp1, updates=a + b) == f"APT 1 · npm 1 · #{fp1}"
 
     c = [{"source": "apt", "name": "curl", "current": "1.0", "latest": "1.2"}]
     assert os_updater.compute_fingerprint(c + b) != fp1
@@ -48,18 +48,19 @@ def test_build_changelog_markdown_grouped() -> None:
         [
             {"source": "apt", "name": "curl", "current": "8.11.0", "latest": "8.11.1"},
             {"source": "pip", "name": "ruff", "current": "0.11.0", "latest": "0.11.2"},
-            {"source": "npm", "name": "eslint", "current": "9.0.0", "latest": "9.1.0"},
+            {"source": "npm", "name": "eslint", "current": "9.0.0", "latest": "10.0.0"},
             {"source": "tool", "name": "yq", "current": "4.45.4", "latest": "4.46.0"},
         ],
         warnings=["GitHub rate-limited"],
         os_name="Debian 13",
     )
     assert "### System Updates (Debian 13)" in md
-    assert "#### APT System Packages (1)" in md
-    assert "#### Python Dev Venv (1)" in md
-    assert "#### Global npm Packages (1)" in md
-    assert "#### Standalone CLI Tools (1)" in md
-    assert "| `curl` | `8.11.0` | `8.11.1` |" in md
+    assert "**3 actionable** (APT 1 · CLI 1 · npm 1) · 1 advisory · ⚠ 1 major" in md
+    assert "<details><summary>APT System Packages (1)</summary>" in md
+    assert "Python Dev Venv (Advisory) (1 advisory — not auto-installed)" in md
+    assert "<details><summary>Global npm Packages (1, ⚠ 1 major)</summary>" in md
+    assert "<details><summary>Standalone CLI Tools (1)</summary>" in md
+    assert "| `eslint` | `9.0.0` | `10.0.0` | ⚠ major |" in md
     assert "GitHub rate-limited" in md
 
     assert "up to date" in os_updater.build_changelog_markdown([], os_name="Debian 13")
@@ -107,11 +108,21 @@ def test_check_pip_and_npm_parsing(tmp_path: Path) -> None:
         npm_upd, npm_warn = os_updater._check_npm_global()
     assert pip_warn == []
     assert npm_warn == []
-    assert pip_upd == [{"source": "pip", "name": "ruff", "current": "0.11.0", "latest": "0.11.2"}]
+    assert pip_upd == [{"source": "pip", "name": "ruff", "current": "0.11.0", "latest": "0.11.2", "advisory": True}]
     assert npm_upd == [{"source": "npm", "name": "prettier", "current": "3.5.0", "latest": "3.5.3"}]
 
 
-def test_check_cli_tools_rate_limit_graceful(tmp_path: Path) -> None:
+def test_check_pip_exit_1_suppressed_cleanly(tmp_path: Path) -> None:
+    with (
+        patch("os_updater._find_venv_pip", return_value=tmp_path / "pip"),
+        patch("os_updater.subprocess.run", return_value=SimpleNamespace(returncode=1, stdout="", stderr="")),
+    ):
+        pip_upd, pip_warn = os_updater._check_pip_venv()
+    assert pip_upd == []
+    assert pip_warn == []
+
+
+def test_check_cli_tools_rate_limit_persisted_and_atom_fallback(tmp_path: Path) -> None:
     etag_file = tmp_path / "etags.json"
     err_429 = urllib.error.HTTPError(
         "https://api.github.com/repos/tsl0922/ttyd/releases/latest", 429, "Too Many", {}, BytesIO()
@@ -123,8 +134,10 @@ def test_check_cli_tools_rate_limit_graceful(tmp_path: Path) -> None:
     ):
         updates, warnings = os_updater._check_cli_tools(etag_file)
     assert updates == []
-    assert len(warnings) == 1
+    assert len(warnings) == 2
     assert "rate-limited" in warnings[0].lower()
+    saved = json.loads(etag_file.read_text(encoding="utf-8"))
+    assert saved["_meta"]["rate_limit_until"] > 0
 
 
 def test_check_and_install_lifecycle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -132,15 +145,19 @@ def test_check_and_install_lifecycle(tmp_path: Path, monkeypatch: pytest.MonkeyP
     monkeypatch.setenv("AGY_OS_UPDATE_CACHE_FILE", str(cache_file))
 
     first_apt = [{"source": "apt", "name": "curl", "current": "8.11.0", "latest": "8.11.1"}]
+    pip_adv = [{"source": "pip", "name": "SQLAlchemy", "current": "2.0.0", "latest": "2.1.0", "advisory": True}]
     with (
         patch("os_updater._check_apt", return_value=(first_apt, [])),
-        patch("os_updater._check_pip_venv", return_value=([], [])),
+        patch("os_updater._check_pip_venv", return_value=(pip_adv, [])),
         patch("os_updater._check_npm_global", return_value=([], [])),
         patch("os_updater._check_cli_tools", return_value=([], [])),
     ):
         res = os_updater.check_os_updates(force=True)
     assert res["pending_count"] == 1
-    assert res["latest_version"].startswith("1 update (")
+    assert res["actionable_count"] == 1
+    assert res["advisory_count"] == 1
+    assert res["installed_version"] == "1 outdated"
+    assert res["latest_version"].startswith("APT 1 · #")
     assert cache_file.is_file()
     assert not os_updater.is_cache_stale(86400)
 
@@ -154,14 +171,16 @@ def test_check_and_install_lifecycle(tmp_path: Path, monkeypatch: pytest.MonkeyP
         patch("os_updater.shutil.which", side_effect=lambda x: "/usr/bin/apt-get" if x == "apt-get" else None),
         patch("os_updater.subprocess.run", side_effect=_fake_run),
         patch("os_updater._check_apt", return_value=([], [])),
-        patch("os_updater._check_pip_venv", return_value=([], [])),
+        patch("os_updater._check_pip_venv", return_value=(pip_adv, [])),
         patch("os_updater._check_npm_global", return_value=([], [])),
         patch("os_updater._check_cli_tools", return_value=([], [])),
     ):
         inst = os_updater.install_os_updates()
     assert inst["ok"] is True
     assert inst["pending_count"] == 0
-    assert inst["latest_version"] == "Up to date"
+    assert inst["advisory_count"] == 1
+    assert inst["installed_version"] == inst["latest_version"]
+    assert inst["installed_version"].endswith("(current)")
     assert inst["last_install"]["upgraded"] == ["apt:curl"]
     assert any("upgrade" in c and "-y" in c for c in calls)
     assert any("autoremove" in c for c in calls)
