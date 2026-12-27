@@ -25,11 +25,15 @@ ENV DEBIAN_FRONTEND=noninteractive \
     HUB_STATIC_DIR=/srv/web/dist \
     DATA_DIR=/data
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && \
+    ARCH="$(dpkg --print-architecture)" && \
+    EXTRA_PKGS="" && \
+    if [ "$ARCH" = "amd64" ]; then EXTRA_PKGS="intel-media-va-driver"; fi && \
+    apt-get install -y --no-install-recommends \
     cage \
     wlr-randr \
     libmpv2 \
-    intel-media-va-driver \
+    ${EXTRA_PKGS} \
     mesa-vulkan-drivers \
     libgl1-mesa-dri \
     cec-utils \
@@ -49,14 +53,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Install canonical cevlon-launcher.deb (from local_debs/ override during dev/test or GitHub Releases in prod)
 COPY local_debs* /tmp/local_debs/
 RUN set -eu; \
+    ARCH="$(dpkg --print-architecture)"; \
     if [ -n "${LOCAL_DEB}" ] && [ -f "/tmp/local_debs/${LOCAL_DEB}" ]; then \
       apt-get update && apt-get install -y --no-install-recommends "/tmp/local_debs/${LOCAL_DEB}"; \
     elif ls /tmp/local_debs/cevlon-launcher_*.deb >/dev/null 2>&1; then \
       apt-get update && apt-get install -y --no-install-recommends /tmp/local_debs/cevlon-launcher_*.deb; \
-    elif [ "${CEVLON_VERSION}" != "skip" ]; then \
+    elif [ "${CEVLON_VERSION}" != "skip" ] && [ "$ARCH" = "amd64" ]; then \
       curl -fsSL -o /tmp/cevlon-launcher.deb \
         "https://github.com/${CEVLON_REPO}/releases/download/v${CEVLON_VERSION}/cevlon-launcher_${CEVLON_VERSION}_amd64.deb" && \
       apt-get update && apt-get install -y --no-install-recommends /tmp/cevlon-launcher.deb; \
+    else \
+      echo "Skipping cevlon-launcher .deb install on arch=${ARCH} (CEVLON_VERSION=${CEVLON_VERSION})"; \
     fi; \
     rm -rf /tmp/local_debs /tmp/cevlon-launcher.deb /var/lib/apt/lists/*
 
