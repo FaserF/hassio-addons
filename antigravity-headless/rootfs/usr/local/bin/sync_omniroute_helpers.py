@@ -196,5 +196,3 @@ def _load_template_models(template_dir: Path = TEMPLATE_DIR) -> list[dict[str, A
         except Exception as exc:
             logger.warning("Failed to parse template %s: %s", tpl, exc)
     return sort_models_by_tier([dict(m) for m in FALLBACK_MODELS])
-
-

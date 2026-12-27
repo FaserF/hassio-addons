@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-27T01:15:51.818633",
+  "timestamp": "2026-12-27T01:18:58.680254",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -474,6 +474,7 @@
           "antigravity-headless/rootfs/usr/local/bin/setup-agy-governance.sh",
           "antigravity-headless/rootfs/usr/local/bin/setup-ha-harness.sh",
           "antigravity-headless/rootfs/usr/local/bin/setup-ssh-config.sh",
+          "antigravity-headless/rootfs/usr/local/bin/sync_omniroute_helpers.py",
           "antigravity-headless/rootfs/usr/local/bin/sync_omniroute_models.py",
           "antigravity-headless/rootfs/usr/local/lib/bashio-shim.sh",
           "antigravity-headless/rootfs/usr/share/ttyd/link-fix.js"

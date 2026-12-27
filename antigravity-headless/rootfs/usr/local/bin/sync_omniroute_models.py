@@ -59,6 +59,7 @@ __all__ = [
 
 logger = logging.getLogger("antigravity.omniroute_sync")
 
+
 def _probe_models_endpoint(url: str, api_key: str, timeout: float = 5.0) -> tuple[bool, list[str], float, str]:
     started = time.monotonic()
     req = urllib.request.Request(
