@@ -39,6 +39,19 @@
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
+:root[data-theme='oled'],
+:root[data-faserf-theme='oled'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-elev: #0a0a0c;
+  --surface: #121215;
+  --surface-hover: #1a1a1f;
+  --border: rgba(255, 255, 255, 0.14);
+  --text: #f5f5f7;
+  --text-muted: #a1a1aa;
+  --shadow: none;
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-faserf-theme='light']) {
     --accent: oklch(0.75 0.14 var(--brand-h));
