@@ -50,11 +50,14 @@ Configure the app via the **Configuration** tab in the Home Assistant App page.
 
 ```yaml
 companion_port: 8765
+enable_cec: true
 enable_oobe: false
 hdmi_only: true
 hub_token: ''
 hub_url: ''
+idle_sleep_minutes: 5
 language: auto
+log_level: info
 max_heap_mb: 384
 preset: default
 ```
