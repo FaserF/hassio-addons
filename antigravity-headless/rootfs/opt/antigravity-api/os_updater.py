@@ -185,12 +185,14 @@ def _check_pip_venv() -> tuple[list[dict[str, Any]], list[str]]:
     pip_bin = _find_venv_pip()
     if pip_bin is None:
         return [], []
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
     try:
         proc = subprocess.run(
             [str(pip_bin), "list", "--outdated", "--format=json", "--disable-pip-version-check"],
             capture_output=True,
             text=True,
             timeout=90,
+            env=env,
             check=False,
         )
         if proc.returncode != 0:
