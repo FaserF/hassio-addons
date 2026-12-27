@@ -1,6 +1,3 @@
-# FaserF Fleet Repository Configuration
-# Schema version: 1.3
-
 type: ha-addon
 profile: full
 openhands:
@@ -82,13 +79,12 @@ readme:
   title: FaserF Home Assistant Apps (Add-ons)
   tagline: Curated Home Assistant Supervisor Add-ons — browse the full catalog of
     all integrations & add-ons at fabiseitz.de/ha.
-  docs_url: https://github.com/apps/faserf-hermes-agent
   has_releases: false
   banner:
-    mode: capsule
+    mode: github
   quick_links: true
   show_support: true
-  show_agent_commands: true
+  show_agent_commands: false
   mode: auto
 preflight:
   enabled: true
@@ -103,6 +99,7 @@ preflight:
     i18n: false
     ux_compliance: false
     yamllint: true
+    docs_quality: true
   skip_ha_live_paths:
   - '*.md'
   - docs/**
