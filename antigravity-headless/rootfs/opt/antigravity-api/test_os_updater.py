@@ -224,6 +224,31 @@ def test_fastapi_os_updates_endpoints(tmp_path: Path, monkeypatch: pytest.Monkey
             assert r_inst.json()["ok"] is True
 
 
+def test_os_updates_internal_peer_auth_allowed_external_blocked() -> None:
+    """HA Supervisor ingress peer may call /api/os-updates* without OIDC/Bearer; external may not."""
+    import auth as auth_mod
+
+    mgr = SimpleNamespace(
+        config=SimpleNamespace(cookie_name="agy_session"),
+        is_ingress_peer=lambda ip: ip == "172.30.32.2",
+        is_auth_required=lambda ip, has_ingress_header=False: True,
+        verify_session=lambda cookie: None,
+    )
+
+    def _req(path: str, peer: str) -> SimpleNamespace:
+        return SimpleNamespace(
+            url=SimpleNamespace(path=path),
+            headers={},
+            cookies={},
+            client=SimpleNamespace(host=peer),
+        )
+
+    with patch.object(auth_mod, "is_bearer_authorized", return_value=False):
+        for p in ("/os-updates", "/api/os-updates", "/api/os-updates/check", "/api/os-updates/install"):
+            assert auth_mod.is_request_authorized(_req(p, "172.30.32.2"), mgr) is True
+            assert auth_mod.is_request_authorized(_req(p, "203.0.113.10"), mgr) is False
+
+
 def test_android_battery_guard() -> None:
     script = ANDROID_BIN / "agy-os-update-check"
     from importlib.machinery import SourceFileLoader

@@ -71,6 +71,8 @@ _INTERNAL_PEER_PATHS = frozenset(
         "/update",
         "/update-cli",
         "/api/update-cli",
+        "/os-updates",
+        "/api/os-updates",
         "/restart",
         "/api/restart",
     }
@@ -80,6 +82,8 @@ _INTERNAL_PEER_PREFIXES = (
     "/api/sdk/",
     "/api/node/",
     "/api/update-headless",
+    "/os-updates/",
+    "/api/os-updates/",
     "/api/routines/",
     "/api/a2a",
     "/api/quotanap/",
