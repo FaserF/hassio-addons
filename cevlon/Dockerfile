@@ -51,19 +51,26 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 # Install canonical cevlon-launcher.deb (from local_debs/ override during dev/test or GitHub Releases in prod)
+ARG TARGETARCH
 COPY local_debs* /tmp/local_debs/
 RUN set -eu; \
-    ARCH="$(dpkg --print-architecture)"; \
+    ARCH="${TARGETARCH:-$(dpkg --print-architecture)}"; \
     if [ -n "${LOCAL_DEB}" ] && [ -f "/tmp/local_debs/${LOCAL_DEB}" ]; then \
-      apt-get update && apt-get install -y --no-install-recommends "/tmp/local_debs/${LOCAL_DEB}"; \
+      apt-get update; \
+      apt-get install -y --no-install-recommends "/tmp/local_debs/${LOCAL_DEB}"; \
     elif ls /tmp/local_debs/cevlon-launcher_*.deb >/dev/null 2>&1; then \
-      apt-get update && apt-get install -y --no-install-recommends /tmp/local_debs/cevlon-launcher_*.deb; \
+      apt-get update; \
+      apt-get install -y --no-install-recommends /tmp/local_debs/cevlon-launcher_*.deb; \
     elif [ "${CEVLON_VERSION}" != "skip" ] && [ "$ARCH" = "amd64" ]; then \
       curl -fsSL -o /tmp/cevlon-launcher.deb \
-        "https://github.com/${CEVLON_REPO}/releases/download/v${CEVLON_VERSION}/cevlon-launcher_${CEVLON_VERSION}_amd64.deb" && \
-      apt-get update && apt-get install -y --no-install-recommends /tmp/cevlon-launcher.deb; \
+        "https://github.com/${CEVLON_REPO}/releases/download/v${CEVLON_VERSION}/cevlon-launcher_${CEVLON_VERSION}_amd64.deb"; \
+      apt-get update; \
+      apt-get install -y --no-install-recommends /tmp/cevlon-launcher.deb; \
     else \
       echo "Skipping cevlon-launcher .deb install on arch=${ARCH} (CEVLON_VERSION=${CEVLON_VERSION})"; \
+    fi; \
+    if [ "${CEVLON_VERSION}" != "skip" ] && [ "$ARCH" = "amd64" ]; then \
+      test -x /usr/bin/cevlon-launcher; \
     fi; \
     rm -rf /tmp/local_debs /tmp/cevlon-launcher.deb /var/lib/apt/lists/*
 
