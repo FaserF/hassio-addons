@@ -160,31 +160,59 @@ if [ -z "${AGY_REMOTE_NAME}" ]; then
 fi
 export AGY_REMOTE_NAME
 
+STOPPING=0
+HUB_LOOP_PID=""
+TTYD_LOOP_PID=""
+USAGE_LOOP_PID=""
+UVICORN_PID=""
+cleanup_children() {
+	STOPPING=1
+	echo "[antigravity-headless] Shutdown signal received; stopping child services gracefully..."
+	if [ "${AUTO_START_REMOTE_CONTROL:-false}" = "true" ]; then
+		timeout 10 agy remote-control stop >/dev/null 2>&1 || true
+	fi
+	[ -n "${UVICORN_PID}" ] && kill -TERM "${UVICORN_PID}" 2>/dev/null || true
+	[ -n "${HUB_LOOP_PID}" ] && kill -TERM "${HUB_LOOP_PID}" 2>/dev/null || true
+	[ -n "${TTYD_LOOP_PID}" ] && kill -TERM "${TTYD_LOOP_PID}" 2>/dev/null || true
+	[ -n "${USAGE_LOOP_PID}" ] && kill -TERM "${USAGE_LOOP_PID}" 2>/dev/null || true
+	pkill -TERM -f "agy --hub" 2>/dev/null || true
+	pkill -TERM -x ttyd 2>/dev/null || true
+	wait 2>/dev/null || true
+	exit 0
+}
+trap cleanup_children SIGTERM SIGINT
+
 if [ "${AUTO_START_REMOTE_CONTROL:-false}" = "true" ]; then
 	if agy remote-control start --name "${AGY_REMOTE_NAME}" >/dev/null 2>&1; then
 		# Avoid registering a second unnamed Remote Control instance alongside the daemon.
 		tmux kill-session -t agy 2>/dev/null || true
 	else
-		tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
+		# Never fall back to unnamed `agy --remote-control` (creates random-suffix duplicates).
+		echo "[antigravity-headless] Warning: remote-control daemon start failed for '${AGY_REMOTE_NAME}'; watchdog will retry"
+		tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "bash -l"
 	fi
 fi
 
 agy --add-dir "${AGY_WORK_DIR}" server start >/tmp/agy-server.log 2>&1 || true
 (
 	_hub_args=(--hub --hub-port 4400 --add-dir "${AGY_WORK_DIR}")
-	while true; do
+	while [ "${STOPPING}" -eq 0 ]; do
 		agy "${_hub_args[@]}" >/tmp/agy-hub.log 2>&1 || true
+		[ "${STOPPING}" -eq 1 ] && break
 		sleep 3
 	done
 ) &
+HUB_LOOP_PID=$!
 
 if [ "${AGY_ENABLE_TERMINAL}" = "true" ]; then
 	(
-		while true; do
+		while [ "${STOPPING}" -eq 0 ]; do
 			ttyd -W -i 127.0.0.1 -p 7682 -d "${TTYD_LOG_LEVEL}" -t titleFixed="Antigravity Terminal" /usr/local/bin/terminal-entrypoint || true
+			[ "${STOPPING}" -eq 1 ] && break
 			sleep 2
 		done
 	) &
+	TTYD_LOOP_PID=$!
 fi
 
 echo "[antigravity-headless] Standalone container started (node=${AGY_NODE:-standalone}, fastapi=:7681, log_level=${LOG_LEVEL})"
@@ -192,11 +220,13 @@ export AGY_USAGE_MONITOR_DIR="/usr/local/share/antigravity/usage-monitor"
 export AGY_USAGE_MONITOR_URL="http://127.0.0.1:7683"
 if [ -f "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" ] && command -v node >/dev/null 2>&1; then
 	(
-		while true; do
+		while [ "${STOPPING}" -eq 0 ]; do
 			node "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" --host 127.0.0.1 --port 7683 >/dev/null 2>&1 || true
+			[ "${STOPPING}" -eq 1 ] && break
 			sleep 3
 		done
 	) &
+	USAGE_LOOP_PID=$!
 fi
 
 export PORT=7681
@@ -211,8 +241,12 @@ else
 	PY_BIN="python3"
 fi
 cd /opt/antigravity-api
-while true; do
-	"${PY_BIN}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${UVICORN_LOG_LEVEL}" || true
+while [ "${STOPPING}" -eq 0 ]; do
+	"${PY_BIN}" -m uvicorn main:app --host 0.0.0.0 --port 7681 --log-level "${UVICORN_LOG_LEVEL}" &
+	UVICORN_PID=$!
+	wait "${UVICORN_PID}" || true
+	UVICORN_PID=""
+	[ "${STOPPING}" -eq 1 ] && break
 	echo "[antigravity-headless] FastAPI uvicorn exited; restarting in 2s..."
 	sleep 2
 done

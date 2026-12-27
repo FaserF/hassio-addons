@@ -8,3 +8,12 @@
 - **anthropics/skills** (Apache License 2.0) — `frontend-design` skill vendored in `rootfs/opt/design-skills/`.
 - **Leonxlnx/taste-skill** (MIT License, Copyright (c) 2026 Leonxlnx) — `design-taste-frontend` skill (excluding bulky media assets) vendored in `rootfs/opt/design-skills/`.
 - **obra/superpowers** (MIT License, Copyright (c) Jesse Vincent) — Pre-baked at `/opt/superpowers` (`v7.1.0`) for brainstorming, planning, TDD, systematic debugging, verification, code review, and git worktrees.
+- **zackruce/antigravity-token-guard** — 5-layer token-saving & prompt-cache pipeline cloned to `/usr/local/share/antigravity/antigravity-token-guard`.
+- **devxdh/tokrim** (`1.14.1`) — CLI/web output compaction hook (`tkr`) installed via `install-tokrim.sh`.
+- **yuhuan-dev/antigravity-usage-monitor** — Local usage monitor sidecar panel cloned to `/usr/local/share/antigravity/usage-monitor`.
+- **blx10/AGY-Context-Plugin** (based on **ahmetdotsh/agy-context**) — Local SQLite & transcript telemetry.
+- **@fikrilal/agy-auth** (`0.5.6`) & **free-antigravity-cli** (`1.2.4`) — Multi-account OAuth helper and local model proxy npm packages.
+- **gitleaks/gitleaks** (`8.30.1`) — Secret scanner binary.
+- **yottabit42/antigravity_headless** — Foundational headless container design.
+- **tsl0922/ttyd** — Web Terminal.
+- **laijsg1/Hachimi** — Task-thread, event-collapser, zero-token heartbeat pre-check, failure-diagnostics, and context-checkpoint architecture patterns.

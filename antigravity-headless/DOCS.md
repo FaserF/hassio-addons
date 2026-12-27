@@ -4,7 +4,7 @@ Based on [`yottabit42/antigravity_headless`](https://github.com/yottabit42/antig
 
 ## Features
 
-- Runs `agy --remote-control` inside a persistent `tmux` session named `agy` with centralized naming via `AGY_REMOTE_NAME` (precedence: explicit env / persisted `remote_name` → canonical node map → smart auto-naming; rename live via `POST /api/node/rename`).
+- Runs `agy remote-control start --name <canonical>` as a persistent background daemon (gracefully stopped on container `SIGTERM`/`SIGINT`) with centralized naming via `AGY_REMOTE_NAME` (precedence: explicit env / persisted `remote_name` → `ha_addon_base.node_naming` canonical map → smart auto-naming; rename live via `POST /api/node/rename`). `tmux` (`agy`) stays a plain shell and never spawns unnamed `agy --remote-control` fallback sessions.
 - Home Assistant Ingress (and Standalone Docker `:7681`) serves `ttyd` attached to `tmux` (`agy-attach`) with an automatic sign-in wizard when no Google account is authenticated.
 - **100% Local Telemetry via [`blx10/AGY-Context-Plugin`](https://github.com/blx10/AGY-Context-Plugin)**: Uses Bun (or Node.js 24 LTS fallback) + local SQLite/transcripts + official `agy usage --json` without direct Google API scraping.
 - **5-Layer Token & Prompt-Cache Protection via [`zackruce/antigravity-token-guard`](https://github.com/zackruce/antigravity-token-guard)**: Automatically installs fail-open `PreInvocation`/`PreToolUse` hooks, `outline.py` & `run_bounded.py`, global `atg` CLI (`atg report`, `atg doctor`, `atg test`), and a 15-minute `idle_compact.py` cron job while preserving `AGY-Context-Plugin` statusLine and full-resolution Vision inputs.
@@ -110,13 +110,46 @@ repo_template_branch: 'main'
 
 ---
 
+## External Plugins, Skills & Bundled Tools
+
+The Docker images (`Dockerfile` and `Dockerfile-standalone`) deploy the following external plugins, skills, and companion tools:
+
+| Component | Upstream / Author | License | Default | Location / Activation |
+| :-- | :-- | :-- | :-- | :-- |
+| **`faserf-agy-suite`** | [`FaserF/repo-template`](https://github.com/FaserF/repo-template) | MIT | Enabled (`enable_agy_suite`) | Installed to `${GEMINI_DIR}/config/plugins/faserf-agy-suite` by `setup-agy-governance.sh` |
+| **`superpowers`** | [`obra/superpowers`](https://github.com/obra/superpowers) (`v7.1.0`, Renovate-pinned) | MIT | Enabled (`enable_superpowers`) | Pre-baked at `/opt/superpowers`, installed to `${GEMINI_DIR}/config/plugins/superpowers` |
+| **`antigravity-token-guard`** | [`zackruce/antigravity-token-guard`](https://github.com/zackruce/antigravity-token-guard) | — | Enabled | Cloned to `/usr/local/share/antigravity/antigravity-token-guard` + `atg` CLI + 15m idle cron |
+| **`tokrim` (`tkr`)** | [`devxdh/tokrim`](https://github.com/devxdh/tokrim) (`1.14.1`, Renovate-pinned) | — | Enabled | Installed via `install-tokrim.sh` + auto-rewrite hooks initialized by `setup-agy-governance.sh` |
+| **`antigravity-usage-monitor`** | [`yuhuan-dev/antigravity-usage-monitor`](https://github.com/yuhuan-dev/antigravity-usage-monitor) | — | Enabled | Cloned to `/usr/local/share/antigravity/usage-monitor` (`:7683` sidecar panel) |
+| **`AGY-Context-Plugin`** | [`blx10/AGY-Context-Plugin`](https://github.com/blx10/AGY-Context-Plugin) (based on [`ahmetdotsh/agy-context`](https://github.com/ahmetdotsh/agy-context)) | — | Enabled | Local SQLite/transcript context & cost telemetry |
+| **`@fikrilal/agy-auth`** | [`@fikrilal/agy-auth`](https://www.npmjs.com/package/@fikrilal/agy-auth) (`0.5.6`) | — | Installed | Global npm package for multi-account OAuth token management |
+| **`free-antigravity-cli`** | [`free-antigravity-cli`](https://www.npmjs.com/package/free-antigravity-cli) (`1.2.4`) | — | Installed | Global npm package for local model proxy |
+| **`gitleaks`** | [`gitleaks/gitleaks`](https://github.com/gitleaks/gitleaks) (`8.30.1`, Renovate-pinned) | MIT | Installed | `/usr/local/bin/gitleaks` secret scanner |
+| **`emil-design-eng`, `animate`, `fix-layout-shift`, `apple-design`** | [`emilkowalski/skills`](https://github.com/emilkowalski/skills) | MIT | Opt-in (`install_design_skills: false`) | Vendored in `/opt/design-skills/` |
+| **`impeccable`** | [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) (platform refs from [`ehmo/platform-design-skills`](https://github.com/ehmo/platform-design-skills)) | Apache 2.0 / MIT | Opt-in (`install_design_skills: false`) | Vendored in `/opt/design-skills/` |
+| **`frontend-design`** | [`anthropics/skills`](https://github.com/anthropics/skills) | Apache 2.0 | Opt-in (`install_design_skills: false`) | Vendored in `/opt/design-skills/` |
+| **`design-taste-frontend`** | [`Leonxlnx/taste-skill`](https://github.com/Leonxlnx/taste-skill) | MIT | Opt-in (`install_design_skills: false`) | Vendored in `/opt/design-skills/` |
+
+> **Built-in HA harness skills** (`android-smartphone`, `ha-automations`, `ha-dashboards`, `ha-device-control`, `ha-diagnostics`, `ha-helpers`, `ha-notifications`, `quotanap`) live in `/opt/ha-agy-harness/skills/` and are maintained directly in this repository (with `quotanap` schema credit to `oranmcclintock/quotanap`).
+
+---
+
 ## 🙏 Credits
 
-- **[`zackruce/antigravity-token-guard`](https://github.com/zackruce/antigravity-token-guard)** for the 5-layer zero-quality-loss token-saving & prompt-cache pipeline.
-- **[`blx10/AGY-Context-Plugin`](https://github.com/blx10/AGY-Context-Plugin)** (based on [`ahmetdotsh/agy-context`](https://github.com/ahmetdotsh/agy-context)) for 100% local SQLite & transcript telemetry.
-- **[`yottabit42/antigravity_headless`](https://github.com/yottabit42/antigravity_headless)** for the foundational headless container design.
-- **[`tsl0922/ttyd`](https://github.com/tsl0922/ttyd)** for the Web Terminal.
-- **[`laijsg1/Hachimi`](https://github.com/laijsg1/Hachimi)** for the scoped task-thread, event-collapser, zero-token heartbeat pre-check, failure-diagnostics, and context-checkpoint architecture patterns.
+- **[`obra/superpowers`](https://github.com/obra/superpowers)** (MIT, Jesse Vincent) — Brainstorming, planning, TDD, debugging, verification, code review, and worktree workflows.
+- **[`zackruce/antigravity-token-guard`](https://github.com/zackruce/antigravity-token-guard)** — 5-layer zero-quality-loss token-saving & prompt-cache pipeline.
+- **[`devxdh/tokrim`](https://github.com/devxdh/tokrim)** — CLI/web output compaction hook (`tkr`).
+- **[`yuhuan-dev/antigravity-usage-monitor`](https://github.com/yuhuan-dev/antigravity-usage-monitor)** — Local usage monitor sidecar panel.
+- **[`blx10/AGY-Context-Plugin`](https://github.com/blx10/AGY-Context-Plugin)** (based on [`ahmetdotsh/agy-context`](https://github.com/ahmetdotsh/agy-context)) — 100% local SQLite & transcript telemetry.
+- **[`emilkowalski/skills`](https://github.com/emilkowalski/skills)** (MIT, Emil Kowalski), **[`pbakaus/impeccable`](https://github.com/pbakaus/impeccable)** (Apache 2.0, Paul Bakaus), **[`ehmo/platform-design-skills`](https://github.com/ehmo/platform-design-skills)** (MIT), **[`anthropics/skills`](https://github.com/anthropics/skills)** (Apache 2.0), and **[`Leonxlnx/taste-skill`](https://github.com/Leonxlnx/taste-skill)** (MIT) — Curated vendored design-engineering skills.
+- **[`BarYamin/antigravity-mobile-addon`](https://github.com/BarYamin/antigravity-mobile-addon)** (MIT, incl. `@domgrimm`) — Mobile-first `agy acp` Web UI architecture and Minimal / IBM Plex theme.
+- **[`oranmcclintock/quotanap`](https://github.com/oranmcclintock/quotanap)** (MIT) — Quota-aware checkpointing & `.quotanap/handoff.json` schema.
+- **[`yottabit42/antigravity_headless`](https://github.com/yottabit42/antigravity_headless)** — Foundational headless container design.
+- **[`tsl0922/ttyd`](https://github.com/tsl0922/ttyd)** — Web Terminal.
+- **[`gitleaks/gitleaks`](https://github.com/gitleaks/gitleaks)** — Secret scanning.
+- **[`laijsg1/Hachimi`](https://github.com/laijsg1/Hachimi)** — Scoped task-thread, event-collapser, zero-token heartbeat pre-check, failure-diagnostics, and context-checkpoint architecture patterns.
+
+See also [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Optional OIDC SSO
 

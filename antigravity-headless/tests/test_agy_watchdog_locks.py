@@ -213,9 +213,33 @@ def test_interactive_resume_uses_pid_fallback_when_status_fails(tmp_path: Path, 
     assert res["ok"] is True
     assert any("new-session" in c and "--remote-control" not in " ".join(c) for c in calls)
 
-    # Without live daemon PID, interactive resume falls back to --remote-control.
+    # Without live daemon PID, interactive resume does NOT fall back to unnamed --remote-control by default.
     (d / "cli-server.json").unlink()
+    monkeypatch.delenv("AGY_ALLOW_INTERACTIVE_RC_FALLBACK", raising=False)
+    monkeypatch.setenv("AGY_REMOTE_NAME", "Dell Worker")
     calls.clear()
+
+    def fake_start_fail(cmd, **_kw):
+        calls.append(list(cmd))
+        if "status" in cmd or "start" in cmd:
+            return subprocess.CompletedProcess(cmd, 1, "", "offline")
+        return subprocess.CompletedProcess(cmd, 0 if cmd[1] != "has-session" else 1, "", "")
+
+    monkeypatch.setattr(wd.subprocess, "run", fake_start_fail)
     res2 = wd.resume_conversation("conv-8", trigger="interactive", cli_data_dir=tmp_path)
     assert res2["ok"] is True
+    assert any("start" in c and "--name" in c and "Dell Worker" in c for c in calls)
+    assert any("new-session" in c and "--remote-control" not in " ".join(c) for c in calls)
+
+    # Explicit opt-in enables the legacy --remote-control fallback.
+    monkeypatch.setenv("AGY_ALLOW_INTERACTIVE_RC_FALLBACK", "true")
+    calls.clear()
+    res3 = wd.resume_conversation("conv-9", trigger="interactive", cli_data_dir=tmp_path)
+    assert res3["ok"] is True
     assert any("new-session" in c and "--remote-control" in " ".join(c) for c in calls)
+
+
+def test_resolve_remote_name_prefers_env(monkeypatch) -> None:
+    wd = _load_watchdog()
+    monkeypatch.setenv("AGY_REMOTE_NAME", "Custom Node")
+    assert wd._resolve_remote_name() == "Custom Node"

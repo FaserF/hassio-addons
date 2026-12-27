@@ -415,14 +415,18 @@ start_model_bridge_if_enabled
 
 AGY_REMOTE_NAME="${AGY_REMOTE_NAME:-}"
 if [ -z "${AGY_REMOTE_NAME}" ]; then
-	_host_short="$(hostname -s 2>/dev/null || hostname 2>/dev/null || echo 'antigravity')"
-	_host_clean="$(printf '%s' "${_host_short}" | sed -E 's/^[0-9a-f]{8}-//')"
-	if [ -n "${AGY_NODE:-}" ] && [ "${AGY_NODE}" = "ha" ]; then
-		AGY_REMOTE_NAME="ha-${_host_clean}"
-	elif [ -n "${AGY_NODE:-}" ] && [ "${AGY_NODE}" != "standalone" ]; then
-		AGY_REMOTE_NAME="${AGY_NODE}"
+	if command -v python3 >/dev/null 2>&1 && python3 -c "import ha_addon_base.node_naming" >/dev/null 2>&1; then
+		AGY_REMOTE_NAME="$(python3 -m ha_addon_base.node_naming --node "${AGY_NODE:-}" --runtime-target "${AGY_RUNTIME_TARGET:-}")"
 	else
-		AGY_REMOTE_NAME="${_host_clean}"
+		_host_short="$(hostname -s 2>/dev/null || hostname 2>/dev/null || echo 'antigravity')"
+		_host_clean="$(printf '%s' "${_host_short}" | sed -E 's/^[0-9a-f]{8}-//')"
+		if [ -n "${AGY_NODE:-}" ] && [ "${AGY_NODE}" = "ha" ]; then
+			AGY_REMOTE_NAME="Home Assistant"
+		elif [ -n "${AGY_NODE:-}" ] && [ "${AGY_NODE}" != "standalone" ]; then
+			AGY_REMOTE_NAME="${AGY_NODE}"
+		else
+			AGY_REMOTE_NAME="${_host_clean}"
+		fi
 	fi
 fi
 export AGY_REMOTE_NAME
@@ -432,7 +436,9 @@ if [ "${AUTO_RC}" = "true" ]; then
 		# Keep tmux as a plain shell to avoid spawning an empty interactive TUI chat.
 		tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "bash -l"
 	else
-		tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "agy --remote-control"
+		# Never fall back to unnamed `agy --remote-control` (creates random-suffix duplicates).
+		log_warn "remote-control daemon start failed for '${AGY_REMOTE_NAME}'; watchdog will retry"
+		tmux has-session -t agy 2>/dev/null || tmux new-session -d -s agy "bash -l"
 	fi
 fi
 
@@ -443,6 +449,9 @@ UVICORN_PID=""
 cleanup_children() {
 	STOPPING=1
 	log_info "Shutdown signal received; stopping child services gracefully..."
+	if [ "${AUTO_RC}" = "true" ]; then
+		timeout 10 agy remote-control stop >/dev/null 2>&1 || true
+	fi
 	[ -n "${UVICORN_PID}" ] && kill -TERM "${UVICORN_PID}" 2>/dev/null || true
 	[ -n "${HUB_LOOP_PID}" ] && kill -TERM "${HUB_LOOP_PID}" 2>/dev/null || true
 	[ -n "${TTYD_LOOP_PID}" ] && kill -TERM "${TTYD_LOOP_PID}" 2>/dev/null || true

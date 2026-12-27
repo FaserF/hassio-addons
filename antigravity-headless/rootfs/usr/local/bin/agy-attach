@@ -25,6 +25,31 @@ is_rc_daemon_active() {
 	return 1
 }
 
+resolve_remote_name() {
+	if [ -n "${AGY_REMOTE_NAME:-}" ]; then
+		printf '%s' "${AGY_REMOTE_NAME}"
+		return 0
+	fi
+	if command -v python3 >/dev/null 2>&1 && python3 -c "import ha_addon_base.node_naming" >/dev/null 2>&1; then
+		python3 -m ha_addon_base.node_naming --node "${AGY_NODE:-}" --runtime-target "${AGY_RUNTIME_TARGET:-}" 2>/dev/null || true
+		return 0
+	fi
+	local host_short
+	host_short="$(hostname -s 2>/dev/null || hostname 2>/dev/null || echo 'antigravity')"
+	printf '%s' "${host_short}" | sed -E 's/^[0-9a-f]{8}-//'
+}
+
+ensure_rc_daemon() {
+	local rc_name
+	rc_name="$(resolve_remote_name)"
+	if [ -n "${rc_name}" ]; then
+		agy remote-control start --name "${rc_name}" >/dev/null 2>&1 || true
+	fi
+	if ! is_rc_daemon_active; then
+		echo "[agy-attach] Remote Control daemon not active yet for '${rc_name:-unknown}'; skipping unnamed fallback."
+	fi
+}
+
 if ! is_authenticated; then
 	clear 2>/dev/null || true
 	cat <<'EOF'
@@ -52,27 +77,17 @@ EOF
 	fi
 	if tmux has-session -t agy 2>/dev/null; then
 		if [ "${AUTO_RC}" = "true" ]; then
-			[ -n "${AGY_REMOTE_NAME:-}" ] && agy remote-control start --name "${AGY_REMOTE_NAME}" >/dev/null 2>&1 || true
-			if is_rc_daemon_active; then
-				tmux respawn-pane -k -t agy "bash -l" || true
-			else
-				tmux respawn-pane -k -t agy "agy --remote-control" || true
-			fi
+			ensure_rc_daemon
+			tmux respawn-pane -k -t agy "bash -l" || true
 		fi
 	fi
 fi
 
 if ! tmux has-session -t agy 2>/dev/null; then
 	if [ "${AUTO_RC}" = "true" ]; then
-		[ -n "${AGY_REMOTE_NAME:-}" ] && agy remote-control start --name "${AGY_REMOTE_NAME}" >/dev/null 2>&1 || true
-		if is_rc_daemon_active; then
-			tmux new-session -d -s agy "bash -l"
-		else
-			tmux new-session -d -s agy "agy --remote-control"
-		fi
-	else
-		tmux new-session -d -s agy "bash -l"
+		ensure_rc_daemon
 	fi
+	tmux new-session -d -s agy "bash -l"
 fi
 
 exec tmux attach -d -t agy

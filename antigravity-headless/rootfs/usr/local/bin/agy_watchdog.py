@@ -296,18 +296,29 @@ def cleanup_stale_presence_locks(cli_data_dir: Path, max_age_seconds: int = 900)
     return removed
 
 
+def _resolve_remote_name() -> str:
+    """Resolve canonical remote-control name (env first, then node_naming)."""
+    explicit = os.environ.get("AGY_REMOTE_NAME", "").strip()
+    if explicit:
+        return explicit
+    try:
+        from ha_addon_base.node_naming import resolve_remote_name
+
+        return resolve_remote_name()
+    except Exception:
+        return ""
+
+
 def _is_rc_daemon_active(cli_data_dir: Path | None = None, agy_bin: str | None = None) -> bool:
-    """Return True if the remote-control daemon reports active or its PID is alive."""
+    """Return True if remote-control daemon reports active or its PID is alive."""
     bin_path = agy_bin or shutil.which("agy") or shutil.which("agy-bin")
     if bin_path:
         try:
-            st = subprocess.run(
-                [bin_path, "remote-control", "status"], capture_output=True, text=True, timeout=8, check=False
-            )
+            st = subprocess.run([bin_path, "remote-control", "status"], capture_output=True, text=True, timeout=8, check=False)
             if "daemon status: active" in f"{st.stdout}\n{st.stderr}".lower():
                 return True
-        except (OSError, subprocess.SubprocessError):
-            pass
+        except (OSError, subprocess.SubprocessError) as exc:
+            LOG.debug("remote-control status probe failed: %s", exc)
     data_dir = _effective_cli_data_dir(cli_data_dir)
     for rel, need_mode in (("daemon/cli-server.json", True), ("antigravity-cli-daemon.pid", False)):
         path = data_dir / rel
@@ -366,8 +377,20 @@ def resume_conversation(
     if trigger == "interactive":
         agy_bin = shutil.which("agy") or shutil.which("agy-bin")
         auto_rc = os.environ.get("AUTO_START_REMOTE_CONTROL", "true") == "true"
+        allow_fallback = os.environ.get("AGY_ALLOW_INTERACTIVE_RC_FALLBACK", "false").lower() == "true"
         daemon_active = auto_rc and _is_rc_daemon_active(cli_data_dir, agy_bin)
-        rc_flag = "--remote-control " if auto_rc and not daemon_active else ""
+        if auto_rc and not daemon_active and agy_bin:
+            rc_name = _resolve_remote_name()
+            if rc_name:
+                rs = subprocess.run(
+                    [agy_bin, "remote-control", "start", "--name", rc_name],
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                    check=False,
+                )
+                daemon_active = rs.returncode == 0
+        rc_flag = "--remote-control " if (auto_rc and not daemon_active and allow_fallback) else ""
         if conv_id:
             cmd = f"agy {rc_flag}--resume {shlex.quote(conv_id)} -i {shlex.quote(msg)}"
         else:
@@ -436,52 +459,30 @@ def start_watchdog(
     """Start 24/7 local watchdog thread to keep tmux alive and auto-resume stalled tasks."""
 
     def _loop() -> None:
+        last_rc_attempt = 0.0
         while True:
             time.sleep(interval_seconds)
             try:
                 cleanup_stale_presence_locks(cli_data_dir)
-                if shutil.which("tmux") and os.environ.get("AUTO_START_REMOTE_CONTROL", "true") == "true":
-                    has = subprocess.run(["tmux", "has-session", "-t", "agy"], capture_output=True, check=False)
-                    if has.returncode != 0:
-                        agy_bin = shutil.which("agy") or shutil.which("agy-bin")
-                        daemon_active = _is_rc_daemon_active(cli_data_dir, agy_bin)
-                        if not daemon_active:
-                            remote_name = os.environ.get("AGY_REMOTE_NAME", "").strip()
-                            started_daemon = False
-                            if agy_bin and remote_name:
-                                LOG.warning(
-                                    "Watchdog: remote-control daemon inactive; restarting daemon (%s)", remote_name
-                                )
-                                rs = subprocess.run(
-                                    [agy_bin, "remote-control", "start", "--name", remote_name],
-                                    capture_output=True,
-                                    text=True,
-                                    timeout=15,
-                                    check=False,
-                                )
-                                started_daemon = rs.returncode == 0
-                            if started_daemon:
-                                subprocess.run(["tmux", "new-session", "-d", "-s", "agy", "bash -l"], check=False)
-                            else:
-                                LOG.warning("Watchdog: tmux session 'agy' missing; restarting agy --remote-control")
-                                subprocess.run(
-                                    ["tmux", "new-session", "-d", "-s", "agy", "agy --remote-control"], check=False
-                                )
-                            continue
-                if not is_auto_resume_enabled() or not is_authenticated_fn():
-                    continue
-                limited, _ = is_rate_limited_fn()
-                if limited:
-                    continue
-                _, agents_running, _ = agent_activity_fn()
-                if agents_running > 0:
+                if os.environ.get("AUTO_START_REMOTE_CONTROL", "true") == "true":
+                    agy_bin = shutil.which("agy") or shutil.which("agy-bin")
+                    if agy_bin and not _is_rc_daemon_active(cli_data_dir, agy_bin):
+                        now_mono = time.monotonic()
+                        if last_rc_attempt == 0.0 or (now_mono - last_rc_attempt) >= 120.0:
+                            last_rc_attempt = now_mono
+                            remote_name = _resolve_remote_name()
+                            if remote_name:
+                                LOG.warning("Watchdog: restarting remote-control daemon (%s)", remote_name)
+                                subprocess.run([agy_bin, "remote-control", "start", "--name", remote_name], capture_output=True, text=True, timeout=15, check=False)
+                    if shutil.which("tmux") and subprocess.run(["tmux", "has-session", "-t", "agy"], capture_output=True, check=False).returncode != 0:
+                        subprocess.run(["tmux", "new-session", "-d", "-s", "agy", "bash -l"], check=False)
+                        continue
+                if not is_auto_resume_enabled() or not is_authenticated_fn() or is_rate_limited_fn()[0] or agent_activity_fn()[1] > 0:
                     continue
                 tasks = inspect_unfinished_tasks(cli_data_dir)
-                conv_id = tasks.get("unfinished_task_id")
-                age_min = tasks.get("unfinished_task_age_minutes")
-                if not try_claim_resume(conv_id, age_min):
-                    continue
-                resume_conversation(conv_id, trigger="watchdog", cli_data_dir=cli_data_dir)
+                conv_id, age_min = tasks.get("unfinished_task_id"), tasks.get("unfinished_task_age_minutes")
+                if try_claim_resume(conv_id, age_min):
+                    resume_conversation(conv_id, trigger="watchdog", cli_data_dir=cli_data_dir)
             except Exception as exc:
                 LOG.debug("Watchdog iteration error: %s", exc)
 

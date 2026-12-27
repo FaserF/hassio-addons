@@ -19,7 +19,7 @@ Headless Google Antigravity CLI (`agy`) running inside a persistent `tmux` sessi
 
 ### ✨ Features
 
-* **Persistent Remote Control**: Runs `agy --remote-control` inside `tmux` with web terminal Ingress and automatic OAuth sign-in wizard.
+* **Persistent Named Remote Control**: Runs `agy remote-control start --name <canonical>` as a background daemon (with graceful `stop` on shutdown and canonical node naming via `ha_addon_base.node_naming`), keeping `tmux` as a clean shell instead of spawning random-suffix `agy --remote-control` duplicates.
 * **Multi-Account & Cluster Sync**: Manages multiple Google accounts, Google Family quota/ToS reconciliation, and ToS-safe cluster peer syncing.
 * **Local Telemetry & Token Guard**: Integrates `AGY-Context-Plugin` and `antigravity-token-guard` for local context/cost tracking and instant `429` exhaustion detection.
 * **Pre-installed Dev CLI Tools**: Includes `ripgrep` (`rg`), `fd-find` (`fd`), GitHub CLI (`gh`), `uv`/`uvx`, and optional HA MCP + Paseo integration.
@@ -166,7 +166,30 @@ working_directory: /homeassistant
 
 ---
 
+## 🧩 External Plugins, Skills & Tools in Docker
+
+| Component | Source / Author | License | Default | Purpose |
+| :-- | :-- | :-- | :-- | :-- |
+| **`faserf-agy-suite`** | [`FaserF/repo-template`](https://github.com/FaserF/repo-template) | MIT | Enabled (`enable_agy_suite`) | Unified plugin (`/fleet`, `/delegate`, `/fswarm`, `/swarm-review`, `/paseo`, `/a2a`, guardrails, 3-lens review) |
+| **`superpowers`** | [`obra/superpowers`](https://github.com/obra/superpowers) (`v7.1.0`) | MIT | Enabled (`enable_superpowers`) | Brainstorming, planning, TDD, debugging, verification, code review & worktrees (`/opt/superpowers`) |
+| **`antigravity-token-guard`** | [`zackruce/antigravity-token-guard`](https://github.com/zackruce/antigravity-token-guard) | — | Enabled | 5-layer token-saving & prompt-cache pipeline + `atg` CLI + 15m idle compaction cron |
+| **`tokrim` (`tkr`)** | [`devxdh/tokrim`](https://github.com/devxdh/tokrim) (`1.14.1`) | — | Enabled | CLI/web output compaction hook |
+| **`antigravity-usage-monitor`** | [`yuhuan-dev/antigravity-usage-monitor`](https://github.com/yuhuan-dev/antigravity-usage-monitor) | — | Enabled | Local usage monitor sidecar panel |
+| **`AGY-Context-Plugin`** | [`blx10/AGY-Context-Plugin`](https://github.com/blx10/AGY-Context-Plugin) (based on [`ahmetdotsh/agy-context`](https://github.com/ahmetdotsh/agy-context)) | — | Enabled | Local SQLite/transcript context & cost telemetry |
+| **`@fikrilal/agy-auth`** | [`@fikrilal/agy-auth`](https://www.npmjs.com/package/@fikrilal/agy-auth) (`0.5.6`) | — | Installed | Multi-account OAuth token helper |
+| **`free-antigravity-cli`** | [`free-antigravity-cli`](https://www.npmjs.com/package/free-antigravity-cli) (`1.2.4`) | — | Installed | Local OpenAI-compatible model proxy |
+| **`emil-design-eng`, `animate`, `fix-layout-shift`, `apple-design`** | [`emilkowalski/skills`](https://github.com/emilkowalski/skills) | MIT | Opt-in (`install_design_skills: false`) | UI/motion design-engineering skills vendored in `/opt/design-skills/` |
+| **`impeccable`** | [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) (incl. [`ehmo/platform-design-skills`](https://github.com/ehmo/platform-design-skills)) | Apache 2.0 / MIT | Opt-in (`install_design_skills: false`) | Interface design polish & platform references vendored in `/opt/design-skills/` |
+| **`frontend-design`** | [`anthropics/skills`](https://github.com/anthropics/skills) | Apache 2.0 | Opt-in (`install_design_skills: false`) | Frontend UI design skill vendored in `/opt/design-skills/` |
+| **`design-taste-frontend`** | [`Leonxlnx/taste-skill`](https://github.com/Leonxlnx/taste-skill) | MIT | Opt-in (`install_design_skills: false`) | Frontend taste & layout skill vendored in `/opt/design-skills/` |
+
+See [DOCS.md](DOCS.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full details and attribution.
+
+---
+
 ## 👨‍💻 Credits & License
+
+Thanks to all upstream authors listed above, plus [`yottabit42/antigravity_headless`](https://github.com/yottabit42/antigravity_headless) (foundational headless container design), [`BarYamin/antigravity-mobile-addon`](https://github.com/BarYamin/antigravity-mobile-addon) (mobile-first ACP Web UI & IBM Plex theme), [`oranmcclintock/quotanap`](https://github.com/oranmcclintock/quotanap) (quota-aware checkpointing schema), [`laijsg1/Hachimi`](https://github.com/laijsg1/Hachimi) (task-thread & zero-token heartbeat patterns), [`tsl0922/ttyd`](https://github.com/tsl0922/ttyd) (Web Terminal), and [`gitleaks/gitleaks`](https://github.com/gitleaks/gitleaks) (secret scanning).
 
 This project is open-source and available under the MIT License.
 Maintained by **FaserF**.
