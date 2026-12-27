@@ -370,6 +370,33 @@ faserf_install_integration() (
 	faserf_notify "${domain} updated" "Updated ${domain} to ${chosen_tag}. Please restart Home Assistant." "faserf_${domain}_updated"
 )
 
+ha_addon_ensure_integration() {
+	local auto_install="${AUTO_INSTALL_INTEGRATION:-}"
+	if [ -z "$auto_install" ]; then
+		if type bashio::config.false >/dev/null 2>&1 && bashio::config.false 'auto_install_integration'; then
+			auto_install="false"
+		else
+			auto_install="true"
+		fi
+	fi
+	if [ "${auto_install}" = "false" ]; then
+		faserf_log INFO "auto_install_integration is disabled; skipping companion integration sync."
+		return 0
+	fi
+	if [ -z "${INTEGRATION_REPO:-}" ] || [ -z "${INTEGRATION_DOMAIN:-}" ]; then
+		faserf_log WARN "INTEGRATION_REPO or INTEGRATION_DOMAIN unset; skipping companion integration sync."
+		return 0
+	fi
+	faserf_install_integration \
+		"${INTEGRATION_REPO}" \
+		"${INTEGRATION_DOMAIN}" \
+		"${ZIP_ASSET_NAME:-${INTEGRATION_DOMAIN}.zip}" \
+		"${INTEGRATION_CHANNEL:-stable}" || {
+		faserf_log WARN "Integration sync failed (non-fatal); continuing add-on startup."
+		return 0
+	}
+}
+
 if [ "${BASH_SOURCE[0]}" = "${0}" ] && [ "$#" -ge 2 ]; then
 	set -euo pipefail
 	faserf_install_integration "$@"
