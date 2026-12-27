@@ -97,6 +97,9 @@ RUN (curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/
             fastapi \
             "uvicorn[standard]" \
             pydantic \
+            httpx \
+            py-vapid \
+            pywebpush \
         || (rm -rf "${HA_DEV_VENV}" \
             && PY_FB="$(uv python find "${PYTHON_FALLBACK_VERSION}")" \
             && echo "Fallback: building ${HA_DEV_VENV} with ${PY_FB}" \
@@ -114,7 +117,10 @@ RUN (curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/
                 voluptuous \
                 fastapi \
                 "uvicorn[standard]" \
-                pydantic)) \
+                pydantic \
+                httpx \
+                py-vapid \
+                pywebpush)) \
     && (uv pip install --python "${HA_DEV_VENV}/bin/python" --no-cache google-antigravity || true) \
     && (uv pip install --python "${HA_DEV_VENV}/bin/python" --no-cache "git+https://github.com/FaserF/repo-template.git#subdirectory=packages/faserf-update-core" || true) \
     && printf '#!/bin/sh\nexec "%s/bin/python" "$@"\n' "${HA_DEV_VENV}" > /usr/local/bin/python \
