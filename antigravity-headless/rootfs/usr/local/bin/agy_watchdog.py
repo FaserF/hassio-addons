@@ -296,6 +296,43 @@ def cleanup_stale_presence_locks(cli_data_dir: Path, max_age_seconds: int = 900)
     return removed
 
 
+def _is_rc_daemon_active(cli_data_dir: Path | None = None, agy_bin: str | None = None) -> bool:
+    """Return True if the remote-control daemon reports active or its PID is alive."""
+    bin_path = agy_bin or shutil.which("agy") or shutil.which("agy-bin")
+    if bin_path:
+        try:
+            st = subprocess.run(
+                [bin_path, "remote-control", "status"], capture_output=True, text=True, timeout=8, check=False
+            )
+            if "daemon status: active" in f"{st.stdout}\n{st.stderr}".lower():
+                return True
+        except (OSError, subprocess.SubprocessError):
+            pass
+    data_dir = _effective_cli_data_dir(cli_data_dir)
+    for rel, need_mode in (("daemon/cli-server.json", True), ("antigravity-cli-daemon.pid", False)):
+        path = data_dir / rel
+        try:
+            if not path.is_file():
+                continue
+            raw = path.read_text(encoding="utf-8").strip()
+            if need_mode:
+                meta = json.loads(raw)
+                if meta.get("mode") != "remote-control":
+                    continue
+                pid = int(meta.get("pid") or 0)
+            else:
+                pid = int(raw.splitlines()[0].strip())
+            if pid <= 0:
+                continue
+            os.kill(pid, 0)
+            cmd = Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\x00", b" ").decode("utf-8", "replace")
+            if "remote-control" in cmd and "serve" in cmd:
+                return True
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            continue
+    return False
+
+
 def resume_conversation(
     conv_id: str | None = None,
     prompt: str | None = None,
@@ -328,24 +365,9 @@ def resume_conversation(
     msg = (prompt or "Continue and complete the interrupted task.").strip()
     if trigger == "interactive":
         agy_bin = shutil.which("agy") or shutil.which("agy-bin")
-        daemon_active = False
-        if agy_bin and os.environ.get("AUTO_START_REMOTE_CONTROL", "true") == "true":
-            try:
-                st = subprocess.run(
-                    [agy_bin, "remote-control", "status"],
-                    capture_output=True,
-                    text=True,
-                    timeout=8,
-                    check=False,
-                )
-                daemon_active = "daemon status: active" in f"{st.stdout}\n{st.stderr}".lower()
-            except (OSError, subprocess.SubprocessError):
-                daemon_active = False
-        rc_flag = (
-            "--remote-control "
-            if os.environ.get("AUTO_START_REMOTE_CONTROL", "true") == "true" and not daemon_active
-            else ""
-        )
+        auto_rc = os.environ.get("AUTO_START_REMOTE_CONTROL", "true") == "true"
+        daemon_active = auto_rc and _is_rc_daemon_active(cli_data_dir, agy_bin)
+        rc_flag = "--remote-control " if auto_rc and not daemon_active else ""
         if conv_id:
             cmd = f"agy {rc_flag}--resume {shlex.quote(conv_id)} -i {shlex.quote(msg)}"
         else:
@@ -422,16 +444,7 @@ def start_watchdog(
                     has = subprocess.run(["tmux", "has-session", "-t", "agy"], capture_output=True, check=False)
                     if has.returncode != 0:
                         agy_bin = shutil.which("agy") or shutil.which("agy-bin")
-                        daemon_active = False
-                        if agy_bin:
-                            st = subprocess.run(
-                                [agy_bin, "remote-control", "status"],
-                                capture_output=True,
-                                text=True,
-                                timeout=8,
-                                check=False,
-                            )
-                            daemon_active = "daemon status: active" in f"{st.stdout}\n{st.stderr}".lower()
+                        daemon_active = _is_rc_daemon_active(cli_data_dir, agy_bin)
                         if not daemon_active:
                             remote_name = os.environ.get("AGY_REMOTE_NAME", "").strip()
                             started_daemon = False

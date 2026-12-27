@@ -164,3 +164,58 @@ def test_resume_uses_default_cli_dir_and_blocks_active_process(tmp_path: Path, m
     )
     assert res_active["ok"] is False
     assert res_active["error"] == "conversation_active_or_locked"
+
+
+def test_interactive_resume_omits_remote_control_when_daemon_active(tmp_path: Path, monkeypatch) -> None:
+    wd = _load_watchdog()
+    monkeypatch.setenv("AUTO_START_REMOTE_CONTROL", "true")
+    monkeypatch.setattr(wd.shutil, "which", lambda name: f"/usr/bin/{name}")
+    calls: list[list[str]] = []
+
+    def fake_active(cmd, **_kw):
+        calls.append(list(cmd))
+        if "status" in cmd:
+            return subprocess.CompletedProcess(cmd, 0, "Daemon status: active", "")
+        return subprocess.CompletedProcess(cmd, 0 if cmd[1] != "has-session" else 1, "", "")
+
+    monkeypatch.setattr(wd.subprocess, "run", fake_active)
+    res = wd.resume_conversation("conv-6", trigger="interactive", cli_data_dir=tmp_path)
+    assert res["ok"] is True
+    assert any("new-session" in c and "--remote-control" not in " ".join(c) for c in calls)
+
+
+def test_interactive_resume_uses_pid_fallback_when_status_fails(tmp_path: Path, monkeypatch) -> None:
+    wd = _load_watchdog()
+    monkeypatch.setenv("AUTO_START_REMOTE_CONTROL", "true")
+    monkeypatch.setattr(wd.shutil, "which", lambda name: f"/usr/bin/{name}")
+    d = tmp_path / "daemon"
+    d.mkdir()
+    (d / "cli-server.json").write_text('{"mode":"remote-control","pid":99999}', encoding="utf-8")
+    monkeypatch.setattr(wd.os, "kill", lambda pid, sig: None if pid == 99999 else (_ for _ in ()).throw(OSError()))
+    orig_read_bytes = Path.read_bytes
+
+    def fake_read_bytes(self: Path) -> bytes:
+        if str(self) == "/proc/99999/cmdline":
+            return b"/usr/local/bin/agy-bin\x00remote-control\x00serve\x00"
+        return orig_read_bytes(self)
+
+    monkeypatch.setattr(Path, "read_bytes", fake_read_bytes)
+    calls: list[list[str]] = []
+
+    def fake_status_fail(cmd, **_kw):
+        calls.append(list(cmd))
+        if "status" in cmd:
+            return subprocess.CompletedProcess(cmd, 1, "", "timeout")
+        return subprocess.CompletedProcess(cmd, 0 if cmd[1] != "has-session" else 1, "", "")
+
+    monkeypatch.setattr(wd.subprocess, "run", fake_status_fail)
+    res = wd.resume_conversation("conv-7", trigger="interactive", cli_data_dir=tmp_path)
+    assert res["ok"] is True
+    assert any("new-session" in c and "--remote-control" not in " ".join(c) for c in calls)
+
+    # Without live daemon PID, interactive resume falls back to --remote-control.
+    (d / "cli-server.json").unlink()
+    calls.clear()
+    res2 = wd.resume_conversation("conv-8", trigger="interactive", cli_data_dir=tmp_path)
+    assert res2["ok"] is True
+    assert any("new-session" in c and "--remote-control" in " ".join(c) for c in calls)

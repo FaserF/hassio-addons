@@ -9,7 +9,20 @@ is_authenticated() {
 }
 
 is_rc_daemon_active() {
-	agy remote-control status 2>/dev/null | grep -qi "daemon status: active"
+	if agy remote-control status 2>/dev/null | grep -qi "daemon status: active"; then
+		return 0
+	fi
+	local pid_file="/root/.gemini/antigravity-cli/antigravity-cli-daemon.pid"
+	if [ -s "${pid_file}" ]; then
+		local pid
+		pid="$(head -n 1 "${pid_file}" 2>/dev/null | tr -d '[:space:]')"
+		if [[ "${pid}" =~ ^[0-9]+$ ]] && kill -0 "${pid}" 2>/dev/null; then
+			if tr '\0' ' ' <"/proc/${pid}/cmdline" 2>/dev/null | grep -q "remote-control serve"; then
+				return 0
+			fi
+		fi
+	fi
+	return 1
 }
 
 if ! is_authenticated; then
