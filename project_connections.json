@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-27T13:26:50.268576",
+  "timestamp": "2026-12-27T13:54:14.499138",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -151,6 +151,7 @@
           "antigravity-headless/rootfs/opt/antigravity-api/os_updater_format.py",
           "antigravity-headless/rootfs/opt/antigravity-api/os_updater_install.py",
           "antigravity-headless/rootfs/opt/antigravity-api/prompt_runner.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/quota_account_probe.py",
           "antigravity-headless/rootfs/opt/antigravity-api/quota_cache_store.py",
           "antigravity-headless/rootfs/opt/antigravity-api/quota_cli_probe.py",
           "antigravity-headless/rootfs/opt/antigravity-api/quota_ranking.py",
@@ -172,6 +173,8 @@
           "antigravity-headless/rootfs/opt/antigravity-api/routers/scrum.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/sessions.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/status.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/routers/status_accounts.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/routers/status_ops.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/ttyd_proxy.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/usage.py",
           "antigravity-headless/rootfs/opt/antigravity-api/routers/usage_extra.py",
