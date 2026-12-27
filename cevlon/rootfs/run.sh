@@ -272,26 +272,18 @@ else
 	faserf_log_warn() { printf '%s [cevlon][WARNING] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >&2; }
 	faserf_log_error() { printf '%s [cevlon][ERROR] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >&2; }
 	faserf_select_seat_backend() {
-		if [ -n "${LIBSEAT_BACKEND:-}" ]; then
-			printf '%s' "$LIBSEAT_BACKEND"
-		elif [ -S /run/seatd.sock ]; then
-			printf 'seatd'
-		elif [ -d /run/systemd/seats ] && [ -n "$(ls -A /run/systemd/seats 2>/dev/null || true)" ]; then
-			printf 'logind'
-		elif (exec 3<>/dev/tty0) 2>/dev/null; then
-			printf 'builtin'
+		if [ -n "${LIBSEAT_BACKEND:-}" ]; then printf '%s' "$LIBSEAT_BACKEND"
+		elif [ -S /run/seatd.sock ]; then printf 'seatd'
+		elif [ -d /run/systemd/seats ] && [ -n "$(ls -A /run/systemd/seats 2>/dev/null || true)" ]; then printf 'logind'
+		elif (exec 3<>/dev/tty0) 2>/dev/null; then printf 'builtin'
 		else printf 'noop'; fi
 	}
 fi
 
 read_opt() {
-	local key="$1"
-	local fallback="$2"
-	if [ -r "$OPTIONS_FILE" ]; then
-		jq -r --arg k "$key" --arg d "$fallback" 'if .[$k] == null then $d else (.[$k] | tostring) end' "$OPTIONS_FILE"
-	else
-		printf '%s' "$fallback"
-	fi
+	local key="$1" fallback="$2"
+	if [ -r "$OPTIONS_FILE" ]; then jq -r --arg k "$key" --arg d "$fallback" 'if .[$k] == null then $d else (.[$k] | tostring) end' "$OPTIONS_FILE"
+	else printf '%s' "$fallback"; fi
 }
 
 ENABLE_HUB="$(read_opt enable_hub "true")"
@@ -323,21 +315,32 @@ cleanup() {
 	SHUTTING_DOWN=1
 	faserf_log_info "Stopping Cevlon services..."
 	for pid in "$TV_PID" "$HUB_PID" "$WP_PID" "$PW_PID"; do
-		if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
-			kill -TERM "$pid" 2>/dev/null || true
-		fi
+		[ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && kill -TERM "$pid" 2>/dev/null || true
 	done
-	for pid in "$TV_PID" "$HUB_PID" "$WP_PID" "$PW_PID"; do
-		[ -n "$pid" ] && wait "$pid" 2>/dev/null || true
-	done
+	for pid in "$TV_PID" "$HUB_PID" "$WP_PID" "$PW_PID"; do [ -n "$pid" ] && wait "$pid" 2>/dev/null || true; done
 }
 trap cleanup SIGTERM SIGINT EXIT
 
+ensure_addon_api_token() {
+	local tok_file="${DATA_DIR:-/data}/.api_token"
+	if [ ! -s "$tok_file" ]; then
+		mkdir -p "${DATA_DIR:-/data}"
+		if [ -s /share/media-hub/.api_token ]; then cp /share/media-hub/.api_token "$tok_file"
+		elif [ -s /share/cevlon/.api_token ]; then cp /share/cevlon/.api_token "$tok_file"
+		elif command -v python3 >/dev/null 2>&1; then python3 -c "import secrets; print(secrets.token_hex(32))" >"$tok_file"
+		else head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' >"$tok_file"; fi
+		chmod 0600 "$tok_file"
+	fi
+	if [ -d /share ]; then
+		mkdir -p /share/cevlon && cp "$tok_file" /share/cevlon/.api_token && chmod 0600 /share/cevlon/.api_token || true
+	fi
+	ADDON_API_TOKEN="$(tr -d '\r\n' <"$tok_file")"
+	export ADDON_API_TOKEN
+}
+
 start_hub() {
-	export HUB_HOST="${HUB_HOST:-0.0.0.0}"
-	export HUB_PORT="${HUB_PORT:-8198}"
-	export HUB_STATIC_DIR="${HUB_STATIC_DIR:-/srv/web/dist}"
-	export DATA_DIR="${DATA_DIR:-/data}"
+	export HUB_HOST="${HUB_HOST:-0.0.0.0}" HUB_PORT="${HUB_PORT:-8198}" HUB_STATIC_DIR="${HUB_STATIC_DIR:-/srv/web/dist}" DATA_DIR="${DATA_DIR:-/data}"
+	ensure_addon_api_token
 	export HUB_ENABLE_MEDIA="$(read_opt enable_media "true")"
 	export HUB_ENABLE_HERMES="$(read_opt enable_hermes "true")"
 	export HUB_ENABLE_WEBHOOKS="$(read_opt enable_webhooks "true")"
@@ -394,19 +397,11 @@ start_tv_os() {
 		}' >"$BOOTSTRAP_FILE"
 	chmod 0600 "$BOOTSTRAP_FILE"
 
-	export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp/xdg-cevlon}"
-	mkdir -p "$XDG_RUNTIME_DIR"
-	chmod 0700 "$XDG_RUNTIME_DIR"
-	export SKIKO_RENDER_API=OPENGL
-	export LIBVA_DRIVER_NAME=iHD
-	export JAVA_TOOL_OPTIONS="-Xmx${MAX_HEAP_MB}m -XX:+UseCompactObjectHeaders"
-	export _JAVA_AWT_WM_NONREPARENTING=1
-	export WLR_RENDERER_ALLOW_SOFTWARE=1
-	export WLR_LIBINPUT_NO_DEVICES=1
-	export CEVLON_LOG_LEVEL="$FASERF_LOG_LEVEL"
-	export CEVLON_ENABLE_CEC="$ENABLE_CEC"
-	export CEVLON_IDLE_SLEEP_MINUTES="$IDLE_SLEEP_MINUTES"
-	export CEVLON_IMAGE_MODE=0
+	export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp/xdg-cevlon}" SKIKO_RENDER_API=OPENGL LIBVA_DRIVER_NAME=iHD
+	mkdir -p "$XDG_RUNTIME_DIR" && chmod 0700 "$XDG_RUNTIME_DIR"
+	export JAVA_TOOL_OPTIONS="-Xmx${MAX_HEAP_MB}m -XX:+UseCompactObjectHeaders" _JAVA_AWT_WM_NONREPARENTING=1
+	export WLR_RENDERER_ALLOW_SOFTWARE=1 WLR_LIBINPUT_NO_DEVICES=1 CEVLON_IMAGE_MODE=0
+	export CEVLON_LOG_LEVEL="$FASERF_LOG_LEVEL" CEVLON_ENABLE_CEC="$ENABLE_CEC" CEVLON_IDLE_SLEEP_MINUTES="$IDLE_SLEEP_MINUTES"
 
 	local dri_ok="false" tty0_ok="false" cec_status="disabled"
 	(exec 3<>/dev/dri/card0) 2>/dev/null && dri_ok="true"
@@ -416,10 +411,7 @@ start_tv_os() {
 		elif compgen -G "/dev/ttyACM*" >/dev/null && command -v cec-client >/dev/null 2>&1; then cec_status="usb-cec"
 		else cec_status="software-bridge"; fi
 	fi
-	for conn in /sys/class/drm/card*-HDMI-*/status; do
-		[ -r "$conn" ] || continue
-		faserf_log_info "DRM $(basename "$(dirname "$conn")"): $(cat "$conn")"
-	done
+	for conn in /sys/class/drm/card*-HDMI-*/status; do [ -r "$conn" ] && faserf_log_info "DRM $(basename "$(dirname "$conn")"): $(cat "$conn")"; done
 	export LIBSEAT_BACKEND="$(faserf_select_seat_backend)"
 	if [ "$dri_ok" = "true" ]; then
 		export WLR_DRM_DEVICES="${WLR_DRM_DEVICES:-/dev/dri/card0}"
