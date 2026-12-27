@@ -272,17 +272,22 @@ else
 	faserf_log_warn() { printf '%s [cevlon][WARNING] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >&2; }
 	faserf_log_error() { printf '%s [cevlon][ERROR] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >&2; }
 	faserf_select_seat_backend() {
-		if [ -n "${LIBSEAT_BACKEND:-}" ]; then printf '%s' "$LIBSEAT_BACKEND"
-		elif [ -S /run/seatd.sock ]; then printf 'seatd'
-		elif [ -d /run/systemd/seats ] && [ -n "$(ls -A /run/systemd/seats 2>/dev/null || true)" ]; then printf 'logind'
-		elif (exec 3<>/dev/tty0) 2>/dev/null; then printf 'builtin'
+		if [ -n "${LIBSEAT_BACKEND:-}" ]; then
+			printf '%s' "$LIBSEAT_BACKEND"
+		elif [ -S /run/seatd.sock ]; then
+			printf 'seatd'
+		elif [ -d /run/systemd/seats ] && [ -n "$(ls -A /run/systemd/seats 2>/dev/null || true)" ]; then
+			printf 'logind'
+		elif (exec 3<>/dev/tty0) 2>/dev/null; then
+			printf 'builtin'
 		else printf 'noop'; fi
 	}
 fi
 
 read_opt() {
 	local key="$1" fallback="$2"
-	if [ -r "$OPTIONS_FILE" ]; then jq -r --arg k "$key" --arg d "$fallback" 'if .[$k] == null then $d else (.[$k] | tostring) end' "$OPTIONS_FILE"
+	if [ -r "$OPTIONS_FILE" ]; then
+		jq -r --arg k "$key" --arg d "$fallback" 'if .[$k] == null then $d else (.[$k] | tostring) end' "$OPTIONS_FILE"
 	else printf '%s' "$fallback"; fi
 }
 
@@ -325,9 +330,12 @@ ensure_addon_api_token() {
 	local tok_file="${DATA_DIR:-/data}/.api_token"
 	if [ ! -s "$tok_file" ]; then
 		mkdir -p "${DATA_DIR:-/data}"
-		if [ -s /share/media-hub/.api_token ]; then cp /share/media-hub/.api_token "$tok_file"
-		elif [ -s /share/cevlon/.api_token ]; then cp /share/cevlon/.api_token "$tok_file"
-		elif command -v python3 >/dev/null 2>&1; then python3 -c "import secrets; print(secrets.token_hex(32))" >"$tok_file"
+		if [ -s /share/media-hub/.api_token ]; then
+			cp /share/media-hub/.api_token "$tok_file"
+		elif [ -s /share/cevlon/.api_token ]; then
+			cp /share/cevlon/.api_token "$tok_file"
+		elif command -v python3 >/dev/null 2>&1; then
+			python3 -c "import secrets; print(secrets.token_hex(32))" >"$tok_file"
 		else head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' >"$tok_file"; fi
 		chmod 0600 "$tok_file"
 	fi
@@ -407,8 +415,10 @@ start_tv_os() {
 	(exec 3<>/dev/dri/card0) 2>/dev/null && dri_ok="true"
 	(exec 3<>/dev/tty0) 2>/dev/null && tty0_ok="true"
 	if [ "$ENABLE_CEC" = "true" ]; then
-		if compgen -G "/dev/cec*" >/dev/null; then cec_status="native:$(ls /dev/cec* 2>/dev/null | head -n 1)"
-		elif compgen -G "/dev/ttyACM*" >/dev/null && command -v cec-client >/dev/null 2>&1; then cec_status="usb-cec"
+		if compgen -G "/dev/cec*" >/dev/null; then
+			cec_status="native:$(ls /dev/cec* 2>/dev/null | head -n 1)"
+		elif compgen -G "/dev/ttyACM*" >/dev/null && command -v cec-client >/dev/null 2>&1; then
+			cec_status="usb-cec"
 		else cec_status="software-bridge"; fi
 	fi
 	for conn in /sys/class/drm/card*-HDMI-*/status; do [ -r "$conn" ] && faserf_log_info "DRM $(basename "$(dirname "$conn")"): $(cat "$conn")"; done
@@ -437,8 +447,13 @@ start_tv_os() {
 		return 1
 	fi
 	if command -v pipewire >/dev/null 2>&1 && [ -d /dev/snd ]; then
-		pipewire >/dev/null 2>&1 & PW_PID=$!; sleep 0.4
-		if command -v wireplumber >/dev/null 2>&1; then wireplumber >/dev/null 2>&1 & WP_PID=$!; fi
+		pipewire >/dev/null 2>&1 &
+		PW_PID=$!
+		sleep 0.4
+		if command -v wireplumber >/dev/null 2>&1; then
+			wireplumber >/dev/null 2>&1 &
+			WP_PID=$!
+		fi
 	fi
 
 	local -a cage_args=(-s)

@@ -314,7 +314,9 @@ def _is_rc_daemon_active(cli_data_dir: Path | None = None, agy_bin: str | None =
     bin_path = agy_bin or shutil.which("agy") or shutil.which("agy-bin")
     if bin_path:
         try:
-            st = subprocess.run([bin_path, "remote-control", "status"], capture_output=True, text=True, timeout=8, check=False)
+            st = subprocess.run(
+                [bin_path, "remote-control", "status"], capture_output=True, text=True, timeout=8, check=False
+            )
             if "daemon status: active" in f"{st.stdout}\n{st.stderr}".lower():
                 return True
         except (OSError, subprocess.SubprocessError) as exc:
@@ -473,11 +475,28 @@ def start_watchdog(
                             remote_name = _resolve_remote_name()
                             if remote_name:
                                 LOG.warning("Watchdog: restarting remote-control daemon (%s)", remote_name)
-                                subprocess.run([agy_bin, "remote-control", "start", "--name", remote_name], capture_output=True, text=True, timeout=15, check=False)
-                    if shutil.which("tmux") and subprocess.run(["tmux", "has-session", "-t", "agy"], capture_output=True, check=False).returncode != 0:
+                                subprocess.run(
+                                    [agy_bin, "remote-control", "start", "--name", remote_name],
+                                    capture_output=True,
+                                    text=True,
+                                    timeout=15,
+                                    check=False,
+                                )
+                    if (
+                        shutil.which("tmux")
+                        and subprocess.run(
+                            ["tmux", "has-session", "-t", "agy"], capture_output=True, check=False
+                        ).returncode
+                        != 0
+                    ):
                         subprocess.run(["tmux", "new-session", "-d", "-s", "agy", "bash -l"], check=False)
                         continue
-                if not is_auto_resume_enabled() or not is_authenticated_fn() or is_rate_limited_fn()[0] or agent_activity_fn()[1] > 0:
+                if (
+                    not is_auto_resume_enabled()
+                    or not is_authenticated_fn()
+                    or is_rate_limited_fn()[0]
+                    or agent_activity_fn()[1] > 0
+                ):
                     continue
                 tasks = inspect_unfinished_tasks(cli_data_dir)
                 conv_id, age_min = tasks.get("unfinished_task_id"), tasks.get("unfinished_task_age_minutes")
