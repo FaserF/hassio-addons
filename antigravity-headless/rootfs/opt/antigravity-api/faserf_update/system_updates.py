@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Centralized OS & system package update labels, advisory splitting, and Markdown formatting."""
+"""Centralized hierarchical OS & package update labels, metadata, and Markdown formatting."""
 
 from __future__ import annotations
 
@@ -8,20 +8,15 @@ import re
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-SOURCE_ORDER: tuple[str, ...] = ("apt", "tool", "npm", "pip")
-SOURCE_LABELS_SHORT: dict[str, str] = {
-    "apt": "APT",
-    "tool": "CLI",
-    "npm": "npm",
-    "pip": "pip",
-}
-SOURCE_TITLES: dict[str, str] = {
-    "apt": "APT System Packages",
-    "tool": "Standalone CLI Tools",
-    "npm": "Global npm Packages",
-    "pip": "Python Dev Venv (Advisory)",
-}
-ADVISORY_SOURCES: frozenset[str] = frozenset({"pip"})
+from .system_updates_registry import (
+    BUILTIN_SOURCES,
+    SourceSpec,
+    get_source_spec,
+    iter_sources,
+    register_source,
+    resolve_source_key,
+)
+
 DEFAULT_MAX_CHANGELOG_ROWS = 20
 
 _SEMVER_RE = re.compile(r"v?(\d+(?:\.\d+){0,2})(?:[-+][0-9A-Za-z.-]+)?")
@@ -29,7 +24,7 @@ _OS_SHORT_RE = re.compile(r"^([A-Za-z]+)(?:\s+GNU/Linux|\s+Linux)?\s+(\d+(?:\.\d
 
 
 def shorten_os_name(os_name: str) -> str:
-    """Return compact OS label such as 'Debian 13' or 'Ubuntu 26.04'."""
+    """Return compact OS label such as 'Debian 13', 'Ubuntu 26.04', or 'Windows 11'."""
     raw = (os_name or "").strip()
     if not raw:
         return "System"
@@ -71,11 +66,15 @@ def is_major_bump(current: str, latest: str) -> bool:
     return lat_t[0] > cur_t[0]
 
 
+def _item_spec(item: Mapping[str, Any]) -> SourceSpec:
+    return get_source_spec(str(item.get("source") or ""))
+
+
 def is_advisory_item(item: Mapping[str, Any]) -> bool:
-    """Return True if an update record belongs to an advisory source (e.g. dev-venv pip)."""
+    """Return True if an update record is advisory (explicit flag or SourceSpec default)."""
     if "advisory" in item:
         return bool(item.get("advisory"))
-    return str(item.get("source") or "").lower() in ADVISORY_SOURCES
+    return _item_spec(item).advisory_default
 
 
 def split_actionable_and_advisory(
@@ -83,46 +82,102 @@ def split_actionable_and_advisory(
     *,
     include_advisory: bool = False,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Split update items into (actionable, advisory) lists."""
+    """Normalize source keys to '<os>.<kind>.<tool>' and split into (actionable, advisory)."""
     actionable: list[dict[str, Any]] = []
     advisory: list[dict[str, Any]] = []
     for raw in updates:
         item = dict(raw)
-        if not include_advisory and is_advisory_item(item):
+        spec = _item_spec(item)
+        item["source"] = spec.key
+        item.setdefault("reboot_required", spec.reboot_required)
+        item.setdefault(
+            "confirm_required",
+            spec.major_requires_confirm
+            and is_major_bump(str(item.get("current") or ""), str(item.get("latest") or "")),
+        )
+        adv = is_advisory_item(item)
+        if not include_advisory and adv:
             item["advisory"] = True
             advisory.append(item)
         else:
-            item.setdefault("advisory", is_advisory_item(item))
+            item["advisory"] = adv
             actionable.append(item)
     return actionable, advisory
 
 
+def _sort_source_keys(keys: Iterable[str]) -> list[str]:
+    unique = {resolve_source_key(k) for k in keys}
+    return sorted(unique, key=lambda k: (get_source_spec(k).sort_order, k))
+
+
 def count_by_source(updates: Iterable[Mapping[str, Any]]) -> dict[str, int]:
-    """Count updates per canonical source key."""
-    counts = dict.fromkeys(SOURCE_ORDER, 0)
+    """Count updates per canonical '<os>.<kind>.<tool>' key (non-zero, ordered by sort_order)."""
+    counts: dict[str, int] = {}
     for item in updates:
-        src = str(item.get("source") or "").lower()
-        if src in counts:
-            counts[src] += 1
-    return counts
+        key = resolve_source_key(str(item.get("source") or ""))
+        counts[key] = counts.get(key, 0) + 1
+    return {k: counts[k] for k in _sort_source_keys(counts)}
 
 
-def format_source_breakdown(updates_or_counts: Iterable[Mapping[str, Any]] | Mapping[str, Any]) -> str:
-    """Format non-zero source counts compactly, e.g. 'npm 1 · CLI 2'."""
+def format_source_breakdown(
+    updates_or_counts: Iterable[Mapping[str, Any]] | Mapping[str, Any],
+) -> str:
+    """Format non-zero source counts compactly, e.g. 'APT 5 · CLI 2 · npm 1'."""
     if isinstance(updates_or_counts, Mapping):
-        counts = {k: int(updates_or_counts.get(k) or 0) for k in SOURCE_ORDER}
+        counts: dict[str, int] = {}
+        for raw_k, raw_v in updates_or_counts.items():
+            val = int(raw_v or 0)
+            if val > 0:
+                ck = resolve_source_key(str(raw_k))
+                counts[ck] = counts.get(ck, 0) + val
     else:
         counts = count_by_source(updates_or_counts)
-    parts = [f"{SOURCE_LABELS_SHORT[key]} {counts[key]}" for key in SOURCE_ORDER if counts.get(key, 0) > 0]
+    parts = [
+        f"{get_source_spec(key).short_label} {counts[key]}"
+        for key in _sort_source_keys(counts)
+        if counts.get(key, 0) > 0
+    ]
     return " · ".join(parts)
 
 
 def compute_system_fingerprint(updates: Iterable[Mapping[str, Any]]) -> str:
     """Return a stable 6-char SHA-256 fingerprint for an update set."""
-    tokens = sorted(f"{u.get('source', '')}:{u.get('name', '')}:{u.get('latest', '')}" for u in updates)
+    tokens = sorted(
+        f"{resolve_source_key(str(u.get('source') or ''))}:{u.get('name', '')}:{u.get('latest', '')}"
+        for u in updates
+    )
     if not tokens:
         return ""
     return hashlib.sha256("\n".join(tokens).encode("utf-8")).hexdigest()[:6]
+
+
+def compute_system_metadata(
+    actionable: Iterable[Mapping[str, Any]],
+    advisory: Iterable[Mapping[str, Any]] = (),
+) -> dict[str, Any]:
+    """Compute reboot_required, confirm_required, and major_count flags across updates."""
+    act_list = list(actionable)
+    adv_list = list(advisory)
+    reboot_required = False
+    confirm_required = False
+    major_count = 0
+    for item in act_list:
+        spec = _item_spec(item)
+        maj = is_major_bump(str(item.get("current") or ""), str(item.get("latest") or ""))
+        if maj:
+            major_count += 1
+        if bool(item.get("reboot_required", spec.reboot_required)):
+            reboot_required = True
+        if bool(item.get("confirm_required", spec.major_requires_confirm and maj)):
+            confirm_required = True
+    for item in adv_list:
+        if is_major_bump(str(item.get("current") or ""), str(item.get("latest") or "")):
+            major_count += 1
+    return {
+        "reboot_required": reboot_required,
+        "confirm_required": confirm_required,
+        "major_count": major_count,
+    }
 
 
 def format_system_version_labels(
@@ -132,12 +187,8 @@ def format_system_version_labels(
     fingerprint: str | None = None,
     advisory_count: int = 0,
 ) -> tuple[str, str]:
-    """Return (installed_version, latest_version) for HA UpdateEntity display.
-
-    When 0 actionable updates are pending both values match '<OS> (current)' so HA stays off.
-    When pending > 0 installed_version reads '<N> outdated' and latest_version shows the
-    compact source breakdown plus '· #<hash6>' so HA Skip invalidates on exact set changes.
-    """
+    """Return (installed_version, latest_version) for HA UpdateEntity display."""
+    del advisory_count
     short_os = shorten_os_name(os_name)
     pending = len(actionable_updates)
     if pending <= 0:
@@ -151,7 +202,7 @@ def format_system_version_labels(
 
 
 def _render_source_details(
-    src_key: str,
+    spec: SourceSpec,
     items: list[dict[str, Any]],
     *,
     advisory: bool,
@@ -167,13 +218,15 @@ def _render_source_details(
     ]
     enriched.sort(key=lambda row: (not row[0], row[1]))
     major_count = sum(1 for row in enriched if row[0])
-    title = SOURCE_TITLES.get(src_key, src_key)
+    needs_reboot = any(bool(u.get("reboot_required", spec.reboot_required)) for _, _, u in enriched)
     meta_bits = [str(len(enriched))]
     if advisory:
         meta_bits[0] = f"{len(enriched)} advisory — not auto-installed"
     if major_count > 0:
         meta_bits.append(f"⚠ {major_count} major")
-    summary = f"{title} ({', '.join(meta_bits)})"
+    if needs_reboot:
+        meta_bits.append("↻ reboot")
+    summary = f"{spec.title} ({', '.join(meta_bits)})"
 
     lines = [
         f"<details><summary>{summary}</summary>",
@@ -182,9 +235,18 @@ def _render_source_details(
         "| --- | --- | --- | --- |",
     ]
     for is_maj, _, item in enriched[:max_rows]:
-        note = "⚠ major" if is_maj else ""
+        badges: list[str] = []
+        if is_maj:
+            badges.append("⚠ major")
+        if bool(item.get("reboot_required", spec.reboot_required)):
+            badges.append("↻ reboot")
+        if not advisory and bool(
+            item.get("confirm_required", spec.major_requires_confirm and is_maj)
+        ):
+            badges.append("confirm")
         lines.append(
-            f"| `{item.get('name', '?')}` | `{item.get('current', '?')}` | `{item.get('latest', '?')}` | {note} |"
+            f"| `{item.get('name', '?')}` | `{item.get('current', '?')}` "
+            f"| `{item.get('latest', '?')}` | {', '.join(badges)} |"
         )
     if len(enriched) > max_rows:
         lines.append(f"| _… and {len(enriched) - max_rows} more_ | — | — | — |")
@@ -201,10 +263,12 @@ def render_system_changelog_markdown(
     max_rows_per_source: int = DEFAULT_MAX_CHANGELOG_ROWS,
     include_advisory: bool = False,
 ) -> str:
-    """Build compact, collapsible Markdown changelog grouped by package source."""
-    actionable, advisory = split_actionable_and_advisory(updates, include_advisory=include_advisory)
+    """Build compact, collapsible Markdown changelog grouped by hierarchical SourceSpec."""
+    actionable, advisory = split_actionable_and_advisory(
+        updates, include_advisory=include_advisory
+    )
     short_os = shorten_os_name(os_name)
-    warn_list = [w.strip() for w in (warnings or []) if str(w).strip()]
+    warn_list = [str(w).strip() for w in (warnings or []) if str(w).strip()]
 
     if not actionable and not advisory:
         body = f"All system packages on **{os_name or short_os}** are up to date."
@@ -214,28 +278,37 @@ def render_system_changelog_markdown(
             )
         return body
 
-    all_major = sum(
-        1 for u in (*actionable, *advisory) if is_major_bump(str(u.get("current") or ""), str(u.get("latest") or ""))
-    )
+    meta = compute_system_metadata(actionable, advisory)
     summary_parts = []
     if actionable:
-        summary_parts.append(f"**{len(actionable)} actionable** ({format_source_breakdown(actionable)})")
+        summary_parts.append(
+            f"**{len(actionable)} actionable** ({format_source_breakdown(actionable)})"
+        )
     else:
         summary_parts.append("**0 actionable**")
     if advisory:
         summary_parts.append(f"{len(advisory)} advisory")
-    if all_major > 0:
-        summary_parts.append(f"⚠ {all_major} major")
+    if meta["major_count"] > 0:
+        summary_parts.append(f"⚠ {meta['major_count']} major")
+    if meta["reboot_required"]:
+        summary_parts.append("↻ reboot")
 
-    sections: list[str] = [f"### System Updates ({os_name or short_os})\n\n" + " · ".join(summary_parts)]
-    for src_key in SOURCE_ORDER:
-        act_items = [u for u in actionable if str(u.get("source") or "").lower() == src_key]
-        if act_items:
-            sections.append(_render_source_details(src_key, act_items, advisory=False, max_rows=max_rows_per_source))
-    for src_key in SOURCE_ORDER:
-        adv_items = [u for u in advisory if str(u.get("source") or "").lower() == src_key]
-        if adv_items:
-            sections.append(_render_source_details(src_key, adv_items, advisory=True, max_rows=max_rows_per_source))
+    sections: list[str] = [
+        f"### System Updates ({os_name or short_os})\n\n" + " · ".join(summary_parts)
+    ]
+    for is_adv, bucket in ((False, actionable), (True, advisory)):
+        keys = _sort_source_keys(str(u.get("source") or "") for u in bucket)
+        for src_key in keys:
+            group = [u for u in bucket if u.get("source") == src_key]
+            if group:
+                sections.append(
+                    _render_source_details(
+                        get_source_spec(src_key),
+                        group,
+                        advisory=is_adv,
+                        max_rows=max_rows_per_source,
+                    )
+                )
     if warn_list:
         sections.append(
             "<details><summary>Notes ({})</summary>\n\n{}\n\n</details>".format(
@@ -246,20 +319,23 @@ def render_system_changelog_markdown(
 
 
 __all__ = [
-    "ADVISORY_SOURCES",
+    "BUILTIN_SOURCES",
     "DEFAULT_MAX_CHANGELOG_ROWS",
-    "SOURCE_LABELS_SHORT",
-    "SOURCE_ORDER",
-    "SOURCE_TITLES",
+    "SourceSpec",
     "compute_system_fingerprint",
+    "compute_system_metadata",
     "count_by_source",
     "format_source_breakdown",
     "format_system_version_labels",
+    "get_source_spec",
     "is_advisory_item",
     "is_major_bump",
     "is_version_newer",
+    "iter_sources",
     "parse_semver_tuple",
+    "register_source",
     "render_system_changelog_markdown",
+    "resolve_source_key",
     "shorten_os_name",
     "split_actionable_and_advisory",
 ]

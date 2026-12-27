@@ -35,6 +35,7 @@ from os_updater_format import (
     _write_json_atomic,
     build_changelog_markdown,
     compute_fingerprint,
+    compute_system_metadata,
     format_system_version_labels,
     format_version_label,
     shorten_os_name,
@@ -117,8 +118,12 @@ def _hydrate_state(raw: dict[str, Any]) -> dict[str, Any]:
     state["pending_count"] = len(actionable)
     state["actionable_count"] = len(actionable)
     state["advisory_count"] = len(advisory)
+    meta = compute_system_metadata(actionable, advisory)
     state["sources"] = _count_by_source(actionable)
     state["advisory_sources"] = _count_by_source(advisory)
+    state["reboot_required"] = meta["reboot_required"]
+    state["confirm_required"] = meta["confirm_required"]
+    state["major_count"] = meta["major_count"]
     state["fingerprint"] = fp
     state["installed_version"] = inst_lbl
     state["latest_version"] = lat_lbl
@@ -168,7 +173,7 @@ def _check_apt() -> tuple[list[dict[str, str]], list[str]]:
         m = _APT_LINE_RE.match(line.strip())
         if m:
             updates.append(
-                {"source": "apt", "name": m.group(1), "current": m.group(3).strip(), "latest": m.group(2).strip()}
+                {"source": "linux.pkg.apt", "name": m.group(1), "current": m.group(3).strip(), "latest": m.group(2).strip()}
             )
     return updates, warnings
 
@@ -206,7 +211,7 @@ def _check_pip_venv() -> tuple[list[dict[str, Any]], list[str]]:
             return [], []
         updates = [
             {
-                "source": "pip",
+                "source": "linux.lang.pip",
                 "name": str(item.get("name") or ""),
                 "current": str(item.get("version") or ""),
                 "latest": str(item.get("latest_version") or ""),
@@ -241,7 +246,7 @@ def _check_npm_global() -> tuple[list[dict[str, str]], list[str]]:
             cur = str(info.get("current") or "").strip()
             lat = str(info.get("latest") or "").strip()
             if lat and lat != cur:
-                updates.append({"source": "npm", "name": str(name), "current": cur or "missing", "latest": lat})
+                updates.append({"source": "linux.lang.npm", "name": str(name), "current": cur or "missing", "latest": lat})
         return updates, []
     except (OSError, subprocess.SubprocessError, ValueError) as exc:
         return [], [f"npm check failed: {exc}"]
@@ -306,7 +311,7 @@ def _check_cli_tools(etag_file: Path) -> tuple[list[dict[str, str]], list[str]]:
         if res.warning:
             warnings.append(f"CLI check ({tool['name']}): {res.warning}")
         if res.tag and _version_differs_newer(cur, res.tag):
-            updates.append({"source": "tool", "name": tool["name"], "current": cur, "latest": res.tag})
+            updates.append({"source": "linux.tool.cli", "name": tool["name"], "current": cur, "latest": res.tag})
     if etags_changed:
         _write_json_atomic(etag_file, etags)
     return updates, warnings
@@ -337,6 +342,7 @@ def check_os_updates(*, force: bool = False, ttl_seconds: float = DEFAULT_CHECK_
         inst_lbl, lat_lbl = format_system_version_labels(
             os_name, actionable, fingerprint=fp, advisory_count=len(advisory)
         )
+        meta = compute_system_metadata(actionable, advisory)
         state: dict[str, Any] = {
             "checked_at": round(time.time(), 1),
             "os_name": os_name,
@@ -344,6 +350,9 @@ def check_os_updates(*, force: bool = False, ttl_seconds: float = DEFAULT_CHECK_
             "pending_count": len(actionable),
             "actionable_count": len(actionable),
             "advisory_count": len(advisory),
+            "major_count": meta["major_count"],
+            "reboot_required": meta["reboot_required"],
+            "confirm_required": meta["confirm_required"],
             "fingerprint": fp,
             "installed_version": inst_lbl,
             "latest_version": lat_lbl,

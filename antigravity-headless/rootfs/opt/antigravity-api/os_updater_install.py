@@ -126,7 +126,7 @@ def run_install_os_updates(
     prefix = _sudo_prefix()
     env = {**os.environ, "DEBIAN_FRONTEND": "noninteractive", "LC_ALL": "C"}
 
-    apt_items = [u for u in pending if u.get("source") == "apt"]
+    apt_items = [u for u in pending if u.get("source") == "linux.pkg.apt"]
     if apt_items and which_fn("apt-get"):
         cmd = [
             *prefix,
@@ -142,11 +142,11 @@ def run_install_os_updates(
         if proc.returncode != 0:
             errors.append(f"APT upgrade failed (exit {proc.returncode}): {(proc.stderr or '').strip()[-300:]}")
         else:
-            upgraded.extend(f"apt:{u['name']}" for u in apt_items)
+            upgraded.extend(f"linux.pkg.apt:{u['name']}" for u in apt_items)
             run_fn([*prefix, "apt-get", "autoremove", "-y"], capture_output=True, timeout=180, env=env, check=False)
             run_fn([*prefix, "apt-get", "clean"], capture_output=True, timeout=60, env=env, check=False)
 
-    pip_items = [u for u in pending if u.get("source") == "pip"]
+    pip_items = [u for u in pending if u.get("source") == "linux.lang.pip"]
     pip_bin = find_venv_pip_fn()
     if pip_items and pip_bin is not None:
         names = [str(u["name"]) for u in pip_items if u.get("name")]
@@ -160,19 +160,19 @@ def run_install_os_updates(
         if proc.returncode != 0:
             errors.append(f"pip upgrade failed (exit {proc.returncode}): {(proc.stderr or '').strip()[-300:]}")
         else:
-            upgraded.extend(f"pip:{n}" for n in names)
+            upgraded.extend(f"linux.lang.pip:{n}" for n in names)
 
-    npm_items = [u for u in pending if u.get("source") == "npm"]
+    npm_items = [u for u in pending if u.get("source") == "linux.lang.npm"]
     if npm_items and which_fn("npm"):
         specs = [f"{u['name']}@{u['latest']}" for u in npm_items if u.get("name") and u.get("latest")]
         proc = run_fn(["npm", "install", "-g", *specs], capture_output=True, text=True, timeout=300, check=False)
         if proc.returncode != 0:
             errors.append(f"npm upgrade failed (exit {proc.returncode}): {(proc.stderr or '').strip()[-300:]}")
         else:
-            upgraded.extend(f"npm:{u['name']}" for u in npm_items)
+            upgraded.extend(f"linux.lang.npm:{u['name']}" for u in npm_items)
             run_fn(["npm", "cache", "clean", "--force"], capture_output=True, timeout=60, check=False)
 
-    for item in (u for u in pending if u.get("source") == "tool"):
+    for item in (u for u in pending if u.get("source") == "linux.tool.cli"):
         try:
             _upgrade_cli_tool(
                 str(item["name"]),
@@ -181,9 +181,9 @@ def run_install_os_updates(
                 run_fn=run_fn,
                 urlopen_fn=urlopen_fn,
             )
-            upgraded.append(f"tool:{item['name']}")
+            upgraded.append(f"linux.tool.cli:{item['name']}")
         except Exception as exc:
-            errors.append(f"tool:{item['name']} failed: {exc}")
+            errors.append(f"linux.tool.cli:{item['name']} failed: {exc}")
 
     if upgraded:
         restarted = _restart_services_if_needed(upgraded, which_fn=which_fn, run_fn=run_fn)

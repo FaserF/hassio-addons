@@ -12,14 +12,13 @@ from pathlib import Path
 from typing import Any
 
 from faserf_update.system_updates import (
-    ADVISORY_SOURCES,
     DEFAULT_MAX_CHANGELOG_ROWS,
-    SOURCE_ORDER,
-    SOURCE_TITLES,
     compute_system_fingerprint,
+    compute_system_metadata,
     count_by_source,
     format_system_version_labels,
     is_version_newer,
+    iter_sources,
     parse_semver_tuple,
     render_system_changelog_markdown,
     shorten_os_name,
@@ -31,8 +30,8 @@ logger = logging.getLogger("antigravity.os_updater")
 DEFAULT_CHECK_TTL_SECONDS = 86400.0
 UP_TO_DATE_LABEL = "Up to date"
 _MAX_CHANGELOG_ROWS = DEFAULT_MAX_CHANGELOG_ROWS
-_SOURCE_ORDER: tuple[tuple[str, str], ...] = tuple((k, SOURCE_TITLES[k]) for k in SOURCE_ORDER)
-_ADVISORY_SOURCES = ADVISORY_SOURCES
+_SOURCE_ORDER: tuple[tuple[str, str], ...] = tuple((s.key, s.title) for s in iter_sources())
+_ADVISORY_SOURCES = frozenset(s.key for s in iter_sources() if s.advisory_default)
 _CLI_TOOLS: tuple[dict[str, Any], ...] = (
     {"name": "ttyd", "bin": "ttyd", "repo": "tsl0922/ttyd", "args": ["--version"]},
     {"name": "yq", "bin": "yq", "repo": "mikefarah/yq", "args": ["--version"]},
@@ -167,8 +166,11 @@ def _default_state() -> dict[str, Any]:
         "latest_version": lat_label,
         "updates": [],
         "advisory_updates": [],
-        "sources": {key: 0 for key, _ in _SOURCE_ORDER},
-        "advisory_sources": {key: 0 for key, _ in _SOURCE_ORDER},
+        "sources": {},
+        "advisory_sources": {},
+        "reboot_required": False,
+        "confirm_required": False,
+        "major_count": 0,
         "warnings": [],
         "changelog_md": "System update check has not run yet.",
         "last_install": {"at": None, "ok": None, "upgraded": [], "services_restarted": [], "error": None},
@@ -196,6 +198,7 @@ __all__ = [
     "_write_json_atomic",
     "build_changelog_markdown",
     "compute_fingerprint",
+    "compute_system_metadata",
     "format_system_version_labels",
     "format_version_label",
     "shorten_os_name",

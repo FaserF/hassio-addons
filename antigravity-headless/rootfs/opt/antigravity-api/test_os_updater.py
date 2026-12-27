@@ -30,8 +30,8 @@ def test_fingerprint_and_version_label() -> None:
     assert os_updater.compute_fingerprint([]) == ""
     assert os_updater.format_version_label(0, "", os_name="Debian GNU/Linux 13 (trixie)") == "Debian 13 (current)"
 
-    a = [{"source": "apt", "name": "curl", "current": "1.0", "latest": "1.1"}]
-    b = [{"source": "npm", "name": "eslint", "current": "8.0", "latest": "9.0"}]
+    a = [{"source": "linux.pkg.apt", "name": "curl", "current": "1.0", "latest": "1.1"}]
+    b = [{"source": "linux.lang.npm", "name": "eslint", "current": "8.0", "latest": "9.0"}]
     fp1 = os_updater.compute_fingerprint(a + b)
     fp2 = os_updater.compute_fingerprint(b + a)
     assert fp1 == fp2
@@ -39,17 +39,17 @@ def test_fingerprint_and_version_label() -> None:
     assert os_updater.format_version_label(1, fp1, updates=a) == f"APT 1 · #{fp1}"
     assert os_updater.format_version_label(2, fp1, updates=a + b) == f"APT 1 · npm 1 · #{fp1}"
 
-    c = [{"source": "apt", "name": "curl", "current": "1.0", "latest": "1.2"}]
+    c = [{"source": "linux.pkg.apt", "name": "curl", "current": "1.0", "latest": "1.2"}]
     assert os_updater.compute_fingerprint(c + b) != fp1
 
 
 def test_build_changelog_markdown_grouped() -> None:
     md = os_updater.build_changelog_markdown(
         [
-            {"source": "apt", "name": "curl", "current": "8.11.0", "latest": "8.11.1"},
-            {"source": "pip", "name": "ruff", "current": "0.11.0", "latest": "0.11.2"},
-            {"source": "npm", "name": "eslint", "current": "9.0.0", "latest": "10.0.0"},
-            {"source": "tool", "name": "yq", "current": "4.45.4", "latest": "4.46.0"},
+            {"source": "linux.pkg.apt", "name": "curl", "current": "8.11.0", "latest": "8.11.1"},
+            {"source": "linux.lang.pip", "name": "ruff", "current": "0.11.0", "latest": "0.11.2"},
+            {"source": "linux.lang.npm", "name": "eslint", "current": "9.0.0", "latest": "10.0.0"},
+            {"source": "linux.tool.cli", "name": "yq", "current": "4.45.4", "latest": "4.46.0"},
         ],
         warnings=["GitHub rate-limited"],
         os_name="Debian 13",
@@ -60,7 +60,7 @@ def test_build_changelog_markdown_grouped() -> None:
     assert "Python Dev Venv (Advisory) (1 advisory — not auto-installed)" in md
     assert "<details><summary>Global npm Packages (1, ⚠ 1 major)</summary>" in md
     assert "<details><summary>Standalone CLI Tools (1)</summary>" in md
-    assert "| `eslint` | `9.0.0` | `10.0.0` | ⚠ major |" in md
+    assert "| `eslint` | `9.0.0` | `10.0.0` | ⚠ major, confirm |" in md
     assert "GitHub rate-limited" in md
 
     assert "up to date" in os_updater.build_changelog_markdown([], os_name="Debian 13")
@@ -85,8 +85,8 @@ def test_check_apt_parsing() -> None:
         updates, warnings = os_updater._check_apt()
     assert warnings == []
     assert updates == [
-        {"source": "apt", "name": "curl", "current": "8.11.0-1", "latest": "8.11.1-1"},
-        {"source": "apt", "name": "git", "current": "1:2.47.1-1", "latest": "1:2.47.2-1"},
+        {"source": "linux.pkg.apt", "name": "curl", "current": "8.11.0-1", "latest": "8.11.1-1"},
+        {"source": "linux.pkg.apt", "name": "git", "current": "1:2.47.1-1", "latest": "1:2.47.2-1"},
     ]
 
 
@@ -108,8 +108,8 @@ def test_check_pip_and_npm_parsing(tmp_path: Path) -> None:
         npm_upd, npm_warn = os_updater._check_npm_global()
     assert pip_warn == []
     assert npm_warn == []
-    assert pip_upd == [{"source": "pip", "name": "ruff", "current": "0.11.0", "latest": "0.11.2", "advisory": True}]
-    assert npm_upd == [{"source": "npm", "name": "prettier", "current": "3.5.0", "latest": "3.5.3"}]
+    assert pip_upd == [{"source": "linux.lang.pip", "name": "ruff", "current": "0.11.0", "latest": "0.11.2", "advisory": True}]
+    assert npm_upd == [{"source": "linux.lang.npm", "name": "prettier", "current": "3.5.0", "latest": "3.5.3"}]
 
 
 def test_check_pip_exit_1_suppressed_cleanly(tmp_path: Path) -> None:
@@ -144,8 +144,8 @@ def test_check_and_install_lifecycle(tmp_path: Path, monkeypatch: pytest.MonkeyP
     cache_file = tmp_path / "os_updates_cache.json"
     monkeypatch.setenv("AGY_OS_UPDATE_CACHE_FILE", str(cache_file))
 
-    first_apt = [{"source": "apt", "name": "curl", "current": "8.11.0", "latest": "8.11.1"}]
-    pip_adv = [{"source": "pip", "name": "SQLAlchemy", "current": "2.0.0", "latest": "2.1.0", "advisory": True}]
+    first_apt = [{"source": "linux.pkg.apt", "name": "curl", "current": "8.11.0", "latest": "8.11.1"}]
+    pip_adv = [{"source": "linux.lang.pip", "name": "SQLAlchemy", "current": "2.0.0", "latest": "2.1.0", "advisory": True}]
     with (
         patch("os_updater._check_apt", return_value=(first_apt, [])),
         patch("os_updater._check_pip_venv", return_value=(pip_adv, [])),
@@ -181,7 +181,7 @@ def test_check_and_install_lifecycle(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert inst["advisory_count"] == 1
     assert inst["installed_version"] == inst["latest_version"]
     assert inst["installed_version"].endswith("(current)")
-    assert inst["last_install"]["upgraded"] == ["apt:curl"]
+    assert inst["last_install"]["upgraded"] == ["linux.pkg.apt:curl"]
     assert any("upgrade" in c and "-y" in c for c in calls)
     assert any("autoremove" in c for c in calls)
 
@@ -196,8 +196,8 @@ def test_fastapi_os_updates_endpoints(tmp_path: Path, monkeypatch: pytest.Monkey
         "fingerprint": "abc123",
         "installed_version": "Up to date",
         "latest_version": "1 update (abc123)",
-        "updates": [{"source": "apt", "name": "curl", "current": "1.0", "latest": "1.1"}],
-        "sources": {"apt": 1, "pip": 0, "npm": 0, "tool": 0},
+        "updates": [{"source": "linux.pkg.apt", "name": "curl", "current": "1.0", "latest": "1.1"}],
+        "sources": {"linux.pkg.apt": 1},
         "warnings": [],
         "changelog_md": "changelog",
         "last_install": {"at": None, "ok": None, "upgraded": [], "services_restarted": [], "error": None},
