@@ -137,7 +137,9 @@ class ACPUpdatesMixin:
                                     "request_id": tc_id or f"ask_{session_id[:8]}",
                                     "session_id": session_id,
                                     "tool_name": tc_name,
-                                    "summary": str(item.get("title") or item.get("rawInput") or "Input requested")[:600],
+                                    "summary": str(item.get("title") or item.get("rawInput") or "Input requested")[
+                                        :600
+                                    ],
                                     "kind": "question",
                                     "destructive": False,
                                 },
