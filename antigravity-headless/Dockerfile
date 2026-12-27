@@ -116,6 +116,7 @@ RUN (curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/
                 "uvicorn[standard]" \
                 pydantic)) \
     && (uv pip install --python "${HA_DEV_VENV}/bin/python" --no-cache google-antigravity || true) \
+    && (uv pip install --python "${HA_DEV_VENV}/bin/python" --no-cache "git+https://github.com/FaserF/repo-template.git#subdirectory=packages/faserf-update-core" || true) \
     && printf '#!/bin/sh\nexec "%s/bin/python" "$@"\n' "${HA_DEV_VENV}" > /usr/local/bin/python \
     && printf '#!/bin/sh\nexec "%s/bin/python" "$@"\n' "${HA_DEV_VENV}" > /usr/local/bin/python3 \
     && chmod 0755 /usr/local/bin/python /usr/local/bin/python3 \
@@ -126,6 +127,7 @@ RUN (curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/
     && ln -sf "${HA_DEV_VENV}/bin/basedpyright" /usr/local/bin/basedpyright \
     && ln -sf "${HA_DEV_VENV}/bin/basedpyright" /usr/local/bin/pyright \
     && ln -sf "${HA_DEV_VENV}/bin/pytest" /usr/local/bin/pytest \
+    && ln -sf "${HA_DEV_VENV}/bin/uvicorn" /usr/local/bin/uvicorn \
     && python3 --version
 
 # Non-interactive APT defaults
