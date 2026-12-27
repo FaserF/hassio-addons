@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.5.0 (2026-12-27)
+
+### ✨ New Features
+
+- **ha_test_instance:** Auto-install and preconfigure ha_sentinel with dev-safe update manager ([eec589213](https://github.com/FaserF/hassio-addons/commit/eec589213))
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+
+### 🐛 Bug Fixes
+
+- **privacy:** Remove private tailnet IP/domain from homeassistant-test-instance/rootfs/usr/local/lib/ha-dev/sync_from_prod.py ([06992d7f2](https://github.com/FaserF/hassio-addons/commit/06992d7f2))
+- **privacy:** Remove private tailnet IP/domain from homeassistant-test-instance/config.yaml ([99f30ac2d](https://github.com/FaserF/hassio-addons/commit/99f30ac2d))
+- **privacy:** Remove private tailnet IP/domain from homeassistant-test-instance/run.sh ([32f29c995](https://github.com/FaserF/hassio-addons/commit/32f29c995))
+
+### 📚 Documentation
+
+- **docs:** Unify FaserF ecosystem store links and add-on metadata ([032d52654](https://github.com/FaserF/hassio-addons/commit/032d52654))
+- Fix broken anchors, orphans, hype terms, and non-English text ([c820479c1](https://github.com/FaserF/hassio-addons/commit/c820479c1))
+
+### 📌 Release Note
+- Auto-install and preconfigure ha_sentinel with dev-safe update manager
+
 ## 1.4.1 (2026-12-23)
 
 ### ✨ New Features
