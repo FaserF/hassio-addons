@@ -16,7 +16,7 @@
 
 > A simple chat bridge (Unsupported - Matterbridge not developed since Jan 2023) (Unsupported)
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/matterbridge/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/matterbridge/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/matterbridge/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/matterbridge/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

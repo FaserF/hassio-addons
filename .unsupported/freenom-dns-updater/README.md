@@ -16,7 +16,7 @@
 
 > Unsupported - Freenom Registrar Domain Management (Freenom service discontinued) (Unsupported)
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/freenom-dns-updater/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/freenom-dns-updater/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/freenom-dns-updater/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/freenom-dns-updater/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

@@ -9,7 +9,7 @@
 
 > Flexible edge/dev Vaultwarden app for testing custom forks, upstream PRs, Key Connector SSO, and external DBs
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/.dev/vaultwarden-dev/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.dev/vaultwarden-dev/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/vaultwarden-dev/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.dev/vaultwarden-dev/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

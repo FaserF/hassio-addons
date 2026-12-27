@@ -15,7 +15,7 @@
 [![Live Demo](https://img.shields.io/badge/demo-Live_Demo-10b981?style=flat-square)](https://faserf.github.io/hassio-addons/demo/)
 <!-- ha-marketplace:exclude-end -->
 
-Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & apps at https://faserf.github.io/hassio-addons/store/.
+Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & apps at <https://faserf.github.io/hassio-addons/store/>.
 
 ## 🧭 Quick Links
 
@@ -34,7 +34,7 @@ Curated Home Assistant Supervisor Add-ons — browse the full catalog of all int
 
 ## 🏗️ Overview
 
-Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & apps at https://faserf.github.io/hassio-addons/store/.
+Curated Home Assistant Supervisor Add-ons — browse the full catalog of all integrations & apps at <https://faserf.github.io/hassio-addons/store/>.
 
 ## 📋 Prerequisites
 

@@ -9,7 +9,7 @@
 
 > SwitchCraft is your powerful, cross-platform tool designed to be a comprehensive packaging assistant for IT Professionals.
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/.dev/switchcraft/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.dev/switchcraft/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/switchcraft/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.dev/switchcraft/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

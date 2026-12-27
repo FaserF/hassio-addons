@@ -16,7 +16,7 @@
 
 > Unsupported - Xiaomi router firmware modification scripts (no longer maintained) (Unsupported)
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/xqrepack/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/xqrepack/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/xqrepack/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/xqrepack/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

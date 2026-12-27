@@ -9,7 +9,7 @@
 
 > The Anti-Swipe Revolution - Self-hosted dating platform focused on meaningful matches.
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/.dev/solumati/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.dev/solumati/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/solumati/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.dev/solumati/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

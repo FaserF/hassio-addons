@@ -9,7 +9,7 @@
 
 > AI-Powered Mental Health & Well-being Companion.
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/.dev/Alivro/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.dev/Alivro/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/alivro/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.dev/Alivro/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

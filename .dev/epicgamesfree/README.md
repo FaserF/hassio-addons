@@ -17,7 +17,7 @@
 
 > [DEPRECATED] No longer maintained. Replaced by the native FaserF/ha-gamesfree Home Assistant integration.
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/.dev/epicgamesfree/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.dev/epicgamesfree/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/epicgamesfree/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.dev/epicgamesfree/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

@@ -5,7 +5,7 @@
 > **DEPRECATED — NO FURTHER UPDATES**
 >
 > This add-on is deprecated and will no longer receive any updates or bug fixes.
-> All functionality has been replaced natively by **[FaserF/ha-cloudflare](https://faserf.github.io/ha-cloudflare/)**.
+> All functionality has been replaced natively by **[https://faserf.github.io/ha-cloudflare](https://faserf.github.io/ha-cloudflare/)**.
 <!-- /DEPRECATION_NOTICE -->
 
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/openssl/logo.png" width="100" alt="Logo" />

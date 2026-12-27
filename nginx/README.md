@@ -39,7 +39,7 @@ NGINX is a high-performance HTTP server and reverse proxy renowned for its stabi
 This Home Assistant App supports the **Webserver App** integration for Home Assistant.
 The integration is automatically installed/updated when the App starts.
 
-For more information and configuration details, please refer to the [Integration README](https://faserf.github.io/ha-webserver/).
+For more information and configuration details, please refer to the [Integration Documentation](https://faserf.github.io/ha-webserver/).
 
 ---
 

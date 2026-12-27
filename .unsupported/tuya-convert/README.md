@@ -16,7 +16,7 @@
 
 > Unsupported - Tuya-Convert flash utility (Tuya patched vulnerability, no longer works) (Unsupported)
 
-📖 [Documentation](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/tuya-convert/DOCS.md) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/tuya-convert/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/tuya-convert/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/.unsupported/tuya-convert/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

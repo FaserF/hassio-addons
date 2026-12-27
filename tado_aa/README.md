@@ -5,7 +5,7 @@
 > **DEPRECATED — NO FURTHER UPDATES**
 >
 > This add-on is deprecated and will no longer receive any updates or bug fixes.
-> All functionality has been replaced natively by **[FaserF/ha-tado-aa](https://faserf.github.io/ha-tado-aa/)**.
+> All functionality has been replaced natively by **[https://faserf.github.io/ha-tado-aa](https://faserf.github.io/ha-tado-aa/)**.
 <!-- /DEPRECATION_NOTICE -->
 
 <img src="https://raw.githubusercontent.com/FaserF/hassio-addons/master/tado_aa/logo.png" width="100" alt="Logo" />
