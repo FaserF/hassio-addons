@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.3.2 (2026-12-27)
+
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
+
+### 🐛 Bug Fixes
+
+- **traderepublic:** Add ha_addon_ensure_integration wrapper and point shim to ha-finance-hub ([4992fa1f5](https://github.com/FaserF/hassio-addons/commit/4992fa1f5))
+- **traderepublic:** Register both finance_hub and traderepublic Supervisor discovery services ([b1ed10ba9](https://github.com/FaserF/hassio-addons/commit/b1ed10ba9))
+
+### 🎨 UI / Translations
+
+- **ui:** Migrate addons to @faserf v10.0.0 tokens, remove legacy UI & duplicates ([8cf03097b](https://github.com/FaserF/hassio-addons/commit/8cf03097b))
+
+### 📚 Documentation
+
+- **docs:** Unify FaserF ecosystem store links and add-on metadata ([032d52654](https://github.com/FaserF/hassio-addons/commit/032d52654))
+
 ## 3.3.1 (2026-12-24)
 
 > [!CAUTION]
