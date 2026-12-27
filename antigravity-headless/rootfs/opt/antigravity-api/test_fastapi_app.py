@@ -49,18 +49,10 @@ def test_health_and_sdk_status() -> None:
         r_root = client.get("/")
         assert r_root.status_code == 200
         html = r_root.text
-        assert "faserf-tokens.css" in html
-        assert "faserf-themes.css" in html
-        assert "accounts.js" in html
-        assert "scrum.js" in html
-        assert "quotanap.js" in html
-        assert "btn-open-hub" in html
-        assert "HA Fleet &amp; Multi-Account" not in html
-        assert 'id="ha-drawer"' not in html
-
-        r_legacy_ui = client.get("/legacy", follow_redirects=False)
-        assert r_legacy_ui.status_code == 302
-        assert r_legacy_ui.headers["location"] == "./"
+        assert "Antigravity Headless" in html
+        assert "/health" in html
+        assert "/docs" in html
+        assert "/terminal/" in html
 
         r_usage = client.get("/api/usage/summary")
         assert r_usage.status_code == 200

@@ -109,20 +109,20 @@ def test_weekly_zero_caps_5h_and_family_tos_ban_zeroes_quota(tmp_path: Path) -> 
         "banned@example.com": {
             "tos_healthy": False,
             "tos_status": "tos_violation",
-            "family_group": "family_1",
+            "family_group": "custom_family",
             "gemini_rem": 1.0,
             "gemini_weekly_rem": 1.0,
         },
         "sibling@example.com": {
             "tos_healthy": True,
             "tos_status": "ok",
-            "family_group": "family_1",
+            "family_group": "custom_family",
             "gemini_rem": 1.0,
             "gemini_weekly_rem": 1.0,
         },
     }
     groups = reconcile_family_accounts(quotas)
-    assert "family_1" in groups
+    assert "custom_family" in groups
     assert quotas["sibling@example.com"]["tos_healthy"] is False
     assert quotas["sibling@example.com"]["tos_status"] == "family_tos_ban"
     assert quotas["sibling@example.com"]["gemini_rem"] == 0.0
