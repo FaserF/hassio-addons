@@ -457,11 +457,19 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             logger.debug("Usage summary warmup deferred: %s", exc)
 
     from agy_auth_bootstrap import run_agy_auth_bootstrap
+    from session_summarizer import SessionSummarizer
+    from session_watcher import SessionWatcher
+
+    session_summarizer = SessionSummarizer()
+    session_watcher = SessionWatcher(CLI_DATA_DIR, summarizer=session_summarizer, broadcast=broadcast)
+    app.state.session_summarizer = session_summarizer
+    app.state.session_watcher = session_watcher
 
     tasks = [
         asyncio.create_task(run_agy_auth_bootstrap()),
         asyncio.create_task(_acp_warmup()),
         asyncio.create_task(_usage_warmup()),
+        asyncio.create_task(session_watcher.run(stop_event)),
         asyncio.create_task(_supervised_loop("scrum_tick", 15.0, scrum_orchestrator.tick, stop_event)),
         asyncio.create_task(_supervised_loop("proactive_tick", 30.0, proactive_engine.run_due_routines, stop_event)),
         asyncio.create_task(_supervised_loop("quota_probe", 120.0, _quota_probe_tick, stop_event)),

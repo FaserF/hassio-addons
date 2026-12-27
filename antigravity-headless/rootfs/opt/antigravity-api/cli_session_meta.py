@@ -140,9 +140,11 @@ def update_cli_session_annotations(
     *,
     pinned: bool | None = None,
     title: str | None = None,
+    archived: bool | None = None,
+    muted: bool | None = None,
     cli_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Persist pin/rename annotations to sidecar overlay JSON without touching live SQLite WAL."""
+    """Persist pin/rename/archive/mute annotations to sidecar overlay JSON without touching live SQLite WAL."""
     sid = (session_id or "").strip()
     if not _valid_session_id(sid):
         return {"ok": False, "error": "invalid_session_id"}
@@ -150,6 +152,10 @@ def update_cli_session_annotations(
     entry = dict(overlay.get(sid) or {})
     if pinned is not None:
         entry["pinned"] = bool(pinned)
+    if archived is not None:
+        entry["archived"] = bool(archived)
+    if muted is not None:
+        entry["muted"] = bool(muted)
     if title is not None and title.strip():
         entry["title"] = title.strip()[:160]
     entry["updated_at"] = datetime.now(UTC).isoformat().replace("+00:00", "Z")

@@ -159,9 +159,12 @@ def list_sessions(
     query: str = "",
     project: str = "",
     include_empty: bool = False,
+    include_triage: bool = False,
+    include_archived: bool = False,
     limit: int = 120,
     offset: int = 0,
     live_sessions: list[dict[str, Any]] | None = None,
+    summarizer: Any = None,
 ) -> dict[str, Any]:
     """Return merged list of live ACP + archived CLI conversations with FTS search."""
     live_map: dict[str, dict[str, Any]] = {}
@@ -228,6 +231,8 @@ def list_sessions(
                     "step_count": steps,
                     "updated_at": (live or {}).get("updatedAt") or _norm_ts(r["last_modified_time"]),
                     "pinned": bool(ov["pinned"]) if "pinned" in ov else bool((live or {}).get("pinned", False)),
+                    "archived": bool(ov.get("archived", False)),
+                    "muted": bool(ov.get("muted", False)),
                     "status": status_str,
                     "agent_name": str(r["agent_name"] or ""),
                     "source": "acp" if live else "cli",
@@ -263,6 +268,8 @@ def list_sessions(
             "step_count": int(live.get("stepCount") or 0),
             "updated_at": _norm_ts(live.get("updatedAt") or live.get("lastModified")),
             "pinned": bool(ov["pinned"]) if "pinned" in ov else bool(live.get("pinned", False)),
+            "archived": bool(ov.get("archived", False)),
+            "muted": bool(ov.get("muted", False)),
             "source": "acp",
             "read_only": False,
             "has_transcript": (brain / cid / ".system_generated" / "logs" / "transcript.jsonl").is_file(),
@@ -278,8 +285,39 @@ def list_sessions(
         key=lambda x: (1 if x.get("pinned") else 0, x.get("updated_at") or ""),
         reverse=True,
     )
+    if not include_archived:
+        ordered = [it for it in ordered if not it.get("archived")]
     total_filtered = len(ordered)
     sliced = ordered[max(0, offset) : max(0, offset) + max(1, min(limit, 500))]
+    if include_triage:
+        from session_triage import build_session_triage, compute_triage_counts
+
+        for item in sliced:
+            triage = build_session_triage(
+                str(item["id"]),
+                status_str=str(item.get("status") or ""),
+                is_running=bool(item.get("is_running")),
+                archived=bool(item.get("archived")),
+                muted=bool(item.get("muted")),
+                updated_at=item.get("updated_at"),
+                subtitle=str(item.get("subtitle") or ""),
+                backend_source=str(item.get("source") or "cli"),
+                cli_dir=cli_dir,
+            )
+            if summarizer is not None:
+                cached = summarizer.get_cached(str(item["id"]), str(triage.get("summary_hash") or ""))
+                if cached:
+                    triage["summary_1l"] = cached["summary_1l"]
+                    triage["summary_source"] = cached["summary_source"]
+            item.update(triage)
+        return {
+            "sessions": sliced,
+            "counts": compute_triage_counts(sliced),
+            "total": total_filtered,
+            "total_db": total_db,
+            "empty_count": empty_count,
+            "include_empty": include_empty,
+        }
     # Enrich only top 20 sliced items with fast tail reads to keep list_sessions responsive
     for item in sliced[:20]:
         if item.get("has_transcript"):

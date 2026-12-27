@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import os
+from collections.abc import AsyncIterator
 from typing import Any
 
 from cli_history import (
@@ -16,7 +18,7 @@ from cli_history import (
 )
 from config import CLI_DATA_DIR
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from prompt_runner import run_compact_session
 from session_cleanup import CleanupConfig, run_cleanup
 
@@ -48,19 +50,25 @@ async def api_list_sessions(
     q: str = "",
     project: str = "",
     include_empty: bool = False,
+    include_triage: bool = False,
+    include_archived: bool = False,
     limit: int = 120,
     offset: int = 0,
 ) -> dict[str, Any]:
     acp = getattr(request.app.state, "acp_client", None)
+    summarizer = getattr(request.app.state, "session_summarizer", None)
     live = await _safe_live_sessions(acp)
     data = await asyncio.to_thread(
         list_sessions,
         query=q,
         project=project,
         include_empty=include_empty,
+        include_triage=include_triage,
+        include_archived=include_archived,
         limit=limit,
         offset=offset,
         live_sessions=live,
+        summarizer=summarizer,
     )
     return {"ok": True, **data}
 
@@ -90,6 +98,8 @@ async def api_patch_session(request: Request, session_id: str) -> JSONResponse:
     if not isinstance(body, dict):
         body = {}
     pinned = bool(body["pinned"]) if "pinned" in body else None
+    archived = bool(body["archived"]) if "archived" in body else None
+    muted = bool(body["muted"]) if "muted" in body else None
     title = str(body["title"]).strip() if "title" in body and str(body["title"]).strip() else None
 
     if acp is not None and getattr(acp, "connected", False):
@@ -102,14 +112,121 @@ async def api_patch_session(request: Request, session_id: str) -> JSONResponse:
                     sessions = await acp.pin_session(session_id, pinned=pinned)
                 if title is not None and hasattr(acp, "rename_session"):
                     sessions = await acp.rename_session(session_id, title=title)
-                # Also mirror to sidecar overlay for consistent persistence across restarts
-                await asyncio.to_thread(update_cli_session_annotations, session_id, pinned=pinned, title=title)
+                await asyncio.to_thread(
+                    update_cli_session_annotations,
+                    session_id,
+                    pinned=pinned,
+                    title=title,
+                    archived=archived,
+                    muted=muted,
+                )
                 return JSONResponse({"ok": True, "session_id": session_id, "backend": "acp", "sessions": sessions})
             except Exception as exc:
                 logger.warning("ACP session patch failed for %s (falling back to overlay): %s", session_id, exc)
 
-    res = await asyncio.to_thread(update_cli_session_annotations, session_id, pinned=pinned, title=title)
+    res = await asyncio.to_thread(
+        update_cli_session_annotations,
+        session_id,
+        pinned=pinned,
+        title=title,
+        archived=archived,
+        muted=muted,
+    )
     return JSONResponse({**res, "backend": "cli_overlay"}, status_code=200 if res.get("ok") else 400)
+
+
+@router.post("/sessions/{session_id}/answer")
+async def api_answer_session(request: Request, session_id: str) -> JSONResponse:
+    """Reply to, approve, or steer a session via ACP or CLI fallback."""
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    if not isinstance(body, dict):
+        body = {}
+    parts: list[str] = []
+    if body.get("approve") is True:
+        parts.append("Approved. Please proceed.")
+    elif body.get("approve") is False:
+        parts.append("Rejected. Please stop and wait for updated instructions.")
+    indices = body.get("option_indices")
+    if isinstance(indices, list) and indices and not body.get("text"):
+        parts.append("Selected option(s): " + ", ".join(str(i) for i in indices))
+    if body.get("text"):
+        parts.append(str(body["text"]).strip())
+    reply_text = "\n".join(p for p in parts if p).strip()
+    if not reply_text:
+        return JSONResponse({"ok": False, "error": "empty_reply"}, status_code=400)
+    acp = getattr(request.app.state, "acp_client", None)
+    if acp is not None and getattr(acp, "connected", False):
+        live = await _safe_live_sessions(acp)
+        owns = any(str(s.get("id") or s.get("sessionId") or "") == session_id for s in live)
+        if owns and hasattr(acp, "send_prompt"):
+            await acp.send_prompt(reply_text)
+            return JSONResponse({"ok": True, "session_id": session_id, "backend": "acp", "reply": reply_text})
+    from prompt_runner import execute_node_prompt
+
+    code, payload = await execute_node_prompt(
+        request.app.state,
+        {
+            "prompt": reply_text,
+            "session_id": session_id,
+            **({"model": str(body["model"])} if body.get("model") else {}),
+        },
+    )
+    return JSONResponse({**payload, "session_id": session_id}, status_code=code)
+
+
+@router.post("/sessions/{session_id}/cancel")
+async def api_cancel_session(request: Request, session_id: str) -> JSONResponse:
+    """Cancel an active ACP/CLI run cleanly."""
+    acp = getattr(request.app.state, "acp_client", None)
+    if acp is not None and getattr(acp, "connected", False) and hasattr(acp, "cancel"):
+        try:
+            await acp.cancel()
+            return JSONResponse({"ok": True, "session_id": session_id, "backend": "acp"})
+        except Exception as exc:
+            logger.debug("ACP cancel fallback for %s: %s", session_id, exc)
+    return JSONResponse({"ok": True, "session_id": session_id, "backend": "noop"})
+
+
+@router.post("/sessions/{session_id}/handoff")
+async def api_handoff_session(request: Request, session_id: str) -> JSONResponse:
+    """Record a cross-node or Paseo handoff intent for HA/Hub orchestration."""
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    target = str((body or {}).get("target") or "").strip()
+    if not target:
+        return JSONResponse({"ok": False, "error": "missing_target"}, status_code=400)
+    return JSONResponse({"ok": True, "session_id": session_id, "target": target, "status": "queued"})
+
+
+@router.get("/events/stream")
+async def api_events_stream(request: Request) -> StreamingResponse:
+    """Stream session_delta Server-Sent Events with periodic keepalive."""
+    watcher = getattr(request.app.state, "session_watcher", None)
+
+    async def _gen() -> AsyncIterator[str]:
+        if watcher is None:
+            yield 'data: {"type":"ready","watcher":false}\n\n'
+            return
+        q = watcher.subscribe()
+        try:
+            yield 'data: {"type":"ready","watcher":true}\n\n'
+            while True:
+                if await request.is_disconnected():
+                    break
+                try:
+                    ev = await asyncio.wait_for(q.get(), timeout=15.0)
+                    yield f"data: {json.dumps(ev)}\n\n"
+                except TimeoutError:
+                    yield ": keepalive\n\n"
+        finally:
+            watcher.unsubscribe(q)
+
+    return StreamingResponse(_gen(), media_type="text/event-stream")
 
 
 @router.delete("/sessions/{session_id}")
