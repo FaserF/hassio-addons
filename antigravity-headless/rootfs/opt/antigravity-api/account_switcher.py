@@ -52,6 +52,9 @@ def switch_active_account_impl(
             with cache_lock:
                 quota_cache.pop(resolved, None)
             persist_cache()
+            from boot_account_guard import record_active_account
+
+            record_active_account(resolved)
             if prev_em != resolved:
                 from account_events import record_account_event
 
@@ -88,6 +91,9 @@ def switch_active_account_impl(
         with cache_lock:
             quota_cache.pop(target_email, None)
         persist_cache()
+        from boot_account_guard import record_active_account
+
+        record_active_account(target_email)
         if prev_em != target_email:
             from account_events import record_account_event
 
@@ -117,6 +123,9 @@ def rotate_active_account_impl(
             with cache_lock:
                 quota_cache.pop(resolved, None)
             persist_cache()
+            from boot_account_guard import record_active_account
+
+            record_active_account(resolved)
             from account_events import record_account_event
 
             record_account_event("account_switch", from_email="", to_email=resolved, reason="rotate")

@@ -27,6 +27,14 @@ async def run_agy_auth_bootstrap() -> None:
             await asyncio.to_thread(backup_encryption_key)
     except Exception as exc:
         logger.debug("agy-auth bootstrap deferred: %s", exc)
+    try:
+        from boot_account_guard import reconcile_boot_account
+
+        res = await asyncio.to_thread(reconcile_boot_account)
+        if res.get("action") in ("restored", "drift_reported"):
+            logger.info("Boot account reconciliation result: %s", res)
+    except Exception as exc:
+        logger.warning("Boot account reconciliation skipped: %s", exc)
 
 
 def import_synced_peer_accounts(accounts_dir: object) -> None:

@@ -328,6 +328,10 @@ def get_cached_accounts_snapshot() -> dict[str, Any]:
     sync_current_oauth_to_accounts()
     active_data = _read_json(OAUTH_FILE)
     active_email = extract_account_email(active_data) if active_data else None
+    if active_email:
+        from boot_account_guard import record_active_account
+
+        record_active_account(active_email)
     files = _account_files_map()
     accounts = sorted(files.keys())
     account_quotas: dict[str, dict[str, Any]] = {}
@@ -353,6 +357,10 @@ def probe_all_accounts_quota(*, force: bool = False, max_accounts_per_tick: int 
     sync_current_oauth_to_accounts()
     active_data = _read_json(OAUTH_FILE)
     active_email = extract_account_email(active_data) if active_data else None
+    if active_email:
+        from boot_account_guard import record_active_account
+
+        record_active_account(active_email)
     files = _account_files_map()
     accounts = sorted(files.keys())
     now = time.time()
