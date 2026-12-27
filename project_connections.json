@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-27T00:30:04.813616",
+  "timestamp": "2026-12-27T01:15:51.818633",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -615,6 +615,25 @@
           "bentopdf/rootfs/usr/lib/bashio/faserf_github_api.sh"
         ],
         "translations": ["bentopdf/translations/de.yaml", "bentopdf/translations/en.yaml"]
+      }
+    },
+    "cevlon": {
+      "name": "Cevlon TV OS",
+      "version": "0.1.0",
+      "description": "Ultra-minimal Wayland HDMI TV OS launcher reusing the canonical cevlon-launcher.deb package with Intel VA-API, PipeWire audio, Companion :8765 remote, and auto HA Supervisor link.",
+      "arch": ["amd64"],
+      "image": "",
+      "files": {
+        "core": [
+          "cevlon/config.yaml",
+          "cevlon/Dockerfile",
+          "cevlon/build.yaml",
+          "cevlon/CHANGELOG.md",
+          "cevlon/README.md",
+          "cevlon/DOCS.md"
+        ],
+        "rootfs": ["cevlon/rootfs/run.sh"],
+        "translations": ["cevlon/translations/de.yaml", "cevlon/translations/en.yaml"]
       }
     },
     "dbf": {

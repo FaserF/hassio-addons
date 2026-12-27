@@ -50,3 +50,14 @@ COPY logo.png /usr/share/cevlon/logo.png
 COPY icon.png /usr/share/cevlon/icon.png
 
 ENTRYPOINT ["/run.sh"]
+
+# Labels
+LABEL org.opencontainers.image.title="Cevlon TV OS"
+LABEL org.opencontainers.image.description="Ultra-minimal Wayland HDMI TV OS launcher reusing the canonical cevlon-launcher.deb package with Intel VA-API, PipeWire audio, Companion :8765 remote, and auto HA Supervisor link."
+LABEL org.opencontainers.image.vendor="FaserF's Home Assistant Apps"
+LABEL org.opencontainers.image.authors="FaserF <https://github.com/FaserF>"
+LABEL org.opencontainers.image.licenses="MIT"
+LABEL org.opencontainers.image.url="https://github.com/FaserF/hassio-addons/tree/master/cevlon"
+LABEL org.opencontainers.image.source="https://github.com/FaserF/hassio-addons/tree/master/cevlon"
+LABEL org.opencontainers.image.documentation="https://github.com/FaserF/hassio-addons/tree/master/cevlon/blob/master/cevlon/README.md"
+LABEL org.opencontainers.image.created="${BUILD_DATE}"

@@ -42,3 +42,4 @@ schema:
   companion_port: int(1,65535)
   language: list(auto|en|de)
   enable_oobe: bool
+stage: experimental

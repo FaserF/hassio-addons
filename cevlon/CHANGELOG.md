@@ -6,6 +6,7 @@
 - **Architecture:** amd64
 
 ## Features
+
 - Ultra-minimal Wayland HDMI TV OS launcher
 - Intel VA-API acceleration
 - PipeWire audio
@@ -13,6 +14,7 @@
 - Auto HA Supervisor link
 
 ## Configuration Options
+
 - **hub_url**: URL of the Companion hub
 - **hub_token**: Companion hub token
 - **preset**: Configuration preset (minimal_standalone, default, faserf_default)
@@ -23,6 +25,7 @@
 - **enable_oobe**: Enable OOBE flow
 
 ## Dependencies
+
 - cage, wlr-randr, libmpv2, intel-media-va-driver, mesa-vulkan-drivers, alsa-utils, pipewire, wireplumber, bluez, avahi-daemon, jq, curl, fonts-dejavu-core
 
 ## Changelog
