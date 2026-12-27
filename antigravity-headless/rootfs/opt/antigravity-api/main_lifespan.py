@@ -124,7 +124,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 logger.warning("Invalid %s=%r for QuotaNap config", env_key, raw_val)
     quotanap_engine = QuotaNapEngine(work_dir, overrides=qn_overrides or None)
     await quotanap_engine.start_ipc_server()
-    scrum_orchestrator = ScrumOrchestrator(scrum_store, acp_client, http_client, broadcast, quotanap_engine=quotanap_engine, github_sync=scrum_github_sync)
+    scrum_orchestrator = ScrumOrchestrator(
+        scrum_store, acp_client, http_client, broadcast, quotanap_engine=quotanap_engine, github_sync=scrum_github_sync
+    )
     proactive_engine.scrum_tick_cb = scrum_orchestrator.tick
     remote_gpu = RemoteGpuManager()
     goal_manager = GoalManager()

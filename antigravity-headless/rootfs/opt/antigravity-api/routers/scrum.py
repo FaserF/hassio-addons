@@ -108,27 +108,35 @@ async def intake_sentinel(request: Request) -> JSONResponse:
     settings = store.get_settings()
     auto_plan = bool(body.get("auto_plan", settings.get("auto_intake_auto_run", False)))
     status = str(body.get("status") or ("planned" if auto_plan or prio in ("P0", "P1") else "backlog")).lower()
-    task = store.upsert_task({
-        "title": title[:200],
-        "repo_full_name": repo_full,
-        "repo_path": str(body.get("repo_path") or ""),
-        "prompt": str(body.get("body") or title),
-        "priority": prio,
-        "status": status,
-        "source": str(body.get("source") or "sentinel"),
-        "dedup_key": dedup_key,
-        "executor": str(body.get("executor") or "auto"),
-        "skill_preset": str(body.get("skill_preset") or ""),
-        "branch_name": str(body.get("branch_name") or ""),
-        "issue_number": int(issue_num) if issue_num is not None else None,
-        "issue_url": str(body.get("issue_url") or ""),
-        "pr_number": int(pr_num) if pr_num is not None else None,
-        "pr_url": str(body.get("pr_url") or ""),
-    })
+    task = store.upsert_task(
+        {
+            "title": title[:200],
+            "repo_full_name": repo_full,
+            "repo_path": str(body.get("repo_path") or ""),
+            "prompt": str(body.get("body") or title),
+            "priority": prio,
+            "status": status,
+            "source": str(body.get("source") or "sentinel"),
+            "dedup_key": dedup_key,
+            "executor": str(body.get("executor") or "auto"),
+            "skill_preset": str(body.get("skill_preset") or ""),
+            "branch_name": str(body.get("branch_name") or ""),
+            "issue_number": int(issue_num) if issue_num is not None else None,
+            "issue_url": str(body.get("issue_url") or ""),
+            "pr_number": int(pr_num) if pr_num is not None else None,
+            "pr_url": str(body.get("pr_url") or ""),
+        }
+    )
     cmt_body = str(body.get("comment_body") or "").strip()
     if cmt_body:
         vis = str(body.get("comment_visibility") or "internal").lower()
-        store.add_comment(str(task["task_id"]), cmt_body, author=str(body.get("source") or "sentinel"), visibility=vis, kind="review" if pr_num else "note")
+        store.add_comment(
+            str(task["task_id"]),
+            cmt_body,
+            author=str(body.get("source") or "sentinel"),
+            visibility=vis,
+            kind="review" if pr_num else "note",
+        )
     if orch is not None:
         await orch.broadcast_state()
         if task.get("status") in ("planned", "queued"):
@@ -196,7 +204,8 @@ async def post_comment(request: Request, task_id: str) -> JSONResponse:
         return JSONResponse({"ok": False, "error": "task_not_found"}, status_code=404)
     try:
         cmt = store.add_comment(
-            task_id, str((body or {}).get("body") or ""),
+            task_id,
+            str((body or {}).get("body") or ""),
             author=str((body or {}).get("author") or "agent"),
             visibility=str((body or {}).get("visibility") or "internal"),
             kind=str((body or {}).get("kind") or "note"),
@@ -218,11 +227,22 @@ async def claim_task(request: Request, task_id: str) -> JSONResponse:
     if not store.get_task(task_id):
         return JSONResponse({"ok": False, "error": "task_not_found"}, status_code=404)
     agent = str((body or {}).get("agent_id") or "agent")
-    patch: dict[str, Any] = {"task_id": task_id, "status": "running", "claimed_by": agent, "last_heartbeat_at": time.time()}
+    patch: dict[str, Any] = {
+        "task_id": task_id,
+        "status": "running",
+        "claimed_by": agent,
+        "last_heartbeat_at": time.time(),
+    }
     if (body or {}).get("branch_name"):
         patch["branch_name"] = str(body["branch_name"])
     task = store.upsert_task(patch)
-    store.add_comment(task_id, format_swarm_handoff(task, stage="claimed", agent=agent, summary="Claimed task."), author=agent, visibility="external", kind="handoff")
+    store.add_comment(
+        task_id,
+        format_swarm_handoff(task, stage="claimed", agent=agent, summary="Claimed task."),
+        author=agent,
+        visibility="external",
+        kind="handoff",
+    )
     if orch is not None:
         await orch.broadcast_state()
     return JSONResponse({"ok": True, "task": store.get_task(task_id)})
@@ -242,7 +262,9 @@ async def progress_task(request: Request, task_id: str) -> JSONResponse:
     task = store.upsert_task(patch)
     if summary:
         vis = str((body or {}).get("visibility") or "internal").lower()
-        store.add_comment(task_id, summary, author=str(task.get("claimed_by") or "agent"), visibility=vis, kind="progress")
+        store.add_comment(
+            task_id, summary, author=str(task.get("claimed_by") or "agent"), visibility=vis, kind="progress"
+        )
     if orch is not None:
         await orch.broadcast_state()
     return JSONResponse({"ok": True, "task": store.get_task(task_id)})
@@ -266,7 +288,13 @@ async def complete_task(request: Request, task_id: str) -> JSONResponse:
     summary = str((body or {}).get("summary") or f"Transitioned to `{status}`.")[:500]
     patch["progress_summary"] = summary
     task = store.upsert_task(patch)
-    handoff = format_swarm_handoff(task, stage=status, agent=str(task.get("claimed_by") or "agent"), summary=summary, next_action=str((body or {}).get("next_action") or ""))
+    handoff = format_swarm_handoff(
+        task,
+        stage=status,
+        agent=str(task.get("claimed_by") or "agent"),
+        summary=summary,
+        next_action=str((body or {}).get("next_action") or ""),
+    )
     store.add_comment(task_id, handoff, author="agent", visibility="external", kind="handoff")
     if gh_sync is not None:
         await gh_sync.sync_single_task(task)
@@ -308,8 +336,18 @@ async def dispatch_task(request: Request, task_id: str) -> JSONResponse:
     if backend == "sdk" and sdk.is_available():
         store.upsert_task({"task_id": task_id, "status": "running", "error_summary": ""})
         await orch.broadcast_state()
-        res = await sdk.run_prompt(str(task.get("prompt") or ""), cwd=str(task.get("repo_path") or "") or None, model=str(task.get("model") or "") or None)
-        store.upsert_task({"task_id": task_id, "status": "done" if res.get("ok") else "failed", "error_summary": "" if res.get("ok") else str(res.get("error") or "")[:500]})
+        res = await sdk.run_prompt(
+            str(task.get("prompt") or ""),
+            cwd=str(task.get("repo_path") or "") or None,
+            model=str(task.get("model") or "") or None,
+        )
+        store.upsert_task(
+            {
+                "task_id": task_id,
+                "status": "done" if res.get("ok") else "failed",
+                "error_summary": "" if res.get("ok") else str(res.get("error") or "")[:500],
+            }
+        )
         await orch.broadcast_state()
         return JSONResponse(res)
     return JSONResponse(await orch.dispatch_task(task))
@@ -339,7 +377,8 @@ async def scrum_prefilter(request: Request) -> JSONResponse:
     if not prompt:
         return JSONResponse({"ok": False, "error": "empty_prompt"}, status_code=400)
     res = await prefilter_prompt(
-        request.app.state.http_client, prompt,
+        request.app.state.http_client,
+        prompt,
         mode=str((body or {}).get("mode") or "new_chat"),
         model=str((body or {}).get("model") or "auto/smart"),
         repo_path=str((body or {}).get("repo_path") or ""),

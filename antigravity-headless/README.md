@@ -68,6 +68,7 @@ enable_offload: true
 enable_plugin_update_alerts: false
 enable_prompt_optimizer: false
 enable_safety_hooks: true
+enable_scrum_plugin: true
 enable_ssh_config_map: false
 enable_stop_gate: true
 enable_supervisor_helpers: true
@@ -75,6 +76,11 @@ enable_terminal_tab: true
 enable_three_lens_review: true
 execution_mode: auto
 gemini_api_key: ''
+github_projects_enabled: false
+github_projects_number: 0
+github_projects_owner: ''
+github_projects_title: FaserF Fleet Scrum
+github_projects_token: ''
 github_token: ''
 ha_dev_config_dir: /data/ha-dev-test
 ha_dev_port: 8124
@@ -131,6 +137,10 @@ quotanap_max_turn_pct: 8
 relay_mode: 'off'
 repo_template_branch: main
 repo_template_url: https://github.com/FaserF/repo-template.git
+scrum_auto_intake_github: false
+scrum_fleet_routing: true
+scrum_paseo_routing: true
+scrum_quotanap_gate: true
 ssh_config_source_dir: ''
 ssh_map_keys: false
 sync_accounts_on_start: true
