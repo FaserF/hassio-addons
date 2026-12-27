@@ -7,13 +7,21 @@
 [![Docker Image](https://img.shields.io/badge/docker-0.1.0-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-cevlon)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
-> Unified Cevlon Hub (Web PWA, Telegram Mini App, Media Hub, Ingress `:8198`) and optional Wayland HDMI TV OS launcher (Companion `:8765`).
+> Unified Cevlon Hub (Web PWA, Telegram Mini App, Media Hub, Ingress :8198) and optional Wayland HDMI TV OS launcher (Companion :8765).
 
-[Documentation](https://faserf.github.io/hassio-addons/store/cevlon/) | [Changelog](https://github.com/FaserF/hassio-addons/blob/master/cevlon/CHANGELOG.md) | [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/cevlon/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/cevlon/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 
-## About
+> [!CAUTION]
+> **Experimental / Beta Status**
+>
+> This App is still in development and/or primarily developed for personal use.
+> It is not extensively tested yet, but is expected to work fundamentally.
+
+---
+
+## 📖 About
 
 This add-on supersedes the legacy `media-hub` add-on by unifying:
 
@@ -35,6 +43,86 @@ When migrating from `media-hub`, copy your existing options into `cevlon` and ke
 - `enable_media`, `enable_hermes`, `enable_webhooks`, `enable_calls`, `enable_finance`, `enable_ocr`, `enable_shop`: Hub feature toggles.
 - `telegram_bot_token`, `telegram_allowed_user_id`, `upstream_hub_url`, `oidc_*`, `jellyfin_*`, `seerr_*`, `mcp_*`: Full `media-hub` compatibility options.
 
-## Credits & License
+---
 
-MIT License. Maintained by **FaserF**.
+## ⚙️ Configuration
+
+Configure the app via the **Configuration** tab in the Home Assistant App page.
+
+### Options
+
+```yaml
+allow_guest_mode: true
+allowed_cli_commands: []
+allowed_spotify_accounts: []
+allowed_youtube_accounts: []
+audio_bitrate: 320k
+audio_format: flac
+auto_install_integration: true
+auto_install_plugins: []
+auto_update_plugins: false
+cache_max_mb: 512
+cache_ttl_days: 30
+companion_port: 8765
+database_url: ''
+default_deduplication_enabled: true
+enable_calls: true
+enable_cec: true
+enable_finance: false
+enable_hermes: true
+enable_hub: true
+enable_media: true
+enable_ocr: false
+enable_oobe: false
+enable_shop: false
+enable_tv_os: true
+enable_webhooks: true
+github_token: ''
+hdmi_only: true
+hub_token: ''
+hub_url: ''
+idle_sleep_minutes: 5
+jellyfin_api_key: ''
+jellyfin_iptv_enabled: true
+jellyfin_url: ''
+language: auto
+launcher_backup_max_count: 10
+local_admin_password: ''
+local_cli_bridge_enabled: false
+log_level: info
+max_heap_mb: 384
+mcp_api_token: ''
+mcp_enabled: false
+mcp_read_only: false
+mqtt_discovery_enabled: true
+mqtt_topic_prefix: faserf
+novnc_enabled: true
+oidc_allowed_emails: []
+oidc_allowed_groups: []
+oidc_client_id: ''
+oidc_client_secret: ''
+oidc_enabled: false
+oidc_force_sso: false
+oidc_issuer_url: ''
+oidc_provider_name: SSO via OIDC
+oidc_redirect_uri: ''
+oidc_scopes: openid profile email groups
+oidc_seamless_sso: true
+plugin_repos: []
+preset: default
+private_plugins_dir: /config/mediahub/private_plugins
+public_url: ''
+seerr_api_key: ''
+seerr_url: ''
+session_inactivity_cleanup_days: 7
+telegram_allowed_user_id: ''
+telegram_bot_token: ''
+upstream_hub_url: ''
+```
+
+---
+
+## 👨‍💻 Credits & License
+
+This project is open-source and available under the MIT License.
+Maintained by **FaserF**.

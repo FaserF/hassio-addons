@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-27T17:49:12.710648",
+  "timestamp": "2026-12-27T17:51:36.013825",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -652,11 +652,11 @@
       }
     },
     "cevlon": {
-      "name": "Cevlon TV OS",
+      "name": "Cevlon",
       "version": "0.1.0",
-      "description": "Ultra-minimal Wayland HDMI TV OS launcher reusing the canonical cevlon-launcher.deb package with Intel VA-API, PipeWire audio, Companion :8765 remote, and auto HA Supervisor link.",
+      "description": "Unified Cevlon Hub (Web PWA, Telegram Mini App, Media Hub, Ingress :8198) and optional Wayland HDMI TV OS launcher (Companion :8765).",
       "arch": ["amd64"],
-      "image": "",
+      "image": "ghcr.io/faserf/hassio-addons-cevlon-{arch}",
       "files": {
         "core": [
           "cevlon/config.yaml",

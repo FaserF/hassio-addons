@@ -180,3 +180,4 @@ schema:
   mcp_enabled: bool?
   mcp_api_token: password?
   mcp_read_only: bool?
+stage: experimental
