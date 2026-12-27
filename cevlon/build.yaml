@@ -1,0 +1,31 @@
+build_from:
+  amd64: ghcr.io/hassio-addons/debian-base:trixie
+
+args:
+  CEVLON_VERSION: "1.0.0"
+
+run:
+  - export LOCAL_DEB=""
+  - apt-get update && apt-get install -y --no-install-recommends \
+      cage \
+      wlr-randr \
+      libmpv2 \
+      intel-media-va-driver \
+      mesa-vulkan-drivers \
+      libgl1-mesa-dri \
+      alsa-utils \
+      pipewire \
+      wireplumber \
+      bluez \
+      avahi-daemon \
+      jq \
+      curl \
+      ca-certificates \
+      fonts-dejavu-core
+  - if [ -n "${LOCAL_DEB}" ]; then \
+        dpkg -i "${LOCAL_DEB}"; \
+    else \
+        curl -fsSL "https://github.com/FaserF/cevlon/releases/download/v${CEVLON_VERSION}/cevlon-launcher_${CEVLON_VERSION}_amd64.deb" -o /tmp/cevlon-launcher.deb && \
+        dpkg -i /tmp/cevlon-launcher.deb; \
+    fi
+  - rm -rf /var/lib/apt/lists/*
