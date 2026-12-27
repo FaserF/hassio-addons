@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-27T15:51:21.271195",
+  "timestamp": "2026-12-27T16:11:59.989889",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -134,6 +134,7 @@
           "antigravity-headless/rootfs/opt/antigravity-api/agy_auth_client.py",
           "antigravity-headless/rootfs/opt/antigravity-api/agy_auth_key_backup.py",
           "antigravity-headless/rootfs/opt/antigravity-api/auth.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/boot_account_guard.py",
           "antigravity-headless/rootfs/opt/antigravity-api/cache_monitor.py",
           "antigravity-headless/rootfs/opt/antigravity-api/cli_history.py",
           "antigravity-headless/rootfs/opt/antigravity-api/cli_session_meta.py",
@@ -216,6 +217,7 @@
           "antigravity-headless/rootfs/opt/antigravity-api/test_account_events.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_account_pin_and_rc.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_agy_auth.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/test_boot_account_guard.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_cache_monitor.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_cli_history.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_cluster_primary.py",

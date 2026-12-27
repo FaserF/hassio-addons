@@ -109,8 +109,8 @@ def reconcile_boot_account() -> dict[str, Any]:
     prev_info = _find_account_info(quotas, prev_match or prev)
     policy = load_account_policy()
 
-    is_healthy = bool(prev_match) and prev_info.get("tos_healthy") is not False and not bool(
-        prev_info.get("quota_exhausted")
+    is_healthy = (
+        bool(prev_match) and prev_info.get("tos_healthy") is not False and not bool(prev_info.get("quota_exhausted"))
     )
     policy_blocked = should_block_auto_switch(cur, policy)
 
