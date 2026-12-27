@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-26T21:23:53.521931",
+  "timestamp": "2026-12-27T00:30:04.813616",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -178,6 +178,9 @@
           "antigravity-headless/rootfs/opt/antigravity-api/sdk_runner.py",
           "antigravity-headless/rootfs/opt/antigravity-api/session_cleanup.py",
           "antigravity-headless/rootfs/opt/antigravity-api/session_cleanup_rag.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/session_summarizer.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/session_triage.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/session_watcher.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_a2a_and_runner.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_account_events.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_account_pin_and_rc.py",
@@ -197,10 +200,12 @@
           "antigravity-headless/rootfs/opt/antigravity-api/test_recovery_engine.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_repo_template_sync.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_session_cleanup.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/test_session_triage_and_summarizer.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_token_inspector.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_tos_log_watcher.py",
           "antigravity-headless/rootfs/opt/antigravity-api/token_inspector.py",
           "antigravity-headless/rootfs/opt/antigravity-api/tos_log_watcher.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/webhook_dispatcher.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/accounts_quota.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/acp_client.py",
           "antigravity-headless/rootfs/opt/antigravity-mobile/acp_meta.py",

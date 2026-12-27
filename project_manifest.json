@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-26T21:32:20.700199",
+  "timestamp": "2026-12-27T00:30:03.446259",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -853,7 +853,11 @@
       "build.yaml",
       "config.yaml"
     ],
-    "antigravity-headless/tests": ["test_agy_watchdog_locks.py", "test_setup_ssh_config.py"],
+    "antigravity-headless/tests": [
+      "test_agy_watchdog_locks.py",
+      "test_permissions_and_webhooks.py",
+      "test_setup_ssh_config.py"
+    ],
     "antigravity-headless/scripts": ["check_zero_docker_android.py", "compile_android_release.py"],
     "antigravity-headless/dist": ["agy-headless-android.sh"],
     "antigravity-headless/rootfs/opt/design-skills": ["THIRD_PARTY_NOTICES.md"],
@@ -1143,6 +1147,9 @@
       "sdk_runner.py",
       "session_cleanup.py",
       "session_cleanup_rag.py",
+      "session_summarizer.py",
+      "session_triage.py",
+      "session_watcher.py",
       "test_a2a_and_runner.py",
       "test_account_events.py",
       "test_account_pin_and_rc.py",
@@ -1162,10 +1169,12 @@
       "test_recovery_engine.py",
       "test_repo_template_sync.py",
       "test_session_cleanup.py",
+      "test_session_triage_and_summarizer.py",
       "test_token_inspector.py",
       "test_tos_log_watcher.py",
       "token_inspector.py",
-      "tos_log_watcher.py"
+      "tos_log_watcher.py",
+      "webhook_dispatcher.py"
     ],
     "antigravity-headless/rootfs/opt/antigravity-api/routers": [
       "__init__.py",

@@ -162,7 +162,9 @@ def record_account_event(
             wh_type = (
                 "account_switched"
                 if event_type == "account_switch"
-                else ("tos_alert" if "tos" in status.lower() else ("quota_exhausted" if "quota" in reason.lower() else ""))
+                else (
+                    "tos_alert" if "tos" in status.lower() else ("quota_exhausted" if "quota" in reason.lower() else "")
+                )
             )
             if wh_type:
                 emit_webhook_event(wh_type, entry, event_id=entry["event_id"])

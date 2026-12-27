@@ -305,7 +305,9 @@ def _collect_supervisor_fields(request: Request) -> dict[str, Any]:
     waiting_sids = sorted({*awaiting, *(str(p.get("session_id") or "") for p in pending_perms if p.get("session_id"))})
     pending_q = None
     if pending_perms:
-        pending_q = str(pending_perms[0].get("title") or pending_perms[0].get("summary") or "Permission requested")[:400]
+        pending_q = str(pending_perms[0].get("title") or pending_perms[0].get("summary") or "Permission requested")[
+            :400
+        ]
     elif awaiting:
         pending_q = "Session awaiting user reply"
 
@@ -322,7 +324,9 @@ def _collect_supervisor_fields(request: Request) -> dict[str, Any]:
         "last_error": rec_status.get("last_error") if isinstance(rec_status, dict) else None,
         "last_diagnosis": rec_status.get("last_diagnosis") if isinstance(rec_status, dict) else None,
         "last_task_summary": rec_status.get("last_task_summary") if isinstance(rec_status, dict) else None,
-        "last_routine_triggered_at": rec_status.get("last_routine_triggered_at") if isinstance(rec_status, dict) else None,
+        "last_routine_triggered_at": rec_status.get("last_routine_triggered_at")
+        if isinstance(rec_status, dict)
+        else None,
         "last_account_switch": last_switch,
         "last_auth_issue": last_auth,
     }

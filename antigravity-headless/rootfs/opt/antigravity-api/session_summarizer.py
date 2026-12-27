@@ -46,18 +46,14 @@ class SessionSummarizer:
     ) -> None:
         self.db_path = db_path or _default_db_path()
         self.omniroute_url = (
-            omniroute_url
-            if omniroute_url is not None
-            else os.environ.get("AGY_SUMMARY_OMNIROUTE_URL", "")
-        ).strip().rstrip("/")
+            (omniroute_url if omniroute_url is not None else os.environ.get("AGY_SUMMARY_OMNIROUTE_URL", ""))
+            .strip()
+            .rstrip("/")
+        )
         self.omniroute_key = (
-            omniroute_key
-            if omniroute_key is not None
-            else os.environ.get("AGY_SUMMARY_OMNIROUTE_KEY", "")
+            omniroute_key if omniroute_key is not None else os.environ.get("AGY_SUMMARY_OMNIROUTE_KEY", "")
         ).strip()
-        self.model = (
-            model if model is not None else os.environ.get("AGY_SUMMARY_MODEL", "auto/fast")
-        ).strip()
+        self.model = (model if model is not None else os.environ.get("AGY_SUMMARY_MODEL", "auto/fast")).strip()
         self.debounce_sec = max(0.0, float(debounce_sec))
         self._sem = asyncio.Semaphore(max(1, int(max_concurrent)))
         self._last_attempt: dict[str, float] = {}
@@ -93,9 +89,7 @@ class SessionSummarizer:
             logger.debug("Summary cache read failed: %s", exc)
         return None
 
-    def put_cached(
-        self, session_id: str, summary_hash: str, summary_1l: str, summary_source: str
-    ) -> None:
+    def put_cached(self, session_id: str, summary_hash: str, summary_1l: str, summary_source: str) -> None:
         """Store a computed summary keyed by (session_id, summary_hash)."""
         if not session_id or not summary_hash or not summary_1l:
             return

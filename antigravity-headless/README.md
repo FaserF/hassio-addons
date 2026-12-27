@@ -146,6 +146,10 @@ vector_pg_port: 5432
 vector_pg_user: ''
 vector_query_enabled: true
 vector_sync_enabled: false
+webhook_events: ''
+webhook_secret: ''
+webhook_urls: []
+webhooks_enabled: true
 working_directory: /homeassistant
 ```
 

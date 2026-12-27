@@ -54,10 +54,12 @@ def test_triage_parses_ask_question_steps_and_swarm(tmp_path: Path) -> None:
                 {
                     "name": "update_steps",
                     "args": {
-                        "steps": json.dumps([
-                            {"title": "Inspect", "status": "done"},
-                            {"title": "Build", "status": "in_progress"},
-                        ])
+                        "steps": json.dumps(
+                            [
+                                {"title": "Inspect", "status": "done"},
+                                {"title": "Build", "status": "in_progress"},
+                            ]
+                        )
                     },
                 },
                 {
@@ -67,13 +69,15 @@ def test_triage_parses_ask_question_steps_and_swarm(tmp_path: Path) -> None:
                 {
                     "name": "ask_question",
                     "args": {
-                        "questions": json.dumps([
-                            {
-                                "question": "Proceed with Wave B?",
-                                "options": ["(Recommended) Yes", "No"],
-                                "is_multi_select": False,
-                            }
-                        ])
+                        "questions": json.dumps(
+                            [
+                                {
+                                    "question": "Proceed with Wave B?",
+                                    "options": ["(Recommended) Yes", "No"],
+                                    "is_multi_select": False,
+                                }
+                            ]
+                        )
                     },
                 },
             ],
@@ -100,7 +104,11 @@ def test_triage_parses_ask_question_steps_and_swarm(tmp_path: Path) -> None:
 def test_triage_exit_plan_mode_waiting_approval(tmp_path: Path) -> None:
     events = [
         {"step_index": 0, "type": "USER_INPUT", "content": "Plan refactor"},
-        {"step_index": 1, "type": "PLANNER_RESPONSE", "tool_calls": [{"name": "exit_plan_mode", "args": {"plan": "do x"}}]},
+        {
+            "step_index": 1,
+            "type": "PLANNER_RESPONSE",
+            "tool_calls": [{"name": "exit_plan_mode", "args": {"plan": "do x"}}],
+        },
     ]
     cli = _make_cli_fixture(tmp_path, "sess-plan", events)
     triage = build_session_triage("sess-plan", cli_dir=cli)

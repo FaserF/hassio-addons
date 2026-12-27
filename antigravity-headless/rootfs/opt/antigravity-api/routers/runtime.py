@@ -479,7 +479,9 @@ async def api_respond_permission(request: Request, request_id: str) -> JSONRespo
             resolved_by=resolved_by,
         )
         if ok:
-            return JSONResponse({"ok": True, "request_id": request_id, "kind": "permission", "resolved_by": resolved_by})
+            return JSONResponse(
+                {"ok": True, "request_id": request_id, "kind": "permission", "resolved_by": resolved_by}
+            )
 
     if request_id.startswith("ask_") and reply_text:
         target_sid = request_id.removeprefix("ask_")
@@ -488,6 +490,8 @@ async def api_respond_permission(request: Request, request_id: str) -> JSONRespo
         code, res = await execute_node_prompt(request.app.state, {"prompt": reply_text, "session_id": full_sid})
         if hasattr(acp, "_awaiting_input_sessions"):
             acp._awaiting_input_sessions.discard(full_sid)
-        return JSONResponse({"ok": code < 400, "request_id": request_id, "kind": "question", "result": res}, status_code=code)
+        return JSONResponse(
+            {"ok": code < 400, "request_id": request_id, "kind": "question", "result": res}, status_code=code
+        )
 
     return JSONResponse({"ok": False, "error": "permission_not_found", "request_id": request_id}, status_code=404)

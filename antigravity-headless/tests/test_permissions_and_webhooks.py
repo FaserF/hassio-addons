@@ -62,10 +62,14 @@ def test_dispatch_webhook_respects_disabled_and_dedup(monkeypatch: pytest.Monkey
 
     with patch.object(wd, "_post_one", new=AsyncMock(return_value=True)) as mock_post:
         first = asyncio.run(
-            wd.dispatch_webhook_event("permission_request", {"ok": True}, event_id="ev-1", urls=["https://a.example/wh"])
+            wd.dispatch_webhook_event(
+                "permission_request", {"ok": True}, event_id="ev-1", urls=["https://a.example/wh"]
+            )
         )
         second = asyncio.run(
-            wd.dispatch_webhook_event("permission_request", {"ok": True}, event_id="ev-1", urls=["https://a.example/wh"])
+            wd.dispatch_webhook_event(
+                "permission_request", {"ok": True}, event_id="ev-1", urls=["https://a.example/wh"]
+            )
         )
         assert first["ok"] is True and first["delivered"] == 1
         assert second["skipped"] is True and second["reason"] == "duplicate"
@@ -78,14 +82,23 @@ def test_collect_pending_permissions_and_destructive_flag() -> None:
 
     acp = SimpleNamespace(
         list_pending_permissions=lambda: [
-            {"request_id": "req-1", "session_id": "s1", "title": "Run rm -rf build", "options": [{"optionId": "allow"}]},
+            {
+                "request_id": "req-1",
+                "session_id": "s1",
+                "title": "Run rm -rf build",
+                "options": [{"optionId": "allow"}],
+            },
         ],
         _awaiting_input_sessions={"s1", "s2-long-id"},
     )
     items = _collect_pending_permissions(acp)
     assert len(items) == 2
     assert items[0]["request_id"] == "req-1" and items[0]["destructive"] is True
-    assert items[1]["request_id"] == "ask_s2-long-id" and items[1]["kind"] == "question" and items[1]["destructive"] is False
+    assert (
+        items[1]["request_id"] == "ask_s2-long-id"
+        and items[1]["kind"] == "question"
+        and items[1]["destructive"] is False
+    )
 
 
 def test_api_permissions_list_and_respond() -> None:
@@ -105,7 +118,9 @@ def test_api_permissions_list_and_respond() -> None:
     req_post.json = AsyncMock(return_value={"option_id": "allow_once", "resolved_by": "telegram"})
     r_post = asyncio.run(api_respond_permission(req_post, "req-1"))
     assert r_post.status_code == 200
-    acp.respond_permission.assert_awaited_once_with("req-1", option_id="allow_once", cancelled=False, resolved_by="telegram")
+    acp.respond_permission.assert_awaited_once_with(
+        "req-1", option_id="allow_once", cancelled=False, resolved_by="telegram"
+    )
 
     with patch("account_events.list_account_events", return_value=[]):
         fields = _collect_supervisor_fields(req_get)
