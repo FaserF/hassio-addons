@@ -35,4 +35,4 @@ jobs:
           python3 /tmp/tpl/ci_github_ops.py dispatch-repo \
             --repo FaserF/fabiseitz.de \
             --event-type ha-catalog-update \
-            --payload '{"source":"hassio-addons"}'
+            --payload-json '{"source":"hassio-addons"}'
