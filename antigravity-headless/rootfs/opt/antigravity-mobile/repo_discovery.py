@@ -11,10 +11,27 @@ from typing import Any
 logger = logging.getLogger("antigravity.repos")
 
 
+def _parse_github_repo_full_name(remote_url: str) -> str:
+    """Extract 'owner/repo' from HTTPS or SSH GitHub remote URLs."""
+    url = (remote_url or "").strip()
+    if not url:
+        return ""
+    if url.endswith(".git"):
+        url = url[:-4]
+    for prefix in ("https://github.com/", "http://github.com/", "git@github.com:", "ssh://git@github.com/"):
+        if url.startswith(prefix):
+            parts = url[len(prefix) :].strip("/").split("/")
+            if len(parts) >= 2 and parts[0] and parts[1]:
+                return f"{parts[0]}/{parts[1]}"
+    return ""
+
+
 def _inspect_git_repo(repo_dir: Path) -> dict[str, Any]:
-    """Read current branch and dirty state for a git repository."""
+    """Read current branch, dirty state, origin repo_full_name, head SHA, and swarm backlog presence."""
     branch = "unknown"
     dirty = False
+    repo_full_name = ""
+    head_sha = ""
     try:
         res = subprocess.run(
             ["git", "-C", str(repo_dir), "rev-parse", "--abbrev-ref", "HEAD"],
@@ -25,6 +42,24 @@ def _inspect_git_repo(repo_dir: Path) -> dict[str, Any]:
         )
         if res.returncode == 0 and res.stdout.strip():
             branch = res.stdout.strip()
+        sha_res = subprocess.run(
+            ["git", "-C", str(repo_dir), "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=2.0,
+            check=False,
+        )
+        if sha_res.returncode == 0 and sha_res.stdout.strip():
+            head_sha = sha_res.stdout.strip()
+        rem = subprocess.run(
+            ["git", "-C", str(repo_dir), "remote", "get-url", "origin"],
+            capture_output=True,
+            text=True,
+            timeout=2.0,
+            check=False,
+        )
+        if rem.returncode == 0 and rem.stdout.strip():
+            repo_full_name = _parse_github_repo_full_name(rem.stdout.strip())
         st = subprocess.run(
             ["git", "-C", str(repo_dir), "status", "--porcelain"],
             capture_output=True,
@@ -41,6 +76,9 @@ def _inspect_git_repo(repo_dir: Path) -> dict[str, Any]:
         "branch": branch,
         "dirty": dirty,
         "is_git": True,
+        "repo_full_name": repo_full_name,
+        "head_sha": head_sha,
+        "has_backlog_json": (repo_dir / ".faserf-swarm" / "backlog.json").is_file(),
     }
 
 

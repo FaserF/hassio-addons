@@ -213,6 +213,23 @@ def init_mariadb_schema(sqlite_path: Path, cfg: dict[str, Any]) -> None:
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
             """
         )
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS scrum_comments (
+                comment_id VARCHAR(64) PRIMARY KEY,
+                task_id VARCHAR(64) NOT NULL,
+                author VARCHAR(128) NOT NULL DEFAULT 'agent',
+                visibility VARCHAR(16) NOT NULL DEFAULT 'internal',
+                kind VARCHAR(32) NOT NULL DEFAULT 'note',
+                body MEDIUMTEXT NOT NULL,
+                github_comment_id VARCHAR(128) NOT NULL DEFAULT '',
+                synced_at DOUBLE NULL,
+                created_at DOUBLE NOT NULL,
+                INDEX idx_scrum_comments_task (task_id, created_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+            """
+        )
+        _ensure_scrum_columns(cur, "mariadb")
 
 
 def init_sqlite_schema(sqlite_path: Path) -> None:
@@ -263,5 +280,73 @@ def init_sqlite_schema(sqlite_path: Path) -> None:
             )
             """
         )
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS scrum_comments (
+                comment_id TEXT PRIMARY KEY,
+                task_id TEXT NOT NULL,
+                author TEXT NOT NULL DEFAULT 'agent',
+                visibility TEXT NOT NULL DEFAULT 'internal',
+                kind TEXT NOT NULL DEFAULT 'note',
+                body TEXT NOT NULL,
+                github_comment_id TEXT NOT NULL DEFAULT '',
+                synced_at REAL,
+                created_at REAL NOT NULL
+            )
+            """
+        )
         cur.execute("CREATE INDEX IF NOT EXISTS idx_scrum_status_prio ON scrum_tasks(status, priority, created_at)")
         cur.execute("CREATE INDEX IF NOT EXISTS idx_subtasks_task ON scrum_subtasks(task_id, created_at)")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_scrum_comments_task ON scrum_comments(task_id, created_at)")
+        _ensure_scrum_columns(cur, "sqlite")
+
+
+_SCRUM_EXTRA_COLUMNS: tuple[tuple[str, str, str], ...] = (
+    ("repo_full_name", "TEXT NOT NULL DEFAULT ''", "VARCHAR(255) NOT NULL DEFAULT ''"),
+    ("target_node", "TEXT NOT NULL DEFAULT ''", "VARCHAR(64) NOT NULL DEFAULT ''"),
+    ("source", "TEXT NOT NULL DEFAULT 'manual'", "VARCHAR(32) NOT NULL DEFAULT 'manual'"),
+    ("skill_preset", "TEXT NOT NULL DEFAULT ''", "VARCHAR(64) NOT NULL DEFAULT ''"),
+    ("autonomy_mode", "TEXT NOT NULL DEFAULT 'branch_pr'", "VARCHAR(32) NOT NULL DEFAULT 'branch_pr'"),
+    ("branch_name", "TEXT NOT NULL DEFAULT ''", "VARCHAR(255) NOT NULL DEFAULT ''"),
+    ("pr_url", "TEXT NOT NULL DEFAULT ''", "VARCHAR(512) NOT NULL DEFAULT ''"),
+    ("pr_number", "INTEGER", "INT NULL"),
+    ("issue_number", "INTEGER", "INT NULL"),
+    ("issue_url", "TEXT NOT NULL DEFAULT ''", "VARCHAR(512) NOT NULL DEFAULT ''"),
+    ("github_project_item_id", "TEXT NOT NULL DEFAULT ''", "VARCHAR(128) NOT NULL DEFAULT ''"),
+    ("github_project_number", "INTEGER", "INT NULL"),
+    ("github_synced_at", "REAL", "DOUBLE NULL"),
+    ("claimed_by", "TEXT NOT NULL DEFAULT ''", "VARCHAR(128) NOT NULL DEFAULT ''"),
+    ("progress_summary", "TEXT NOT NULL DEFAULT ''", "TEXT NOT NULL"),
+    ("last_heartbeat_at", "REAL", "DOUBLE NULL"),
+    ("dedup_key", "TEXT NOT NULL DEFAULT ''", "VARCHAR(255) NOT NULL DEFAULT ''"),
+    ("executor", "TEXT NOT NULL DEFAULT 'auto'", "VARCHAR(32) NOT NULL DEFAULT 'auto'"),
+    ("resolved_executor", "TEXT NOT NULL DEFAULT ''", "VARCHAR(32) NOT NULL DEFAULT ''"),
+    ("escalated_from_paseo", "INTEGER NOT NULL DEFAULT 0", "TINYINT(1) NOT NULL DEFAULT 0"),
+    ("paseo_session_id", "TEXT NOT NULL DEFAULT ''", "VARCHAR(128) NOT NULL DEFAULT ''"),
+)
+
+
+def _ensure_scrum_columns(cur: _DBCursorWrapper, backend: str) -> None:
+    """Idempotently add upgraded Scrum autonomy and GitHub Projects columns."""
+    existing: set[str] = set()
+    if backend == "mariadb":
+        cur.execute(
+            "SELECT COLUMN_NAME AS col FROM information_schema.COLUMNS "
+            "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'scrum_tasks'"
+        )
+        for row in cur.fetchall():
+            col = str(row.get("col") or row.get("COLUMN_NAME") or "").strip().lower()
+            if col:
+                existing.add(col)
+    else:
+        cur.execute("PRAGMA table_info(scrum_tasks)")
+        for row in cur.fetchall():
+            col = str(row.get("name") or "").strip().lower()
+            if col:
+                existing.add(col)
+
+    for col_name, sqlite_def, mariadb_def in _SCRUM_EXTRA_COLUMNS:
+        if col_name.lower() in existing:
+            continue
+        col_def = mariadb_def if backend == "mariadb" else sqlite_def
+        cur.execute(f"ALTER TABLE scrum_tasks ADD COLUMN {col_name} {col_def}")

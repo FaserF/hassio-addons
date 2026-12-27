@@ -28,7 +28,16 @@ __all__ = [
 ]
 
 PRIORITY_ORDER = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
-VALID_STATUSES = ("backlog", "planned", "queued", "running", "paused_quota", "done", "failed")
+VALID_STATUSES = (
+    "backlog",
+    "planned",
+    "queued",
+    "running",
+    "paused_quota",
+    "in_review",
+    "done",
+    "failed",
+)
 DEFAULT_SCRUM_SETTINGS: dict[str, Any] = {
     "default_model": "hydrogen",
     "default_thinking": "medium",
@@ -39,6 +48,24 @@ DEFAULT_SCRUM_SETTINGS: dict[str, Any] = {
     "auto_quota_recovery": True,
     "workspace_roots": ["/homeassistant", "/config", "/workspaces", "/root/GitHub"],
     "custom_repos": [],
+    "github_projects_enabled": False,
+    "github_projects_owner": "",
+    "github_projects_number": 0,
+    "github_projects_title": "FaserF Fleet Scrum",
+    "github_projects_auto_create": True,
+    "github_projects_sync_interval_s": 300,
+    "github_projects_token": "",
+    "quotanap_gate_enabled": True,
+    "fleet_routing_enabled": True,
+    "auto_intake_github_enabled": False,
+    "auto_intake_ci_enabled": False,
+    "auto_intake_auto_run": False,
+    "auto_intake_labels": ["ai:ready", "bug"],
+    "default_autonomy_mode": "branch_pr",
+    "paseo_routing_enabled": True,
+    "paseo_url": "",
+    "paseo_api_key": "",
+    "paseo_escalate_on_failure": True,
 }
 
 
@@ -138,6 +165,9 @@ class ScrumStore:
                 subtasks_by_task.setdefault(str(st["task_id"]), []).append(st)
         for t in tasks:
             t["subtasks"] = subtasks_by_task.get(str(t["task_id"]), [])
+        from scrum_comments import attach_comments_to_tasks
+
+        attach_comments_to_tasks(self, tasks)
         return tasks
 
     def get_task(self, task_id: str) -> dict[str, Any] | None:
@@ -148,12 +178,49 @@ class ScrumStore:
                 return None
             cur.execute("SELECT * FROM scrum_subtasks WHERE task_id = ? ORDER BY created_at ASC", (task_id,))
             row["subtasks"] = cur.fetchall()
+            from scrum_comments import list_scrum_comments
+
+            cmts = list_scrum_comments(self, task_id)
+            row["comments"] = cmts
+            row["comment_count"] = len(cmts)
+            handoffs = [c for c in cmts if c.get("kind") == "handoff"]
+            row["latest_handoff"] = handoffs[-1]["body"][:400] if handoffs else ""
             return row
+
+    def find_task_by_dedup_key(self, dedup_key: str) -> dict[str, Any] | None:
+        """Return an existing task matching the canonical dedup_key."""
+        dk = str(dedup_key or "").strip()
+        if not dk:
+            return None
+        with self._conn() as cur:
+            cur.execute("SELECT task_id FROM scrum_tasks WHERE dedup_key = ? LIMIT 1", (dk,))
+            row = cur.fetchone()
+        return self.get_task(str(row["task_id"])) if row else None
+
+    def add_comment(self, task_id: str, body: str, **kwargs: Any) -> dict[str, Any]:
+        from scrum_comments import add_scrum_comment
+
+        return add_scrum_comment(self, task_id, body, **kwargs)
+
+    def list_comments(self, task_id: str, **kwargs: Any) -> list[dict[str, Any]]:
+        from scrum_comments import list_scrum_comments
+
+        return list_scrum_comments(self, task_id, **kwargs)
+
+    def mark_comment_synced(self, comment_id: str, github_comment_id: str) -> None:
+        from scrum_comments import mark_scrum_comment_synced
+
+        mark_scrum_comment_synced(self, comment_id, github_comment_id)
 
     def upsert_task(self, data: dict[str, Any]) -> dict[str, Any]:
         now = time.time()
         tid = str(data.get("task_id") or "").strip()
+        dedup_key = str(data.get("dedup_key") or "").strip()
         existing = self.get_task(tid) if tid else None
+        if existing is None and dedup_key:
+            existing = self.find_task_by_dedup_key(dedup_key)
+            if existing is not None:
+                tid = str(existing["task_id"])
         settings = self.get_settings()
         base = existing or {}
 
@@ -180,70 +247,101 @@ class ScrumStore:
         prefilter_mode = str(_val("prefilter_mode") or "auto").strip()
         error_summary = str(_val("error_summary") or "")
         resume_after = _val("resume_after", None)
+        repo_full_name = str(_val("repo_full_name") or "").strip()
+        target_node = str(_val("target_node") or "").strip()
+        source = str(_val("source") or "manual").strip() or "manual"
+        skill_preset = str(_val("skill_preset") or "").strip()
+        autonomy_mode = str(_val("autonomy_mode") or settings.get("default_autonomy_mode") or "branch_pr").strip()
+        branch_name = str(_val("branch_name") or "").strip()
+        pr_url = str(_val("pr_url") or "").strip()
+        pr_number = _val("pr_number", None)
+        issue_number = _val("issue_number", None)
+        issue_url = str(_val("issue_url") or "").strip()
+        github_project_item_id = str(_val("github_project_item_id") or "").strip()
+        github_project_number = _val("github_project_number", None)
+        github_synced_at = _val("github_synced_at", None)
+        claimed_by = str(_val("claimed_by") or "").strip()
+        progress_summary = str(_val("progress_summary") or "")
+        last_heartbeat_at = _val("last_heartbeat_at", None)
+        dk_val = str(_val("dedup_key") or "").strip()
+        executor = str(_val("executor") or "auto").strip().lower()
+        if executor not in ("auto", "agy", "paseo"):
+            executor = "auto"
+        resolved_executor = str(_val("resolved_executor") or "").strip().lower()
+        escalated_from_paseo = 1 if bool(_val("escalated_from_paseo", 0)) else 0
+        paseo_session_id = str(_val("paseo_session_id") or "").strip()
 
+        vals = (
+            title, repo_path, prompt, raw_prompt, prio, status, model, thinking,
+            schedule_at, cron_expr, session_id, thread_id, prefilter_mode, error_summary,
+            resume_after, repo_full_name, target_node, source, skill_preset, autonomy_mode,
+            branch_name, pr_url, pr_number, issue_number, issue_url, github_project_item_id,
+            github_project_number, github_synced_at, claimed_by, progress_summary,
+            last_heartbeat_at, dk_val, executor, resolved_executor, escalated_from_paseo,
+            paseo_session_id,
+        )
         with self._conn() as cur:
             if existing is None:
                 tid = tid or f"scr_{uuid.uuid4().hex[:12]}"
                 cur.execute(
-                    """
-                    INSERT INTO scrum_tasks (
-                        task_id, title, repo_path, prompt, raw_prompt, priority, status,
-                        model, thinking_level, schedule_at, cron_expr, session_id, thread_id,
-                        prefilter_mode, error_summary, resume_after, created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        tid,
-                        title,
-                        repo_path,
-                        prompt,
-                        raw_prompt,
-                        prio,
-                        status,
-                        model,
-                        thinking,
-                        schedule_at,
-                        cron_expr,
-                        session_id,
-                        thread_id,
-                        prefilter_mode,
-                        error_summary,
-                        resume_after,
-                        now,
-                        now,
-                    ),
+                    "INSERT INTO scrum_tasks ("
+                    "task_id, title, repo_path, prompt, raw_prompt, priority, status, model, thinking_level, "
+                    "schedule_at, cron_expr, session_id, thread_id, prefilter_mode, error_summary, resume_after, "
+                    "repo_full_name, target_node, source, skill_preset, autonomy_mode, branch_name, pr_url, "
+                    "pr_number, issue_number, issue_url, github_project_item_id, github_project_number, "
+                    "github_synced_at, claimed_by, progress_summary, last_heartbeat_at, dedup_key, executor, "
+                    "resolved_executor, escalated_from_paseo, paseo_session_id, created_at, updated_at"
+                    ") VALUES (" + ",".join("?" * 39) + ")",
+                    (tid, *vals, now, now),
                 )
             else:
                 cur.execute(
-                    """
-                    UPDATE scrum_tasks SET
-                        title = ?, repo_path = ?, prompt = ?, raw_prompt = ?, priority = ?,
-                        status = ?, model = ?, thinking_level = ?, schedule_at = ?, cron_expr = ?,
-                        session_id = ?, thread_id = ?, prefilter_mode = ?, error_summary = ?,
-                        resume_after = ?, updated_at = ?
-                    WHERE task_id = ?
-                    """,
-                    (
-                        title,
-                        repo_path,
-                        prompt,
-                        raw_prompt,
-                        prio,
-                        status,
-                        model,
-                        thinking,
-                        schedule_at,
-                        cron_expr,
-                        session_id,
-                        thread_id,
-                        prefilter_mode,
-                        error_summary,
-                        resume_after,
-                        now,
-                        tid,
-                    ),
+                    "UPDATE scrum_tasks SET "
+                    "title=?, repo_path=?, prompt=?, raw_prompt=?, priority=?, status=?, model=?, thinking_level=?, "
+                    "schedule_at=?, cron_expr=?, session_id=?, thread_id=?, prefilter_mode=?, error_summary=?, "
+                    "resume_after=?, repo_full_name=?, target_node=?, source=?, skill_preset=?, autonomy_mode=?, "
+                    "branch_name=?, pr_url=?, pr_number=?, issue_number=?, issue_url=?, github_project_item_id=?, "
+                    "github_project_number=?, github_synced_at=?, claimed_by=?, progress_summary=?, "
+                    "last_heartbeat_at=?, dedup_key=?, executor=?, resolved_executor=?, escalated_from_paseo=?, "
+                    "paseo_session_id=?, updated_at=? WHERE task_id=?",
+                    (*vals, now, tid),
                 )
         return self.get_task(tid) or {}
+
+    def find_task_by_github(
+        self,
+        repo_full_name: str = "",
+        *,
+        issue_number: int | None = None,
+        pr_number: int | None = None,
+        item_id: str | None = None,
+    ) -> dict[str, Any] | None:
+        """Find an existing Scrum task linked to a GitHub Project item, Issue, or PR."""
+        with self._conn() as cur:
+            row = None
+            if item_id:
+                cur.execute(
+                    "SELECT * FROM scrum_tasks WHERE github_project_item_id = ? LIMIT 1",
+                    (str(item_id),),
+                )
+                row = cur.fetchone()
+            if row is None and repo_full_name and issue_number is not None:
+                cur.execute(
+                    "SELECT * FROM scrum_tasks WHERE LOWER(repo_full_name) = LOWER(?) AND issue_number = ? LIMIT 1",
+                    (repo_full_name, int(issue_number)),
+                )
+                row = cur.fetchone()
+            if row is None and repo_full_name and pr_number is not None:
+                cur.execute(
+                    "SELECT * FROM scrum_tasks WHERE LOWER(repo_full_name) = LOWER(?) AND pr_number = ? LIMIT 1",
+                    (repo_full_name, int(pr_number)),
+                )
+                row = cur.fetchone()
+            if row is None:
+                return None
+            cur.execute("SELECT * FROM scrum_subtasks WHERE task_id = ? ORDER BY created_at ASC", (row["task_id"],))
+            row["subtasks"] = cur.fetchall()
+            return row
 
     def delete_task(self, task_id: str) -> bool:
         with self._conn() as cur:

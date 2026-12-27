@@ -45,6 +45,7 @@ options:
   allow_turbo_mode: false
   enable_safety_hooks: true
   enable_agy_suite: true
+  enable_scrum_plugin: true
   enable_faserf_theme: true
   enable_offload: true
   enable_fleet: true
@@ -126,6 +127,15 @@ options:
   quotanap_carbon_burn_rate_pct_hr: 45
   quotanap_max_turn_pct: 8
   quotanap_auto_git_wip: true
+  github_projects_enabled: false
+  github_projects_owner: ""
+  github_projects_number: 0
+  github_projects_title: "FaserF Fleet Scrum"
+  github_projects_token: ""
+  scrum_quotanap_gate: true
+  scrum_fleet_routing: true
+  scrum_paseo_routing: true
+  scrum_auto_intake_github: false
   mcp_enabled: false
   mcp_api_token: ""
   mcp_read_only: false
@@ -164,6 +174,7 @@ schema:
   allow_turbo_mode: "bool"
   enable_safety_hooks: "bool"
   enable_agy_suite: "bool?"
+  enable_scrum_plugin: "bool?"
   enable_faserf_theme: "bool?"
   enable_offload: "bool?"
   enable_fleet: "bool?"
@@ -247,6 +258,15 @@ schema:
   quotanap_carbon_burn_rate_pct_hr: "int(5,500)?"
   quotanap_max_turn_pct: "int(1,100)?"
   quotanap_auto_git_wip: "bool?"
+  github_projects_enabled: "bool?"
+  github_projects_owner: "str?"
+  github_projects_number: "int(0,999999)?"
+  github_projects_title: "str?"
+  github_projects_token: "password?"
+  scrum_quotanap_gate: "bool?"
+  scrum_fleet_routing: "bool?"
+  scrum_paseo_routing: "bool?"
+  scrum_auto_intake_github: "bool?"
   mcp_enabled: "bool?"
   mcp_api_token: "password?"
   mcp_read_only: "bool?"

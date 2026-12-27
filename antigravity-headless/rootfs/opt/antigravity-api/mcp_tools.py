@@ -392,4 +392,7 @@ def build_agy_addon_mcp_core(app_state_getter: Any) -> McpServerCore:
             return {"ok": True, "status": engine.to_status_dict()}
         return {"ok": False, "error": f"unsupported_action:{action}"}
 
+    from mcp_tools_scrum import register_scrum_mcp_tools
+
+    register_scrum_mcp_tools(core, app_state_getter)
     return core

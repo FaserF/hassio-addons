@@ -14,6 +14,7 @@ MDM_FILE="${MDM_DIR}/managed_settings.json"
 # renovate: datasource=github-releases depName=FaserF/repo-template
 SUITE_REPO="${FASERF_SUITE_REPO:-${FASERF_THEME_REPO:-FaserF/repo-template}}"
 ENABLE_SUITE="${AGY_FASERF_SUITE:-true}"
+ENABLE_SCRUM_PLUGIN="${AGY_ENABLE_SCRUM_PLUGIN:-true}"
 ENABLE_THEME="${AGY_FASERF_THEME:-true}"
 ENABLE_OFFLOAD="${AGY_FASERF_OFFLOAD:-true}"
 ENABLE_FLEET="${AGY_FASERF_FLEET:-true}"
@@ -41,6 +42,7 @@ if [ -f /data/options.json ] && command -v jq >/dev/null 2>&1; then
 	opt_bool() { jq -r --arg k "$1" --arg d "$2" 'if has($k) then (.[$k] | tostring) else $d end' /data/options.json 2>/dev/null || echo "$2"; }
 	opt_str() { jq -r --arg k "$1" --arg d "$2" 'if has($k) and .[$k] != null then (.[$k] | tostring) else $d end' /data/options.json 2>/dev/null || echo "$2"; }
 	[ -z "${AGY_FASERF_SUITE:-}" ] && ENABLE_SUITE="$(opt_bool enable_agy_suite true)"
+	[ -z "${AGY_ENABLE_SCRUM_PLUGIN:-}" ] && ENABLE_SCRUM_PLUGIN="$(opt_bool enable_scrum_plugin true)"
 	[ -z "${AGY_FASERF_THEME:-}" ] && ENABLE_THEME="$(opt_bool enable_faserf_theme true)"
 	[ -z "${AGY_FASERF_OFFLOAD:-}" ] && ENABLE_OFFLOAD="$(opt_bool enable_offload true)"
 	[ -z "${AGY_FASERF_FLEET:-}" ] && ENABLE_FLEET="$(opt_bool enable_fleet true)"
@@ -155,7 +157,39 @@ if [ "${ENABLE_SUITE}" = "true" ]; then
 		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.guardrails.compaction_watch_enabled "${ENABLE_COMPACTION_WATCH}" >/dev/null || true
 		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.review_lens.enabled "${ENABLE_THREE_LENS_REVIEW}" >/dev/null || true
 		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.updates.enabled "${ENABLE_PLUGIN_UPDATE_ALERTS}" >/dev/null || true
+		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" config set modules.scrum.enabled "${ENABLE_SCRUM_PLUGIN}" >/dev/null || true
 		AGY_GEMINI_DIR="${GEMINI_DIR}" python3 "${SUITE_DST}/scripts/suite_cli.py" relay --set-mode "${RELAY_MODE}" >/dev/null || true
+	fi
+	if [ "${ENABLE_SCRUM_PLUGIN}" = "true" ] && command -v python3 >/dev/null 2>&1; then
+		mkdir -p "${GEMINI_DIR}/config/faserf-agy-suite" "${GEMINI_DIR}/config/rules"
+		AGY_GEMINI_DIR="${GEMINI_DIR}" AGY_LOCAL_PORT="${PORT:-7681}" AGY_LOCAL_NODE="${AGY_NODE:-local}" python3 - <<'PY' || true
+import json, os, pathlib
+cfg_path = pathlib.Path(os.environ["AGY_GEMINI_DIR"]) / "config" / "faserf-agy-suite" / "config.json"
+data = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.is_file() else {}
+services = data.setdefault("services", {})
+nodes = services.setdefault("agy_nodes", [])
+if not isinstance(nodes, list):
+    nodes = []
+    services["agy_nodes"] = nodes
+local_url = f"http://127.0.0.1:{os.environ.get('AGY_LOCAL_PORT', '7681')}"
+local_name = os.environ.get("AGY_LOCAL_NODE", "local").strip() or "local"
+if not any(isinstance(n, dict) and n.get("url") == local_url for n in nodes):
+    nodes.append({"name": local_name, "url": local_url, "token_env": "AGY_API_TOKEN", "role": "local"})
+cfg_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+PY
+		cat >"${GEMINI_DIR}/config/rules/scrum-swarm-board.md" <<'EOF'
+# Native AGY Scrum Swarm Board Rule
+
+While `modules.scrum.enabled` is true (`enable_scrum_plugin` opt-out):
+- Check active repo tasks via `suite_scrum_list` or `agy_list_scrum_tasks` before starting non-trivial work.
+- Reuse canonical `scr_xxxxxxxxxxxx` IDs across commits, PRs, `.faserf-swarm/backlog.json`, and GitHub comments (`<!-- agy-scrum-id: scr_... -->`).
+- Claim tasks via `suite_scrum_claim` / `agy_scrum_claim_task` and report completion/PR URL via `suite_scrum_complete` / `agy_scrum_complete_task`.
+- Comments default to **internal** for private debug/host/QuotaNap notes (never synced to GitHub).
+- Post **external** Swarm Handoffs (`suite_scrum_handoff` / `kind=handoff`) for claims, milestones, escalations, and completions so other agents can resume cleanly.
+- Never duplicate tasks or trigger parallel Paseo/Hermes runs when a task already exists under the same `dedup_key`.
+EOF
+	else
+		rm -f "${GEMINI_DIR}/config/rules/scrum-swarm-board.md" 2>/dev/null || true
 	fi
 	if [ "${ENABLE_THEME}" = "true" ]; then
 		[ -f "${SUITE_DST}/cli/faserf-dark.json" ] && cp -f "${SUITE_DST}/cli/faserf-dark.json" "${THEMES_DIR}/faserf-dark.json"

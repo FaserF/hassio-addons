@@ -33,6 +33,7 @@ from remote_gpu import RemoteGpuManager
 from repo_template_sync import resolve_sync_config, sync_repo_template_agy
 from routers.status import _get_remote_name, get_auto_switch_diagnostics, record_local_switch
 from runtime_store import get_runtime_store
+from scrum_github_projects import ScrumGitHubProjectsSync, seed_github_settings_from_env
 from scrum_orchestrator import ScrumOrchestrator
 from scrum_store import get_scrum_store
 from sdk_runner import SDKRunner
@@ -90,10 +91,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     acp_client = ACPClient(cwd=work_dir)
     sdk_runner = SDKRunner(default_cwd=work_dir)
     scrum_store = get_scrum_store()
+    seed_github_settings_from_env(scrum_store)
+    scrum_github_sync = ScrumGitHubProjectsSync(scrum_store, http_client)
     runtime_store = get_runtime_store()
     login_manager = LoginManager()
     settings_manager = SettingsManager(agy_command=[acp_client._agy_binary()], env=acp_client.env)
-    scrum_orchestrator = ScrumOrchestrator(scrum_store, acp_client, http_client, broadcast)
 
     async def _proactive_run(title: str, prompt: str, parent_sid: str | None) -> str:
         if sdk_runner.is_available() and not acp_client.connected:
@@ -104,12 +106,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await acp_client.send_prompt(prompt)
         return str(acp_client.active_session_id or "")
 
-    proactive_engine = ProactiveEngine(
-        runtime_store,
-        runner=_proactive_run,
-        tick_seconds=30.0,
-        scrum_tick_cb=scrum_orchestrator.tick,
-    )
+    proactive_engine = ProactiveEngine(runtime_store, runner=_proactive_run, tick_seconds=30.0, scrum_tick_cb=None)
     qn_overrides: dict[str, Any] = {}
     for env_key, cfg_key, cast in (
         ("QUOTANAP_ENABLED", "enabled", lambda v: v.lower() == "true"),
@@ -127,6 +124,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 logger.warning("Invalid %s=%r for QuotaNap config", env_key, raw_val)
     quotanap_engine = QuotaNapEngine(work_dir, overrides=qn_overrides or None)
     await quotanap_engine.start_ipc_server()
+    scrum_orchestrator = ScrumOrchestrator(scrum_store, acp_client, http_client, broadcast, quotanap_engine=quotanap_engine, github_sync=scrum_github_sync)
+    proactive_engine.scrum_tick_cb = scrum_orchestrator.tick
     remote_gpu = RemoteGpuManager()
     goal_manager = GoalManager()
     audit_log = AuditLog()
@@ -141,6 +140,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.login_manager = login_manager
     app.state.settings_manager = settings_manager
     app.state.scrum_orchestrator = scrum_orchestrator
+    app.state.scrum_github_sync = scrum_github_sync
     app.state.proactive_engine = proactive_engine
     app.state.quotanap_engine = quotanap_engine
     app.state.remote_gpu = remote_gpu
@@ -471,6 +471,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         asyncio.create_task(_usage_warmup()),
         asyncio.create_task(session_watcher.run(stop_event)),
         asyncio.create_task(_supervised_loop("scrum_tick", 15.0, scrum_orchestrator.tick, stop_event)),
+        asyncio.create_task(_supervised_loop("scrum_github_sync", 300.0, scrum_github_sync.sync_now, stop_event)),
         asyncio.create_task(_supervised_loop("proactive_tick", 30.0, proactive_engine.run_due_routines, stop_event)),
         asyncio.create_task(_supervised_loop("quota_probe", 120.0, _quota_probe_tick, stop_event)),
         asyncio.create_task(_supervised_loop("blackice_guard", 30.0, _blackice_guard_tick, stop_event)),
