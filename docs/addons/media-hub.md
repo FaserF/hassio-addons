@@ -178,5 +178,3 @@ Toggle modules cleanly in the add-on Configuration tab:
 ### 🐛 Bug Fixes
 
 - **media-hub:** Transcode HLS streams via ffmpeg, unify mobile player/dock stack, persist SSO-bound providers ([34113f523](https://github.com/FaserF/hassio-addons/commit/34113f523))
-
-> Full changelog: [CHANGELOG.md](https://github.com/FaserF/hassio-addons/blob/master/CHANGELOG.md)
