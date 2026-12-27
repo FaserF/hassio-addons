@@ -1,6 +1,6 @@
 ---
-title: "Cevlon TV OS"
-description: "Ultra-minimal Wayland HDMI TV OS launcher reusing the canonical cevlon-launcher.deb package with Intel VA-API, PipeWire audio, Companion :8765 remote, and auto HA Supervisor link."
+title: 'Cevlon TV OS'
+description: 'Ultra-minimal Wayland HDMI TV OS launcher reusing the canonical cevlon-launcher.deb package with Intel VA-API, PipeWire audio, Companion :8765 remote, and auto HA Supervisor link.'
 ---
 
 # Cevlon TV OS
@@ -11,35 +11,35 @@ description: "Ultra-minimal Wayland HDMI TV OS launcher reusing the canonical ce
 
 ## Overview & Runtime Metadata
 
-| Property | Value |
-| :--- | :--- |
-| **Slug** | `cevlon` |
-| **Directory** | `cevlon` |
-| **Version** | `0.1.0` |
-| **Category** | DevOps & Gaming |
-| **Stage** | `experimental` |
-| **Architectures** | `amd64` |
-| **Ingress** | No |
+| Property           | Value                   |
+| :----------------- | :---------------------- |
+| **Slug**           | `cevlon`                |
+| **Directory**      | `cevlon`                |
+| **Version**        | `0.1.0`                 |
+| **Category**       | DevOps & Gaming         |
+| **Stage**          | `experimental`          |
+| **Architectures**  | `amd64`                 |
+| **Ingress**        | No                      |
 | **Startup / Init** | `application` / `false` |
-| **Host Network** | `true` |
+| **Host Network**   | `true`                  |
 
 ## Configuration Options & Schema
 
 Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo/?addon=cevlon).
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `hub_url` | `str?` | `""` | Optional URL of your Cevlon / Hermes Hub server. |
-| `hub_token` | `password?` | `(secret)` | Optional bearer token for Hub account sync and exclusive Linux app discovery. |
-| `preset` | `list(minimal_standalone\|default\|faserf_default)` | `default` | Initial plugin preset applied on first boot. |
-| `hdmi_only` | `bool` | `true` | Prefer connected HDMI displays and turn off laptop panels when present. |
-| `max_heap_mb` | `int(128,4096)` | `384` | Maximum heap size for the launcher JVM. |
-| `companion_port` | `int(1,65535)` | `8765` | LAN port for Smartphone remote, HA sync, wake, and exclusive-app streaming. |
-| `language` | `list(auto\|en\|de)` | `auto` | Interface language (auto detects from system). |
-| `enable_oobe` | `bool` | `false` | Force the first-boot TV setup wizard on startup. |
-| `log_level` | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)` | `info` | Logging verbosity for the add-on, Wayland compositor, and launcher. |
-| `enable_cec` | `bool` | `true` | Automatically bind /dev/cec* or USB-CEC adapters for native TV remote control and wake. |
-| `idle_sleep_minutes` | `int(0,120)` | `5` | Pause rendering and blank HDMI output after inactivity (0 disables idle blanking). |
+| Option               | Type                                                      | Default    | Description                                                                             |
+| :------------------- | :-------------------------------------------------------- | :--------- | :-------------------------------------------------------------------------------------- |
+| `hub_url`            | `str?`                                                    | `""`       | Optional URL of your Cevlon / Hermes Hub server.                                        |
+| `hub_token`          | `password?`                                               | `(secret)` | Optional bearer token for Hub account sync and exclusive Linux app discovery.           |
+| `preset`             | `list(minimal_standalone\|default\|faserf_default)`       | `default`  | Initial plugin preset applied on first boot.                                            |
+| `hdmi_only`          | `bool`                                                    | `true`     | Prefer connected HDMI displays and turn off laptop panels when present.                 |
+| `max_heap_mb`        | `int(128,4096)`                                           | `384`      | Maximum heap size for the launcher JVM.                                                 |
+| `companion_port`     | `int(1,65535)`                                            | `8765`     | LAN port for Smartphone remote, HA sync, wake, and exclusive-app streaming.             |
+| `language`           | `list(auto\|en\|de)`                                      | `auto`     | Interface language (auto detects from system).                                          |
+| `enable_oobe`        | `bool`                                                    | `false`    | Force the first-boot TV setup wizard on startup.                                        |
+| `log_level`          | `list(trace\|debug\|info\|notice\|warning\|error\|fatal)` | `info`     | Logging verbosity for the add-on, Wayland compositor, and launcher.                     |
+| `enable_cec`         | `bool`                                                    | `true`     | Automatically bind /dev/cec* or USB-CEC adapters for native TV remote control and wake. |
+| `idle_sleep_minutes` | `int(0,120)`                                              | `5`        | Pause rendering and blank HDMI output after inactivity (0 disables idle blanking).      |
 
 ## Documentation
 
