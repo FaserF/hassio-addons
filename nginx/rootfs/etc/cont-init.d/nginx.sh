@@ -38,7 +38,7 @@ fatal) nginx_log_level="crit" ;;
 *) nginx_log_level="warn" ;;
 esac
 
-echo "Setting Nginx log level to: ${nginx_log_level}"
+bashio::log.info "Setting Nginx log level to: ${nginx_log_level}"
 # Update error_log in nginx.conf
 # Assuming the Dockerfile set it to /dev/stderr
 if grep -q "error_log /dev/stderr" /etc/nginx/nginx.conf; then
@@ -54,8 +54,8 @@ fi
 
 if [ "$phpini" = "get_file" ]; then
 	cp "$phppath" /share/nginxApp_php.ini
-	echo "You have requested a copy of the php.ini file. You will now find your copy at /share/nginxApp_php.ini"
-	echo "App will now be stopped. Please remove the config option and change it to the name of your new config file (for example /share/php.ini)"
+	bashio::log.info "You have requested a copy of the php.ini file. You will now find your copy at /share/nginxApp_php.ini"
+	bashio::log.info "App will now be stopped. Please remove the config option and change it to the name of your new config file (for example /share/php.ini)"
 	exit 0
 fi
 
@@ -70,7 +70,7 @@ fi
 # Reference: https://github.com/FaserF/hassio-addons/tree/master/nginx#security
 # ------------------------------------------------------------------------------
 if bashio::config.has_value 'init_commands'; then
-	echo "Detected custom init commands. Running them now."
+	bashio::log.info "Detected custom init commands. Running them now."
 	while read -r cmd; do
 		# Skip empty or '[]' placeholder (often provided by automated tests)
 		if [ -z "$cmd" ] || [ "$cmd" = "[]" ]; then
@@ -98,16 +98,16 @@ rm -rf /var/www/wealth-ui /etc/nginx/snippets/wealth_ui.conf /etc/nginx/sites-en
 
 /usr/local/bin/setup_cloud_mount.sh
 
-echo "Here is your web file architecture."
+bashio::log.info "Here is your web file architecture."
 ls -l "$webrootdocker"
 
 # Verify Nginx configuration
 if ! nginx -t; then
-	echo "❌ Nginx configuration Check Failed!"
-	echo "Dump of /etc/nginx/nginx.conf:"
+	bashio::log.info "❌ Nginx configuration Check Failed!"
+	bashio::log.info "Dump of /etc/nginx/nginx.conf:"
 	cat /etc/nginx/nginx.conf
 	if [ -f /etc/nginx/sites-enabled/default.conf ]; then
-		echo "Dump of /etc/nginx/sites-enabled/default.conf:"
+		bashio::log.info "Dump of /etc/nginx/sites-enabled/default.conf:"
 		cat /etc/nginx/sites-enabled/default.conf
 	fi
 	exit 1

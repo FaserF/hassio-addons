@@ -1,11 +1,35 @@
-# Cevlon TV OS Add-on
-
-## Translations
-
-### English (en)
-- **Name:** Cevlon TV OS
-- **Description:** Ultra-minimal Wayland HDMI TV OS launcher
-
-### German (de)
-- **Name:** Cevlon TV OS
-- **Beschreibung:** Ultra-minimale Wayland-HDMI-TV-OS-Lösung
+---
+configuration:
+  hub_url:
+    name: Hub-URL
+    description: Optionale URL deines Cevlon- / Hermes-Hub-Servers.
+  hub_token:
+    name: Hub-Token
+    description: Optionales Bearer-Token fuer Hub-Konto-Sync und exklusive Linux-App-Erkennung.
+  preset:
+    name: Plugin-Voreinstellung
+    description: Initiales Plugin-Preset beim ersten Start.
+  hdmi_only:
+    name: Nur HDMI-Ausgabe
+    description: Bevorzugt verbundene HDMI-Displays und schaltet interne Panels ab.
+  max_heap_mb:
+    name: Max. JVM-Heap (MiB)
+    description: Maximaler Arbeitsspeicher fuer die Launcher-JVM.
+  companion_port:
+    name: Companion-API-Port
+    description: LAN-Port fuer Smartphone-Remote, HA-Sync, Wake und App-Streaming.
+  language:
+    name: Sprache
+    description: Oberflaechensprache (auto erkennt automatisch).
+  enable_oobe:
+    name: Einrichtungsassistent starten
+    description: Erzwingt den TV-Setup-Assistenten beim Start.
+  log_level:
+    name: Log-Level
+    description: Protokollierdetailgrad fuer Add-on, Wayland-Compositor und Launcher.
+  enable_cec:
+    name: HDMI-CEC aktivieren
+    description: Bindet /dev/cec* oder USB-CEC-Adapter fuer native TV-Fernbedienung und Auto-Wake ein.
+  idle_sleep_minutes:
+    name: Energiespar-Timeout (Minuten)
+    description: Pausiert Rendering und schaltet HDMI nach Inaktivitaet ab (0 deaktiviert).

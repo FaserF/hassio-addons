@@ -6,5 +6,5 @@ set -e
 
 
 
-echo "Starting Apache2..."
+bashio::log.info "Starting Apache2..."
 exec /usr/sbin/httpd -D FOREGROUND

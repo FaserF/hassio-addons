@@ -6,7 +6,7 @@ set -e
 
 
 
-echo "Starting Apache2..."
+bashio::log.info "Starting Apache2..."
 
 ssl=$(bashio::config 'ssl')
 # Get local IP

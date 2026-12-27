@@ -245,7 +245,7 @@ fi
 # </App_BANNER_INJECTION>
 
 bashio::log.info "🛡️ Initializing ShieldFile..."
-echo "DEBUG: ShieldFile Init Script Starting..."
+bashio::log.debug "🛡️ Initializing ShieldFile..."
 
 # Define paths
 DB_DIR="/data/shieldfile"

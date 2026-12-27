@@ -19,6 +19,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     intel-media-va-driver \
     mesa-vulkan-drivers \
     libgl1-mesa-dri \
+    cec-utils \
+    v4l-utils \
+    ffmpeg \
     alsa-utils \
     pipewire \
     wireplumber \
@@ -45,7 +48,7 @@ RUN set -eu; \
     rm -rf /tmp/local_debs /tmp/cevlon-launcher.deb /var/lib/apt/lists/*
 
 COPY rootfs/run.sh /run.sh
-RUN chmod +x /run.sh && mkdir -p /etc/cevlon /data/cevlon
+RUN chmod +x /run.sh && mkdir -p /etc/cevlon /data/cevlon /data/cevlon/logs /usr/local/lib/faserf
 COPY logo.png /usr/share/cevlon/logo.png
 COPY icon.png /usr/share/cevlon/icon.png
 

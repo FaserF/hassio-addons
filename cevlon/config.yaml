@@ -27,6 +27,9 @@ options:
   companion_port: 8765
   language: "auto"
   enable_oobe: false
+  log_level: "info"
+  enable_cec: true
+  idle_sleep_minutes: 5
 schema:
   hub_url: str?
   hub_token: password?
@@ -36,4 +39,7 @@ schema:
   companion_port: int(1,65535)
   language: list(auto|en|de)
   enable_oobe: bool
+  log_level: list(trace|debug|info|notice|warning|error|fatal)
+  enable_cec: bool
+  idle_sleep_minutes: int(0,120)
 stage: experimental

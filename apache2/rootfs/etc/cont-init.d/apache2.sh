@@ -35,7 +35,7 @@ fatal) apache_log_level="crit" ;;
 *) apache_log_level="warn" ;;
 esac
 
-echo "Setting Apache log level to: ${apache_log_level}"
+bashio::log.info "Setting Apache log level to: ${apache_log_level}"
 if grep -i -q "^LogLevel " /etc/apache2/httpd.conf 2>/dev/null; then
 	sed -i -E "s/^LogLevel .*/LogLevel ${apache_log_level}/I" /etc/apache2/httpd.conf
 else
@@ -70,8 +70,8 @@ phppath=/etc/php85/php.ini
 
 if [ "$phpini" = "get_file" ]; then
 	cp "$phppath" /share/apache2App_php.ini
-	echo "You have requestet a copy of the php.ini file. You will now find your copy at /share/apache2App_php.ini"
-	echo "App will now be stopped. Please remove the config option and change it to the name of your new config file (for example /share/php.ini)"
+	bashio::log.info "You have requestet a copy of the php.ini file. You will now find your copy at /share/apache2App_php.ini"
+	bashio::log.info "App will now be stopped. Please remove the config option and change it to the name of your new config file (for example /share/php.ini)"
 	exit 0
 fi
 
@@ -86,7 +86,7 @@ fi
 # Reference: https://github.com/FaserF/hassio-addons/tree/master/apache2#security
 # ------------------------------------------------------------------------------
 if bashio::config.has_value 'init_commands'; then
-	echo "Detected custom init commands. Running them now."
+	bashio::log.info "Detected custom init commands. Running them now."
 	while read -r cmd; do
 		if [[ -z "${cmd}" || "${cmd}" == "[]" ]]; then
 			continue
@@ -100,10 +100,10 @@ rm -r "$webrootdocker"
 
 if [ ! -d "$DocumentRoot" ] || [ -z "$(ls -A "$DocumentRoot")" ]; then
 	if [ ! -d "$DocumentRoot" ]; then
-		echo "You haven't put your website to $DocumentRoot"
+		bashio::log.info "You haven't put your website to $DocumentRoot"
 		mkdir -p "$DocumentRoot"
 	fi
-	echo "A default website will now be used"
+	bashio::log.info "A default website will now be used"
 	mkdir -p "$webrootdocker"
 	cp /index.html "$webrootdocker"
 else
@@ -121,7 +121,7 @@ if [ -d "$DocumentRoot" ]; then
 		echo "$username:$password" | chpasswd
 		chown -R "$username":www-data "$webrootdocker"
 	else
-		echo "No username and/or password was provided. Skipping account set up."
+		bashio::log.info "No username and/or password was provided. Skipping account set up."
 		if ! grep -q "^www-data:" /etc/group; then
 			addgroup -S www-data
 		fi
@@ -134,22 +134,22 @@ fi
 
 if [ "$phpini" != "default" ]; then
 	if [ -f "$phpini" ]; then
-		echo "Your custom php.ini at $phpini will be used."
+		bashio::log.info "Your custom php.ini at $phpini will be used."
 		rm "$phppath"
 		cp "$phpini" "$phppath"
 	else
-		echo "You have changed the php_ini variable, but the new file could not be found! Default php.ini file will be used instead."
+		bashio::log.info "You have changed the php_ini variable, but the new file could not be found! Default php.ini file will be used instead."
 	fi
 fi
 
 if [ "$ssl" = "true" ] && [ "$default_conf" = "default" ]; then
-	echo "You have activated SSL. SSL Settings will be applied"
+	bashio::log.info "You have activated SSL. SSL Settings will be applied"
 	if [ ! -f "/ssl/$certfile" ]; then
-		echo "Cannot find certificate file $certfile"
+		bashio::log.info "Cannot find certificate file $certfile"
 		exit 1
 	fi
 	if [ ! -f "/ssl/$keyfile" ]; then
-		echo "Cannot find certificate key file $keyfile"
+		bashio::log.info "Cannot find certificate key file $keyfile"
 		exit 1
 	fi
 	mkdir /etc/apache2/sites-enabled
@@ -182,7 +182,7 @@ if [ "$ssl" = "true" ] && [ "$default_conf" = "default" ]; then
 	echo "</VirtualHost>" >>/etc/apache2/sites-enabled/000-default-le-ssl.conf
 	echo "</IfModule>" >>/etc/apache2/sites-enabled/000-default-le-ssl.conf
 else
-	echo "SSL is deactivated and/or you are using a custom config."
+	bashio::log.info "SSL is deactivated and/or you are using a custom config."
 fi
 if [ "$ssl" = "true" ] || [ "$default_conf" != "default" ]; then
 	echo "Include /etc/apache2/sites-enabled/*.conf" >>/etc/apache2/httpd.conf
@@ -196,14 +196,14 @@ if [ "$default_conf" = "get_config" ]; then
 			mkdir /etc/apache2/sites-enabled
 		fi
 		cp /etc/apache2/sites-enabled/000-default.conf /share/000-default.conf
-		echo "You have requested a copy of the apache2 config. You can now find it at /share/000-default.conf ."
+		bashio::log.info "You have requested a copy of the apache2 config. You can now find it at /share/000-default.conf ."
 	fi
 	if [ -f /etc/apache2/httpd.conf ]; then
 		cp /etc/apache2/httpd.conf /share/httpd.conf
-		echo "You have requested a copy of the apache2 config. You can now find it at /share/httpd.conf ."
+		bashio::log.info "You have requested a copy of the apache2 config. You can now find it at /share/httpd.conf ."
 	fi
 	if [ "$default_ssl_conf" != "get_config" ]; then
-		echo "Exiting now..."
+		bashio::log.info "Exiting now..."
 		exit 0
 	fi
 fi
@@ -217,9 +217,9 @@ if [[ ! $default_conf =~ ^(default|get_config)$ ]]; then
 			rm /etc/apache2/sites-enabled/000-default.conf
 		fi
 		cp -rf "$default_conf" /etc/apache2/sites-enabled/000-default.conf
-		echo "Your custom apache config at $default_conf will be used."
+		bashio::log.info "Your custom apache config at $default_conf will be used."
 	else
-		echo "Cant find your custom 000-default.conf file $default_conf - be sure you have chosen the full path. Exiting now..."
+		bashio::log.error "Cant find your custom 000-default.conf file $default_conf - be sure you have chosen the full path. Exiting now..."
 		exit 1
 	fi
 fi
@@ -227,9 +227,9 @@ fi
 if [ "$default_ssl_conf" = "get_config" ]; then
 	if [ -f /etc/apache2/sites-enabled/000-default-le-ssl.conf ]; then
 		cp /etc/apache2/sites-enabled/000-default-le-ssl.conf /share/000-default-le-ssl.conf
-		echo "You have requested a copy of the apache2 ssl config. You can now find it at /share/000-default-le-ssl.conf ."
+		bashio::log.info "You have requested a copy of the apache2 ssl config. You can now find it at /share/000-default-le-ssl.conf ."
 	fi
-	echo "Exiting now..."
+	bashio::log.info "Exiting now..."
 	exit 0
 fi
 
@@ -242,12 +242,12 @@ if [ "$default_ssl_conf" != "default" ]; then
 			rm /etc/apache2/sites-enabled/000-default-le-ssl.conf
 		fi
 		cp -rf "$default_ssl_conf" /etc/apache2/sites-enabled/000-default-le-ssl.conf
-		echo "Your custom apache config at $default_ssl_conf will be used."
+		bashio::log.info "Your custom apache config at $default_ssl_conf will be used."
 	else
-		echo "Cant find your custom 000-default-le-ssl.conf file $default_ssl_conf - be sure you have chosen the full path. Exiting now..."
+		bashio::log.error "Cant find your custom 000-default-le-ssl.conf file $default_ssl_conf - be sure you have chosen the full path. Exiting now..."
 		exit 1
 	fi
 fi
 
-echo "Here is your web file architecture."
+bashio::log.info "Here is your web file architecture."
 ls -l "$webrootdocker"

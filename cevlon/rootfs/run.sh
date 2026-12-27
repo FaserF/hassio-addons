@@ -1,30 +1,30 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Home Assistant OS add-on entrypoint reusing centralized Cevlon logging & seat selection.
+# Home Assistant OS add-on entrypoint using canonical faserf-log.sh, HDMI-CEC, and low-power idle config.
 set -euo pipefail
 
 OPTIONS_FILE="/data/options.json"
 BOOTSTRAP_FILE="/etc/cevlon/bootstrap.json"
-LOG_LIB="/usr/local/lib/cevlon/cevlon-log.sh"
+LOG_LIB="/usr/local/lib/faserf/faserf-log.sh"
 mkdir -p /etc/cevlon /data/cevlon /data/cevlon/logs
 
-export CEVLON_LOG_COMPONENT="ha-addon"
-export CEVLON_LOG_FILE="${CEVLON_LOG_FILE:-/data/cevlon/logs/cevlon.log}"
+export FASERF_OPTIONS_FILE="$OPTIONS_FILE"
+export FASERF_LOG_FILE="${FASERF_LOG_FILE:-/data/cevlon/logs/cevlon.log}"
 if [ -r "$LOG_LIB" ]; then
   # shellcheck disable=SC1090
   source "$LOG_LIB"
+  faserf_log_init "cevlon"
 else
-  _cevlon_emit() {
-    local lvl="$1"; shift
-    local line
-    line="$(date -u '+%Y-%m-%dT%H:%M:%SZ') [cevlon][${lvl^^}][ha-addon] $*"
-    if [ "$lvl" = "error" ] || [ "$lvl" = "warn" ]; then printf '%s\n' "$line" >&2; else printf '%s\n' "$line"; fi
-    printf '%s\n' "$line" >>"$CEVLON_LOG_FILE" 2>/dev/null || true
-  }
-  cevlon_log_info()  { _cevlon_emit info  "$@"; }
-  cevlon_log_warn()  { _cevlon_emit warn  "$@"; }
-  cevlon_log_error() { _cevlon_emit error "$@"; }
-  cevlon_select_seat_backend() {
+  FASERF_LOG_LEVEL="${LOG_LEVEL:-info}"
+  if [ -r "$OPTIONS_FILE" ] && command -v jq >/dev/null 2>&1; then
+    _opt_lvl="$(jq -r 'if .log_level != null and (.log_level | tostring) != "" then (.log_level | tostring) else "" end' "$OPTIONS_FILE" 2>/dev/null || true)"
+    [ -n "$_opt_lvl" ] && FASERF_LOG_LEVEL="$_opt_lvl"
+  fi
+  faserf_log_debug() { case "${FASERF_LOG_LEVEL,,}" in trace|debug) printf '%s [cevlon][DEBUG] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" ;; esac; }
+  faserf_log_info()  { printf '%s [cevlon][INFO] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*"; }
+  faserf_log_warn()  { printf '%s [cevlon][WARNING] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >&2; }
+  faserf_log_error() { printf '%s [cevlon][ERROR] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >&2; }
+  faserf_select_seat_backend() {
     if [ -n "${LIBSEAT_BACKEND:-}" ]; then printf '%s' "$LIBSEAT_BACKEND"
     elif [ -S /run/seatd.sock ]; then printf 'seatd'
     elif [ -d /run/systemd/seats ] && [ -n "$(ls -A /run/systemd/seats 2>/dev/null || true)" ]; then printf 'logind'
@@ -51,6 +51,8 @@ MAX_HEAP_MB="$(read_opt max_heap_mb "384")"
 COMPANION_PORT="$(read_opt companion_port "8765")"
 LANGUAGE="$(read_opt language "auto")"
 ENABLE_OOBE="$(read_opt enable_oobe "false")"
+ENABLE_CEC="$(read_opt enable_cec "true")"
+IDLE_SLEEP_MINUTES="$(read_opt idle_sleep_minutes "5")"
 
 SKIP_OOBE="true"
 [ "$ENABLE_OOBE" = "true" ] && SKIP_OOBE="false"
@@ -63,7 +65,10 @@ jq -n \
   --arg ha_token "${SUPERVISOR_TOKEN:-}" \
   --arg preset "$PRESET" \
   --arg language "$LANGUAGE" \
+  --arg log_level "$FASERF_LOG_LEVEL" \
   --argjson skip_oobe "$SKIP_OOBE" \
+  --argjson enable_cec "$ENABLE_CEC" \
+  --argjson idle_sleep_minutes "$IDLE_SLEEP_MINUTES" \
   '{
     hub_url: $hub_url,
     hub_token: $hub_token,
@@ -71,7 +76,10 @@ jq -n \
     ha_token: $ha_token,
     preset: $preset,
     language: $language,
+    log_level: $log_level,
     skip_oobe: $skip_oobe,
+    enable_cec: $enable_cec,
+    idle_sleep_minutes: $idle_sleep_minutes,
     allow_lan_companion: true
   }' >"$BOOTSTRAP_FILE"
 chmod 0600 "$BOOTSTRAP_FILE"
@@ -86,52 +94,75 @@ export JAVA_TOOL_OPTIONS="-Xmx${MAX_HEAP_MB}m -XX:+UseCompactObjectHeaders"
 export _JAVA_AWT_WM_NONREPARENTING=1
 export WLR_RENDERER_ALLOW_SOFTWARE=1
 export WLR_LIBINPUT_NO_DEVICES=1
+export CEVLON_LOG_LEVEL="$FASERF_LOG_LEVEL"
+export CEVLON_ENABLE_CEC="$ENABLE_CEC"
+export CEVLON_IDLE_SLEEP_MINUTES="$IDLE_SLEEP_MINUTES"
+export CEVLON_IMAGE_MODE=0
 
 DRI_OK="false"
 TTY0_OK="false"
 (exec 3<>/dev/dri/card0) 2>/dev/null && DRI_OK="true"
 (exec 3<>/dev/tty0) 2>/dev/null && TTY0_OK="true"
 
+CEC_STATUS="disabled"
+if [ "$ENABLE_CEC" = "true" ]; then
+  if compgen -G "/dev/cec*" >/dev/null; then
+    CEC_STATUS="native:$(ls /dev/cec* 2>/dev/null | head -n 1)"
+  elif compgen -G "/dev/ttyACM*" >/dev/null && command -v cec-client >/dev/null 2>&1; then
+    CEC_STATUS="usb-cec"
+  else
+    CEC_STATUS="software-bridge"
+  fi
+fi
+
 for conn in /sys/class/drm/card*-HDMI-*/status; do
   [ -r "$conn" ] || continue
-  cevlon_log_info "DRM $(basename "$(dirname "$conn")"): $(cat "$conn")"
+  faserf_log_info "DRM $(basename "$(dirname "$conn")"): $(cat "$conn")"
 done
 
-export LIBSEAT_BACKEND="$(cevlon_select_seat_backend)"
+export LIBSEAT_BACKEND="$(faserf_select_seat_backend)"
 if [ "$DRI_OK" = "true" ]; then
   export WLR_DRM_DEVICES="${WLR_DRM_DEVICES:-/dev/dri/card0}"
   if [ "$LIBSEAT_BACKEND" = "noop" ]; then
-    # HA OS blocks /dev/tty0 (major 4) via DeviceCgroupRules; noop + drm renders directly on HDMI without VT switching.
     export WLR_BACKENDS="${WLR_BACKENDS:-drm}"
-    cevlon_log_info "tty0 unavailable; using libseat=noop with direct DRM backend on ${WLR_DRM_DEVICES}"
+    faserf_log_info "tty0 unavailable; using libseat=noop with direct DRM on ${WLR_DRM_DEVICES}"
   fi
 else
-  cevlon_log_warn "/dev/dri/card0 inaccessible (check Protection Mode OFF & video access); falling back to headless Wayland"
+  faserf_log_warn "/dev/dri/card0 inaccessible (check Protection Mode OFF & video access); using headless Wayland"
   export WLR_BACKENDS=headless
 fi
 
 if [ ! -x /usr/bin/cevlon-launcher ]; then
-  cevlon_log_error "/usr/bin/cevlon-launcher is not installed in image"
+  faserf_log_error "/usr/bin/cevlon-launcher is not installed in image"
   exit 1
 fi
 
-# Start PipeWire directly inside container (no systemd required).
 if command -v pipewire >/dev/null 2>&1 && [ -d /dev/snd ]; then
   pipewire >/dev/null 2>&1 &
   sleep 0.4
-  if command -v wireplumber >/dev/null 2>&1; then
-    wireplumber >/dev/null 2>&1 &
-  fi
+  command -v wireplumber >/dev/null 2>&1 && wireplumber >/dev/null 2>&1 &
 fi
+
+CAGE_ARGS=(-s)
+case "${FASERF_LOG_LEVEL,,}" in
+  trace|debug) CAGE_ARGS=(-d -s) ;;
+esac
 
 EXTRA_ARGS=(--tv-os --fullscreen "--bootstrap=${BOOTSTRAP_FILE}" --data-dir /data/cevlon)
 [ "$ENABLE_OOBE" = "true" ] && EXTRA_ARGS+=(--oobe)
 
-cevlon_log_info "starting Cevlon TV OS (heap=${MAX_HEAP_MB}MiB, companion=:${COMPANION_PORT}, seat=${LIBSEAT_BACKEND}, backends=${WLR_BACKENDS:-auto}, hdmi_only=${HDMI_ONLY}, dri=${DRI_OK}, tty0=${TTY0_OK}, log=${CEVLON_LOG_FILE})"
+faserf_log_info "starting Cevlon TV OS (level=${FASERF_LOG_LEVEL}, heap=${MAX_HEAP_MB}MiB, companion=:${COMPANION_PORT}, seat=${LIBSEAT_BACKEND}, backends=${WLR_BACKENDS:-auto}, cec=${CEC_STATUS}, idle_min=${IDLE_SLEEP_MINUTES}, hdmi_only=${HDMI_ONLY}, dri=${DRI_OK}, tty0=${TTY0_OK})"
+faserf_log_debug "cage args: ${CAGE_ARGS[*]} -- /usr/bin/cevlon-launcher ${EXTRA_ARGS[*]}"
 
 set +e
-cage -s -- /usr/bin/cevlon-launcher "${EXTRA_ARGS[@]}" 2>&1 | tee -a "$CEVLON_LOG_FILE"
+if [ "${FASERF_LOG_LEVEL,,}" = "debug" ] || [ "${FASERF_LOG_LEVEL,,}" = "trace" ]; then
+  cage "${CAGE_ARGS[@]}" -- /usr/bin/cevlon-launcher "${EXTRA_ARGS[@]}" 2>&1 | tee -a "$FASERF_LOG_FILE"
+else
+  cage "${CAGE_ARGS[@]}" -- /usr/bin/cevlon-launcher "${EXTRA_ARGS[@]}" 2>&1 \
+    | grep -vE 'Unsupported maximum keycode 708|Could not resolve keysym XF86KbdInputAssist|Errors from xkbcomp are not fatal' \
+    | tee -a "$FASERF_LOG_FILE"
+fi
 RC="${PIPESTATUS[0]}"
 set -e
-cevlon_log_error "cage exited with code ${RC}"
+faserf_log_error "cage exited with code ${RC}"
 exit "$RC"
