@@ -181,17 +181,13 @@ _BUILTIN_LIST: tuple[SourceSpec, ...] = (
 
 BUILTIN_SOURCES: dict[str, SourceSpec] = {spec.key: spec for spec in _BUILTIN_LIST}
 _REGISTRY: dict[str, SourceSpec] = dict(BUILTIN_SOURCES)
-_ALIASES: dict[str, str] = {
-    alias.lower(): spec.key for spec in _BUILTIN_LIST for alias in spec.aliases
-}
+_ALIASES: dict[str, str] = {alias.lower(): spec.key for spec in _BUILTIN_LIST for alias in spec.aliases}
 
 
 def register_source(spec: SourceSpec) -> SourceSpec:
     """Register or override a hierarchical SourceSpec in the runtime registry."""
     if not _HIERARCHICAL_KEY_RE.match(spec.key):
-        raise ValueError(
-            f"Invalid hierarchical source key {spec.key!r}; expected '<os>.<kind>.<tool>'"
-        )
+        raise ValueError(f"Invalid hierarchical source key {spec.key!r}; expected '<os>.<kind>.<tool>'")
     _REGISTRY[spec.key] = spec
     for alias in spec.aliases:
         _ALIASES[alias.lower()] = spec.key
@@ -209,9 +205,7 @@ def resolve_source_key(raw: str | None) -> str:
         return _ALIASES[cleaned]
     if _HIERARCHICAL_KEY_RE.match(cleaned):
         return cleaned
-    raise ValueError(
-        f"Unknown update source {raw!r}; use a registered alias or '<os>.<kind>.<tool>'"
-    )
+    raise ValueError(f"Unknown update source {raw!r}; use a registered alias or '<os>.<kind>.<tool>'")
 
 
 def get_source_spec(raw_key: str) -> SourceSpec:

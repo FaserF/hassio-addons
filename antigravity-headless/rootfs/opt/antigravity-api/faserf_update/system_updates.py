@@ -143,8 +143,7 @@ def format_source_breakdown(
 def compute_system_fingerprint(updates: Iterable[Mapping[str, Any]]) -> str:
     """Return a stable 6-char SHA-256 fingerprint for an update set."""
     tokens = sorted(
-        f"{resolve_source_key(str(u.get('source') or ''))}:{u.get('name', '')}:{u.get('latest', '')}"
-        for u in updates
+        f"{resolve_source_key(str(u.get('source') or ''))}:{u.get('name', '')}:{u.get('latest', '')}" for u in updates
     )
     if not tokens:
         return ""
@@ -240,9 +239,7 @@ def _render_source_details(
             badges.append("⚠ major")
         if bool(item.get("reboot_required", spec.reboot_required)):
             badges.append("↻ reboot")
-        if not advisory and bool(
-            item.get("confirm_required", spec.major_requires_confirm and is_maj)
-        ):
+        if not advisory and bool(item.get("confirm_required", spec.major_requires_confirm and is_maj)):
             badges.append("confirm")
         lines.append(
             f"| `{item.get('name', '?')}` | `{item.get('current', '?')}` "
@@ -264,9 +261,7 @@ def render_system_changelog_markdown(
     include_advisory: bool = False,
 ) -> str:
     """Build compact, collapsible Markdown changelog grouped by hierarchical SourceSpec."""
-    actionable, advisory = split_actionable_and_advisory(
-        updates, include_advisory=include_advisory
-    )
+    actionable, advisory = split_actionable_and_advisory(updates, include_advisory=include_advisory)
     short_os = shorten_os_name(os_name)
     warn_list = [str(w).strip() for w in (warnings or []) if str(w).strip()]
 
@@ -281,9 +276,7 @@ def render_system_changelog_markdown(
     meta = compute_system_metadata(actionable, advisory)
     summary_parts = []
     if actionable:
-        summary_parts.append(
-            f"**{len(actionable)} actionable** ({format_source_breakdown(actionable)})"
-        )
+        summary_parts.append(f"**{len(actionable)} actionable** ({format_source_breakdown(actionable)})")
     else:
         summary_parts.append("**0 actionable**")
     if advisory:
@@ -293,9 +286,7 @@ def render_system_changelog_markdown(
     if meta["reboot_required"]:
         summary_parts.append("↻ reboot")
 
-    sections: list[str] = [
-        f"### System Updates ({os_name or short_os})\n\n" + " · ".join(summary_parts)
-    ]
+    sections: list[str] = [f"### System Updates ({os_name or short_os})\n\n" + " · ".join(summary_parts)]
     for is_adv, bucket in ((False, actionable), (True, advisory)):
         keys = _sort_source_keys(str(u.get("source") or "") for u in bucket)
         for src_key in keys:

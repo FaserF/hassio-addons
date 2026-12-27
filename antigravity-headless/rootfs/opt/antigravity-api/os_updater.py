@@ -173,7 +173,12 @@ def _check_apt() -> tuple[list[dict[str, str]], list[str]]:
         m = _APT_LINE_RE.match(line.strip())
         if m:
             updates.append(
-                {"source": "linux.pkg.apt", "name": m.group(1), "current": m.group(3).strip(), "latest": m.group(2).strip()}
+                {
+                    "source": "linux.pkg.apt",
+                    "name": m.group(1),
+                    "current": m.group(3).strip(),
+                    "latest": m.group(2).strip(),
+                }
             )
     return updates, warnings
 
@@ -246,7 +251,9 @@ def _check_npm_global() -> tuple[list[dict[str, str]], list[str]]:
             cur = str(info.get("current") or "").strip()
             lat = str(info.get("latest") or "").strip()
             if lat and lat != cur:
-                updates.append({"source": "linux.lang.npm", "name": str(name), "current": cur or "missing", "latest": lat})
+                updates.append(
+                    {"source": "linux.lang.npm", "name": str(name), "current": cur or "missing", "latest": lat}
+                )
         return updates, []
     except (OSError, subprocess.SubprocessError, ValueError) as exc:
         return [], [f"npm check failed: {exc}"]

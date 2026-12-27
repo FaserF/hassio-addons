@@ -108,7 +108,9 @@ def test_check_pip_and_npm_parsing(tmp_path: Path) -> None:
         npm_upd, npm_warn = os_updater._check_npm_global()
     assert pip_warn == []
     assert npm_warn == []
-    assert pip_upd == [{"source": "linux.lang.pip", "name": "ruff", "current": "0.11.0", "latest": "0.11.2", "advisory": True}]
+    assert pip_upd == [
+        {"source": "linux.lang.pip", "name": "ruff", "current": "0.11.0", "latest": "0.11.2", "advisory": True}
+    ]
     assert npm_upd == [{"source": "linux.lang.npm", "name": "prettier", "current": "3.5.0", "latest": "3.5.3"}]
 
 
@@ -145,7 +147,9 @@ def test_check_and_install_lifecycle(tmp_path: Path, monkeypatch: pytest.MonkeyP
     monkeypatch.setenv("AGY_OS_UPDATE_CACHE_FILE", str(cache_file))
 
     first_apt = [{"source": "linux.pkg.apt", "name": "curl", "current": "8.11.0", "latest": "8.11.1"}]
-    pip_adv = [{"source": "linux.lang.pip", "name": "SQLAlchemy", "current": "2.0.0", "latest": "2.1.0", "advisory": True}]
+    pip_adv = [
+        {"source": "linux.lang.pip", "name": "SQLAlchemy", "current": "2.0.0", "latest": "2.1.0", "advisory": True}
+    ]
     with (
         patch("os_updater._check_apt", return_value=(first_apt, [])),
         patch("os_updater._check_pip_venv", return_value=(pip_adv, [])),
