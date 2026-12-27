@@ -31,8 +31,8 @@ jobs:
           fi
           mkdir -p /tmp/tpl
           curl -fsSL "https://raw.githubusercontent.com/FaserF/repo-template/v12/scripts/fetch_template_scripts.sh" -o /tmp/fetch_tpl.sh
-          bash /tmp/fetch_tpl.sh v12 /tmp/tpl scripts/github_api.py scripts/ci_github_ops.py
-          python3 /tmp/tpl/scripts/ci_github_ops.py dispatch-repo \
+          bash /tmp/fetch_tpl.sh v12 /tmp/tpl
+          python3 /tmp/tpl/ci_github_ops.py dispatch-repo \
             --repo FaserF/fabiseitz.de \
             --event-type ha-catalog-update \
             --payload '{"source":"hassio-addons"}'
