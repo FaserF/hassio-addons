@@ -227,3 +227,29 @@ def test_orchestrator_paseo_failure_escalates_once_to_agy(tmp_path: Path) -> Non
         assert any(c["kind"] == "handoff" and "escalated_to_agy" in c["body"] for c in updated["comments"])
 
     asyncio.run(_run())
+
+
+def test_security_alert_tasks_skip_github_project_and_issue_comments(tmp_path: Path) -> None:
+    async def _run() -> None:
+        store = ScrumStore(sqlite_path=tmp_path / "sec.db", force_sqlite=True)
+        store.update_settings({"github_projects_enabled": True, "github_projects_token": "tok_test"})
+        http = _FakeHTTP([])
+        sync = ScrumGitHubProjectsSync(store, http)  # type: ignore[arg-type]
+        alert_task = store.upsert_task(
+            {
+                "title": "Dependabot high: parse5",
+                "prompt": "Fix parse5 vulnerability",
+                "repo_full_name": "FaserF/demo",
+                "source": "github_dependabot_alert",
+                "dedup_key": "gh-alert:FaserF/demo:dependabot:42",
+                "issue_url": "https://github.com/FaserF/demo/security/dependabot/42",
+                "status": "planned",
+            }
+        )
+        store.add_comment(alert_task["task_id"], "alert update", visibility="external", kind="handoff")
+        assert await sync.sync_external_comments("tok_test", alert_task) == 0
+        assert await sync._push_task_to_project("tok_test", {"id": "p1", "number": 1, "fields": {}}, alert_task) is False
+        await sync.sync_single_task(alert_task)
+        assert http.calls == []
+
+    asyncio.run(_run())

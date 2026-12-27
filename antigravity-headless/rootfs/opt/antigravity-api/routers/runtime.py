@@ -18,14 +18,8 @@ from runtime_api import handle_runtime_delete, handle_runtime_get, handle_runtim
 from routers.runtime_ws import _build_state_sync_payload, websocket_endpoint
 from routers.runtime_ws import router as ws_router
 
-__all__ = [
-    "_build_state_sync_payload",
-    "router",
-    "websocket_endpoint",
-]
-
+__all__ = ["_build_state_sync_payload", "router", "websocket_endpoint"]
 logger = logging.getLogger("antigravity.routers.runtime")
-
 router = APIRouter(tags=["runtime"])
 router.include_router(ws_router)
 
@@ -63,49 +57,57 @@ async def runtime_post(request: Request) -> JSONResponse:
     except Exception:
         body = {}
     status_code, payload = await handle_runtime_post(
-        store,
-        _norm_runtime_path(request.url.path),
-        body if isinstance(body, dict) else {},
-        engine=engine,
-        default_session_id=acp.active_session_id,
+        store, _norm_runtime_path(request.url.path), body if isinstance(body, dict) else {},
+        engine=engine, default_session_id=acp.active_session_id,
     )
     return JSONResponse(payload, status_code=status_code)
 
 
 @router.delete("/api/routines/{routine_id}")
 async def runtime_delete_routine(request: Request, routine_id: str) -> JSONResponse:
-    store = request.app.state.runtime_store
-    status_code, payload = handle_runtime_delete(store, f"/api/routines/{routine_id}")
+    status_code, payload = handle_runtime_delete(request.app.state.runtime_store, f"/api/routines/{routine_id}")
     return JSONResponse(payload, status_code=status_code)
 
 
 @router.get("/api/git/status")
 async def api_git_status(request: Request) -> dict[str, Any]:
-    cwd = Path(str(request.query_params.get("cwd") or request.app.state.acp_client.cwd))
-    return await git_status(cwd)
+    return await git_status(Path(str(request.query_params.get("cwd") or request.app.state.acp_client.cwd)))
+
+
+def _safe_workspace_cwd(raw_cwd: str, default_cwd: str) -> Path:
+    """Resolve a user-supplied workspace cwd and keep it inside allowed roots."""
+    roots = [str(Path.home()), "/tmp", "/var/tmp"]
+    if agy_ws := os.environ.get("AGY_WORKSPACE_ROOT", "").strip():
+        roots.append(agy_ws)
+    candidate = Path(raw_cwd or default_cwd).expanduser()
+    if not candidate.is_absolute():
+        candidate = Path(default_cwd) / candidate
+    candidate_real = os.path.realpath(candidate)
+    for root_raw in roots:
+        root_real = os.path.realpath(root_raw)
+        if candidate_real == root_real or candidate_real.startswith(root_real + os.sep):
+            return Path(candidate_real)
+    raise ValueError("Path outside workspace")
 
 
 @router.get("/api/git/diff")
 async def api_git_diff(request: Request) -> dict[str, Any]:
-    cwd = Path(str(request.query_params.get("cwd") or request.app.state.acp_client.cwd))
-    path = request.query_params.get("path") or ""
-    return await git_diff(cwd, path)
+    cwd = _safe_workspace_cwd(str(request.query_params.get("cwd") or ""), str(request.app.state.acp_client.cwd))
+    return await git_diff(cwd, request.query_params.get("path") or "")
 
 
 @router.post("/api/git/stage")
 async def api_git_stage(request: Request) -> dict[str, Any]:
     body = await request.json()
-    cwd = Path(str((body or {}).get("cwd") or request.app.state.acp_client.cwd))
-    path = str((body or {}).get("path") or "")
-    return await git_stage(cwd, path)
+    cwd = _safe_workspace_cwd(str((body or {}).get("cwd") or ""), str(request.app.state.acp_client.cwd))
+    return await git_stage(cwd, str((body or {}).get("path") or ""))
 
 
 @router.post("/api/git/discard")
 async def api_git_discard(request: Request) -> dict[str, Any]:
     body = await request.json()
-    cwd = Path(str((body or {}).get("cwd") or request.app.state.acp_client.cwd))
-    path = str((body or {}).get("path") or "")
-    return await git_discard(cwd, path)
+    cwd = _safe_workspace_cwd(str((body or {}).get("cwd") or ""), str(request.app.state.acp_client.cwd))
+    return await git_discard(cwd, str((body or {}).get("path") or ""))
 
 
 @router.get("/api/artifact-file", response_model=None)
@@ -314,7 +316,7 @@ async def api_update_settings(request: Request) -> JSONResponse:
         return JSONResponse({"ok": True, "settings": result})
     except Exception as exc:
         logger.warning("Settings update failed: %s", exc)
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        return JSONResponse({"ok": False, "error": "settings_update_failed"}, status_code=400)
 
 
 @router.get("/api/models")
@@ -375,7 +377,7 @@ async def api_rotate_ha_chat(request: Request) -> JSONResponse:
         return JSONResponse({"ok": True, "project": project_name, "session_id": new_sid, "pruned": pruned})
     except Exception as exc:
         logger.warning("HA chat rotation failed: %s", exc)
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=500)
+        return JSONResponse({"ok": False, "error": "rotation_failed"}, status_code=500)
 
 
 @router.delete("/api/sessions/project/{project_name}/prune")
@@ -401,7 +403,7 @@ async def api_prune_project_sessions(request: Request, project_name: str, keep: 
         return JSONResponse({"ok": True, "project": project_name, "kept": min(len(scoped), keep_n), "pruned": pruned})
     except Exception as exc:
         logger.warning("Project session prune failed for %s: %s", project_name, exc)
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=500)
+        return JSONResponse({"ok": False, "error": "prune_failed"}, status_code=500)
 
 
 _DESTRUCTIVE_KEYWORDS = (

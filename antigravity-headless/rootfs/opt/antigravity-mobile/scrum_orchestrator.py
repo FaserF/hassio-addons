@@ -50,6 +50,17 @@ def _wrap_autonomy_prompt(task: dict[str, Any], prompt: str) -> str:
             f"- Work on feature branch `{branch}` (never force-push `main`/`master`).\n"
             "- Run relevant linters/tests, open a PR, and report completion via `agy_scrum_complete_task`."
         )
+    src = str(task.get("source") or "")
+    if src in {"github_dependabot_alert", "github_code_scanning_alert", "github_secret_scanning_alert"} or str(
+        task.get("dedup_key") or ""
+    ).startswith("gh-alert:"):
+        alert_url = str(task.get("issue_url") or "")
+        out += (
+            "\n- Security Alert remediation: fix root cause on feature branch and reference "
+            f"{alert_url or 'the GitHub Alert URL'} in the PR."
+            "\n- Only dismiss an alert if no upstream patch exists and usage is verified absent."
+            "\n- NEVER output, log, or commit raw secret values."
+        )
     return out
 
 

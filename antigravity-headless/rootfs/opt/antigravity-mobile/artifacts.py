@@ -152,9 +152,13 @@ def safe_artifact_path(
     target = base_dir / leaf
     if target.is_symlink() or not target.is_file():
         raise FileNotFoundError(f"Artifact not found: {clean_name}")
-    if target.resolve().parent != base_resolved:
+    target_real = os.path.realpath(target)
+    base_real = os.path.realpath(base_resolved)
+    if not target_real.startswith(base_real + os.sep):
         raise ValueError("Invalid artifact path")
-    return sid, target
+    if Path(target_real).parent != base_resolved:
+        raise ValueError("Invalid artifact path")
+    return sid, Path(target_real)
 
 
 def _scan_artifact_dir(

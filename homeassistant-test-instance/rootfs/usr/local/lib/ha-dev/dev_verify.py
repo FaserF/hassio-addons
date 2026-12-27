@@ -5,6 +5,8 @@ from __future__ import annotations
 import asyncio
 import datetime as dt
 import json
+import os
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +18,19 @@ from typing import Any
 from aiohttp import ClientSession, ClientTimeout
 
 BACKUP_ROOT = Path("/tmp/ha-dev-backup")
+
+DOMAIN_RE = re.compile(r"^[a-z0-9_]+$")
+
+
+def _safe_component_dir(config_dir: Path, domain: str) -> Path:
+    """Resolve the component directory for a domain, strictly inside config_dir."""
+    if not DOMAIN_RE.match(domain or ""):
+        raise ValueError("Invalid domain")
+    base_real = os.path.realpath(config_dir)
+    comp_real = os.path.realpath(config_dir / "custom_components" / domain)
+    if not comp_real.startswith(base_real + os.sep):
+        raise ValueError("Invalid domain path")
+    return Path(comp_real)
 
 
 class DeployLock:
@@ -177,7 +192,7 @@ async def verify_integration(
     ha_token: str = "",
 ) -> dict[str, Any]:
     """Verify loaded manifest version, HA state, components, entities, entries, and errors."""
-    comp_dir = config_dir / "custom_components" / domain
+    comp_dir = _safe_component_dir(config_dir, domain)
     manifest_path = comp_dir / "manifest.json"
     manifest_version = ""
     if manifest_path.is_file():

@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+logger = logging.getLogger("antigravity.routers.blackice")
 router = APIRouter(tags=["blackice"])
 
 
@@ -36,7 +38,8 @@ async def remote_gpu_settings(request: Request) -> JSONResponse:
         request.app.state.audit_log.record("remote_gpu_settings", "ok", {"gpu": res["settings"]["gpu"]})
         return JSONResponse(res)
     except ValueError as exc:
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        logger.warning("Remote GPU settings rejected: %s", exc)
+        return JSONResponse({"ok": False, "error": "invalid_gpu_settings"}, status_code=400)
 
 
 @router.post("/api/remote-gpu/start")
@@ -50,7 +53,8 @@ async def remote_gpu_start(request: Request, body: RemoteGpuStartRequest | None 
         request.app.state.audit_log.record("remote_gpu_start", "ok", {"gpu": res["settings"]["gpu"]})
         return JSONResponse(res)
     except ValueError as exc:
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        logger.warning("Remote GPU start rejected: %s", exc)
+        return JSONResponse({"ok": False, "error": "remote_gpu_start_failed"}, status_code=400)
 
 
 @router.post("/api/remote-gpu/stop")
@@ -77,7 +81,8 @@ async def goals_start(request: Request, body: GoalStartRequest) -> JSONResponse:
         request.app.state.audit_log.record("goal_start", "ok", {"objective": body.objective[:120]})
         return JSONResponse(res)
     except ValueError as exc:
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        logger.warning("Goal start rejected: %s", exc)
+        return JSONResponse({"ok": False, "error": "invalid_goal"}, status_code=400)
 
 
 @router.post("/api/goals/pause")
@@ -94,7 +99,8 @@ async def goals_resume(request: Request) -> JSONResponse:
         request.app.state.audit_log.record("goal_resume", "ok")
         return JSONResponse(res)
     except ValueError as exc:
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        logger.warning("Goal resume rejected: %s", exc)
+        return JSONResponse({"ok": False, "error": "goal_resume_failed"}, status_code=400)
 
 
 @router.post("/api/goals/clear")

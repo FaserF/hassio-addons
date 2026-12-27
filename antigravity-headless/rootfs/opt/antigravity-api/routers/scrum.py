@@ -107,6 +107,12 @@ async def intake_sentinel(request: Request) -> JSONResponse:
         dedup_key = f"sentinel:{repo_full}:{title[:80].lower()}"
     settings = store.get_settings()
     auto_plan = bool(body.get("auto_plan", settings.get("auto_intake_auto_run", False)))
+    src = str(body.get("source") or "sentinel")
+    is_sec_alert = src in {
+        "github_dependabot_alert",
+        "github_code_scanning_alert",
+        "github_secret_scanning_alert",
+    } or dedup_key.startswith("gh-alert:")
     status = str(body.get("status") or ("planned" if auto_plan or prio in ("P0", "P1") else "backlog")).lower()
     task = store.upsert_task(
         {
@@ -116,12 +122,13 @@ async def intake_sentinel(request: Request) -> JSONResponse:
             "prompt": str(body.get("body") or title),
             "priority": prio,
             "status": status,
-            "source": str(body.get("source") or "sentinel"),
+            "source": src,
             "dedup_key": dedup_key,
             "executor": str(body.get("executor") or "auto"),
+            "autonomy_mode": str(body.get("autonomy_mode") or ("branch_pr" if is_sec_alert else "branch_pr")),
             "skill_preset": str(body.get("skill_preset") or ""),
             "branch_name": str(body.get("branch_name") or ""),
-            "issue_number": int(issue_num) if issue_num is not None else None,
+            "issue_number": None if is_sec_alert else (int(issue_num) if issue_num is not None else None),
             "issue_url": str(body.get("issue_url") or ""),
             "pr_number": int(pr_num) if pr_num is not None else None,
             "pr_url": str(body.get("pr_url") or ""),
@@ -211,7 +218,8 @@ async def post_comment(request: Request, task_id: str) -> JSONResponse:
             kind=str((body or {}).get("kind") or "note"),
         )
     except ValueError as exc:
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        logger.warning("Scrum comment rejected for task %s: %s", task_id, exc)
+        return JSONResponse({"ok": False, "error": "invalid_comment"}, status_code=400)
     if cmt.get("visibility") == "external" and gh_sync is not None:
         await gh_sync.sync_single_task(task)
     if orch is not None:
@@ -317,7 +325,8 @@ async def add_subtask(request: Request, task_id: str) -> JSONResponse:
         sub = await orch.add_subtask_and_enqueue(task_id, prompt)
         return JSONResponse({"ok": True, "subtask": sub})
     except ValueError as exc:
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=404)
+        logger.warning("Scrum subtask error for task %s: %s", task_id, exc)
+        return JSONResponse({"ok": False, "error": "task_not_found"}, status_code=404)
 
 
 @router.post("/api/scrum/tasks/{task_id}/dispatch")
