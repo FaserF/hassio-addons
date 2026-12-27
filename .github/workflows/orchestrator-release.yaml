@@ -52,13 +52,7 @@ on:
       - ".github/workflows/orchestrator-release.yaml"
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  AUTO_RELEASE_IGNORE: |
-    sap-abap-cloud-dev
-    solumati
-    alivro
-    Alivro
-    switchcraft
-    vaultwarden-dev
+  AUTO_RELEASE_IGNORE: "sap-abap-cloud-dev\nsolumati\nalivro\nAlivro\nswitchcraft\nvaultwarden-dev\n"
   SAFE_LABELS: dependencies automerge
   BLOCK_LABELS: breaking-change major no-release needs-review
 concurrency:
