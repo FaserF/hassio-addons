@@ -1,15 +1,17 @@
-FROM ghcr.io/hassio-addons/debian-base:trixie
+ARG BUILD_FROM=debian:trixie-slim
+FROM ${BUILD_FROM}
 
-# Set environment variables
+ARG CEVLON_VERSION="0.8.9"
+ARG LOCAL_DEB=""
+ARG CEVLON_REPO="FaserF/cevlon"
+
 ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8 \
     TERM=xterm-256color \
-    IN_DOCKER=1 \
-    APP_VERSION="0.1.0" \
-    APP_NAME="Cevlon TV OS"
+    SKIKO_RENDER_API=OPENGL \
+    LIBVA_DRIVER_NAME=iHD
 
-# Install dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     cage \
     wlr-randr \
@@ -28,16 +30,23 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fonts-dejavu-core && \
     rm -rf /var/lib/apt/lists/*
 
-# Copy run script
-COPY rootfs/run.sh /rootfs/run.sh
-RUN chmod +x /rootfs/run.sh
+# Install canonical cevlon-launcher.deb (from local_debs/ override during dev/test or GitHub Releases in prod)
+COPY local_debs* /tmp/local_debs/
+RUN set -eu; \
+    if [ -n "${LOCAL_DEB}" ] && [ -f "/tmp/local_debs/${LOCAL_DEB}" ]; then \
+      apt-get update && apt-get install -y --no-install-recommends "/tmp/local_debs/${LOCAL_DEB}"; \
+    elif ls /tmp/local_debs/cevlon-launcher_*.deb >/dev/null 2>&1; then \
+      apt-get update && apt-get install -y --no-install-recommends /tmp/local_debs/cevlon-launcher_*.deb; \
+    elif [ "${CEVLON_VERSION}" != "skip" ]; then \
+      curl -fsSL -o /tmp/cevlon-launcher.deb \
+        "https://github.com/${CEVLON_REPO}/releases/download/v${CEVLON_VERSION}/cevlon-launcher_${CEVLON_VERSION}_amd64.deb" && \
+      apt-get update && apt-get install -y --no-install-recommends /tmp/cevlon-launcher.deb; \
+    fi; \
+    rm -rf /tmp/local_debs /tmp/cevlon-launcher.deb /var/lib/apt/lists/*
 
-# Copy logo files
+COPY rootfs/run.sh /run.sh
+RUN chmod +x /run.sh && mkdir -p /etc/cevlon /data/cevlon
 COPY logo.png /usr/share/cevlon/logo.png
 COPY icon.png /usr/share/cevlon/icon.png
 
-# Set working directory
-WORKDIR /rootfs
-
-# Entrypoint
-ENTRYPOINT ["/rootfs/run.sh"]
+ENTRYPOINT ["/run.sh"]

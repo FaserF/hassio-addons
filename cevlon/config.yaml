@@ -1,6 +1,7 @@
+---
 name: "Cevlon TV OS"
-slug: "cevlon"
 version: "0.1.0"
+slug: "cevlon"
 description: "Ultra-minimal Wayland HDMI TV OS launcher reusing the canonical cevlon-launcher.deb package with Intel VA-API, PipeWire audio, Companion :8765 remote, and auto HA Supervisor link."
 url: "https://github.com/FaserF/hassio-addons/tree/master/cevlon"
 arch:
@@ -24,45 +25,20 @@ devices:
 privileged:
   - SYS_TTY_CONFIG
 options:
-  hub_url:
-    description: "URL of the Companion hub"
-    type: str
-  hub_token:
-    description: "Companion hub token"
-    type: password
-  preset:
-    description: "Preset configuration: minimal_standalone, default, faserf_default"
-    type: list
-    default: ["default"]
-    elements:
-      - minimal_standalone
-      - default
-      - faserf_default
-  hdmi_only:
-    description: "Force HDMI-only output"
-    type: bool
-    default: true
-  max_heap_mb:
-    description: "Maximum heap memory in MB"
-    type: int
-    default: 384
-    minimum: 128
-    maximum: 4096
-  companion_port:
-    description: "Companion hub port"
-    type: int
-    default: 8765
-    minimum: 1
-    maximum: 65535
-  language:
-    description: "Language list: auto, en, de"
-    type: list
-    default: ["auto"]
-    elements:
-      - auto
-      - en
-      - de
-  enable_oobe:
-    description: "Enable OOBE flow"
-    type: bool
-    default: false
+  hub_url: ""
+  hub_token: ""
+  preset: "default"
+  hdmi_only: true
+  max_heap_mb: 384
+  companion_port: 8765
+  language: "auto"
+  enable_oobe: false
+schema:
+  hub_url: str?
+  hub_token: password?
+  preset: list(minimal_standalone|default|faserf_default)
+  hdmi_only: bool
+  max_heap_mb: int(128,4096)
+  companion_port: int(1,65535)
+  language: list(auto|en|de)
+  enable_oobe: bool
