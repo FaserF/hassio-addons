@@ -58,8 +58,15 @@ options:
     - "cloudflare_advanced"
     - "hermes"
     - "hermes_agent"
-    - "ha_sentinel"
     - "webauthn_mfa"
+  auto_install_sentinel: true
+  sentinel_ref: "latest"
+  sentinel_issue_reporting_dry_run: true
+  sentinel_update_manager_enabled: true
+  sentinel_update_manager_preset: "smart_autonomous"
+  sentinel_update_manager_dry_run: false
+  sentinel_notify_services: []
+  sentinel_rclone_offload_enabled: false
   preserve_dev_auth: true
   dev_admin_enabled: true
   dev_admin_username: "devadmin"
@@ -113,3 +120,12 @@ schema:
   dev_branding_color: str?
   ip_ban_enabled: bool?
   login_attempts_threshold: int?
+  auto_install_sentinel: bool?
+  sentinel_ref: str?
+  sentinel_issue_reporting_dry_run: bool?
+  sentinel_update_manager_enabled: bool?
+  sentinel_update_manager_preset: list(smart_autonomous|full_autonomous|approval_first|dry_run_shadow)?
+  sentinel_update_manager_dry_run: bool?
+  sentinel_notify_services:
+    - str?
+  sentinel_rclone_offload_enabled: bool?

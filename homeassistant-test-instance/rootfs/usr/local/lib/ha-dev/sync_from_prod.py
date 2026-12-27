@@ -49,6 +49,10 @@ from sync_custom_integrations import (  # noqa: E402, F401
     _resolve_github_release,
     install_custom_integrations,
 )
+from sync_sentinel import (  # noqa: E402
+    bootstrap_sentinel,
+    strip_sentinel_from_disabled,
+)
 
 
 def build_recorder_db_url(
@@ -388,10 +392,29 @@ def main(argv: list[str] | None = None) -> int:
         cors_origins=cors_origins,
     )
 
-    disabled_domains = _split_csv(os.getenv("DISABLE_INTEGRATIONS", ""))
+    auto_install_sentinel = os.getenv("AUTO_INSTALL_SENTINEL", "true").lower() == "true"
+    disabled_domains = strip_sentinel_from_disabled(
+        _split_csv(os.getenv("DISABLE_INTEGRATIONS", "")),
+        auto_install=auto_install_sentinel,
+    )
     disabled_count = disable_integrations(target_dir, disabled_domains)
     if disabled_count:
         print(f"INFO: Disabled {disabled_count} prod-colliding integration entry(ies)", flush=True)
+
+    if auto_install_sentinel:
+        raw_notify = os.getenv("SENTINEL_NOTIFY_SERVICES", "")
+        bootstrap_sentinel(
+            target_dir,
+            enabled=True,
+            ref=os.getenv("SENTINEL_REF", "latest"),
+            issue_dry_run=os.getenv("SENTINEL_ISSUE_REPORTING_DRY_RUN", "true").lower() == "true",
+            update_manager_enabled=os.getenv("SENTINEL_UPDATE_MANAGER_ENABLED", "true").lower() == "true",
+            update_manager_preset=os.getenv("SENTINEL_UPDATE_MANAGER_PRESET", "smart_autonomous"),
+            update_manager_dry_run=os.getenv("SENTINEL_UPDATE_MANAGER_DRY_RUN", "false").lower() == "true",
+            notify_services=_split_csv(raw_notify),
+            rclone_offload_enabled=os.getenv("SENTINEL_RCLONE_OFFLOAD_ENABLED", "false").lower() == "true",
+        )
+        print("INFO: Bootstrapped ha_sentinel for dev instance", flush=True)
 
     if preserve_auth:
         restore_dev_auth(target_dir, backup_path)

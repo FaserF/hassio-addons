@@ -137,6 +137,31 @@ configuration:
     name: GitHub Personal Access Token (optional)
     description: Optional GitHub API token for higher rate limits (5,000 req/h). If
       HA Sentinel is installed and connected to GitHub, it is used automatically.
+  auto_install_sentinel:
+    name: Auto-Install Sentinel
+    description: If enabled, automatically installs/updates HA Sentinel during sync
+      and sanitize operations.
+  sentinel_ref:
+    name: Sentinel Git Ref
+    description: Git ref (tag, branch, or "latest") to use when downloading HA Sentinel.
+  sentinel_issue_reporting_dry_run:
+    name: Sentinel Issue Reporting Dry Run
+    description: If True, issues a dry-run report for HA Sentinel issues.
+  sentinel_update_manager_enabled:
+    name: Sentinel Update Manager Enabled
+    description: If True, the update manager is enabled for HA Sentinel.
+  sentinel_update_manager_preset:
+    name: Sentinel Update Manager Preset
+    description: Preset for the update manager ("smart_autonomous" etc.).
+  sentinel_update_manager_dry_run:
+    name: Sentinel Update Manager Dry Run
+    description: If True, the update manager runs in dry-run mode.
+  sentinel_notify_services:
+    name: Sentinel Notify Services
+    description: Comma-separated list of services to notify on HA Sentinel updates.
+  sentinel_rclone_offload_enabled:
+    name: Sentinel Rclone Offload Enabled
+    description: If True, rclone offload is enabled for HA Sentinel.
 network:
   8123/tcp: Web Interface
   8125/tcp: Dev Control API (Optional)
