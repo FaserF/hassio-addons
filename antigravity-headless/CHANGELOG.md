@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.6.3 (2026-12-27)
+
+### ✨ New Features
+
+- **antigravity-headless:** Preserve active account across reboots and emit boot drift events ([6e3852aa3](https://github.com/FaserF/hassio-addons/commit/6e3852aa3))
+- **antigravity-headless:** Centralize OS updater via faserf-update-core (labels, advisory pip, GitHub fallback) ([176340635](https://github.com/FaserF/hassio-addons/commit/176340635))
+- **antigravity-headless:** Include httpx, py-vapid, and pywebpush in uv python venv ([abf1e793d](https://github.com/FaserF/hassio-addons/commit/abf1e793d))
+- **antigravity-headless:** Align standalone image with Python 3.15/3.14 uv venv, JDK 25, and faserf-update-core ([a00669aec](https://github.com/FaserF/hassio-addons/commit/a00669aec))
+- **antigravity-headless:** Add 0-token session triage, hash-cached summarizer, and interactive API ([3f5ff7ed9](https://github.com/FaserF/hassio-addons/commit/3f5ff7ed9))
+- **antigravity-headless:** Add HTTP permissions API, signed HMAC webhooks, and enriched health/status ([2068bb1f6](https://github.com/FaserF/hassio-addons/commit/2068bb1f6))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Add live daemon PID fallback to prevent duplicate remote-control registration ([c6b5883f5](https://github.com/FaserF/hassio-addons/commit/c6b5883f5))
+- **antigravity-headless:** Include stderr detail on pip outdated failure ([c48167b06](https://github.com/FaserF/hassio-addons/commit/c48167b06))
+- **antigravity-headless:** Wrap python3 for venv .pth, extract string session_id, quiet auto-mode MariaDB fallback ([bceb7d609](https://github.com/FaserF/hassio-addons/commit/bceb7d609))
+- **antigravity-headless:** Prevent empty remote chats and track resumed_chats_count ([75258cbbe](https://github.com/FaserF/hassio-addons/commit/75258cbbe))
+
+### 📚 Documentation
+
+- **docs:** Unify FaserF ecosystem store links and add-on metadata ([032d52654](https://github.com/FaserF/hassio-addons/commit/032d52654))
+
+### ♻️ Code Improvements
+
+- **antigravity-api:** Split status router and quota_service under 500 lines ([8cbc24413](https://github.com/FaserF/hassio-addons/commit/8cbc24413))
+
 ## 1.6.2 (2026-12-26)
 
 ### ✨ New Features
