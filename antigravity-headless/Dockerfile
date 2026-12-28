@@ -122,7 +122,7 @@ RUN (curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/
                 py-vapid \
                 pywebpush)) \
     && (uv pip install --python "${HA_DEV_VENV}/bin/python" --no-cache google-antigravity || true) \
-    && (uv pip install --python "${HA_DEV_VENV}/bin/python" --no-cache "git+https://github.com/FaserF/repo-template.git#subdirectory=packages/faserf-update-core" || true) \
+    && (uv pip install --python "${HA_DEV_VENV}/bin/python" --no-cache "git+https://github.com/FaserF/repo-template.git#subdirectory=packages/faserf-update-core" "git+https://github.com/FaserF/repo-template.git#subdirectory=packages/faserf-scrum-core[postgres]" || true) \
     && printf '#!/bin/sh\nexec "%s/bin/python" "$@"\n' "${HA_DEV_VENV}" > /usr/local/bin/python \
     && printf '#!/bin/sh\nexec "%s/bin/python" "$@"\n' "${HA_DEV_VENV}" > /usr/local/bin/python3 \
     && chmod 0755 /usr/local/bin/python /usr/local/bin/python3 \

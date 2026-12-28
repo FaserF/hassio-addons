@@ -80,12 +80,23 @@ class ScrumStore:
         *,
         sqlite_path: str | Path | None = None,
         mariadb_config: dict[str, Any] | None = None,
+        pg_dsn: str | None = None,
         force_sqlite: bool = False,
     ) -> None:
         self.sqlite_path = Path(sqlite_path or os.environ.get("AGY_RUNTIME_DB") or _db.default_sqlite_path())
+        self.pg_dsn = "" if force_sqlite else (pg_dsn.strip() if pg_dsn else _db.resolve_pg_dsn())
         self.mariadb_config = None if force_sqlite else (mariadb_config or resolve_mariadb_config())
         self.backend = "sqlite"
-        if self.mariadb_config is not None and _db.pymysql is not None:
+        self.db_fallback = False
+        if self.pg_dsn and _db.psycopg is not None:
+            try:
+                _db.init_postgres_schema(self.pg_dsn)
+                self.backend = "postgres"
+            except Exception as exc:
+                logger.warning("Postgres init failed (%s); falling back", exc)
+                self.pg_dsn = ""
+                self.db_fallback = True
+        if self.backend == "sqlite" and self.mariadb_config is not None and _db.pymysql is not None:
             try:
                 _db.init_mariadb_schema(self.sqlite_path, self.mariadb_config)
                 self.backend = "mariadb"
@@ -97,23 +108,28 @@ class ScrumStore:
                     logger.info("MariaDB unavailable in auto mode (%s); using SQLite", exc)
                 self.mariadb_config = None
                 self.backend = "sqlite"
-        if self.backend == "sqlite":
+                self.db_fallback = True
+        if self.backend == "sqlite" or self.db_fallback:
             self.sqlite_path.parent.mkdir(parents=True, exist_ok=True)
             _db.init_sqlite_schema(self.sqlite_path)
 
     def backend_info(self) -> dict[str, Any]:
+        if self.backend == "postgres" and self.pg_dsn:
+            return {"backend": "postgres", "db_mode": "postgres", **_db.redact_pg_dsn(self.pg_dsn)}
         if self.backend == "mariadb" and self.mariadb_config:
             return {
                 "backend": "mariadb",
+                "db_mode": "mariadb",
                 "host": self.mariadb_config["host"],
                 "port": self.mariadb_config["port"],
                 "database": self.mariadb_config["database"],
             }
-        return {"backend": "sqlite", "path": str(self.sqlite_path)}
+        mode = "sqlite_fallback" if self.db_fallback else "sqlite"
+        return {"backend": "sqlite", "db_mode": mode, "path": str(self.sqlite_path)}
 
     @contextmanager
     def _conn(self) -> Iterator[_DBCursorWrapper]:
-        with _db.open_db_connection(self.backend, self.sqlite_path, self.mariadb_config) as cur:
+        with _db.open_db_connection(self.backend, self.sqlite_path, self.mariadb_config, self.pg_dsn) as cur:
             yield cur
 
     def get_settings(self) -> dict[str, Any]:

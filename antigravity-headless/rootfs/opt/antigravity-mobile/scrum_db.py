@@ -21,6 +21,33 @@ try:
 except ImportError:  # pragma: no cover - optional in local dev without pymysql
     pymysql = None  # type: ignore[assignment]
 
+try:
+    import psycopg
+    from psycopg.rows import dict_row as _pg_dict_row
+except ImportError:  # pragma: no cover - optional in local dev without psycopg
+    psycopg = None  # type: ignore[assignment]
+    _pg_dict_row = None  # type: ignore[assignment]
+
+
+def resolve_pg_dsn() -> str:
+    """Resolve external Postgres DSN (reusing mcphub-postgres/faserf_scrum)."""
+    mode = os.environ.get("AGY_DB_BACKEND", "auto").strip().lower()
+    if mode in ("sqlite", "mariadb") or psycopg is None:
+        return ""
+    for key in ("SCRUM_PG_DSN", "SCRUM_DATABASE_URL", "DATABASE_URL"):
+        val = os.environ.get(key, "").strip()
+        if val.startswith(("postgres://", "postgresql://")):
+            return val
+    return ""
+
+
+def redact_pg_dsn(dsn: str) -> dict[str, Any]:
+    """Return safe host/port/database metadata without credentials."""
+    from urllib.parse import urlparse
+
+    p = urlparse(dsn)
+    return {"host": p.hostname or "", "port": p.port or 5432, "database": (p.path or "").lstrip("/") or "postgres"}
+
 
 def default_sqlite_path() -> Path:
     """Resolve the default SQLite path for the runtime database."""
@@ -87,7 +114,7 @@ class _DBCursorWrapper:
         self._cursor = cursor
 
     def execute(self, sql: str, params: tuple[Any, ...] | list[Any] = ()) -> Any:
-        q = sql.replace("?", "%s") if self._backend == "mariadb" else sql
+        q = sql.replace("?", "%s") if self._backend in ("mariadb", "postgres") else sql
         self._cursor.execute(q, tuple(params))
         return self._cursor
 
@@ -108,8 +135,21 @@ def open_db_connection(
     backend: str,
     sqlite_path: Path,
     mariadb_config: dict[str, Any] | None,
+    pg_dsn: str = "",
 ) -> Iterator[_DBCursorWrapper]:
-    """Open a transactional cursor wrapper against MariaDB or SQLite."""
+    """Open a transactional cursor wrapper against Postgres, MariaDB, or SQLite."""
+    if backend == "postgres" and pg_dsn and psycopg is not None:
+        conn_pg = psycopg.connect(pg_dsn, row_factory=_pg_dict_row, connect_timeout=8)
+        try:
+            with conn_pg.cursor() as cur_pg:
+                yield _DBCursorWrapper("postgres", cur_pg)
+            conn_pg.commit()
+        except Exception:
+            conn_pg.rollback()
+            raise
+        finally:
+            conn_pg.close()
+        return
     if backend == "mariadb" or (mariadb_config is not None and backend != "sqlite"):
         assert mariadb_config is not None and pymysql is not None
         conn = pymysql.connect(
@@ -147,6 +187,45 @@ def open_db_connection(
         raise
     finally:
         conn_sq.close()
+
+
+def init_postgres_schema(pg_dsn: str) -> None:
+    """Create Postgres Scrum tables and idempotent extra columns."""
+    with open_db_connection("postgres", Path("."), None, pg_dsn) as cur:
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS scrum_tasks (
+                task_id VARCHAR(64) PRIMARY KEY, title TEXT NOT NULL, repo_path TEXT NOT NULL DEFAULT '',
+                prompt TEXT NOT NULL, raw_prompt TEXT NOT NULL, priority VARCHAR(8) NOT NULL DEFAULT 'P2',
+                status VARCHAR(32) NOT NULL DEFAULT 'backlog', model VARCHAR(128) NOT NULL DEFAULT 'hydrogen',
+                thinking_level VARCHAR(32) NOT NULL DEFAULT 'medium', schedule_at DOUBLE PRECISION,
+                cron_expr VARCHAR(64) NOT NULL DEFAULT '', session_id VARCHAR(128), thread_id VARCHAR(128),
+                prefilter_mode VARCHAR(32) NOT NULL DEFAULT 'auto', error_summary TEXT NOT NULL DEFAULT '',
+                resume_after DOUBLE PRECISION, created_at DOUBLE PRECISION NOT NULL,
+                updated_at DOUBLE PRECISION NOT NULL
+            )
+            """
+        )
+        cur.execute(
+            "CREATE TABLE IF NOT EXISTS scrum_subtasks (subtask_id VARCHAR(64) PRIMARY KEY, "
+            "task_id VARCHAR(64) NOT NULL, prompt TEXT NOT NULL, status VARCHAR(32) NOT NULL DEFAULT 'pending', "
+            "acp_queue_id VARCHAR(128), created_at DOUBLE PRECISION NOT NULL)"
+        )
+        cur.execute(
+            "CREATE TABLE IF NOT EXISTS scrum_settings (setting_key VARCHAR(128) PRIMARY KEY, "
+            "value_json TEXT NOT NULL, updated_at DOUBLE PRECISION NOT NULL)"
+        )
+        cur.execute(
+            "CREATE TABLE IF NOT EXISTS scrum_comments (comment_id VARCHAR(64) PRIMARY KEY, "
+            "task_id VARCHAR(64) NOT NULL, author VARCHAR(128) NOT NULL DEFAULT 'agent', "
+            "visibility VARCHAR(16) NOT NULL DEFAULT 'internal', kind VARCHAR(32) NOT NULL DEFAULT 'note', "
+            "body TEXT NOT NULL, github_comment_id VARCHAR(128) NOT NULL DEFAULT '', "
+            "synced_at DOUBLE PRECISION, created_at DOUBLE PRECISION NOT NULL)"
+        )
+        for col_name, sqlite_def, _mariadb_def in _SCRUM_EXTRA_COLUMNS:
+            pg_def = sqlite_def.replace("REAL", "DOUBLE PRECISION")
+            cur.execute(f"ALTER TABLE scrum_tasks ADD COLUMN IF NOT EXISTS {col_name} {pg_def}")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_scrum_status_prio ON scrum_tasks(status, priority, created_at)")
 
 
 def init_mariadb_schema(sqlite_path: Path, cfg: dict[str, Any]) -> None:
