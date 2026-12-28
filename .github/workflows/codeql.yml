@@ -1,6 +1,13 @@
 name: CodeQL
 
 on:
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - "*.md"
+      - "docs/**"
+      - ".github/workflows/**"
+      - ".github/ISSUE_TEMPLATE/**"
   pull_request:
     branches: [main, master]
     paths-ignore:
@@ -10,6 +17,7 @@ on:
       - ".github/ISSUE_TEMPLATE/**"
   schedule:
     - cron: "10 3 * * 0"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-codeql
