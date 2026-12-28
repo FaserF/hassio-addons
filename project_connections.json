@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-28T07:52:25.449312",
+  "timestamp": "2026-12-28T16:13:39.419715",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -1022,7 +1022,7 @@
     },
     "traderepublic": {
       "name": "Trade Republic Session Keeper (Finance Hub Companion)",
-      "version": "3.3.2",
+      "version": "3.3.3",
       "description": "Active 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-traderepublic-{arch}",
