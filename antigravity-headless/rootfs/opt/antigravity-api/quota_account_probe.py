@@ -225,11 +225,16 @@ def probe_account_payload(
     raw_c_wk = buckets.get("claude_weekly_rem")
     c_rem = (0.0 if float(raw_c_rem) <= 0.01 else float(raw_c_rem)) if isinstance(raw_c_rem, (int, float)) else None
     c_wk = (0.0 if float(raw_c_wk) <= 0.01 else float(raw_c_wk)) if isinstance(raw_c_wk, (int, float)) else None
-    gemini_exhausted = bool(ban) or bool(buckets.get("quota_exhausted", False)) or (
-        isinstance(g_rem, (int, float)) and g_rem <= 0.01
-    ) or (isinstance(g_wk, (int, float)) and g_wk <= 0.01)
+    gemini_exhausted = (
+        bool(ban)
+        or bool(buckets.get("quota_exhausted", False))
+        or (isinstance(g_rem, (int, float)) and g_rem <= 0.01)
+        or (isinstance(g_wk, (int, float)) and g_wk <= 0.01)
+    )
     claude_available = c_rem is not None or c_wk is not None
-    claude_exhausted = (not claude_available) or (c_rem is not None and c_rem <= 0.01) or (c_wk is not None and c_wk <= 0.01)
+    claude_exhausted = (
+        (not claude_available) or (c_rem is not None and c_rem <= 0.01) or (c_wk is not None and c_wk <= 0.01)
+    )
     if not ban:
         exhausted = gemini_exhausted and claude_exhausted
 

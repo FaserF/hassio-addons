@@ -75,7 +75,9 @@ def _family_available(c: dict[str, Any], family: str, min_pct: float = 5.0) -> b
         if bool(c.get("claude_exhausted")):
             return False
         return _pct_ok(c5, min_pct) and _pct_ok(cw, min_pct)
-    if c.get("eligible") is False and not (c.get("claude_5h_pct") is not None or c.get("claude_weekly_pct") is not None):
+    if c.get("eligible") is False and not (
+        c.get("claude_5h_pct") is not None or c.get("claude_weekly_pct") is not None
+    ):
         return False
     if bool(c.get("gemini_exhausted")) or bool(c.get("quota_exhausted")):
         return False
@@ -163,21 +165,29 @@ def apply_primary_policy(
         pool = list(candidates)
 
     gem_high = [
-        c for c in pool if _family_available(c, "gemini") and ((_gemini_eff_pct(c) is None) or float(_gemini_eff_pct(c) or 0.0) > thr)
+        c
+        for c in pool
+        if _family_available(c, "gemini") and ((_gemini_eff_pct(c) is None) or float(_gemini_eff_pct(c) or 0.0) > thr)
     ]
     claude_pool = [c for c in pool if _family_available(c, "claude")]
     gem_low = [c for c in pool if _family_available(c, "gemini") and c not in gem_high]
 
     chosen_family = "gemini"
     if gem_high:
-        gem_high.sort(key=lambda c: _candidate_sort_key(c, node_priority=eff_priority, is_primary=is_primary, family="gemini"))
+        gem_high.sort(
+            key=lambda c: _candidate_sort_key(c, node_priority=eff_priority, is_primary=is_primary, family="gemini")
+        )
         recommended: dict[str, Any] | None = {**gem_high[0], "model_family": "gemini"}
     elif claude_pool:
         chosen_family = "claude"
-        claude_pool.sort(key=lambda c: _candidate_sort_key(c, node_priority=eff_priority, is_primary=is_primary, family="claude"))
+        claude_pool.sort(
+            key=lambda c: _candidate_sort_key(c, node_priority=eff_priority, is_primary=is_primary, family="claude")
+        )
         recommended = {**claude_pool[0], "model_family": "claude"}
     elif gem_low:
-        gem_low.sort(key=lambda c: _candidate_sort_key(c, node_priority=eff_priority, is_primary=is_primary, family="gemini"))
+        gem_low.sort(
+            key=lambda c: _candidate_sort_key(c, node_priority=eff_priority, is_primary=is_primary, family="gemini")
+        )
         recommended = {**gem_low[0], "model_family": "gemini"}
     else:
         recommended = None
@@ -208,6 +218,12 @@ def apply_primary_policy(
             )
     if chosen_family == "claude" and recommended and not decision_reason.startswith("claude_fallback_"):
         decision_reason = f"claude_fallback_{decision_reason}"
-    elif gem_low and not gem_high and not claude_pool and recommended and not decision_reason.startswith("gemini_low_fallback_"):
+    elif (
+        gem_low
+        and not gem_high
+        and not claude_pool
+        and recommended
+        and not decision_reason.startswith("gemini_low_fallback_")
+    ):
         decision_reason = f"gemini_low_fallback_{decision_reason}"
     return recommended, shared_last_survivor, reserved_for_primary, decision_reason

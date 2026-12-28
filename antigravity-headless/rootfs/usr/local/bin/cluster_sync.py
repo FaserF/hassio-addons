@@ -307,7 +307,11 @@ def select_best_account(
         c_rem_5h = q.get("claude_rem")
         c_rem_wk = q.get("claude_weekly_rem")
         no_data = rem_5h is None and rem_wk is None and c_rem_5h is None and c_rem_wk is None
-        g_exh = bool(q.get("gemini_exhausted")) or bool(q.get("quota_exhausted")) or str(q.get("status") or "") == "quota_exhausted"
+        g_exh = (
+            bool(q.get("gemini_exhausted"))
+            or bool(q.get("quota_exhausted"))
+            or str(q.get("status") or "") == "quota_exhausted"
+        )
         c_exh = bool(q.get("claude_exhausted")) or (c_rem_5h is None and c_rem_wk is None)
         exhausted = g_exh and c_exh
         if no_data and not exhausted:
@@ -352,21 +356,35 @@ def select_best_account(
         tok_rank = 1 if tok_st == "expiring_soon" else (2 if tok_st == "expired_refreshable" else 0)
         raw_tier = f"{q.get('plan_tier') or ''} {q.get('subscription') or ''}".strip().lower()
         tier_r = plan_tier_rank(q.get("plan_tier"), q.get("subscription"))
-        candidates.append({
-            "account": em, "rank_tier": rank_tier, "tier_rank": tier_r,
-            "paid_rank": 1 if "free" in raw_tier else 0, "is_ultra_rank": 1 if tier_r >= 4 else 0,
-            "token_status": tok_st, "token_rank": tok_rank, "peer_collision": peer_collision,
-            "weekly_reset_ts": wk_reset_ts or 0.0, "h5_reset_ts": h5_reset_ts or 0.0,
-            "keep_cur": keep_cur, "score": round((0.65 * pct_5h) + (0.35 * pct_wk) - (25.0 * peer_collision), 2),
-            "gemini_5h_pct": round(pct_5h, 1), "gemini_weekly_pct": round(pct_wk, 1),
-            "claude_5h_pct": round(c_pct_5h, 1) if c_pct_5h is not None else None,
-            "claude_weekly_pct": round(c_pct_wk, 1) if c_pct_wk is not None else None,
-            "claude_weekly_reset_ts": c_wk_reset_ts or 0.0, "claude_h5_reset_ts": c_h5_reset_ts or 0.0,
-            "gemini_exhausted": g_exh, "claude_exhausted": c_exh,
-            "busy_on_peers": peers_busy, "active_on_peers": peers_using,
-            "tos_healthy": q.get("tos_healthy", True), "eligible": q.get("eligible", True),
-            "quota_exhausted": bool(q.get("quota_exhausted", False)),
-        })
+        candidates.append(
+            {
+                "account": em,
+                "rank_tier": rank_tier,
+                "tier_rank": tier_r,
+                "paid_rank": 1 if "free" in raw_tier else 0,
+                "is_ultra_rank": 1 if tier_r >= 4 else 0,
+                "token_status": tok_st,
+                "token_rank": tok_rank,
+                "peer_collision": peer_collision,
+                "weekly_reset_ts": wk_reset_ts or 0.0,
+                "h5_reset_ts": h5_reset_ts or 0.0,
+                "keep_cur": keep_cur,
+                "score": round((0.65 * pct_5h) + (0.35 * pct_wk) - (25.0 * peer_collision), 2),
+                "gemini_5h_pct": round(pct_5h, 1),
+                "gemini_weekly_pct": round(pct_wk, 1),
+                "claude_5h_pct": round(c_pct_5h, 1) if c_pct_5h is not None else None,
+                "claude_weekly_pct": round(c_pct_wk, 1) if c_pct_wk is not None else None,
+                "claude_weekly_reset_ts": c_wk_reset_ts or 0.0,
+                "claude_h5_reset_ts": c_h5_reset_ts or 0.0,
+                "gemini_exhausted": g_exh,
+                "claude_exhausted": c_exh,
+                "busy_on_peers": peers_busy,
+                "active_on_peers": peers_using,
+                "tos_healthy": q.get("tos_healthy", True),
+                "eligible": q.get("eligible", True),
+                "quota_exhausted": bool(q.get("quota_exhausted", False)),
+            }
+        )
 
     primary_id = _get_primary_node()
     eff_prio = resolve_node_priority(node_priority, is_primary=bool(primary_id and NODE_ID.lower() == primary_id))

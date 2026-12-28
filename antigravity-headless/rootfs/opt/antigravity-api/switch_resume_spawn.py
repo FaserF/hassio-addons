@@ -67,7 +67,9 @@ def build_resume_prompt(
     clean_hint = str(hint or "").strip().replace("\n", " ")[:120]
     text = f"{base_prompt} (Task: {clean_hint})" if clean_hint else base_prompt
     fam = str(model_family or os.environ.get("AGY_ACTIVE_MODEL_FAMILY") or "").strip().lower()
-    mdl = str(model_override if model_override is not None else os.environ.get("AGY_ACTIVE_MODEL_OVERRIDE") or "").strip()
+    mdl = str(
+        model_override if model_override is not None else os.environ.get("AGY_ACTIVE_MODEL_OVERRIDE") or ""
+    ).strip()
     if fam == "claude" and mdl:
         text = f"[Model policy: use {mdl} (Claude fallback)] {text}"
     return text

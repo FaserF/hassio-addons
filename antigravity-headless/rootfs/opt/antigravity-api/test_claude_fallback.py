@@ -113,9 +113,7 @@ def test_last_resort_gemini_low_when_no_claude_available() -> None:
 
 
 def test_build_resume_prompt_includes_and_clears_model_policy() -> None:
-    p_claude = build_resume_prompt(
-        "Continue", "fix bug", model_family="claude", model_override="claude-sonnet-4-6"
-    )
+    p_claude = build_resume_prompt("Continue", "fix bug", model_family="claude", model_override="claude-sonnet-4-6")
     assert "[Model policy: use claude-sonnet-4-6 (Claude fallback)]" in p_claude
     with patch.dict("os.environ", {"AGY_ACTIVE_MODEL_FAMILY": "gemini", "AGY_ACTIVE_MODEL_OVERRIDE": ""}):
         p_gem = build_resume_prompt("Continue", "fix bug")
@@ -139,22 +137,26 @@ def test_quota_account_probe_keeps_claude_only_account_eligible() -> None:
             "subscription": "Google AI Pro",
         }
 
-    info = qap.probe_single_account_quota(
-        "c@example.com",
-        {"access_token": "tok", "refresh_token": "rtok"},
-        force=True,
-        quota_cache={},
-        tos_cache={},
-        cache_lock=threading.Lock(),
-        get_ban_fn=lambda _em: None,
-        token_health_fn=lambda _o: {"token_status": "ok"},
-        fetch_usage_fn=lambda _o, _e, **_kw: {"ok": True},
-        probe_tos_fn=lambda _o, _e, **_kw: (True, "ok"),
-        ban_reason_fn=lambda _u: None,
-        extract_buckets_fn=_fake_probe,
-        clear_ban_fn=lambda _e: None,
-        mark_ban_fn=lambda *_a, **_k: None,
-    ) if hasattr(qap, "probe_single_account_quota") else None
+    info = (
+        qap.probe_single_account_quota(
+            "c@example.com",
+            {"access_token": "tok", "refresh_token": "rtok"},
+            force=True,
+            quota_cache={},
+            tos_cache={},
+            cache_lock=threading.Lock(),
+            get_ban_fn=lambda _em: None,
+            token_health_fn=lambda _o: {"token_status": "ok"},
+            fetch_usage_fn=lambda _o, _e, **_kw: {"ok": True},
+            probe_tos_fn=lambda _o, _e, **_kw: (True, "ok"),
+            ban_reason_fn=lambda _u: None,
+            extract_buckets_fn=_fake_probe,
+            clear_ban_fn=lambda _e: None,
+            mark_ban_fn=lambda *_a, **_k: None,
+        )
+        if hasattr(qap, "probe_single_account_quota")
+        else None
+    )
     if info is not None:
         assert info["gemini_exhausted"] is True
         assert info["claude_exhausted"] is False
