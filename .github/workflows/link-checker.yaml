@@ -5,7 +5,7 @@ on:
     branches: [main, master]
     paths:
       - "**/*.md"
-      - ".github/workflows/link-checker.yaml"
+      - ".github/workflows/link-checker.yml"
   pull_request:
     branches: [main, master]
     paths:

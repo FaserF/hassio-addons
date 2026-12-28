@@ -52,7 +52,7 @@ keep_local_workflows:
 - orchestrator-governance.yaml
 - orchestrator-intake.yaml
 - orchestrator-labeler.yaml
-- orchestrator-link-checker.yaml
+- orchestrator-link-checker.yml
 - orchestrator-maintenance.yaml
 - orchestrator-registry-prune.yaml
 - orchestrator-release.yaml

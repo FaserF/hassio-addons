@@ -1,0 +1,29 @@
+name: Deploy Docs
+
+on:
+  push:
+    branches: [main, master]
+    paths: [".website.yml", "docs/**", "README.md", "CHANGELOG.md", "SECURITY.md"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-${{ github.ref }}"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    uses: FaserF/repo-template/.github/workflows/reusable-website.yml@v12
+    with:
+      deploy_target: "github-pages"
+      config_path: ".website.yml"
+      template_ref: "v12"
+      node_version: "24"
+    secrets: inherit

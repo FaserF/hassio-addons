@@ -1,17 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "github>FaserF/repo-template//renovate/default",
-    "github>FaserF/repo-template//renovate/jellyfin-plugin"
-  ],
-  "packageRules": [
-    {
-      "description": "Restrict php/php-src below 8.6 until Alpine ships php86 packages",
-      "matchDepNames": [
-        "php/php-src"
-      ],
-      "allowedVersions": "<8.6"
-    }
+    "github>FaserF/repo-template//renovate/default"
   ],
   "customManagers": [
     {
