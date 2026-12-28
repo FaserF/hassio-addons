@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.6 (2026-12-28)
+
+### ✨ New Features
+
+- **antigravity-headless:** Add priority-smart switching, ToS lifecycle, and smart-compact auto-resume ([010d3818f](https://github.com/FaserF/hassio-addons/commit/010d3818f))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Remove apt python3-psycopg shadowing venv psycopg-binary ([39bd72e10](https://github.com/FaserF/hassio-addons/commit/39bd72e10))
+
+### 📚 Documentation
+
+- **companions:** Add companion pairing manifest, sync script, matrix, and callouts ([37930d9e8](https://github.com/FaserF/hassio-addons/commit/37930d9e8))
+
 ## 1.6.5 (2026-12-28)
 
 ### ✨ New Features
