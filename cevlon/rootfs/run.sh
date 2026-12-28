@@ -349,16 +349,16 @@ ensure_addon_api_token() {
 start_hub() {
 	export HUB_HOST="${HUB_HOST:-0.0.0.0}" HUB_PORT="${HUB_PORT:-8198}" HUB_STATIC_DIR="${HUB_STATIC_DIR:-/srv/web/dist}" DATA_DIR="${DATA_DIR:-/data}"
 	ensure_addon_api_token
-	export HUB_ENABLE_MEDIA="$(read_opt enable_media "true")"
-	export HUB_ENABLE_HERMES="$(read_opt enable_hermes "true")"
-	export HUB_ENABLE_WEBHOOKS="$(read_opt enable_webhooks "true")"
-	export HUB_ENABLE_CALLS="$(read_opt enable_calls "true")"
-	export HUB_ENABLE_FINANCE="$(read_opt enable_finance "false")"
-	export HUB_ENABLE_OCR="$(read_opt enable_ocr "false")"
-	export HUB_ENABLE_SHOP="$(read_opt enable_shop "false")"
-	export UPSTREAM_HUB_URL="$(read_opt upstream_hub_url "")"
-	export TELEGRAM_BOT_TOKEN="$(read_opt telegram_bot_token "")"
-	export TELEGRAM_ALLOWED_USER_ID="$(read_opt telegram_allowed_user_id "")"
+	HUB_ENABLE_MEDIA="$(read_opt enable_media "true")"; export HUB_ENABLE_MEDIA
+	HUB_ENABLE_HERMES="$(read_opt enable_hermes "true")"; export HUB_ENABLE_HERMES
+	HUB_ENABLE_WEBHOOKS="$(read_opt enable_webhooks "true")"; export HUB_ENABLE_WEBHOOKS
+	HUB_ENABLE_CALLS="$(read_opt enable_calls "true")"; export HUB_ENABLE_CALLS
+	HUB_ENABLE_FINANCE="$(read_opt enable_finance "false")"; export HUB_ENABLE_FINANCE
+	HUB_ENABLE_OCR="$(read_opt enable_ocr "false")"; export HUB_ENABLE_OCR
+	HUB_ENABLE_SHOP="$(read_opt enable_shop "false")"; export HUB_ENABLE_SHOP
+	UPSTREAM_HUB_URL="$(read_opt upstream_hub_url "")"; export UPSTREAM_HUB_URL
+	TELEGRAM_BOT_TOKEN="$(read_opt telegram_bot_token "")"; export TELEGRAM_BOT_TOKEN
+	TELEGRAM_ALLOWED_USER_ID="$(read_opt telegram_allowed_user_id "")"; export TELEGRAM_ALLOWED_USER_ID
 	export LOG_LEVEL="$FASERF_LOG_LEVEL"
 
 	faserf_log_info "Starting Cevlon Hub on ${HUB_HOST}:${HUB_PORT} (static=${HUB_STATIC_DIR}, data=${DATA_DIR})"
@@ -380,29 +380,13 @@ start_tv_os() {
 	[ "$eff_lang" = "auto" ] && eff_lang=""
 
 	jq -n \
-		--arg hub_url "$eff_hub_url" \
-		--arg hub_token "$HUB_TOKEN" \
-		--arg ha_url "http://supervisor/core" \
-		--arg ha_token "${SUPERVISOR_TOKEN:-}" \
-		--arg preset "$PRESET" \
-		--arg language "$eff_lang" \
-		--arg log_level "$FASERF_LOG_LEVEL" \
-		--argjson skip_oobe "$skip_oobe" \
-		--argjson enable_cec "$ENABLE_CEC" \
+		--arg hub_url "$eff_hub_url" --arg hub_token "$HUB_TOKEN" \
+		--arg ha_url "http://supervisor/core" --arg ha_token "${SUPERVISOR_TOKEN:-}" \
+		--arg preset "$PRESET" --arg language "$eff_lang" --arg log_level "$FASERF_LOG_LEVEL" \
+		--argjson skip_oobe "$skip_oobe" --argjson enable_cec "$ENABLE_CEC" \
 		--argjson idle_sleep_minutes "$IDLE_SLEEP_MINUTES" \
-		'{
-			hub_url: $hub_url,
-			hub_token: $hub_token,
-			ha_url: $ha_url,
-			ha_token: $ha_token,
-			preset: $preset,
-			language: $language,
-			log_level: $log_level,
-			skip_oobe: $skip_oobe,
-			enable_cec: $enable_cec,
-			idle_sleep_minutes: $idle_sleep_minutes,
-			allow_lan_companion: true
-		}' >"$BOOTSTRAP_FILE"
+		'{hub_url:$hub_url,hub_token:$hub_token,ha_url:$ha_url,ha_token:$ha_token,preset:$preset,language:$language,log_level:$log_level,skip_oobe:$skip_oobe,enable_cec:$enable_cec,idle_sleep_minutes:$idle_sleep_minutes,allow_lan_companion:true}' \
+		>"$BOOTSTRAP_FILE"
 	chmod 0600 "$BOOTSTRAP_FILE"
 
 	export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp/xdg-cevlon}" SKIKO_RENDER_API=OPENGL LIBVA_DRIVER_NAME=iHD
@@ -411,8 +395,18 @@ start_tv_os() {
 	export WLR_RENDERER_ALLOW_SOFTWARE=1 WLR_LIBINPUT_NO_DEVICES=1 CEVLON_IMAGE_MODE=0
 	export CEVLON_LOG_LEVEL="$FASERF_LOG_LEVEL" CEVLON_ENABLE_CEC="$ENABLE_CEC" CEVLON_IDLE_SLEEP_MINUTES="$IDLE_SLEEP_MINUTES"
 
-	local dri_ok="false" tty0_ok="false" cec_status="disabled"
-	(exec 3<>/dev/dri/card0) 2>/dev/null && dri_ok="true"
+	local dri_card="" dri_ok="false" tty0_ok="false" cec_status="disabled"
+	for conn in /sys/class/drm/card*-HDMI-*/status /sys/class/drm/card*-*/status; do
+		[ -r "$conn" ] && [ "$(cat "$conn" 2>/dev/null || true)" = "connected" ] || continue
+		local cname
+		cname="/dev/dri/$(basename "$(dirname "$conn")" | cut -d- -f1)"
+		if (exec 3<>"$cname") 2>/dev/null; then
+			dri_card="$cname"
+			break
+		fi
+	done
+	if [ -z "$dri_card" ] && (exec 3<>/dev/dri/card0) 2>/dev/null; then dri_card="/dev/dri/card0"; fi
+	[ -n "$dri_card" ] && dri_ok="true"
 	(exec 3<>/dev/tty0) 2>/dev/null && tty0_ok="true"
 	if [ "$ENABLE_CEC" = "true" ]; then
 		if compgen -G "/dev/cec*" >/dev/null; then
@@ -422,15 +416,12 @@ start_tv_os() {
 		else cec_status="software-bridge"; fi
 	fi
 	for conn in /sys/class/drm/card*-HDMI-*/status; do [ -r "$conn" ] && faserf_log_info "DRM $(basename "$(dirname "$conn")"): $(cat "$conn")"; done
-	export LIBSEAT_BACKEND="$(faserf_select_seat_backend)"
+	LIBSEAT_BACKEND="$(faserf_select_seat_backend)"; export LIBSEAT_BACKEND
 	if [ "$dri_ok" = "true" ]; then
-		export WLR_DRM_DEVICES="${WLR_DRM_DEVICES:-/dev/dri/card0}"
-		if [ "$LIBSEAT_BACKEND" = "noop" ]; then
-			export WLR_BACKENDS="${WLR_BACKENDS:-drm}"
-			faserf_log_info "tty0 unavailable; using libseat=noop with direct DRM on ${WLR_DRM_DEVICES}"
-		fi
+		export WLR_DRM_DEVICES="${WLR_DRM_DEVICES:-$dri_card}"
+		[ "$LIBSEAT_BACKEND" = "noop" ] && export WLR_BACKENDS="${WLR_BACKENDS:-drm}" && faserf_log_info "tty0 unavailable; using libseat=noop with direct DRM on ${WLR_DRM_DEVICES}"
 	else
-		faserf_log_warn "/dev/dri/card0 inaccessible (check Protection Mode OFF & video access); using headless Wayland"
+		faserf_log_warn "No accessible /dev/dri/card* (check Protection Mode OFF & video access); using headless Wayland"
 		export WLR_BACKENDS=headless
 	fi
 	local launcher_bin="/usr/bin/cevlon-launcher"
@@ -461,21 +452,21 @@ start_tv_os() {
 	local -a extra_args=(--tv-os --fullscreen "--bootstrap=${BOOTSTRAP_FILE}" --data-dir /data/cevlon)
 	[ "$ENABLE_OOBE" = "true" ] && extra_args+=(--oobe)
 
-	faserf_log_info "Starting Cevlon TV OS (level=${FASERF_LOG_LEVEL}, heap=${MAX_HEAP_MB}MiB, companion=:${COMPANION_PORT}, seat=${LIBSEAT_BACKEND}, backends=${WLR_BACKENDS:-auto}, cec=${cec_status}, idle_min=${IDLE_SLEEP_MINUTES}, hdmi_only=${HDMI_ONLY}, dri=${dri_ok}, tty0=${tty0_ok})"
-	(
-		if [ "${FASERF_LOG_LEVEL,,}" = "debug" ] || [ "${FASERF_LOG_LEVEL,,}" = "trace" ]; then
-			exec cage "${cage_args[@]}" -- "$launcher_bin" "${extra_args[@]}" 2>&1 | tee -a "$FASERF_LOG_FILE"
-		else
-			exec cage "${cage_args[@]}" -- "$launcher_bin" "${extra_args[@]}" 2>&1 |
-				grep -vE 'Unsupported maximum keycode 708|Could not resolve keysym XF86KbdInputAssist|Errors from xkbcomp are not fatal' |
-				tee -a "$FASERF_LOG_FILE"
-		fi
-	) &
+	faserf_log_info "Starting Cevlon TV OS (level=${FASERF_LOG_LEVEL}, heap=${MAX_HEAP_MB}MiB, companion=:${COMPANION_PORT}, seat=${LIBSEAT_BACKEND}, backends=${WLR_BACKENDS:-auto}, drm=${WLR_DRM_DEVICES:-none}, cec=${cec_status}, idle_min=${IDLE_SLEEP_MINUTES}, hdmi_only=${HDMI_ONLY}, dri=${dri_ok}, tty0=${tty0_ok})"
+	if [ "${FASERF_LOG_LEVEL,,}" = "debug" ] || [ "${FASERF_LOG_LEVEL,,}" = "trace" ]; then
+		cage "${cage_args[@]}" -- "$launcher_bin" "${extra_args[@]}" > >(tee -a "$FASERF_LOG_FILE") 2>&1 &
+	else
+		cage "${cage_args[@]}" -- "$launcher_bin" "${extra_args[@]}" > >({ grep -vE 'Unsupported maximum keycode 708|Could not resolve keysym XF86KbdInputAssist|Errors from xkbcomp are not fatal' || true; } | tee -a "$FASERF_LOG_FILE") 2>&1 &
+	fi
 	TV_PID=$!
 }
 
 [ "$ENABLE_HUB" = "true" ] && start_hub
-[ "$ENABLE_TV_OS" = "true" ] && start_tv_os
+if [ "$ENABLE_TV_OS" = "true" ]; then
+	start_tv_os
+else
+	faserf_log_info "Cevlon TV OS disabled (enable_tv_os=${ENABLE_TV_OS}); HDMI output remains on host console"
+fi
 
 set +e
 EXIT_CODE=0
