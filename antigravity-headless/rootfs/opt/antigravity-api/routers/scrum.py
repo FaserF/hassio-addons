@@ -112,7 +112,8 @@ async def intake_sentinel(request: Request) -> JSONResponse:
         "github_dependabot_alert",
         "github_code_scanning_alert",
         "github_secret_scanning_alert",
-    } or dedup_key.startswith("gh-alert:")
+        "gitguardian_secret_alert",
+    } or dedup_key.startswith(("gh-alert:", "gg-alert:"))
     status = str(body.get("status") or ("planned" if auto_plan or prio in ("P0", "P1") else "backlog")).lower()
     task = store.upsert_task(
         {
