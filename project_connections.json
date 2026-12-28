@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-28T02:18:50.750499",
+  "timestamp": "2026-12-28T04:54:17.977803",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -215,6 +215,7 @@
           "antigravity-headless/rootfs/opt/antigravity-api/session_summarizer.py",
           "antigravity-headless/rootfs/opt/antigravity-api/session_triage.py",
           "antigravity-headless/rootfs/opt/antigravity-api/session_watcher.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/switch_resume.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_a2a_and_runner.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_account_events.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_account_pin_and_rc.py",
@@ -236,6 +237,7 @@
           "antigravity-headless/rootfs/opt/antigravity-api/test_repo_template_sync.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_session_cleanup.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_session_triage_and_summarizer.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/test_switch_resume.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_token_inspector.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_tos_log_watcher.py",
           "antigravity-headless/rootfs/opt/antigravity-api/token_inspector.py",
@@ -672,7 +674,7 @@
           "cevlon/README.md",
           "cevlon/DOCS.md"
         ],
-        "rootfs": ["cevlon/rootfs/run.sh"],
+        "rootfs": ["cevlon/rootfs/run.sh", "cevlon/rootfs/usr/lib/bashio/banner.sh"],
         "translations": ["cevlon/translations/de.yaml", "cevlon/translations/en.yaml"]
       }
     },

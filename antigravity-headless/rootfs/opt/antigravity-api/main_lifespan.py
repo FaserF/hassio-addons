@@ -394,16 +394,30 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
         reason = f"local_fallback_{selection.get('decision_reason') or 'auto'}"
         res, rc, resumed_ids = await execute_switch_with_resume(
-            from_email=cur or None, target_email=target, reason=reason,
-            acp_client=acp_client, cli_data_dir=CLI_DATA_DIR, switch_fn=switch_active_account,
-            restart_rc_fn=lambda em: restart_and_verify_remote_control(_get_remote_name(), stop_first=True, expected_email=em),
-            record_switch_fn=record_local_switch, auto_resume=await asyncio.to_thread(is_auto_resume_enabled),
+            from_email=cur or None,
+            target_email=target,
+            reason=reason,
+            acp_client=acp_client,
+            cli_data_dir=CLI_DATA_DIR,
+            switch_fn=switch_active_account,
+            restart_rc_fn=lambda em: restart_and_verify_remote_control(
+                _get_remote_name(), stop_first=True, expected_email=em
+            ),
+            record_switch_fn=record_local_switch,
+            auto_resume=await asyncio.to_thread(is_auto_resume_enabled),
         )
         if res.get("ok"):
             await broadcast({"type": "accounts_quota", "data": await asyncio.to_thread(get_cached_accounts_snapshot)})
             audit_log.record(
-                "local_auto_switch", "ok" if rc.get("ok") else "warn",
-                {"from": cur, "to": target, "reason": reason, "rc_ok": bool(rc.get("ok")), "resumed_chats_count": len(resumed_ids)},
+                "local_auto_switch",
+                "ok" if rc.get("ok") else "warn",
+                {
+                    "from": cur,
+                    "to": target,
+                    "reason": reason,
+                    "rc_ok": bool(rc.get("ok")),
+                    "resumed_chats_count": len(resumed_ids),
+                },
             )
 
     async def _quota_probe_tick() -> None:

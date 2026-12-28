@@ -64,12 +64,16 @@ def test_collect_resumable_sessions_filters_subagents_and_caps(tmp_path: Path) -
     tx_dir = tmp_path / "brain" / "top-err-8888" / ".system_generated" / "logs"
     tx_dir.mkdir(parents=True)
     tx_file = tx_dir / "transcript.jsonl"
-    tx_file.write_text(json.dumps({"status": "error", "error": {"message": "RESOURCE_EXHAUSTED"}}) + "\n", encoding="utf-8")
+    tx_file.write_text(
+        json.dumps({"status": "error", "error": {"message": "RESOURCE_EXHAUSTED"}}) + "\n", encoding="utf-8"
+    )
 
     # Add a recent interrupted transcript for a subagent (must be excluded)
     sub_tx = tmp_path / "brain" / "sub-run-6666" / ".system_generated" / "logs"
     sub_tx.mkdir(parents=True)
-    (sub_tx / "transcript.jsonl").write_text(json.dumps({"status": "error", "error": {"message": "HTTP 429"}}) + "\n", encoding="utf-8")
+    (sub_tx / "transcript.jsonl").write_text(
+        json.dumps({"status": "error", "error": {"message": "HTTP 429"}}) + "\n", encoding="utf-8"
+    )
 
     acp = SimpleNamespace(active_session_id="top-acp-9999")
     with patch("switch_resume.get_active_session_ids", return_value={"top-act-0000", "sub-run-6666"}):
@@ -117,8 +121,12 @@ async def test_execute_switch_with_resume_honors_auto_resume_flag(tmp_path: Path
         recorded.append((frm, to, reason, decision, resumed_chats_count))
 
     with (
-        patch("switch_resume.collect_resumable_sessions_before_switch", return_value=["sess-top-1", "sess-top-2"]) as m_cap,
-        patch("switch_resume.resume_sessions_after_switch", AsyncMock(return_value=["sess-top-1", "sess-top-2"])) as m_res,
+        patch(
+            "switch_resume.collect_resumable_sessions_before_switch", return_value=["sess-top-1", "sess-top-2"]
+        ) as m_cap,
+        patch(
+            "switch_resume.resume_sessions_after_switch", AsyncMock(return_value=["sess-top-1", "sess-top-2"])
+        ) as m_res,
         patch("account_events.record_account_event") as m_ev,
     ):
         res, rc, ids = await execute_switch_with_resume(

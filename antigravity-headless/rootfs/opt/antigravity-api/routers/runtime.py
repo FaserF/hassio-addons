@@ -358,7 +358,11 @@ async def api_rotate_ha_chat(request: Request) -> JSONResponse:
         if reason != "integration_reload":
             await acp.ensure_connected()
             raw = await acp.new_session()
-            new_sid = (str(raw.get("sessionId") or raw.get("session_id") or raw.get("id") or "").strip() or None) if isinstance(raw, dict) else (str(raw or "").strip() or None)
+            new_sid = (
+                (str(raw.get("sessionId") or raw.get("session_id") or raw.get("id") or "").strip() or None)
+                if isinstance(raw, dict)
+                else (str(raw or "").strip() or None)
+            )
         sessions = await acp.list_sessions() if hasattr(acp, "list_sessions") else []
         scoped = [
             s

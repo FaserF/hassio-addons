@@ -195,9 +195,7 @@ def list_sessions(
                 + (", parent_conversation_id" if has_parent else "")
                 + (", non_top_level" if has_non_top else "")
             )
-            rows = conn.execute(
-                f"SELECT {sel} FROM conversation_summaries ORDER BY last_modified_time DESC"
-            ).fetchall()
+            rows = conn.execute(f"SELECT {sel} FROM conversation_summaries ORDER BY last_modified_time DESC").fetchall()
             total_db = len(rows)
             for r in rows:
                 cid = str(r["conversation_id"] or "").strip()
