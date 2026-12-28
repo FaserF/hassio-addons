@@ -9,6 +9,10 @@ description: 'Home Assistant WhatsApp App (Baileys/Node.js).'
 
 [Store Page](https://faserf.github.io/hassio-addons/store/whatsapp/) | [YAML Configurator](/hassio-addons/demo/?addon=whatsapp) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_whatsapp) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=whatsapp) | [Source](https://github.com/FaserF/hassio-addons/tree/master/whatsapp)
 
+<!-- companion:start -->
+> **Paired Integration (Auto-installed companion):** [`FaserF/ha-whatsapp`](https://faserf.github.io/ha-whatsapp/) (domain `whatsapp`) — [Docs](https://faserf.github.io/ha-whatsapp/) · [Issues](https://github.com/FaserF/ha-whatsapp/issues) · [Repository](https://github.com/FaserF/ha-whatsapp) <!-- eco:keep --> · Auto-installed on startup.
+<!-- companion:end -->
+
 ## Overview & Runtime Metadata
 
 | Property            | Value                                 |

@@ -1,5 +1,9 @@
 # WhatsApp Documentation
 
+<!-- companion:start -->
+> **Paired Integration (Auto-installed companion):** [`FaserF/ha-whatsapp`](https://faserf.github.io/ha-whatsapp/) (domain `whatsapp`) — [Docs](https://faserf.github.io/ha-whatsapp/) · [Issues](https://github.com/FaserF/ha-whatsapp/issues) · [Repository](https://github.com/FaserF/ha-whatsapp) <!-- eco:keep --> · Auto-installed on startup.
+<!-- companion:end -->
+
 > [!TIP]
 > **Rocket.Chat & Webhook Support**: Did you know? You can bridge WhatsApp to **Rocket.Chat** or use **Webhooks** for custom integrations. See the **[Rocket.Chat Guide](https://faserf.github.io/ha-whatsapp/rocketchat/)** and **[Webhook Guide](https://faserf.github.io/ha-whatsapp/webhooks/)** for more.
 

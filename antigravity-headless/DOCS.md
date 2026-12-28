@@ -1,5 +1,9 @@
 # Antigravity Headless Documentation
 
+<!-- companion:start -->
+> **Paired Integration (Auto-installed companion):** [`FaserF/ha-agy-headless`](https://faserf.github.io/ha-agy-headless/) (domain `agy_headless`) — [Docs](https://faserf.github.io/ha-agy-headless/) · [Issues](https://github.com/FaserF/ha-agy-headless/issues) · [Repository](https://github.com/FaserF/ha-agy-headless) <!-- eco:keep --> · Auto-installed on startup.
+<!-- companion:end -->
+
 Based on [`yottabit42/antigravity_headless`](https://github.com/yottabit42/antigravity_headless).
 
 ## Features
@@ -236,3 +240,10 @@ volumes:
 | `enable_compaction_watch`     | `AGY_ENABLE_COMPACTION_WATCH`     | `true`  | `PostInvocation` 550 KB active-transcript compaction watch.                    |
 | `enable_three_lens_review`    | `AGY_ENABLE_THREE_LENS_REVIEW`    | `true`  | 3-lens Plan/Blind/Acceptance review chain in `/swarm-review` Phase 5.          |
 | `enable_plugin_update_alerts` | `AGY_ENABLE_PLUGIN_UPDATE_ALERTS` | `false` | Opt-in 24h cached upstream `plugin.json` version check on `SessionStart`.      |
+
+## Priority-Smart Switching, ToS Auto-Recovery & Smart `/compact` Auto-Resume
+
+- **Priority-Smart Account Selection (`node_priority`):** Nodes default to `"normal"` (no hardcoded hostnames) and can be switched live to `"high"` in `ha-agy-headless`. High-priority nodes pick the highest tier first (`Ultra > Pro > Pro Trial > Plus > Free`), then active 7-day windows resetting soonest, then 5h reset urgency; normal-priority nodes soft-avoid Ultra, prefer soonest 7-day reset, and tie-break by 5h reset. Conservative thresholds (`<= 5.0%`, `900s` cooldown, `1800s` recent exclusion), Google Family anti-collision, TTL claim leases, and dead-token exclusion apply uniformly.
+- **ToS Ban Detection, Appeal URL & Re-Check:** Passive log/CLI/403 inspection captures appeal/verification links (`tos_appeal_url`) and persists bans in `/data/tos_bans.json`. Exponential auto re-checks run at `6h → 12h → 24h`; trigger immediate checks or manual recovery via `POST /api/accounts/tos/recheck` (supports `manual_unban: true`). Unbanning clears obsolete flags in `AccountPoolCache` and cascades to linked Google Family siblings.
+- **Verified Auto-Resume & Smart `/compact`:** Interrupted sessions capture their original `cwd` from `conversation_summaries.db`, optionally send a single threshold-gated `/compact <summary>` message (`auto_resume_compact: true`, `auto_resume_compact_kb: 150`, zero-API active-bytes check since last `CHECKPOINT`, automatic plain-resume fallback if print mode rejects `/compact`), verify startup (`~2.0s`, log at `<data_dir>/logs/resume-<sid>.log`), retry once, and report failures to HA (`agy_headless_resume_failed`).
+- Full guides: [Smart Switching](https://faserf.github.io/ha-agy-headless/smart-switching-and-priorities/) · [ToS Recovery](https://faserf.github.io/ha-agy-headless/tos-lifecycle-and-recovery/) · [Auto-Resume & `/compact`](https://faserf.github.io/ha-agy-headless/auto-resume-and-compact/) · [Live Refresh & UI](https://faserf.github.io/ha-agy-headless/live-refresh-and-ui/).

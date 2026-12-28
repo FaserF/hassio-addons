@@ -1,5 +1,9 @@
 # NGINX App Documentation
 
+<!-- companion:start -->
+> **Paired Integration (Auto-installed companion):** [`FaserF/ha-webserver`](https://faserf.github.io/ha-webserver/) (domain `webserver_app`) — [Docs](https://faserf.github.io/ha-webserver/) · [Issues](https://github.com/FaserF/ha-webserver/issues) · [Repository](https://github.com/FaserF/ha-webserver) <!-- eco:keep --> · Auto-installed on startup.
+<!-- companion:end -->
+
 General-purpose, high-performance **NGINX** web server and reverse proxy for Home Assistant OS with PHP 8.5 and MariaDB client support. Optional add-on modules (**OIDC / OAuth2 Proxy SSO**, **Rclone Cloud Mount**, and **Media Stream Gateway & Live Transcoder**) can be enabled individually as needed.
 
 ---

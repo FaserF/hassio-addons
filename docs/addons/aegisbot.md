@@ -9,6 +9,10 @@ description: 'Professional Telegram Group Defender — PostgreSQL + pgvector, Om
 
 [Store Page](https://faserf.github.io/hassio-addons/store/aegisbot/) | [YAML Configurator](/hassio-addons/demo/?addon=aegisbot) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_aegisbot) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=aegisbot) | [Source](https://github.com/FaserF/hassio-addons/tree/master/AegisBot)
 
+<!-- companion:start -->
+> **Paired Integration (Auto-installed companion):** [`FaserF/ha-aegisbot`](https://faserf.github.io/ha-aegisbot/) (domain `aegisbot`) — [Docs](https://faserf.github.io/ha-aegisbot/) · [Issues](https://github.com/FaserF/ha-aegisbot/issues) · [Repository](https://github.com/FaserF/ha-aegisbot) <!-- eco:keep --> · Auto-installed on startup.
+<!-- companion:end -->
+
 ## Overview & Runtime Metadata
 
 | Property            | Value                                 |

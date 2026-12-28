@@ -9,6 +9,10 @@ description: 'Open Source Webserver without PHP and minimal extra modules.'
 
 [Store Page](https://faserf.github.io/hassio-addons/store/apache2-minimal/) | [YAML Configurator](/hassio-addons/demo/?addon=apache2-minimal) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_apache2-minimal) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=apache2-minimal) | [Source](https://github.com/FaserF/hassio-addons/tree/master/apache2-minimal)
 
+<!-- companion:start -->
+> **Paired Integration (Auto-installed companion):** [`FaserF/ha-webserver`](https://faserf.github.io/ha-webserver/) (domain `webserver_app`) — [Docs](https://faserf.github.io/ha-webserver/) · [Issues](https://github.com/FaserF/ha-webserver/issues) · [Repository](https://github.com/FaserF/ha-webserver) <!-- eco:keep --> · Auto-installed on startup.
+<!-- companion:end -->
+
 ## Overview & Runtime Metadata
 
 | Property            | Value                                                       |

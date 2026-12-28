@@ -9,6 +9,10 @@ description: '[DEPRECATED] No longer maintained. Replaced by the native FaserF/h
 
 [Store Page](https://faserf.github.io/hassio-addons/store/tado_aa/) | [YAML Configurator](/hassio-addons/demo/?addon=tado_aa) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_tado_aa) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=tado_aa) | [Source](https://github.com/FaserF/hassio-addons/tree/master/tado_aa)
 
+<!-- companion:start -->
+> **Paired Integration (Migration target):** [`FaserF/ha-tado-aa`](https://faserf.github.io/ha-tado-aa/) (domain `tado_aa`) — [Docs](https://faserf.github.io/ha-tado-aa/) · [Issues](https://github.com/FaserF/ha-tado-aa/issues) · [Repository](https://github.com/FaserF/ha-tado-aa) <!-- eco:keep -->
+<!-- companion:end -->
+
 ## Overview & Runtime Metadata
 
 | Property            | Value                     |

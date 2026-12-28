@@ -1,5 +1,9 @@
 # Apache2 Minimal with MariaDB Client Documentation
 
+<!-- companion:start -->
+> **Paired Integration (Auto-installed companion):** [`FaserF/ha-webserver`](https://faserf.github.io/ha-webserver/) (domain `webserver_app`) — [Docs](https://faserf.github.io/ha-webserver/) · [Issues](https://github.com/FaserF/ha-webserver/issues) · [Repository](https://github.com/FaserF/ha-webserver) <!-- eco:keep --> · Auto-installed on startup.
+<!-- companion:end -->
+
 Open Source Webserver with MariaDB Client and some PHP Modules.
 
 ## ⚙️ Configuration

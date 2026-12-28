@@ -13,6 +13,10 @@
 
 ---
 
+<!-- companion:start -->
+> **Paired Integration (Companion integration):** [`FaserF/ha-finance-hub`](https://faserf.github.io/ha-finance-hub/) (domain `finance_hub`) — [Docs](https://faserf.github.io/ha-finance-hub/) · [Issues](https://github.com/FaserF/ha-finance-hub/issues) · [Repository](https://github.com/FaserF/ha-finance-hub) <!-- eco:keep -->
+<!-- companion:end -->
+
 ## 📖 About
 
 This Home Assistant App provides an automated headless browser service powered by Chromium & Playwright. It solves AWS WAF Bot Control challenges and maintains persistent, auto-refreshed sessions for Trade Republic inside **Finance & Banking Hub**.

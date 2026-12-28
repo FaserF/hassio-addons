@@ -1,5 +1,9 @@
 # DBF (DB-Infoscreen) Documentation
 
+<!-- companion:start -->
+> **Paired Integration (Auto-installed companion):** [`FaserF/ha-db_infoscreen`](https://faserf.github.io/ha-db_infoscreen/) (domain `db_infoscreen`) — [Docs](https://faserf.github.io/ha-db_infoscreen/) · [Issues](https://github.com/FaserF/ha-db_infoscreen/issues) · [Repository](https://github.com/FaserF/ha-db_infoscreen) <!-- eco:keep --> · Auto-installed on startup.
+<!-- companion:end -->
+
 Welcome to the **DBF (DB-Infoscreen)** Home Assistant App! This document provides detailed information on how to install, configure, and use this app.
 
 ## 📖 About

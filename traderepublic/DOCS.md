@@ -1,5 +1,9 @@
 # Trade Republic Session Keeper (Finance Hub Companion) Documentation
 
+<!-- companion:start -->
+> **Paired Integration (Companion integration):** [`FaserF/ha-finance-hub`](https://faserf.github.io/ha-finance-hub/) (domain `finance_hub`) — [Docs](https://faserf.github.io/ha-finance-hub/) · [Issues](https://github.com/FaserF/ha-finance-hub/issues) · [Repository](https://github.com/FaserF/ha-finance-hub) <!-- eco:keep -->
+<!-- companion:end -->
+
 > **Note:** This add-on is actively maintained and recommended/required for permanent Trade Republic sessions. The standalone `ha-traderepublic` integration is obsolete — use **[FaserF/ha-finance-hub](https://faserf.github.io/ha-finance-hub/)**, which auto-detects this add-on on port `8095`.
 
 ## How It Works

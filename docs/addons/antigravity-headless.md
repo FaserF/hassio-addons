@@ -9,6 +9,10 @@ description: 'Headless Google Antigravity CLI (agy) on HA Trixie base with pre-i
 
 [Store Page](https://faserf.github.io/hassio-addons/store/antigravity-headless/) | [YAML Configurator](/hassio-addons/demo/?addon=antigravity-headless) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_antigravity-headless) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=antigravity-headless) | [Source](https://github.com/FaserF/hassio-addons/tree/master/antigravity-headless)
 
+<!-- companion:start -->
+> **Paired Integration (Auto-installed companion):** [`FaserF/ha-agy-headless`](https://faserf.github.io/ha-agy-headless/) (domain `agy_headless`) — [Docs](https://faserf.github.io/ha-agy-headless/) · [Issues](https://github.com/FaserF/ha-agy-headless/issues) · [Repository](https://github.com/FaserF/ha-agy-headless) <!-- eco:keep --> · Auto-installed on startup.
+<!-- companion:end -->
+
 ## Overview & Runtime Metadata
 
 | Property            | Value                                                                                                                |

@@ -1,5 +1,9 @@
 # ShieldDNS Documentation
 
+<!-- companion:start -->
+> **Paired Integration (Auto-installed companion):** [`FaserF/ha-shielddns`](https://faserf.github.io/ha-shielddns/) (domain `shielddns`) — [Docs](https://faserf.github.io/ha-shielddns/) · [Issues](https://github.com/FaserF/ha-shielddns/issues) · [Repository](https://github.com/FaserF/ha-shielddns) <!-- eco:keep --> · Auto-installed on startup.
+<!-- companion:end -->
+
 ShieldDNS is a high-performance DNS solution for **DNS-over-TLS (DoT)** and **DNS-over-HTTPS (DoH)**.
 
 ## 🖥️ Admin Dashboard & Ingress

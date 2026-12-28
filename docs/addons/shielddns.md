@@ -9,6 +9,10 @@ description: 'DNS-over-TLS/HTTPS proxy with ad blocking, filtering and admin UI'
 
 [Store Page](https://faserf.github.io/hassio-addons/store/shielddns/) | [YAML Configurator](/hassio-addons/demo/?addon=shielddns) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_shielddns) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=shielddns) | [Source](https://github.com/FaserF/hassio-addons/tree/master/ShieldDNS)
 
+<!-- companion:start -->
+> **Paired Integration (Auto-installed companion):** [`FaserF/ha-shielddns`](https://faserf.github.io/ha-shielddns/) (domain `shielddns`) — [Docs](https://faserf.github.io/ha-shielddns/) · [Issues](https://github.com/FaserF/ha-shielddns/issues) · [Repository](https://github.com/FaserF/ha-shielddns) <!-- eco:keep --> · Auto-installed on startup.
+<!-- companion:end -->
+
 ## Overview & Runtime Metadata
 
 | Property            | Value                               |

@@ -9,6 +9,10 @@ description: 'A standalone Home Assistant Core instance (beta-ready) with isolat
 
 [Store Page](https://faserf.github.io/hassio-addons/store/ha_test_instance/) | [YAML Configurator](/hassio-addons/demo/?addon=ha_test_instance) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_ha_test_instance) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=ha_test_instance) | [Source](https://github.com/FaserF/hassio-addons/tree/master/homeassistant-test-instance)
 
+<!-- companion:start -->
+> **Paired Integration (CI / Dev tooling):** [`FaserF/repo-template`](https://faserf.github.io/repo-template/) — [Docs](https://faserf.github.io/repo-template/) · [Issues](https://github.com/FaserF/repo-template/issues) · [Repository](https://github.com/FaserF/repo-template) <!-- eco:keep -->
+<!-- companion:end -->
+
 ## Overview & Runtime Metadata
 
 | Property            | Value                         |
