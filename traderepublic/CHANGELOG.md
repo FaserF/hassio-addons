@@ -2,10 +2,12 @@
 
 ## 3.3.3 (2026-12-28)
 
-### 🐛 Bug Fixes
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
 
-- **traderepublic:** Drop legacy `traderepublic` discovery slug (keep `finance_hub`) and point `supervisor_info.py` / `00-env.sh` to `ha-finance-hub`.
+### 🔧 Maintenance
 
+- **version:** Downgrade manual bump before automated release ([d5c3d7438](https://github.com/FaserF/hassio-addons/commit/d5c3d7438))
 ## 3.3.2 (2026-12-27)
 
 > [!CAUTION]
