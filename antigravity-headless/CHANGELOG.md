@@ -20,6 +20,7 @@
 - **antigravity-headless:** Fix cron PATH, proxy URL expansion, stale git locks, SQLite busy timeout, ACP exit code, and OIDC HTTPS check ([d073fa404](https://github.com/FaserF/hassio-addons/commit/d073fa404))
 
 ### 📌 Release Note
+
 - Unified Dev Command Center: Paseo MCP client w/ model resolution & kilo-acp fallback, Postgres faserf_scrum + offline outbox, Idea Inbox/Triage APIs, Jules worktree-to-Draft-PR pipeline, isolated sandbox runner, sk- API key redaction
 
 ## 1.6.4 (2026-12-28)

@@ -352,16 +352,26 @@ ensure_addon_api_token() {
 start_hub() {
 	export HUB_HOST="${HUB_HOST:-0.0.0.0}" HUB_PORT="${HUB_PORT:-8198}" HUB_STATIC_DIR="${HUB_STATIC_DIR:-/srv/web/dist}" DATA_DIR="${DATA_DIR:-/data}"
 	ensure_addon_api_token
-	HUB_ENABLE_MEDIA="$(read_opt enable_media "true")"; export HUB_ENABLE_MEDIA
-	HUB_ENABLE_HERMES="$(read_opt enable_hermes "true")"; export HUB_ENABLE_HERMES
-	HUB_ENABLE_WEBHOOKS="$(read_opt enable_webhooks "true")"; export HUB_ENABLE_WEBHOOKS
-	HUB_ENABLE_CALLS="$(read_opt enable_calls "true")"; export HUB_ENABLE_CALLS
-	HUB_ENABLE_FINANCE="$(read_opt enable_finance "false")"; export HUB_ENABLE_FINANCE
-	HUB_ENABLE_OCR="$(read_opt enable_ocr "false")"; export HUB_ENABLE_OCR
-	HUB_ENABLE_SHOP="$(read_opt enable_shop "false")"; export HUB_ENABLE_SHOP
-	UPSTREAM_HUB_URL="$(read_opt upstream_hub_url "")"; export UPSTREAM_HUB_URL
-	TELEGRAM_BOT_TOKEN="$(read_opt telegram_bot_token "")"; export TELEGRAM_BOT_TOKEN
-	TELEGRAM_ALLOWED_USER_ID="$(read_opt telegram_allowed_user_id "")"; export TELEGRAM_ALLOWED_USER_ID
+	HUB_ENABLE_MEDIA="$(read_opt enable_media "true")"
+	export HUB_ENABLE_MEDIA
+	HUB_ENABLE_HERMES="$(read_opt enable_hermes "true")"
+	export HUB_ENABLE_HERMES
+	HUB_ENABLE_WEBHOOKS="$(read_opt enable_webhooks "true")"
+	export HUB_ENABLE_WEBHOOKS
+	HUB_ENABLE_CALLS="$(read_opt enable_calls "true")"
+	export HUB_ENABLE_CALLS
+	HUB_ENABLE_FINANCE="$(read_opt enable_finance "false")"
+	export HUB_ENABLE_FINANCE
+	HUB_ENABLE_OCR="$(read_opt enable_ocr "false")"
+	export HUB_ENABLE_OCR
+	HUB_ENABLE_SHOP="$(read_opt enable_shop "false")"
+	export HUB_ENABLE_SHOP
+	UPSTREAM_HUB_URL="$(read_opt upstream_hub_url "")"
+	export UPSTREAM_HUB_URL
+	TELEGRAM_BOT_TOKEN="$(read_opt telegram_bot_token "")"
+	export TELEGRAM_BOT_TOKEN
+	TELEGRAM_ALLOWED_USER_ID="$(read_opt telegram_allowed_user_id "")"
+	export TELEGRAM_ALLOWED_USER_ID
 	export LOG_LEVEL="$FASERF_LOG_LEVEL"
 
 	faserf_log_info "Starting Cevlon Hub on ${HUB_HOST}:${HUB_PORT} (static=${HUB_STATIC_DIR}, data=${DATA_DIR})"
@@ -411,7 +421,8 @@ start_tv_os() {
 		else cec_status="software-bridge"; fi
 	fi
 	for conn in /sys/class/drm/card*-HDMI-*/status; do [ -r "$conn" ] && faserf_log_info "DRM $(basename "$(dirname "$conn")"): $(cat "$conn")"; done
-	LIBSEAT_BACKEND="$(faserf_select_seat_backend)"; export LIBSEAT_BACKEND
+	LIBSEAT_BACKEND="$(faserf_select_seat_backend)"
+	export LIBSEAT_BACKEND
 	if [ "$dri_ok" = "true" ]; then
 		export WLR_DRM_DEVICES="${WLR_DRM_DEVICES:-$dri_card}"
 		[ "$protected_mode" = "true" ] || [ "$tty0_ok" != "true" ] && cevlon_log_protection_notice "warn" "Attempting direct DRM fallback on ${WLR_DRM_DEVICES} (libseat=${LIBSEAT_BACKEND}, tty0=${tty0_ok})."
