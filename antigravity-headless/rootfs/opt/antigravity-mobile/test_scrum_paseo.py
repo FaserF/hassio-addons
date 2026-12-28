@@ -72,6 +72,10 @@ def test_dispatch_fallback_path_and_permission() -> None:
         http = _FakeHTTP(
             [
                 _FakeResp(404, '{"error":"not_found"}'),
+                _FakeResp(
+                    200,
+                    _sse({"content": [{"type": "text", "text": 'models_count=1\n\n{"models":[{"id":"omniroute/coding-cascade","isDefault":true}]}'}]}),
+                ),
                 _FakeResp(200, _sse({"content": [{"type": "text", "text": '{"agentId":"ag_123"}'}]})),
                 _FakeResp(200, _sse({"content": [{"type": "text", "text": '{"status":"idle"}'}]})),
                 _FakeResp(200, _sse({"content": [{"type": "text", "text": '{"ok":true}'}]})),
@@ -83,10 +87,17 @@ def test_dispatch_fallback_path_and_permission() -> None:
             "secret",
             {"task_id": "scr_1", "title": "Fix lint warning in CI", "prompt": "run ruff", "repo_full_name": "FaserF/demo"},
         )
-        assert res == {"ok": True, "session_id": "ag_123", "provider": "opencode", "mode": "build"}
+        assert res == {
+            "ok": True,
+            "session_id": "ag_123",
+            "provider": "opencode/omniroute/coding-cascade",
+            "mode": "build",
+        }
         assert http.calls[0][1].endswith("/_internal/mcp/agents")
         assert http.calls[1][1].endswith("/mcp/agents")
-        assert http.calls[1][2]["params"]["name"] == "create_agent"
+        assert http.calls[1][2]["params"]["name"] == "list_models"
+        assert http.calls[2][2]["params"]["name"] == "create_agent"
+        assert http.calls[2][2]["params"]["arguments"]["provider"] == "opencode/omniroute/coding-cascade"
 
         st = await poll_paseo_session(http, "http://paseo:6767", "secret", "ag_123")  # type: ignore[arg-type]
         assert st["ok"] is True and st["state"] == "idle"
@@ -95,7 +106,7 @@ def test_dispatch_fallback_path_and_permission() -> None:
             http, "http://paseo:6767", "secret", "ag_123", "req_1", allow=True  # type: ignore[arg-type]
         )
         assert perm["ok"] is True
-        assert http.calls[3][2]["params"]["arguments"]["response"] == {"behavior": "allow"}
+        assert http.calls[4][2]["params"]["arguments"]["response"] == {"behavior": "allow"}
 
     asyncio.run(_run())
 

@@ -15,6 +15,35 @@ MCP_PATHS = ("/_internal/mcp/agents", "/mcp/agents")
 KILO_KEYWORDS = ("bug", "debug", "fix", "review", "refactor", "test", "multi-file", "security", "audit", "error")
 OPENCODE_KEYWORDS = ("lint", "ruff", "eslint", "typo", "docs", "readme", "changelog", "bump", "renovate", "format")
 STALL_TIMEOUT_S = int(os.environ.get("SCRUM_PASEO_STALL_TIMEOUT_S", "900") or "900")
+_MODEL_CACHE: dict[tuple[str, str], str] = {}
+
+
+async def resolve_paseo_provider_model(
+    http_client: aiohttp.ClientSession,
+    paseo_url: str,
+    paseo_api_key: str,
+    provider: str,
+) -> str:
+    """Ensure Paseo create_agent receives required provider/model format via list_models."""
+    prov = provider.strip()
+    if not prov or "/" in prov:
+        return prov
+    cache_key = (paseo_url.rstrip("/"), prov)
+    if cache_key in _MODEL_CACHE:
+        return _MODEL_CACHE[cache_key]
+    res = await paseo_mcp_call(http_client, paseo_url, paseo_api_key, "list_models", {"provider": prov}, timeout=12)
+    models = (res.get("data") or {}).get("models", []) if res.get("ok") and isinstance(res.get("data"), dict) else []
+    model_id = next((str(m.get("id")) for m in models if isinstance(m, dict) and m.get("isDefault") and m.get("id")), "")
+    if not model_id:
+        model_id = next(
+            (str(m.get("id")) for m in models if isinstance(m, dict) and "omniroute" in str(m.get("id") or "")), ""
+        )
+    if not model_id and models and isinstance(models[0], dict):
+        model_id = str(models[0].get("id") or "")
+    full = f"{prov}/{model_id}" if model_id else prov
+    if model_id:
+        _MODEL_CACHE[cache_key] = full
+    return full
 
 
 def parse_sse_or_json(raw_text: str) -> dict[str, Any]:
@@ -155,6 +184,7 @@ async def dispatch_to_paseo(
 ) -> dict[str, Any]:
     """Create a background Paseo agent via MCP create_agent."""
     provider, mode = select_paseo_provider(task, settings)
+    resolved_provider = await resolve_paseo_provider_model(http_client, paseo_url, paseo_api_key, provider)
     tid = str(task.get("task_id") or "")
     title = f"[{tid}] {task.get('title', 'Scrum Task')}"[:60]
     labels = {
@@ -164,13 +194,24 @@ async def dispatch_to_paseo(
     }
     args: dict[str, Any] = {
         "title": title,
-        "provider": provider,
+        "provider": resolved_provider,
         "initialPrompt": str(task.get("prompt") or ""),
         "background": True,
         "labels": {k: v for k, v in labels.items() if v},
         "settings": {"modeId": mode},
     }
     res = await paseo_mcp_call(http_client, paseo_url, paseo_api_key, "create_agent", args)
+    if (
+        not res.get("ok")
+        and "is not available" in str(res.get("error") or "").lower()
+        and provider.split("/", 1)[0] != "kilo-acp"
+    ):
+        logger.warning("Paseo provider %s unavailable; falling back to kilo-acp", resolved_provider)
+        provider, mode = "kilo-acp", "code"
+        resolved_provider = await resolve_paseo_provider_model(http_client, paseo_url, paseo_api_key, provider)
+        args["provider"] = resolved_provider
+        args["settings"] = {"modeId": mode}
+        res = await paseo_mcp_call(http_client, paseo_url, paseo_api_key, "create_agent", args)
     if not res.get("ok"):
         return res
     data = res.get("data")
@@ -182,7 +223,7 @@ async def dispatch_to_paseo(
             or (data.get("agent") or {}).get("id")
             or ""
         )
-    return {"ok": True, "session_id": sid, "provider": provider, "mode": mode}
+    return {"ok": True, "session_id": sid, "provider": resolved_provider, "mode": mode}
 
 
 async def poll_paseo_session(
