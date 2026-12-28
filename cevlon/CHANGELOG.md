@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 (2026-12-28)
+
+### 🐛 Bug Fixes
+
+- **cevlon:** Use cevlon Supervisor discovery slug instead of media_hub ([7a61f3a3f](https://github.com/FaserF/hassio-addons/commit/7a61f3a3f))
+
 ## 0.1.2 (2026-12-28)
 
 ### 🐛 Bug Fixes
