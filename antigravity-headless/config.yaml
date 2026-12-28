@@ -115,6 +115,7 @@ options:
   oidc_client_secret: ""
   oidc_redirect_uri: ""
   db_backend: "auto"
+  scrum_pg_dsn: ""
   mariadb_host: ""
   mariadb_port: 3306
   mariadb_user: ""
@@ -246,7 +247,8 @@ schema:
   oidc_client_id: "str?"
   oidc_client_secret: "password?"
   oidc_redirect_uri: "str?"
-  db_backend: "list(auto|sqlite|mariadb)?"
+  db_backend: "list(auto|sqlite|mariadb|postgres)?"
+  scrum_pg_dsn: "password?"
   mariadb_host: "str?"
   mariadb_port: "port?"
   mariadb_user: "str?"

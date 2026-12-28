@@ -38,6 +38,15 @@ def resolve_pg_dsn() -> str:
         val = os.environ.get(key, "").strip()
         if val.startswith(("postgres://", "postgresql://")):
             return val
+    opts_path = Path(os.environ.get("AGY_OPTIONS_FILE", "/data/options.json"))
+    if opts_path.is_file():
+        try:
+            opts = json.loads(opts_path.read_text(encoding="utf-8"))
+            val = str(opts.get("scrum_pg_dsn") or "").strip()
+            if val.startswith(("postgres://", "postgresql://")):
+                return val
+        except (OSError, ValueError, TypeError):
+            logger.debug("Could not read scrum_pg_dsn from %s", opts_path)
     return ""
 
 
