@@ -9,6 +9,15 @@ from typing import Any
 
 import aiohttp
 from repo_discovery import discover_repos
+from scrum_github_mapping import (
+    CUSTOM_FIELDS,
+    PROJECT_TO_SCRUM_STATUS,
+    SCRUM_TO_PROJECT_STATUS,
+    SECURITY_ALERT_SOURCES,
+    _is_scope_error,
+    _priority_from_labels,
+    is_security_alert_task,
+)
 from scrum_router import redact_for_github
 from scrum_store import ScrumStore
 
@@ -16,51 +25,15 @@ logger = logging.getLogger("antigravity.scrum_github_projects")
 GITHUB_GRAPHQL_URL = "https://api.github.com/graphql"
 GITHUB_REST_URL = "https://api.github.com"
 
-SCRUM_TO_PROJECT_STATUS = {
-    "backlog": "Backlog",
-    "planned": "Planned",
-    "queued": "In Progress",
-    "running": "In Progress",
-    "paused_quota": "Paused / Blocked",
-    "failed": "Paused / Blocked",
-    "in_review": "In Review",
-    "done": "Done",
-}
-PROJECT_TO_SCRUM_STATUS = {
-    "backlog": "backlog",
-    "todo": "backlog",
-    "planned": "planned",
-    "ready": "planned",
-    "in progress": "queued",
-    "paused / blocked": "paused_quota",
-    "blocked": "paused_quota",
-    "in review": "in_review",
-    "review": "in_review",
-    "done": "done",
-    "completed": "done",
-}
-CUSTOM_FIELDS: tuple[tuple[str, str, list[str]], ...] = (
-    ("Priority", "SINGLE_SELECT", ["P0", "P1", "P2", "P3"]),
-    ("Node", "TEXT", []),
-    ("Autonomy Source", "TEXT", []),
-    ("Branch / PR", "TEXT", []),
-    ("Scrum ID", "TEXT", []),
-)
-SECURITY_ALERT_SOURCES = frozenset(
-    {"github_dependabot_alert", "github_code_scanning_alert", "github_secret_scanning_alert"}
-)
-
-
-def is_security_alert_task(task: dict[str, Any]) -> bool:
-    """Return True when the Scrum card is backed directly by a GitHub Security Alert."""
-    return str(task.get("source") or "") in SECURITY_ALERT_SOURCES or str(task.get("dedup_key") or "").startswith(
-        "gh-alert:"
-    )
-
-
-def _is_scope_error(errors: Any) -> bool:
-    t = str(errors).lower()
-    return any(tok in t for tok in ("insufficient_scopes", "read:project", "project scope", "forbidden"))
+__all__ = [
+    "CUSTOM_FIELDS",
+    "PROJECT_TO_SCRUM_STATUS",
+    "SCRUM_TO_PROJECT_STATUS",
+    "SECURITY_ALERT_SOURCES",
+    "_is_scope_error",
+    "_priority_from_labels",
+    "is_security_alert_task",
+]
 
 
 def _resolve_token(settings: dict[str, Any]) -> str:
@@ -70,17 +43,6 @@ def _resolve_token(settings: dict[str, Any]) -> str:
         or os.environ.get("GITHUB_TOKEN", "").strip()
         or os.environ.get("GH_TOKEN", "").strip()
     )
-
-
-def _priority_from_labels(labels: list[str]) -> str:
-    low = {lbl.lower() for lbl in labels}
-    if low & {"p0", "critical", "priority:p0", "priority:critical"}:
-        return "P0"
-    if low & {"p1", "high", "priority:p1", "priority:high"}:
-        return "P1"
-    if low & {"p3", "low", "priority:p3", "priority:low"}:
-        return "P3"
-    return "P2"
 
 
 def seed_github_settings_from_env(store: ScrumStore) -> None:
@@ -300,7 +262,7 @@ class ScrumGitHubProjectsSync:
         if not settings.get("auto_intake_github_enabled", False):
             return 0
         labels_filter = {
-            str(lbl).strip().lower() for lbl in (settings.get("auto_intake_labels") or ["ai:ready", "bug"])
+            str(lbl).strip().lower() for lbl in (settings.get("auto_intake_labels") or ["status:ai-ready", "bug"])
         }
         auto_run = bool(settings.get("auto_intake_auto_run", False))
         repos = await discover_repos(list(settings.get("workspace_roots") or []), settings.get("custom_repos") or [])
@@ -323,7 +285,7 @@ class ScrumGitHubProjectsSync:
                 if num is None or self.store.find_task_by_github(full_name, issue_number=int(num)):
                     continue
                 prio = _priority_from_labels(lbls)
-                status = "planned" if (auto_run or "ai:ready" in lbls_low or prio in ("P0", "P1")) else "backlog"
+                status = "planned" if (auto_run or "status:ai-ready" in lbls_low or prio in ("P0", "P1")) else "backlog"
                 self.store.upsert_task(
                     {
                         "title": str(iss.get("title") or f"{full_name}#{num}")[:180],
@@ -343,7 +305,7 @@ class ScrumGitHubProjectsSync:
         return created
 
     async def _push_task_to_project(self, token: str, meta: dict[str, Any], task: dict[str, Any]) -> bool:
-        if is_security_alert_task(task):
+        if is_security_alert_task(task) or bool(task.get("internal_only")):
             return False
         item_id = str(task.get("github_project_item_id") or "").strip()
         tid = str(task.get("task_id") or "")

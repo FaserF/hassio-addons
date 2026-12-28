@@ -37,6 +37,7 @@ VALID_STATUSES = (
     "in_review",
     "done",
     "failed",
+    "awaiting_release",
 )
 DEFAULT_SCRUM_SETTINGS: dict[str, Any] = {
     "default_model": "hydrogen",
@@ -60,7 +61,7 @@ DEFAULT_SCRUM_SETTINGS: dict[str, Any] = {
     "auto_intake_github_enabled": False,
     "auto_intake_ci_enabled": False,
     "auto_intake_auto_run": False,
-    "auto_intake_labels": ["ai:ready", "bug"],
+    "auto_intake_labels": ["status:ai-ready", "bug"],
     "default_autonomy_mode": "branch_pr",
     "paseo_routing_enabled": True,
     "paseo_url": "",
