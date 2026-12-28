@@ -248,8 +248,8 @@ def _collect_vector_memory_status() -> dict[str, Any]:
             parsed = json.loads(proc.stdout)
             if isinstance(parsed, dict):
                 base.update(parsed)
-    except (OSError, ValueError, subprocess.TimeoutExpired):
-        pass
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        logger.debug("Optional hardware/quotanap probe skipped: %s", exc)
     return base
 
 
@@ -306,9 +306,21 @@ def _collect_supervisor_fields(request: Request) -> dict[str, Any]:
     elif awaiting:
         pending_q = "Session awaiting user reply"
 
-    events = list_account_events(limit=10)
-    last_switch = next((e for e in events if e.get("event_type") == "account_switch"), None)
-    last_auth = next((e for e in events if e.get("event_type") == "auth_issue"), None)
+    local_node = str(os.environ.get("AGY_NODE") or os.environ.get("HOSTNAME") or "").strip().lower()
+    events = list_account_events(limit=25)
+
+    def _is_local_ev(ev: dict[str, Any]) -> bool:
+        ev_node = str(ev.get("node_id") or "").strip().lower()
+        return not local_node or not ev_node or ev_node == local_node
+
+    last_switch = next(
+        (e for e in events if e.get("event_type") == "account_switch" and _is_local_ev(e)),
+        None,
+    )
+    last_auth = next(
+        (e for e in events if e.get("event_type") == "auth_issue" and _is_local_ev(e)),
+        None,
+    )
     rec_engine = getattr(request.app.state, "recovery_engine", None)
     rec_status = rec_engine.status() if rec_engine is not None and hasattr(rec_engine, "status") else {}
     return {
@@ -342,8 +354,8 @@ def _collect_agy_auth_status() -> dict[str, Any]:
                 st = agy_auth_client.status()
                 info["slot"] = st.get("slot")
                 info["session_flag"] = st.get("session_flag")
-            except agy_auth_client.AgyAuthError:
-                pass
+            except agy_auth_client.AgyAuthError as exc:
+                logger.debug("agy_auth status probe skipped: %s", exc)
         return info
     except Exception:
         return {"available": False}

@@ -97,3 +97,58 @@ def test_build_accounts_overview_filters_and_sorts(tmp_path: Path, monkeypatch) 
     res_node = ae.build_accounts_overview(agy_accounts, agx_accounts=agx_accounts, node_filter="dell")
     assert len(res_node["accounts"]) == 1
     assert res_node["accounts"][0]["email"] == "bad@example.com"
+
+
+def test_status_collect_supervisor_fields_filters_foreign_node_events(tmp_path: Path, monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    rootfs = Path(__file__).resolve().parents[2]
+    for extra in (rootfs / "usr" / "local" / "bin", rootfs / "opt" / "antigravity-mobile"):
+        if str(extra) not in sys.path:
+            sys.path.insert(0, str(extra))
+
+    from routers import status as status_mod
+
+    ev_file = tmp_path / "account_events.json"
+    monkeypatch.setenv("AGY_ACCOUNT_EVENTS_FILE", str(ev_file))
+    monkeypatch.setenv("AGY_NODE", "oracle")
+
+    ae.record_account_event(
+        "account_switch",
+        node_id="oracle",
+        from_email="old@example.com",
+        to_email="own@example.com",
+        reason="quota_exhausted",
+        ts=1000.0,
+    )
+    ae.record_account_event(
+        "account_switch",
+        node_id="ha",
+        from_email="x@example.com",
+        to_email="foreign@example.com",
+        reason="switch",
+        source="peer",
+        ts=2000.0,
+    )
+    ae.record_account_event(
+        "auth_issue",
+        node_id="ha",
+        email="foreign-ban@example.com",
+        status="tos_violation",
+        source="peer",
+        ts=2100.0,
+    )
+
+    fake_req = SimpleNamespace(
+        app=SimpleNamespace(
+            state=SimpleNamespace(
+                acp_client=SimpleNamespace(),
+                recovery_engine=None,
+            )
+        )
+    )
+    fields = status_mod._collect_supervisor_fields(fake_req)
+    assert fields["last_account_switch"] is not None
+    assert fields["last_account_switch"]["node_id"] == "oracle"
+    assert fields["last_account_switch"]["to_email"] == "own@example.com"
+    assert fields["last_auth_issue"] is None
