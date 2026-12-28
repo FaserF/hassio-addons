@@ -7,6 +7,7 @@
 - **antigravity-headless:** Add Gemini-first 15% Claude fallback quota & resume steering ([dedeb384d](https://github.com/FaserF/hassio-addons/commit/dedeb384d))
 
 ### 📌 Release Note
+
 - Synchronized release with FaserF/ha-agy-headless v1.7.0
 
 ## 1.6.6 (2026-12-28)
