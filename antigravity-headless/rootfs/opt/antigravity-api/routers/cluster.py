@@ -159,9 +159,12 @@ async def cluster_accounts_sync(request: Request) -> dict[str, Any]:
 async def cluster_peers(request: Request) -> dict[str, Any]:
     body = await request.json()
     raw_peers = body.get("peers", []) if isinstance(body, dict) else []
-    norm_peers = [
-        {"url": p.strip()} if isinstance(p, str) and p.strip() else p for p in raw_peers if isinstance(p, (str, dict))
-    ]
+    norm_peers: list[dict[str, Any]] = []
+    for p in raw_peers:
+        if isinstance(p, str) and p.strip():
+            norm_peers.append({"url": p.strip()})
+        elif isinstance(p, dict):
+            norm_peers.append(p)
     saved = await asyncio.to_thread(save_peers, norm_peers)
     return {"ok": True, "peers": saved, "count": len(saved)}
 

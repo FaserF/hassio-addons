@@ -125,9 +125,11 @@ def record_peer_snapshot(snapshot: dict[str, Any]) -> None:
 
             local_fam = load_family_config()
             if float(peer_fam.get("updated_at") or 0.0) > float(local_fam.get("updated_at") or 0.0):
+                raw_unlinked = peer_fam.get("unlinked")
+                unlinked_list: list[str] = raw_unlinked if isinstance(raw_unlinked, list) else []
                 save_family_config(
                     peer_fam["groups"],
-                    peer_fam.get("unlinked") if isinstance(peer_fam.get("unlinked"), list) else [],
+                    unlinked_list,
                     updated_at=float(peer_fam.get("updated_at") or 0.0),
                 )
         except ImportError:
@@ -324,10 +326,10 @@ def select_best_account(
         peers_busy = busy_accounts.get(em, [])
         peers_idle = idle_accounts.get(em, [])
         peers_using = sorted(set([*peers_busy, *peers_idle]))
-        fg = q.get("family_group")
-        fam_busy = isinstance(fg, str) and fg in busy_families
-        fam_idle = isinstance(fg, str) and fg in idle_families
-        is_claimed = em in claimed_accounts or (isinstance(fg, str) and fg in claimed_families)
+        q_fg = q.get("family_group")
+        fam_busy = isinstance(q_fg, str) and q_fg in busy_families
+        fam_idle = isinstance(q_fg, str) and q_fg in idle_families
+        is_claimed = em in claimed_accounts or (isinstance(q_fg, str) and q_fg in claimed_families)
         if peers_busy or fam_busy or is_claimed:
             peer_collision = 2
         elif peers_idle or fam_idle:

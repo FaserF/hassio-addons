@@ -327,8 +327,10 @@ async def api_get_family_groups() -> dict[str, Any]:
 @router.post("/api/accounts/family-groups")
 async def api_set_family_groups(request: Request) -> dict[str, Any]:
     body = await request.json()
-    groups = body.get("groups") if isinstance(body, dict) and isinstance(body.get("groups"), dict) else {}
-    unlinked = body.get("unlinked") if isinstance(body, dict) and isinstance(body.get("unlinked"), list) else []
+    raw_groups = body.get("groups") if isinstance(body, dict) else None
+    raw_unlinked = body.get("unlinked") if isinstance(body, dict) else None
+    groups: dict[str, list[str]] = raw_groups if isinstance(raw_groups, dict) else {}
+    unlinked: list[str] = raw_unlinked if isinstance(raw_unlinked, list) else []
     saved = await asyncio.to_thread(save_family_config, groups, unlinked)
     return {"ok": True, **saved}
 

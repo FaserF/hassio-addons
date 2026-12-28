@@ -62,7 +62,8 @@ def _read_events_unlocked() -> list[dict[str, Any]]:
     except (OSError, json.JSONDecodeError) as exc:
         LOG.debug("Failed reading account events %s: %s", fp, exc)
         return []
-    items = raw.get("events") if isinstance(raw, dict) else (raw if isinstance(raw, list) else [])
+    raw_events = raw.get("events") if isinstance(raw, dict) else raw
+    items: list[Any] = raw_events if isinstance(raw_events, list) else []
     return [dict(x) for x in items if isinstance(x, dict) and x.get("event_type")]
 
 

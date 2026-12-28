@@ -171,16 +171,16 @@ def probe_account_payload(
         tos_status = str(buckets.get("tos_status") or prev_info.get("tos_status") or ("ok" if tos_ok else "violation"))
 
     if not ban:
-        g_rem = buckets.get("gemini_rem")
-        g_wk = buckets.get("gemini_weekly_rem")
-        if isinstance(g_rem, (int, float)) and float(g_rem) <= 0.01:
+        raw_g_rem = buckets.get("gemini_rem")
+        raw_g_wk = buckets.get("gemini_weekly_rem")
+        g_rem = float(raw_g_rem) if isinstance(raw_g_rem, (int, float)) else 0.0
+        g_wk = float(raw_g_wk) if isinstance(raw_g_wk, (int, float)) else 0.0
+        if g_rem <= 0.01:
             g_rem = 0.0
-        if isinstance(g_wk, (int, float)) and float(g_wk) <= 0.01:
+        if g_wk <= 0.01:
             g_wk = 0.0
             g_rem = 0.0
-        exhausted = bool(buckets.get("quota_exhausted", False)) or (
-            isinstance(g_rem, (int, float)) and float(g_rem) <= 0.01
-        )
+        exhausted = bool(buckets.get("quota_exhausted", False)) or g_rem <= 0.01
 
     if (
         tos_ok

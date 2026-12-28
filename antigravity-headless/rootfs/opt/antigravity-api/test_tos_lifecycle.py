@@ -6,6 +6,7 @@ import io
 import json
 import sys
 import urllib.error
+from email.message import Message
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
@@ -64,7 +65,9 @@ def test_cloudcode_reads_bounded_403_body(monkeypatch) -> None:
     def _fake_urlopen(req, timeout=10):
         if "fetchAvailableModels" in req.full_url:
             raise urllib.error.URLError("skip")
-        raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", hdrs=None, fp=io.BytesIO(body_403))
+        raise urllib.error.HTTPError(
+            req.full_url, 403, "Forbidden", hdrs=Message(), fp=io.BytesIO(body_403)
+        )
 
     with patch("urllib.request.urlopen", side_effect=_fake_urlopen):
         out = cc_mod.probe_oauth_cloudcode({"token": {"access_token": "tok"}})

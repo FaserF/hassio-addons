@@ -33,7 +33,8 @@ def _build_user_agent(cli_ver: str | None = None) -> str:
 
 def _refresh_local_token(oauth_payload: dict[str, Any], cli_ver: str | None = None) -> str:
     """Return valid OAuth access_token, refreshing locally via isolated `agy models` if expired."""
-    tok_obj = oauth_payload.get("token") if isinstance(oauth_payload.get("token"), dict) else {}
+    raw_tok = oauth_payload.get("token")
+    tok_obj: dict[str, Any] = raw_tok if isinstance(raw_tok, dict) else {}
     access_tok = str(tok_obj.get("access_token") or "").strip()
     exp = parse_iso_ts(str(tok_obj.get("expiry") or "")) or 0.0
     if access_tok and exp > time.time() + 120:
