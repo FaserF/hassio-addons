@@ -23,6 +23,7 @@ from routers.mission_control import router as mission_control_router
 from routers.quotanap import router as quotanap_router
 from routers.runtime import router as runtime_router
 from routers.scrum import router as scrum_router
+from routers.scrum_inbox import router as scrum_inbox_router
 from routers.sessions import router as sessions_router
 from routers.status import router as status_router
 from routers.ttyd_proxy import router as ttyd_router
@@ -63,6 +64,7 @@ def create_app() -> FastAPI:
     app.include_router(status_router)
     app.include_router(cluster_router)
     app.include_router(scrum_router)
+    app.include_router(scrum_inbox_router)
     app.include_router(sessions_router)
     app.include_router(runtime_router)
     app.include_router(usage_router)
