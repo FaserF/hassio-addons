@@ -5,11 +5,15 @@ on:
     branches: [main, master]
     paths-ignore:
       - "docs/**"
+      - "*.md"
+      - "LICENSE"
       - ".github/ISSUE_TEMPLATE/**"
   pull_request:
     branches: [main, master]
     paths-ignore:
       - "docs/**"
+      - "*.md"
+      - "LICENSE"
       - ".github/ISSUE_TEMPLATE/**"
   schedule:
     - cron: "10 3 * * 3"
@@ -17,7 +21,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -30,4 +34,5 @@ jobs:
     uses: FaserF/repo-template/.github/workflows/reusable-security-scanner.yml@v12
     with:
       mode: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full' || 'diff' }}
+      strict_security: true
     secrets: inherit
