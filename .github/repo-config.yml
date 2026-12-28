@@ -16,8 +16,8 @@ releases:
       counterpart_repo: FaserF/ha-whatsapp
       counterpart_type: ha-integration
     traderepublic:
-      enabled: true
-      counterpart_repo: FaserF/ha-traderepublic
+      enabled: false
+      counterpart_repo: FaserF/ha-finance-hub
       counterpart_type: ha-integration
     antigravity-headless:
       enabled: true
