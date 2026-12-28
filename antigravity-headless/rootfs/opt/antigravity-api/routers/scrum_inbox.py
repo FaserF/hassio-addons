@@ -208,3 +208,39 @@ async def send_task_followup(request: Request, task_id: str) -> JSONResponse:
         store.add_comment(task_id, f"Follow-up sent to AGY: {prompt[:400]}", author="user", visibility="internal", kind="followup")
         return JSONResponse({"ok": True, "queued": res})
     return JSONResponse({"ok": False, "error": "no_active_agent_session"}, status_code=409)
+
+
+@router.post("/api/scrum/tasks/{task_id}/sandbox")
+async def run_task_sandbox(request: Request, task_id: str) -> JSONResponse:
+    """Trigger zero-approval isolated sandbox verification and persist evidence on card."""
+    import json
+
+    from scrum_sandbox import run_sandbox_verification
+
+    store: ScrumStore = request.app.state.scrum_store
+    orch: ScrumOrchestrator | None = getattr(request.app.state, "scrum_orchestrator", None)
+    task = store.get_task(task_id)
+    if not task:
+        return JSONResponse({"ok": False, "error": "task_not_found"}, status_code=404)
+    repo_path = str(task.get("worktree_path") or task.get("repo_path") or "").strip()
+    if not repo_path:
+        return JSONResponse({"ok": False, "error": "missing_repo_path"}, status_code=400)
+    ev = await run_sandbox_verification(repo_path, task_id)
+    store.upsert_task(
+        {
+            "task_id": task_id,
+            "sandbox_status": str(ev.get("status") or "skipped"),
+            "sandbox_url": str(ev.get("url") or ""),
+            "sandbox_evidence_json": json.dumps(ev, ensure_ascii=False),
+        }
+    )
+    store.add_comment(
+        task_id,
+        f"Sandbox `{ev.get('target')}` -> `{ev.get('status')}` ({ev.get('duration_s', 0)}s)\n{str(ev.get('log_tail') or '')[:400]}",
+        author="sandbox",
+        visibility="internal",
+        kind="sandbox",
+    )
+    if orch is not None:
+        await orch.broadcast_state()
+    return JSONResponse({"ok": True, "evidence": ev})
