@@ -71,7 +71,7 @@ def run_compact_session(session_id: str) -> tuple[int, dict[str, Any]]:
         return 504, {"ok": False, "error": "compact_timeout", "session_id": sid}
     except (OSError, subprocess.SubprocessError) as exc:
         logger.warning("Compact failed for %s: %s", sid, exc)
-        return 500, {"ok": False, "error": str(exc), "session_id": sid}
+        return 500, {"ok": False, "error": "compact_failed", "session_id": sid}
     stdout = (res.stdout or "").strip()
     stderr = (res.stderr or "").strip()
     ok = res.returncode == 0

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import sys
 
 import aiohttp
@@ -25,10 +26,16 @@ async def _run(client_name: str, redirect_uris: list[str], env_file: str) -> int
     env_vars = cfg.build_oauth2_proxy_env(creds)
     if env_file:
         lines = [f'{k}="{v}"\n' for k, v in env_vars.items()]
-        with open(env_file, "w", encoding="utf-8") as handle:
-            handle.writelines(lines)
+        if os.name != "nt":
+            fd = os.open(env_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.writelines(lines)
+        else:
+            with open(env_file, "w", encoding="utf-8") as handle:
+                handle.writelines(lines)
     else:
-        print(json.dumps(env_vars))
+        redacted = {k: ("***" if "SECRET" in k or "TOKEN" in k or "PASSWORD" in k else v) for k, v in env_vars.items()}
+        print(json.dumps(redacted))
     return 0
 
 

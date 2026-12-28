@@ -34,7 +34,8 @@ async def _run(client_name: str, redirect_uris: list[str], env_file: str) -> int
             with open(env_file, "w", encoding="utf-8") as handle:
                 handle.writelines(lines)
     else:
-        print(json.dumps(env_vars))
+        redacted = {k: ("***" if "SECRET" in k or "TOKEN" in k or "PASSWORD" in k else v) for k, v in env_vars.items()}
+        print(json.dumps(redacted))
     return 0
 
 

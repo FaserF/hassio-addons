@@ -139,7 +139,15 @@ def patch_recorder_db_url(config_yaml: Path, db_url: str) -> bool:
         new_lines.append(f"\nrecorder:\n  db_url: {db_url}\n")
         replaced_db_url = True
 
-    config_yaml.write_text("".join(new_lines), encoding="utf-8")
+    payload = "".join(new_lines)
+    if "@" in db_url and "://" in db_url and os.name != "nt":
+        tmp_path = config_yaml.with_name(f"{config_yaml.name}.{os.getpid()}.tmp")
+        fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(payload)
+        os.replace(tmp_path, config_yaml)
+    else:
+        config_yaml.write_text(payload, encoding="utf-8")
     return replaced_db_url
 
 

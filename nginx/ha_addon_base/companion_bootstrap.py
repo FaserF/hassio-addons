@@ -20,6 +20,17 @@ from .terminal_bridge import TerminalBridge
 MIN_COMPANION_PROTOCOL_VERSION = 1
 
 
+def _write_private_text(path: Path, content: str) -> None:
+    """Write a potentially secret JSON config file with 0o600 permissions on POSIX."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if os.name != "nt":
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(content)
+    else:
+        path.write_text(content, encoding="utf-8")
+
+
 async def verify_ha_agy_companion(
     ha_url: str,
     token: str,
@@ -103,8 +114,7 @@ async def _bootstrap(
             ha_mcp_url=os.environ.get("HA_MCP_URL", ""),
             ha_mcp_token=os.environ.get("HA_MCP_TOKEN", ""),
         )
-        mcp_path.parent.mkdir(parents=True, exist_ok=True)
-        mcp_path.write_text(json.dumps(merged_mcp, indent=2), encoding="utf-8")
+        _write_private_text(mcp_path, json.dumps(merged_mcp, indent=2))
 
     # Resolve terminal targets (Paseo -> SSH -> VSCode)
     terminals = [asdict(t) for t in TerminalBridge(companions).discover_targets()]
@@ -119,8 +129,7 @@ async def _bootstrap(
         result["companion_check"] = await verify_ha_agy_companion(ha_url, token)
     if out_file:
         out_path = Path(out_file)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+        _write_private_text(out_path, json.dumps(result, indent=2))
     return result
 
 

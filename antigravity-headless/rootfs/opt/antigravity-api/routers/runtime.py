@@ -15,10 +15,23 @@ from git_ops import git_diff, git_discard, git_stage, git_status
 from prompt_runner import execute_node_prompt
 from runtime_api import handle_runtime_delete, handle_runtime_get, handle_runtime_post
 
-from routers.runtime_ws import _build_state_sync_payload, websocket_endpoint
+from routers.runtime_ws import (
+    _DESTRUCTIVE_KEYWORDS,
+    _build_state_sync_payload,
+    _collect_pending_permissions,
+    _is_destructive_text,
+    websocket_endpoint,
+)
 from routers.runtime_ws import router as ws_router
 
-__all__ = ["_build_state_sync_payload", "router", "websocket_endpoint"]
+__all__ = [
+    "_DESTRUCTIVE_KEYWORDS",
+    "_build_state_sync_payload",
+    "_collect_pending_permissions",
+    "_is_destructive_text",
+    "router",
+    "websocket_endpoint",
+]
 logger = logging.getLogger("antigravity.routers.runtime")
 router = APIRouter(tags=["runtime"])
 router.include_router(ws_router)
@@ -74,7 +87,8 @@ async def runtime_delete_routine(request: Request, routine_id: str) -> JSONRespo
 
 @router.get("/api/git/status")
 async def api_git_status(request: Request) -> dict[str, Any]:
-    return await git_status(Path(str(request.query_params.get("cwd") or request.app.state.acp_client.cwd)))
+    cwd = _safe_workspace_cwd(str(request.query_params.get("cwd") or ""), str(request.app.state.acp_client.cwd))
+    return await git_status(cwd)
 
 
 def _safe_workspace_cwd(raw_cwd: str, default_cwd: str) -> Path:
@@ -85,11 +99,11 @@ def _safe_workspace_cwd(raw_cwd: str, default_cwd: str) -> Path:
     candidate = Path(raw_cwd or default_cwd).expanduser()
     if not candidate.is_absolute():
         candidate = Path(default_cwd) / candidate
-    candidate_real = os.path.realpath(candidate)
+    candidate_resolved = candidate.resolve()
     for root_raw in roots:
-        root_real = os.path.realpath(root_raw)
-        if candidate_real == root_real or candidate_real.startswith(root_real + os.sep):
-            return Path(candidate_real)
+        root_resolved = Path(root_raw).resolve()
+        if candidate_resolved == root_resolved or candidate_resolved.is_relative_to(root_resolved):
+            return candidate_resolved
     raise ValueError("Path outside workspace")
 
 
@@ -115,12 +129,22 @@ async def api_git_discard(request: Request) -> dict[str, Any]:
 
 @router.get("/api/artifact-file", response_model=None)
 async def api_artifact_file(path: str = "", session_id: str = "") -> Response:
-    resolved = (
-        resolve_artifact_image(session_id or "default", path)
-        if session_id
-        else (Path(path) if Path(path).is_file() else None)
-    )
-    if not resolved or not Path(resolved).is_file():
+    if not path:
+        return JSONResponse({"ok": False, "error": "not_found"}, status_code=404)
+    if session_id:
+        try:
+            resolved, _mime = resolve_artifact_image(session_id, path)
+        except (ValueError, FileNotFoundError):
+            return JSONResponse({"ok": False, "error": "not_found"}, status_code=404)
+    else:
+        brain_root = (Path.home() / ".gemini" / "antigravity-cli" / "brain").resolve()
+        candidate = Path(path)
+        if candidate.is_symlink():
+            return JSONResponse({"ok": False, "error": "not_found"}, status_code=404)
+        resolved = candidate.resolve()
+        if not resolved.is_relative_to(brain_root):
+            return JSONResponse({"ok": False, "error": "forbidden"}, status_code=403)
+    if not resolved.is_file():
         return JSONResponse({"ok": False, "error": "not_found"}, status_code=404)
     return FileResponse(resolved)
 
@@ -406,50 +430,6 @@ async def api_prune_project_sessions(request: Request, project_name: str, keep: 
     except Exception as exc:
         logger.warning("Project session prune failed for %s: %s", project_name, exc)
         return JSONResponse({"ok": False, "error": "prune_failed"}, status_code=500)
-
-
-_DESTRUCTIVE_KEYWORDS = (
-    "rm -rf",
-    "git push --force",
-    "git reset --hard",
-    "drop table",
-    "mkfs",
-    "dd if=",
-    "docker system prune",
-    "shutdown",
-    "reboot",
-    "fabian-pc",
-    "gaming-pc",
-)
-
-
-def _is_destructive_text(text: str) -> bool:
-    lower = (text or "").lower()
-    return any(kw in lower for kw in _DESTRUCTIVE_KEYWORDS)
-
-
-def _collect_pending_permissions(acp: Any) -> list[dict[str, Any]]:
-    items: list[dict[str, Any]] = []
-    if hasattr(acp, "list_pending_permissions"):
-        for raw in acp.list_pending_permissions():
-            summary = str(raw.get("title") or raw.get("summary") or raw.get("toolCall") or raw.get("params") or "")
-            items.append({**raw, "summary": summary[:800], "destructive": _is_destructive_text(summary)})
-    awaiting = getattr(acp, "_awaiting_input_sessions", set()) or set()
-    seen_sids = {str(x.get("session_id") or "") for x in items}
-    for sid in sorted(awaiting):
-        if str(sid) not in seen_sids:
-            items.append(
-                {
-                    "request_id": f"ask_{str(sid)[:12]}",
-                    "session_id": str(sid),
-                    "tool_name": "ask_question",
-                    "summary": "Session awaiting user reply",
-                    "options": [],
-                    "kind": "question",
-                    "destructive": False,
-                }
-            )
-    return items
 
 
 @router.get("/api/permissions")

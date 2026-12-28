@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger("antigravity.artifacts")
 
 SESSION_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{1,127}$")
 ARTIFACT_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$")
@@ -87,7 +90,11 @@ def brain_dir_for_session(session_id: str, env: dict[str, str] | None = None) ->
     if not SESSION_ID_RE.match(sid):
         raise ValueError("Invalid session ID")
     home = ((env or {}).get("HOME") or os.environ.get("HOME") or str(Path.home())).strip()
-    return Path(home) / ".gemini" / "antigravity-cli" / "brain" / sid
+    brain_root = (Path(home) / ".gemini" / "antigravity-cli" / "brain").resolve()
+    candidate = (brain_root / sid).resolve()
+    if not candidate.is_relative_to(brain_root) or candidate == brain_root:
+        raise ValueError("Invalid session ID")
+    return candidate
 
 
 def read_artifact_metadata(path: Path) -> dict[str, Any]:
@@ -152,13 +159,10 @@ def safe_artifact_path(
     target = base_dir / leaf
     if target.is_symlink() or not target.is_file():
         raise FileNotFoundError(f"Artifact not found: {clean_name}")
-    target_real = os.path.realpath(target)
-    base_real = os.path.realpath(base_resolved)
-    if not target_real.startswith(base_real + os.sep):
+    target_resolved = target.resolve()
+    if not target_resolved.is_relative_to(base_resolved) or target_resolved.parent != base_resolved:
         raise ValueError("Invalid artifact path")
-    if Path(target_real).parent != base_resolved:
-        raise ValueError("Invalid artifact path")
-    return sid, Path(target_real)
+    return sid, target_resolved
 
 
 def _scan_artifact_dir(
@@ -181,9 +185,10 @@ def _scan_artifact_dir(
         ):
             continue
         try:
-            if entry.resolve().parent != expected_parent:
+            resolved_entry = entry.resolve()
+            if not resolved_entry.is_relative_to(expected_parent) or resolved_entry.parent != expected_parent:
                 continue
-            st = entry.stat()
+            st = resolved_entry.stat()
         except OSError:
             continue
 
@@ -225,10 +230,14 @@ def list_artifacts(session_id: str, env: dict[str, str] | None = None) -> dict[s
     if scratch_dir.is_dir() and not scratch_dir.is_symlink():
         try:
             scratch_resolved = scratch_dir.resolve()
-            if scratch_resolved.parent == brain_resolved and scratch_resolved.name == "scratch":
+            if (
+                scratch_resolved.is_relative_to(brain_resolved)
+                and scratch_resolved.parent == brain_resolved
+                and scratch_resolved.name == "scratch"
+            ):
                 items.extend(_scan_artifact_dir(scratch_dir, scratch_resolved, "scratch/", "scratch"))
-        except OSError:
-            pass
+        except OSError as exc:
+            logger.debug("Skipping unreadable scratch dir %s: %s", scratch_dir, exc)
 
     items.sort(key=lambda x: (-float(x.get("mtime") or 0), x["name"]))
     return {"sessionId": sid, "artifacts": items}

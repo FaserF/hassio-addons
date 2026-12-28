@@ -212,8 +212,52 @@ async def websocket_endpoint(ws: WebSocket) -> None:
             elif action == "cancel" and acp.connected and acp.active_session_id:
                 await (acp.cancel_turn() if hasattr(acp, "cancel_turn") else acp.cancel())
     except WebSocketDisconnect:
-        pass
+        logger.debug("WS client disconnected")
     except Exception as exc:
         logger.debug("WS client error: %s", exc)
     finally:
         clients.discard(ws)
+
+
+_DESTRUCTIVE_KEYWORDS = (
+    "rm -rf",
+    "git push --force",
+    "git reset --hard",
+    "drop table",
+    "mkfs",
+    "dd if=",
+    "docker system prune",
+    "shutdown",
+    "reboot",
+    "fabian-pc",
+    "gaming-pc",
+)
+
+
+def _is_destructive_text(text: str) -> bool:
+    lower = (text or "").lower()
+    return any(kw in lower for kw in _DESTRUCTIVE_KEYWORDS)
+
+
+def _collect_pending_permissions(acp: Any) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    if hasattr(acp, "list_pending_permissions"):
+        for raw in acp.list_pending_permissions():
+            summary = str(raw.get("title") or raw.get("summary") or raw.get("toolCall") or raw.get("params") or "")
+            items.append({**raw, "summary": summary[:800], "destructive": _is_destructive_text(summary)})
+    awaiting = getattr(acp, "_awaiting_input_sessions", set()) or set()
+    seen_sids = {str(x.get("session_id") or "") for x in items}
+    for sid in sorted(awaiting):
+        if str(sid) not in seen_sids:
+            items.append(
+                {
+                    "request_id": f"ask_{str(sid)[:12]}",
+                    "session_id": str(sid),
+                    "tool_name": "ask_question",
+                    "summary": "Session awaiting user reply",
+                    "options": [],
+                    "kind": "question",
+                    "destructive": False,
+                }
+            )
+    return items

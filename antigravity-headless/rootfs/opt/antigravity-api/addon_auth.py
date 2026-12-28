@@ -386,9 +386,13 @@ class SupervisorOidcAutoConfigurator:
         }
         path = Path(cache_file)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(creds, indent=2), encoding="utf-8")
+        raw_payload = json.dumps(creds, indent=2)
         if os.name != "nt":
-            path.chmod(0o600)
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.write(raw_payload)
+        else:
+            path.write_text(raw_payload, encoding="utf-8")
         return creds
 
     @staticmethod

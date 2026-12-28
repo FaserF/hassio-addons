@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import datetime as dt
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -26,11 +25,22 @@ def _safe_component_dir(config_dir: Path, domain: str) -> Path:
     """Resolve the component directory for a domain, strictly inside config_dir."""
     if not DOMAIN_RE.match(domain or ""):
         raise ValueError("Invalid domain")
-    base_real = os.path.realpath(config_dir)
-    comp_real = os.path.realpath(config_dir / "custom_components" / domain)
-    if not comp_real.startswith(base_real + os.sep):
+    base_resolved = config_dir.resolve()
+    comp_resolved = (base_resolved / "custom_components" / domain).resolve()
+    if not comp_resolved.is_relative_to(base_resolved):
         raise ValueError("Invalid domain path")
-    return Path(comp_real)
+    return comp_resolved
+
+
+def _safe_backup_dir(backup_root: Path, domain: str) -> Path:
+    """Resolve the backup directory for a domain, strictly inside backup_root."""
+    if not DOMAIN_RE.match(domain or ""):
+        raise ValueError("Invalid domain")
+    base_resolved = backup_root.resolve()
+    dst_resolved = (base_resolved / domain).resolve()
+    if not dst_resolved.is_relative_to(base_resolved):
+        raise ValueError("Invalid backup path")
+    return dst_resolved
 
 
 class DeployLock:
@@ -99,8 +109,8 @@ class DeployLock:
 
 def backup_integration(config_dir: Path, domain: str, backup_root: Path = BACKUP_ROOT) -> bool:
     """Snapshot existing custom_components/<domain> before overwriting."""
-    src = config_dir / "custom_components" / domain
-    dst = backup_root / domain
+    src = _safe_component_dir(config_dir, domain)
+    dst = _safe_backup_dir(backup_root, domain)
     if dst.exists():
         shutil.rmtree(dst)
     if not src.is_dir():
@@ -112,8 +122,8 @@ def backup_integration(config_dir: Path, domain: str, backup_root: Path = BACKUP
 
 def rollback_integration(config_dir: Path, domain: str, backup_root: Path = BACKUP_ROOT) -> dict[str, Any]:
     """Restore previous custom_components/<domain> snapshot, or remove failed new install."""
-    src = backup_root / domain
-    dst = config_dir / "custom_components" / domain
+    src = _safe_backup_dir(backup_root, domain)
+    dst = _safe_component_dir(config_dir, domain)
     if src.is_dir():
         if dst.exists():
             shutil.rmtree(dst)
@@ -176,7 +186,7 @@ def _read_config_entries_for_domain(config_dir: Path, domain: str) -> list[dict[
 
 
 def _check_panel_bundles(config_dir: Path, domain: str) -> list[dict[str, Any]]:
-    comp_dir = config_dir / "custom_components" / domain
+    comp_dir = _safe_component_dir(config_dir, domain)
     results: list[dict[str, Any]] = []
     for candidate in sorted(comp_dir.rglob("*.js")) if comp_dir.is_dir() else []:
         rel = candidate.relative_to(comp_dir).as_posix()

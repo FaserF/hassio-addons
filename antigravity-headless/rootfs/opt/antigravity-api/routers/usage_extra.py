@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from typing import Any
 
 import aiohttp
@@ -10,6 +11,7 @@ from cli_history import list_sessions
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
+logger = logging.getLogger("antigravity.routers.usage_extra")
 extra_router = APIRouter()
 
 
@@ -39,7 +41,8 @@ async def usage_sessions_migrate(request: Request) -> JSONResponse:
             data = await resp.json(content_type=None)
             return JSONResponse(data if isinstance(data, dict) else {"ok": resp.status < 400}, status_code=resp.status)
     except Exception as exc:
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=502)
+        logger.warning("Usage session migration failed: %s", exc)
+        return JSONResponse({"ok": False, "error": "migration_failed"}, status_code=502)
 
 
 @extra_router.get("/heatmap")

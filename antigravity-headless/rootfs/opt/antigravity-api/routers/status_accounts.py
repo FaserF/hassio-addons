@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,7 @@ from quota_service import (
     switch_active_account,
 )
 
+logger = logging.getLogger("antigravity.routers.status_accounts")
 router = APIRouter(tags=["status"])
 
 
@@ -130,7 +132,8 @@ async def api_set_account_pin(request: Request) -> JSONResponse:
     try:
         policy = await asyncio.to_thread(save_account_policy, pref, mode)
     except ValueError as exc:
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        logger.warning("Account pin update rejected: %s", exc)
+        return JSONResponse({"ok": False, "error": "invalid_account_policy"}, status_code=400)
     payload: dict[str, Any] = {"ok": True, "policy": policy}
     if switch_now and pref:
         sw = await asyncio.to_thread(switch_active_account, pref)
@@ -200,7 +203,8 @@ async def api_set_account_alias(request: Request) -> JSONResponse:
             res = await asyncio.to_thread(agy_auth_client.set_alias, query, str(alias).strip())
         return JSONResponse({"ok": True, **res})
     except Exception as exc:
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        logger.warning("Account alias update failed: %s", exc)
+        return JSONResponse({"ok": False, "error": "alias_update_failed"}, status_code=400)
 
 
 @router.post("/api/accounts/clean")
@@ -218,7 +222,8 @@ async def api_clean_accounts(request: Request) -> JSONResponse:
         res = await asyncio.to_thread(agy_auth_client.clean, dry_run=dry_run)
         return JSONResponse({"ok": True, **res})
     except Exception as exc:
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        logger.warning("Account cleanup failed: %s", exc)
+        return JSONResponse({"ok": False, "error": "account_cleanup_failed"}, status_code=400)
 
 
 @router.post("/api/accounts/export")
@@ -245,7 +250,8 @@ async def api_export_accounts(request: Request) -> JSONResponse:
         )
         return JSONResponse({"ok": True, "warning": "Exported credentials are plaintext; delete after use.", **res})
     except Exception as exc:
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        logger.warning("Account export failed: %s", exc)
+        return JSONResponse({"ok": False, "error": "account_export_failed"}, status_code=400)
 
 
 @router.post("/accounts/logout")

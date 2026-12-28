@@ -110,8 +110,13 @@ def fetch_agx_model_ids(agx_url: str, api_key: str, timeout: float = 5.0) -> lis
 def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    tmp.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    os.chmod(tmp, 0o600)
+    raw = json.dumps(payload, indent=2) + "\n"
+    if os.name != "nt":
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(raw)
+    else:
+        tmp.write_text(raw, encoding="utf-8")
     os.replace(tmp, path)
 
 
@@ -218,8 +223,12 @@ def _write_runtime_copy(
     runtime_dir.mkdir(parents=True, exist_ok=True)
     os.chmod(runtime_dir, 0o700)
     tmp = runtime_dir / f"models.json.{os.getpid()}.tmp"
-    tmp.write_text(resolved, encoding="utf-8")
-    os.chmod(tmp, 0o600)
+    if os.name != "nt":
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(resolved)
+    else:
+        tmp.write_text(resolved, encoding="utf-8")
     os.replace(tmp, runtime_dir / "models.json")
     for extra in ("agent-models.json", ".credentials-key", "provider-status.json"):
         src = config_dir / extra
