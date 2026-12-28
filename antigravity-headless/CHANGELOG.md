@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.6.5 (2026-12-28)
+
+### ✨ New Features
+
+- **scrum:** Install faserf-scrum-core in standalone image and allow postgres option ([82dcdca3d](https://github.com/FaserF/hassio-addons/commit/82dcdca3d))
+- **scrum:** Add Jules worktree-to-Draft-PR pipeline and isolated sandbox runner ([d01b5cd4c](https://github.com/FaserF/hassio-addons/commit/d01b5cd4c))
+- **scrum:** Add idea inbox, triage, activity log, permission, and followup APIs ([471f4fc19](https://github.com/FaserF/hassio-addons/commit/471f4fc19))
+- **scrum:** Support external postgres DSN and install faserf-scrum-core ([f3eb344d6](https://github.com/FaserF/hassio-addons/commit/f3eb344d6))
+- **scrum:** Switch Paseo client to MCP /_internal/mcp/agents with stall escalation ([81ca8aaa3](https://github.com/FaserF/hassio-addons/commit/81ca8aaa3))
+- **antigravity-headless:** Recognize gitguardian security alerts in scrum intake ([cce951513](https://github.com/FaserF/hassio-addons/commit/cce951513))
+
+### 🐛 Bug Fixes
+
+- **scrum:** Redact sk- API keys before external GitHub sync ([86c25337c](https://github.com/FaserF/hassio-addons/commit/86c25337c))
+- **scrum:** Resolve Paseo provider/model via list_models and fallback to kilo-acp ([4fb0db996](https://github.com/FaserF/hassio-addons/commit/4fb0db996))
+- **scrum:** Speed repo discovery, guard alert leaks, and harden gh sync/routing ([cffd6b0ef](https://github.com/FaserF/hassio-addons/commit/cffd6b0ef))
+- **security:** Remediate CodeQL alerts ([10e7d84f9](https://github.com/FaserF/hassio-addons/commit/10e7d84f9))
+- **antigravity-headless:** Fix cron PATH, proxy URL expansion, stale git locks, SQLite busy timeout, ACP exit code, and OIDC HTTPS check ([d073fa404](https://github.com/FaserF/hassio-addons/commit/d073fa404))
+
+### 📌 Release Note
+- Unified Dev Command Center: Paseo MCP client w/ model resolution & kilo-acp fallback, Postgres faserf_scrum + offline outbox, Idea Inbox/Triage APIs, Jules worktree-to-Draft-PR pipeline, isolated sandbox runner, sk- API key redaction
+
 ## 1.6.4 (2026-12-28)
 
 > [!CAUTION]
