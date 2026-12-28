@@ -125,7 +125,9 @@ def run_worktree_checks(worktree_path: str | Path, *, timeout_s: int = 180) -> d
         if shutil.which("ruff"):
             r = _run(["ruff", "check", "."], wt, timeout=min(60, timeout_s))
             checks.append({"name": "ruff", "ok": r.returncode == 0, "tail": (r.stdout + r.stderr)[-600:]})
-        py_test = "/opt/ha-dev-venv/bin/pytest" if Path("/opt/ha-dev-venv/bin/pytest").exists() else shutil.which("pytest")
+        py_test = (
+            "/opt/ha-dev-venv/bin/pytest" if Path("/opt/ha-dev-venv/bin/pytest").exists() else shutil.which("pytest")
+        )
         if py_test and (wt / "tests").is_dir():
             r = _run([py_test, "-q", "--maxfail=3"], wt, timeout=timeout_s)
             checks.append({"name": "pytest", "ok": r.returncode == 0, "tail": (r.stdout + r.stderr)[-800:]})

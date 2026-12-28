@@ -84,7 +84,11 @@ async def promote_task(request: Request, task_id: str) -> JSONResponse:
         patch["repo_path"] = str(body["repo_path"]).strip()
     updated = store.upsert_task(patch)
     store.add_comment(
-        task_id, f"Promoted from `{task.get('status')}` to `{target}`.", author="user", visibility="internal", kind="promotion"
+        task_id,
+        f"Promoted from `{task.get('status')}` to `{target}`.",
+        author="user",
+        visibility="internal",
+        kind="promotion",
     )
     dispatched: dict[str, Any] | None = None
     if bool((body or {}).get("auto_dispatch")) and orch is not None:
@@ -113,10 +117,14 @@ async def triage_task(request: Request, task_id: str) -> JSONResponse:
     elif action in ("duplicate", "decline"):
         updated = store.upsert_task({"task_id": task_id, "status": "done", "progress_summary": f"Triaged: {action}"})
     elif action == "snooze":
-        updated = store.upsert_task({"task_id": task_id, "status": "backlog", "progress_summary": "Snoozed from triage"})
+        updated = store.upsert_task(
+            {"task_id": task_id, "status": "backlog", "progress_summary": "Snoozed from triage"}
+        )
     else:
         return JSONResponse({"ok": False, "error": f"invalid_action:{action}"}, status_code=400)
-    store.add_comment(task_id, f"Triaged as `{action}`. {note}".strip(), author="triage", visibility="internal", kind="triage")
+    store.add_comment(
+        task_id, f"Triaged as `{action}`. {note}".strip(), author="triage", visibility="internal", kind="triage"
+    )
     if orch is not None:
         await orch.broadcast_state()
     return JSONResponse({"ok": True, "task": store.get_task(task_id) or updated})
@@ -130,7 +138,9 @@ async def list_permissions(request: Request) -> JSONResponse:
     if not paseo_url:
         return JSONResponse({"ok": True, "permissions": []})
     raw_perms = await list_paseo_permissions(request.app.state.http_client, paseo_url, paseo_key)
-    by_sid = {str(t.get("paseo_session_id") or ""): t for t in store.list_tasks(status="running") if t.get("paseo_session_id")}
+    by_sid = {
+        str(t.get("paseo_session_id") or ""): t for t in store.list_tasks(status="running") if t.get("paseo_session_id")
+    }
     enriched = []
     for p in raw_perms:
         aid = str(p.get("agentId") or p.get("agent_id") or "")
@@ -152,8 +162,25 @@ async def task_activity(request: Request, task_id: str) -> JSONResponse:
         hc = request.app.state.http_client
         act = await get_paseo_activity(hc, paseo_url, paseo_key, sid, limit=40)
         perms = await list_paseo_permissions(hc, paseo_url, paseo_key, agent_id=sid)
-        return JSONResponse({"ok": True, "executor": "paseo", "session_id": sid, "activity": act.get("data"), "permissions": perms, "error": act.get("error", "")})
-    return JSONResponse({"ok": True, "executor": task.get("resolved_executor") or "agy", "session_id": task.get("session_id") or "", "activity": task.get("comments") or [], "permissions": []})
+        return JSONResponse(
+            {
+                "ok": True,
+                "executor": "paseo",
+                "session_id": sid,
+                "activity": act.get("data"),
+                "permissions": perms,
+                "error": act.get("error", ""),
+            }
+        )
+    return JSONResponse(
+        {
+            "ok": True,
+            "executor": task.get("resolved_executor") or "agy",
+            "session_id": task.get("session_id") or "",
+            "activity": task.get("comments") or [],
+            "permissions": [],
+        }
+    )
 
 
 @router.post("/api/scrum/tasks/{task_id}/permission")
@@ -177,7 +204,13 @@ async def respond_task_permission(request: Request, task_id: str) -> JSONRespons
     res = await respond_paseo_permission(
         request.app.state.http_client, paseo_url, paseo_key, sid, req_id, allow=allow, message=message
     )
-    store.add_comment(task_id, f"Permission `{req_id}` {'approved' if allow else 'denied'} by user.", author="user", visibility="internal", kind="permission")
+    store.add_comment(
+        task_id,
+        f"Permission `{req_id}` {'approved' if allow else 'denied'} by user.",
+        author="user",
+        visibility="internal",
+        kind="permission",
+    )
     return JSONResponse(res)
 
 
@@ -200,12 +233,20 @@ async def send_task_followup(request: Request, task_id: str) -> JSONResponse:
     if task.get("resolved_executor") == "paseo" and sid and paseo_url:
         res = await send_paseo_prompt(request.app.state.http_client, paseo_url, paseo_key, sid, prompt)
         if res.get("ok"):
-            store.add_comment(task_id, f"Follow-up sent to Paseo: {prompt[:400]}", author="user", visibility="internal", kind="followup")
+            store.add_comment(
+                task_id,
+                f"Follow-up sent to Paseo: {prompt[:400]}",
+                author="user",
+                visibility="internal",
+                kind="followup",
+            )
         return JSONResponse(res)
     acp = request.app.state.acp_client
     if acp.active_session_id and acp.active_session_id == task.get("session_id"):
         res = await acp.send_prompt(prompt)
-        store.add_comment(task_id, f"Follow-up sent to AGY: {prompt[:400]}", author="user", visibility="internal", kind="followup")
+        store.add_comment(
+            task_id, f"Follow-up sent to AGY: {prompt[:400]}", author="user", visibility="internal", kind="followup"
+        )
         return JSONResponse({"ok": True, "queued": res})
     return JSONResponse({"ok": False, "error": "no_active_agent_session"}, status_code=409)
 

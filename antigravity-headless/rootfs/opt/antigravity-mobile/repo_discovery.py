@@ -197,6 +197,4 @@ async def discover_repos(
     force_refresh: bool = False,
 ) -> list[dict[str, Any]]:
     """Async wrapper for repository discovery."""
-    return await asyncio.to_thread(
-        discover_repos_sync, roots, custom_repos, fast=fast, force_refresh=force_refresh
-    )
+    return await asyncio.to_thread(discover_repos_sync, roots, custom_repos, fast=fast, force_refresh=force_refresh)

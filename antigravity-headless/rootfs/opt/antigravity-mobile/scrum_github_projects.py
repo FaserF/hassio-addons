@@ -182,7 +182,9 @@ class ScrumGitHubProjectsSync:
         l_res = await self._graphql(token, q_list, {"login": resolved_owner})
         u_node = (l_res.get("data") or {}).get("user") or {}
         if not u_node and not _is_scope_error(l_res.get("errors") or ""):
-            o_res = await self._graphql(token, q_list.replace("user(login:", "organization(login:"), {"login": resolved_owner})
+            o_res = await self._graphql(
+                token, q_list.replace("user(login:", "organization(login:"), {"login": resolved_owner}
+            )
             org_node = (o_res.get("data") or {}).get("organization") or {}
             if org_node:
                 u_node, l_res = org_node, o_res
@@ -348,9 +350,17 @@ class ScrumGitHubProjectsSync:
             if task.get("pr_url"):
                 body_lines.append(f"\nPR: {task['pr_url']}")
             res = await self._graphql(
-                token, mut, {"p": meta["id"], "t": f"[{task.get('priority', 'P2')}] {task.get('title', 'Task')}", "b": "\n".join(body_lines)}
+                token,
+                mut,
+                {
+                    "p": meta["id"],
+                    "t": f"[{task.get('priority', 'P2')}] {task.get('title', 'Task')}",
+                    "b": "\n".join(body_lines),
+                },
             )
-            item_id = str((((res.get("data") or {}).get("addProjectV2DraftIssue") or {}).get("projectItem") or {}).get("id") or "")
+            item_id = str(
+                (((res.get("data") or {}).get("addProjectV2DraftIssue") or {}).get("projectItem") or {}).get("id") or ""
+            )
             if not item_id:
                 return False
 
@@ -363,11 +373,17 @@ class ScrumGitHubProjectsSync:
             finfo = fields.get(fname)
             if target and isinstance(finfo, dict) and finfo.get("id"):
                 opt_id = next(
-                    (str(o["id"]) for o in (finfo.get("options") or []) if str(o.get("name") or "").lower() == target.lower()),
+                    (
+                        str(o["id"])
+                        for o in (finfo.get("options") or [])
+                        if str(o.get("name") or "").lower() == target.lower()
+                    ),
                     None,
                 )
                 if opt_id:
-                    await self._graphql(token, set_select_mut, {"p": meta["id"], "i": item_id, "f": finfo["id"], "v": opt_id})
+                    await self._graphql(
+                        token, set_select_mut, {"p": meta["id"], "i": item_id, "f": finfo["id"], "v": opt_id}
+                    )
         for fname, fval in (
             ("Scrum ID", tid),
             ("Node", str(task.get("target_node") or "")),

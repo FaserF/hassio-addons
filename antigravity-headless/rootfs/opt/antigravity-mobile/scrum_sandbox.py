@@ -68,11 +68,26 @@ def _verify_ha_integration(repo: Path, started: float) -> dict[str, Any]:
         try:
             data = json.loads(mf.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
-            return {"target": "ha_dev", "status": "failed", "duration_s": round(time.time() - started, 2), "log_tail": f"Invalid manifest {mf.name}: {exc}"}
+            return {
+                "target": "ha_dev",
+                "status": "failed",
+                "duration_s": round(time.time() - started, 2),
+                "log_tail": f"Invalid manifest {mf.name}: {exc}",
+            }
         if not data.get("domain") or not data.get("name"):
-            return {"target": "ha_dev", "status": "failed", "duration_s": round(time.time() - started, 2), "log_tail": f"Missing domain/name in {mf.name}"}
+            return {
+                "target": "ha_dev",
+                "status": "failed",
+                "duration_s": round(time.time() - started, 2),
+                "log_tail": f"Missing domain/name in {mf.name}",
+            }
     if not HA_DEV_BIN.exists():
-        return {"target": "ha_dev", "status": "skipped", "duration_s": round(time.time() - started, 2), "log_tail": "ha_dev_unavailable: manifests validated"}
+        return {
+            "target": "ha_dev",
+            "status": "skipped",
+            "duration_s": round(time.time() - started, 2),
+            "log_tail": "ha_dev_unavailable: manifests validated",
+        }
     res = _run([str(HA_DEV_BIN), "check-config"], timeout=90)
     ok = res.returncode == 0
     return {
@@ -86,10 +101,20 @@ def _verify_ha_integration(repo: Path, started: float) -> dict[str, Any]:
 
 def _verify_docker_ephemeral(repo: Path, task_id: str, started: float, timeout_s: int) -> dict[str, Any]:
     if not shutil.which("docker"):
-        return {"target": "docker", "status": "skipped", "duration_s": round(time.time() - started, 2), "log_tail": "docker_cli_unavailable"}
+        return {
+            "target": "docker",
+            "status": "skipped",
+            "duration_s": round(time.time() - started, 2),
+            "log_tail": "docker_cli_unavailable",
+        }
     info = _run(["docker", "info"], timeout=8)
     if info.returncode != 0:
-        return {"target": "docker", "status": "skipped", "duration_s": round(time.time() - started, 2), "log_tail": "docker_daemon_offline"}
+        return {
+            "target": "docker",
+            "status": "skipped",
+            "duration_s": round(time.time() - started, 2),
+            "log_tail": "docker_daemon_offline",
+        }
     slug = _slug(task_id)
     img = f"agy-sbx-{slug}:tmp"
     cname = f"agy-sbx-{slug}"
@@ -99,11 +124,21 @@ def _verify_docker_ephemeral(repo: Path, task_id: str, started: float, timeout_s
         bld = _run(["docker", "build", "-q", "-t", img, "."], cwd=repo, timeout=min(timeout_s, 180))
         if bld.returncode != 0:
             logs_tail = (bld.stdout + bld.stderr)[-800:]
-            return {"target": "docker", "status": "failed", "duration_s": round(time.time() - started, 2), "log_tail": logs_tail}
+            return {
+                "target": "docker",
+                "status": "failed",
+                "duration_s": round(time.time() - started, 2),
+                "log_tail": logs_tail,
+            }
         run = _run(["docker", "run", "-d", "--rm", "-P", "--name", cname, img], timeout=20)
         if run.returncode != 0:
             logs_tail = (run.stdout + run.stderr)[-800:]
-            return {"target": "docker", "status": "failed", "duration_s": round(time.time() - started, 2), "log_tail": logs_tail}
+            return {
+                "target": "docker",
+                "status": "failed",
+                "duration_s": round(time.time() - started, 2),
+                "log_tail": logs_tail,
+            }
         time.sleep(2.0)
         insp = _run(["docker", "inspect", "-f", "{{.State.Running}}", cname], timeout=10)
         running = insp.stdout.strip() == "true"
@@ -130,13 +165,28 @@ def _verify_docker_ephemeral(repo: Path, task_id: str, started: float, timeout_s
 def _verify_android(started: float) -> dict[str, Any]:
     adb = shutil.which("adb")
     if not adb:
-        return {"target": "android", "status": "skipped", "duration_s": round(time.time() - started, 2), "log_tail": "avd_offline: adb_unavailable"}
+        return {
+            "target": "android",
+            "status": "skipped",
+            "duration_s": round(time.time() - started, 2),
+            "log_tail": "avd_offline: adb_unavailable",
+        }
     devs = _run([adb, "devices"], timeout=8)
     online = [ln for ln in devs.stdout.splitlines()[1:] if "\tdevice" in ln]
     if not online:
         hint = "stack_present" if ANDROID_STACK_DIR.exists() else "no_stack"
-        return {"target": "android", "status": "skipped", "duration_s": round(time.time() - started, 2), "log_tail": f"avd_offline ({hint})"}
-    return {"target": "android", "status": "passed", "duration_s": round(time.time() - started, 2), "log_tail": f"online_devices={len(online)}"}
+        return {
+            "target": "android",
+            "status": "skipped",
+            "duration_s": round(time.time() - started, 2),
+            "log_tail": f"avd_offline ({hint})",
+        }
+    return {
+        "target": "android",
+        "status": "passed",
+        "duration_s": round(time.time() - started, 2),
+        "log_tail": f"online_devices={len(online)}",
+    }
 
 
 async def run_sandbox_verification(

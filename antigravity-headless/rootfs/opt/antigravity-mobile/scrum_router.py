@@ -217,4 +217,3 @@ async def forward_task_to_peer(
     except Exception as exc:  # noqa: BLE001
         logger.debug("Peer forwarding to %s skipped: %s", target_node, exc)
     return None
-

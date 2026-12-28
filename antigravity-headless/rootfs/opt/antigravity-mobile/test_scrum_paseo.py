@@ -61,7 +61,10 @@ def test_parse_sse_and_select_provider() -> None:
     assert select_paseo_provider({"title": "Fix ruff lint", "prompt": "format"}) == ("opencode", "build")
     assert select_paseo_provider({"title": "Debug crash error", "prompt": "trace"}) == ("kilo-acp", "debug")
     assert select_paseo_provider({"title": "Refactor module", "prompt": "multi-file"}) == ("kilo-acp", "code")
-    assert select_paseo_provider({"title": "x", "paseo_provider": "kilo-acp", "paseo_mode": "plan"}) == ("kilo-acp", "plan")
+    assert select_paseo_provider({"title": "x", "paseo_provider": "kilo-acp", "paseo_mode": "plan"}) == (
+        "kilo-acp",
+        "plan",
+    )
     assert next_escalation_target("opencode", 1) == "kilo-acp"
     assert next_escalation_target("opencode", 2) == "agy"
     assert next_escalation_target("kilo-acp", 1) == "agy"
@@ -74,7 +77,16 @@ def test_dispatch_fallback_path_and_permission() -> None:
                 _FakeResp(404, '{"error":"not_found"}'),
                 _FakeResp(
                     200,
-                    _sse({"content": [{"type": "text", "text": 'models_count=1\n\n{"models":[{"id":"omniroute/coding-cascade","isDefault":true}]}'}]}),
+                    _sse(
+                        {
+                            "content": [
+                                {
+                                    "type": "text",
+                                    "text": 'models_count=1\n\n{"models":[{"id":"omniroute/coding-cascade","isDefault":true}]}',
+                                }
+                            ]
+                        }
+                    ),
                 ),
                 _FakeResp(200, _sse({"content": [{"type": "text", "text": '{"agentId":"ag_123"}'}]})),
                 _FakeResp(200, _sse({"content": [{"type": "text", "text": '{"status":"idle"}'}]})),
@@ -85,7 +97,12 @@ def test_dispatch_fallback_path_and_permission() -> None:
             http,  # type: ignore[arg-type]
             "http://paseo:6767",
             "secret",
-            {"task_id": "scr_1", "title": "Fix lint warning in CI", "prompt": "run ruff", "repo_full_name": "FaserF/demo"},
+            {
+                "task_id": "scr_1",
+                "title": "Fix lint warning in CI",
+                "prompt": "run ruff",
+                "repo_full_name": "FaserF/demo",
+            },
         )
         assert res == {
             "ok": True,
@@ -103,7 +120,12 @@ def test_dispatch_fallback_path_and_permission() -> None:
         assert st["ok"] is True and st["state"] == "idle"
 
         perm = await respond_paseo_permission(
-            http, "http://paseo:6767", "secret", "ag_123", "req_1", allow=True  # type: ignore[arg-type]
+            http,
+            "http://paseo:6767",
+            "secret",
+            "ag_123",
+            "req_1",
+            allow=True,  # type: ignore[arg-type]
         )
         assert perm["ok"] is True
         assert http.calls[4][2]["params"]["arguments"]["response"] == {"behavior": "allow"}

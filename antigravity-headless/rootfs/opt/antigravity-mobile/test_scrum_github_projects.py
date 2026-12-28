@@ -190,7 +190,12 @@ def test_scrum_github_sync_org_fallback_and_fingerprint(tmp_path: Path) -> None:
                     },
                 ),
             ]
-            + [_FakeResp(200, {"data": {"createProjectV2Field": {"projectV2Field": {"id": f"F_{i}", "name": f"N_{i}"}}}}) for i in range(4)]
+            + [
+                _FakeResp(
+                    200, {"data": {"createProjectV2Field": {"projectV2Field": {"id": f"F_{i}", "name": f"N_{i}"}}}}
+                )
+                for i in range(4)
+            ]
         )
         sync = ScrumGitHubProjectsSync(store, http)  # type: ignore[arg-type]
         sync._scope_ok = False

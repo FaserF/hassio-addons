@@ -284,7 +284,9 @@ class ScrumOrchestrator:
                     }
                 )
                 _sync_local_backlog(str(updated.get("repo_path") or ""), str(updated["task_id"]), "running")
-                self._add_handoff(updated, "dispatched_paseo", f"paseo:{prov}", f"Dispatched to Paseo/{prov}:{mode} ({reason}).")
+                self._add_handoff(
+                    updated, "dispatched_paseo", f"paseo:{prov}", f"Dispatched to Paseo/{prov}:{mode} ({reason})."
+                )
                 await self._sync_gh_safe(updated)
                 await self.broadcast_state()
                 return {

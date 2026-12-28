@@ -47,7 +47,11 @@ def test_worktree_lifecycle_and_safety_guards(tmp_path: Path) -> None:
         assert blocked["ok"] is False and "refusing_unsafe_branch" in blocked["error"]
 
         body = build_draft_pr_body(
-            {"task_id": "scr_ABC123", "resolved_executor": "paseo", "progress_summary": "token ghp_12345678901234567890"},
+            {
+                "task_id": "scr_ABC123",
+                "resolved_executor": "paseo",
+                "progress_summary": "token ghp_12345678901234567890",
+            },
             {"checks": [{"name": "ruff", "ok": True}]},
             {"target": "ha_dev", "status": "passed", "duration_s": 1.2, "log_tail": "ok"},
         )

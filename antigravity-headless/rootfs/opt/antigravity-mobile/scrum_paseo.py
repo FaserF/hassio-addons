@@ -33,7 +33,9 @@ async def resolve_paseo_provider_model(
         return _MODEL_CACHE[cache_key]
     res = await paseo_mcp_call(http_client, paseo_url, paseo_api_key, "list_models", {"provider": prov}, timeout=12)
     models = (res.get("data") or {}).get("models", []) if res.get("ok") and isinstance(res.get("data"), dict) else []
-    model_id = next((str(m.get("id")) for m in models if isinstance(m, dict) and m.get("isDefault") and m.get("id")), "")
+    model_id = next(
+        (str(m.get("id")) for m in models if isinstance(m, dict) and m.get("isDefault") and m.get("id")), ""
+    )
     if not model_id:
         model_id = next(
             (str(m.get("id")) for m in models if isinstance(m, dict) and "omniroute" in str(m.get("id") or "")), ""
@@ -217,12 +219,7 @@ async def dispatch_to_paseo(
     data = res.get("data")
     sid = ""
     if isinstance(data, dict):
-        sid = str(
-            data.get("agentId")
-            or data.get("id")
-            or (data.get("agent") or {}).get("id")
-            or ""
-        )
+        sid = str(data.get("agentId") or data.get("id") or (data.get("agent") or {}).get("id") or "")
     return {"ok": True, "session_id": sid, "provider": resolved_provider, "mode": mode}
 
 
@@ -309,7 +306,11 @@ async def list_paseo_permissions(
     if not res.get("ok"):
         return []
     data = res.get("data")
-    items = data.get("permissions") or data.get("requests") or [] if isinstance(data, dict) else (data if isinstance(data, list) else [])
+    items = (
+        data.get("permissions") or data.get("requests") or []
+        if isinstance(data, dict)
+        else (data if isinstance(data, list) else [])
+    )
     if not agent_id:
         return [i for i in items if isinstance(i, dict)]
     return [i for i in items if isinstance(i, dict) and str(i.get("agentId") or i.get("agent_id") or "") == agent_id]
@@ -388,7 +389,9 @@ async def poll_running_paseo_tasks(
                     upd, f"escalated_to_{nxt}", "router", f"Paseo {state} ({err}); escalating to {nxt}."
                 )
             else:
-                upd = orchestrator.store.upsert_task({"task_id": task["task_id"], "status": "failed", "error_summary": err})
+                upd = orchestrator.store.upsert_task(
+                    {"task_id": task["task_id"], "status": "failed", "error_summary": err}
+                )
                 orchestrator._add_handoff(upd, "failed", "paseo", f"Paseo agent {sid} ended: {err}", blockers=err[:200])
             await orchestrator._sync_gh_safe(upd)
             changed = True

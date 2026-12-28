@@ -141,6 +141,7 @@ repo_template_url: https://github.com/FaserF/repo-template.git
 scrum_auto_intake_github: false
 scrum_fleet_routing: true
 scrum_paseo_routing: true
+scrum_pg_dsn: ''
 scrum_quotanap_gate: true
 ssh_config_source_dir: ''
 ssh_map_keys: false
