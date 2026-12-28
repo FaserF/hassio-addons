@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 (2026-12-28)
+
+### 🐛 Bug Fixes
+
+- **cevlon:** Provision and mirror .api_token to /share/cevlon and export ADDON_API_TOKEN ([7e8936286](https://github.com/FaserF/hassio-addons/commit/7e8936286))
+- **cevlon:** Symlink /opt/cevlon-launcher/bin/Cevlon, hub-only fallback & disable noVNC default ([829796060](https://github.com/FaserF/hassio-addons/commit/829796060))
+
 ## 0.1.1 (2026-12-27)
 
 ### 🐛 Bug Fixes
