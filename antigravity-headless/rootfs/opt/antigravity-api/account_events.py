@@ -31,6 +31,11 @@ _ALLOWED_KEYS = (
     "reason",
     "source",
     "resumed_chats_count",
+    "resumed_session_ids",
+    "compacted_session_ids",
+    "failed_session_ids",
+    "resume_error",
+    "appeal_url",
 )
 _TOS_BAD = frozenset(
     {
@@ -84,6 +89,25 @@ def _sanitize_event(raw: dict[str, Any]) -> dict[str, Any]:
     out.setdefault("iso", datetime.fromtimestamp(ts, UTC).isoformat().replace("+00:00", "Z"))
     out.setdefault("event_id", uuid.uuid4().hex[:16])
     out.setdefault("source", "local")
+    for list_key in ("resumed_session_ids", "compacted_session_ids", "failed_session_ids"):
+        if list_key in out:
+            raw_list = out[list_key]
+            if isinstance(raw_list, list):
+                out[list_key] = [str(x).strip()[:64] for x in raw_list if str(x).strip()][:10]
+            else:
+                out.pop(list_key, None)
+    if "appeal_url" in out:
+        url = str(out["appeal_url"]).strip()
+        if url.startswith("https://"):
+            out["appeal_url"] = url[:512]
+        else:
+            out.pop("appeal_url", None)
+    if "resume_error" in out:
+        err = str(out["resume_error"]).strip()
+        if err:
+            out["resume_error"] = err[:160]
+        else:
+            out.pop("resume_error", None)
     return out
 
 
@@ -121,6 +145,11 @@ def record_account_event(
     ts: float | None = None,
     event_id: str | None = None,
     resumed_chats_count: int | None = None,
+    resumed_session_ids: list[str] | None = None,
+    compacted_session_ids: list[str] | None = None,
+    failed_session_ids: list[str] | None = None,
+    resume_error: str | None = None,
+    appeal_url: str | None = None,
 ) -> dict[str, Any]:
     """Append an account switch or auth event to the bounded local ring log."""
     node = node_id or os.environ.get("AGY_NODE") or os.environ.get("HOSTNAME") or "local"
@@ -138,6 +167,11 @@ def record_account_event(
             "reason": reason,
             "source": source,
             "resumed_chats_count": resumed_chats_count,
+            "resumed_session_ids": resumed_session_ids,
+            "compacted_session_ids": compacted_session_ids,
+            "failed_session_ids": failed_session_ids,
+            "resume_error": resume_error,
+            "appeal_url": appeal_url,
         }
     )
     with _LOCK:

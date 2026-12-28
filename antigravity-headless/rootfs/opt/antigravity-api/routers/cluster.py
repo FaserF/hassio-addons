@@ -74,7 +74,12 @@ async def cluster_select() -> dict[str, Any]:
 @router.post("/cluster/rebalance")
 @router.post("/api/cluster/rebalance")
 async def cluster_rebalance(request: Request) -> dict[str, Any]:
-    from routers.status import _get_remote_name, _restart_remote_control_with_name, record_local_switch
+    from agy_watchdog import is_auto_resume_enabled
+    from config import CLI_DATA_DIR
+    from remote_control_manager import restart_and_verify_remote_control
+    from switch_resume import execute_switch_with_resume
+
+    from routers.status import _get_remote_name, _schedule_quota_refresh, record_local_switch
 
     state = await asyncio.to_thread(get_cached_accounts_snapshot)
     cur = state.get("active_account")
@@ -87,21 +92,50 @@ async def cluster_rebalance(request: Request) -> dict[str, Any]:
     target = selection.get("recommended")
     if not target or (cur and str(target).lower() == str(cur).lower()):
         return {"ok": True, "switched": False, "active_account": cur, **selection}
-    sw = await asyncio.to_thread(switch_active_account, str(target))
-    if sw.get("ok"):
-        record_local_switch(cur, str(target), str(selection.get("decision_reason") or "rebalance"), "switched")
-        acp = request.app.state.acp_client
-        if getattr(acp, "connected", False):
-            await acp.restart()
-        await asyncio.to_thread(_restart_remote_control_with_name, _get_remote_name(), True)
+    auto_resume = await asyncio.to_thread(is_auto_resume_enabled)
+    reason = str(selection.get("decision_reason") or "rebalance")
+    sw, rc, resumed_ids = await execute_switch_with_resume(
+        from_email=cur,
+        target_email=str(target),
+        reason=reason,
+        acp_client=request.app.state.acp_client,
+        cli_data_dir=CLI_DATA_DIR,
+        switch_fn=switch_active_account,
+        restart_rc_fn=lambda em: restart_and_verify_remote_control(
+            _get_remote_name(), stop_first=True, expected_email=em
+        ),
+        record_switch_fn=record_local_switch,
+        auto_resume=auto_resume,
+    )
+    if sw.get("ok") and not sw.get("skipped"):
+        _schedule_quota_refresh()
         refreshed = await asyncio.to_thread(get_cached_accounts_snapshot)
         broadcast = getattr(request.app.state, "broadcast", None)
         if callable(broadcast):
             await broadcast({"type": "accounts_quota", "data": refreshed})
+            await broadcast(
+                {
+                    "type": "account_switched",
+                    "from": cur,
+                    "to": str(target),
+                    "reason": reason,
+                    "resumed_chats_count": len(resumed_ids),
+                    "resumed_session_ids": resumed_ids,
+                    "compacted_session_ids": list(sw.get("compacted_session_ids") or []),
+                    "compact_fallback": bool(sw.get("compact_fallback", False)),
+                    "failed_session_ids": list(sw.get("failed_session_ids") or []),
+                }
+            )
     return {
         "ok": bool(sw.get("ok")),
-        "switched": bool(sw.get("ok")),
-        "active_account": target if sw.get("ok") else cur,
+        "switched": bool(sw.get("ok") and not sw.get("skipped")),
+        "active_account": target if sw.get("ok") and not sw.get("skipped") else cur,
+        "remote_control": rc,
+        "resumed_chats_count": len(resumed_ids),
+        "resumed_session_ids": resumed_ids,
+        "compacted_session_ids": list(sw.get("compacted_session_ids") or []),
+        "compact_fallback": bool(sw.get("compact_fallback", False)),
+        "failed_session_ids": list(sw.get("failed_session_ids") or []),
         **selection,
     }
 

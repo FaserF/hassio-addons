@@ -15,7 +15,12 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from _agy_quota_probe.tiers import normalize_subscription_tier, parse_iso_ts
+from _agy_quota_probe.tiers import (
+    build_tos_appeal_url,
+    extract_google_url,
+    normalize_subscription_tier,
+    parse_iso_ts,
+)
 
 LOG = logging.getLogger("agy-status-server")
 
@@ -141,11 +146,39 @@ def probe_oauth_cloudcode(oauth_payload: dict[str, Any], cli_ver: str | None = N
                     first = tiers[0] if isinstance(tiers[0], dict) else {}
                     out["tos_healthy"] = False
                     out["tos_status"] = str(first.get("reasonCode") or "ineligible").lower()
+                    captured = extract_google_url(first) or extract_google_url(data)
+                    out["appeal_url"] = build_tos_appeal_url("", captured)
+                    detail = str(first.get("reasonMessage") or first.get("validationMessage") or "").strip()[:240]
+                    if detail:
+                        out["reason_detail"] = detail
                 break
         except urllib.error.HTTPError as exc:
+            body_text = ""
+            try:
+                body_text = exc.read(4096).decode("utf-8", errors="replace")
+            except OSError as read_exc:
+                LOG.debug("CloudCode HTTPError body read failed: %s", read_exc)
             if exc.code in (401, 403):
                 out["tos_healthy"] = False
                 out["tos_status"] = "verification_required" if exc.code == 403 else "auth_expired"
+                parsed_err: Any = None
+                if body_text.strip().startswith("{"):
+                    try:
+                        parsed_err = json.loads(body_text)
+                    except json.JSONDecodeError as je:
+                        LOG.debug("CloudCode HTTPError JSON parse skipped: %s", je)
+                if exc.code == 403:
+                    captured = extract_google_url(parsed_err) or extract_google_url(body_text)
+                    out["appeal_url"] = build_tos_appeal_url("", captured)
+                detail = ""
+                if isinstance(parsed_err, dict):
+                    err_obj = parsed_err.get("error")
+                    if isinstance(err_obj, dict):
+                        detail = str(err_obj.get("message") or "").strip()[:240]
+                if not detail and body_text.strip():
+                    detail = body_text.strip()[:240]
+                if detail:
+                    out["reason_detail"] = detail
                 break
         except Exception as exc:  # noqa: BLE001
             LOG.debug("CloudCode loadCodeAssist failed on %s: %s", base, exc)

@@ -14,6 +14,9 @@ from typing import Any
 LOG = logging.getLogger("agy-status-server")
 
 _SEMVER_RE = re.compile(r"\b(\d+\.\d+\.\d+(?:[-+._a-zA-Z0-9]*)?)\b")
+_GOOGLE_URL_RE = re.compile(r"https://(?:accounts\.google\.com|support\.google\.com)/[^\s\"'<>\\)]+")
+DEFAULT_TOS_APPEAL_URL = "https://support.google.com/accounts/contact/suspended"
+_URL_KEYS = ("validationUrl", "validation_url", "appealUrl", "appeal_url")
 
 _TOS_REASON_TOKENS = (
     "tos_violation",
@@ -140,18 +143,83 @@ def store_cached_tier(email: str, plan_tier: str, subscription: str, wk_usd: flo
         LOG.debug("Tier cache write failed: %s", exc)
 
 
+def extract_google_url(obj: Any) -> str | None:
+    """Extract validation/appeal or Google accounts/support URL from JSON payloads or raw text."""
+    if isinstance(obj, dict):
+        for key in _URL_KEYS:
+            val = obj.get(key)
+            if isinstance(val, str) and val.strip().startswith("https://"):
+                return val.strip()[:512]
+        for sub_key in ("ineligibleTiers", "error", "details", "command"):
+            if sub_key in obj:
+                found = extract_google_url(obj[sub_key])
+                if found:
+                    return found
+        for val in obj.values():
+            found = extract_google_url(val)
+            if found:
+                return found
+    elif isinstance(obj, list):
+        for item in obj:
+            found = extract_google_url(item)
+            if found:
+                return found
+    elif isinstance(obj, str):
+        m = _GOOGLE_URL_RE.search(obj)
+        if m:
+            return m.group(0).rstrip(".,;:")[:512]
+    return None
+
+
+def build_tos_appeal_url(email: str, captured_url: str | None = None) -> str:
+    """Return captured Google appeal/validation URL or the canonical Google support appeal URL."""
+    _ = email
+    cand = str(captured_url or "").strip()
+    if cand.startswith("https://"):
+        return cand[:512]
+    return DEFAULT_TOS_APPEAL_URL
+
+
+def _extract_reason_detail(parsed: dict[str, Any] | None, combined: str) -> str:
+    if isinstance(parsed, dict):
+        tiers = parsed.get("ineligibleTiers")
+        if isinstance(tiers, list) and tiers and isinstance(tiers[0], dict):
+            msg = str(tiers[0].get("reasonMessage") or tiers[0].get("validationMessage") or "").strip()
+            if msg:
+                return msg[:240]
+        err = parsed.get("error") or (parsed.get("command") or {}).get("error")
+        if isinstance(err, dict) and err.get("message"):
+            return str(err["message"]).strip()[:240]
+        if isinstance(err, str) and err.strip():
+            return err.strip()[:240]
+    for line in combined.splitlines():
+        low = line.lower()
+        if any(tok in low for tok in _TOS_REASON_TOKENS):
+            return line.strip()[:240]
+    return combined.strip()[:240]
+
+
 def detect_cli_tos_error(returncode: int, stdout: str, stderr: str) -> dict[str, Any]:
     """Detect ToS bans, auth errors, or rate limits from CLI stdout/stderr (even on non-zero exit)."""
     combined = f"{stdout or ''}\n{stderr or ''}".strip()
+    parsed: dict[str, Any] | None = None
     if stdout and stdout.strip().startswith("{"):
         try:
-            parsed = json.loads(stdout)
-            if isinstance(parsed, dict):
+            raw_parsed = json.loads(stdout)
+            if isinstance(raw_parsed, dict):
+                parsed = raw_parsed
                 tiers = parsed.get("ineligibleTiers")
                 if isinstance(tiers, list) and tiers:
                     first = tiers[0] if isinstance(tiers[0], dict) else {}
                     reason = str(first.get("reasonCode") or "account_ineligible").strip().lower()
-                    return {"tos_healthy": False, "tos_status": reason, "eligible": False}
+                    url = extract_google_url(first) or extract_google_url(parsed) or extract_google_url(combined)
+                    return {
+                        "tos_healthy": False,
+                        "tos_status": reason,
+                        "eligible": False,
+                        "appeal_url": build_tos_appeal_url("", url),
+                        "reason_detail": _extract_reason_detail(parsed, combined),
+                    }
                 err_obj = parsed.get("error") or (parsed.get("command") or {}).get("error")
                 if err_obj:
                     combined = f"{combined}\n{json.dumps(err_obj)}"
@@ -169,7 +237,14 @@ def detect_cli_tos_error(returncode: int, stdout: str, stderr: str) -> dict[str,
                 status = "verification_required"
             elif tok in ("account disabled",):
                 status = "account_ineligible"
-            return {"tos_healthy": False, "tos_status": status, "eligible": False}
+            url = extract_google_url(parsed) or extract_google_url(combined)
+            return {
+                "tos_healthy": False,
+                "tos_status": status,
+                "eligible": False,
+                "appeal_url": build_tos_appeal_url("", url),
+                "reason_detail": _extract_reason_detail(parsed, combined),
+            }
     for tok in _AUTH_ERROR_TOKENS:
         if tok in low:
             return {"tos_healthy": False, "tos_status": "auth_expired", "eligible": False}

@@ -59,9 +59,23 @@ def _to_fraction(val: Any) -> float | None:
     return f / 100.0 if f > 1.0 else f
 
 
+def _load_confirmed_bans() -> dict[str, dict[str, Any]]:
+    fp = Path(os.environ.get("AGY_TOS_BANS_FILE", "/data/tos_bans.json"))
+    if not fp.is_file():
+        return {}
+    try:
+        raw = json.loads(fp.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            return {str(k).strip().lower(): dict(v) for k, v in raw.items() if str(k).strip() and isinstance(v, dict)}
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return {}
+
+
 def reconcile_family_accounts(account_quotas: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
     """Group Google Family accounts by manual config, explicit ID, or shared weekly reset (freshest-wins)."""
     cfg = load_family_config()
+    confirmed_bans = _load_confirmed_bans()
     unlinked_set = {str(e).strip().lower() for e in cfg.get("unlinked", [])}
     explicit_groups: dict[str, list[str]] = {}
     manual_assigned: set[str] = set()
@@ -129,24 +143,34 @@ def reconcile_family_accounts(account_quotas: dict[str, dict[str, Any]]) -> dict
     )
 
     for gid, members in groups.items():
-        banned_source: tuple[str, str, float] | None = None
+        banned_source: tuple[str, str, float, bool] | None = None
         freshest_info: dict[str, Any] | None = None
         freshest_ts = -1.0
         for em in members:
             inf = account_quotas[em]
             ts = float(inf.get("last_checked") or 0)
             st = str(inf.get("tos_status") or "ok").strip().lower()
-            if inf.get("tos_healthy") is False and st not in _NON_TOS_STATUSES:
-                if banned_source is None or ts > banned_source[2]:
-                    banned_source = (em, st, ts)
+            is_confirmed = em.lower() in confirmed_bans or (
+                bool(inf.get("tos_confirmed_ban")) and st != "family_tos_ban"
+            )
+            if is_confirmed:
+                ban_rec = confirmed_bans.get(em.lower()) or {}
+                ban_st = str(ban_rec.get("status") or st or "tos_violation").strip().lower()
+                if ban_st in _NON_TOS_STATUSES or ban_st == "family_tos_ban":
+                    ban_st = "tos_violation"
+                if banned_source is None or not banned_source[3] or ts > banned_source[2]:
+                    banned_source = (em, ban_st, float(ban_rec.get("ts") or ts), True)
+            elif inf.get("tos_healthy") is False and st not in _NON_TOS_STATUSES and st != "family_tos_ban":
+                if banned_source is None or (not banned_source[3] and ts > banned_source[2]):
+                    banned_source = (em, st, ts, False)
             has_q = inf.get("gemini_rem") is not None or inf.get("claude_rem") is not None
-            if has_q and ts >= freshest_ts:
+            if has_q and st not in ("family_tos_ban", "unbanned") and ts >= freshest_ts:
                 freshest_ts = ts
                 freshest_info = inf
 
-        # Freshest-wins exhaustion instead of sticky OR across stale siblings.
+        # Freshest-wins exhaustion; confirmed ban in tos_bans.json cannot be masked by fresher sibling.
         freshest_exhausted = bool(freshest_info.get("quota_exhausted")) if freshest_info else False
-        active_ban = banned_source is not None and banned_source[2] >= freshest_ts
+        active_ban = banned_source is not None and (banned_source[3] or banned_source[2] >= freshest_ts)
 
         for em in members:
             inf = account_quotas[em]
@@ -157,6 +181,20 @@ def reconcile_family_accounts(account_quotas: dict[str, dict[str, Any]]) -> dict
                 for qk in quota_fields:
                     if cur_ts < freshest_ts or (inf.get(qk) is None and freshest_info.get(qk) is not None):
                         inf[qk] = freshest_info.get(qk)
+            if not active_ban and str(inf.get("tos_status") or "").lower() == "family_tos_ban":
+                inf["tos_healthy"] = True
+                inf["tos_status"] = "ok"
+                inf["quota_exhausted"] = bool(freshest_exhausted)
+                inf["eligible"] = not bool(freshest_exhausted)
+                for clear_k in (
+                    "tos_source_account",
+                    "tos_appeal_url",
+                    "tos_reason_detail",
+                    "tos_next_recheck_ts",
+                    "tos_recheck_count",
+                    "tos_confirmed_ban",
+                ):
+                    inf.pop(clear_k, None)
             if freshest_exhausted and not active_ban:
                 inf["quota_exhausted"] = True
                 inf["eligible"] = False
@@ -170,7 +208,9 @@ def reconcile_family_accounts(account_quotas: dict[str, dict[str, Any]]) -> dict
                 if str(inf.get("tos_status") or "").lower() == "family_quota_exhausted":
                     inf["tos_status"] = "ok"
             if active_ban and banned_source is not None:
-                src_em, src_st, _ = banned_source
+                src_em, src_st, _, is_conf = banned_source
+                src_inf = account_quotas.get(src_em) or {}
+                src_ban = confirmed_bans.get(src_em.lower()) or {}
                 inf["tos_healthy"] = False
                 inf["eligible"] = False
                 inf["quota_exhausted"] = True
@@ -178,6 +218,19 @@ def reconcile_family_accounts(account_quotas: dict[str, dict[str, Any]]) -> dict
                 inf["gemini_weekly_rem"] = 0.0
                 inf["claude_rem"] = 0.0
                 inf["claude_weekly_rem"] = 0.0
+                if is_conf and em == src_em:
+                    inf["tos_confirmed_ban"] = True
+                elif em != src_em:
+                    inf.pop("tos_confirmed_ban", None)
+                for meta_k, ban_k in (
+                    ("tos_appeal_url", "appeal_url"),
+                    ("tos_reason_detail", "reason_detail"),
+                    ("tos_next_recheck_ts", "next_recheck_ts"),
+                    ("tos_recheck_count", "recheck_count"),
+                ):
+                    val = src_inf.get(meta_k) if src_inf.get(meta_k) is not None else src_ban.get(ban_k)
+                    if val is not None:
+                        inf[meta_k] = val
                 if em != src_em:
                     inf["tos_source_account"] = src_em
                     if str(inf.get("tos_status") or "ok").lower() in ("ok", "family_quota_exhausted"):

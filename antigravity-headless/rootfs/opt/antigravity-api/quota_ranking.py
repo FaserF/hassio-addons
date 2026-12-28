@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import time
 from datetime import UTC, datetime
 from typing import Any
@@ -54,46 +55,139 @@ def _iso_to_epoch(val: Any) -> float | None:
         return None
 
 
+_DEAD_TOKEN_STATUSES = frozenset({"expired_no_refresh", "corrupt", "missing"})
+
+
+def _token_health_rank(info: dict[str, Any]) -> int:
+    tok = str(info.get("token_status") or "").strip().lower()
+    if tok == "expiring_soon":
+        return 1
+    if tok == "expired_refreshable":
+        return 2
+    return 0
+
+
+def plan_tier_rank(plan_tier: Any = None, subscription: Any = None) -> int:
+    """Rank account tiers: Free (0) < Plus (1) < Pro Trial (2) < Pro (3) < Ultra (4)."""
+    raw = f"{plan_tier or ''} {subscription or ''}".strip().lower()
+    if "ultra" in raw:
+        return 4
+    if "trial" in raw:
+        return 2
+    if "pro" in raw:
+        return 3
+    if "plus" in raw:
+        return 1
+    return 0
+
+
+def _is_paid_tier(info: dict[str, Any]) -> int:
+    raw = f"{info.get('plan_tier') or ''} {info.get('subscription') or ''}".strip().lower()
+    return 1 if "free" in raw else 0
+
+
+def _resolve_node_priority(node_priority: str | None = None, *, is_primary: bool = False) -> str:
+    explicit = str(node_priority or "").strip().lower()
+    if explicit in {"high", "normal"}:
+        return explicit
+    env_val = os.environ.get("CLUSTER_NODE_PRIORITY", "").strip().lower()
+    if env_val in {"high", "normal"}:
+        return env_val
+    return "high" if is_primary else "normal"
+
+
+def _to_pct_value(val: Any) -> float | None:
+    if not isinstance(val, (int, float)) or isinstance(val, bool):
+        return None
+    f = float(val)
+    return f * 100.0 if f <= 1.0 else f
+
+
 def account_rank_key(
     email: str,
     info: dict[str, Any],
     *,
     busy_accounts: set[str] | None = None,
     busy_families: set[str] | None = None,
-) -> tuple[int, int, float, str]:
-    """Deterministic 7d-first priority key (lower tuple = higher priority).
+    node_priority: str | None = None,
+    is_primary: bool = False,
+) -> tuple[Any, ...]:
+    """Deterministic priority-smart key (lower tuple = higher priority).
 
-    Tier 0: Eligible with quota > 0 and 7d refresh NOT started yet.
-    Tier 1: Eligible with quota > 0 and 7d refresh started (soonest 7d reset first).
-    Tier 2: Exhausted (quota == 0, sorted by soonest available_at first).
+    Tier 0: Healthy eligible account (>5% on 5h and 7d when known), started 7d window
+            (soonest reset) BEFORE unstarted 7d, respecting high/normal node priority.
+    Tier 2: Exhausted (quota_exhausted or 5h/weekly <= 5%, soonest available_at first).
     Tier 3: Unknown / no probe data.
-    Tier 4: ToS violation / auth invalid / ineligible.
+    Tier 4: ToS violation / auth invalid / dead token / ineligible.
     """
     status = str(info.get("status") or "unknown").lower()
-    tos_bad = info.get("tos_healthy") is False or status in TOS_BAD_STATUSES or status == "tos_violation"
+    tok_status = str(info.get("token_status") or "").strip().lower()
+    tos_bad = (
+        info.get("tos_healthy") is False
+        or status in TOS_BAD_STATUSES
+        or tok_status in _DEAD_TOKEN_STATUSES
+    )
     g5 = info.get("gemini_rem")
     gw = info.get("gemini_weekly_rem")
-    no_data = g5 is None and gw is None
-    exhausted = bool(info.get("quota_exhausted")) or status == "quota_exhausted"
+    g5_pct = _to_pct_value(g5)
+    gw_pct = _to_pct_value(gw)
+    no_data = g5_pct is None and gw_pct is None
+    g5_low = g5_pct is not None and g5_pct <= 5.0
+    gw_low = gw_pct is not None and gw_pct <= 5.0
+    exhausted = bool(info.get("quota_exhausted")) or status == "quota_exhausted" or g5_low or gw_low
     fg = str(info.get("family_group") or "")
     peer_collision = (
         1 if ((busy_accounts and email in busy_accounts) or (busy_families and fg and fg in busy_families)) else 0
     )
+    tok_rank = _token_health_rank(info)
+    paid_rank = _is_paid_tier(info)
+    tier_r = plan_tier_rank(info.get("plan_tier"), info.get("subscription"))
+    is_ultra_rank = 1 if tier_r >= 4 else 0
 
-    if tos_bad:
-        return (4, peer_collision, float("inf"), email.lower())
+    if tos_bad or (info.get("eligible") is False and not bool(info.get("quota_exhausted")) and not no_data):
+        return (4, peer_collision, tok_rank, paid_rank, 0, (1, float("inf")), (1, 0.0), 0.0, 0, email.lower())
     if no_data and not exhausted:
-        return (3, peer_collision, float("inf"), email.lower())
+        return (3, peer_collision, tok_rank, paid_rank, 0, (1, float("inf")), (1, 0.0), 0.0, 0, email.lower())
     if exhausted:
         avail_ts = _iso_to_epoch(
             info.get("available_at") or info.get("gemini_weekly_reset") or info.get("gemini_reset")
         )
-        return (2, peer_collision, avail_ts if avail_ts is not None else float("inf"), email.lower())
+        return (
+            2,
+            peer_collision,
+            tok_rank,
+            paid_rank,
+            0,
+            (0, avail_ts if avail_ts is not None else float("inf")),
+            (1, 0.0),
+            0.0,
+            0,
+            email.lower(),
+        )
 
     weekly_reset_ts = _iso_to_epoch(info.get("gemini_weekly_reset"))
-    if weekly_reset_ts is None:
-        return (0, peer_collision, 0.0, email.lower())
-    return (1, peer_collision, weekly_reset_ts, email.lower())
+    h5_reset_ts = _iso_to_epoch(info.get("gemini_reset"))
+    started_7d_key = (0, weekly_reset_ts) if weekly_reset_ts is not None else (1, 0.0)
+    h5_reset_key = (0, h5_reset_ts) if h5_reset_ts is not None else (1, 0.0)
+    if g5_pct is not None and gw_pct is not None:
+        eff_pct = min(g5_pct, gw_pct)
+    else:
+        eff_pct = g5_pct if g5_pct is not None else (gw_pct if gw_pct is not None else 0.0)
+    eff_prio = _resolve_node_priority(node_priority, is_primary=is_primary)
+    if eff_prio == "high":
+        return (0, peer_collision, tok_rank, paid_rank, -tier_r, started_7d_key, h5_reset_key, -eff_pct, 0, email.lower())
+    return (
+        0,
+        peer_collision,
+        tok_rank,
+        paid_rank,
+        is_ultra_rank,
+        started_7d_key,
+        h5_reset_key,
+        -eff_pct,
+        tier_r,
+        email.lower(),
+    )
 
 
 def rank_accounts(
@@ -101,8 +195,10 @@ def rank_accounts(
     *,
     busy_accounts: set[str] | None = None,
     busy_families: set[str] | None = None,
+    node_priority: str | None = None,
+    is_primary: bool = False,
 ) -> list[str]:
-    """Return account emails sorted by deterministic 7d-first priority."""
+    """Return account emails sorted by deterministic priority-smart ranking."""
     return sorted(
         account_quotas.keys(),
         key=lambda em: account_rank_key(
@@ -110,6 +206,8 @@ def rank_accounts(
             account_quotas.get(em) or {},
             busy_accounts=busy_accounts,
             busy_families=busy_families,
+            node_priority=node_priority,
+            is_primary=is_primary,
         ),
     )
 

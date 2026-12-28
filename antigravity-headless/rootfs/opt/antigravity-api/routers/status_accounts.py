@@ -83,23 +83,40 @@ async def api_switch_account(request: Request) -> JSONResponse:
         res["remote_control_restarted"] = bool(rc.get("ok"))
         res["resumed_chats_count"] = len(resumed_ids)
         res["resumed_session_ids"] = resumed_ids
+        failed_ids = list(res.get("failed_session_ids") or [])
+        failed_sessions = list(res.get("failed_sessions") or [])
         data = await asyncio.to_thread(get_cached_accounts_snapshot)
         st._LAST_QUOTAS = data
         st._schedule_quota_refresh()
         broadcast = getattr(request.app.state, "broadcast", None)
         if callable(broadcast):
             await broadcast({"type": "accounts_quota", "data": data})
+            await broadcast(
+                {
+                    "type": "account_switched",
+                    "from": prev_email,
+                    "to": email,
+                    "reason": reason,
+                    "resumed_chats_count": len(resumed_ids),
+                    "resumed_session_ids": resumed_ids,
+                    "compacted_session_ids": list(res.get("compacted_session_ids") or []),
+                    "compact_fallback": bool(res.get("compact_fallback", False)),
+                    "failed_session_ids": failed_ids,
+                }
+            )
         audit = getattr(request.app.state, "audit_log", None)
         if audit is not None:
             audit.record(
                 "account_switch",
-                "ok" if rc.get("ok") else "warn",
+                "warn" if (not rc.get("ok") or failed_ids) else "ok",
                 {
                     "from": prev_email,
                     "account": email,
                     "reason": reason,
                     "rc_ok": bool(rc.get("ok")),
                     "resumed_chats_count": len(resumed_ids),
+                    "failed_session_ids": failed_ids,
+                    "failed_sessions": failed_sessions[:5],
                 },
             )
     return JSONResponse(res, status_code=200 if res.get("ok") else 400)
@@ -274,6 +291,32 @@ async def api_logout_account(request: Request) -> JSONResponse:
         if audit is not None:
             audit.record("account_logout", "ok", {"account": email or "active"})
     return JSONResponse(res, status_code=200 if res.get("ok") else 400)
+
+
+@router.post("/api/accounts/tos/recheck")
+async def api_recheck_account_tos(request: Request) -> JSONResponse:
+    from quota_service import recheck_account_tos
+
+    try:
+        body = await request.json()
+    except (ValueError, TypeError):
+        return JSONResponse({"ok": False, "error": "invalid_json"}, status_code=400)
+    if not isinstance(body, dict):
+        return JSONResponse({"ok": False, "error": "invalid_payload"}, status_code=400)
+    email = str(body.get("account") or body.get("email") or "").strip()
+    if not email:
+        return JSONResponse({"ok": False, "error": "missing_email"}, status_code=400)
+    manual_unban = bool(body.get("manual_unban", False))
+    res = await asyncio.to_thread(recheck_account_tos, email, manual_unban=manual_unban)
+    if res.get("ok"):
+        data = await asyncio.to_thread(get_cached_accounts_snapshot)
+        broadcast = getattr(request.app.state, "broadcast", None)
+        if callable(broadcast):
+            await broadcast({"type": "accounts_quota", "data": data})
+            ev_type = "tos_recovered" if res.get("recovered") else "tos_alert"
+            await broadcast({"type": ev_type, "email": res.get("email") or email, "data": res})
+    status_code = 200 if res.get("ok") else (404 if res.get("error") == "account_not_found" else 400)
+    return JSONResponse(res, status_code=status_code)
 
 
 @router.get("/api/accounts/family-groups")

@@ -36,6 +36,7 @@ def switch_active_account_impl(
     cache_lock: threading.Lock,
     quota_cache: dict[str, tuple[float, dict[str, Any]]],
     persist_cache: Callable[[], None],
+    emit_event: bool = True,
 ) -> dict[str, Any]:
     """Switch active Google account via `agy-auth` (with atomic file fallback)."""
     target_email = email.strip()
@@ -55,7 +56,7 @@ def switch_active_account_impl(
             from boot_account_guard import record_active_account
 
             record_active_account(resolved)
-            if prev_em != resolved:
+            if emit_event and prev_em != resolved:
                 from account_events import record_account_event
 
                 record_account_event("account_switch", from_email=prev_em, to_email=resolved, reason="switch")
@@ -94,7 +95,7 @@ def switch_active_account_impl(
         from boot_account_guard import record_active_account
 
         record_active_account(target_email)
-        if prev_em != target_email:
+        if emit_event and prev_em != target_email:
             from account_events import record_account_event
 
             record_account_event("account_switch", from_email=prev_em, to_email=target_email, reason="switch")
@@ -110,6 +111,7 @@ def rotate_active_account_impl(
     cache_lock: threading.Lock,
     quota_cache: dict[str, tuple[float, dict[str, Any]]],
     persist_cache: Callable[[], None],
+    emit_event: bool = True,
 ) -> dict[str, Any]:
     """Rotate to an account with remaining 5-hour quota via `agy-auth rotate`."""
     auth_client = _try_agy_auth()
@@ -156,6 +158,7 @@ def logout_active_account_impl(
     cache_lock: threading.Lock,
     quota_cache: dict[str, tuple[float, dict[str, Any]]],
     persist_cache: Callable[[], None],
+    emit_event: bool = True,
 ) -> dict[str, Any]:
     """Remove specified account (or current active account) from `agy-auth` and local store."""
     target = email.strip()

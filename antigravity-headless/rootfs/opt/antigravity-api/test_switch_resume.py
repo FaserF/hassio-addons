@@ -128,10 +128,12 @@ async def test_execute_switch_with_resume_honors_auto_resume_flag(tmp_path: Path
 
     with (
         patch(
-            "switch_resume.collect_resumable_sessions_before_switch", return_value=["sess-top-1", "sess-top-2"]
+            "switch_resume.collect_resumable_session_specs_before_switch",
+            return_value=[{"session_id": "sess-top-1"}, {"session_id": "sess-top-2"}],
         ) as m_cap,
         patch(
-            "switch_resume.resume_sessions_after_switch", AsyncMock(return_value=["sess-top-1", "sess-top-2"])
+            "switch_resume.resume_sessions_detailed",
+            AsyncMock(return_value=(["sess-top-1", "sess-top-2"], [], [], False)),
         ) as m_res,
         patch("account_events.record_account_event") as m_ev,
     ):
@@ -154,8 +156,8 @@ async def test_execute_switch_with_resume_honors_auto_resume_flag(tmp_path: Path
     assert m_ev.call_args.kwargs["resumed_chats_count"] == 2
 
     with (
-        patch("switch_resume.collect_resumable_sessions_before_switch") as m_cap2,
-        patch("switch_resume.resume_sessions_after_switch", AsyncMock()) as m_res2,
+        patch("switch_resume.collect_resumable_session_specs_before_switch") as m_cap2,
+        patch("switch_resume.resume_sessions_detailed", AsyncMock()) as m_res2,
         patch("account_events.record_account_event"),
     ):
         _, _, ids2 = await execute_switch_with_resume(

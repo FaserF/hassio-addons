@@ -154,57 +154,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.recovery_engine = recovery_engine
     app.state.tos_watcher = tos_watcher
 
+    from lifespan_tos import run_due_tos_recheck_tick, run_tos_log_watch_tick
+
     async def _tos_log_watch_tick() -> None:
-        snap = await asyncio.to_thread(get_cached_accounts_snapshot)
-        active_em = str(snap.get("active_account") or "").strip() or None
-        events = await asyncio.to_thread(tos_watcher.poll, active_email=active_em)
-        if not events:
-            return
-        for ev in events:
-            banned_em = str(ev.get("email") or "").strip().lower()
-            cascade_id = str(ev.get("cascade_id") or "").strip()
-            reason_txt = str(ev.get("reason") or "tos_violation")
-            audit_log.record(
-                "tos_ban_detected", "warn", {"email": banned_em, "cascade_id": cascade_id, "reason": reason_txt}
-            )
-            esc_sid = cascade_id or banned_em
-            decision = recovery_engine.evaluate(
-                esc_sid, "auth_or_tos", summary=f"ToS ban detected on {banned_em}: {reason_txt[:160]}"
-            )
-            if decision.get("decision") == "escalate":
-                await broadcast({"type": "recovery_escalation", "data": decision["escalation"]})
-            if active_em and banned_em == active_em.lower():
-                fresh = await asyncio.to_thread(get_cached_accounts_snapshot)
-                selection = await asyncio.to_thread(
-                    select_best_account,
-                    list(fresh.get("accounts") or []),
-                    dict(fresh.get("account_quotas") or {}),
-                    active_em,
-                )
-                target = selection.get("recommended")
-                if target and str(target).lower() != active_em.lower():
-                    sw = await asyncio.to_thread(switch_active_account, str(target))
-                    if sw.get("ok"):
-                        record_local_switch(active_em, str(target), "tos_ban_auto_switch", "switched")
-                        if getattr(acp_client, "connected", False):
-                            await acp_client.restart()
-                        rc = await asyncio.to_thread(
-                            restart_and_verify_remote_control,
-                            _get_remote_name(),
-                            stop_first=True,
-                            expected_email=str(target),
-                        )
-                        updated = await asyncio.to_thread(get_cached_accounts_snapshot)
-                        await broadcast({"type": "accounts_quota", "data": updated})
-                        audit_log.record(
-                            "tos_auto_switch",
-                            "ok" if rc.get("ok") else "warn",
-                            {"from": active_em, "to": target, "rc_ok": bool(rc.get("ok"))},
-                        )
-                        if cascade_id:
-                            await recovery_engine.execute_acp_resume(
-                                acp_client, cascade_id, needs_switch=False, cli_data_dir=CLI_DATA_DIR
-                            )
+        await run_tos_log_watch_tick(
+            tos_watcher=tos_watcher,
+            recovery_engine=recovery_engine,
+            audit_log=audit_log,
+            acp_client=acp_client,
+            cli_data_dir=CLI_DATA_DIR,
+            broadcast=broadcast,
+        )
 
     idle_grace_sec = max(0.0, float(os.environ.get("AGY_IDLE_RETURN_GRACE_SEC", "600")))
     last_activity_state: dict[str, float] = {"ts": __import__("time").time()}
@@ -421,11 +381,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     async def _quota_probe_tick() -> None:
         state = await asyncio.to_thread(probe_all_accounts_quota)
-        g5 = state.get("gemini_rem")
-        gw = state.get("gemini_weekly_rem")
-        rem_5h = float(g5) * 100.0 if isinstance(g5, (int, float)) else None
-        rem_wk = float(gw) * 100.0 if isinstance(gw, (int, float)) else None
-        quotanap_engine.record_quota_sample(remaining_5h_pct=rem_5h, remaining_weekly_pct=rem_wk)
+        g5, gw = state.get("gemini_rem"), state.get("gemini_weekly_rem")
+        quotanap_engine.record_quota_sample(
+            remaining_5h_pct=float(g5) * 100.0 if isinstance(g5, (int, float)) else None,
+            remaining_weekly_pct=float(gw) * 100.0 if isinstance(gw, (int, float)) else None,
+        )
         if quotanap_engine.state.traffic_light == "red" and getattr(quotanap_engine.cfg, "auto_git_wip", False):
             quotanap_engine.trigger_checkpoint(
                 current_phase="quotanap_red_floor",
@@ -434,6 +394,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             )
         await broadcast({"type": "accounts_quota", "data": state})
         await broadcast({"type": "quotanap_status", "data": quotanap_engine.to_status_dict()})
+        await run_due_tos_recheck_tick(broadcast)
 
     async def _acp_warmup() -> None:
         try:

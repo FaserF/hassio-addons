@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from cluster_policy import apply_primary_policy, plan_tier_rank
+from cluster_policy import apply_primary_policy, parse_iso_epoch, plan_tier_rank, resolve_node_priority
 from cluster_sync_daemon import run_daemon
 
 LOG = logging.getLogger("agy-cluster-sync")
@@ -57,8 +57,8 @@ def _load_peers() -> list[dict[str, str]]:
                 if isinstance(item, dict) and item.get("url"):
                     pid, entry = _norm_peer(item)
                     peers[pid] = entry
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as exc:
+            LOG.debug("Ignoring invalid CLUSTER_PEERS JSON: %s", exc)
     elif env_raw:
         for part in (p.strip() for p in env_raw.split(",") if p.strip()):
             pid, url = part.split("=", 1) if "=" in part else (part, part)
@@ -206,22 +206,22 @@ def sync_with_peers(local_state: dict[str, Any]) -> dict[str, Any]:
             from account_events import list_account_events
 
             outbound["account_events"] = list_account_events(limit=40)
-        except ImportError:
-            pass
+        except ImportError as exc:
+            LOG.debug("account_events unavailable: %s", exc)
     if "family_config" not in outbound:
         try:
             from agy_quota_probe import load_family_config
 
             outbound["family_config"] = load_family_config()
-        except ImportError:
-            pass
+        except ImportError as exc:
+            LOG.debug("agy_quota_probe unavailable: %s", exc)
     if "tos_bans" not in outbound:
         try:
             from tos_log_watcher import load_tos_bans
 
             outbound["tos_bans"] = load_tos_bans()
-        except ImportError:
-            pass
+        except ImportError as exc:
+            LOG.debug("tos_log_watcher unavailable: %s", exc)
     payload = json.dumps(outbound).encode("utf-8")
     for peer in peers:
         headers = {"Content-Type": "application/json"}
@@ -243,8 +243,10 @@ def select_best_account(
     local_accounts: list[str],
     account_quotas: dict[str, dict[str, Any]],
     current_account: str | None = None,
+    *,
+    node_priority: str | None = None,
 ) -> dict[str, Any]:
-    """Intelligently score accounts using 5h + weekly % and peer busy leases."""
+    """Intelligently score accounts using priority-smart 7d-first rules and peer/family leases."""
     now = time.time()
     with _LOCK:
         peer_list = [st for st in _PEER_STATES.values() if now - int(st.get("received_at") or 0) < 900]
@@ -267,28 +269,20 @@ def select_best_account(
                 if not prev or int(q.get("last_checked") or 0) > int(prev.get("last_checked") or 0):
                     peer_quotas[em] = q
 
-    busy_families: set[str] = set()
-    for p_act in busy_accounts:
-        q_act = account_quotas.get(p_act) or peer_quotas.get(p_act) or {}
-        fg = q_act.get("family_group")
-        if isinstance(fg, str) and fg:
-            busy_families.add(fg)
+    def _fam_of(em: str) -> str:
+        fg = (account_quotas.get(em) or peer_quotas.get(em) or {}).get("family_group")
+        return fg if isinstance(fg, str) else ""
 
-    from datetime import datetime
-
-    def _to_ts(val: Any) -> float | None:
-        if val in (None, "", 0):
-            return None
-        if isinstance(val, (int, float)):
-            f = float(val)
-            return f / 1000.0 if f > 1e12 else f
-        try:
-            s = str(val).strip()
-            if s.endswith("Z"):
-                s = s[:-1] + "+00:00"
-            return datetime.fromisoformat(s).timestamp()
-        except ValueError:
-            return None
+    busy_families = {fg for em in busy_accounts if (fg := _fam_of(em))}
+    idle_families = {fg for em in idle_accounts if (fg := _fam_of(em))}
+    claimed_accounts = {
+        str(c_em).strip()
+        for p in peer_list
+        if isinstance(p.get("ha_claims"), dict)
+        for c_em, c_node in p["ha_claims"].items()
+        if str(c_node or "").strip() not in ("", NODE_ID)
+    }
+    claimed_families = {fg for em in claimed_accounts if (fg := _fam_of(em))}
 
     candidates: list[dict[str, Any]] = []
     skipped_reasons: dict[str, str] = {}
@@ -297,7 +291,10 @@ def select_best_account(
         if q.get("tos_healthy") is False or str(q.get("status") or "") == "tos_violation":
             skipped_reasons[em] = str(q.get("tos_status") or "tos_violation")
             continue
-        if str(q.get("token_status") or "") in ("expired_no_refresh", "corrupt"):
+        if q.get("eligible") is False and not bool(q.get("quota_exhausted")):
+            skipped_reasons[em] = str(q.get("status") or "ineligible")
+            continue
+        if str(q.get("token_status") or "").lower() in ("expired_no_refresh", "corrupt", "missing"):
             skipped_reasons[em] = str(q.get("token_status"))
             continue
         if bool(q.get("stale", False)):
@@ -311,60 +308,80 @@ def select_best_account(
             skipped_reasons[em] = "unknown_quota"
             continue
         if exhausted:
-            rst = _to_ts(q.get("available_at") or q.get("gemini_reset") or q.get("gemini_weekly_reset"))
+            rst = parse_iso_epoch(q.get("available_at") or q.get("gemini_reset") or q.get("gemini_weekly_reset"))
             skipped_reasons[em] = "exhausted" if (rst and now < rst) else "exhausted_pending_probe"
             continue
 
         pct_5h = float(rem_5h) * 100.0 if isinstance(rem_5h, (int, float)) else 0.0
         pct_wk = float(rem_wk) * 100.0 if isinstance(rem_wk, (int, float)) else pct_5h
-        if pct_5h <= 5.0 or pct_wk <= 2.0:
+        if pct_5h <= 5.0 or pct_wk <= 5.0:
             skipped_reasons[em] = "low_quota"
             continue
 
-        wk_reset_ts = _to_ts(q.get("gemini_weekly_reset"))
-        # Tier 0: 7d refresh NOT started yet; Tier 1: 7d started (soonest reset first)
-        rank_tier = 0 if wk_reset_ts is None else 1
+        wk_reset_ts = parse_iso_epoch(q.get("gemini_weekly_reset"))
+        h5_reset_ts = parse_iso_epoch(q.get("gemini_reset"))
+        rank_tier = 0 if wk_reset_ts is not None else 1
         peers_busy = busy_accounts.get(em, [])
         peers_idle = idle_accounts.get(em, [])
         peers_using = sorted(set([*peers_busy, *peers_idle]))
         fg = q.get("family_group")
-        if peers_busy or (isinstance(fg, str) and fg in busy_families):
+        fam_busy = isinstance(fg, str) and fg in busy_families
+        fam_idle = isinstance(fg, str) and fg in idle_families
+        is_claimed = em in claimed_accounts or (isinstance(fg, str) and fg in claimed_families)
+        if peers_busy or fam_busy or is_claimed:
             peer_collision = 2
-        elif peers_idle:
+        elif peers_idle or fam_idle:
             peer_collision = 1
         else:
             peer_collision = 0
         keep_cur = 0 if em == current_account else 1
 
+        tok_st = str(q.get("token_status") or "").strip().lower()
+        tok_rank = 1 if tok_st == "expiring_soon" else (2 if tok_st == "expired_refreshable" else 0)
+        raw_tier = f"{q.get('plan_tier') or ''} {q.get('subscription') or ''}".strip().lower()
+        tier_r = plan_tier_rank(q.get("plan_tier"), q.get("subscription"))
+        paid_rank = 1 if "free" in raw_tier else 0
+        is_ultra_rank = 1 if tier_r >= 4 else 0
         candidates.append(
             {
                 "account": em,
                 "rank_tier": rank_tier,
-                "tier_rank": plan_tier_rank(q.get("plan_tier"), q.get("subscription")),
+                "tier_rank": tier_r,
+                "paid_rank": paid_rank,
+                "is_ultra_rank": is_ultra_rank,
+                "token_status": tok_st,
+                "token_rank": tok_rank,
                 "peer_collision": peer_collision,
                 "weekly_reset_ts": wk_reset_ts or 0.0,
+                "h5_reset_ts": h5_reset_ts or 0.0,
                 "keep_cur": keep_cur,
                 "score": round((0.65 * pct_5h) + (0.35 * pct_wk) - (25.0 * peer_collision), 2),
                 "gemini_5h_pct": round(pct_5h, 1),
                 "gemini_weekly_pct": round(pct_wk, 1),
                 "busy_on_peers": peers_busy,
                 "active_on_peers": peers_using,
+                "tos_healthy": q.get("tos_healthy", True),
+                "eligible": q.get("eligible", True),
+                "quota_exhausted": bool(q.get("quota_exhausted", False)),
             }
         )
 
     primary_id = _get_primary_node()
+    eff_prio = resolve_node_priority(node_priority, is_primary=bool(primary_id and NODE_ID.lower() == primary_id))
     recommended, shared_last_survivor, reserved_for_primary, decision_reason = apply_primary_policy(
         candidates,
         node_id=NODE_ID,
         primary_id=primary_id,
         peer_list=peer_list,
         configured_peer_ids=[p["id"] for p in _load_peers()],
+        node_priority=eff_prio,
     )
     return {
         "recommended": recommended["account"] if recommended else None,
         "shared_last_survivor": shared_last_survivor,
         "reserved_for_primary": reserved_for_primary,
         "primary_node": primary_id or None,
+        "node_priority": eff_prio,
         "decision_reason": decision_reason,
         "skipped_reasons": skipped_reasons,
         "candidates": candidates,

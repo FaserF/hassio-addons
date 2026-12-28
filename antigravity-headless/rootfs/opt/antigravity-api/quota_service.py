@@ -24,6 +24,9 @@ from agy_quota_probe import (
 )
 from config import ACCOUNTS_DIR, OAUTH_FILE
 from quota_account_probe import (
+    _ban_metadata_fields as _ban_metadata_fields,
+)
+from quota_account_probe import (
     get_agy_auth_overlay as _get_agy_auth_overlay,
 )
 from quota_account_probe import (
@@ -31,6 +34,9 @@ from quota_account_probe import (
 )
 from quota_account_probe import (
     probe_account_payload as _probe_account_payload_impl,
+)
+from quota_account_probe import (
+    recheck_account_tos_impl as _recheck_account_tos_impl,
 )
 from quota_account_probe import (
     verify_account_not_banned,
@@ -66,6 +72,7 @@ __all__ = [
     "probe_all_accounts_quota",
     "probe_single_account",
     "rank_accounts",
+    "recheck_account_tos",
     "refresh_cache_from_disk",
     "rotate_active_account",
     "switch_active_account",
@@ -267,12 +274,7 @@ def _assemble_snapshot(
                     info[k] = v
         ban = _get_confirmed_tos_ban(em)
         if ban and isinstance(info, dict):
-            info["tos_healthy"] = False
-            info["tos_status"] = str(ban.get("status") or "tos_violation")
-            info["tos_reason"] = ban.get("reason")
-            info["eligible"] = False
-            info["quota_exhausted"] = True
-            info["gemini_rem"] = 0.0
+            info.update(_ban_metadata_fields(em, ban))
             info["gemini_weekly_rem"] = 0.0
     family_groups = reconcile_family_accounts(account_quotas)
     presented = {em: _present_account(info) for em, info in account_quotas.items()}
@@ -433,7 +435,23 @@ def probe_single_account(email: str, *, force: bool = True) -> dict[str, Any] | 
     return _present_account(info)
 
 
-def switch_active_account(email: str) -> dict[str, Any]:
+def recheck_account_tos(email: str, *, manual_unban: bool = False) -> dict[str, Any]:
+    """Re-check or manually unban a ToS-flagged account (cascading family siblings)."""
+    refresh_cache_from_disk(force=not _CACHE_LOADED)
+    sync_current_oauth_to_accounts()
+    return _recheck_account_tos_impl(
+        email,
+        manual_unban=manual_unban,
+        files_map=_account_files_map(),
+        quota_cache=_QUOTA_CACHE,
+        tos_cache=_TOS_CACHE,
+        cache_lock=_CACHE_LOCK,
+        run_usage_fn=_run_agy_usage_json,
+        persist_cache=_persist_cache,
+    )
+
+
+def switch_active_account(email: str, *, emit_event: bool = True) -> dict[str, Any]:
     """Atomically switch active Google account OAuth token."""
     return switch_active_account_impl(
         email,
@@ -444,6 +462,7 @@ def switch_active_account(email: str) -> dict[str, Any]:
         cache_lock=_CACHE_LOCK,
         quota_cache=_QUOTA_CACHE,
         persist_cache=_persist_cache,
+        emit_event=emit_event,
     )
 
 
