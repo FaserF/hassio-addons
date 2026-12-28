@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.3 (2026-12-28)
+
+### 🐛 Bug Fixes
+
+- **traderepublic:** Drop legacy `traderepublic` discovery slug (keep `finance_hub`) and point `supervisor_info.py` / `00-env.sh` to `ha-finance-hub`.
+
 ## 3.3.2 (2026-12-27)
 
 > [!CAUTION]
