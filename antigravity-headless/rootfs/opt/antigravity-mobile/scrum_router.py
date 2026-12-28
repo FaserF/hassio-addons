@@ -62,6 +62,7 @@ PASEO_KEYWORDS = (
 
 _TOKEN_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr|github_pat)_[A-Za-z0-9_]{12,}\b"),
+    re.compile(r"\bsk-(?:proj-|ant-|or-)?[A-Za-z0-9_\-]{12,}\b"),
     re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._\-]{12,}"),
     re.compile(r"\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b"),
     re.compile(r"https?://[^\s/]*\.tailnet\.[^\s\"'<>]*", re.IGNORECASE),
