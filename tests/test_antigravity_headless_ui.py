@@ -49,6 +49,7 @@ def test_sync_current_oauth_to_accounts(tmp_path: Path, monkeypatch: pytest.Monk
 
     monkeypatch.setattr(accounts_quota, "OAUTH_FILE", oauth_file)
     monkeypatch.setattr(accounts_quota, "ACCOUNTS_DIR", accounts_dir)
+    monkeypatch.setattr("shutil.which", lambda _cmd: None)
 
     email = accounts_quota.sync_current_oauth_to_accounts()
     assert email == "alice@example.com"
