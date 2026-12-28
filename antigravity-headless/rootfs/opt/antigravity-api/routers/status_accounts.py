@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 from pathlib import Path
 from typing import Any
 
@@ -61,6 +62,14 @@ async def api_switch_account(request: Request) -> JSONResponse:
     prev_email = (st._LAST_QUOTAS or {}).get("active_account")
     reason = str((body or {}).get("reason") or "manual_or_ha_switch").strip() or "manual_or_ha_switch"
     force_switch = bool(body.get("force", False)) if isinstance(body, dict) and "force" in body else False
+    req_family = str((body or {}).get("model_family") or "").strip().lower() if isinstance(body, dict) else ""
+    req_override = (body or {}).get("model_override") if isinstance(body, dict) else None
+    if req_family in {"gemini", "claude"}:
+        os.environ["AGY_ACTIVE_MODEL_FAMILY"] = req_family
+        if req_family == "claude" and req_override:
+            os.environ["AGY_ACTIVE_MODEL_OVERRIDE"] = str(req_override).strip()
+        else:
+            os.environ.pop("AGY_ACTIVE_MODEL_OVERRIDE", None)
     from remote_control_manager import restart_and_verify_remote_control
     from switch_resume import execute_switch_with_resume
 
@@ -83,6 +92,8 @@ async def api_switch_account(request: Request) -> JSONResponse:
         res["remote_control_restarted"] = bool(rc.get("ok"))
         res["resumed_chats_count"] = len(resumed_ids)
         res["resumed_session_ids"] = resumed_ids
+        res["active_model_family"] = os.environ.get("AGY_ACTIVE_MODEL_FAMILY", "gemini")
+        res["active_model_override"] = os.environ.get("AGY_ACTIVE_MODEL_OVERRIDE") or None
         failed_ids = list(res.get("failed_session_ids") or [])
         failed_sessions = list(res.get("failed_sessions") or [])
         data = await asyncio.to_thread(get_cached_accounts_snapshot)

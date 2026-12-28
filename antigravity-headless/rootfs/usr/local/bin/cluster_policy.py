@@ -48,23 +48,43 @@ def resolve_node_priority(node_priority: str | None = None, *, is_primary: bool 
     return "high" if is_primary else "normal"
 
 
+def _resolve_claude_threshold(val: float | None = None) -> float:
+    if isinstance(val, (int, float)):
+        return max(5.0, float(val))
+    raw = os.environ.get("CLAUDE_FALLBACK_GEMINI_THRESHOLD_PCT", "").strip()
+    try:
+        return max(5.0, float(raw)) if raw else 15.0
+    except ValueError:
+        return 15.0
+
+
+def _pct_ok(val: Any, min_pct: float = 5.0) -> bool:
+    return not isinstance(val, (int, float)) or float(val) > min_pct
+
+
+def _family_available(c: dict[str, Any], family: str, min_pct: float = 5.0) -> bool:
+    if c.get("tos_healthy") is False:
+        return False
+    tok = str(c.get("token_status") or "").strip().lower()
+    if tok in _BAD_TOKENS:
+        return False
+    if family == "claude":
+        c5, cw = c.get("claude_5h_pct"), c.get("claude_weekly_pct")
+        if c5 is None and cw is None:
+            return False
+        if bool(c.get("claude_exhausted")):
+            return False
+        return _pct_ok(c5, min_pct) and _pct_ok(cw, min_pct)
+    if c.get("eligible") is False and not (c.get("claude_5h_pct") is not None or c.get("claude_weekly_pct") is not None):
+        return False
+    if bool(c.get("gemini_exhausted")) or bool(c.get("quota_exhausted")):
+        return False
+    return _pct_ok(c.get("gemini_5h_pct"), min_pct) and _pct_ok(c.get("gemini_weekly_pct"), min_pct)
+
+
 def _filter_eligible(candidates: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Drop ToS-bad, ineligible, exhausted, dead-token, and <=5% candidates."""
-    out: list[dict[str, Any]] = []
-    for c in candidates:
-        if c.get("tos_healthy") is False or c.get("eligible") is False or bool(c.get("quota_exhausted")):
-            continue
-        tok = str(c.get("token_status") or "").strip().lower()
-        if tok in _BAD_TOKENS:
-            continue
-        wk_pct = c.get("gemini_weekly_pct")
-        if isinstance(wk_pct, (int, float)) and float(wk_pct) <= 5.0:
-            continue
-        h5_pct = c.get("gemini_5h_pct")
-        if isinstance(h5_pct, (int, float)) and float(h5_pct) <= 5.0:
-            continue
-        out.append(c)
-    return out
+    """Keep candidates eligible for either Gemini or Claude (>5%)."""
+    return [c for c in candidates if _family_available(c, "gemini") or _family_available(c, "claude")]
 
 
 def _candidate_sort_key(
@@ -72,34 +92,42 @@ def _candidate_sort_key(
     *,
     node_priority: str,
     is_primary: bool,
+    family: str = "gemini",
 ) -> tuple[Any, ...]:
     """Build deterministic priority-smart sort key (lower tuple = preferred)."""
     raw_col = int(c.get("peer_collision", 0))
-    # Primary node can reclaim idle peer accounts (col==1) to keep highest tier,
-    # while still respecting busy peers and explicit HA claims (col>=2).
     eff_col = 0 if (is_primary and raw_col == 1) else raw_col
     tok_rank = int(c.get("token_rank", 0))
     tier_rank = int(c.get("tier_rank", 0))
     paid_rank = int(c["paid_rank"]) if "paid_rank" in c and c["paid_rank"] is not None else (0 if tier_rank > 0 else 1)
     is_ultra_rank = int(c["is_ultra_rank"]) if "is_ultra_rank" in c else (1 if tier_rank >= 4 else 0)
-    wk_ts = float(c.get("weekly_reset_ts") or 0.0)
+    if family == "claude":
+        wk_ts = float(c.get("claude_weekly_reset_ts") or 0.0)
+        h5_ts = float(c.get("claude_h5_reset_ts") or 0.0)
+        p5, pw = c.get("claude_5h_pct"), c.get("claude_weekly_pct")
+    else:
+        wk_ts = float(c.get("weekly_reset_ts") or 0.0)
+        h5_ts = float(c.get("h5_reset_ts") or 0.0)
+        p5, pw = c.get("gemini_5h_pct"), c.get("gemini_weekly_pct")
     started_7d_key = (0, wk_ts) if wk_ts > 0.0 else (1, 0.0)
-    h5_ts = float(c.get("h5_reset_ts") or 0.0)
     h5_reset_key = (0, h5_ts) if h5_ts > 0.0 else (1, 0.0)
-    g5 = c.get("gemini_5h_pct")
-    gw = c.get("gemini_weekly_pct")
-    if isinstance(g5, (int, float)) and isinstance(gw, (int, float)):
-        eff_pct = min(float(g5), float(gw))
-    elif isinstance(g5, (int, float)):
-        eff_pct = float(g5)
-    elif isinstance(gw, (int, float)):
-        eff_pct = float(gw)
+    if isinstance(p5, (int, float)) and isinstance(pw, (int, float)):
+        eff_pct = min(float(p5), float(pw))
+    elif isinstance(p5, (int, float)):
+        eff_pct = float(p5)
+    elif isinstance(pw, (int, float)):
+        eff_pct = float(pw)
     else:
         eff_pct = 0.0
     email = str(c.get("account") or "").lower()
     if node_priority == "high":
         return (eff_col, tok_rank, paid_rank, -tier_rank, started_7d_key, h5_reset_key, -eff_pct, email)
     return (eff_col, tok_rank, paid_rank, is_ultra_rank, started_7d_key, h5_reset_key, -eff_pct, tier_rank, email)
+
+
+def _gemini_eff_pct(c: dict[str, Any]) -> float | None:
+    vals = [float(v) for v in (c.get("gemini_5h_pct"), c.get("gemini_weekly_pct")) if isinstance(v, (int, float))]
+    return min(vals) if vals else None
 
 
 def apply_primary_policy(
@@ -110,9 +138,11 @@ def apply_primary_policy(
     peer_list: list[dict[str, Any]],
     configured_peer_ids: list[str],
     node_priority: str | None = None,
+    claude_fallback_threshold: float | None = None,
 ) -> tuple[dict[str, Any] | None, bool, bool, str]:
-    """Select the recommended account honoring priority-smart and Primary Server policy."""
+    """Select recommended account using Gemini (>threshold) -> Claude (>5%) -> Gemini (5..threshold)."""
     candidates = _filter_eligible(candidates)
+    thr = _resolve_claude_threshold(claude_fallback_threshold)
     is_primary = bool(primary_id and node_id.lower() == primary_id)
     eff_priority = resolve_node_priority(node_priority, is_primary=is_primary)
     primary_peer = next(
@@ -132,8 +162,26 @@ def apply_primary_policy(
     else:
         pool = list(candidates)
 
-    pool.sort(key=lambda c: _candidate_sort_key(c, node_priority=eff_priority, is_primary=is_primary))
-    recommended = pool[0] if pool else None
+    gem_high = [
+        c for c in pool if _family_available(c, "gemini") and ((_gemini_eff_pct(c) is None) or float(_gemini_eff_pct(c) or 0.0) > thr)
+    ]
+    claude_pool = [c for c in pool if _family_available(c, "claude")]
+    gem_low = [c for c in pool if _family_available(c, "gemini") and c not in gem_high]
+
+    chosen_family = "gemini"
+    if gem_high:
+        gem_high.sort(key=lambda c: _candidate_sort_key(c, node_priority=eff_priority, is_primary=is_primary, family="gemini"))
+        recommended: dict[str, Any] | None = {**gem_high[0], "model_family": "gemini"}
+    elif claude_pool:
+        chosen_family = "claude"
+        claude_pool.sort(key=lambda c: _candidate_sort_key(c, node_priority=eff_priority, is_primary=is_primary, family="claude"))
+        recommended = {**claude_pool[0], "model_family": "claude"}
+    elif gem_low:
+        gem_low.sort(key=lambda c: _candidate_sort_key(c, node_priority=eff_priority, is_primary=is_primary, family="gemini"))
+        recommended = {**gem_low[0], "model_family": "gemini"}
+    else:
+        recommended = None
+
     shared_last_survivor = bool(recommended and len(pool) == 1 and int(recommended.get("peer_collision", 0)) > 0)
     if reserved_for_primary:
         decision_reason = "reserved_for_primary"
@@ -144,18 +192,22 @@ def apply_primary_policy(
     elif shared_last_survivor:
         decision_reason = "shared_last_survivor"
     elif eff_priority == "high":
-        decision_reason = (
-            "high_tier_7d_urgent" if float(recommended.get("weekly_reset_ts") or 0.0) > 0 else "smart_headroom"
-        )
+        wk_key = "claude_weekly_reset_ts" if chosen_family == "claude" else "weekly_reset_ts"
+        decision_reason = "high_tier_7d_urgent" if float(recommended.get(wk_key) or 0.0) > 0 else "smart_headroom"
     else:
         is_ultra = int(recommended.get("is_ultra_rank", 1 if int(recommended.get("tier_rank", 0)) >= 4 else 0))
         paid_r = int(recommended.get("paid_rank", 0 if int(recommended.get("tier_rank", 0)) > 0 else 1))
+        wk_key = "claude_weekly_reset_ts" if chosen_family == "claude" else "weekly_reset_ts"
         if is_ultra == 1 and paid_r == 0:
             decision_reason = "normal_ultra_fallback"
-        elif float(recommended.get("weekly_reset_ts") or 0.0) > 0:
+        elif float(recommended.get(wk_key) or 0.0) > 0:
             decision_reason = "normal_7d_urgent"
         else:
             decision_reason = (
                 "smart_headroom" if int(recommended.get("peer_collision", 0)) == 0 else "best_available_collision"
             )
+    if chosen_family == "claude" and recommended and not decision_reason.startswith("claude_fallback_"):
+        decision_reason = f"claude_fallback_{decision_reason}"
+    elif gem_low and not gem_high and not claude_pool and recommended and not decision_reason.startswith("gemini_low_fallback_"):
+        decision_reason = f"gemini_low_fallback_{decision_reason}"
     return recommended, shared_last_survivor, reserved_for_primary, decision_reason

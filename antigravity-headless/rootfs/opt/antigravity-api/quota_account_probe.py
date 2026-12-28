@@ -221,16 +221,26 @@ def probe_account_payload(
             except Exception as exc:
                 logger.debug("Tier cache store failed for %s: %s", email, exc)
 
+    raw_c_rem = buckets.get("claude_rem")
+    raw_c_wk = buckets.get("claude_weekly_rem")
+    c_rem = (0.0 if float(raw_c_rem) <= 0.01 else float(raw_c_rem)) if isinstance(raw_c_rem, (int, float)) else None
+    c_wk = (0.0 if float(raw_c_wk) <= 0.01 else float(raw_c_wk)) if isinstance(raw_c_wk, (int, float)) else None
+    gemini_exhausted = bool(ban) or bool(buckets.get("quota_exhausted", False)) or (
+        isinstance(g_rem, (int, float)) and g_rem <= 0.01
+    ) or (isinstance(g_wk, (int, float)) and g_wk <= 0.01)
+    claude_available = c_rem is not None or c_wk is not None
+    claude_exhausted = (not claude_available) or (c_rem is not None and c_rem <= 0.01) or (c_wk is not None and c_wk <= 0.01)
+    if not ban:
+        exhausted = gemini_exhausted and claude_exhausted
+
     info: dict[str, Any] = {
         "email": email,
         "gemini_rem": g_rem,
         "gemini_weekly_rem": g_wk,
-        "claude_rem": 0.0
-        if isinstance(buckets.get("claude_rem"), (int, float)) and float(buckets["claude_rem"]) <= 0.01
-        else buckets.get("claude_rem"),
-        "claude_weekly_rem": 0.0
-        if isinstance(buckets.get("claude_weekly_rem"), (int, float)) and float(buckets["claude_weekly_rem"]) <= 0.01
-        else buckets.get("claude_weekly_rem"),
+        "claude_rem": c_rem,
+        "claude_weekly_rem": c_wk,
+        "gemini_exhausted": gemini_exhausted,
+        "claude_exhausted": claude_exhausted,
         "gemini_reset": buckets.get("gemini_reset"),
         "claude_reset": buckets.get("claude_reset"),
         "gemini_weekly_reset": buckets.get("gemini_weekly_reset"),

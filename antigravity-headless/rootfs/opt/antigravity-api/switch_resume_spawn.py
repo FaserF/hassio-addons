@@ -57,9 +57,20 @@ def read_log_tail(log_path: Path | None, max_chars: int = 240) -> str:
         return ""
 
 
-def build_resume_prompt(base_prompt: str, hint: str | None) -> str:
+def build_resume_prompt(
+    base_prompt: str,
+    hint: str | None,
+    *,
+    model_family: str | None = None,
+    model_override: str | None = None,
+) -> str:
     clean_hint = str(hint or "").strip().replace("\n", " ")[:120]
-    return f"{base_prompt} (Task: {clean_hint})" if clean_hint else base_prompt
+    text = f"{base_prompt} (Task: {clean_hint})" if clean_hint else base_prompt
+    fam = str(model_family or os.environ.get("AGY_ACTIVE_MODEL_FAMILY") or "").strip().lower()
+    mdl = str(model_override if model_override is not None else os.environ.get("AGY_ACTIVE_MODEL_OVERRIDE") or "").strip()
+    if fam == "claude" and mdl:
+        text = f"[Model policy: use {mdl} (Claude fallback)] {text}"
+    return text
 
 
 def resume_log_dir(cli_data_dir: Path) -> Path:
@@ -102,6 +113,7 @@ def spawn_and_verify_resume(
     retries: int = 1,
     popen_fn: Any = None,
     reject_detector: Any = None,
+    model_override: str | None = None,
 ) -> tuple[bool, dict[str, Any] | None]:
     """Spawn agy --resume with cwd and log capture, verify startup, and retry once on transient failure."""
     log_path = _prepare_log_path(sid, log_dir)
@@ -126,7 +138,14 @@ def spawn_and_verify_resume(
             if eff_cwd:
                 popen_kwargs["cwd"] = eff_cwd
             # Never pass --disable-slash-commands so /compact prompts remain executable.
-            proc = launcher([agy_bin, "--resume", sid, "-p", prompt], **popen_kwargs)
+            eff_model = str(
+                model_override if model_override is not None else os.environ.get("AGY_ACTIVE_MODEL_OVERRIDE") or ""
+            ).strip()
+            cmd = [agy_bin, "--resume", sid]
+            if eff_model:
+                cmd.extend(["--model", eff_model])
+            cmd.extend(["-p", prompt])
+            proc = launcher(cmd, **popen_kwargs)
             rc: Any = None
             if verify_wait_sec > 0:
                 try:
