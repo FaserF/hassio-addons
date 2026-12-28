@@ -22,8 +22,14 @@ if str(BIN_DIR) not in sys.path:
 from switch_resume import (  # noqa: E402
     collect_resumable_sessions_before_switch,
     execute_switch_with_resume,
+    reset_switch_cooldown_for_tests,
     resume_sessions_after_switch,
 )
+
+
+@pytest.fixture(autouse=True)
+def _reset_cooldown() -> None:
+    reset_switch_cooldown_for_tests()
 
 
 def _create_summaries_db(cli_dir: Path, rows: list[tuple[str, str, str, int, str]]) -> None:
@@ -162,7 +168,112 @@ async def test_execute_switch_with_resume_honors_auto_resume_flag(tmp_path: Path
             restart_rc_fn=lambda _em: {"ok": True},
             record_switch_fn=_rec,
             auto_resume=False,
+            force=True,
         )
     assert ids2 == []
     m_cap2.assert_not_called()
     m_res2.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_execute_switch_cooldown_blocks_non_forced_and_allows_force(tmp_path: Path) -> None:
+    acp = SimpleNamespace(connected=False, restart=AsyncMock(), active_session_id=None)
+    calls: list[str] = []
+
+    def _switch(em: str) -> dict[str, object]:
+        calls.append(em)
+        return {"ok": True, "active_account": em}
+
+    with patch("account_events.record_account_event") as m_ev:
+        r1, _, _ = await execute_switch_with_resume(
+            from_email="a@example.com",
+            target_email="b@example.com",
+            reason="local_auto",
+            acp_client=acp,
+            cli_data_dir=tmp_path,
+            switch_fn=_switch,
+            restart_rc_fn=lambda _em: {"ok": True},
+            record_switch_fn=lambda *_a, **_kw: None,
+            auto_resume=False,
+            cooldown_seconds=30.0,
+            force=False,
+        )
+        r2, _, _ = await execute_switch_with_resume(
+            from_email="a@example.com",
+            target_email="c@example.com",
+            reason="manual_or_ha_switch",
+            acp_client=acp,
+            cli_data_dir=tmp_path,
+            switch_fn=_switch,
+            restart_rc_fn=lambda _em: {"ok": True},
+            record_switch_fn=lambda *_a, **_kw: None,
+            auto_resume=False,
+            cooldown_seconds=30.0,
+            force=False,
+        )
+        r3, _, _ = await execute_switch_with_resume(
+            from_email="b@example.com",
+            target_email="c@example.com",
+            reason="manual",
+            acp_client=acp,
+            cli_data_dir=tmp_path,
+            switch_fn=_switch,
+            restart_rc_fn=lambda _em: {"ok": True},
+            record_switch_fn=lambda *_a, **_kw: None,
+            auto_resume=False,
+            cooldown_seconds=30.0,
+            force=True,
+        )
+
+    assert r1["ok"] is True and not r1.get("skipped")
+    assert r2["ok"] is True and r2["skipped"] == "switch_cooldown" and r2["account"] == "b@example.com"
+    assert r3["ok"] is True and not r3.get("skipped")
+    assert calls == ["b@example.com", "c@example.com"]
+    assert m_ev.call_count == 2
+
+
+@pytest.mark.asyncio
+async def test_execute_switch_concurrent_calls_serialize_and_coalesce(tmp_path: Path) -> None:
+    import asyncio
+
+    acp = SimpleNamespace(connected=False, restart=AsyncMock(), active_session_id=None)
+    calls: list[str] = []
+
+    def _slow_switch(em: str) -> dict[str, object]:
+        time.sleep(0.05)
+        calls.append(em)
+        return {"ok": True, "active_account": em}
+
+    with patch("account_events.record_account_event"):
+        (r1, _, _), (r2, _, _) = await asyncio.gather(
+            execute_switch_with_resume(
+                from_email="a@example.com",
+                target_email="b@example.com",
+                reason="local_auto",
+                acp_client=acp,
+                cli_data_dir=tmp_path,
+                switch_fn=_slow_switch,
+                restart_rc_fn=lambda _em: {"ok": True},
+                record_switch_fn=lambda *_a, **_kw: None,
+                auto_resume=False,
+                cooldown_seconds=30.0,
+                force=False,
+            ),
+            execute_switch_with_resume(
+                from_email="a@example.com",
+                target_email="c@example.com",
+                reason="manual_or_ha_switch",
+                acp_client=acp,
+                cli_data_dir=tmp_path,
+                switch_fn=_slow_switch,
+                restart_rc_fn=lambda _em: {"ok": True},
+                record_switch_fn=lambda *_a, **_kw: None,
+                auto_resume=False,
+                cooldown_seconds=30.0,
+                force=False,
+            ),
+        )
+
+    assert len(calls) == 1
+    skipped = [r for r in (r1, r2) if r.get("skipped") == "switch_cooldown"]
+    assert len(skipped) == 1

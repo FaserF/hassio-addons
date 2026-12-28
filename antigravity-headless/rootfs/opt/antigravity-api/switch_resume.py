@@ -25,6 +25,30 @@ logger = logging.getLogger("antigravity.switch_resume")
 
 DEFAULT_RESUME_PROMPT = "Account switched automatically. Continue the interrupted task from the last checkpoint."
 
+_SWITCH_LOCK: asyncio.Lock | None = None
+_SWITCH_LOCK_LOOP: asyncio.AbstractEventLoop | None = None
+_LAST_SWITCH_SUCCESS_TS: float = 0.0
+_LAST_SWITCH_TO: str = ""
+
+
+def _get_switch_lock() -> asyncio.Lock:
+    """Return a switch lock bound to the active event loop."""
+    global _SWITCH_LOCK, _SWITCH_LOCK_LOOP
+    loop = asyncio.get_running_loop()
+    if _SWITCH_LOCK is None or _SWITCH_LOCK_LOOP is not loop:
+        _SWITCH_LOCK = asyncio.Lock()
+        _SWITCH_LOCK_LOOP = loop
+    return _SWITCH_LOCK
+
+
+def reset_switch_cooldown_for_tests() -> None:
+    """Reset module-level switch cooldown and lock state for unit tests."""
+    global _SWITCH_LOCK, _SWITCH_LOCK_LOOP, _LAST_SWITCH_SUCCESS_TS, _LAST_SWITCH_TO
+    _SWITCH_LOCK = None
+    _SWITCH_LOCK_LOOP = None
+    _LAST_SWITCH_SUCCESS_TS = 0.0
+    _LAST_SWITCH_TO = ""
+
 
 def _table_columns(conn: sqlite3.Connection, table: str) -> set[str]:
     try:
@@ -215,30 +239,57 @@ async def execute_switch_with_resume(
     restart_rc_fn: Any,
     record_switch_fn: Any,
     auto_resume: bool = True,
+    cooldown_seconds: float = 30.0,
+    force: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
     """Run account switch, restart ACP & remote-control, resume interrupted top-level chats, and log event."""
+    global _LAST_SWITCH_SUCCESS_TS, _LAST_SWITCH_TO
     from account_events import record_account_event
 
-    candidates: list[str] = []
-    if auto_resume:
-        candidates = await asyncio.to_thread(collect_resumable_sessions_before_switch, cli_data_dir, acp_client)
-    res = await asyncio.to_thread(switch_fn, target_email)
-    if not res.get("ok"):
-        return res, {}, []
-    if getattr(acp_client, "connected", False):
-        await acp_client.restart()
-    rc = await asyncio.to_thread(restart_rc_fn, target_email)
-    resumed_ids: list[str] = []
-    if auto_resume and candidates:
-        resumed_ids = await resume_sessions_after_switch(candidates, acp_client, cli_data_dir=cli_data_dir)
-    record_switch_fn(from_email, target_email, reason, "switched", resumed_chats_count=len(resumed_ids))
-    await asyncio.to_thread(
-        record_account_event,
-        "account_switch",
-        from_email=str(from_email or ""),
-        to_email=target_email,
-        reason=reason,
-        source="local",
-        resumed_chats_count=len(resumed_ids),
-    )
-    return res, rc, resumed_ids
+    async with _get_switch_lock():
+        now = time.monotonic()
+        if not force and _LAST_SWITCH_SUCCESS_TS > 0.0 and (now - _LAST_SWITCH_SUCCESS_TS) < cooldown_seconds:
+            logger.info(
+                "Skipping switch to %s (%s): cooldown active (%.1fs elapsed, last=%s)",
+                target_email,
+                reason,
+                now - _LAST_SWITCH_SUCCESS_TS,
+                _LAST_SWITCH_TO,
+            )
+            return (
+                {
+                    "ok": True,
+                    "skipped": "switch_cooldown",
+                    "account": _LAST_SWITCH_TO,
+                    "resumed_chats_count": 0,
+                    "resumed_session_ids": [],
+                },
+                {},
+                [],
+            )
+
+        candidates: list[str] = []
+        if auto_resume:
+            candidates = await asyncio.to_thread(collect_resumable_sessions_before_switch, cli_data_dir, acp_client)
+        res = await asyncio.to_thread(switch_fn, target_email)
+        if not res.get("ok"):
+            return res, {}, []
+        _LAST_SWITCH_SUCCESS_TS = time.monotonic()
+        _LAST_SWITCH_TO = target_email
+        if getattr(acp_client, "connected", False):
+            await acp_client.restart()
+        rc = await asyncio.to_thread(restart_rc_fn, target_email)
+        resumed_ids: list[str] = []
+        if auto_resume and candidates:
+            resumed_ids = await resume_sessions_after_switch(candidates, acp_client, cli_data_dir=cli_data_dir)
+        record_switch_fn(from_email, target_email, reason, "switched", resumed_chats_count=len(resumed_ids))
+        await asyncio.to_thread(
+            record_account_event,
+            "account_switch",
+            from_email=str(from_email or ""),
+            to_email=target_email,
+            reason=reason,
+            source="local",
+            resumed_chats_count=len(resumed_ids),
+        )
+        return res, rc, resumed_ids

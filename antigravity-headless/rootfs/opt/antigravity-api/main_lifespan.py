@@ -6,7 +6,7 @@ import asyncio
 import logging
 import os
 from collections.abc import AsyncIterator, Awaitable, Callable
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from typing import Any
 
 import aiohttp
@@ -64,10 +64,8 @@ async def _supervised_loop(
             except TimeoutError:
                 backoff = min(backoff * 2.0, 300.0)
                 continue
-        try:
+        with suppress(TimeoutError):
             await asyncio.wait_for(stop_event.wait(), timeout=interval_sec)
-        except TimeoutError:
-            pass
 
 
 @asynccontextmanager
@@ -405,8 +403,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             ),
             record_switch_fn=record_local_switch,
             auto_resume=await asyncio.to_thread(is_auto_resume_enabled),
+            force=False,
         )
-        if res.get("ok"):
+        if res.get("ok") and not res.get("skipped"):
             await broadcast({"type": "accounts_quota", "data": await asyncio.to_thread(get_cached_accounts_snapshot)})
             audit_log.record(
                 "local_auto_switch",

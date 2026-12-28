@@ -58,6 +58,7 @@ async def api_switch_account(request: Request) -> JSONResponse:
     acp = request.app.state.acp_client
     prev_email = (st._LAST_QUOTAS or {}).get("active_account")
     reason = str((body or {}).get("reason") or "manual_or_ha_switch").strip() or "manual_or_ha_switch"
+    force_switch = bool(body.get("force", False)) if isinstance(body, dict) and "force" in body else False
     from remote_control_manager import restart_and_verify_remote_control
     from switch_resume import execute_switch_with_resume
 
@@ -73,8 +74,9 @@ async def api_switch_account(request: Request) -> JSONResponse:
         ),
         record_switch_fn=st.record_local_switch,
         auto_resume=auto_resume,
+        force=force_switch,
     )
-    if res.get("ok"):
+    if res.get("ok") and not res.get("skipped"):
         res["remote_control"] = rc
         res["remote_control_restarted"] = bool(rc.get("ok"))
         res["resumed_chats_count"] = len(resumed_ids)
