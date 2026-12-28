@@ -98,13 +98,14 @@ def _prune_empty_conversations(cli_data_dir: Path) -> int:
             delete_spam=False,
             delete_empty=True,
             delete_orphans=True,
+            delete_untitled_subagents=True,
             delete_archived_repos=False,
             empty_grace_minutes=0,
             include_desktop_store=False,
             ingest_to_pgvector=False,
         )
         report = run_cleanup(cli_data_dir, cfg, live_session_ids=live_ids)
-        deleted = report.get("deleted_count") if isinstance(report, dict) else 0
+        deleted = report.get("deleted") if isinstance(report, dict) else 0
         return int(deleted or 0)
     except Exception as exc:
         logger.debug("Empty conversation prune after restart skipped: %s", exc)

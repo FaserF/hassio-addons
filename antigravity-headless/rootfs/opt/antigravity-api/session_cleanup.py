@@ -63,7 +63,8 @@ class CleanupConfig:
     delete_spam: bool = True
     delete_empty: bool = True
     delete_orphans: bool = True
-    delete_untitled_subagents: bool = False
+    delete_untitled_subagents: bool = True
+    delete_untitled_top_level: bool = False
     empty_grace_minutes: int = 10
     delete_archived_repos: bool = True
     archived_repos: set[str] = field(default_factory=set)
@@ -207,6 +208,8 @@ def classify_conversation(
     is_sub = bool(str(row.get("parent_conversation_id") or "").strip()) or bool(row.get("non_top_level"))
     if cfg.delete_untitled_subagents and not pinned and is_sub and not title.strip():
         return "untitled_subagent", repos
+    if cfg.delete_untitled_top_level and not pinned and not is_sub and not title.strip():
+        return "untitled", repos
 
     if cfg.delete_archived_repos and repos:
         archived_l = {r.lower() for r in cfg.archived_repos}

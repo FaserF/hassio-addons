@@ -34,6 +34,9 @@ async def accounts_quotas(request: Request, force: int = 0) -> dict[str, Any]:
 @router.post("/switch")
 @router.post("/api/accounts/switch")
 async def api_switch_account(request: Request) -> JSONResponse:
+    from agy_watchdog import is_auto_resume_enabled
+    from config import CLI_DATA_DIR
+
     from routers import status as st
 
     if str(request.headers.get("X-Agy-Auto-Switch-Claim") or "").lower() == "true":
@@ -47,21 +50,35 @@ async def api_switch_account(request: Request) -> JSONResponse:
     )
     if not email:
         return JSONResponse({"ok": False, "error": "missing_email"}, status_code=400)
+    auto_resume = (
+        bool(body["auto_resume"])
+        if isinstance(body, dict) and "auto_resume" in body and body["auto_resume"] is not None
+        else await asyncio.to_thread(is_auto_resume_enabled)
+    )
+    acp = request.app.state.acp_client
     prev_email = (st._LAST_QUOTAS or {}).get("active_account")
-    res = await asyncio.to_thread(switch_active_account, email)
-    if res.get("ok"):
-        from remote_control_manager import restart_and_verify_remote_control
+    reason = str((body or {}).get("reason") or "manual_or_ha_switch").strip() or "manual_or_ha_switch"
+    from remote_control_manager import restart_and_verify_remote_control
+    from switch_resume import execute_switch_with_resume
 
-        reason = str((body or {}).get("reason") or "manual_or_ha_switch").strip() or "manual_or_ha_switch"
-        st.record_local_switch(prev_email, email, reason, "switched")
-        acp = request.app.state.acp_client
-        if getattr(acp, "connected", False):
-            await acp.restart()
-        rc = await asyncio.to_thread(
-            restart_and_verify_remote_control, st._get_remote_name(), stop_first=True, expected_email=email
-        )
+    res, rc, resumed_ids = await execute_switch_with_resume(
+        from_email=prev_email,
+        target_email=email,
+        reason=reason,
+        acp_client=acp,
+        cli_data_dir=CLI_DATA_DIR,
+        switch_fn=switch_active_account,
+        restart_rc_fn=lambda em: restart_and_verify_remote_control(
+            st._get_remote_name(), stop_first=True, expected_email=em
+        ),
+        record_switch_fn=st.record_local_switch,
+        auto_resume=auto_resume,
+    )
+    if res.get("ok"):
         res["remote_control"] = rc
         res["remote_control_restarted"] = bool(rc.get("ok"))
+        res["resumed_chats_count"] = len(resumed_ids)
+        res["resumed_session_ids"] = resumed_ids
         data = await asyncio.to_thread(get_cached_accounts_snapshot)
         st._LAST_QUOTAS = data
         st._schedule_quota_refresh()
@@ -73,7 +90,13 @@ async def api_switch_account(request: Request) -> JSONResponse:
             audit.record(
                 "account_switch",
                 "ok" if rc.get("ok") else "warn",
-                {"from": prev_email, "account": email, "reason": reason, "rc_ok": bool(rc.get("ok"))},
+                {
+                    "from": prev_email,
+                    "account": email,
+                    "reason": reason,
+                    "rc_ok": bool(rc.get("ok")),
+                    "resumed_chats_count": len(resumed_ids),
+                },
             )
     return JSONResponse(res, status_code=200 if res.get("ok") else 400)
 

@@ -1,0 +1,160 @@
+"""Tests for switch_resume pre-switch capture, concurrent post-switch resume, and switch API wiring."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import sys
+import time
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
+
+API_DIR = Path(__file__).resolve().parent
+if str(API_DIR) not in sys.path:
+    sys.path.insert(0, str(API_DIR))
+BIN_DIR = API_DIR.parents[1] / "usr" / "local" / "bin"
+if str(BIN_DIR) not in sys.path:
+    sys.path.insert(0, str(BIN_DIR))
+
+from switch_resume import (  # noqa: E402
+    collect_resumable_sessions_before_switch,
+    execute_switch_with_resume,
+    resume_sessions_after_switch,
+)
+
+
+def _create_summaries_db(cli_dir: Path, rows: list[tuple[str, str, str, int, str]]) -> None:
+    db_path = cli_dir / "conversation_summaries.db"
+    conn = sqlite3.connect(str(db_path))
+    conn.execute(
+        "CREATE TABLE conversation_summaries ("
+        "conversation_id TEXT PRIMARY KEY, "
+        "status TEXT, "
+        "parent_conversation_id TEXT, "
+        "non_top_level INTEGER, "
+        "last_modified_time TEXT)"
+    )
+    conn.executemany(
+        "INSERT INTO conversation_summaries VALUES (?, ?, ?, ?, ?)",
+        rows,
+    )
+    conn.commit()
+    conn.close()
+
+
+def test_collect_resumable_sessions_filters_subagents_and_caps(tmp_path: Path) -> None:
+    now_iso = time.strftime("%Y-%m-%d %H:%M:%S+00:00", time.gmtime())
+    old_iso = time.strftime("%Y-%m-%d %H:%M:%S+00:00", time.gmtime(time.time() - 3600))
+    _create_summaries_db(
+        tmp_path,
+        [
+            ("top-run-1111", "CASCADE_RUN_STATUS_RUNNING", "", 0, now_iso),
+            ("top-run-2222", "CASCADE_RUN_STATUS_RUNNING", "", 0, now_iso),
+            ("top-run-3333", "CASCADE_RUN_STATUS_RUNNING", "", 0, now_iso),
+            ("top-run-4444", "CASCADE_RUN_STATUS_RUNNING", "", 0, now_iso),
+            ("top-old-5555", "CASCADE_RUN_STATUS_RUNNING", "", 0, old_iso),
+            ("sub-run-6666", "CASCADE_RUN_STATUS_RUNNING", "top-run-1111", 1, now_iso),
+            ("sub-run-7777", "CASCADE_RUN_STATUS_RUNNING", "", 1, now_iso),
+        ],
+    )
+    # Add a recent quota-interrupted transcript for a top-level session
+    tx_dir = tmp_path / "brain" / "top-err-8888" / ".system_generated" / "logs"
+    tx_dir.mkdir(parents=True)
+    tx_file = tx_dir / "transcript.jsonl"
+    tx_file.write_text(json.dumps({"status": "error", "error": {"message": "RESOURCE_EXHAUSTED"}}) + "\n", encoding="utf-8")
+
+    # Add a recent interrupted transcript for a subagent (must be excluded)
+    sub_tx = tmp_path / "brain" / "sub-run-6666" / ".system_generated" / "logs"
+    sub_tx.mkdir(parents=True)
+    (sub_tx / "transcript.jsonl").write_text(json.dumps({"status": "error", "error": {"message": "HTTP 429"}}) + "\n", encoding="utf-8")
+
+    acp = SimpleNamespace(active_session_id="top-acp-9999")
+    with patch("switch_resume.get_active_session_ids", return_value={"top-act-0000", "sub-run-6666"}):
+        found = collect_resumable_sessions_before_switch(tmp_path, acp, max_sessions=5, recent_window_sec=900.0)
+
+    assert len(found) == 5
+    assert "sub-run-6666" not in found
+    assert "sub-run-7777" not in found
+    assert "top-old-5555" not in found
+    assert "top-acp-9999" in found
+    assert "top-act-0000" in found
+
+
+@pytest.mark.asyncio
+async def test_resume_sessions_after_switch_spawns_independently_and_skips_active(tmp_path: Path) -> None:
+    spawned: list[list[str]] = []
+
+    def _fake_popen(cmd: list[str], **_kwargs: object) -> MagicMock:
+        spawned.append(cmd)
+        return MagicMock()
+
+    with (
+        patch("switch_resume.shutil.which", return_value="/usr/local/bin/agy"),
+        patch("switch_resume.get_active_session_ids", return_value={"already-active"}),
+        patch("switch_resume.subprocess.Popen", side_effect=_fake_popen),
+    ):
+        resumed = await resume_sessions_after_switch(
+            ["sess-aaaa-1111", "already-active", "sess-bbbb-2222", "sess-aaaa-1111"],
+            None,
+            cli_data_dir=tmp_path,
+        )
+
+    assert resumed == ["sess-aaaa-1111", "sess-bbbb-2222"]
+    assert len(spawned) == 2
+    assert spawned[0][:3] == ["/usr/local/bin/agy", "--resume", "sess-aaaa-1111"]
+    assert spawned[1][:3] == ["/usr/local/bin/agy", "--resume", "sess-bbbb-2222"]
+
+
+@pytest.mark.asyncio
+async def test_execute_switch_with_resume_honors_auto_resume_flag(tmp_path: Path) -> None:
+    acp = SimpleNamespace(connected=True, restart=AsyncMock(), active_session_id="sess-top-1")
+    recorded: list[tuple] = []
+
+    def _rec(frm: str | None, to: str, reason: str, decision: str, resumed_chats_count: int = 0) -> None:
+        recorded.append((frm, to, reason, decision, resumed_chats_count))
+
+    with (
+        patch("switch_resume.collect_resumable_sessions_before_switch", return_value=["sess-top-1", "sess-top-2"]) as m_cap,
+        patch("switch_resume.resume_sessions_after_switch", AsyncMock(return_value=["sess-top-1", "sess-top-2"])) as m_res,
+        patch("account_events.record_account_event") as m_ev,
+    ):
+        res, rc, ids = await execute_switch_with_resume(
+            from_email="a@example.com",
+            target_email="b@example.com",
+            reason="quota_exhausted",
+            acp_client=acp,
+            cli_data_dir=tmp_path,
+            switch_fn=lambda em: {"ok": True, "active_account": em},
+            restart_rc_fn=lambda _em: {"ok": True},
+            record_switch_fn=_rec,
+            auto_resume=True,
+        )
+
+    assert res["ok"] is True and rc["ok"] is True
+    assert ids == ["sess-top-1", "sess-top-2"]
+    assert recorded[-1] == ("a@example.com", "b@example.com", "quota_exhausted", "switched", 2)
+    assert m_cap.call_count == 1 and m_res.call_count == 1
+    assert m_ev.call_args.kwargs["resumed_chats_count"] == 2
+
+    with (
+        patch("switch_resume.collect_resumable_sessions_before_switch") as m_cap2,
+        patch("switch_resume.resume_sessions_after_switch", AsyncMock()) as m_res2,
+        patch("account_events.record_account_event"),
+    ):
+        _, _, ids2 = await execute_switch_with_resume(
+            from_email="b@example.com",
+            target_email="c@example.com",
+            reason="manual",
+            acp_client=acp,
+            cli_data_dir=tmp_path,
+            switch_fn=lambda em: {"ok": True, "active_account": em},
+            restart_rc_fn=lambda _em: {"ok": True},
+            record_switch_fn=_rec,
+            auto_resume=False,
+        )
+    assert ids2 == []
+    m_cap2.assert_not_called()
+    m_res2.assert_not_called()

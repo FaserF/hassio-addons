@@ -159,6 +159,7 @@ def list_sessions(
     query: str = "",
     project: str = "",
     include_empty: bool = False,
+    include_subagents: bool = False,
     include_triage: bool = False,
     include_archived: bool = False,
     limit: int = 120,
@@ -185,16 +186,27 @@ def list_sessions(
     if conn is not None:
         try:
             matched_ids = _fts_matching_ids(conn, query)
+            cols = {str(c[1]) for c in conn.execute("PRAGMA table_info(conversation_summaries)").fetchall()}
+            has_parent = "parent_conversation_id" in cols
+            has_non_top = "non_top_level" in cols
+            sel = (
+                "conversation_id, title, preview, step_count, last_modified_time, "
+                "workspace_uris, status, project_id, agent_name"
+                + (", parent_conversation_id" if has_parent else "")
+                + (", non_top_level" if has_non_top else "")
+            )
             rows = conn.execute(
-                "SELECT conversation_id, title, preview, step_count, last_modified_time, "
-                "workspace_uris, status, project_id, agent_name "
-                "FROM conversation_summaries "
-                "ORDER BY last_modified_time DESC"
+                f"SELECT {sel} FROM conversation_summaries ORDER BY last_modified_time DESC"
             ).fetchall()
             total_db = len(rows)
             for r in rows:
                 cid = str(r["conversation_id"] or "").strip()
                 if not cid:
+                    continue
+                is_sub = (has_parent and bool(str(r["parent_conversation_id"] or "").strip())) or (
+                    has_non_top and bool(r["non_top_level"])
+                )
+                if not include_subagents and is_sub and cid not in live_map:
                     continue
                 steps = int(r["step_count"] or 0)
                 if steps <= 0:

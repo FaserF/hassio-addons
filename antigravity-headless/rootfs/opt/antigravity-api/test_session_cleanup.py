@@ -212,14 +212,17 @@ def test_fts_spam_orphan_and_subagent_cleanup(tmp_path: Path) -> None:
             ("fts-spam", "", "", 2, recent, "", "p", "", 0, 0),
             ("orphan-1", "", "", 5, recent, "", "p", "", 0, 0),
             ("sub-1", "", "", 10, recent, "", "p", "parent-1", 1, 0),
+            ("top-untitled", "", "", 10, recent, "", "p", "", 0, 0),
             ("keep-1", "Real Task", "", 10, recent, "", "p", "", 0, 0),
         ],
     )
     conn.execute("INSERT INTO conversations_fts VALUES ('fts-spam', 0, 'Reply with OK only.', 'OK')")
     conn.commit()
     conn.close()
-    for cid in ("fts-spam", "sub-1", "keep-1"):
+    for cid in ("fts-spam", "sub-1", "top-untitled", "keep-1"):
         (convs / f"{cid}.db").write_bytes(b"sqlite")
+
+    assert CleanupConfig().delete_untitled_subagents is True
 
     cfg = CleanupConfig(
         dry_run=False,
@@ -227,11 +230,39 @@ def test_fts_spam_orphan_and_subagent_cleanup(tmp_path: Path) -> None:
         delete_spam=True,
         delete_empty=True,
         delete_orphans=True,
-        delete_untitled_subagents=True,
+        delete_untitled_top_level=True,
         include_desktop_store=False,
     )
     res = run_cleanup(cli_dir, cfg)
-    assert res["deleted"] == 3
+    assert res["deleted"] == 4
     assert not (convs / "fts-spam.db").exists()
     assert not (convs / "sub-1.db").exists()
+    assert not (convs / "top-untitled.db").exists()
     assert (convs / "keep-1.db").exists()
+
+
+def test_list_sessions_hides_subagents_by_default(tmp_path: Path) -> None:
+    from cli_history import list_sessions
+
+    db = tmp_path / "conversation_summaries.db"
+    conn = sqlite3.connect(str(db))
+    conn.execute(
+        "CREATE TABLE conversation_summaries (conversation_id TEXT PRIMARY KEY, title TEXT, preview TEXT, "
+        "step_count INTEGER, last_modified_time TEXT, workspace_uris TEXT, status TEXT, project_id TEXT, "
+        "agent_name TEXT, parent_conversation_id TEXT, non_top_level INTEGER)"
+    )
+    now_iso = datetime.now(tz=UTC).isoformat()
+    conn.executemany(
+        "INSERT INTO conversation_summaries VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [
+            ("top-1", "Main Chat", "hi", 5, now_iso, "", "IDLE", "proj", "", "", 0),
+            ("sub-1", "", "sub", 5, now_iso, "", "IDLE", "proj", "research", "top-1", 1),
+        ],
+    )
+    conn.commit()
+    conn.close()
+
+    hidden = list_sessions(cli_dir=tmp_path)
+    assert [s["id"] for s in hidden["sessions"]] == ["top-1"]
+    shown = list_sessions(cli_dir=tmp_path, include_subagents=True)
+    assert {s["id"] for s in shown["sessions"]} == {"top-1", "sub-1"}
