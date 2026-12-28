@@ -42,7 +42,6 @@ To avoid this issue:
 - **For production/remote access**: Access the website using the domain name for which the certificate was issued (e.g., `https://your-domain.duckdns.org:8324`).
 
 <!-- PHP_INFO_START -->
-
 ## 🐘 PHP Information
 
 **PHP Version**: 8.5
