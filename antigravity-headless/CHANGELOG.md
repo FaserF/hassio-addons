@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.6.4 (2026-12-28)
+
+> [!CAUTION]
+> **This release contains breaking changes. Please review before updating.**
+>
+> - ****antigravity-headless:** Emit hierarchical <os>.<kind>.<tool> update keys** ([c8d2a6f7a](https://github.com/FaserF/hassio-addons/commit/c8d2a6f7a))
+
+### ✨ New Features
+
+- **antigravity-headless:** Align Scrum statuses, canonical labels, and internal-only guard ([5e4c562ec](https://github.com/FaserF/hassio-addons/commit/5e4c562ec))
+- **antigravity-headless:** Bundle obra/superpowers plugin and disable duplicate design skills by default ([d75683ba0](https://github.com/FaserF/hassio-addons/commit/d75683ba0))
+- **antigravity-headless:** Emit hierarchical <os>.<kind>.<tool> update keys ([c8d2a6f7a](https://github.com/FaserF/hassio-addons/commit/c8d2a6f7a))
+- **scrum:** Add Paseo/AGY router, internal/external comments, Swarm handoffs, and opt-out plugin access ([36a387de5](https://github.com/FaserF/hassio-addons/commit/36a387de5))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Serialize and cooldown concurrent account switches ([7d77d77ea](https://github.com/FaserF/hassio-addons/commit/7d77d77ea))
+- **antigravity-headless:** Auto-resume interrupted top-level chats on switch and hide/clean untitled subagents ([b5f946732](https://github.com/FaserF/hassio-addons/commit/b5f946732))
+- **security:** Remediate whatsapp npm & CodeQL alerts and support alert-backed Scrum cards ([24d1620dd](https://github.com/FaserF/hassio-addons/commit/24d1620dd))
+- **antigravity-headless:** Prevent duplicate remote-control entries and document bundled plugins/credits ([e80f9a0d7](https://github.com/FaserF/hassio-addons/commit/e80f9a0d7))
+- **antigravity-headless:** Allow supervisor ingress peer on /api/os-updates* ([b0b5c5ffa](https://github.com/FaserF/hassio-addons/commit/b0b5c5ffa))
+- **antigravity-headless:** Strip PYTHONPATH/PYTHONHOME before venv pip check ([c2d82b50b](https://github.com/FaserF/hassio-addons/commit/c2d82b50b))
+
 ## 1.6.3 (2026-12-27)
 
 ### ✨ New Features
