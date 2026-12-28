@@ -32,6 +32,7 @@ python_version = "3.14"
 explicit_package_bases = true
 show_error_codes = true
 ignore_missing_imports = true
+follow_imports = "silent"
 check_untyped_defs = true
 exclude = ['node_modules', 'tmp', 'ha_addon_base', '^antigravity-headless/', '^media-hub/', '^traderepublic/', '^\.dev/', '^\.shared/', '^paseo/', '^whatsapp/', '^tado_aa/', '^nginx/', '^bash_script_executer/']
 
