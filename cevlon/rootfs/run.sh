@@ -253,7 +253,10 @@ set -euo pipefail
 OPTIONS_FILE="/data/options.json"
 BOOTSTRAP_FILE="/etc/cevlon/bootstrap.json"
 LOG_LIB="/usr/local/lib/faserf/faserf-log.sh"
+HDMI_LIB="/usr/local/lib/faserf/cevlon-hdmi.sh"
 mkdir -p /etc/cevlon /data/cevlon /data/cevlon/logs
+# shellcheck source=usr/local/lib/faserf/cevlon-hdmi.sh
+[ -r "$HDMI_LIB" ] && source "$HDMI_LIB"
 
 export FASERF_OPTIONS_FILE="$OPTIONS_FILE"
 export FASERF_LOG_FILE="${FASERF_LOG_FILE:-/data/cevlon/logs/cevlon.log}"
@@ -395,19 +398,11 @@ start_tv_os() {
 	export WLR_RENDERER_ALLOW_SOFTWARE=1 WLR_LIBINPUT_NO_DEVICES=1 CEVLON_IMAGE_MODE=0
 	export CEVLON_LOG_LEVEL="$FASERF_LOG_LEVEL" CEVLON_ENABLE_CEC="$ENABLE_CEC" CEVLON_IDLE_SLEEP_MINUTES="$IDLE_SLEEP_MINUTES"
 
-	local dri_card="" dri_ok="false" tty0_ok="false" cec_status="disabled"
-	for conn in /sys/class/drm/card*-HDMI-*/status /sys/class/drm/card*-*/status; do
-		[ -r "$conn" ] && [ "$(cat "$conn" 2>/dev/null || true)" = "connected" ] || continue
-		local cname
-		cname="/dev/dri/$(basename "$(dirname "$conn")" | cut -d- -f1)"
-		if (exec 3<>"$cname") 2>/dev/null; then
-			dri_card="$cname"
-			break
-		fi
-	done
-	if [ -z "$dri_card" ] && (exec 3<>/dev/dri/card0) 2>/dev/null; then dri_card="/dev/dri/card0"; fi
+	local dri_card="" dri_ok="false" tty0_ok="false" protected_mode="unknown" cec_status="disabled"
+	dri_card="$(cevlon_detect_drm_card)"
 	[ -n "$dri_card" ] && dri_ok="true"
 	(exec 3<>/dev/tty0) 2>/dev/null && tty0_ok="true"
+	protected_mode="$(cevlon_is_protected_mode)"
 	if [ "$ENABLE_CEC" = "true" ]; then
 		if compgen -G "/dev/cec*" >/dev/null; then
 			cec_status="native:$(ls /dev/cec* 2>/dev/null | head -n 1)"
@@ -419,9 +414,20 @@ start_tv_os() {
 	LIBSEAT_BACKEND="$(faserf_select_seat_backend)"; export LIBSEAT_BACKEND
 	if [ "$dri_ok" = "true" ]; then
 		export WLR_DRM_DEVICES="${WLR_DRM_DEVICES:-$dri_card}"
-		[ "$LIBSEAT_BACKEND" = "noop" ] && export WLR_BACKENDS="${WLR_BACKENDS:-drm}" && faserf_log_info "tty0 unavailable; using libseat=noop with direct DRM on ${WLR_DRM_DEVICES}"
+		[ "$protected_mode" = "true" ] || [ "$tty0_ok" != "true" ] && cevlon_log_protection_notice "warn" "Attempting direct DRM fallback on ${WLR_DRM_DEVICES} (libseat=${LIBSEAT_BACKEND}, tty0=${tty0_ok})."
+		[ "$LIBSEAT_BACKEND" = "noop" ] && export WLR_BACKENDS="${WLR_BACKENDS:-drm}"
+	elif [ "$HDMI_ONLY" = "true" ]; then
+		if [ "$protected_mode" = "true" ] || [ "$tty0_ok" != "true" ]; then
+			cevlon_log_protection_notice "error" "No accessible /dev/dri/card* found while hdmi_only=true; TV OS cannot start on HDMI."
+		else
+			faserf_log_error "No accessible /dev/dri/card* found while hdmi_only=true (set hdmi_only: false for headless standalone mode)."
+			cevlon_write_hdmi_notice "No accessible /dev/dri/card* device found (hdmi_only: true)." "Set 'hdmi_only: false' to run the Linux client headless without HDMI."
+		fi
+		[ "$ENABLE_HUB" = "true" ] && faserf_log_warn "Continuing in Hub-only mode on :${HUB_PORT}" && TV_PID="" && return 0
+		return 1
 	else
-		faserf_log_warn "No accessible /dev/dri/card* (check Protection Mode OFF & video access); using headless Wayland"
+		[ "$protected_mode" = "true" ] && cevlon_log_protection_notice "warn" "No DRM device accessible; starting Linux client headless (no HDMI)."
+		faserf_log_info "Starting Cevlon Linux client in standalone headless mode (no HDMI, hdmi_only=false)"
 		export WLR_BACKENDS=headless
 	fi
 	local launcher_bin="/usr/bin/cevlon-launcher"
