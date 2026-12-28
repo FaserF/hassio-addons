@@ -12,7 +12,6 @@ init: false
 startup: services
 discovery:
 - finance_hub
-- traderepublic
 map:
 - homeassistant_config:rw
 panel_icon: mdi:finance

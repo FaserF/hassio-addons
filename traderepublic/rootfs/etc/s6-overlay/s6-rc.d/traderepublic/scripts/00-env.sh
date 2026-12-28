@@ -24,7 +24,7 @@ if [ -z "$HA_CONFIG_ROOT" ]; then
 	HA_CONFIG_ROOT="/config"
 fi
 export HA_CONFIG_ROOT
-export INTEGRATION_DIR="${HA_CONFIG_ROOT}/custom_components/traderepublic"
+export INTEGRATION_DIR="${HA_CONFIG_ROOT}/custom_components/finance_hub"
 
 AUTO_INSTALL_INTEGRATION="true"
 if bashio::config.false 'auto_install_integration'; then

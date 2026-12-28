@@ -15,7 +15,6 @@ ingress_port: 3000
 init: false
 privileged:
   - NET_ADMIN
-  - NET_BIND_SERVICE
 startup: system
 map:
   - media:rw

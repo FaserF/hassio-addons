@@ -6,12 +6,6 @@ ARG BUILD_DATE="unknown"
 # Set shell
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# App metadata
-ENV APP_VERSION="0.1.0"
-ENV APP_NAME="Trade Republic Headless Browser"
-ENV APP_SLUG="traderepublic"
-ENV APP_UNSUPPORTED="false"
-
 # 1. Install Alpine packages (Python3, Chromium, ca-certificates, minimal dependencies)
 # hadolint ignore=DL3018
 

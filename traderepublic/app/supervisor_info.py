@@ -63,13 +63,13 @@ async def register_supervisor_discovery() -> None:
     if not _CACHED_ADDON_HOSTNAME:
         await refresh_supervisor_cache()
 
-    host_name = _CACHED_ADDON_HOSTNAME or socket.gethostname() or "edfe50eb-traderepublic"
+    host_name = _CACHED_ADDON_HOSTNAME or socket.gethostname() or "605cee21-traderepublic"
     port = int(os.getenv("PORT", "8095"))
     headers = {
         "Authorization": f"Bearer {supervisor_token}",
         "Content-Type": "application/json",
     }
-    services = ("finance_hub", "traderepublic")
+    services = ("finance_hub",)
     pending = list(services)
     for attempt in range(10):
         await asyncio.sleep(5)
