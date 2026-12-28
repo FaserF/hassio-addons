@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-28T16:13:39.419715",
+  "timestamp": "2026-12-28T17:33:38.705775",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -661,7 +661,7 @@
     },
     "cevlon": {
       "name": "Cevlon",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "description": "Unified Cevlon Hub (Web PWA, Telegram Mini App, Media Hub, Ingress :8198) and optional Wayland HDMI TV OS launcher (Companion :8765).",
       "arch": ["amd64"],
       "image": "ghcr.io/faserf/hassio-addons-cevlon-{arch}",
