@@ -113,10 +113,14 @@ install_faserf_suite() {
 		echo "[governance] Installed bundled faserf-agy-suite -> ${SUITE_DST}"
 		return 0
 	fi
-	local tmp_dir rel_json zip_url sums_url expected actual
+	local tmp_dir rel_json zip_url sums_url expected actual gh_tok
+	local -a gh_headers
+	gh_headers=(-H "Accept: application/vnd.github+json")
+	gh_tok="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
+	[ -n "$gh_tok" ] && gh_headers+=(-H "Authorization: Bearer ${gh_tok}")
 	tmp_dir="$(mktemp -d)"
 	trap 'rm -rf "$tmp_dir"' RETURN
-	rel_json="$(curl -fsSL --max-time 15 -H "Accept: application/vnd.github+json" \
+	rel_json="$(curl -fsSL --max-time 15 "${gh_headers[@]}" \
 		"https://api.github.com/repos/${SUITE_REPO}/releases/latest" 2>/dev/null || true)"
 	[ -n "$rel_json" ] || return 1
 	zip_url="$(echo "$rel_json" | jq -r '.assets[]? | select(.name == "faserf-agy-suite.zip") | .browser_download_url' | head -n1)"

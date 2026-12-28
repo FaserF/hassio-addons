@@ -57,6 +57,16 @@ start_model_bridge_if_enabled() {
 			fi
 		done
 		if [ -n "${_fac_home}" ]; then
+			if grep -qE '\$\{(OMNIROUTE|AGX)_(API_KEY|URL)\}' "${_fac_home}/models.json" 2>/dev/null; then
+				local _rt_dir="/tmp/.free-antigravity-runtime"
+				mkdir -p "${_rt_dir}" && chmod 700 "${_rt_dir}"
+				jq --arg url "${OMNIROUTE_URL%/}" --arg key "${OMNIROUTE_API_KEY:-}" --arg aurl "${AGX_URL%/}" --arg akey "${AGX_API_KEY:-}" \
+					'walk(if type == "string" then gsub("\\$\\{OMNIROUTE_URL\\}"; $url) | gsub("\\$\\{OMNIROUTE_API_KEY\\}"; $key) | gsub("\\$\\{AGX_URL\\}"; $aurl) | gsub("\\$\\{AGX_API_KEY\\}"; $akey) else . end)' \
+					"${_fac_home}/models.json" >"${_rt_dir}/models.json" && chmod 600 "${_rt_dir}/models.json"
+				[ -f "${_fac_home}/agent-models.json" ] && cp -f "${_fac_home}/agent-models.json" "${_rt_dir}/agent-models.json" && chmod 600 "${_rt_dir}/agent-models.json"
+				[ -f "${_fac_home}/.credentials-key" ] && cp -f "${_fac_home}/.credentials-key" "${_rt_dir}/.credentials-key" && chmod 600 "${_rt_dir}/.credentials-key"
+				_fac_home="${_rt_dir}"
+			fi
 			export FREE_ANTIGRAVITY_HOME="${_fac_home}"
 			(
 				while true; do

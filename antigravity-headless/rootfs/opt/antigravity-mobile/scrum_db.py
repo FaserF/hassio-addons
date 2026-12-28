@@ -133,9 +133,11 @@ def open_db_connection(
             conn.close()
         return
 
-    conn_sq = sqlite3.connect(str(sqlite_path), timeout=15.0)
+    conn_sq = sqlite3.connect(str(sqlite_path), timeout=30.0)
     conn_sq.row_factory = sqlite3.Row
+    conn_sq.execute("PRAGMA busy_timeout=30000")
     conn_sq.execute("PRAGMA journal_mode=WAL")
+    conn_sq.execute("PRAGMA synchronous=NORMAL")
     try:
         cur_sq = conn_sq.cursor()
         yield _DBCursorWrapper("sqlite", cur_sq)

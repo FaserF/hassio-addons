@@ -247,6 +247,11 @@ class ACPTransportMixin:
             self._pending_requests.clear()
             if was_connected:
                 proc = getattr(self, "_proc", None)
+                if proc is not None and proc.returncode is None:
+                    try:
+                        await asyncio.wait_for(proc.wait(), timeout=2.0)
+                    except (TimeoutError, ProcessLookupError, OSError) as exc:
+                        logger.debug("Timed out or failed reaping ACP subprocess: %s", exc)
                 rc = proc.returncode if proc is not None else None
                 if rc in (0, -15, -2):
                     logger.info("ACP subprocess stopped cleanly (rc=%s)", rc)

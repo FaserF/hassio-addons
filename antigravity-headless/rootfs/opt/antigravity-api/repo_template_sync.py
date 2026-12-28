@@ -84,11 +84,30 @@ def _write_manifest(manifest_path: Path, payload: dict[str, Any]) -> None:
     tmp.replace(manifest_path)
 
 
+def _prune_stale_git_locks(repo_dir: Path, *, max_age_sec: float = GIT_TIMEOUT_SEC * 2) -> list[Path]:
+    git_dir = repo_dir / ".git"
+    if not git_dir.is_dir():
+        return []
+    now = time.time()
+    removed: list[Path] = []
+    for lock_path in git_dir.rglob("*.lock"):
+        try:
+            if now - lock_path.stat().st_mtime >= max_age_sec:
+                lock_path.unlink(missing_ok=True)
+                removed.append(lock_path)
+                logger.info("Removed stale git lock %s", lock_path)
+        except OSError as exc:
+            logger.debug("Could not inspect/remove git lock %s: %s", lock_path, exc)
+    return removed
+
+
 def _run_git(args: list[str], *, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
     env = dict(os.environ)
     env["GIT_TERMINAL_PROMPT"] = "0"
     last_exc: Exception | None = None
     for attempt in range(1, GIT_MAX_RETRIES + 1):
+        if cwd is not None and attempt == 1:
+            _prune_stale_git_locks(cwd)
         try:
             proc = subprocess.run(
                 ["git", *args],
@@ -101,7 +120,10 @@ def _run_git(args: list[str], *, cwd: Path | None = None) -> subprocess.Complete
             )
             if proc.returncode == 0:
                 return proc
-            last_exc = RuntimeError(proc.stderr.strip() or proc.stdout.strip() or f"git exited {proc.returncode}")
+            stderr = proc.stderr.strip() or proc.stdout.strip() or f"git exited {proc.returncode}"
+            if cwd is not None and "cannot lock ref" in stderr.lower():
+                _prune_stale_git_locks(cwd, max_age_sec=0.0)
+            last_exc = RuntimeError(stderr)
         except (OSError, subprocess.TimeoutExpired) as exc:
             last_exc = exc
         if attempt < GIT_MAX_RETRIES:
