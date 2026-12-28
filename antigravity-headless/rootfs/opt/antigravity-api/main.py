@@ -15,6 +15,7 @@ from main_lifespan import _supervised_loop, lifespan  # noqa: F401
 from routers.a2a import router as a2a_router
 from routers.blackice import router as blackice_router
 from routers.cluster import router as cluster_router
+from routers.fleet_ops import router as fleet_ops_router
 from routers.hub_proxy import router as hub_proxy_router
 from routers.logs import install_backend_ring_buffer
 from routers.logs import router as logs_router
@@ -63,6 +64,7 @@ def create_app() -> FastAPI:
     app.include_router(a2a_router)
     app.include_router(status_router)
     app.include_router(cluster_router)
+    app.include_router(fleet_ops_router)
     app.include_router(scrum_router)
     app.include_router(scrum_inbox_router)
     app.include_router(sessions_router)

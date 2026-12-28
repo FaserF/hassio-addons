@@ -457,6 +457,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         asyncio.create_task(_supervised_loop("os_update_check", 3600.0, _os_update_check_tick, stop_event)),
         asyncio.create_task(_supervised_loop("repo_template_sync", 21600.0, _repo_template_sync_tick, stop_event)),
     ]
+    from fleet_ops_loops import create_fleet_ops_tasks
+
+    tasks.extend(create_fleet_ops_tasks(_supervised_loop, stop_event))
 
     logger.info("Unified Antigravity FastAPI started on :%s (sdk_available=%s)", PORT, sdk_runner.is_available())
     try:

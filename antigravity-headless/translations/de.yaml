@@ -356,3 +356,48 @@ configuration:
   issue_reporter_repo:
     name: Issue-Reporter-Repository
     description: Ziel-GitHub-Repository (owner/name) fuer Issue-Meldungen.
+  fleet_github_sync_enabled:
+    name: Fleet GitHub Sync aktivieren
+    description: Gleicht GitHub-Webhooks, Secrets und Variablen regelmaessig aus Infisical ab.
+  fleet_github_sync_owner:
+    name: Fleet GitHub Sync Owner
+    description: GitHub-Benutzer oder Organisation fuer den Fleet-Abgleich.
+  fleet_github_sync_webhook_url:
+    name: Fleet GitHub Webhook-URL
+    description: Optionale Webhook-Callback-URL fuer verwaltete Repositories.
+  fleet_github_sync_manifest_url:
+    name: Fleet-Manifest-URL oder Pfad
+    description: Optionale URL oder lokaler Pfad zur fleet.yml fuer Repository-Typen.
+  fleet_github_sync_komodo_repos:
+    name: Fleet Komodo-Repositories
+    description: Kommagetrennte Repository-Namen, die Komodo-Secrets erhalten.
+  github_runner_orchestrator_enabled:
+    name: GitHub-Runner-Orchestrierung aktivieren
+    description: Startet, bereinigt und loescht ephemere selbstgehostete GitHub-Actions-Runner.
+  github_runner_owner:
+    name: GitHub-Runner-Owner
+    description: GitHub-Benutzer oder Organisation fuer wartende self-hosted Jobs.
+  github_runner_max_local:
+    name: Max. lokale Runner
+    description: Maximale Anzahl gleichzeitiger ephemerer Runner auf diesem Host.
+  github_runner_cache_dir:
+    name: Runner-Cache-Verzeichnis
+    description: Container-Pfad zu gemeinsamen Runner-Caches (pip/npm/gradle) fuer Bereinigungen.
+  github_runner_host_cache_dir:
+    name: Runner-Host-Cache-Verzeichnis
+    description: Host-Pfad, der in gestartete ephemere Runner-Container eingebunden wird.
+  github_runner_image:
+    name: GitHub-Runner-Image
+    description: Docker-Image fuer ephemere selbstgehostete Runner.
+  github_runner_remote_worker_host:
+    name: Remote-Runner-Worker-Host
+    description: Optionaler SSH-Host/IP eines sekundaeren x64-Workers fuer schwere Jobs.
+  github_runner_remote_worker_mac:
+    name: Remote-Runner-Worker-MAC
+    description: Optionale MAC-Adresse fuer den Wake-on-LAN-Webhook.
+  github_runner_remote_wol_url:
+    name: Remote-Runner-WoL-URL
+    description: Optionaler HTTP-POST-Endpunkt zum Aufwecken des Remote-Workers.
+  github_runner_remote_max:
+    name: Max. Remote-Runner
+    description: Maximale Anzahl gleichzeitiger ephemerer Runner auf dem Remote-Worker.
