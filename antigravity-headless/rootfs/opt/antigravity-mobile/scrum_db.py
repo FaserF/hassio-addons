@@ -325,6 +325,13 @@ _SCRUM_EXTRA_COLUMNS: tuple[tuple[str, str, str], ...] = (
     ("resolved_executor", "TEXT NOT NULL DEFAULT ''", "VARCHAR(32) NOT NULL DEFAULT ''"),
     ("escalated_from_paseo", "INTEGER NOT NULL DEFAULT 0", "TINYINT(1) NOT NULL DEFAULT 0"),
     ("paseo_session_id", "TEXT NOT NULL DEFAULT ''", "VARCHAR(128) NOT NULL DEFAULT ''"),
+    ("paseo_provider", "TEXT NOT NULL DEFAULT ''", "VARCHAR(64) NOT NULL DEFAULT ''"),
+    ("paseo_mode", "TEXT NOT NULL DEFAULT ''", "VARCHAR(32) NOT NULL DEFAULT ''"),
+    ("paseo_attempts", "INTEGER NOT NULL DEFAULT 0", "INT NOT NULL DEFAULT 0"),
+    ("worktree_path", "TEXT NOT NULL DEFAULT ''", "VARCHAR(512) NOT NULL DEFAULT ''"),
+    ("sandbox_status", "TEXT NOT NULL DEFAULT ''", "VARCHAR(32) NOT NULL DEFAULT ''"),
+    ("sandbox_url", "TEXT NOT NULL DEFAULT ''", "VARCHAR(512) NOT NULL DEFAULT ''"),
+    ("sandbox_evidence_json", "TEXT NOT NULL DEFAULT '{}'", "MEDIUMTEXT NOT NULL"),
 )
 
 

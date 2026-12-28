@@ -209,7 +209,18 @@ def test_paseo_poll_and_dispatch_lock(tmp_path: Path) -> None:
     from scrum_router import poll_paseo_session
 
     async def _run() -> None:
-        http = _FakeHTTP([_FakeResp(200, {"status": "completed"})])
+        http = _FakeHTTP(
+            [
+                _FakeResp(
+                    200,
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 1,
+                        "result": {"content": [{"type": "text", "text": '{"status":"completed"}'}]},
+                    },
+                )
+            ]
+        )
         res = await poll_paseo_session(http, "http://paseo.invalid", "k", "ses_1")  # type: ignore[arg-type]
         assert res["ok"] is True and res["state"] == "completed"
 
@@ -225,7 +236,9 @@ class _FakeResp:
         return self._data
 
     async def text(self) -> str:
-        return str(self._data)
+        import json
+
+        return json.dumps(self._data) if isinstance(self._data, (dict, list)) else str(self._data)
 
     async def __aenter__(self) -> _FakeResp:
         return self

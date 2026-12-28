@@ -13,12 +13,12 @@ from typing import Any
 import aiohttp
 from prompt_prefilter import check_omniroute_available, prefilter_prompt
 from quota_recovery import QuotaRecoveryManager, is_quota_error
+from scrum_paseo import poll_running_paseo_tasks
 from scrum_router import (
     choose_executor,
     dispatch_to_paseo,
     format_swarm_handoff,
     forward_task_to_peer,
-    poll_paseo_session,
     resolve_paseo_credentials,
     resolve_target_node,
 )
@@ -239,31 +239,7 @@ class ScrumOrchestrator:
         return await forward_task_to_peer(self.http_client, task, target_node)
 
     async def _poll_running_paseo_tasks(self, settings: dict[str, Any]) -> bool:
-        paseo_url, paseo_key = resolve_paseo_credentials(settings)
-        if not paseo_url:
-            return False
-        changed = False
-        for task in self.store.list_tasks(status="running"):
-            if task.get("resolved_executor") != "paseo":
-                continue
-            sid = str(task.get("paseo_session_id") or "").strip()
-            if not sid:
-                continue
-            st = await poll_paseo_session(self.http_client, paseo_url, paseo_key, sid)
-            state = str(st.get("state") or "").lower()
-            if state in ("done", "completed", "succeeded"):
-                updated = self.store.upsert_task({"task_id": task["task_id"], "status": "done", "error_summary": ""})
-                _sync_local_backlog(str(updated.get("repo_path") or ""), str(updated["task_id"]), "done")
-                self._add_handoff(updated, "done", "paseo", f"Paseo session {sid} completed.")
-                await self._sync_gh_safe(updated)
-                changed = True
-            elif state in ("failed", "error", "cancelled", "canceled"):
-                err = str(st.get("error") or f"paseo_{state}")[:400]
-                updated = self.store.upsert_task({"task_id": task["task_id"], "status": "failed", "error_summary": err})
-                self._add_handoff(updated, "failed", "paseo", f"Paseo session {sid} ended: {err}", blockers=err[:200])
-                await self._sync_gh_safe(updated)
-                changed = True
-        return changed
+        return await poll_running_paseo_tasks(self, settings, _sync_local_backlog)
 
     async def dispatch_task(self, task: dict[str, Any], *, _lock_held: bool = False) -> dict[str, Any]:
         """Dispatch a Scrum task via smart Paseo vs. AGY routing, QuotaNap gate, and Fleet routing."""
@@ -287,21 +263,28 @@ class ScrumOrchestrator:
         # Paseo path (high quota, lighter model) with 1x auto-escalation to AGY on failure
         if executor == "paseo":
             wrapped = _wrap_autonomy_prompt(task, prompt)
-            p_res = await dispatch_to_paseo(self.http_client, paseo_url, paseo_key, {**task, "prompt": wrapped})
+            p_res = await dispatch_to_paseo(
+                self.http_client, paseo_url, paseo_key, {**task, "prompt": wrapped}, settings=settings
+            )
             if p_res.get("ok"):
+                prov = str(p_res.get("provider") or "opencode")
+                mode = str(p_res.get("mode") or "build")
                 updated = self.store.upsert_task(
                     {
                         "task_id": task["task_id"],
                         "status": "running",
                         "resolved_executor": "paseo",
                         "paseo_session_id": str(p_res.get("session_id") or ""),
-                        "progress_summary": f"Dispatched to Paseo ({reason})",
+                        "paseo_provider": prov,
+                        "paseo_mode": mode,
+                        "paseo_attempts": int(task.get("paseo_attempts") or 0) + 1,
+                        "progress_summary": f"Dispatched to Paseo/{prov}:{mode} ({reason})",
                         "error_summary": "",
                         "last_heartbeat_at": time.time(),
                     }
                 )
                 _sync_local_backlog(str(updated.get("repo_path") or ""), str(updated["task_id"]), "running")
-                self._add_handoff(updated, "dispatched_paseo", "paseo", f"Dispatched to Paseo ({reason}).")
+                self._add_handoff(updated, "dispatched_paseo", f"paseo:{prov}", f"Dispatched to Paseo/{prov}:{mode} ({reason}).")
                 await self._sync_gh_safe(updated)
                 await self.broadcast_state()
                 return {

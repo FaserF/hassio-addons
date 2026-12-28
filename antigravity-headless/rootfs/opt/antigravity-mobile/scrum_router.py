@@ -8,6 +8,24 @@ import re
 from typing import Any
 
 import aiohttp
+from scrum_paseo import (
+    dispatch_to_paseo,
+    poll_paseo_session,
+    resolve_paseo_credentials,
+    select_paseo_provider,
+)
+
+__all__ = [
+    "choose_executor",
+    "dispatch_to_paseo",
+    "format_swarm_handoff",
+    "forward_task_to_peer",
+    "poll_paseo_session",
+    "redact_for_github",
+    "resolve_paseo_credentials",
+    "resolve_target_node",
+    "select_paseo_provider",
+]
 
 logger = logging.getLogger("antigravity.scrum_router")
 
@@ -56,13 +74,6 @@ def redact_for_github(text: str) -> str:
     for pat in _TOKEN_PATTERNS:
         out = pat.sub("[REDACTED]", out)
     return out
-
-
-def resolve_paseo_credentials(settings: dict[str, Any]) -> tuple[str, str]:
-    """Resolve Paseo URL and API key from Scrum settings or environment."""
-    url = str(settings.get("paseo_url") or os.environ.get("PASEO_URL") or "").strip().rstrip("/")
-    key = str(settings.get("paseo_api_key") or os.environ.get("PASEO_API_KEY") or "").strip()
-    return url, key
 
 
 def choose_executor(
@@ -144,56 +155,6 @@ def format_swarm_handoff(
     return "\n".join(lines)
 
 
-async def dispatch_to_paseo(
-    http_client: aiohttp.ClientSession,
-    paseo_url: str,
-    paseo_api_key: str,
-    task: dict[str, Any],
-) -> dict[str, Any]:
-    """Dispatch a Scrum task to Paseo's HTTP API with graceful error reporting."""
-    base = paseo_url.rstrip("/")
-    if not base:
-        return {"ok": False, "error": "paseo_url_missing"}
-    headers = {"Content-Type": "application/json", "Accept": "application/json"}
-    if paseo_api_key:
-        headers["Authorization"] = f"Bearer {paseo_api_key}"
-    payload = {
-        "title": f"[{task.get('task_id')}] {task.get('title', 'Scrum Task')}",
-        "prompt": str(task.get("prompt") or ""),
-        "cwd": str(task.get("repo_path") or ""),
-        "metadata": {
-            "scrum_task_id": str(task.get("task_id") or ""),
-            "source": str(task.get("source") or "manual"),
-            "repo_full_name": str(task.get("repo_full_name") or ""),
-            "issue_number": task.get("issue_number"),
-            "pr_number": task.get("pr_number"),
-        },
-    }
-    try:
-        async with http_client.post(
-            f"{base}/api/sessions",
-            json=payload,
-            headers=headers,
-            timeout=aiohttp.ClientTimeout(total=20),
-        ) as resp:
-            raw = await resp.text()
-            if resp.status >= 400:
-                return {"ok": False, "error": f"HTTP {resp.status}: {raw[:200]}"}
-            try:
-                data = await resp.json() if raw.strip() else {}
-            except Exception:  # noqa: BLE001
-                data = {}
-            sid = str(
-                (data.get("session_id") or data.get("id") or data.get("task_id") or "")
-                if isinstance(data, dict)
-                else ""
-            )
-            return {"ok": True, "session_id": sid}
-    except (aiohttp.ClientError, TimeoutError, OSError) as exc:
-        logger.warning("Paseo dispatch failed for %s: %s", task.get("task_id"), exc)
-        return {"ok": False, "error": str(exc)[:240]}
-
-
 def resolve_target_node(task: dict[str, Any], local_node: str) -> str:
     """Resolve explicit or inferred fleet node target for a Scrum task."""
     explicit = str(task.get("target_node") or "").strip().lower()
@@ -256,35 +217,3 @@ async def forward_task_to_peer(
         logger.debug("Peer forwarding to %s skipped: %s", target_node, exc)
     return None
 
-
-async def poll_paseo_session(
-    http_client: aiohttp.ClientSession,
-    paseo_url: str,
-    paseo_api_key: str,
-    session_id: str,
-) -> dict[str, Any]:
-    """Poll a running Paseo session for completion/failure status."""
-    base = paseo_url.rstrip("/")
-    if not base or not session_id:
-        return {"ok": False, "state": "unknown"}
-    headers = {"Accept": "application/json"}
-    if paseo_api_key:
-        headers["Authorization"] = f"Bearer {paseo_api_key}"
-    try:
-        async with http_client.get(
-            f"{base}/api/sessions/{session_id}",
-            headers=headers,
-            timeout=aiohttp.ClientTimeout(total=10),
-        ) as resp:
-            if resp.status == 404:
-                return {"ok": False, "state": "unknown"}
-            if resp.status >= 400:
-                return {"ok": False, "state": "unknown", "error": f"HTTP {resp.status}"}
-            data = await resp.json()
-            if isinstance(data, dict):
-                raw_state = str(data.get("status") or data.get("state") or "").lower()
-                err = str(data.get("error") or data.get("message") or "")
-                return {"ok": True, "state": raw_state, "error": err}
-    except (aiohttp.ClientError, TimeoutError, OSError) as exc:
-        logger.debug("Paseo poll failed for %s: %s", session_id, exc)
-    return {"ok": False, "state": "unknown"}

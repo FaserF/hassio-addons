@@ -29,6 +29,8 @@ __all__ = [
 
 PRIORITY_ORDER = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
 VALID_STATUSES = (
+    "idea",
+    "triage",
     "backlog",
     "planned",
     "queued",
@@ -271,6 +273,14 @@ class ScrumStore:
         resolved_executor = str(_val("resolved_executor") or "").strip().lower()
         escalated_from_paseo = 1 if bool(_val("escalated_from_paseo", 0)) else 0
         paseo_session_id = str(_val("paseo_session_id") or "").strip()
+        paseo_provider = str(_val("paseo_provider") or "").strip()
+        paseo_mode = str(_val("paseo_mode") or "").strip()
+        paseo_attempts = int(_val("paseo_attempts", 0) or 0)
+        worktree_path = str(_val("worktree_path") or "").strip()
+        sandbox_status = str(_val("sandbox_status") or "").strip()
+        sandbox_url = str(_val("sandbox_url") or "").strip()
+        raw_ev = _val("sandbox_evidence_json", "{}")
+        sandbox_evidence_json = raw_ev if isinstance(raw_ev, str) else json.dumps(raw_ev or {})
 
         vals = (
             title,
@@ -309,6 +319,13 @@ class ScrumStore:
             resolved_executor,
             escalated_from_paseo,
             paseo_session_id,
+            paseo_provider,
+            paseo_mode,
+            paseo_attempts,
+            worktree_path,
+            sandbox_status,
+            sandbox_url,
+            sandbox_evidence_json,
         )
         with self._conn() as cur:
             if existing is None:
@@ -320,8 +337,10 @@ class ScrumStore:
                     "repo_full_name, target_node, source, skill_preset, autonomy_mode, branch_name, pr_url, "
                     "pr_number, issue_number, issue_url, github_project_item_id, github_project_number, "
                     "github_synced_at, claimed_by, progress_summary, last_heartbeat_at, dedup_key, executor, "
-                    "resolved_executor, escalated_from_paseo, paseo_session_id, created_at, updated_at"
-                    ") VALUES (" + ",".join("?" * 39) + ")",
+                    "resolved_executor, escalated_from_paseo, paseo_session_id, paseo_provider, paseo_mode, "
+                    "paseo_attempts, worktree_path, sandbox_status, sandbox_url, sandbox_evidence_json, "
+                    "created_at, updated_at"
+                    ") VALUES (" + ",".join("?" * 46) + ")",
                     (tid, *vals, now, now),
                 )
             else:
@@ -333,7 +352,8 @@ class ScrumStore:
                     "branch_name=?, pr_url=?, pr_number=?, issue_number=?, issue_url=?, github_project_item_id=?, "
                     "github_project_number=?, github_synced_at=?, claimed_by=?, progress_summary=?, "
                     "last_heartbeat_at=?, dedup_key=?, executor=?, resolved_executor=?, escalated_from_paseo=?, "
-                    "paseo_session_id=?, updated_at=? WHERE task_id=?",
+                    "paseo_session_id=?, paseo_provider=?, paseo_mode=?, paseo_attempts=?, worktree_path=?, "
+                    "sandbox_status=?, sandbox_url=?, sandbox_evidence_json=?, updated_at=? WHERE task_id=?",
                     (*vals, now, tid),
                 )
         return self.get_task(tid) or {}
