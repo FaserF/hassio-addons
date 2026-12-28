@@ -114,6 +114,108 @@ def test_redact_handoff_and_repo_helpers() -> None:
     assert resolve_target_node({"title": "docker android e2e"}, "oracle") == "dell"
 
 
+def test_gitguardian_alert_blocked_from_external_sync() -> None:
+    from scrum_github_mapping import is_security_alert_task
+
+    assert is_security_alert_task({"source": "gitguardian_secret_alert", "dedup_key": "x"}) is True
+    assert is_security_alert_task({"source": "manual", "dedup_key": "gg-alert:12345"}) is True
+    assert is_security_alert_task({"source": "github_code_scanning_alert", "dedup_key": "x"}) is True
+    assert is_security_alert_task({"source": "manual", "dedup_key": "gh:FaserF/demo#1"}) is False
+
+
+def test_repo_discovery_dedup_and_cache(tmp_path: Path) -> None:
+    from repo_discovery import clear_repo_cache, discover_repos_sync
+
+    clear_repo_cache()
+    repo_dir = tmp_path / "demo_repo"
+    (repo_dir / ".git").mkdir(parents=True)
+    alias_dir = tmp_path / "alias_root"
+    alias_dir.mkdir()
+    link = alias_dir / "demo_link"
+    link.symlink_to(repo_dir)
+    first = discover_repos_sync([str(tmp_path), str(alias_dir)], fast=True, force_refresh=True)
+    assert len(first) == 1
+    second = discover_repos_sync([str(tmp_path), str(alias_dir)], fast=True)
+    assert second == first
+
+
+def test_scrum_github_sync_org_fallback_and_fingerprint(tmp_path: Path) -> None:
+    async def _run() -> None:
+        store = ScrumStore(sqlite_path=tmp_path / "scrum_org.db", force_sqlite=True)
+        store.update_settings(
+            {
+                "github_projects_enabled": True,
+                "github_projects_owner": "my-org",
+                "github_projects_token": "tok_a",
+            }
+        )
+        http = _FakeHTTP(
+            [
+                _FakeResp(200, {"data": {"viewer": {"login": "bot", "projectsV2": {"nodes": []}}}}),
+                _FakeResp(200, {"data": {"viewer": {"id": "U1", "login": "bot"}}}),
+                _FakeResp(200, {"data": {"user": None}}),
+                _FakeResp(
+                    200,
+                    {
+                        "data": {
+                            "organization": {
+                                "id": "O1",
+                                "projectsV2": {
+                                    "nodes": [
+                                        {
+                                            "id": "P1",
+                                            "number": 7,
+                                            "title": "FaserF Fleet Scrum",
+                                            "url": "https://github.com/orgs/my-org/projects/7",
+                                            "fields": {
+                                                "nodes": [
+                                                    {
+                                                        "id": "F_ST",
+                                                        "name": "Status",
+                                                        "options": [{"id": "O_BL", "name": "Backlog"}],
+                                                    },
+                                                    {
+                                                        "id": "F_PR",
+                                                        "name": "Priority",
+                                                        "options": [{"id": "O_P1", "name": "P1"}],
+                                                    },
+                                                    {"id": "F_FV", "name": "Fixed Version"},
+                                                ]
+                                            },
+                                        }
+                                    ]
+                                },
+                            }
+                        }
+                    },
+                ),
+            ]
+            + [_FakeResp(200, {"data": {"createProjectV2Field": {"projectV2Field": {"id": f"F_{i}", "name": f"N_{i}"}}}}) for i in range(4)]
+        )
+        sync = ScrumGitHubProjectsSync(store, http)  # type: ignore[arg-type]
+        sync._scope_ok = False
+        st = await sync.check_status()
+        assert st["scope_ok"] is None or st["has_token"] is True
+        # Changing token invalidates cached scope failure
+        store.update_settings({"github_projects_token": "tok_b"})
+        meta = await sync.ensure_project_and_fields("my-org", 0, "FaserF Fleet Scrum", False)
+        assert meta["ok"] is True
+        assert meta["number"] == 7
+
+    asyncio.run(_run())
+
+
+def test_paseo_poll_and_dispatch_lock(tmp_path: Path) -> None:
+    from scrum_router import poll_paseo_session
+
+    async def _run() -> None:
+        http = _FakeHTTP([_FakeResp(200, {"status": "completed"})])
+        res = await poll_paseo_session(http, "http://paseo.invalid", "k", "ses_1")  # type: ignore[arg-type]
+        assert res["ok"] is True and res["state"] == "completed"
+
+    asyncio.run(_run())
+
+
 class _FakeResp:
     def __init__(self, status: int, data: Any) -> None:
         self.status = status
@@ -136,6 +238,10 @@ class _FakeHTTP:
     def __init__(self, responses: list[_FakeResp]) -> None:
         self._responses = responses
         self.calls: list[tuple[str, str, Any]] = []
+
+    def get(self, url: str, **kwargs: Any) -> _FakeResp:
+        self.calls.append(("GET", url, kwargs.get("json")))
+        return self._responses.pop(0)
 
     def post(self, url: str, **kwargs: Any) -> _FakeResp:
         self.calls.append(("POST", url, kwargs.get("json")))

@@ -14,8 +14,10 @@ from scrum_github_mapping import (
     PROJECT_TO_SCRUM_STATUS,
     SCRUM_TO_PROJECT_STATUS,
     SECURITY_ALERT_SOURCES,
+    _config_fingerprint,
     _is_scope_error,
     _priority_from_labels,
+    _resolve_token,
     is_security_alert_task,
 )
 from scrum_router import redact_for_github
@@ -34,15 +36,6 @@ __all__ = [
     "_priority_from_labels",
     "is_security_alert_task",
 ]
-
-
-def _resolve_token(settings: dict[str, Any]) -> str:
-    return (
-        str(settings.get("github_projects_token") or "").strip()
-        or os.environ.get("GITHUB_PROJECTS_TOKEN", "").strip()
-        or os.environ.get("GITHUB_TOKEN", "").strip()
-        or os.environ.get("GH_TOKEN", "").strip()
-    )
 
 
 def seed_github_settings_from_env(store: ScrumStore) -> None:
@@ -88,6 +81,15 @@ class ScrumGitHubProjectsSync:
         self._synced_count = 0
         self._scope_ok: bool | None = None
         self._project_meta: dict[str, Any] = {}
+        self._config_fp = ""
+
+    def _invalidate_if_changed(self, token: str, settings: dict[str, Any]) -> None:
+        fp = _config_fingerprint(token, settings)
+        if fp != self._config_fp:
+            self._config_fp = fp
+            self._scope_ok = None
+            self._project_meta = {}
+            self._last_error = ""
 
     async def _graphql(self, token: str, query: str, variables: dict[str, Any] | None = None) -> dict[str, Any]:
         headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
@@ -118,10 +120,13 @@ class ScrumGitHubProjectsSync:
                 return None
             return await resp.json()
 
-    async def check_status(self) -> dict[str, Any]:
+    async def check_status(self, *, force: bool = False) -> dict[str, Any]:
         """Return sync status without throwing on missing GitHub 'project' scope."""
         settings = self.store.get_settings()
         token = _resolve_token(settings)
+        self._invalidate_if_changed(token, settings)
+        if force:
+            self._scope_ok = None
         enabled = bool(settings.get("github_projects_enabled", False))
         owner = str(settings.get("github_projects_owner") or "").strip()
         number = int(settings.get("github_projects_number") or 0)
@@ -175,14 +180,19 @@ class ScrumGitHubProjectsSync:
             "}}}}}}"
         )
         l_res = await self._graphql(token, q_list, {"login": resolved_owner})
-        if l_res.get("errors"):
+        u_node = (l_res.get("data") or {}).get("user") or {}
+        if not u_node and not _is_scope_error(l_res.get("errors") or ""):
+            o_res = await self._graphql(token, q_list.replace("user(login:", "organization(login:"), {"login": resolved_owner})
+            org_node = (o_res.get("data") or {}).get("organization") or {}
+            if org_node:
+                u_node, l_res = org_node, o_res
+        if l_res.get("errors") and not u_node:
             err = (
                 "Token missing GitHub 'project' scope"
                 if _is_scope_error(l_res["errors"])
                 else str(l_res["errors"][0].get("message") or "lookup_failed")
             )
             return {"ok": False, "error": err}
-        u_node = (l_res.get("data") or {}).get("user") or {}
         owner_id = str(u_node.get("id") or viewer.get("id") or "")
         project = next(
             (
@@ -266,12 +276,15 @@ class ScrumGitHubProjectsSync:
         }
         auto_run = bool(settings.get("auto_intake_auto_run", False))
         repos = await discover_repos(list(settings.get("workspace_roots") or []), settings.get("custom_repos") or [])
+        max_repos = max(1, int(settings.get("auto_intake_max_repos") or 100))
+        if len(repos) > max_repos:
+            logger.warning("GitHub intake capped at %d of %d discovered repos", max_repos, len(repos))
         created = 0
-        for repo in repos[:25]:
+        for repo in repos[:max_repos]:
             full_name = str(repo.get("repo_full_name") or "").strip()
             if not full_name:
                 continue
-            issues = await self._rest("GET", token, f"/repos/{full_name}/issues?state=open&per_page=20")
+            issues = await self._rest("GET", token, f"/repos/{full_name}/issues?state=open&per_page=50")
             if not isinstance(issues, list):
                 continue
             for iss in issues:
@@ -304,11 +317,29 @@ class ScrumGitHubProjectsSync:
                 created += 1
         return created
 
+    async def _resolve_content_node_id(self, token: str, task: dict[str, Any]) -> str:
+        repo_full = str(task.get("repo_full_name") or "").strip()
+        pr_num = task.get("pr_number")
+        issue_num = task.get("issue_number")
+        if not repo_full or (not pr_num and not issue_num):
+            return ""
+        path = f"/repos/{repo_full}/pulls/{int(pr_num)}" if pr_num else f"/repos/{repo_full}/issues/{int(issue_num)}"
+        data = await self._rest("GET", token, path)
+        return str(data["node_id"]) if isinstance(data, dict) and data.get("node_id") else ""
+
     async def _push_task_to_project(self, token: str, meta: dict[str, Any], task: dict[str, Any]) -> bool:
         if is_security_alert_task(task) or bool(task.get("internal_only")):
             return False
         item_id = str(task.get("github_project_item_id") or "").strip()
         tid = str(task.get("task_id") or "")
+        if not item_id:
+            content_id = await self._resolve_content_node_id(token, task)
+            if content_id:
+                add_mut = "mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c}){item{id}}}"
+                add_res = await self._graphql(token, add_mut, {"p": meta["id"], "c": content_id})
+                item_id = str(
+                    (((add_res.get("data") or {}).get("addProjectV2ItemById") or {}).get("item") or {}).get("id") or ""
+                )
         if not item_id:
             mut = "mutation($p:ID!,$t:String!,$b:String!){addProjectV2DraftIssue(input:{projectId:$p,title:$t,body:$b}){projectItem{id}}}"
             body_lines = [f"<!-- agy-scrum-id: {tid} -->", redact_for_github(str(task.get("prompt") or ""))[:1200]]
@@ -317,39 +348,32 @@ class ScrumGitHubProjectsSync:
             if task.get("pr_url"):
                 body_lines.append(f"\nPR: {task['pr_url']}")
             res = await self._graphql(
-                token,
-                mut,
-                {
-                    "p": meta["id"],
-                    "t": f"[{task.get('priority', 'P2')}] {task.get('title', 'Task')}",
-                    "b": "\n".join(body_lines),
-                },
+                token, mut, {"p": meta["id"], "t": f"[{task.get('priority', 'P2')}] {task.get('title', 'Task')}", "b": "\n".join(body_lines)}
             )
-            item_id = str(
-                (((res.get("data") or {}).get("addProjectV2DraftIssue") or {}).get("projectItem") or {}).get("id") or ""
-            )
+            item_id = str((((res.get("data") or {}).get("addProjectV2DraftIssue") or {}).get("projectItem") or {}).get("id") or "")
             if not item_id:
                 return False
 
         fields = meta.get("fields") or {}
-        st_field = fields.get("Status")
-        if isinstance(st_field, dict) and st_field.get("id"):
-            desired = SCRUM_TO_PROJECT_STATUS.get(str(task.get("status") or "backlog"), "Backlog").lower()
-            opt_id = next(
-                (str(o["id"]) for o in (st_field.get("options") or []) if str(o.get("name") or "").lower() == desired),
-                None,
-            )
-            if opt_id:
-                await self._graphql(
-                    token,
-                    "mutation($p:ID!,$i:ID!,$f:ID!,$v:String!){updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f,value:{singleSelectOptionId:$v}}){projectV2Item{id}}}",
-                    {"p": meta["id"], "i": item_id, "f": st_field["id"], "v": opt_id},
+        set_select_mut = "mutation($p:ID!,$i:ID!,$f:ID!,$v:String!){updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f,value:{singleSelectOptionId:$v}}){projectV2Item{id}}}"
+        for fname, target in (
+            ("Status", SCRUM_TO_PROJECT_STATUS.get(str(task.get("status") or "backlog"), "Backlog")),
+            ("Priority", str(task.get("priority") or "").strip().upper()),
+        ):
+            finfo = fields.get(fname)
+            if target and isinstance(finfo, dict) and finfo.get("id"):
+                opt_id = next(
+                    (str(o["id"]) for o in (finfo.get("options") or []) if str(o.get("name") or "").lower() == target.lower()),
+                    None,
                 )
+                if opt_id:
+                    await self._graphql(token, set_select_mut, {"p": meta["id"], "i": item_id, "f": finfo["id"], "v": opt_id})
         for fname, fval in (
             ("Scrum ID", tid),
             ("Node", str(task.get("target_node") or "")),
             ("Autonomy Source", str(task.get("source") or "manual")),
             ("Branch / PR", str(task.get("pr_url") or task.get("branch_name") or "")),
+            ("Fixed Version", str(task.get("fixed_version") or "")),
         ):
             finfo = fields.get(fname)
             if fval and isinstance(finfo, dict) and finfo.get("id"):
@@ -379,6 +403,7 @@ class ScrumGitHubProjectsSync:
         token = _resolve_token(settings)
         if not token:
             return
+        self._invalidate_if_changed(token, settings)
         try:
             meta = self._project_meta or await self.ensure_project_and_fields(
                 str(settings.get("github_projects_owner") or ""),
@@ -400,6 +425,7 @@ class ScrumGitHubProjectsSync:
         if not token:
             self._last_error = "missing_token"
             return {"ok": False, "error": "missing_token"}
+        self._invalidate_if_changed(token, settings)
         intake = await self._run_github_intake(token, settings)
         meta = await self.ensure_project_and_fields(
             str(settings.get("github_projects_owner") or ""),

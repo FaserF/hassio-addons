@@ -192,3 +192,99 @@ async def dispatch_to_paseo(
     except (aiohttp.ClientError, TimeoutError, OSError) as exc:
         logger.warning("Paseo dispatch failed for %s: %s", task.get("task_id"), exc)
         return {"ok": False, "error": str(exc)[:240]}
+
+
+def resolve_target_node(task: dict[str, Any], local_node: str) -> str:
+    """Resolve explicit or inferred fleet node target for a Scrum task."""
+    explicit = str(task.get("target_node") or "").strip().lower()
+    if explicit and explicit != "auto":
+        return explicit
+    repo_path = str(task.get("repo_path") or "").strip().lower()
+    if repo_path.startswith(("/homeassistant", "/config")):
+        return "ha"
+    haystack = f"{task.get('title', '')} {task.get('prompt', '')}".lower()
+    if any(k in haystack for k in ("docker", "android", "e2e", "multi-repo", "build", "playwright", "gradle")):
+        return "dell"
+    return local_node
+
+
+async def forward_task_to_peer(
+    http_client: aiohttp.ClientSession,
+    task: dict[str, Any],
+    target_node: str,
+) -> dict[str, Any] | None:
+    """Forward a Scrum task to a configured fleet peer with Bearer auth."""
+    try:
+        from cluster_sync import _load_peers, get_cluster_snapshot
+
+        snap = get_cluster_snapshot({})
+        configured = _load_peers() if callable(_load_peers) else []
+        peer_cfg = next(
+            (
+                p
+                for p in configured
+                if str(p.get("id") or "").lower() == target_node
+                or target_node in str(p.get("id") or "").lower()
+                or target_node in str(p.get("name") or "").lower()
+            ),
+            None,
+        )
+        peer_url = str((peer_cfg or {}).get("url") or "").strip().rstrip("/")
+        if not peer_url:
+            peers = snap.get("peers") if isinstance(snap, dict) else {}
+            if isinstance(peers, dict):
+                info = peers.get(target_node) or next(
+                    (v for k, v in peers.items() if isinstance(v, dict) and target_node in k.lower()), None
+                )
+                peer_url = str((info or {}).get("url") or "").strip().rstrip("/")
+        if not peer_url:
+            return None
+        headers: dict[str, str] = {}
+        api_token = str((peer_cfg or {}).get("api_token") or os.environ.get("CLUSTER_API_KEY") or "").strip()
+        if api_token:
+            headers["Authorization"] = f"Bearer {api_token}"
+        payload = {**task, "target_node": target_node, "status": "planned"}
+        async with http_client.post(
+            f"{peer_url}/api/scrum/tasks",
+            json=payload,
+            headers=headers or None,
+            timeout=aiohttp.ClientTimeout(total=10),
+        ) as resp:
+            if resp.status < 300:
+                return {"ok": True, "forwarded_to": target_node}
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("Peer forwarding to %s skipped: %s", target_node, exc)
+    return None
+
+
+async def poll_paseo_session(
+    http_client: aiohttp.ClientSession,
+    paseo_url: str,
+    paseo_api_key: str,
+    session_id: str,
+) -> dict[str, Any]:
+    """Poll a running Paseo session for completion/failure status."""
+    base = paseo_url.rstrip("/")
+    if not base or not session_id:
+        return {"ok": False, "state": "unknown"}
+    headers = {"Accept": "application/json"}
+    if paseo_api_key:
+        headers["Authorization"] = f"Bearer {paseo_api_key}"
+    try:
+        async with http_client.get(
+            f"{base}/api/sessions/{session_id}",
+            headers=headers,
+            timeout=aiohttp.ClientTimeout(total=10),
+        ) as resp:
+            if resp.status == 404:
+                return {"ok": False, "state": "unknown"}
+            if resp.status >= 400:
+                return {"ok": False, "state": "unknown", "error": f"HTTP {resp.status}"}
+            data = await resp.json()
+            if isinstance(data, dict):
+                raw_state = str(data.get("status") or data.get("state") or "").lower()
+                err = str(data.get("error") or data.get("message") or "")
+                return {"ok": True, "state": raw_state, "error": err}
+    except (aiohttp.ClientError, TimeoutError, OSError) as exc:
+        logger.debug("Paseo poll failed for %s: %s", session_id, exc)
+    return {"ok": False, "state": "unknown"}

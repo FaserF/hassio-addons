@@ -13,26 +13,18 @@ from typing import Any
 import aiohttp
 from prompt_prefilter import check_omniroute_available, prefilter_prompt
 from quota_recovery import QuotaRecoveryManager, is_quota_error
-from scrum_router import choose_executor, dispatch_to_paseo, format_swarm_handoff, resolve_paseo_credentials
+from scrum_router import (
+    choose_executor,
+    dispatch_to_paseo,
+    format_swarm_handoff,
+    forward_task_to_peer,
+    poll_paseo_session,
+    resolve_paseo_credentials,
+    resolve_target_node,
+)
 from scrum_store import ScrumStore
 
 logger = logging.getLogger("antigravity.scrum_orchestrator")
-
-HEAVY_KEYWORDS = ("docker", "android", "e2e", "multi-repo", "build", "playwright", "gradle")
-
-
-def resolve_target_node(task: dict[str, Any], local_node: str) -> str:
-    """Resolve explicit or inferred fleet node target for a Scrum task."""
-    explicit = str(task.get("target_node") or "").strip().lower()
-    if explicit and explicit != "auto":
-        return explicit
-    repo_path = str(task.get("repo_path") or "").strip().lower()
-    if repo_path.startswith(("/homeassistant", "/config")):
-        return "ha"
-    haystack = f"{task.get('title', '')} {task.get('prompt', '')}".lower()
-    if any(k in haystack for k in HEAVY_KEYWORDS):
-        return "dell"
-    return local_node
 
 
 def _wrap_autonomy_prompt(task: dict[str, Any], prompt: str) -> str:
@@ -244,31 +236,45 @@ class ScrumOrchestrator:
         return sub
 
     async def _forward_to_peer(self, task: dict[str, Any], target_node: str) -> dict[str, Any] | None:
-        try:
-            from cluster_sync import get_cluster_snapshot
+        return await forward_task_to_peer(self.http_client, task, target_node)
 
-            snap = get_cluster_snapshot()
-            peers = snap.get("peers") if isinstance(snap, dict) else {}
-            if not isinstance(peers, dict):
-                return None
-            info = peers.get(target_node) or next(
-                (v for k, v in peers.items() if isinstance(v, dict) and target_node in k.lower()), None
-            )
-            peer_url = str((info or {}).get("url") or "").strip().rstrip("/")
-            if not peer_url:
-                return None
-            payload = {**task, "target_node": target_node, "status": "planned"}
-            async with self.http_client.post(
-                f"{peer_url}/api/scrum/tasks", json=payload, timeout=aiohttp.ClientTimeout(total=10)
-            ) as resp:
-                if resp.status < 300:
-                    return {"ok": True, "forwarded_to": target_node}
-        except Exception as exc:  # noqa: BLE001
-            logger.debug("Peer forwarding to %s skipped: %s", target_node, exc)
-        return None
+    async def _poll_running_paseo_tasks(self, settings: dict[str, Any]) -> bool:
+        paseo_url, paseo_key = resolve_paseo_credentials(settings)
+        if not paseo_url:
+            return False
+        changed = False
+        for task in self.store.list_tasks(status="running"):
+            if task.get("resolved_executor") != "paseo":
+                continue
+            sid = str(task.get("paseo_session_id") or "").strip()
+            if not sid:
+                continue
+            st = await poll_paseo_session(self.http_client, paseo_url, paseo_key, sid)
+            state = str(st.get("state") or "").lower()
+            if state in ("done", "completed", "succeeded"):
+                updated = self.store.upsert_task({"task_id": task["task_id"], "status": "done", "error_summary": ""})
+                _sync_local_backlog(str(updated.get("repo_path") or ""), str(updated["task_id"]), "done")
+                self._add_handoff(updated, "done", "paseo", f"Paseo session {sid} completed.")
+                await self._sync_gh_safe(updated)
+                changed = True
+            elif state in ("failed", "error", "cancelled", "canceled"):
+                err = str(st.get("error") or f"paseo_{state}")[:400]
+                updated = self.store.upsert_task({"task_id": task["task_id"], "status": "failed", "error_summary": err})
+                self._add_handoff(updated, "failed", "paseo", f"Paseo session {sid} ended: {err}", blockers=err[:200])
+                await self._sync_gh_safe(updated)
+                changed = True
+        return changed
 
-    async def dispatch_task(self, task: dict[str, Any]) -> dict[str, Any]:
+    async def dispatch_task(self, task: dict[str, Any], *, _lock_held: bool = False) -> dict[str, Any]:
         """Dispatch a Scrum task via smart Paseo vs. AGY routing, QuotaNap gate, and Fleet routing."""
+        if not _lock_held:
+            if self._dispatch_lock:
+                return {"ok": False, "error": "dispatch_busy"}
+            self._dispatch_lock = True
+            try:
+                return await self.dispatch_task(task, _lock_held=True)
+            finally:
+                self._dispatch_lock = False
         settings = self.store.get_settings()
         prompt = str(task.get("prompt") or "").strip()
         if not prompt:
@@ -323,7 +329,7 @@ class ScrumOrchestrator:
                 )
                 await self._sync_gh_safe(updated)
                 await self.broadcast_state()
-                return await self.dispatch_task(updated)
+                return await self.dispatch_task(updated, _lock_held=True)
             updated = self.store.upsert_task(
                 {
                     "task_id": task["task_id"],
@@ -464,15 +470,24 @@ class ScrumOrchestrator:
                 if resumed:
                     await self.broadcast_state()
                     return
+            if await self._poll_running_paseo_tasks(settings):
+                await self.broadcast_state()
             if not settings.get("auto_dispatch_enabled", True):
                 return
-            if self.acp_client.is_running or [
-                t for t in self.store.list_tasks(status="running") if t.get("resolved_executor") != "paseo"
-            ]:
-                return
             due = self.store.next_due_task()
-            if due:
-                await self.dispatch_task(due)
+            if not due:
+                return
+            acp_busy = bool(
+                self.acp_client.is_running
+                or [t for t in self.store.list_tasks(status="running") if t.get("resolved_executor") != "paseo"]
+            )
+            if acp_busy:
+                paseo_url, _ = resolve_paseo_credentials(settings)
+                light = self.quotanap_light()
+                chosen, _ = choose_executor(due, settings, quotanap_light=light, paseo_available=bool(paseo_url))
+                if chosen != "paseo":
+                    return
+            await self.dispatch_task(due, _lock_held=True)
         except Exception as exc:  # noqa: BLE001
             logger.warning("Scrum tick failed: %s", exc)
         finally:

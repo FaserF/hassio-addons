@@ -351,13 +351,25 @@ async def dispatch_task(request: Request, task_id: str) -> JSONResponse:
             cwd=str(task.get("repo_path") or "") or None,
             model=str(task.get("model") or "") or None,
         )
-        store.upsert_task(
-            {
-                "task_id": task_id,
-                "status": "done" if res.get("ok") else "failed",
-                "error_summary": "" if res.get("ok") else str(res.get("error") or "")[:500],
-            }
+        new_status = "done" if res.get("ok") else "failed"
+        err_text = "" if res.get("ok") else str(res.get("error") or "")[:500]
+        updated = store.upsert_task({"task_id": task_id, "status": new_status, "error_summary": err_text})
+        store.add_comment(
+            task_id,
+            format_swarm_handoff(
+                updated,
+                stage=new_status,
+                agent="sdk",
+                summary="SDK execution completed." if res.get("ok") else f"SDK error: {err_text[:300]}",
+                blockers=err_text[:200] if err_text else "",
+            ),
+            author="sdk",
+            visibility="external",
+            kind="handoff",
         )
+        gh_sync = getattr(request.app.state, "scrum_github_sync", None)
+        if gh_sync is not None:
+            await gh_sync.sync_single_task(updated)
         await orch.broadcast_state()
         return JSONResponse(res)
     return JSONResponse(await orch.dispatch_task(task))

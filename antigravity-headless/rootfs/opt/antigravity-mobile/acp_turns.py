@@ -310,6 +310,8 @@ class ACPTurnsMixin:
                 if sid == self.active_session_id:
                     await self._broadcast({"type": "background_update", "sessionId": sid, "backgroundActivities": []})
                     await self._broadcast({"type": "turn_end", "sessionId": sid, "stopReason": "cancelled"})
+                await self._emit_turn_event({"event": "turn_end", "sessionId": sid, "stopReason": "cancelled"})
+                raise
             except Exception as exc:
                 self._running_tasks.pop(sid, None)
                 st.background_activities.clear()
