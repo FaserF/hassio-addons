@@ -20,7 +20,7 @@ full_access: true
 privileged:
   - SYS_ADMIN
 discovery:
-  - media_hub
+  - cevlon
 map:
   - homeassistant_config:rw
   - media:rw
