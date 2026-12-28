@@ -10,9 +10,13 @@ Curated, production-grade Home Assistant Apps (**31 active add-ons**, **23 stabl
 - [Launch Interactive App Store & YAML Configurator](/hassio-addons/demo/)
 - [Add Repository in Home Assistant](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FFaserF%2Fhassio-addons)
 - [App Requests & Roadmap](requests.md)
+
 <!-- companion-matrix:start -->
+
 - [Paired Integrations & Add-ons Matrix](companion-matrix.md)
+
 <!-- companion-matrix:end -->
+
 - [Support & Sponsors](support.md)
 - [Security Policy](security/)
 - [Log Level Best Practices](https://github.com/FaserF/hassio-addons/blob/master/.docs/log_level_best_practices.md) <!-- eco:keep -->

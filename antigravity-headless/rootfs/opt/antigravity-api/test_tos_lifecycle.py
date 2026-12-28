@@ -64,9 +64,7 @@ def test_cloudcode_reads_bounded_403_body(monkeypatch) -> None:
     def _fake_urlopen(req, timeout=10):
         if "fetchAvailableModels" in req.full_url:
             raise urllib.error.URLError("skip")
-        raise urllib.error.HTTPError(
-            req.full_url, 403, "Forbidden", hdrs=None, fp=io.BytesIO(body_403)
-        )
+        raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", hdrs=None, fp=io.BytesIO(body_403))
 
     with patch("urllib.request.urlopen", side_effect=_fake_urlopen):
         out = cc_mod.probe_oauth_cloudcode({"token": {"access_token": "tok"}})
@@ -169,7 +167,14 @@ def test_recheck_account_tos_and_api_endpoint(tmp_path: Path, monkeypatch) -> No
     with patch.object(
         qs,
         "_run_agy_usage_json",
-        return_value=(None, {"tos_healthy": False, "tos_status": "tos_violation", "appeal_url": "https://accounts.google.com/appeal/new"}),
+        return_value=(
+            None,
+            {
+                "tos_healthy": False,
+                "tos_status": "tos_violation",
+                "appeal_url": "https://accounts.google.com/appeal/new",
+            },
+        ),
     ):
         res1 = qs.recheck_account_tos("u@x", manual_unban=False)
     assert res1["ok"] is True and res1["recovered"] is False

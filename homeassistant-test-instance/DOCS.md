@@ -1,7 +1,9 @@
 # Home Assistant Test Instance Documentation
 
 <!-- companion:start -->
+
 > **Paired Integration (CI / Dev tooling):** [`FaserF/repo-template`](https://faserf.github.io/repo-template/) — [Docs](https://faserf.github.io/repo-template/) · [Issues](https://github.com/FaserF/repo-template/issues) · [Repository](https://github.com/FaserF/repo-template) <!-- eco:keep -->
+
 <!-- companion:end -->
 
 A standalone, beta-ready **Home Assistant Core** app for testing integrations, add-ons, dashboards, and upcoming Home Assistant releases in complete isolation — while keeping your **production Home Assistant instance as the single source of truth**.

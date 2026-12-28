@@ -44,7 +44,7 @@ def test_measure_active_bytes_and_should_compact(tmp_path: Path) -> None:
     assert need2 is False and active2 == len(tail.encode("utf-8"))
 
     # Large post-checkpoint tail -> SHOULD compact
-    big_tail = (json.dumps({"role": "user", "text": "a" * 160000}) + "\n")
+    big_tail = json.dumps({"role": "user", "text": "a" * 160000}) + "\n"
     _make_transcript(tmp_path, sid, ckpt + big_tail)
     need3, active3, pct3 = sc.should_compact_before_resume(tmp_path, sid, enabled=True, threshold_kb=150)
     assert need3 is True and active3 >= 150 * 1024 and pct3 > 20.0

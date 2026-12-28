@@ -13,11 +13,11 @@
 
 ---
 
+## 📖 About
+
 <!-- companion:start -->
 > **Paired Integration (CI / Dev tooling):** [`FaserF/repo-template`](https://faserf.github.io/repo-template/) — [Docs](https://faserf.github.io/repo-template/) · [Issues](https://github.com/FaserF/repo-template/issues) · [Repository](https://github.com/FaserF/repo-template) <!-- eco:keep -->
 <!-- companion:end -->
-
-## 📖 About
 
 - **How SSO Works:** Production HA remains authoritative for users and MFA (Passkeys/TOTP). Setting `custom_integrations` (`christiaangoossens/hass-oidc-auth`), `extra_configuration_yaml` (`auth_oidc:`), and `disable_password_auth: true` removes password logins in Dev while keeping **OIDC SSO** and **Long-Lived Access Tokens (LLAT)** for CI/MCPHub/API fully active.
 

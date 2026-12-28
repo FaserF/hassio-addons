@@ -1,7 +1,9 @@
 # Antigravity Headless Documentation
 
 <!-- companion:start -->
+
 > **Paired Integration (Auto-installed companion):** [`FaserF/ha-agy-headless`](https://faserf.github.io/ha-agy-headless/) (domain `agy_headless`) — [Docs](https://faserf.github.io/ha-agy-headless/) · [Issues](https://github.com/FaserF/ha-agy-headless/issues) · [Repository](https://github.com/FaserF/ha-agy-headless) <!-- eco:keep --> · Auto-installed on startup.
+
 <!-- companion:end -->
 
 Based on [`yottabit42/antigravity_headless`](https://github.com/yottabit42/antigravity_headless).

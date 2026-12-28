@@ -122,11 +122,7 @@ def account_rank_key(
     """
     status = str(info.get("status") or "unknown").lower()
     tok_status = str(info.get("token_status") or "").strip().lower()
-    tos_bad = (
-        info.get("tos_healthy") is False
-        or status in TOS_BAD_STATUSES
-        or tok_status in _DEAD_TOKEN_STATUSES
-    )
+    tos_bad = info.get("tos_healthy") is False or status in TOS_BAD_STATUSES or tok_status in _DEAD_TOKEN_STATUSES
     g5 = info.get("gemini_rem")
     gw = info.get("gemini_weekly_rem")
     g5_pct = _to_pct_value(g5)
@@ -175,7 +171,18 @@ def account_rank_key(
         eff_pct = g5_pct if g5_pct is not None else (gw_pct if gw_pct is not None else 0.0)
     eff_prio = _resolve_node_priority(node_priority, is_primary=is_primary)
     if eff_prio == "high":
-        return (0, peer_collision, tok_rank, paid_rank, -tier_r, started_7d_key, h5_reset_key, -eff_pct, 0, email.lower())
+        return (
+            0,
+            peer_collision,
+            tok_rank,
+            paid_rank,
+            -tier_r,
+            started_7d_key,
+            h5_reset_key,
+            -eff_pct,
+            0,
+            email.lower(),
+        )
     return (
         0,
         peer_collision,

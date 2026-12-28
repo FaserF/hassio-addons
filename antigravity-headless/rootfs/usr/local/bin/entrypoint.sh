@@ -363,28 +363,50 @@ if [ -f "${AGY_USAGE_MONITOR_DIR}/sidecars/panel/standalone.mjs" ] && command -v
 		done
 	) &
 fi
-QUOTANAP_ENABLED="$(jq -r '.quotanap_enabled // true' /data/options.json 2>/dev/null || echo true)"; export QUOTANAP_ENABLED
-QUOTANAP_MAX_TURN_PCT="$(jq -r '.quotanap_max_turn_pct // 8' /data/options.json 2>/dev/null || echo 8)"; export QUOTANAP_MAX_TURN_PCT
-QUOTANAP_MAX_SESSION_WEEKLY_PCT="$(jq -r '.quotanap_max_session_weekly_pct // 15' /data/options.json 2>/dev/null || echo 15)"; export QUOTANAP_MAX_SESSION_WEEKLY_PCT
-QUOTANAP_MAX_BURN_RATE_PCT_HR="$(jq -r '.quotanap_max_burn_rate_pct_hr // 75' /data/options.json 2>/dev/null || echo 75)"; export QUOTANAP_MAX_BURN_RATE_PCT_HR
-QUOTANAP_CARBON_BURN_RATE_PCT_HR="$(jq -r '.quotanap_carbon_burn_rate_pct_hr // 45' /data/options.json 2>/dev/null || echo 45)"; export QUOTANAP_CARBON_BURN_RATE_PCT_HR
-QUOTANAP_AUTO_GIT_WIP="$(jq -r '.quotanap_auto_git_wip // true' /data/options.json 2>/dev/null || echo true)"; export QUOTANAP_AUTO_GIT_WIP
-GITHUB_PROJECTS_ENABLED="$(jq -r '.github_projects_enabled // false' /data/options.json 2>/dev/null || echo false)"; export GITHUB_PROJECTS_ENABLED
-GITHUB_PROJECTS_OWNER="$(jq -r '.github_projects_owner // ""' /data/options.json 2>/dev/null || echo '')"; export GITHUB_PROJECTS_OWNER
-GITHUB_PROJECTS_NUMBER="$(jq -r '.github_projects_number // 0' /data/options.json 2>/dev/null || echo 0)"; export GITHUB_PROJECTS_NUMBER
-GITHUB_PROJECTS_TITLE="$(jq -r '.github_projects_title // "FaserF Fleet Scrum"' /data/options.json 2>/dev/null || echo 'FaserF Fleet Scrum')"; export GITHUB_PROJECTS_TITLE
-GITHUB_PROJECTS_TOKEN="$(jq -r '.github_projects_token // ""' /data/options.json 2>/dev/null || echo '')"; export GITHUB_PROJECTS_TOKEN
-SCRUM_QUOTANAP_GATE="$(jq -r '.scrum_quotanap_gate // true' /data/options.json 2>/dev/null || echo true)"; export SCRUM_QUOTANAP_GATE
-SCRUM_FLEET_ROUTING="$(jq -r '.scrum_fleet_routing // true' /data/options.json 2>/dev/null || echo true)"; export SCRUM_FLEET_ROUTING
-SCRUM_PASEO_ROUTING="$(jq -r '.scrum_paseo_routing // true' /data/options.json 2>/dev/null || echo true)"; export SCRUM_PASEO_ROUTING
-SCRUM_AUTO_INTAKE_GITHUB="$(jq -r '.scrum_auto_intake_github // false' /data/options.json 2>/dev/null || echo false)"; export SCRUM_AUTO_INTAKE_GITHUB
-AGY_ENABLE_SUPERPOWERS="$(jq -r 'if has("enable_superpowers") then (.enable_superpowers | tostring) else "true" end' /data/options.json 2>/dev/null || echo true)"; export AGY_ENABLE_SUPERPOWERS
-AGY_ENABLE_SCRUM_PLUGIN="$(jq -r 'if has("enable_scrum_plugin") then (.enable_scrum_plugin | tostring) else "true" end' /data/options.json 2>/dev/null || echo true)"; export AGY_ENABLE_SCRUM_PLUGIN
-ALLOW_TURBO_MODE="$(jq -r '.allow_turbo_mode // false' /data/options.json 2>/dev/null || echo false)"; export ALLOW_TURBO_MODE
-AGY_WEBHOOK_ENABLED="$(jq -r '.webhooks_enabled // true' /data/options.json 2>/dev/null || echo true)"; export AGY_WEBHOOK_ENABLED
-AGY_WEBHOOK_URLS="$(jq -c '.webhook_urls // []' /data/options.json 2>/dev/null || echo '[]')"; export AGY_WEBHOOK_URLS
-AGY_WEBHOOK_SECRET="$(jq -r '.webhook_secret // ""' /data/options.json 2>/dev/null || echo '')"; export AGY_WEBHOOK_SECRET
-AGY_WEBHOOK_EVENTS="$(jq -r '.webhook_events // ""' /data/options.json 2>/dev/null || echo '')"; export AGY_WEBHOOK_EVENTS
+QUOTANAP_ENABLED="$(jq -r '.quotanap_enabled // true' /data/options.json 2>/dev/null || echo true)"
+export QUOTANAP_ENABLED
+QUOTANAP_MAX_TURN_PCT="$(jq -r '.quotanap_max_turn_pct // 8' /data/options.json 2>/dev/null || echo 8)"
+export QUOTANAP_MAX_TURN_PCT
+QUOTANAP_MAX_SESSION_WEEKLY_PCT="$(jq -r '.quotanap_max_session_weekly_pct // 15' /data/options.json 2>/dev/null || echo 15)"
+export QUOTANAP_MAX_SESSION_WEEKLY_PCT
+QUOTANAP_MAX_BURN_RATE_PCT_HR="$(jq -r '.quotanap_max_burn_rate_pct_hr // 75' /data/options.json 2>/dev/null || echo 75)"
+export QUOTANAP_MAX_BURN_RATE_PCT_HR
+QUOTANAP_CARBON_BURN_RATE_PCT_HR="$(jq -r '.quotanap_carbon_burn_rate_pct_hr // 45' /data/options.json 2>/dev/null || echo 45)"
+export QUOTANAP_CARBON_BURN_RATE_PCT_HR
+QUOTANAP_AUTO_GIT_WIP="$(jq -r '.quotanap_auto_git_wip // true' /data/options.json 2>/dev/null || echo true)"
+export QUOTANAP_AUTO_GIT_WIP
+GITHUB_PROJECTS_ENABLED="$(jq -r '.github_projects_enabled // false' /data/options.json 2>/dev/null || echo false)"
+export GITHUB_PROJECTS_ENABLED
+GITHUB_PROJECTS_OWNER="$(jq -r '.github_projects_owner // ""' /data/options.json 2>/dev/null || echo '')"
+export GITHUB_PROJECTS_OWNER
+GITHUB_PROJECTS_NUMBER="$(jq -r '.github_projects_number // 0' /data/options.json 2>/dev/null || echo 0)"
+export GITHUB_PROJECTS_NUMBER
+GITHUB_PROJECTS_TITLE="$(jq -r '.github_projects_title // "FaserF Fleet Scrum"' /data/options.json 2>/dev/null || echo 'FaserF Fleet Scrum')"
+export GITHUB_PROJECTS_TITLE
+GITHUB_PROJECTS_TOKEN="$(jq -r '.github_projects_token // ""' /data/options.json 2>/dev/null || echo '')"
+export GITHUB_PROJECTS_TOKEN
+SCRUM_QUOTANAP_GATE="$(jq -r '.scrum_quotanap_gate // true' /data/options.json 2>/dev/null || echo true)"
+export SCRUM_QUOTANAP_GATE
+SCRUM_FLEET_ROUTING="$(jq -r '.scrum_fleet_routing // true' /data/options.json 2>/dev/null || echo true)"
+export SCRUM_FLEET_ROUTING
+SCRUM_PASEO_ROUTING="$(jq -r '.scrum_paseo_routing // true' /data/options.json 2>/dev/null || echo true)"
+export SCRUM_PASEO_ROUTING
+SCRUM_AUTO_INTAKE_GITHUB="$(jq -r '.scrum_auto_intake_github // false' /data/options.json 2>/dev/null || echo false)"
+export SCRUM_AUTO_INTAKE_GITHUB
+AGY_ENABLE_SUPERPOWERS="$(jq -r 'if has("enable_superpowers") then (.enable_superpowers | tostring) else "true" end' /data/options.json 2>/dev/null || echo true)"
+export AGY_ENABLE_SUPERPOWERS
+AGY_ENABLE_SCRUM_PLUGIN="$(jq -r 'if has("enable_scrum_plugin") then (.enable_scrum_plugin | tostring) else "true" end' /data/options.json 2>/dev/null || echo true)"
+export AGY_ENABLE_SCRUM_PLUGIN
+ALLOW_TURBO_MODE="$(jq -r '.allow_turbo_mode // false' /data/options.json 2>/dev/null || echo false)"
+export ALLOW_TURBO_MODE
+AGY_WEBHOOK_ENABLED="$(jq -r '.webhooks_enabled // true' /data/options.json 2>/dev/null || echo true)"
+export AGY_WEBHOOK_ENABLED
+AGY_WEBHOOK_URLS="$(jq -c '.webhook_urls // []' /data/options.json 2>/dev/null || echo '[]')"
+export AGY_WEBHOOK_URLS
+AGY_WEBHOOK_SECRET="$(jq -r '.webhook_secret // ""' /data/options.json 2>/dev/null || echo '')"
+export AGY_WEBHOOK_SECRET
+AGY_WEBHOOK_EVENTS="$(jq -r '.webhook_events // ""' /data/options.json 2>/dev/null || echo '')"
+export AGY_WEBHOOK_EVENTS
 
 # Auto-discover companions (oidc_provider, mcphub, paseo, ssh/vscode terminals) via ha_addon_base
 if command -v python3 >/dev/null 2>&1; then

@@ -10,7 +10,9 @@ description: 'Railway departure display (formerly db-fakescreen) as a Home Assis
 [Store Page](https://faserf.github.io/hassio-addons/store/dbf/) | [YAML Configurator](/hassio-addons/demo/?addon=dbf) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_dbf) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=dbf) | [Source](https://github.com/FaserF/hassio-addons/tree/master/dbf)
 
 <!-- companion:start -->
+
 > **Paired Integration (Auto-installed companion):** [`FaserF/ha-db_infoscreen`](https://faserf.github.io/ha-db_infoscreen/) (domain `db_infoscreen`) — [Docs](https://faserf.github.io/ha-db_infoscreen/) · [Issues](https://github.com/FaserF/ha-db_infoscreen/issues) · [Repository](https://github.com/FaserF/ha-db_infoscreen) <!-- eco:keep --> · Auto-installed on startup.
+
 <!-- companion:end -->
 
 ## Overview & Runtime Metadata

@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-28T19:54:30.367181",
+  "timestamp": "2026-12-28T19:59:59.758468",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -172,6 +172,7 @@
           "antigravity-headless/rootfs/opt/antigravity-api/faserf_update/version.py",
           "antigravity-headless/rootfs/opt/antigravity-api/hardware_probe.py",
           "antigravity-headless/rootfs/opt/antigravity-api/insights_collector.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/lifespan_tos.py",
           "antigravity-headless/rootfs/opt/antigravity-api/main.py",
           "antigravity-headless/rootfs/opt/antigravity-api/main_lifespan.py",
           "antigravity-headless/rootfs/opt/antigravity-api/mcp_core.py",
@@ -216,7 +217,9 @@
           "antigravity-headless/rootfs/opt/antigravity-api/session_summarizer.py",
           "antigravity-headless/rootfs/opt/antigravity-api/session_triage.py",
           "antigravity-headless/rootfs/opt/antigravity-api/session_watcher.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/switch_compact.py",
           "antigravity-headless/rootfs/opt/antigravity-api/switch_resume.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/switch_resume_spawn.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_a2a_and_runner.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_account_events.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_account_pin_and_rc.py",
@@ -232,14 +235,17 @@
           "antigravity-headless/rootfs/opt/antigravity-api/test_node_naming.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_omniroute_sync.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_os_updater.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/test_priority_smart_switching.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_quota_family_tos_fixes.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_quota_service.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_recovery_engine.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_repo_template_sync.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_session_cleanup.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_session_triage_and_summarizer.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/test_switch_compact_and_resume.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_switch_resume.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_token_inspector.py",
+          "antigravity-headless/rootfs/opt/antigravity-api/test_tos_lifecycle.py",
           "antigravity-headless/rootfs/opt/antigravity-api/test_tos_log_watcher.py",
           "antigravity-headless/rootfs/opt/antigravity-api/token_inspector.py",
           "antigravity-headless/rootfs/opt/antigravity-api/tos_log_watcher.py",
@@ -683,6 +689,7 @@
         "rootfs": [
           "cevlon/rootfs/run.sh",
           "cevlon/rootfs/usr/lib/bashio/banner.sh",
+          "cevlon/rootfs/usr/lib/bashio/faserf_github_api.sh",
           "cevlon/rootfs/usr/local/lib/faserf/cevlon-hdmi.sh"
         ],
         "translations": ["cevlon/translations/de.yaml", "cevlon/translations/en.yaml"]

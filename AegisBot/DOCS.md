@@ -1,7 +1,9 @@
 # Home Assistant App: AegisBot
 
 <!-- companion:start -->
+
 > **Paired Integration (Auto-installed companion):** [`FaserF/ha-aegisbot`](https://faserf.github.io/ha-aegisbot/) (domain `aegisbot`) — [Docs](https://faserf.github.io/ha-aegisbot/) · [Issues](https://github.com/FaserF/ha-aegisbot/issues) · [Repository](https://github.com/FaserF/ha-aegisbot) <!-- eco:keep --> · Auto-installed on startup.
+
 <!-- companion:end -->
 
 Professional Telegram Group Defender — Advanced Security, Automated Moderation, and Community Management.

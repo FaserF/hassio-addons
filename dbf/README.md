@@ -13,11 +13,11 @@
 
 ---
 
+## 📖 About
+
 <!-- companion:start -->
 > **Paired Integration (Auto-installed companion):** [`FaserF/ha-db_infoscreen`](https://faserf.github.io/ha-db_infoscreen/) (domain `db_infoscreen`) — [Docs](https://faserf.github.io/ha-db_infoscreen/) · [Issues](https://github.com/FaserF/ha-db_infoscreen/issues) · [Repository](https://github.com/FaserF/ha-db_infoscreen) <!-- eco:keep --> · Auto-installed on startup.
 <!-- companion:end -->
-
-## 📖 About
 
 **DBF (DB-Infoscreen)** is a web application that displays railway departures for public transit stops. It provides detailed information including delay reasons, service limitations, wagon orders, and expected train types.
 

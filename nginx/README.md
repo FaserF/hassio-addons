@@ -21,10 +21,6 @@
 
 ---
 
-<!-- companion:start -->
-> **Paired Integration (Auto-installed companion):** [`FaserF/ha-webserver`](https://faserf.github.io/ha-webserver/) (domain `webserver_app`) — [Docs](https://faserf.github.io/ha-webserver/) · [Issues](https://github.com/FaserF/ha-webserver/issues) · [Repository](https://github.com/FaserF/ha-webserver) <!-- eco:keep --> · Auto-installed on startup.
-<!-- companion:end -->
-
 ## 📖 About
 
 NGINX is a high-performance HTTP server and reverse proxy renowned for its stability, rich feature set, and low resource consumption. This Home Assistant App provides NGINX with PHP-FPM 8.5, MariaDB client support, and an optional **Media Stream Gateway** with Rclone VFS proxy and hardware-accelerated (`VAAPI`) / `libx264` live transcoding.

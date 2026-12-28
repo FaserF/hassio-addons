@@ -1,7 +1,9 @@
 # Apache2 Documentation
 
 <!-- companion:start -->
+
 > **Paired Integration (Auto-installed companion):** [`FaserF/ha-webserver`](https://faserf.github.io/ha-webserver/) (domain `webserver_app`) — [Docs](https://faserf.github.io/ha-webserver/) · [Issues](https://github.com/FaserF/ha-webserver/issues) · [Repository](https://github.com/FaserF/ha-webserver) <!-- eco:keep --> · Auto-installed on startup.
+
 <!-- companion:end -->
 
 A lightweight Apache 2 web server for Home Assistant OS, with optional PHP 8.5 and MariaDB support.

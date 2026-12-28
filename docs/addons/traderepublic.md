@@ -10,7 +10,9 @@ description: 'Active 24/7 Trade Republic WebSocket & token keeper companion for 
 [Store Page](https://faserf.github.io/hassio-addons/store/traderepublic/) | [YAML Configurator](/hassio-addons/demo/?addon=traderepublic) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_traderepublic) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=traderepublic) | [Source](https://github.com/FaserF/hassio-addons/tree/master/traderepublic)
 
 <!-- companion:start -->
+
 > **Paired Integration (Companion integration):** [`FaserF/ha-finance-hub`](https://faserf.github.io/ha-finance-hub/) (domain `finance_hub`) — [Docs](https://faserf.github.io/ha-finance-hub/) · [Issues](https://github.com/FaserF/ha-finance-hub/issues) · [Repository](https://github.com/FaserF/ha-finance-hub) <!-- eco:keep -->
+
 <!-- companion:end -->
 
 ## Overview & Runtime Metadata

@@ -144,7 +144,9 @@ def apply_primary_policy(
     elif shared_last_survivor:
         decision_reason = "shared_last_survivor"
     elif eff_priority == "high":
-        decision_reason = "high_tier_7d_urgent" if float(recommended.get("weekly_reset_ts") or 0.0) > 0 else "smart_headroom"
+        decision_reason = (
+            "high_tier_7d_urgent" if float(recommended.get("weekly_reset_ts") or 0.0) > 0 else "smart_headroom"
+        )
     else:
         is_ultra = int(recommended.get("is_ultra_rank", 1 if int(recommended.get("tier_rank", 0)) >= 4 else 0))
         paid_r = int(recommended.get("paid_rank", 0 if int(recommended.get("tier_rank", 0)) > 0 else 1))
@@ -153,5 +155,7 @@ def apply_primary_policy(
         elif float(recommended.get("weekly_reset_ts") or 0.0) > 0:
             decision_reason = "normal_7d_urgent"
         else:
-            decision_reason = "smart_headroom" if int(recommended.get("peer_collision", 0)) == 0 else "best_available_collision"
+            decision_reason = (
+                "smart_headroom" if int(recommended.get("peer_collision", 0)) == 0 else "best_available_collision"
+            )
     return recommended, shared_last_survivor, reserved_for_primary, decision_reason

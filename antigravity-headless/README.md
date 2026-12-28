@@ -13,10 +13,6 @@
 
 ---
 
-<!-- companion:start -->
-> **Paired Integration (Auto-installed companion):** [`FaserF/ha-agy-headless`](https://faserf.github.io/ha-agy-headless/) (domain `agy_headless`) — [Docs](https://faserf.github.io/ha-agy-headless/) · [Issues](https://github.com/FaserF/ha-agy-headless/issues) · [Repository](https://github.com/FaserF/ha-agy-headless) <!-- eco:keep --> · Auto-installed on startup.
-<!-- companion:end -->
-
 ## 📖 About
 
 Headless Google Antigravity CLI (`agy`) running inside a persistent `tmux` session on a Debian Trixie base, complete with Home Assistant Ingress (`ttyd`), optional integrated HA dev test instance, and multi-account quota/ToS monitoring.

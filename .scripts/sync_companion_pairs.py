@@ -22,12 +22,8 @@ MATRIX_LINK_START = "<!-- companion-matrix:start -->"
 MATRIX_LINK_END = "<!-- companion-matrix:end -->"
 MAX_LINES = 500
 
-COMPANION_RE = re.compile(
-    rf"{re.escape(COMPANION_START)}.*?{re.escape(COMPANION_END)}", re.DOTALL
-)
-MATRIX_LINK_RE = re.compile(
-    rf"{re.escape(MATRIX_LINK_START)}.*?{re.escape(MATRIX_LINK_END)}", re.DOTALL
-)
+COMPANION_RE = re.compile(rf"{re.escape(COMPANION_START)}.*?{re.escape(COMPANION_END)}", re.DOTALL)
+MATRIX_LINK_RE = re.compile(rf"{re.escape(MATRIX_LINK_START)}.*?{re.escape(MATRIX_LINK_END)}", re.DOTALL)
 
 
 def load_pairs(path: Path) -> list[dict[str, Any]]:

@@ -156,7 +156,9 @@ def record_tos_ban(
     if not em:
         return {}
     now = time.time()
-    clean_url = str(appeal_url).strip()[:512] if (appeal_url and str(appeal_url).strip().startswith("https://")) else None
+    clean_url = (
+        str(appeal_url).strip()[:512] if (appeal_url and str(appeal_url).strip().startswith("https://")) else None
+    )
     clean_detail = str(reason_detail).strip()[:240] if (reason_detail and str(reason_detail).strip()) else None
     entry: dict[str, Any] = {
         "email": em,
