@@ -2,10 +2,19 @@
 
 ## 0.1.4 (2026-12-29)
 
-### ✨ Features
+### ✨ New Features
 
-- **cevlon:** Add opt-in `cast_only_mode` (`--cast-only`) with Chromecast-style Ambient screensaver and toggleable receivers (`enable_spotify_connect`, `enable_youtube_lounge`, `enable_dlna_dmr`, `enable_airplay`) in `bootstrap.json`.
+- **cevlon:** Add opt-in cast_only_mode and multi-protocol receiver toggles (v0.1.4) ([1daeebb27](https://github.com/FaserF/hassio-addons/commit/1daeebb27))
+- **cevlon:** Add Protection Mode HDMI/log notices and headless standalone mode ([ede376f89](https://github.com/FaserF/hassio-addons/commit/ede376f89))
 
+### 🐛 Bug Fixes
+
+- **cevlon:** Auto-detect HDMI DRM card, preserve cage exit code, log disabled TV OS ([69793a38e](https://github.com/FaserF/hassio-addons/commit/69793a38e))
+
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([8d830987b](https://github.com/FaserF/hassio-addons/commit/8d830987b))
+- **tests,cevlon:** Mock agy-auth lookup in oauth test and sync shared bashio file ([8432f0522](https://github.com/FaserF/hassio-addons/commit/8432f0522))
 ## 0.1.3 (2026-12-28)
 
 ### 🐛 Bug Fixes
