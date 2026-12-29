@@ -22,6 +22,7 @@
 
 - **version:** Downgrade manual bump before automated release ([8d830987b](https://github.com/FaserF/hassio-addons/commit/8d830987b))
 - **tests,cevlon:** Mock agy-auth lookup in oauth test and sync shared bashio file ([8432f0522](https://github.com/FaserF/hassio-addons/commit/8432f0522))
+
 ## 0.1.3 (2026-12-28)
 
 ### 🐛 Bug Fixes
