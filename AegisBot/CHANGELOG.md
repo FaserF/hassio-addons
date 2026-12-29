@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.4 (2026-12-29)
+
+- **deps:** Update `faserf-ai-core` to v12.6.5, add `aiohttp`, drop `psycopg2-binary`.
+- **build:** Default `REPO_TEMPLATE_REF` to `v12`, set `VITE_BASE_PATH=./`, bundle `filters/` & `hermes_plugin/`.
+- **version:** Separate `ADDON_VERSION` from core `APP_VERSION`, target `v0.2.1`, clean stale fallbacks.
+
 ## 0.8.3 (2026-12-26)
 
 ### 🐛 Bug Fixes

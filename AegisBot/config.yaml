@@ -1,13 +1,13 @@
 name: AegisBot
-version: 0.8.3
+version: "0.8.4"
 slug: aegisbot
 image: ghcr.io/faserf/hassio-addons-aegisbot-{arch}
 description: Professional Telegram Group Defender — PostgreSQL + pgvector, OmniRoute
   AI Cascades, Automated Moderation, and Community Management.
 url: https://faserf.github.io/hassio-addons/store/aegisbot/
 arch:
-- aarch64
-- amd64
+  - aarch64
+  - amd64
 init: false
 ingress: true
 ingress_port: 8077
@@ -15,14 +15,14 @@ ingress_stream: true
 panel_icon: mdi:robot
 startup: services
 discovery:
-- aegisbot
+  - aegisbot
 ports:
   8077/tcp: 8077
 ports_description:
   8077/tcp: Web Interface (HTTP)
 map:
-- homeassistant_config:rw
-- share:rw
+  - homeassistant_config:rw
+  - share:rw
 options:
   version: latest
   github_token: ''

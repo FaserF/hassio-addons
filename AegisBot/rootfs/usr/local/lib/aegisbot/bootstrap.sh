@@ -135,7 +135,7 @@ aegisbot_ensure_code() {
 			fi
 		fi
 	else
-		BASE_VERSION="0.1.0"
+		BASE_VERSION="0.2.1"
 		if [ -f "/app/VERSION" ]; then
 			BASE_VERSION=$(tr -d '\r\n' <"/app/VERSION")
 		elif [ -f "/app/backend/VERSION" ]; then
@@ -200,17 +200,29 @@ aegisbot_ensure_code() {
 aegisbot_write_env() {
 	# --- CREATE .ENV FILE FOR BACKEND ---
 	bashio::log.info "Creating .env file for backend..."
-	local _resolved_ver="${APP_VERSION:-}"
-	if [ -z "$_resolved_ver" ] && [ -f "/app/VERSION" ]; then
-		_resolved_ver=$(tr -d '\r\n' </app/VERSION)
+	local _addon_ver=""
+	if command -v bashio::app.version >/dev/null 2>&1; then
+		_addon_ver=$(bashio::app.version 2>/dev/null || echo "")
 	fi
-	if [ -z "$_resolved_ver" ] && command -v bashio::app.version >/dev/null 2>&1; then
-		_resolved_ver=$(bashio::app.version 2>/dev/null || echo "")
+	if [ -z "$_addon_ver" ] && command -v bashio::addon.version >/dev/null 2>&1; then
+		_addon_ver=$(bashio::addon.version 2>/dev/null || echo "")
 	fi
-	if [ -z "$_resolved_ver" ] && [ -f "/config.yaml" ]; then
-		_resolved_ver=$(grep -E '^version:' /config.yaml | head -1 | sed 's/version:[[:space:]]*["'"'"']\?\([^"'"'"']*\)["'"'"']\?/\1/')
+	if [ -z "$_addon_ver" ] && [ -f "/config.yaml" ]; then
+		_addon_ver=$(grep -E '^version:' /config.yaml | head -1 | sed 's/version:[[:space:]]*["'"'"']\?\([^"'"'"']*\)["'"'"']\?/\1/')
 	fi
-	_resolved_ver="${_resolved_ver:-${VERSION:-0.8.1}}"
+	_addon_ver="${_addon_ver:-0.8.4}"
+
+	local _app_ver="${APP_VERSION:-}"
+	if [ -z "$_app_ver" ] && [ -f "/app/VERSION" ]; then
+		_app_ver=$(tr -d '\r\n' </app/VERSION)
+	fi
+	if [ -z "$_app_ver" ] && [ -f "/app/backend/VERSION" ]; then
+		_app_ver=$(tr -d '\r\n' </app/backend/VERSION)
+	fi
+	if [ "$_app_ver" = "$_addon_ver" ] && [ -f "/app/VERSION" ]; then
+		_app_ver=$(tr -d '\r\n' </app/VERSION)
+	fi
+	_app_ver="${_app_ver:-0.2.1}"
 	{
 		echo "SECRET_KEY=${SECRET_KEY:-}"
 		echo "DATABASE_URL=${DATABASE_URL:-}"
@@ -259,8 +271,8 @@ aegisbot_write_env() {
 		[ -n "${MCP_OIDC_DEFAULT_SCOPE:-}" ] && echo "MCP_OIDC_DEFAULT_SCOPE=${MCP_OIDC_DEFAULT_SCOPE}"
 		echo "ENVIRONMENT=${ENVIRONMENT:-production}"
 		echo "API_V1_STR=${API_V1_STR:-/api/v1}"
-		echo "ADDON_VERSION=${_resolved_ver}"
-		echo "APP_VERSION=${_resolved_ver}"
+		echo "ADDON_VERSION=${_addon_ver}"
+		echo "APP_VERSION=${_app_ver}"
 		[ -n "${GIT_COMMIT:-}" ] && echo "GIT_COMMIT=${GIT_COMMIT}"
 	} >/app/backend/.env
 }

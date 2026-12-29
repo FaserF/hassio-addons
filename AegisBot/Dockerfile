@@ -5,7 +5,7 @@ FROM --platform=$BUILDPLATFORM node:26-alpine AS product-builder
 SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 
 # App metadata (injected by CI)
-ENV APP_VERSION="0.8.3"
+ENV APP_VERSION="0.8.4"
 ENV APP_NAME="AegisBot"
 ENV APP_SLUG="aegisbot"
 ENV APP_UNSUPPORTED="false"
@@ -13,7 +13,7 @@ ENV APP_UNSUPPORTED="false"
 RUN apk add --no-cache curl tar jq bash
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-ARG AEGISBOT_VERSION="v0.2.0"
+ARG AEGISBOT_VERSION="v0.2.1"
 ARG REQUIRE_PREBUILT="false"
 
 COPY rootfs/usr/local/lib/aegisbot/install_frontend.sh /tmp/install_frontend.sh
@@ -21,7 +21,7 @@ RUN chmod a+x /tmp/install_frontend.sh
 
 WORKDIR /tmp/build
 RUN --mount=type=secret,id=github_token,required=false \
-    mkdir -p /out/backend /out/frontend /out/meta && \
+    mkdir -p /out/backend /out/frontend /out/meta /out/filters /out/hermes_plugin && \
     TOKEN="" && \
     set -- && \
     if [ -f /run/secrets/github_token ]; then \
@@ -49,7 +49,7 @@ RUN --mount=type=secret,id=github_token,required=false \
         ARCHIVE_ROOT=$(tar -tzf source.tar.gz | head -1 | cut -d'/' -f1 2>/dev/null || echo "") && \
         DETECTED_SHA=$(echo "$ARCHIVE_ROOT" | awk -F'-' '{print $NF}' | cut -c1-7) && \
         tar -xzf source.tar.gz --strip-components=1 && \
-        BASE_VER="0.1.0" && \
+        BASE_VER="0.2.1" && \
         if [ -f VERSION ]; then BASE_VER=$(tr -d '\r\n' < VERSION); fi && \
         case "${REF}" in \
             v*) APP_VER="${REF#v}" ;; \
@@ -58,10 +58,12 @@ RUN --mount=type=secret,id=github_token,required=false \
         printf '%s\n' "${APP_VER}" > /out/meta/VERSION && \
         if [ -n "${DETECTED_SHA}" ]; then printf '%s\n' "${DETECTED_SHA}" > /out/meta/.git_commit; fi && \
         cp -R /tmp/build/backend/. /out/backend/ && \
+        if [ -d /tmp/build/filters ]; then cp -R /tmp/build/filters/. /out/filters/; fi && \
+        if [ -d /tmp/build/hermes_plugin ]; then cp -R /tmp/build/hermes_plugin/. /out/hermes_plugin/; fi && \
         cp /out/meta/VERSION /out/backend/VERSION && \
         if [ -f /out/meta/.git_commit ]; then cp /out/meta/.git_commit /out/backend/.git_commit; fi && \
         bash /tmp/install_frontend.sh /tmp/build/frontend "${TOKEN}" && \
-        VITE_APP_VERSION="${APP_VER}" VITE_GIT_COMMIT="${DETECTED_SHA}" npm --prefix /tmp/build/frontend run build && \
+        VITE_BASE_PATH="./" VITE_APP_VERSION="${APP_VER}" VITE_GIT_COMMIT="${DETECTED_SHA}" npm --prefix /tmp/build/frontend run build && \
         cp -R /tmp/build/frontend/dist/. /out/frontend/ && \
         rm -rf /tmp/build && \
         echo "Build complete. Image is self-contained (${APP_VER})."; \
@@ -126,13 +128,15 @@ RUN \
 # Copy and pre-install core Python dependencies into system Python
 COPY requirements.txt /tmp/requirements.txt
 RUN pip3 install --no-cache-dir -r /tmp/requirements.txt && \
-    python3 -c "import faserf_ai_core.runtime_modes"
+    python3 -c "import faserf_ai_core.chat.action_registry, faserf_ai_core.runtime_modes"
 
 # Copy pre-built product from Stage 1 (empty when built locally without secret)
 WORKDIR /app
-RUN mkdir -p /app/backend /app/frontend
+RUN mkdir -p /app/backend /app/frontend /app/filters /app/hermes_plugin
 COPY --from=product-builder /out/backend/ /app/backend/
 COPY --from=product-builder /out/frontend/ /app/frontend/
+COPY --from=product-builder /out/filters/ /app/filters/
+COPY --from=product-builder /out/hermes_plugin/ /app/hermes_plugin/
 COPY --from=product-builder /out/meta/ /app/
 
 RUN \

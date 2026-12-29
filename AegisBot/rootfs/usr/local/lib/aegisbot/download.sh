@@ -155,7 +155,7 @@ install_from_archive() {
 	tar -xzf "$archive_path" -C "$extract_dir" --strip-components=1
 
 	# Copy VERSION file
-	local BASE_VERSION="0.1.1"
+	local BASE_VERSION="0.2.1"
 	if [ -f "$extract_dir/VERSION" ]; then
 		BASE_VERSION=$(tr -d '\r\n' <"$extract_dir/VERSION")
 		cp "$extract_dir/VERSION" /app/VERSION 2>/dev/null || true
@@ -195,12 +195,22 @@ install_from_archive() {
 		return 1
 	fi
 
+	# Copy optional filters and hermes_plugin bundles when present
+	if [ -d "$extract_dir/filters" ]; then
+		mkdir -p /app/filters
+		cp -R "$extract_dir/filters/." /app/filters/
+	fi
+	if [ -d "$extract_dir/hermes_plugin" ]; then
+		mkdir -p /app/hermes_plugin
+		cp -R "$extract_dir/hermes_plugin/." /app/hermes_plugin/
+	fi
+
 	# Build Frontend
 	bashio::log.info "Building Frontend (this may take several minutes)..."
 	if [ -d "$extract_dir/frontend" ]; then
 		cd "$extract_dir/frontend" || return 1
 
-		bashio::log.info "Running 'npm install' (with zero-token repo-template@v8 fallback)..."
+		bashio::log.info "Running 'npm install' (with zero-token repo-template@v12 fallback)..."
 		local helper_script="/usr/local/lib/aegisbot/install_frontend.sh"
 		if [ ! -f "$helper_script" ]; then
 			helper_script="$(dirname "${BASH_SOURCE[0]}")/install_frontend.sh"
@@ -208,8 +218,8 @@ install_from_archive() {
 		# shellcheck source=/dev/null
 		. "$helper_script"
 		if aegisbot_install_frontend_with_fallback "$extract_dir/frontend" "$github_token"; then
-			bashio::log.info "Running 'npm run build' with VITE_APP_VERSION=$VITE_APP_VERSION..."
-			if VITE_APP_VERSION="$CALCULATED_VERSION" VITE_GIT_COMMIT="$DETECTED_SHA" npm run build; then
+			bashio::log.info "Running 'npm run build' with VITE_BASE_PATH=./ VITE_APP_VERSION=$VITE_APP_VERSION..."
+			if VITE_BASE_PATH="./" VITE_APP_VERSION="$CALCULATED_VERSION" VITE_GIT_COMMIT="$DETECTED_SHA" npm run build; then
 				bashio::log.info "Frontend build successful. Installing..."
 				if [ -d "dist" ]; then
 					# Safety clear for updates

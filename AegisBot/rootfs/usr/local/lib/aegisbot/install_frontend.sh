@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
-# Shared frontend install helper with zero-token fallback to public FaserF/repo-template@v8.
+# Shared frontend install helper with zero-token fallback to public FaserF/repo-template@v12.
 
 _aegisbot_log() {
 	local level="$1"
@@ -15,7 +15,7 @@ _aegisbot_log() {
 aegisbot_install_frontend_with_fallback() {
 	local frontend_dir="$1"
 	local token="${2:-${NODE_AUTH_TOKEN:-}}"
-	local rt_ref="${REPO_TEMPLATE_REF:-v8}"
+	local rt_ref="${REPO_TEMPLATE_REF:-v12}"
 
 	if [ ! -d "$frontend_dir" ]; then
 		_aegisbot_log error "Frontend directory not found: ${frontend_dir}"
@@ -33,7 +33,7 @@ aegisbot_install_frontend_with_fallback() {
 		_aegisbot_log info "No NODE_AUTH_TOKEN configured. Using public FaserF/repo-template@${rt_ref} fallback for @faserf/* packages..."
 	fi
 
-	# 2. Zero-token fallback: build & pack @faserf/* packages from public repo-template@v8.
+	# 2. Zero-token fallback: build & pack @faserf/* packages from public repo-template@v12.
 	local rt_tmp
 	rt_tmp="$(mktemp -d)"
 	local pkg_backup="${rt_tmp}/package.json.orig"
