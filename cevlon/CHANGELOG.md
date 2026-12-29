@@ -4,9 +4,15 @@
 
 ### 🐛 Bug Fixes
 
-- **cevlon:** Track `ghcr.io/faserf/cevlon-hub:latest` and `cevlon-launcher` `0.11.0` to eliminate stale 0.9.0 `pychromecast.discovery.discover_chromecasts` deprecation and upstream closing-transport warnings.
-- **cevlon:** Suppress noisy `httpx` INFO logging unless `log_level` is `debug` or `trace`.
+- **cevlon:** Track cevlon-hub:latest & v0.11.0 deb and silence httpx INFO (v0.1.5) ([f27c4adbb](https://github.com/FaserF/hassio-addons/commit/f27c4adbb))
 
+### 📚 Documentation
+
+- **cevlon:** Fix changelog markdownlint spacing ([23a33e73d](https://github.com/FaserF/hassio-addons/commit/23a33e73d))
+
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([22a9dbc46](https://github.com/FaserF/hassio-addons/commit/22a9dbc46))
 ## 0.1.4 (2026-12-29)
 
 ### ✨ New Features
