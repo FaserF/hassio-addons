@@ -9,9 +9,7 @@ from typing import Any
 from readme_introspect import introspect_repo
 
 _BARE_URL_RE = re.compile(r"(?<![`(\[<])(https?://[^\s|`>)\]]+)")
-_BARE_EMAIL_RE = re.compile(
-    r"(?<![`\w.+\-])([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})(?![`\w])"
-)
+_BARE_EMAIL_RE = re.compile(r"(?<![`\w.+\-])([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})(?![`\w])")
 
 
 _UNESCAPED_PIPE_RE = re.compile(r"(?<!\\)\|")
@@ -57,13 +55,9 @@ def build_auto_body(
         summary = tagline or f"Modular `{repo_type}` project."
         arch_lines = [summary]
         if ha.get("domain"):
-            arch_lines.extend(
-                ["", f"- **Home Assistant Domain:** `{ha['domain']}` (`{ha['iot_class']}`)"]
-            )
+            arch_lines.extend(["", f"- **Home Assistant Domain:** `{ha['domain']}` (`{ha['iot_class']}`)"])
         if addon.get("slug"):
-            arch_lines.extend(
-                ["", f"- **Add-on Slug:** `{addon['slug']}` (Ingress: `{addon['ingress']}`)"]
-            )
+            arch_lines.extend(["", f"- **Add-on Slug:** `{addon['slug']}` (Ingress: `{addon['ingress']}`)"])
         arch_text = "\n".join(arch_lines)
     sections.append(f"## 🏗️ Overview\n\n{arch_text}")
 
@@ -74,11 +68,7 @@ def build_auto_body(
             from ha_config_docs import render_ha_config_readme_sections  # type: ignore[import-not-found,no-redef]
 
         docs_in_repo = (repo_root / "docs" / "index.md").is_file()
-        sections.extend(
-            render_ha_config_readme_sections(
-                info, repo_slug, docs_in_repo=docs_in_repo
-            )
-        )
+        sections.extend(render_ha_config_readme_sections(info, repo_slug, docs_in_repo=docs_in_repo))
         sections.append("<!-- readme:auto-end -->")
         return "\n\n".join(sections)
 
@@ -131,14 +121,10 @@ def build_auto_body(
         extra_lines: list[str] = []
         if ha.get("services"):
             extra_lines.append(
-                "**Home Assistant Services:** "
-                + ", ".join(f"`{ha['domain']}.{s}`" for s in ha["services"])
+                "**Home Assistant Services:** " + ", ".join(f"`{ha['domain']}.{s}`" for s in ha["services"])
             )
         if info["api_routes"]:
-            extra_lines.append(
-                "**HTTP Routes:** "
-                + ", ".join(f"`{r}`" for r in info["api_routes"][:15])
-            )
+            extra_lines.append("**HTTP Routes:** " + ", ".join(f"`{r}`" for r in info["api_routes"][:15]))
         sections.append("## 🔌 Services & Endpoints\n\n" + "\n\n".join(extra_lines))
 
     # 6. Integrations & Protocols (only when real connectors are detected)

@@ -155,12 +155,7 @@ def render_changelog(
 
     contributors: list[str] = []
     all_issues = sorted(
-        {
-            num
-            for cat_items in buckets.values()
-            for entry in cat_items
-            for num in entry.get("issues", [])
-        }
+        {num for cat_items in buckets.values() for entry in cat_items for num in entry.get("issues", [])}
     )
 
     if buckets["breaking"]:
@@ -172,9 +167,7 @@ def render_changelog(
             ]
         )
         for entry in buckets["breaking"]:
-            formatted = get_formatted_item(
-                entry["display"], entry["hashes"], repo, commit_authors, contributors
-            )
+            formatted = get_formatted_item(entry["display"], entry["hashes"], repo, commit_authors, contributors)
             out.append(f"> - {formatted}")
         out.append("")
 
@@ -186,7 +179,10 @@ def render_changelog(
         has_user = True
         out.extend([f"### {CATEGORY_EMOJI[key]}", ""])
         render_bucket_items(
-            out, items, repo=repo, commit_authors=commit_authors,
+            out,
+            items,
+            repo=repo,
+            commit_authors=commit_authors,
             contributors=contributors,
             collapse=(output_format == "github" and key not in NEVER_COLLAPSE),
             limit=30 if output_format == "changelog-md" else None,
@@ -194,11 +190,7 @@ def render_changelog(
         out.append("")
 
     if output_format == "changelog-md":
-        md_extra = (
-            []
-            if user_facing
-            else (["refactor", "chore", "other"] + ([] if has_user else ["ci", "test"]))
-        )
+        md_extra = [] if user_facing else (["refactor", "chore", "other"] + ([] if has_user else ["ci", "test"]))
         for key in md_extra:
             items = buckets[key]
             if not items:
@@ -206,25 +198,32 @@ def render_changelog(
             has_user = True
             out.extend([f"### {CATEGORY_EMOJI[key]}", ""])
             render_bucket_items(
-                out, items, repo=repo, commit_authors=commit_authors,
-                contributors=contributors, collapse=False, limit=30,
+                out,
+                items,
+                repo=repo,
+                commit_authors=commit_authors,
+                contributors=contributors,
+                collapse=False,
+                limit=30,
             )
             out.append("")
     elif not user_facing:
         internal_total = sum(len(buckets[k]) for k in INTERNAL_CATEGORIES)
         if internal_total > 0:
             has_user = True
-            out.extend(
-                ["<details>", f"<summary>🛠️ Developer & Maintenance Changes ({internal_total})</summary>", ""]
-            )
+            out.extend(["<details>", f"<summary>🛠️ Developer & Maintenance Changes ({internal_total})</summary>", ""])
             for key in INTERNAL_CATEGORIES:
                 items = buckets[key]
                 if not items:
                     continue
                 out.extend([f"#### {CATEGORY_EMOJI[key]}", ""])
                 render_bucket_items(
-                    out, items, repo=repo, commit_authors=commit_authors,
-                    contributors=contributors, collapse=False,
+                    out,
+                    items,
+                    repo=repo,
+                    commit_authors=commit_authors,
+                    contributors=contributors,
+                    collapse=False,
                 )
                 out.append("")
             out.extend(["</details>", ""])
@@ -237,10 +236,7 @@ def render_changelog(
         out.extend(["### 📌 Release Note", f"- {custom_note}", ""])
 
     if all_issues and output_format == "github":
-        issue_links = [
-            f"[#{n}](https://github.com/{repo}/issues/{n})" if repo else f"#{n}"
-            for n in all_issues[:20]
-        ]
+        issue_links = [f"[#{n}](https://github.com/{repo}/issues/{n})" if repo else f"#{n}" for n in all_issues[:20]]
         out.extend(["### 🔗 Resolved Issues", f"- {', '.join(issue_links)}", ""])
 
     if contributors and output_format == "github":
@@ -287,30 +283,39 @@ def main() -> int:
     parser.add_argument("--paths", nargs="*", default=[], help="Optional pathspecs")
     parser.add_argument("--addon-slug", default="", help="Optional monorepo app slug")
     parser.add_argument(
-        "--format", dest="output_format", choices=["github", "changelog-md"], default="github",
+        "--format",
+        dest="output_format",
+        choices=["github", "changelog-md"],
+        default="github",
         help="Output markdown format",
     )
     parser.add_argument("--heading", default="", help="Optional markdown heading")
     parser.add_argument("--custom-note", default="", help="Optional release note")
     parser.add_argument(
-        "--user-facing", action="store_true",
+        "--user-facing",
+        action="store_true",
         help="Filter internal commits and polish descriptions for user-facing release notes",
     )
     parser.add_argument("--output", default="", help="Write output markdown to file instead of stdout")
     parser.add_argument(
-        "--prepend", action="store_true",
+        "--prepend",
+        action="store_true",
         help="When used with --output, prepend new entry under an existing # Changelog header",
     )
     parser.add_argument(
-        "--highlight-latest", action="store_true",
+        "--highlight-latest",
+        action="store_true",
         help="Highlight the newest trigger commit at the top (auto-enabled for -dev/edge headings)",
     )
     parser.add_argument("--no-api", action="store_true", help="Disable GitHub API author lookups")
     args = parser.parse_args()
 
     commit_lines = collect_commits(
-        from_ref=args.from_tag, to_ref=args.to_ref, paths=args.paths,
-        since=args.since, until=args.until,
+        from_ref=args.from_tag,
+        to_ref=args.to_ref,
+        paths=args.paths,
+        since=args.since,
+        until=args.until,
     )
     try:
         total_raw = int(args.total_commits) if args.total_commits else len(commit_lines)
@@ -318,8 +323,11 @@ def main() -> int:
         total_raw = len(commit_lines)
 
     buckets, commit_authors = categorize_commits(
-        commit_lines, repo=args.repo, addon_slug=args.addon_slug,
-        allow_api=not args.no_api, user_facing=args.user_facing,
+        commit_lines,
+        repo=args.repo,
+        addon_slug=args.addon_slug,
+        allow_api=not args.no_api,
+        user_facing=args.user_facing,
     )
     is_edge_heading = "-dev" in args.heading.lower() or "edge" in args.heading.lower()
     latest_highlight = (
@@ -329,9 +337,17 @@ def main() -> int:
     )
     caution = read_deprecation_caution()
     rendered = render_changelog(
-        buckets, commit_authors, repo=args.repo, from_tag=args.from_tag, to_ref=args.to_ref,
-        total_raw=total_raw, output_format=args.output_format, heading=args.heading,
-        caution=caution, custom_note=args.custom_note, latest_highlight=latest_highlight,
+        buckets,
+        commit_authors,
+        repo=args.repo,
+        from_tag=args.from_tag,
+        to_ref=args.to_ref,
+        total_raw=total_raw,
+        output_format=args.output_format,
+        heading=args.heading,
+        caution=caution,
+        custom_note=args.custom_note,
+        latest_highlight=latest_highlight,
         user_facing=args.user_facing,
     )
     if args.output:

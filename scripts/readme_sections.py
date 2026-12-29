@@ -94,11 +94,7 @@ def _build_banner(
         return ""
     if mode == "custom":
         url = str(cfg.get("url") or "").strip()
-        return (
-            f'<p align="center">\n  <img src="{url}" alt="{title} Banner" width="100%">\n</p>'
-            if url
-            else ""
-        )
+        return f'<p align="center">\n  <img src="{url}" alt="{title} Banner" width="100%">\n</p>' if url else ""
     if "/" not in repo_slug:
         return ""
     url = f"https://opengraph.githubassets.com/1/{repo_slug}"
@@ -119,9 +115,7 @@ def _build_badges(
     badges: list[str] = []
     docs_url = sanitize_docs_url(docs_url)
     if is_private:
-        badges.append(
-            "![Private](https://img.shields.io/badge/visibility-private-6b7280?style=flat-square)"
-        )
+        badges.append("![Private](https://img.shields.io/badge/visibility-private-6b7280?style=flat-square)")
         lic_label = _detect_license_label(repo_root)
         if lic_label:
             encoded_lic = quote(lic_label, safe="")
@@ -142,9 +136,7 @@ def _build_badges(
             badges.append(
                 f"[![Last Commit](https://img.shields.io/github/last-commit/{repo_slug}?style=flat-square)](https://github.com/{repo_slug}/commits)"
             )
-        badges.append(
-            f"[![License](https://img.shields.io/github/license/{repo_slug}?style=flat-square)](LICENSE)"
-        )
+        badges.append(f"[![License](https://img.shields.io/github/license/{repo_slug}?style=flat-square)](LICENSE)")
     if repo_type == "ha-integration" and domain:
         if zip_name and not is_private and has_releases:
             badges.insert(
@@ -173,7 +165,9 @@ def _build_badges(
 def _detect_docs_links(repo_root: Path, docs_url: str) -> list[tuple[str, str]]:
     if docs_url and docs_url.rstrip("/") == HA_OVERVIEW_URL:
         return []
-    is_repo_relative = (not docs_url) or docs_url.strip().lower() == "repo" or not docs_url.startswith(("http://", "https://"))
+    is_repo_relative = (
+        (not docs_url) or docs_url.strip().lower() == "repo" or not docs_url.startswith(("http://", "https://"))
+    )
     found: dict[str, tuple[str, str]] = {}
     if is_repo_relative:
         docs_dir = repo_root / "docs"
@@ -185,10 +179,7 @@ def _detect_docs_links(repo_root: Path, docs_url: str) -> list[tuple[str, str]]:
             stem = entry.stem.lower()
             if stem == "index":
                 continue
-            label = (
-                DOC_LABEL_MAP.get(stem)
-                or f"📄 {entry.stem.replace('-', ' ').replace('_', ' ').title()}"
-            )
+            label = DOC_LABEL_MAP.get(stem) or f"📄 {entry.stem.replace('-', ' ').replace('_', ' ').title()}"
             found[stem] = (label, f"docs/{entry.name}")
         if (repo_root / "SECURITY.md").is_file() and "security" not in found:
             found["security"] = (DOC_LABEL_MAP["security"], "SECURITY.md")
@@ -208,10 +199,7 @@ def _detect_docs_links(repo_root: Path, docs_url: str) -> list[tuple[str, str]]:
             stem = entry.stem.lower()
             if stem == "index":
                 continue
-            label = (
-                DOC_LABEL_MAP.get(stem)
-                or f"📄 {entry.stem.replace('-', ' ').replace('_', ' ').title()}"
-            )
+            label = DOC_LABEL_MAP.get(stem) or f"📄 {entry.stem.replace('-', ' ').replace('_', ' ').title()}"
             found[stem] = (label, f"{doc_prefix}{stem}/")
     if (repo_root / "CHANGELOG.md").is_file() and "changelog" not in found:
         found["changelog"] = (DOC_LABEL_MAP["changelog"], f"{doc_prefix}changelog/")
@@ -262,7 +250,9 @@ def _build_quick_links(
 def _build_docs_callout(docs_url: str, doc_links: list[tuple[str, str]]) -> str:
     if docs_url and docs_url.rstrip("/") == HA_OVERVIEW_URL.rstrip("/"):
         return ""
-    is_repo_relative = (not docs_url) or docs_url.strip().lower() == "repo" or not docs_url.startswith(("http://", "https://"))
+    is_repo_relative = (
+        (not docs_url) or docs_url.strip().lower() == "repo" or not docs_url.startswith(("http://", "https://"))
+    )
     if is_repo_relative:
         if not doc_links and not docs_url:
             return ""
@@ -293,9 +283,7 @@ def _resolve_sponsors(cfg: dict[str, Any], readme_cfg: dict[str, Any], owner: st
     raw_sponsors = cfg.get("sponsors")
     raw: dict[str, Any] = raw_sponsors if isinstance(raw_sponsors, dict) else {}
     is_faserf = owner.lower() == "faserf"
-    default_on = is_faserf and (
-        bool(readme_cfg.get("show_support", True)) if "show_support" in readme_cfg else True
-    )
+    default_on = is_faserf and (bool(readme_cfg.get("show_support", True)) if "show_support" in readme_cfg else True)
     enabled = False if readme_cfg.get("show_support") is False else bool(raw.get("enabled", default_on))
     return {
         "enabled": enabled,
@@ -325,11 +313,7 @@ def _build_support_section(sp: dict[str, Any]) -> str:
         )
     if not badges:
         return ""
-    extra = (
-        f"\n\nMore sponsorship options: [{sp['sponsor_url']}]({sp['sponsor_url']})"
-        if sp.get("sponsor_url")
-        else ""
-    )
+    extra = f"\n\nMore sponsorship options: [{sp['sponsor_url']}]({sp['sponsor_url']})" if sp.get("sponsor_url") else ""
     return (
         "<!-- readme:support-start -->\n## ❤️ Support This Project\n\n"
         "> I maintain this project in my **free time** — bug hunting, new features, and testing on real hardware. "

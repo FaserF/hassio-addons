@@ -76,11 +76,7 @@ def categorize_commits(
                     author = author_raw
         else:
             match = re.match(r"^([0-9a-fA-F]+)\s+(.*)$", line)
-            commit_hash, msg = (
-                (match.group(1), match.group(2).strip())
-                if match
-                else ("", line.strip())
-            )
+            commit_hash, msg = (match.group(1), match.group(2).strip()) if match else ("", line.strip())
 
         if commit_hash and (author or author_email):
             commit_authors[commit_hash] = resolve_github_login(
@@ -94,9 +90,7 @@ def categorize_commits(
         if not msg:
             continue
 
-        msg_clean = re.sub(
-            r"\s*\[skip[\s-][^\]]+\]\s*", " ", msg, flags=re.IGNORECASE
-        ).strip()
+        msg_clean = re.sub(r"\s*\[skip[\s-][^\]]+\]\s*", " ", msg, flags=re.IGNORECASE).strip()
         if any(re.search(p, msg, re.IGNORECASE) for p in NOISE_PATTERNS) or any(
             re.search(p, msg_clean, re.IGNORECASE) for p in NOISE_PATTERNS
         ):
@@ -108,16 +102,10 @@ def categorize_commits(
         display = msg_clean
         is_break = bool(re.search(r"\bbreaking change:", msg_clean, re.IGNORECASE))
 
-        conv_match = re.match(
-            r"^([A-Za-z][A-Za-z0-9_-]*)(\([^)]*\))?(!)?:\s*(.+)$", msg_clean
-        )
+        conv_match = re.match(r"^([A-Za-z][A-Za-z0-9_-]*)(\([^)]*\))?(!)?:\s*(.+)$", msg_clean)
         if conv_match:
             raw_type = conv_match.group(1).lower()
-            raw_scope = (
-                re.sub(r"[()]", "", conv_match.group(2)).lower().strip()
-                if conv_match.group(2)
-                else ""
-            )
+            raw_scope = re.sub(r"[()]", "", conv_match.group(2)).lower().strip() if conv_match.group(2) else ""
             is_break = is_break or bool(conv_match.group(3))
             desc = conv_match.group(4).strip()
 

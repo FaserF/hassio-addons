@@ -188,9 +188,7 @@ def linkify_references(text: str, repo: str) -> str:
     """Linkify standalone #123 PR/issue references when repo is known."""
     if not repo:
         return text
-    return re.sub(
-        r"(?<![/\w\[])#(\d+)\b", rf"[#\1](https://github.com/{repo}/issues/\1)", text
-    )
+    return re.sub(r"(?<![/\w\[])#(\d+)\b", rf"[#\1](https://github.com/{repo}/issues/\1)", text)
 
 
 def extract_resolved_issues(text: str) -> list[int]:
@@ -205,9 +203,37 @@ def extract_resolved_issues(text: str) -> list[int]:
 
 _INTERNAL_BLOCKED_PREFIXES = frozenset(
     {
-        "UTF", "ISO", "SHA", "MD", "HTTP", "HTTPS", "TLS", "SSL", "AES", "RSA",
-        "CVE", "CWE", "RFC", "PEP", "PSR", "IEEE", "HDMI", "USB", "API", "SDK",
-        "CPU", "GPU", "RAM", "SSD", "NVME", "ARM", "WIN", "MAC", "IOS", "PR", "GH",
+        "UTF",
+        "ISO",
+        "SHA",
+        "MD",
+        "HTTP",
+        "HTTPS",
+        "TLS",
+        "SSL",
+        "AES",
+        "RSA",
+        "CVE",
+        "CWE",
+        "RFC",
+        "PEP",
+        "PSR",
+        "IEEE",
+        "HDMI",
+        "USB",
+        "API",
+        "SDK",
+        "CPU",
+        "GPU",
+        "RAM",
+        "SSD",
+        "NVME",
+        "ARM",
+        "WIN",
+        "MAC",
+        "IOS",
+        "PR",
+        "GH",
     }
 )
 _INTERNAL_PAREN_RE = re.compile(
@@ -299,15 +325,11 @@ def resolve_github_login(
 
     if not login and allow_api and repo and commit_hash:
         try:
-            data = _github_api_json(
-                f"https://api.github.com/repos/{repo}/commits/{commit_hash}"
-            )
+            data = _github_api_json(f"https://api.github.com/repos/{repo}/commits/{commit_hash}")
             if isinstance(data, dict) and isinstance(data.get("author"), dict):
                 login = data["author"].get("login")
             if not login:
-                pulls = _github_api_json(
-                    f"https://api.github.com/repos/{repo}/commits/{commit_hash}/pulls"
-                )
+                pulls = _github_api_json(f"https://api.github.com/repos/{repo}/commits/{commit_hash}/pulls")
                 if isinstance(pulls, list) and pulls:
                     user = pulls[0].get("user") or {}
                     if isinstance(user, dict) and user.get("login"):
@@ -361,9 +383,9 @@ def collect_commits(
         git_args.extend(clean_paths)
 
     try:
-        raw_output = subprocess.check_output(
-            git_args, stderr=subprocess.DEVNULL, cwd=cwd
-        ).decode("utf-8", errors="ignore")
+        raw_output = subprocess.check_output(git_args, stderr=subprocess.DEVNULL, cwd=cwd).decode(
+            "utf-8", errors="ignore"
+        )
     except subprocess.CalledProcessError:
         raw_output = ""
 
@@ -383,9 +405,9 @@ def collect_commits(
             follow_args.append(f"--until={until}")
         follow_args.extend(["--", clean_paths[0]])
         try:
-            follow_out = subprocess.check_output(
-                follow_args, stderr=subprocess.DEVNULL, cwd=cwd
-            ).decode("utf-8", errors="ignore")
+            follow_out = subprocess.check_output(follow_args, stderr=subprocess.DEVNULL, cwd=cwd).decode(
+                "utf-8", errors="ignore"
+            )
             lines = [line.strip() for line in follow_out.splitlines() if line.strip()]
         except subprocess.CalledProcessError as err:
             logging.getLogger(__name__).debug("git log --follow failed for %s: %s", clean_paths[0], err)
@@ -417,10 +439,9 @@ def classify_unconventional(msg: str) -> str:
         return "ci"
     if any(w in msg_lower for w in ["test", "spec", "unit test", "pytest"]):
         return "test"
-    if any(
-        w in msg_lower
-        for w in ["general fix", "small fix", "bug fix", "fixes", "fixed"]
-    ) or re.search(r"\bfix(es|ed)?\b", msg_lower):
+    if any(w in msg_lower for w in ["general fix", "small fix", "bug fix", "fixes", "fixed"]) or re.search(
+        r"\bfix(es|ed)?\b", msg_lower
+    ):
         return "fix"
     if any(
         w in msg_lower
@@ -464,9 +485,6 @@ def classify_unconventional(msg: str) -> str:
         return "refactor"
     if any(w in msg_lower for w in ["doc", "readme", "wiki", "guide"]):
         return "docs"
-    if any(
-        w in msg_lower
-        for w in ["ui", "ux", "layout", "theme", "translation", "strings", "lang"]
-    ):
+    if any(w in msg_lower for w in ["ui", "ux", "layout", "theme", "translation", "strings", "lang"]):
         return "ui"
     return "other"

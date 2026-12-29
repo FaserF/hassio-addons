@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-29T18:13:25.353166",
+  "timestamp": "2026-12-29T19:45:20.587346",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -14,7 +14,7 @@
       "slug": "AegisBot",
       "rel_path": "AegisBot",
       "name": "AegisBot",
-      "version": "0.8.3",
+      "version": "0.8.4",
       "description": "Professional Telegram Group Defender — PostgreSQL + pgvector, OmniRoute",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-aegisbot-{arch}",
@@ -816,6 +816,7 @@
     "apache2-minimal/translations": ["de.yaml", "en.yaml"],
     "scripts": [
       "__init__.py",
+      "changelog_categorize.py",
       "changelog_format.py",
       "changelog_lib.py",
       "changelog_render.py",
