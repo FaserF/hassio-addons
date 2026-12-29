@@ -4,7 +4,7 @@
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_AegisBot)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-0.8.3-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-aegisbot)
+[![Docker Image](https://img.shields.io/badge/docker-0.8.4-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-aegisbot)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
 > Professional Telegram Group Defender — PostgreSQL + pgvector, OmniRoute AI Cascades, Automated Moderation, and Community Management.
@@ -29,7 +29,7 @@
 
 Professional Telegram Group Defender powered by **PostgreSQL + pgvector** (hybrid semantic + full-text knowledge base) and **OmniRoute AI cascades** for automated moderation, antispam, and community management.
 
-Builds support a **zero-token `FaserF/repo-template@v8` fallback** for `@faserf/*` frontend assets when `NODE_AUTH_TOKEN` / `github_token` is not provided.
+Builds support a **zero-token `FaserF/repo-template@v12` fallback** for `@faserf/*` frontend assets when `NODE_AUTH_TOKEN` / `github_token` is not provided.
 
 ---
 

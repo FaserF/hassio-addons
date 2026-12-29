@@ -1,36 +1,36 @@
-# Pull Request Labeler configuration (synced by FaserF/repo-template)
+# Pull Request Labeler configuration (canonical 5-axis taxonomy synced by FaserF/repo-template)
 enhancement:
   - head-branch: ['^feat/', '^feature/']
 
 bug:
   - head-branch: ['^fix/', '^bugfix/', '^hotfix/']
 
+security:
+  - head-branch: ['^sec/', '^security/']
+
 dependencies:
   - head-branch: ['^renovate/', '^deps/', '^dependabot/']
-
-template-sync:
-  - head-branch: ['^renovate/faserf-repo-template', '^chore/template-']
 
 documentation:
   - changed-files:
       - any-glob-to-any-file: ['**/*.md', 'docs/**', 'pages-template/**']
 
+area:frontend:
+  - changed-files:
+      - any-glob-to-any-file: ['**/frontend/**', 'web/**', 'frontend-template/**', '**/*.css', '**/*.tsx']
+
+area:backend:
+  - changed-files:
+      - any-glob-to-any-file: ['server/**/*.py', 'packages/**/*.py', 'go/**', '*.go']
+
+area:android:
+  - changed-files:
+      - any-glob-to-any-file: ['app/**', 'core/**', 'feature/**', 'android-packages/**', '**/*.kt']
+
 area:ci:
   - changed-files:
       - any-glob-to-any-file: ['.github/**', 'scripts/**']
 
-area:tests:
+area:ha:
   - changed-files:
-      - any-glob-to-any-file: ['tests/**', '**/*test*.py', '**/*test*.ts']
-
-area:frontend:
-  - changed-files:
-      - any-glob-to-any-file: ['**/frontend/**', 'web/**', 'frontend-template/**', '**/*.css', '**/*.tsx', '**/*.ts']
-
-area:backend:
-  - changed-files:
-      - any-glob-to-any-file: ['custom_components/**/*.py', 'app/**/*.py', '*.go']
-
-area:docker:
-  - changed-files:
-      - any-glob-to-any-file: ['**/Dockerfile*', '**/compose.y*ml', '**/config.yaml', '**/build.yaml']
+      - any-glob-to-any-file: ['custom_components/**', '**/config.yaml']

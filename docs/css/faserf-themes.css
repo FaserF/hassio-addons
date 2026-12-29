@@ -66,9 +66,9 @@
   /* Light (incl. legacy v4 minimal -> light) */
   html[data-faserf-theme="light"],
   [data-faserf-theme="light"],
-  [data-theme="light"],
-  [data-faserf-theme="minimal"],
-  [data-theme="minimal"] {
+  [data-faserf-theme="light"],
+  [data-faserf-theme="light"],
+  [data-faserf-theme="light"] {
     color-scheme: light;
     --faserf-theme-name: "FaserF Light";
     --faserf-bg: oklch(0.985 0 0);
@@ -131,9 +131,9 @@
   /* Dark (incl. legacy v4 glass -> dark) */
   html[data-faserf-theme="dark"],
   [data-faserf-theme="dark"],
-  [data-theme="dark"],
-  [data-faserf-theme="glass"],
-  [data-theme="glass"] {
+  [data-faserf-theme="dark"],
+  [data-faserf-theme="dark"],
+  [data-faserf-theme="dark"] {
     color-scheme: dark;
     --faserf-theme-name: "FaserF Dark";
     --faserf-bg: oklch(0.141 0.005 286);
@@ -196,10 +196,10 @@
   /* OLED modifier (effective in dark mode only) + legacy oled selector */
   html[data-faserf-theme="dark"][data-faserf-oled],
   [data-faserf-theme="dark"][data-faserf-oled],
-  [data-theme="dark"][data-faserf-oled],
+  [data-faserf-theme="dark"][data-faserf-oled],
   html[data-faserf-theme="oled"],
   [data-faserf-theme="oled"],
-  [data-theme="oled"] {
+  [data-faserf-theme="oled"] {
     color-scheme: dark;
     --faserf-theme-name: "FaserF OLED";
     --faserf-bg: oklch(0 0 0);
@@ -267,7 +267,7 @@
   /* OLED_ZERO_BLUR enforcement (no GPU blur passes on true-black OLED surfaces) */
   [data-faserf-oled],
   [data-faserf-theme="oled"],
-  [data-theme="oled"] {
+  [data-faserf-theme="oled"] {
     --faserf-glass-blur: 0px;
     --faserf-glass-blur-heavy: 0px;
     --faserf-nav-blur: none;
@@ -281,9 +281,9 @@
   [data-faserf-theme="oled"] .faserf-glass,
   [data-faserf-theme="oled"] .faserf-glass-elevated,
   [data-faserf-theme="oled"] .faserf-glass-refractive,
-  [data-theme="oled"] .faserf-glass,
-  [data-theme="oled"] .faserf-glass-elevated,
-  [data-theme="oled"] .faserf-glass-refractive {
+  [data-faserf-theme="oled"] .faserf-glass,
+  [data-faserf-theme="oled"] .faserf-glass-elevated,
+  [data-faserf-theme="oled"] .faserf-glass-refractive {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }

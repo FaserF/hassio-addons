@@ -127,7 +127,7 @@ export function ThreadChatWorkspace({
               onClick={() => onSelectThread(thread.id)}
               className={`flex shrink-0 flex-col gap-1 rounded-2xl border px-3 py-2 text-left transition-colors ${
                 selected
-                  ? "border-[var(--faserf-accent,#03a9f4)] bg-[color-mix(in_srgb,var(--faserf-accent,#03a9f4)_14%,transparent)]"
+                  ? "border-[var(--faserf-accent)] bg-[color-mix(in_srgb,var(--faserf-accent)_14%,transparent)]"
                   : "border-[var(--faserf-glass-border)] bg-[var(--faserf-glass-bg)] hover:bg-[var(--faserf-surface-3,rgba(127,127,127,0.12))]"
               }`}
             >
@@ -137,7 +137,7 @@ export function ThreadChatWorkspace({
                   {thread.title}
                 </span>
                 {thread.unread_count && thread.unread_count > 0 ? (
-                  <span className="rounded-full bg-[var(--faserf-accent,#03a9f4)] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  <span className="rounded-full bg-[var(--faserf-accent)] px-1.5 py-0.5 text-[10px] font-bold text-white">
                     {thread.unread_count}
                   </span>
                 ) : null}
@@ -158,7 +158,7 @@ export function ThreadChatWorkspace({
             data-pinned-card="true"
             className="flex items-start gap-2 rounded-2xl border border-[var(--faserf-glass-border)] bg-[var(--faserf-surface-3,rgba(127,127,127,0.1))] px-3.5 py-2.5 text-xs text-[var(--primary-text-color)]"
           >
-            <Pin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--faserf-accent,#03a9f4)]" />
+            <Pin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--faserf-accent)]" />
             <div className="whitespace-pre-wrap break-words leading-relaxed">{pinnedCard}</div>
           </div>
         )}

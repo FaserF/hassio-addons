@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import subprocess
@@ -11,7 +12,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-__version__ = "8.10.0"
+__version__ = "12.6.5"
 
 NOISE_PATTERNS = [
     r"^\s*$",
@@ -137,6 +138,12 @@ SCOPE_MAP = {
     "renovate": "chore",
     "deps": "chore",
     "dependencies": "chore",
+    "mcp": "feat",
+    "mcphub": "feat",
+    "connector": "feat",
+    "connectors": "feat",
+    "plugin": "feat",
+    "plugins": "feat",
 }
 INTERNAL_SCOPES = {
     "ci",
@@ -181,7 +188,9 @@ def linkify_references(text: str, repo: str) -> str:
     """Linkify standalone #123 PR/issue references when repo is known."""
     if not repo:
         return text
-    return re.sub(r"(?<![/\w\[])#(\d+)\b", rf"[#\1](https://github.com/{repo}/issues/\1)", text)
+    return re.sub(
+        r"(?<![/\w\[])#(\d+)\b", rf"[#\1](https://github.com/{repo}/issues/\1)", text
+    )
 
 
 def extract_resolved_issues(text: str) -> list[int]:
@@ -192,6 +201,61 @@ def extract_resolved_issues(text: str) -> list[int]:
         re.IGNORECASE,
     )
     return sorted({int(m) for m in matches})
+
+
+_INTERNAL_BLOCKED_PREFIXES = frozenset(
+    {
+        "UTF", "ISO", "SHA", "MD", "HTTP", "HTTPS", "TLS", "SSL", "AES", "RSA",
+        "CVE", "CWE", "RFC", "PEP", "PSR", "IEEE", "HDMI", "USB", "API", "SDK",
+        "CPU", "GPU", "RAM", "SSD", "NVME", "ARM", "WIN", "MAC", "IOS", "PR", "GH",
+    }
+)
+_INTERNAL_PAREN_RE = re.compile(
+    r"\s*\(\s*(?:fix(?:e[sd])?|close[sd]?|resolve[sd]?|refs?|see|part\s+of)\s*:?\s+([A-Z]{2,6}-\d+)(?:\s*,\s*[A-Z]{2,6}-\d+)*\s*\)",
+    re.IGNORECASE,
+)
+_INTERNAL_BRACKET_RE = re.compile(r"\s*\[\s*([A-Z]{2,6}-\d+)\s*\]")
+_INTERNAL_KEY_RE = re.compile(r"(?<![A-Za-z0-9#/_-])([A-Z]{2,6}-\d+)(?![A-Za-z0-9_-])")
+
+
+def extract_internal_issue_refs(text: str) -> list[str]:
+    """Extract non-blocked internal Scrum keys (e.g. CEV-42, SEN-12) from commit text."""
+    out: list[str] = []
+    for m in _INTERNAL_KEY_RE.finditer(str(text or "")):
+        key = m.group(1)
+        prefix, num = key.split("-", 1)
+        if prefix in _INTERNAL_BLOCKED_PREFIXES or int(num) <= 0:
+            continue
+        if key not in out:
+            out.append(key)
+    return out
+
+
+def strip_internal_issue_refs(text: str) -> str:
+    """Remove internal Scrum keys from public GitHub release notes and CHANGELOG.md."""
+    out = str(text or "")
+    if not out:
+        return ""
+
+    def _allowed(k: str) -> bool:
+        p, n = k.split("-", 1)
+        return p not in _INTERNAL_BLOCKED_PREFIXES and int(n) > 0
+
+    out = _INTERNAL_PAREN_RE.sub(
+        lambda m: "" if all(_allowed(k) for k in re.findall(r"[A-Z]{2,6}-\d+", m.group(0))) else m.group(0),
+        out,
+    )
+    out = _INTERNAL_BRACKET_RE.sub(lambda m: "" if _allowed(m.group(1)) else m.group(0), out)
+    out = re.sub(
+        r"(?:^|\s)(?:fix(?:e[sd])?|close[sd]?|resolve[sd]?|refs?|see|part\s+of)\s*:?\s+([A-Z]{2,6}-\d+)(?=\s|$|[,.;:])",
+        lambda m: (" " if m.group(0).startswith(" ") else "") if _allowed(m.group(1)) else m.group(0),
+        out,
+        flags=re.IGNORECASE,
+    )
+    out = _INTERNAL_KEY_RE.sub(lambda m: "" if _allowed(m.group(1)) else m.group(0), out)
+    out = re.sub(r"[ \t]{2,}", " ", out)
+    out = re.sub(r"\s+([,.;:!?])", r"\1", out)
+    return out.strip()
 
 
 try:
@@ -235,11 +299,15 @@ def resolve_github_login(
 
     if not login and allow_api and repo and commit_hash:
         try:
-            data = _github_api_json(f"https://api.github.com/repos/{repo}/commits/{commit_hash}")
+            data = _github_api_json(
+                f"https://api.github.com/repos/{repo}/commits/{commit_hash}"
+            )
             if isinstance(data, dict) and isinstance(data.get("author"), dict):
                 login = data["author"].get("login")
             if not login:
-                pulls = _github_api_json(f"https://api.github.com/repos/{repo}/commits/{commit_hash}/pulls")
+                pulls = _github_api_json(
+                    f"https://api.github.com/repos/{repo}/commits/{commit_hash}/pulls"
+                )
                 if isinstance(pulls, list) and pulls:
                     user = pulls[0].get("user") or {}
                     if isinstance(user, dict) and user.get("login"):
@@ -250,11 +318,19 @@ def resolve_github_login(
             TimeoutError,
             json.JSONDecodeError,
             ValueError,
-        ):
-            pass
+        ) as err:
+            logging.getLogger(__name__).debug("GitHub author lookup failed for %s: %s", commit_hash, err)
 
     cache[cache_key] = login
     return login, author_name
+
+
+def humanize_display(text: str) -> str:
+    """Clean commit formatting remnants for user-facing changelog entries."""
+    cleaned = re.sub(r"\s*\[skip[\s-][^\]]+\]\s*", " ", text, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    cleaned = re.sub(r"(?<!\.)\.$", "", cleaned).strip()
+    return cleaned
 
 
 def collect_commits(
@@ -263,6 +339,8 @@ def collect_commits(
     paths: list[str] | None = None,
     max_count: int = 2000,
     cwd: str | None = None,
+    since: str = "",
+    until: str = "",
 ) -> list[str]:
     """Collect raw git log lines for a revision range and optional pathspecs."""
     clean_paths = [p.strip() for p in (paths or []) if p and p.strip()]
@@ -274,14 +352,18 @@ def collect_commits(
         "--pretty=format:%h %an <%ae> || %s",
         f"--max-count={max_count}",
     ]
+    if since:
+        git_args.append(f"--since={since}")
+    if until:
+        git_args.append(f"--until={until}")
     if clean_paths:
         git_args.append("--")
         git_args.extend(clean_paths)
 
     try:
-        raw_output = subprocess.check_output(git_args, stderr=subprocess.DEVNULL, cwd=cwd).decode(
-            "utf-8", errors="ignore"
-        )
+        raw_output = subprocess.check_output(
+            git_args, stderr=subprocess.DEVNULL, cwd=cwd
+        ).decode("utf-8", errors="ignore")
     except subprocess.CalledProcessError:
         raw_output = ""
 
@@ -294,16 +376,19 @@ def collect_commits(
             rev_spec,
             "--pretty=format:%h %an <%ae> || %s",
             f"--max-count={max_count}",
-            "--",
-            clean_paths[0],
         ]
+        if since:
+            follow_args.append(f"--since={since}")
+        if until:
+            follow_args.append(f"--until={until}")
+        follow_args.extend(["--", clean_paths[0]])
         try:
-            follow_out = subprocess.check_output(follow_args, stderr=subprocess.DEVNULL, cwd=cwd).decode(
-                "utf-8", errors="ignore"
-            )
+            follow_out = subprocess.check_output(
+                follow_args, stderr=subprocess.DEVNULL, cwd=cwd
+            ).decode("utf-8", errors="ignore")
             lines = [line.strip() for line in follow_out.splitlines() if line.strip()]
-        except subprocess.CalledProcessError:
-            pass
+        except subprocess.CalledProcessError as err:
+            logging.getLogger(__name__).debug("git log --follow failed for %s: %s", clean_paths[0], err)
     return lines
 
 
@@ -332,9 +417,10 @@ def classify_unconventional(msg: str) -> str:
         return "ci"
     if any(w in msg_lower for w in ["test", "spec", "unit test", "pytest"]):
         return "test"
-    if any(w in msg_lower for w in ["general fix", "small fix", "bug fix", "fixes", "fixed"]) or re.search(
-        r"\bfix(es|ed)?\b", msg_lower
-    ):
+    if any(
+        w in msg_lower
+        for w in ["general fix", "small fix", "bug fix", "fixes", "fixed"]
+    ) or re.search(r"\bfix(es|ed)?\b", msg_lower):
         return "fix"
     if any(
         w in msg_lower
@@ -378,6 +464,9 @@ def classify_unconventional(msg: str) -> str:
         return "refactor"
     if any(w in msg_lower for w in ["doc", "readme", "wiki", "guide"]):
         return "docs"
-    if any(w in msg_lower for w in ["ui", "ux", "layout", "theme", "translation", "strings", "lang"]):
+    if any(
+        w in msg_lower
+        for w in ["ui", "ux", "layout", "theme", "translation", "strings", "lang"]
+    ):
         return "ui"
     return "other"

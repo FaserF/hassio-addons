@@ -39,15 +39,15 @@
   --border: var(--faserf-border);
 }
 
-:root[data-theme="light"] {
+:root[data-faserf-theme="light"] {
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
+:root[data-faserf-theme="dark"] {
   color-scheme: dark;
 }
 
-:root[data-theme="oled"] {
+:root[data-faserf-theme="oled"] {
   color-scheme: dark;
   --faserf-bg: oklch(0 0 0);
   --faserf-surface: oklch(0.08 0.002 286);

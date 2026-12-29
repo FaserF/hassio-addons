@@ -3,6 +3,8 @@ name: PR Automation
 on:
   pull_request:
     branches: [main, master]
+    paths:
+      - "**/*.sh"
 
 permissions:
   contents: write

@@ -1,14 +1,14 @@
 name: CodeQL
 
 on:
-  push:
+  pull_request:
     branches: [main, master]
     paths-ignore:
       - "*.md"
       - "docs/**"
       - ".github/workflows/**"
       - ".github/ISSUE_TEMPLATE/**"
-  pull_request:
+  push:
     branches: [main, master]
     paths-ignore:
       - "*.md"
@@ -21,7 +21,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-codeql
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
+  cancel-in-progress: true
 
 permissions:
   security-events: write

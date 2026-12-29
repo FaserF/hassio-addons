@@ -1,0 +1,27 @@
+name: GitHub Projects Sync
+
+on:
+  issues:
+    types: [opened, labeled, closed, reopened]
+  pull_request:
+    types: [opened, ready_for_review, converted_to_draft, closed, reopened]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.issue.number || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  sync:
+    uses: FaserF/repo-template/.github/workflows/reusable-project-sync.yml@v12
+    with:
+      project_owner: "FaserF"
+      project_number: 0
+      project_title: "FaserF Fleet Scrum"
+      auto_add_issues: true
+      auto_add_prs: true
+    secrets: inherit

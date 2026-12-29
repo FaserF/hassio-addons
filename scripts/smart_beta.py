@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import logging
 import os
 import re
 import subprocess
@@ -23,7 +24,7 @@ except ModuleNotFoundError:
         get_current_version,
     )
 
-__version__ = "8.10.0"
+__version__ = "12.6.5"
 
 BOT_AUTHORS = ("renovate", "dependabot", "github-actions", "faserf-hermes-agent")
 IGNORED_SUBJECT_RE = re.compile(
@@ -55,8 +56,8 @@ def _latest_release_timestamp(latest_tag: str) -> datetime.datetime | None:
             if items and items[0].get("publishedAt"):
                 ts = items[0]["publishedAt"].replace("Z", "+00:00")
                 return datetime.datetime.fromisoformat(ts)
-        except (ValueError, KeyError, json.JSONDecodeError):
-            pass
+        except (ValueError, KeyError, json.JSONDecodeError) as err:
+            logging.getLogger(__name__).debug("Could not parse release timestamp: %s", err)
 
     if latest_tag:
         epoch_str = _run_git(["log", "-1", "--format=%ct", latest_tag])
@@ -106,7 +107,9 @@ def evaluate_smart_beta(
                 )
 
     rev_range = f"{latest_tag}..HEAD" if latest_tag else "HEAD"
-    raw_lines = _run_git(["log", rev_range, "--pretty=format:%h||%an||%ae||%s"]).splitlines()
+    raw_lines = _run_git(
+        ["log", rev_range, "--pretty=format:%h||%an||%ae||%s"]
+    ).splitlines()
     if not raw_lines:
         return (
             False,
@@ -152,12 +155,16 @@ def evaluate_smart_beta(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Smart Weekly Beta Evaluator")
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
+    )
     parser.add_argument("--cooldown-days", type=int, default=7)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
 
-    should, new_ver, prev_tag, reason = evaluate_smart_beta(cooldown_days=args.cooldown_days, force=args.force)
+    should, new_ver, prev_tag, reason = evaluate_smart_beta(
+        cooldown_days=args.cooldown_days, force=args.force
+    )
     print(f"Smart Beta Decision: should_release={should} | {reason}")
     if gh_out := os.environ.get("GITHUB_OUTPUT"):
         with open(gh_out, "a", encoding="utf-8") as fh:

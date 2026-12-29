@@ -101,7 +101,7 @@ Configure external PostgreSQL credentials under `database`:
 
 ### Zero-Token Frontend Build Fallback
 
-During image builds, if `NODE_AUTH_TOKEN` / `github_token` is not supplied, the frontend build automatically falls back to public `FaserF/repo-template@v8` for `@faserf/*` UI assets.
+During image builds, if `NODE_AUTH_TOKEN` / `github_token` is not supplied, the frontend build automatically falls back to public `FaserF/repo-template@v12` for `@faserf/*` UI assets.
 
 ### DM Workspace, Offline Cockpit & Group Vector Analytics
 
