@@ -94,6 +94,8 @@ async def api_git_status(request: Request) -> dict[str, Any]:
 def _safe_workspace_cwd(raw_cwd: str, default_cwd: str) -> Path:
     """Resolve a user-supplied workspace cwd and keep it inside allowed roots."""
     roots = [str(Path.home()), "/tmp", "/var/tmp"]
+    if default_cwd and default_cwd.strip():
+        roots.append(default_cwd.strip())
     if agy_ws := os.environ.get("AGY_WORKSPACE_ROOT", "").strip():
         roots.append(agy_ws)
     candidate = Path(raw_cwd or default_cwd).expanduser()
@@ -328,7 +330,11 @@ async def api_update_settings(request: Request) -> JSONResponse:
                 logger.debug("ha_addon_base.node_naming unavailable; skipping persist_remote_name: %s", exc)
             os.environ["AGY_REMOTE_NAME"] = new_name
             result["remote_name"] = new_name
-        agy_patch = updates.get("agy_settings") if isinstance(updates.get("agy_settings"), dict) else None
+        agy_patch = (
+            updates.get("agy_settings")
+            if isinstance(updates, dict) and isinstance(updates.get("agy_settings"), dict)
+            else None
+        )
         if agy_patch is not None:
             result["agy_settings"] = await asyncio.to_thread(mgr.update_agy_settings, agy_patch)
         elif isinstance(updates, dict) and any(
@@ -337,7 +343,11 @@ async def api_update_settings(request: Request) -> JSONResponse:
             filtered = {k: v for k, v in updates.items() if k not in ("remote_name", "addon_options", "action", "args")}
             if filtered:
                 result["agy_settings"] = await asyncio.to_thread(mgr.update_agy_settings, filtered)
-        addon_patch = updates.get("addon_options") if isinstance(updates.get("addon_options"), dict) else None
+        addon_patch = (
+            updates.get("addon_options")
+            if isinstance(updates, dict) and isinstance(updates.get("addon_options"), dict)
+            else None
+        )
         if addon_patch is not None:
             result["addon_options"] = await mgr.update_addon_options(addon_patch)
         return JSONResponse({"ok": True, "settings": result})
@@ -469,7 +479,7 @@ async def api_respond_permission(request: Request, request_id: str) -> JSONRespo
 
     if request_id.startswith("ask_") and reply_text:
         target_sid = request_id.removeprefix("ask_")
-        awaiting = getattr(acp, "_awaiting_input_sessions", set()) or set()
+        awaiting: set[Any] = getattr(acp, "_awaiting_input_sessions", set()) or set()
         full_sid = next((str(s) for s in awaiting if str(s).startswith(target_sid)), target_sid)
         code, res = await execute_node_prompt(request.app.state, {"prompt": reply_text, "session_id": full_sid})
         if hasattr(acp, "_awaiting_input_sessions"):
