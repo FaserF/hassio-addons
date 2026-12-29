@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.8.0 (2026-12-29)
+
+### ✨ New Features
+
+- **antigravity-headless:** Integrate fleet GitHub sync and runner ops ([87bbd267c](https://github.com/FaserF/hassio-addons/commit/87bbd267c))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Tighten supervised_loop return type to Coroutine ([4c9e0a390](https://github.com/FaserF/hassio-addons/commit/4c9e0a390))
+- **antigravity-headless:** Add missing scrum and github projects translations ([8e83c11c9](https://github.com/FaserF/hassio-addons/commit/8e83c11c9))
+- **antigravity-headless:** Filter local switch and auth events by node_id ([e5ee952a3](https://github.com/FaserF/hassio-addons/commit/e5ee952a3))
+
 ## 1.7.0 (2026-12-28)
 
 ### ✨ New Features
