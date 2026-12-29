@@ -42,7 +42,8 @@ def build_auto_body(
 ) -> str:
     """Render standardized Wave 3 README sections directly from code and config schemas."""
     info = introspect_repo(repo_root, cfg)
-    readme_cfg = cfg.get("readme") if isinstance(cfg.get("readme"), dict) else {}
+    raw_readme = cfg.get("readme")
+    readme_cfg: dict[str, Any] = raw_readme if isinstance(raw_readme, dict) else {}
     ha = info["ha"]
     addon = info["addon"]
 
