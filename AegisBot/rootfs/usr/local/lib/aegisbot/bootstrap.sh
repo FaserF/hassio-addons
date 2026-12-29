@@ -275,4 +275,5 @@ aegisbot_write_env() {
 		echo "APP_VERSION=${_app_ver}"
 		[ -n "${GIT_COMMIT:-}" ] && echo "GIT_COMMIT=${GIT_COMMIT}"
 	} >/app/backend/.env
+	chmod 600 /app/backend/.env
 }

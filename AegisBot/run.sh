@@ -298,6 +298,8 @@ rm -rf /app/plugins
 ln -s "$PLUGINS_DIR" /app/plugins
 
 # --- DATABASE MIGRATIONS ---
+export PYTHONPATH=/app/backend
+aegisbot_write_env
 if [ -f "/app/backend/alembic.ini" ]; then
 	bashio::log.info "Running database migrations..."
 	cd /app/backend || exit 1
@@ -305,8 +307,6 @@ if [ -f "/app/backend/alembic.ini" ]; then
 else
 	bashio::log.info "alembic.ini not found, skipping migrations (Database initialized by app.main)."
 fi
-
-aegisbot_write_env
 
 # Run integration manager (install/update integration)
 /usr/bin/aegisbot_integration.sh || true
@@ -356,12 +356,12 @@ cleanup() {
 	bashio::log.info "Shutting down services..."
 
 	# Stop Nginx gracefully
-	kill -TERM $NGINX_PID 2>/dev/null
-	wait $NGINX_PID 2>/dev/null
+	kill -TERM "$NGINX_PID" 2>/dev/null || true
+	wait "$NGINX_PID" 2>/dev/null || true
 
 	# Stop Backend gracefully
-	kill -TERM $BACKEND_PID 2>/dev/null
-	wait $BACKEND_PID 2>/dev/null
+	kill -TERM "$BACKEND_PID" 2>/dev/null || true
+	wait "$BACKEND_PID" 2>/dev/null || true
 
 	bashio::log.info "All services stopped"
 	exit "$exit_code"
@@ -370,7 +370,7 @@ cleanup() {
 trap cleanup SIGTERM SIGHUP SIGINT
 
 # Wait for any process to exit
-wait -n $NGINX_PID $BACKEND_PID
+wait -n "$NGINX_PID" "$BACKEND_PID" || true
 
 # Exit with error if a process died unexpectedly
 if ! kill -0 "$NGINX_PID" 2>/dev/null; then
