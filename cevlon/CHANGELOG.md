@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.5 (2026-12-29)
+
+### 🐛 Bug Fixes
+
+- **cevlon:** Track `ghcr.io/faserf/cevlon-hub:latest` and `cevlon-launcher` `0.11.0` to eliminate stale 0.9.0 `pychromecast.discovery.discover_chromecasts` deprecation and upstream closing-transport warnings.
+- **cevlon:** Suppress noisy `httpx` INFO logging unless `log_level` is `debug` or `trace`.
+
 ## 0.1.4 (2026-12-29)
 
 ### ✨ New Features

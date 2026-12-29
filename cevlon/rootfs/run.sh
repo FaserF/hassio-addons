@@ -361,6 +361,10 @@ start_hub() {
 	TELEGRAM_ALLOWED_USER_ID="$(read_opt telegram_allowed_user_id "")"
 	export TELEGRAM_ALLOWED_USER_ID
 	export LOG_LEVEL="$FASERF_LOG_LEVEL"
+	case "${FASERF_LOG_LEVEL,,}" in
+		trace | debug) export HTTPX_LOG_LEVEL="DEBUG" ;;
+		*) export HTTPX_LOG_LEVEL="WARNING" ;;
+	esac
 
 	faserf_log_info "Starting Cevlon Hub on ${HUB_HOST}:${HUB_PORT} (static=${HUB_STATIC_DIR}, data=${DATA_DIR})"
 	(
