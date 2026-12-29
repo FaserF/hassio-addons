@@ -1,6 +1,6 @@
 ---
 name: "Cevlon"
-version: "0.1.3"
+version: "0.1.4"
 slug: "cevlon"
 image: ghcr.io/faserf/hassio-addons-cevlon-{arch}
 description: "Unified Cevlon Hub (Web PWA, Telegram Mini App, Media Hub, Ingress :8198) and optional Wayland HDMI TV OS launcher (Companion :8765)."
@@ -53,6 +53,11 @@ options:
   log_level: "info"
   enable_cec: true
   idle_sleep_minutes: 5
+  cast_only_mode: false
+  enable_spotify_connect: true
+  enable_youtube_lounge: true
+  enable_dlna_dmr: true
+  enable_airplay: false
   enable_media: true
   enable_hermes: true
   enable_webhooks: true
@@ -120,6 +125,11 @@ schema:
   log_level: list(trace|debug|info|notice|warning|error|fatal)
   enable_cec: bool
   idle_sleep_minutes: int(0,120)
+  cast_only_mode: bool
+  enable_spotify_connect: bool
+  enable_youtube_lounge: bool
+  enable_dlna_dmr: bool
+  enable_airplay: bool
   enable_media: bool?
   enable_hermes: bool?
   enable_webhooks: bool?

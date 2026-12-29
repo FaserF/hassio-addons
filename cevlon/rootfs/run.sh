@@ -306,6 +306,12 @@ LANGUAGE="$(read_opt language "auto")"
 ENABLE_OOBE="$(read_opt enable_oobe "false")"
 ENABLE_CEC="$(read_opt enable_cec "true")"
 IDLE_SLEEP_MINUTES="$(read_opt idle_sleep_minutes "5")"
+CAST_ONLY_MODE="$(read_opt cast_only_mode "false")"
+ENABLE_SPOTIFY_CONNECT="$(read_opt enable_spotify_connect "true")"
+ENABLE_YOUTUBE_LOUNGE="$(read_opt enable_youtube_lounge "true")"
+ENABLE_DLNA_DMR="$(read_opt enable_dlna_dmr "true")"
+ENABLE_AIRPLAY="$(read_opt enable_airplay "false")"
+export HUB_TOKEN PRESET ENABLE_CEC IDLE_SLEEP_MINUTES CAST_ONLY_MODE ENABLE_SPOTIFY_CONNECT ENABLE_YOUTUBE_LOUNGE ENABLE_DLNA_DMR ENABLE_AIRPLAY
 
 if [ "$ENABLE_HUB" != "true" ] && [ "$ENABLE_TV_OS" != "true" ]; then
 	faserf_log_error "Both enable_hub and enable_tv_os are false; nothing to run."
@@ -329,25 +335,7 @@ cleanup() {
 }
 trap cleanup SIGTERM SIGINT EXIT
 
-ensure_addon_api_token() {
-	local tok_file="${DATA_DIR:-/data}/.api_token"
-	if [ ! -s "$tok_file" ]; then
-		mkdir -p "${DATA_DIR:-/data}"
-		if [ -s /share/media-hub/.api_token ]; then
-			cp /share/media-hub/.api_token "$tok_file"
-		elif [ -s /share/cevlon/.api_token ]; then
-			cp /share/cevlon/.api_token "$tok_file"
-		elif command -v python3 >/dev/null 2>&1; then
-			python3 -c "import secrets; print(secrets.token_hex(32))" >"$tok_file"
-		else head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' >"$tok_file"; fi
-		chmod 0600 "$tok_file"
-	fi
-	if [ -d /share ]; then
-		mkdir -p /share/cevlon && cp "$tok_file" /share/cevlon/.api_token && chmod 0600 /share/cevlon/.api_token || true
-	fi
-	ADDON_API_TOKEN="$(tr -d '\r\n' <"$tok_file")"
-	export ADDON_API_TOKEN
-}
+ensure_addon_api_token() { cevlon_ensure_addon_api_token; }
 
 start_hub() {
 	export HUB_HOST="${HUB_HOST:-0.0.0.0}" HUB_PORT="${HUB_PORT:-8198}" HUB_STATIC_DIR="${HUB_STATIC_DIR:-/srv/web/dist}" DATA_DIR="${DATA_DIR:-/data}"
@@ -392,15 +380,7 @@ start_tv_os() {
 	local eff_lang="$LANGUAGE"
 	[ "$eff_lang" = "auto" ] && eff_lang=""
 
-	jq -n \
-		--arg hub_url "$eff_hub_url" --arg hub_token "$HUB_TOKEN" \
-		--arg ha_url "http://supervisor/core" --arg ha_token "${SUPERVISOR_TOKEN:-}" \
-		--arg preset "$PRESET" --arg language "$eff_lang" --arg log_level "$FASERF_LOG_LEVEL" \
-		--argjson skip_oobe "$skip_oobe" --argjson enable_cec "$ENABLE_CEC" \
-		--argjson idle_sleep_minutes "$IDLE_SLEEP_MINUTES" \
-		'{hub_url:$hub_url,hub_token:$hub_token,ha_url:$ha_url,ha_token:$ha_token,preset:$preset,language:$language,log_level:$log_level,skip_oobe:$skip_oobe,enable_cec:$enable_cec,idle_sleep_minutes:$idle_sleep_minutes,allow_lan_companion:true}' \
-		>"$BOOTSTRAP_FILE"
-	chmod 0600 "$BOOTSTRAP_FILE"
+	cevlon_write_bootstrap_json "$BOOTSTRAP_FILE" "$eff_hub_url" "$eff_lang" "$skip_oobe"
 
 	export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp/xdg-cevlon}" SKIKO_RENDER_API=OPENGL LIBVA_DRIVER_NAME=iHD
 	mkdir -p "$XDG_RUNTIME_DIR" && chmod 0700 "$XDG_RUNTIME_DIR"
@@ -468,6 +448,7 @@ start_tv_os() {
 	case "${FASERF_LOG_LEVEL,,}" in trace | debug) cage_args=(-d -s) ;; esac
 	local -a extra_args=(--tv-os --fullscreen "--bootstrap=${BOOTSTRAP_FILE}" --data-dir /data/cevlon)
 	[ "$ENABLE_OOBE" = "true" ] && extra_args+=(--oobe)
+	[ "$CAST_ONLY_MODE" = "true" ] && extra_args+=(--cast-only)
 
 	faserf_log_info "Starting Cevlon TV OS (level=${FASERF_LOG_LEVEL}, heap=${MAX_HEAP_MB}MiB, companion=:${COMPANION_PORT}, seat=${LIBSEAT_BACKEND}, backends=${WLR_BACKENDS:-auto}, drm=${WLR_DRM_DEVICES:-none}, cec=${cec_status}, idle_min=${IDLE_SLEEP_MINUTES}, hdmi_only=${HDMI_ONLY}, dri=${dri_ok}, tty0=${tty0_ok})"
 	if [ "${FASERF_LOG_LEVEL,,}" = "debug" ] || [ "${FASERF_LOG_LEVEL,,}" = "trace" ]; then

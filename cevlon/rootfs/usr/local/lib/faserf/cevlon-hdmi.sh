@@ -73,3 +73,41 @@ cevlon_log_protection_notice() {
 	fi
 	cevlon_write_hdmi_notice "${lines[@]}"
 }
+
+cevlon_ensure_addon_api_token() {
+	local tok_file="${DATA_DIR:-/data}/.api_token"
+	if [ ! -s "$tok_file" ]; then
+		mkdir -p "${DATA_DIR:-/data}"
+		if [ -s /share/media-hub/.api_token ]; then
+			cp /share/media-hub/.api_token "$tok_file"
+		elif [ -s /share/cevlon/.api_token ]; then
+			cp /share/cevlon/.api_token "$tok_file"
+		elif command -v python3 >/dev/null 2>&1; then
+			python3 -c "import secrets; print(secrets.token_hex(32))" >"$tok_file"
+		else head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' >"$tok_file"; fi
+		chmod 0600 "$tok_file"
+	fi
+	if [ -d /share ]; then
+		mkdir -p /share/cevlon && cp "$tok_file" /share/cevlon/.api_token && chmod 0600 /share/cevlon/.api_token || true
+	fi
+	ADDON_API_TOKEN="$(tr -d '\r\n' <"$tok_file")"
+	export ADDON_API_TOKEN
+}
+
+cevlon_write_bootstrap_json() {
+	local out="$1" eff_hub_url="$2" eff_lang="$3" skip_oobe="$4"
+	jq -n \
+		--arg hub_url "$eff_hub_url" --arg hub_token "$HUB_TOKEN" \
+		--arg ha_url "http://supervisor/core" --arg ha_token "${SUPERVISOR_TOKEN:-}" \
+		--arg preset "$PRESET" --arg language "$eff_lang" --arg log_level "$FASERF_LOG_LEVEL" \
+		--argjson skip_oobe "$skip_oobe" --argjson enable_cec "$ENABLE_CEC" \
+		--argjson idle_sleep_minutes "$IDLE_SLEEP_MINUTES" \
+		--argjson cast_only_mode "$CAST_ONLY_MODE" \
+		--argjson enable_spotify_connect "$ENABLE_SPOTIFY_CONNECT" \
+		--argjson enable_youtube_lounge "$ENABLE_YOUTUBE_LOUNGE" \
+		--argjson enable_dlna_dmr "$ENABLE_DLNA_DMR" \
+		--argjson enable_airplay "$ENABLE_AIRPLAY" \
+		'{hub_url:$hub_url,hub_token:$hub_token,ha_url:$ha_url,ha_token:$ha_token,preset:$preset,language:$language,log_level:$log_level,skip_oobe:$skip_oobe,enable_cec:$enable_cec,idle_sleep_minutes:$idle_sleep_minutes,cast_only_mode:$cast_only_mode,enable_spotify_connect:$enable_spotify_connect,enable_youtube_lounge:$enable_youtube_lounge,enable_dlna_dmr:$enable_dlna_dmr,enable_airplay:$enable_airplay,allow_lan_companion:true}' \
+		>"$out"
+	chmod 0600 "$out"
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4 (2026-12-29)
+
+### ✨ Features
+
+- **cevlon:** Add opt-in `cast_only_mode` (`--cast-only`) with Chromecast-style Ambient screensaver and toggleable receivers (`enable_spotify_connect`, `enable_youtube_lounge`, `enable_dlna_dmr`, `enable_airplay`) in `bootstrap.json`.
+
 ## 0.1.3 (2026-12-28)
 
 ### 🐛 Bug Fixes
