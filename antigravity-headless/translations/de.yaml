@@ -401,3 +401,36 @@ configuration:
   github_runner_remote_max:
     name: Max. Remote-Runner
     description: Maximale Anzahl gleichzeitiger ephemerer Runner auf dem Remote-Worker.
+  enable_scrum_plugin:
+    name: Scrum-Plugin aktivieren
+    description: Aktiviert das integrierte Scrum-Board-Plugin und Automatisierungs-Hooks.
+  scrum_pg_dsn:
+    name: Scrum-PostgreSQL-DSN
+    description: Optionale PostgreSQL-Verbindungszeichenfolge fuer gemeinsamen Scrum-Status.
+  github_projects_enabled:
+    name: GitHub-Projects-Sync aktivieren
+    description: Spiegelt Scrum-Board-Eintraege in ein konfiguriertes GitHub-Projekt.
+  github_projects_owner:
+    name: GitHub-Projects-Owner
+    description: GitHub-Benutzer oder Organisation des Ziel-Projektboards.
+  github_projects_number:
+    name: GitHub-Projects-Nummer
+    description: Numerische ID des Ziel-GitHub-Projekts (0 zum Deaktivieren).
+  github_projects_title:
+    name: GitHub-Projects-Titel
+    description: Anzeigetitel des Ziel-GitHub-Projektboards.
+  github_projects_token:
+    name: GitHub-Projects-Token
+    description: Optionales GitHub-Token mit project-Scope fuer die Board-Synchronisierung.
+  scrum_quotanap_gate:
+    name: Scrum-QuotaNap-Gate
+    description: Pausiert den Scrum-Task-Versand automatisch bei erreichten Quota-Limits.
+  scrum_fleet_routing:
+    name: Scrum-Fleet-Routing
+    description: Verteilt Scrum-Tasks auf verbundene antigravity-headless Fleet-Nodes.
+  scrum_paseo_routing:
+    name: Scrum-Paseo-Routing
+    description: Erlaubt das Auslagern geeigneter Scrum-Tasks an Paseo/OpenCode-Worker.
+  scrum_auto_intake_github:
+    name: Scrum-Auto-Intake von GitHub
+    description: Importiert gelabelte GitHub-Issues automatisch in den Scrum-Backlog.
