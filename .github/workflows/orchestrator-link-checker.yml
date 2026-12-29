@@ -6,7 +6,7 @@ on:
       - master
     paths:
       - "**/*.md"
-      - ".github/workflows/orchestrator-link-checker.yaml"
+      - ".github/workflows/orchestrator-link-checker.yml"
   pull_request:
     branches:
       - master
@@ -32,10 +32,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: ⤵️ Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: 🔍 Check Links
-        uses: lycheeverse/lychee-action@v2
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
         with:
           args: --verbose --no-progress "**/*.md"
           # Fail the job if broken links are found
