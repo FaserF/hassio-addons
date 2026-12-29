@@ -157,7 +157,9 @@ def fetch_infisical_secrets(cfg: dict[str, Any]) -> dict[str, str]:
                     headers={"Content-Type": "application/json"},
                     method="POST",
                 )
-                tok = str(json.loads(urllib.request.urlopen(login_req, timeout=10).read().decode("utf-8"))["accessToken"])
+                tok = str(
+                    json.loads(urllib.request.urlopen(login_req, timeout=10).read().decode("utf-8"))["accessToken"]
+                )
             if tok:
                 for spath in ("/stacks-shared", "/"):
                     req = urllib.request.Request(
@@ -339,7 +341,9 @@ def reconcile_secrets_and_vars(
         text=True,
         check=False,
     )
-    existing = {x["name"] for x in json.loads(s_res.stdout)} if s_res.returncode == 0 and s_res.stdout.strip() else set()
+    existing = (
+        {x["name"] for x in json.loads(s_res.stdout)} if s_res.returncode == 0 and s_res.stdout.strip() else set()
+    )
     to_set = [k for k in desired_secrets if k in pool and k not in existing]
     changes = 0
     if apply:

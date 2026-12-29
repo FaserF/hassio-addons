@@ -33,7 +33,11 @@ def _tcp_up(host: str, port: int = 22, timeout: float = 1.5) -> bool:
 
 def ensure_remote_worker_online(cfg: dict[str, Any], wait_seconds: int = 75) -> str | None:
     """Return reachable remote worker host, optionally triggering WoL webhook/service."""
-    hosts = [str(h).strip() for h in (cfg.get("remote_worker_host"), cfg.get("remote_worker_lan_host")) if str(h or "").strip()]
+    hosts = [
+        str(h).strip()
+        for h in (cfg.get("remote_worker_host"), cfg.get("remote_worker_lan_host"))
+        if str(h or "").strip()
+    ]
     for host in hosts:
         if _tcp_up(host, 22, 1.5):
             return host

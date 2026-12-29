@@ -23,9 +23,7 @@ from github_runner_spawn import _tcp_up, needs_virtual_android, spawn_runner
 log = logging.getLogger("antigravity.github_runner_ops")
 
 LIGHT_JOB_RE = re.compile(r"\b(lint|linter|label|review|triage|ai-solver|openhands|link-check|markdown|eval)\b", re.I)
-HEAVY_JOB_RE = re.compile(
-    r"\b(build|docker|android|gradle|codeql|supervisor|integration|release|x64|heavy)\b", re.I
-)
+HEAVY_JOB_RE = re.compile(r"\b(build|docker|android|gradle|codeql|supervisor|integration|release|x64|heavy)\b", re.I)
 WORKER_PROC_RE = re.compile(r"Runner\.Worker|git|npm|python|pytest|docker|build|cargo|go|gcc|make|mvn|gradle", re.I)
 
 _STATE: dict[str, Any] = {
@@ -84,8 +82,12 @@ def resolve_runner_config() -> dict[str, Any]:
         "max_local": _opt_int(opts, "github_runner_max_local", "GITHUB_RUNNER_MAX_LOCAL", 2),
         "cache_dir": _opt_str(opts, "github_runner_cache_dir", "GITHUB_RUNNER_CACHE_DIR", ""),
         "host_cache_dir": _opt_str(opts, "github_runner_host_cache_dir", "GITHUB_RUNNER_HOST_CACHE_DIR", ""),
-        "runner_image": _opt_str(opts, "github_runner_image", "GITHUB_RUNNER_IMAGE", "myoung34/github-runner:ubuntu-noble"),
-        "remote_worker_host": _opt_str(opts, "github_runner_remote_worker_host", "GITHUB_RUNNER_REMOTE_WORKER_HOST", ""),
+        "runner_image": _opt_str(
+            opts, "github_runner_image", "GITHUB_RUNNER_IMAGE", "myoung34/github-runner:ubuntu-noble"
+        ),
+        "remote_worker_host": _opt_str(
+            opts, "github_runner_remote_worker_host", "GITHUB_RUNNER_REMOTE_WORKER_HOST", ""
+        ),
         "remote_worker_lan_host": os.environ.get("GITHUB_RUNNER_REMOTE_WORKER_LAN_HOST", "").strip(),
         "remote_worker_user": os.environ.get("GITHUB_RUNNER_REMOTE_WORKER_USER", "root").strip(),
         "remote_worker_mac": _opt_str(opts, "github_runner_remote_worker_mac", "GITHUB_RUNNER_REMOTE_WORKER_MAC", ""),
@@ -314,9 +316,13 @@ def reap_idle_runners(*, min_age_sec: int = 600, max_cpu_pct: float = 0.20) -> d
 def prune_runner_caches(*, max_age_days: int = 14) -> dict[str, Any]:
     """Prune old runner containers, dangling images, build cache, and stale cache files."""
     cfg = resolve_runner_config()
-    subprocess.run(["docker", "container", "prune", "--filter", "until=1h", "--force"], capture_output=True, check=False)
+    subprocess.run(
+        ["docker", "container", "prune", "--filter", "until=1h", "--force"], capture_output=True, check=False
+    )
     subprocess.run(["docker", "image", "prune", "--filter", "until=168h", "--force"], capture_output=True, check=False)
-    subprocess.run(["docker", "builder", "prune", "--filter", "until=168h", "--force"], capture_output=True, check=False)
+    subprocess.run(
+        ["docker", "builder", "prune", "--filter", "until=168h", "--force"], capture_output=True, check=False
+    )
 
     files_deleted = 0
     cache_dir_raw = str(cfg.get("cache_dir") or "").strip()

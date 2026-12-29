@@ -76,12 +76,27 @@ enable_supervisor_helpers: true
 enable_terminal_tab: true
 enable_three_lens_review: true
 execution_mode: auto
+fleet_github_sync_enabled: false
+fleet_github_sync_komodo_repos: ''
+fleet_github_sync_manifest_url: ''
+fleet_github_sync_owner: ''
+fleet_github_sync_webhook_url: ''
 gemini_api_key: ''
 github_projects_enabled: false
 github_projects_number: 0
 github_projects_owner: ''
 github_projects_title: FaserF Fleet Scrum
 github_projects_token: ''
+github_runner_cache_dir: ''
+github_runner_host_cache_dir: ''
+github_runner_image: myoung34/github-runner:ubuntu-noble
+github_runner_max_local: 2
+github_runner_orchestrator_enabled: false
+github_runner_owner: ''
+github_runner_remote_max: 4
+github_runner_remote_wol_url: ''
+github_runner_remote_worker_host: ''
+github_runner_remote_worker_mac: ''
 github_token: ''
 ha_dev_config_dir: /data/ha-dev-test
 ha_dev_port: 8124
