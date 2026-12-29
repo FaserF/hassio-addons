@@ -2,10 +2,19 @@
 
 ## 0.8.4 (2026-12-29)
 
-- **deps:** Update `faserf-ai-core` to v12.6.5, add `aiohttp`, drop `psycopg2-binary`.
-- **build:** Default `REPO_TEMPLATE_REF` to `v12`, set `VITE_BASE_PATH=./`, bundle `filters/` & `hermes_plugin/`.
-- **version:** Separate `ADDON_VERSION` from core `APP_VERSION`, target `v0.2.1`, clean stale fallbacks.
+### 🐛 Bug Fixes
 
+- **aegisbot:** Harden run.sh cleanup/migration order and chmod 600.env ([f0c388d64](https://github.com/FaserF/hassio-addons/commit/f0c388d64))
+- **aegisbot:** Align v0.2.1 deps, ingress base path, filters bundle, and addon version ([ef04aeaed](https://github.com/FaserF/hassio-addons/commit/ef04aeaed))
+
+### 📚 Documentation
+
+- **companions:** Add companion pairing manifest, sync script, matrix, and callouts ([37930d9e8](https://github.com/FaserF/hassio-addons/commit/37930d9e8))
+- **docs:** Unify FaserF ecosystem store links and add-on metadata ([032d52654](https://github.com/FaserF/hassio-addons/commit/032d52654))
+
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([a9d77a2da](https://github.com/FaserF/hassio-addons/commit/a9d77a2da))
 ## 0.8.3 (2026-12-26)
 
 ### 🐛 Bug Fixes
