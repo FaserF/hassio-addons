@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Coroutine
 from typing import Any
 
 from fleet_github_sync import resolve_sync_config, run_fleet_github_sync
@@ -16,7 +16,7 @@ from github_runner_ops import (
 
 
 def create_fleet_ops_tasks(
-    supervised_loop: Callable[[str, float, Callable[[], Awaitable[None]], asyncio.Event], Awaitable[None]],
+    supervised_loop: Callable[[str, float, Callable[[], Awaitable[None]], asyncio.Event], Coroutine[Any, Any, None]],
     stop_event: asyncio.Event,
 ) -> list[asyncio.Task[Any]]:
     """Create opt-in supervised background tasks for fleet GitHub sync and runner ops."""
