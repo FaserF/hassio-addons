@@ -33,9 +33,13 @@ def build_chromium_cmd(start_url: str = "about:blank") -> list[str]:
     """Construct headless Chromium command line arguments with persistent profile."""
     user_data_dir = os.path.join(DATA_DIR, "chromium_profile")
     os.makedirs(user_data_dir, exist_ok=True)
+    headless_shell = "/usr/bin/chromium-headless-shell"
+    if os.path.exists(headless_shell):
+        cmd = [headless_shell]
+    else:
+        cmd = ["/usr/bin/chromium-browser", "--headless=new"]
     return [
-        "/usr/bin/chromium-browser",
-        "--headless=new",
+        *cmd,
         f"--remote-debugging-port={CDP_PORT}",
         f"--user-data-dir={user_data_dir}",
         "--no-sandbox",

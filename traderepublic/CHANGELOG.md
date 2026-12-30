@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.3.7 (2026-12-30)
+
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
+
+### 🐛 Bug Fixes
+
+- **traderepublic:** Switch from full Alpine `chromium` to `chromium-headless-shell` to eliminate deterministic `SIGSEGV` (`exit code -11`) crashes on Alpine 3.25 / kernel 6.18 hosts while keeping full CDP `Emulation.setUserAgentOverride` support.
+- **traderepublic:** Add a 60s restart backoff when the browser process exits repeatedly so recovery cannot spin in a tight loop.
+
 ## 3.3.6 (2026-12-30)
 
 > [!CAUTION]
@@ -12,6 +22,7 @@
 ### 🔧 Maintenance
 
 - **version:** Downgrade manual bump before automated release ([911bb3872](https://github.com/FaserF/hassio-addons/commit/911bb3872))
+
 ## 3.3.5 (2026-12-30)
 
 > [!CAUTION]

@@ -10,7 +10,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # hadolint ignore=DL3018
 
 # App metadata (injected by CI)
-ENV APP_VERSION="3.3.6"
+ENV APP_VERSION="3.3.7"
 ENV APP_NAME="Trade Republic Session Keeper (Finance Hub Companion)"
 ENV APP_SLUG="traderepublic"
 ENV APP_UNSUPPORTED="false"
@@ -22,7 +22,7 @@ RUN \
     apk add --no-cache \
         python3 \
         py3-pip \
-        chromium \
+        chromium-headless-shell \
         ca-certificates \
         ttf-freefont \
         git \

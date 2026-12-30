@@ -376,3 +376,36 @@ def test_ws_parsers_uses_timeline_transactions_topic():
     from core.ws_parsers import CAT_TYPE_MAP
 
     assert CAT_TYPE_MAP["timeline"] == "timelineTransactions"
+
+
+def test_build_chromium_cmd_prefers_headless_shell():
+    """Use chromium-headless-shell without --headless=new when present, else fall back."""
+    from browser_auth_flow import build_chromium_cmd
+
+    with patch("browser_auth_flow.os.path.exists", return_value=True):
+        cmd = build_chromium_cmd("about:blank")
+    assert cmd[0] == "/usr/bin/chromium-headless-shell"
+    assert "--headless=new" not in cmd
+
+    with patch("browser_auth_flow.os.path.exists", return_value=False):
+        cmd_fb = build_chromium_cmd("about:blank")
+    assert cmd_fb[0] == "/usr/bin/chromium-browser"
+    assert "--headless=new" in cmd_fb
+
+
+def test_ensure_browser_healthy_respects_exit_backoff():
+    """Repeated process exits must respect the 60s restart backoff."""
+    import time
+
+    async def _run():
+        svc = TradeRepublicBrowserService()
+        svc.proc = MagicMock()
+        svc.proc.poll.return_value = -11
+        svc._last_restart_ts = time.monotonic()
+        svc.restart_chromium = AsyncMock(return_value=True)
+
+        assert await svc.ensure_browser_healthy() is False
+        assert svc.renderer_healthy is False
+        svc.restart_chromium.assert_not_awaited()
+
+    asyncio.run(_run())

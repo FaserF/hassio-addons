@@ -166,6 +166,14 @@ class TradeRepublicBrowserService:
     async def ensure_browser_healthy(self) -> bool:
         """Ensure Chromium process and page renderer are responsive; recover automatically."""
         if self.proc is None or self.proc.poll() is not None:
+            if self.proc is not None and self._last_restart_ts and (time.monotonic() - self._last_restart_ts) < 60.0:
+                _LOGGER.warning(
+                    "Skipping Chromium restart (process exit code %s; backoff active %.0fs remaining)",
+                    self.proc.poll(),
+                    60.0 - (time.monotonic() - self._last_restart_ts),
+                )
+                self.renderer_healthy = False
+                return False
             exit_info = f"exit code {self.proc.poll()}" if self.proc is not None else "not running"
             return await self.restart_chromium(f"process {exit_info}")
         if await self.cdp.is_renderer_alive(timeout=5.0):
