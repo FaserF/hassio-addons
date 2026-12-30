@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-30T19:54:53.158785",
+  "timestamp": "2026-12-30T20:53:56.543288",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -414,7 +414,7 @@
       "slug": "traderepublic",
       "rel_path": "traderepublic",
       "name": "Trade Republic Session Keeper (Finance Hub Companion)",
-      "version": "3.3.6",
+      "version": "3.3.7",
       "description": "Active 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-traderepublic-{arch}",
