@@ -7,8 +7,11 @@
 
 ### 🐛 Bug Fixes
 
-- **traderepublic:** Keep a persistent CDP WebSocket session with automatic init-command replay on reconnect so `Emulation.setUserAgentOverride` (`Google Chrome` / `Linux` / `Home Assistant`) and `Page.addScriptToEvaluateOnNewDocument` stay active across navigation and login.
+- **traderepublic:** Persist CDP WebSocket session so Chrome UA metadata stays active ([42c80f917](https://github.com/FaserF/hassio-addons/commit/42c80f917))
 
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([23fabec7a](https://github.com/FaserF/hassio-addons/commit/23fabec7a))
 ## 3.3.7 (2026-12-30)
 
 > [!CAUTION]
