@@ -409,3 +409,68 @@ def test_ensure_browser_healthy_respects_exit_backoff():
         svc.restart_chromium.assert_not_awaited()
 
     asyncio.run(_run())
+
+
+def test_cdp_client_reuses_persistent_socket_and_replays_init():
+    """CDPClient reuses one WebSocket across commands and replays init commands on reconnect."""
+    import json
+
+    from core.cdp import CDPClient
+
+    class _FakeWS:
+        def __init__(self, fail_first_send: bool = False):
+            self.closed = False
+            self.close_code: int | None = None
+            self.sent: list[dict] = []
+            self._queue: list[str] = []
+            self._fail_first_send = fail_first_send
+
+        async def send(self, raw: str) -> None:
+            if self._fail_first_send:
+                self._fail_first_send = False
+                raise ConnectionError("socket dropped")
+            msg = json.loads(raw)
+            self.sent.append(msg)
+            self._queue.append(json.dumps({"id": msg["id"], "result": {"ok": msg["method"]}}))
+
+        async def recv(self) -> str:
+            return self._queue.pop(0)
+
+        async def close(self) -> None:
+            self.closed = True
+            self.close_code = 1000
+
+    async def _run():
+        client = CDPClient(port=9222)
+        client.set_init_commands([("Emulation.setUserAgentOverride", {"userAgent": "TestUA"})])
+        ws1 = _FakeWS()
+        ws2 = _FakeWS()
+        connect_mock = AsyncMock(side_effect=[ws1, ws2])
+
+        with (
+            patch.object(client, "_resolve_page_ws_url", AsyncMock(return_value="ws://127.0.0.1:9222/p1")),
+            patch("core.cdp.websockets.connect", new=connect_mock),
+        ):
+            r1 = await client.send_cmd("Page.enable")
+            r2 = await client.send_cmd("Runtime.evaluate", {"expression": "1"})
+            assert r1 == {"ok": "Page.enable"}
+            assert r2 == {"ok": "Runtime.evaluate"}
+            assert connect_mock.await_count == 1
+            assert [m["method"] for m in ws1.sent] == [
+                "Emulation.setUserAgentOverride",
+                "Page.enable",
+                "Runtime.evaluate",
+            ]
+
+            ws1._fail_first_send = True
+            r3 = await client.send_cmd("Network.enable")
+            assert r3 == {"ok": "Network.enable"}
+            assert connect_mock.await_count == 2
+            assert [m["method"] for m in ws2.sent] == [
+                "Emulation.setUserAgentOverride",
+                "Network.enable",
+            ]
+            await client.close()
+            assert ws2.closed is True
+
+    asyncio.run(_run())

@@ -8,7 +8,14 @@ import os
 import time
 from typing import TYPE_CHECKING, Any
 
-from core.constants import CDP_PORT, DATA_DIR, USER_AGENT
+from core.constants import (
+    CDP_PORT,
+    CHROME_FULL_VERSION,
+    CHROME_MAJOR_VERSION,
+    DATA_DIR,
+    TR_DEVICE_MODEL,
+    USER_AGENT,
+)
 from core.verifier import verify_tr_token
 
 if TYPE_CHECKING:
@@ -27,6 +34,45 @@ def normalize_phone(phone: str) -> str:
     if raw.startswith("0") and len(raw) >= 9:
         return "+49" + raw[1:]
     return "+" + raw
+
+
+def build_cdp_init_commands() -> list[tuple[str, dict[str, Any]]]:
+    """Build CDP session-initialization commands for consistent Chrome/Home Assistant identity."""
+    return [
+        ("Page.enable", {}),
+        ("Network.enable", {}),
+        (
+            "Emulation.setUserAgentOverride",
+            {
+                "userAgent": USER_AGENT,
+                "acceptLanguage": "de-DE,de;q=0.9,en;q=0.8",
+                "platform": "Linux x86_64",
+                "userAgentMetadata": {
+                    "brands": [
+                        {"brand": "Chromium", "version": CHROME_MAJOR_VERSION},
+                        {"brand": "Google Chrome", "version": CHROME_MAJOR_VERSION},
+                        {"brand": "Not.A/Brand", "version": "99"},
+                    ],
+                    "fullVersionList": [
+                        {"brand": "Chromium", "version": CHROME_FULL_VERSION},
+                        {"brand": "Google Chrome", "version": CHROME_FULL_VERSION},
+                        {"brand": "Not.A/Brand", "version": "99.0.0.0"},
+                    ],
+                    "fullVersion": CHROME_FULL_VERSION,
+                    "platform": "Linux",
+                    "platformVersion": "6.12.0",
+                    "architecture": "x86",
+                    "model": TR_DEVICE_MODEL,
+                    "mobile": False,
+                    "bitness": "64",
+                },
+            },
+        ),
+        (
+            "Page.addScriptToEvaluateOnNewDocument",
+            {"source": "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"},
+        ),
+    ]
 
 
 def build_chromium_cmd(start_url: str = "about:blank") -> list[str]:

@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.3.8 (2026-12-30)
+
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
+
+### 🐛 Bug Fixes
+
+- **traderepublic:** Keep a persistent CDP WebSocket session with automatic init-command replay on reconnect so `Emulation.setUserAgentOverride` (`Google Chrome` / `Linux` / `Home Assistant`) and `Page.addScriptToEvaluateOnNewDocument` stay active across navigation and login.
+
 ## 3.3.7 (2026-12-30)
 
 > [!CAUTION]
@@ -12,6 +21,7 @@
 ### 🔧 Maintenance
 
 - **version:** Downgrade manual bump before automated release ([fd34b22b1](https://github.com/FaserF/hassio-addons/commit/fd34b22b1))
+
 ## 3.3.6 (2026-12-30)
 
 > [!CAUTION]
