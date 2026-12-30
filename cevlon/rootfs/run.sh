@@ -474,12 +474,14 @@ set +e
 EXIT_CODE=0
 while true; do
 	if [ -n "$HUB_PID" ] && ! kill -0 "$HUB_PID" 2>/dev/null; then
-		wait "$HUB_PID"; EXIT_CODE=$?
+		wait "$HUB_PID"
+		EXIT_CODE=$?
 		[ "$EXIT_CODE" -eq 0 ] && faserf_log_info "Cevlon Hub exited cleanly (code 0)" || faserf_log_error "Cevlon Hub exited with code ${EXIT_CODE}"
 		break
 	fi
 	if [ -n "$TV_PID" ] && ! kill -0 "$TV_PID" 2>/dev/null; then
-		wait "$TV_PID"; TV_RC=$?
+		wait "$TV_PID"
+		TV_RC=$?
 		if [ "$TV_RC" -eq 0 ] || [ "$TV_RC" -eq 143 ] || { [ "$TV_RC" -eq 137 ] && [ "$HDMI_ONLY" = "true" ]; }; then
 			faserf_log_info "Cevlon TV OS stopped (code ${TV_RC})"
 		else faserf_log_warn "Cevlon TV OS exited with code ${TV_RC}"; fi
