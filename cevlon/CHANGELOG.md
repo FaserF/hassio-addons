@@ -4,9 +4,12 @@
 
 ### 🐛 Bug Fixes
 
-- **cevlon:** Add structured HDMI/DRM/CEC/OOM diagnostics (`cevlon-hdmi.sh`, `/data/cevlon/hdmi-status.json`), remove silent `exit 137` masking, add bounded TV restart backoff with Hub-only degraded mode fallback, and guard PipeWire against duplicate spawns.
-- **cevlon:** Bump `cevlon-launcher` to `v0.11.3`.
+- **cevlon:** Detect OOM/SIGKILL & HDMI/DRM crashes with structured logging, status JSON and bounded backoff ([9128aa71c](https://github.com/FaserF/hassio-addons/commit/9128aa71c))
+- **cevlon:** Log clean exit 0 and idle HDMI TV OS stop as info ([3cd6654b9](https://github.com/FaserF/hassio-addons/commit/3cd6654b9))
 
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([33f1d4391](https://github.com/FaserF/hassio-addons/commit/33f1d4391))
 ## 0.1.5 (2026-12-29)
 
 ### 🐛 Bug Fixes

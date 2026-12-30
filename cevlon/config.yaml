@@ -1,6 +1,6 @@
 ---
 name: "Cevlon"
-version: "0.1.5"
+version: "0.1.6"
 slug: "cevlon"
 image: ghcr.io/faserf/hassio-addons-cevlon-{arch}
 description: "Unified Cevlon Hub (Web PWA, Telegram Mini App, Media Hub, Ingress :8198) and optional Wayland HDMI TV OS launcher (Companion :8765)."
