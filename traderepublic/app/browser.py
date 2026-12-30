@@ -63,6 +63,7 @@ class TradeRepublicBrowserService:
         self._qr_polling_active: bool = False
         self.login_started_at: float | None = None
         self._last_invalidated_token: str | None = None
+        self.renderer_healthy: bool = False
 
         self._ws_keeper = TRWebSocketKeeper(
             token_factory=lambda: self.session_token,
@@ -89,6 +90,59 @@ class TradeRepublicBrowserService:
     def _build_chromium_cmd(self, start_url: str = "about:blank") -> list[str]:
         return build_chromium_cmd(start_url)
 
+    async def _init_cdp_session(self) -> None:
+        """Enable required CDP domains and anti-automation shim on the active target."""
+        await self.cdp.send_cmd("Page.enable")
+        await self.cdp.send_cmd("Network.enable")
+        await self.cdp.send_cmd(
+            "Page.addScriptToEvaluateOnNewDocument",
+            {"source": "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"},
+        )
+
+    async def restart_chromium(self, reason: str) -> bool:
+        """Restart headless Chromium cleanly and verify renderer responsiveness."""
+        _LOGGER.warning("Restarting headless Chromium (%s)...", reason)
+        if self.proc is not None:
+            with contextlib.suppress(Exception):
+                self.proc.terminate()
+                self.proc.wait(timeout=3)
+            if self.proc.poll() is None:
+                with contextlib.suppress(Exception):
+                    self.proc.kill()
+                    self.proc.wait(timeout=2)
+        await self.cdp.close()
+        self.proc = subprocess.Popen(
+            self._build_chromium_cmd("about:blank"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        )
+        if not await self.cdp.wait_for_ready(timeout=20.0):
+            _LOGGER.warning("Chromium CDP not ready after restart within 20s")
+            self.renderer_healthy = False
+            return False
+        with contextlib.suppress(Exception):
+            await self._init_cdp_session()
+        if self.session_token:
+            with contextlib.suppress(Exception):
+                await self.auth_helper.inject_session_cookies(self.session_token)
+        self.renderer_healthy = await self.cdp.is_renderer_alive(timeout=3.0)
+        return self.renderer_healthy
+
+    async def ensure_browser_healthy(self) -> bool:
+        """Ensure Chromium process and page renderer are responsive; recover automatically."""
+        if self.proc is None or self.proc.poll() is not None:
+            exit_info = f"exit code {self.proc.poll()}" if self.proc is not None else "not running"
+            return await self.restart_chromium(f"process {exit_info}")
+        if await self.cdp.is_renderer_alive(timeout=3.0):
+            self.renderer_healthy = True
+            return True
+        _LOGGER.warning("Chromium renderer unresponsive; recreating page target...")
+        if await self.cdp.recreate_page_target():
+            with contextlib.suppress(Exception):
+                await self._init_cdp_session()
+            if await self.cdp.is_renderer_alive(timeout=3.0):
+                self.renderer_healthy = True
+                return True
+        return await self.restart_chromium("renderer unresponsive")
+
     async def start(self) -> None:
         """Start headless Chromium with remote debugging port."""
         try:
@@ -99,16 +153,13 @@ class TradeRepublicBrowserService:
             )
             if not await self.cdp.wait_for_ready(timeout=20.0):
                 _LOGGER.warning("Chromium CDP not ready within 20s — proceeding anyway")
+                self.renderer_healthy = False
             else:
                 try:
-                    await self.cdp.send_cmd("Page.enable")
-                    await self.cdp.send_cmd("Network.enable")
-                    await self.cdp.send_cmd(
-                        "Page.addScriptToEvaluateOnNewDocument",
-                        {"source": "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"},
-                    )
+                    await self._init_cdp_session()
                 except Exception as cdp_init_err:  # noqa: BLE001
                     _LOGGER.debug("Could not run initial CDP setup: %s", cdp_init_err)
+                self.renderer_healthy = await self.cdp.is_renderer_alive(timeout=3.0)
 
             await self._load_saved_session()
             self._ws_keeper.start()
@@ -116,6 +167,7 @@ class TradeRepublicBrowserService:
             asyncio.create_task(self._startup_validation())
         except Exception as e:
             _LOGGER.error("Failed to start browser process: %s", e)
+            self.renderer_healthy = False
             self.status_message = f"Error starting browser: {e}"
 
     async def _on_ws_auth_lost(self, reason: str = "") -> None:
@@ -331,15 +383,9 @@ class TradeRepublicBrowserService:
         while True:
             await asyncio.sleep(KEEP_ALIVE_INTERVAL)
             try:
-                if self.proc is not None and self.proc.poll() is not None:
-                    _LOGGER.warning("Chromium process died (exit code %s), restarting...", self.proc.poll())
-                    with contextlib.suppress(Exception):
-                        self.proc.wait(timeout=2)
-                    self.proc = subprocess.Popen(
-                        self._build_chromium_cmd("about:blank"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-                    )
-                    if not await self.cdp.wait_for_ready(timeout=20.0):
-                        _LOGGER.warning("Chromium CDP not ready after restart within 20s")
+                if not self._lock.locked() and not self.is_login_in_progress:
+                    async with self._lock:
+                        await self.ensure_browser_healthy()
 
                 if (
                     not self.session_token

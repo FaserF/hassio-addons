@@ -79,6 +79,14 @@ async def start_login(svc: TradeRepublicBrowserService, phone: str, pin: str) ->
             svc.login_started_at = time.time()
             svc._ws_keeper.stop(shutdown=False)
 
+            svc.status_message = "Preparing headless browser..."
+            if not await svc.ensure_browser_healthy():
+                err_msg = "Chromium browser unavailable after recovery attempt."
+                svc.status_message = f"Login failed: {err_msg}"
+                svc.last_error = err_msg
+                svc.login_started_at = None
+                return {"success": False, "error": err_msg, "message": svc.status_message}
+
             try:
                 await svc.cdp.send_cmd("Network.clearBrowserCookies", {})
                 clear_storage = (
@@ -123,6 +131,11 @@ async def get_qr_code(svc: TradeRepublicBrowserService, force_refresh: bool = Fa
                 svc.last_error = None
                 if svc._is_logged_in_override is False:
                     svc._is_logged_in_override = None
+
+            if not await svc.ensure_browser_healthy():
+                err_msg = "Chromium browser unavailable after recovery attempt."
+                svc.last_error = err_msg
+                return {"success": False, "error": err_msg, "qr_code": None}
 
             url_res = await svc.cdp.send_cmd(
                 "Runtime.evaluate", {"expression": "window.location.href", "returnByValue": True}

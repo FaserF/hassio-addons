@@ -29,7 +29,9 @@ class CDPClient:
             await self._session.close()
             self._session = None
 
-    async def send_cmd(self, method: str, params: dict[str, Any] | None = None) -> Any:
+    async def send_cmd(
+        self, method: str, params: dict[str, Any] | None = None, *, timeout: float = 15.0
+    ) -> Any:
         """Send command via Chrome DevTools Protocol."""
         try:
             session = await self._get_session()
@@ -55,8 +57,8 @@ class CDPClient:
                 if not ws_url:
                     return None
 
-            async with asyncio.timeout(15):
-                async with websockets.connect(ws_url, open_timeout=5, close_timeout=3) as ws:
+            async with asyncio.timeout(timeout):
+                async with websockets.connect(ws_url, open_timeout=min(5.0, timeout), close_timeout=3) as ws:
                     msg_id = int(time.time() * 1000) % 100000
                     req = {"id": msg_id, "method": method, "params": params or {}}
                     await ws.send(json.dumps(req))
@@ -68,6 +70,56 @@ class CDPClient:
         except Exception as e:
             _LOGGER.debug("CDP command %s failed: %s", method, e)
             return None
+
+    async def is_renderer_alive(self, timeout: float = 3.0) -> bool:
+        """Verify Chromium's active page renderer responds to JS evaluation."""
+        res = await self.send_cmd(
+            "Runtime.evaluate",
+            {"expression": "1 + 1", "returnByValue": True},
+            timeout=timeout,
+        )
+        val = res.get("result", {}).get("value") if isinstance(res, dict) else None
+        return val == 2
+
+    async def recreate_page_target(self) -> bool:
+        """Open a fresh about:blank page target and close stale page tabs."""
+        try:
+            session = await self._get_session()
+            stale_ids: list[str] = []
+            async with session.get(
+                f"http://127.0.0.1:{self.port}/json",
+                timeout=aiohttp.ClientTimeout(total=3),
+            ) as resp:
+                pages = await resp.json()
+                if isinstance(pages, list):
+                    stale_ids = [
+                        str(p["id"])
+                        for p in pages
+                        if isinstance(p, dict)
+                        and p.get("type") == "page"
+                        and "chrome-extension://" not in str(p.get("url") or "")
+                        and p.get("id")
+                    ]
+            new_url = f"http://127.0.0.1:{self.port}/json/new?about:blank"
+            async with session.put(new_url, timeout=aiohttp.ClientTimeout(total=4)) as resp:
+                if resp.status >= 400:
+                    async with session.get(new_url, timeout=aiohttp.ClientTimeout(total=4)) as get_resp:
+                        if get_resp.status >= 400:
+                            return False
+            for tid in stale_ids:
+                try:
+                    async with session.get(
+                        f"http://127.0.0.1:{self.port}/json/close/{tid}",
+                        timeout=aiohttp.ClientTimeout(total=2),
+                    ):
+                        pass
+                except Exception as close_err:  # noqa: BLE001
+                    _LOGGER.debug("Failed closing stale CDP tab %s: %s", tid, close_err)
+            _LOGGER.info("Recreated Chromium page target (closed %d stale tab(s))", len(stale_ids))
+            return True
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Could not recreate CDP page target: %s", err)
+            return False
 
     async def click_at(self, x: float, y: float) -> None:
         """Dispatch a trusted mouse click at (x, y) via CDP."""

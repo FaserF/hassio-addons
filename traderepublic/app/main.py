@@ -184,6 +184,8 @@ async def get_status():
         "has_session": bool(browser_service.session_token),
         "ws_authenticated": browser_service._ws_keeper.is_authenticated,
         "ws_connecting": browser_service._ws_keeper.is_connecting,
+        "chromium_alive": bool(browser_service.proc is not None and browser_service.proc.poll() is None),
+        "renderer_healthy": bool(getattr(browser_service, "renderer_healthy", False)),
         "active_categories": sorted(browser_service._ws_keeper.active_categories),
         "phone_number": browser_service.phone_number,
         "message": browser_service.status_message,

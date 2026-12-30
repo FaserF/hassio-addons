@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.3.4 (2026-12-30)
+
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
+
+### 🐛 Bug Fixes
+
+- **traderepublic:** Add CDP renderer liveness probe, page-target recreation, and automatic Chromium restart on hung/dead renderer processes.
+- **traderepublic:** Expose `chromium_alive` and `renderer_healthy` fields on `/api/v1/status`.
+
 ## 3.3.3 (2026-12-28)
 
 > [!CAUTION]

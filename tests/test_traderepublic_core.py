@@ -277,3 +277,57 @@ def test_main_data_endpoint_connecting_vs_expired_states():
             assert res_expired["auth_expired"] is True
 
     asyncio.run(_run())
+
+
+def test_cdp_is_renderer_alive_handles_timeout_and_success():
+    """is_renderer_alive returns True only when Runtime.evaluate returns 2 within timeout."""
+    from core.cdp import CDPClient
+
+    async def _run():
+        client = CDPClient(port=9222)
+        with patch.object(client, "send_cmd", AsyncMock(return_value={"result": {"value": 2}})):
+            assert await client.is_renderer_alive(timeout=1.0) is True
+        with patch.object(client, "send_cmd", AsyncMock(return_value=None)):
+            assert await client.is_renderer_alive(timeout=1.0) is False
+        with patch.object(client, "send_cmd", AsyncMock(return_value={"result": {"value": 0}})):
+            assert await client.is_renderer_alive(timeout=1.0) is False
+
+    asyncio.run(_run())
+
+
+def test_ensure_browser_healthy_restarts_when_renderer_hung():
+    """When Chromium parent PID is alive but renderer hangs, recreate fails -> restart_chromium."""
+
+    async def _run():
+        svc = TradeRepublicBrowserService()
+        svc.proc = MagicMock()
+        svc.proc.poll.return_value = None
+        svc.cdp.is_renderer_alive = AsyncMock(return_value=False)
+        svc.cdp.recreate_page_target = AsyncMock(return_value=True)
+        svc._init_cdp_session = AsyncMock()
+        svc.restart_chromium = AsyncMock(return_value=True)
+
+        assert await svc.ensure_browser_healthy() is True
+        svc.cdp.recreate_page_target.assert_awaited_once()
+        svc.restart_chromium.assert_awaited_once_with("renderer unresponsive")
+
+    asyncio.run(_run())
+
+
+def test_start_login_calls_ensure_browser_healthy_and_recovers():
+    """start_login ensures browser health before touching CDP and aborts cleanly if recovery fails."""
+
+    async def _run():
+        svc = TradeRepublicBrowserService()
+        svc._ws_keeper = MagicMock()
+        svc._ws_keeper.stop = MagicMock()
+        svc.ensure_browser_healthy = AsyncMock(return_value=False)
+        svc.cdp.send_cmd = AsyncMock()
+
+        res = await svc.start_login("+491701234567", "1234")
+        assert res["success"] is False
+        assert "unavailable" in res["error"].lower()
+        svc.ensure_browser_healthy.assert_awaited_once()
+        svc.cdp.send_cmd.assert_not_awaited()
+
+    asyncio.run(_run())
