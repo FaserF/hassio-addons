@@ -7,9 +7,11 @@
 
 ### 🐛 Bug Fixes
 
-- **traderepublic:** Switch from full Alpine `chromium` to `chromium-headless-shell` to eliminate deterministic `SIGSEGV` (`exit code -11`) crashes on Alpine 3.25 / kernel 6.18 hosts while keeping full CDP `Emulation.setUserAgentOverride` support.
-- **traderepublic:** Add a 60s restart backoff when the browser process exits repeatedly so recovery cannot spin in a tight loop.
+- **traderepublic:** Switch to chromium-headless-shell to eliminate Alpine SIGSEGV ([7d6bacdb5](https://github.com/FaserF/hassio-addons/commit/7d6bacdb5))
 
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([fd34b22b1](https://github.com/FaserF/hassio-addons/commit/fd34b22b1))
 ## 3.3.6 (2026-12-30)
 
 > [!CAUTION]
