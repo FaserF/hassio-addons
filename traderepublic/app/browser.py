@@ -64,6 +64,7 @@ class TradeRepublicBrowserService:
         self.login_started_at: float | None = None
         self._last_invalidated_token: str | None = None
         self.renderer_healthy: bool = False
+        self._last_restart_ts: float = 0.0
 
         self._ws_keeper = TRWebSocketKeeper(
             token_factory=lambda: self.session_token,
@@ -102,6 +103,7 @@ class TradeRepublicBrowserService:
     async def restart_chromium(self, reason: str) -> bool:
         """Restart headless Chromium cleanly and verify renderer responsiveness."""
         _LOGGER.warning("Restarting headless Chromium (%s)...", reason)
+        self._last_restart_ts = time.monotonic()
         if self.proc is not None:
             with contextlib.suppress(Exception):
                 self.proc.terminate()
@@ -114,8 +116,8 @@ class TradeRepublicBrowserService:
         self.proc = subprocess.Popen(
             self._build_chromium_cmd("about:blank"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
         )
-        if not await self.cdp.wait_for_ready(timeout=20.0):
-            _LOGGER.warning("Chromium CDP not ready after restart within 20s")
+        if not await self.cdp.wait_for_ready(timeout=45.0):
+            _LOGGER.warning("Chromium CDP not ready after restart within 45s")
             self.renderer_healthy = False
             return False
         with contextlib.suppress(Exception):
@@ -123,7 +125,7 @@ class TradeRepublicBrowserService:
         if self.session_token:
             with contextlib.suppress(Exception):
                 await self.auth_helper.inject_session_cookies(self.session_token)
-        self.renderer_healthy = await self.cdp.is_renderer_alive(timeout=3.0)
+        self.renderer_healthy = await self.cdp.is_renderer_alive(timeout=5.0)
         return self.renderer_healthy
 
     async def ensure_browser_healthy(self) -> bool:
@@ -131,16 +133,23 @@ class TradeRepublicBrowserService:
         if self.proc is None or self.proc.poll() is not None:
             exit_info = f"exit code {self.proc.poll()}" if self.proc is not None else "not running"
             return await self.restart_chromium(f"process {exit_info}")
-        if await self.cdp.is_renderer_alive(timeout=3.0):
+        if await self.cdp.is_renderer_alive(timeout=5.0):
             self.renderer_healthy = True
             return True
         _LOGGER.warning("Chromium renderer unresponsive; recreating page target...")
         if await self.cdp.recreate_page_target():
             with contextlib.suppress(Exception):
                 await self._init_cdp_session()
-            if await self.cdp.is_renderer_alive(timeout=3.0):
+            if await self.cdp.is_renderer_alive(timeout=5.0):
                 self.renderer_healthy = True
                 return True
+        if self._last_restart_ts and (time.monotonic() - self._last_restart_ts) < 300.0:
+            _LOGGER.warning(
+                "Skipping Chromium restart (renderer unresponsive; cooldown active %.0fs remaining)",
+                300.0 - (time.monotonic() - self._last_restart_ts),
+            )
+            self.renderer_healthy = False
+            return False
         return await self.restart_chromium("renderer unresponsive")
 
     async def start(self) -> None:
@@ -151,15 +160,15 @@ class TradeRepublicBrowserService:
             self.proc = subprocess.Popen(
                 self._build_chromium_cmd("about:blank"), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
             )
-            if not await self.cdp.wait_for_ready(timeout=20.0):
-                _LOGGER.warning("Chromium CDP not ready within 20s — proceeding anyway")
+            if not await self.cdp.wait_for_ready(timeout=45.0):
+                _LOGGER.warning("Chromium CDP not ready within 45s — proceeding anyway")
                 self.renderer_healthy = False
             else:
                 try:
                     await self._init_cdp_session()
                 except Exception as cdp_init_err:  # noqa: BLE001
                     _LOGGER.debug("Could not run initial CDP setup: %s", cdp_init_err)
-                self.renderer_healthy = await self.cdp.is_renderer_alive(timeout=3.0)
+                self.renderer_healthy = await self.cdp.is_renderer_alive(timeout=5.0)
 
             await self._load_saved_session()
             self._ws_keeper.start()

@@ -331,3 +331,22 @@ def test_start_login_calls_ensure_browser_healthy_and_recovers():
         svc.cdp.send_cmd.assert_not_awaited()
 
     asyncio.run(_run())
+
+
+def test_ensure_browser_healthy_respects_restart_cooldown():
+    """Repeated unresponsive probes must not restart-loop Chromium inside the 300s cooldown."""
+    import time
+
+    async def _run():
+        svc = TradeRepublicBrowserService()
+        svc.proc = MagicMock()
+        svc.proc.poll.return_value = None
+        svc.cdp.is_renderer_alive = AsyncMock(return_value=False)
+        svc.cdp.recreate_page_target = AsyncMock(return_value=False)
+        svc._last_restart_ts = time.monotonic()
+        svc.restart_chromium = AsyncMock(return_value=True)
+
+        assert await svc.ensure_browser_healthy() is False
+        svc.restart_chromium.assert_not_awaited()
+
+    asyncio.run(_run())

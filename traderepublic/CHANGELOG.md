@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.3.5 (2026-12-30)
+
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
+
+### 🐛 Bug Fixes
+
+- **traderepublic:** Add 300s cooldown on automatic Chromium restarts for unresponsive renderers and increase CDP startup/liveness timeouts (45s / 5s) to prevent restart loops on heavily loaded hosts.
+
 ## 3.3.4 (2026-12-30)
 
 > [!CAUTION]
@@ -16,6 +25,7 @@
 ### 🔧 Maintenance
 
 - **version:** Downgrade manual bump before automated release ([452e8c6b6](https://github.com/FaserF/hassio-addons/commit/452e8c6b6))
+
 ## 3.3.3 (2026-12-28)
 
 > [!CAUTION]
