@@ -195,10 +195,13 @@ def _check_pip_venv() -> tuple[list[dict[str, Any]], list[str]]:
     pip_bin = _find_venv_pip()
     if pip_bin is None:
         return [], []
+    venv_python = pip_bin.parent / "python"
+    pip_cmd = [str(venv_python), "-m", "pip"] if venv_python.is_file() else [str(pip_bin)]
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
+    env["PYTHONNOUSERSITE"] = "1"
     try:
         proc = subprocess.run(
-            [str(pip_bin), "list", "--outdated", "--format=json", "--disable-pip-version-check"],
+            [*pip_cmd, "list", "--outdated", "--format=json", "--disable-pip-version-check"],
             capture_output=True,
             text=True,
             timeout=90,
@@ -283,8 +286,10 @@ def _github_headers(etag: str | None = None) -> dict[str, str]:
 
 
 def _check_cli_tools(etag_file: Path) -> tuple[list[dict[str, str]], list[str]]:
-    etags = _read_json(etag_file)
-    meta = etags.get("_meta") if isinstance(etags.get("_meta"), dict) else {}
+    raw_etags = _read_json(etag_file)
+    etags: dict[str, Any] = raw_etags if isinstance(raw_etags, dict) else {}
+    raw_meta = etags.get("_meta")
+    meta: dict[str, Any] = raw_meta if isinstance(raw_meta, dict) else {}
     rate_limit_until = float(meta.get("rate_limit_until") or 0.0)
     updates: list[dict[str, str]] = []
     warnings: list[str] = []
@@ -296,7 +301,8 @@ def _check_cli_tools(etag_file: Path) -> tuple[list[dict[str, str]], list[str]]:
         if not cur:
             continue
         repo = tool["repo"]
-        cached = etags.get(repo) if isinstance(etags.get(repo), dict) else {}
+        raw_cached = etags.get(repo)
+        cached: dict[str, Any] = raw_cached if isinstance(raw_cached, dict) else {}
         res = fetch_latest_tag_sync(
             repo,
             cached_etag=str(cached.get("etag") or ""),

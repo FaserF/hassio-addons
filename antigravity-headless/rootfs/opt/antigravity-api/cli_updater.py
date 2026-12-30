@@ -157,8 +157,8 @@ def install_latest_cli() -> dict[str, object]:
             shutil.copy2(candidates[0], staged)
             os.chmod(staged, 0o755)
             os.replace(staged, target)
-        _reapply_free_antigravity_patch(target)
         invalidate_cli_version_cache()
+        _reapply_free_antigravity_patch(target)
         new_ver = get_cli_version(force=True)
         logger.info("Updated Antigravity CLI at %s to %s", target, new_ver or "unknown")
         return {"ok": True, "version": new_ver, "cli_version": new_ver}
@@ -184,4 +184,13 @@ def _reapply_free_antigravity_patch(target: Path) -> None:
         return
     env = os.environ.copy()
     env["AGY_BIN"] = str(target)
-    subprocess.run([str(helper), "--ensure-patch"], env=env, capture_output=True, timeout=30, check=False)
+    try:
+        proc = subprocess.run([str(helper), "--ensure-patch"], env=env, capture_output=True, text=True, timeout=90, check=False)
+        if proc.returncode != 0:
+            logger.warning(
+                "free-antigravity patch re-apply exited %s: %s",
+                proc.returncode,
+                (proc.stderr or proc.stdout or "").strip()[-200:],
+            )
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        logger.warning("free-antigravity patch re-apply skipped after CLI update: %s", exc)

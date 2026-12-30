@@ -127,7 +127,11 @@ def run_install_os_updates(
     env = {**os.environ, "DEBIAN_FRONTEND": "noninteractive", "LC_ALL": "C"}
 
     apt_items = [u for u in pending if u.get("source") == "linux.pkg.apt"]
+    apt_targeted_names: list[str] = []
+    apt_failed = False
     if apt_items and which_fn("apt-get"):
+        apt_targeted_names = [str(u["name"]) for u in apt_items if u.get("name")]
+        run_fn([*prefix, "apt-get", "update", "-qq"], capture_output=True, text=True, timeout=120, env=env, check=False)
         cmd = [
             *prefix,
             "apt-get",
@@ -137,12 +141,13 @@ def run_install_os_updates(
             "Dpkg::Options::=--force-confold",
             "upgrade",
             "-y",
+            "--with-new-pkgs",
         ]
         proc = run_fn(cmd, capture_output=True, text=True, timeout=600, env=env, check=False)
         if proc.returncode != 0:
+            apt_failed = True
             errors.append(f"APT upgrade failed (exit {proc.returncode}): {(proc.stderr or '').strip()[-300:]}")
         else:
-            upgraded.extend(f"linux.pkg.apt:{u['name']}" for u in apt_items)
             run_fn([*prefix, "apt-get", "autoremove", "-y"], capture_output=True, timeout=180, env=env, check=False)
             run_fn([*prefix, "apt-get", "clean"], capture_output=True, timeout=60, env=env, check=False)
 
@@ -185,9 +190,44 @@ def run_install_os_updates(
         except Exception as exc:
             errors.append(f"linux.tool.cli:{item['name']} failed: {exc}")
 
+    refreshed = refresh_fn(force=True)
+    if apt_targeted_names and not apt_failed:
+        remaining_apt = [
+            str(u["name"])
+            for u in (refreshed.get("updates") or [])
+            if u.get("source") == "linux.pkg.apt" and str(u.get("name")) in apt_targeted_names
+        ]
+        if remaining_apt and which_fn("apt-get"):
+            retry_cmd = [
+                *prefix,
+                "apt-get",
+                "-o",
+                "Dpkg::Options::=--force-confdef",
+                "-o",
+                "Dpkg::Options::=--force-confold",
+                "install",
+                "-y",
+                "--only-upgrade",
+                *remaining_apt,
+            ]
+            retry_proc = run_fn(retry_cmd, capture_output=True, text=True, timeout=600, env=env, check=False)
+            if retry_proc.returncode != 0:
+                errors.append(
+                    f"APT targeted retry failed (exit {retry_proc.returncode}): {(retry_proc.stderr or '').strip()[-300:]}"
+                )
+            refreshed = refresh_fn(force=True)
+            remaining_apt = [
+                str(u["name"])
+                for u in (refreshed.get("updates") or [])
+                if u.get("source") == "linux.pkg.apt" and str(u.get("name")) in apt_targeted_names
+            ]
+        remaining_set = set(remaining_apt)
+        actually_upgraded_apt = [n for n in apt_targeted_names if n not in remaining_set]
+        upgraded.extend(f"linux.pkg.apt:{n}" for n in actually_upgraded_apt)
+        if remaining_apt:
+            errors.append(f"APT packages still pending after upgrade: {', '.join(remaining_apt)}")
     if upgraded:
         restarted = _restart_services_if_needed(upgraded, which_fn=which_fn, run_fn=run_fn)
-    refreshed = refresh_fn(force=True)
     refreshed["last_install"] = {
         "at": round(time.time(), 1),
         "ok": not errors,
