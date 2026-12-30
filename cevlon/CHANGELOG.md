@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.6 (2026-12-30)
+
+### 🐛 Bug Fixes
+
+- **cevlon:** Add structured HDMI/DRM/CEC/OOM diagnostics (`cevlon-hdmi.sh`, `/data/cevlon/hdmi-status.json`), remove silent `exit 137` masking, add bounded TV restart backoff with Hub-only degraded mode fallback, and guard PipeWire against duplicate spawns.
+- **cevlon:** Bump `cevlon-launcher` to `v0.11.3`.
+
 ## 0.1.5 (2026-12-29)
 
 ### 🐛 Bug Fixes
