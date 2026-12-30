@@ -371,8 +371,10 @@ start_tv_os() {
 	export CEVLON_LOG_LEVEL="$FASERF_LOG_LEVEL" CEVLON_ENABLE_CEC="$ENABLE_CEC" CEVLON_IDLE_SLEEP_MINUTES="$IDLE_SLEEP_MINUTES"
 
 	TV_DRM_CARD="$(cevlon_detect_drm_card)"
-	TV_DRI_OK="false"; [ -n "$TV_DRM_CARD" ] && TV_DRI_OK="true"
-	TV_TTY0_OK="false"; (exec 3<>/dev/tty0) 2>/dev/null && TV_TTY0_OK="true"
+	TV_DRI_OK="false"
+	[ -n "$TV_DRM_CARD" ] && TV_DRI_OK="true"
+	TV_TTY0_OK="false"
+	(exec 3<>/dev/tty0) 2>/dev/null && TV_TTY0_OK="true"
 	TV_PROTECTED_MODE="$(cevlon_is_protected_mode)"
 	cec_status="$(cevlon_detect_cec_status "$ENABLE_CEC")"
 	LIBSEAT_BACKEND="$(faserf_select_seat_backend)"
@@ -393,7 +395,9 @@ start_tv_os() {
 		if [ "$ENABLE_HUB" = "true" ]; then
 			faserf_log_warn "Continuing in Hub-only mode on :${HUB_PORT}"
 			cevlon_write_hdmi_status_json "degraded_hub_only" "" "false" "" "$TV_RESTART_COUNT" "no_accessible_drm_device" || true
-			TV_PID=""; TV_DEGRADED_HUB_ONLY=1; return 0
+			TV_PID=""
+			TV_DEGRADED_HUB_ONLY=1
+			return 0
 		fi
 		cevlon_write_hdmi_status_json "failed" "1" "false" "" "$TV_RESTART_COUNT" "no_accessible_drm_device" || true
 		return 1
@@ -409,16 +413,22 @@ start_tv_os() {
 		if [ "$ENABLE_HUB" = "true" ]; then
 			faserf_log_warn "cevlon-launcher binary not installed; continuing in Hub-only mode on :${HUB_PORT}"
 			cevlon_write_hdmi_status_json "degraded_hub_only" "" "false" "$TV_DRM_CARD" "$TV_RESTART_COUNT" "launcher_binary_missing" || true
-			TV_PID=""; TV_DEGRADED_HUB_ONLY=1; return 0
+			TV_PID=""
+			TV_DEGRADED_HUB_ONLY=1
+			return 0
 		fi
 		faserf_log_error "cevlon-launcher binary is not installed in image"
 		cevlon_write_hdmi_status_json "failed" "1" "false" "$TV_DRM_CARD" "$TV_RESTART_COUNT" "launcher_binary_missing" || true
 		return 1
 	fi
 	if command -v pipewire >/dev/null 2>&1 && [ -d /dev/snd ] && { [ -z "$PW_PID" ] || ! kill -0 "$PW_PID" 2>/dev/null; }; then
-		pipewire >/dev/null 2>&1 & PW_PID=$!
+		pipewire >/dev/null 2>&1 &
+		PW_PID=$!
 		sleep 0.4
-		command -v wireplumber >/dev/null 2>&1 && { wireplumber >/dev/null 2>&1 & WP_PID=$!; }
+		command -v wireplumber >/dev/null 2>&1 && {
+			wireplumber >/dev/null 2>&1 &
+			WP_PID=$!
+		}
 	fi
 
 	local -a cage_args=(-s) extra_args=(--tv-os --fullscreen "--bootstrap=${BOOTSTRAP_FILE}" --data-dir /data/cevlon)
@@ -436,7 +446,9 @@ start_tv_os() {
 	else
 		cage "${cage_args[@]}" -- "$launcher_bin" "${extra_args[@]}" > >({ grep -vE 'Unsupported maximum keycode 708|Could not resolve keysym XF86KbdInputAssist|Errors from xkbcomp are not fatal' || true; } | tee -a "$FASERF_LOG_FILE") 2>&1 &
 	fi
-	TV_PID=$!; TV_START_TS="$(date +%s)"; TV_HEALTHY_MARKED=0
+	TV_PID=$!
+	TV_START_TS="$(date +%s)"
+	TV_HEALTHY_MARKED=0
 }
 
 [ "$ENABLE_HUB" = "true" ] && start_hub
@@ -451,7 +463,8 @@ EXIT_CODE=0
 while true; do
 	NOW_TS="$(date +%s)"
 	if [ -n "$HUB_PID" ] && ! kill -0 "$HUB_PID" 2>/dev/null; then
-		wait "$HUB_PID"; EXIT_CODE=$?
+		wait "$HUB_PID"
+		EXIT_CODE=$?
 		[ "$EXIT_CODE" -eq 0 ] && faserf_log_info "Cevlon Hub exited cleanly (code 0)" || faserf_log_error "Cevlon Hub exited with code ${EXIT_CODE}"
 		break
 	fi
@@ -468,13 +481,16 @@ while true; do
 				cevlon_write_hdmi_status_json "running" "" "false" "$TV_DRM_CARD" "0" "" || true
 			fi
 		else
-			wait "$TV_PID"; TV_RC=$?; TV_PID=""
+			wait "$TV_PID"
+			TV_RC=$?
+			TV_PID=""
 			cevlon_handle_tv_exit "$TV_RC" "$UPTIME_S" "$TV_PREV_OOM_KILLS" "$TV_DRI_OK" "$TV_PROTECTED_MODE" "$TV_DRM_CARD" "$ENABLE_HUB" "$TV_MAX_RESTARTS" "$NOW_TS"
 			[ "$TV_HANDLE_ACTION" = "exit" ] && EXIT_CODE=$TV_RC && break
 		fi
 	elif [ "$TV_PENDING_RESTART_AT" -gt 0 ] && [ "$NOW_TS" -ge "$TV_PENDING_RESTART_AT" ] && [ "$TV_DEGRADED_HUB_ONLY" -eq 0 ] && [ "$SHUTTING_DOWN" -eq 0 ]; then
 		if cevlon_tv_restart_ready "$NOW_TS" "$TV_DRM_CARD" "$TV_RESTART_COUNT" && ! start_tv_os && [ "$ENABLE_HUB" != "true" ]; then
-			EXIT_CODE=1; break
+			EXIT_CODE=1
+			break
 		fi
 	fi
 	sleep 2

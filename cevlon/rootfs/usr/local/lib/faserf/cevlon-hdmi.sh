@@ -106,8 +106,10 @@ cevlon_log_hdmi_diagnostics() {
 	read -r mem_avail_mb swap_free_mb oom_kills < <(cevlon_mem_snapshot)
 	local tty1_state="missing"
 	if [ -e /dev/tty1 ]; then
-		if [ -r /dev/tty1 ] && [ -w /dev/tty1 ]; then tty1_state="rw"
-		elif [ -w /dev/tty1 ]; then tty1_state="w"
+		if [ -r /dev/tty1 ] && [ -w /dev/tty1 ]; then
+			tty1_state="rw"
+		elif [ -w /dev/tty1 ]; then
+			tty1_state="w"
 		else tty1_state="ro"; fi
 	fi
 	faserf_log_info "HDMI diagnostics: dri_card=${dri_card:-none} dri_ok=${dri_ok} protected=${protected_mode} libseat=${libseat_backend} tty0=${tty0_ok} tty1=${tty1_state} WLR_DRM_DEVICES=${WLR_DRM_DEVICES:-unset} WLR_BACKENDS=${WLR_BACKENDS:-auto} cec=${cec_status} mem_avail_mb=${mem_avail_mb} swap_free_mb=${swap_free_mb} oom_kill_count=${oom_kills}"
