@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.3.6 (2026-12-30)
+
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
+
+### 🐛 Bug Fixes
+
+- **traderepublic:** Set matching Linux Chrome `Emulation.setUserAgentOverride` metadata (device model `Home Assistant`, browser `Google Chrome`) so login confirmations do not appear as `Unknown device`.
+- **traderepublic:** Switch WebSocket subscription topic from deprecated `timeline` to `timelineTransactions` so recent transactions load again.
+
 ## 3.3.5 (2026-12-30)
 
 > [!CAUTION]

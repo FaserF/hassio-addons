@@ -350,3 +350,29 @@ def test_ensure_browser_healthy_respects_restart_cooldown():
         svc.restart_chromium.assert_not_awaited()
 
     asyncio.run(_run())
+
+
+def test_init_cdp_session_sets_home_assistant_chrome_metadata():
+    """_init_cdp_session sends Emulation.setUserAgentOverride with Google Chrome & Home Assistant."""
+
+    async def _run():
+        svc = TradeRepublicBrowserService()
+        svc.cdp = MagicMock()
+        svc.cdp.send_cmd = AsyncMock()
+        await svc._init_cdp_session()
+        methods = [call.args[0] for call in svc.cdp.send_cmd.await_args_list]
+        assert "Emulation.setUserAgentOverride" in methods
+        ua_call = next(c for c in svc.cdp.send_cmd.await_args_list if c.args[0] == "Emulation.setUserAgentOverride")
+        meta = ua_call.args[1]["userAgentMetadata"]
+        assert meta["model"] == "Home Assistant"
+        assert meta["platform"] == "Linux"
+        assert any(b["brand"] == "Google Chrome" for b in meta["brands"])
+
+    asyncio.run(_run())
+
+
+def test_ws_parsers_uses_timeline_transactions_topic():
+    """Trade Republic WebSocket topic map must subscribe to timelineTransactions."""
+    from core.ws_parsers import CAT_TYPE_MAP
+
+    assert CAT_TYPE_MAP["timeline"] == "timelineTransactions"

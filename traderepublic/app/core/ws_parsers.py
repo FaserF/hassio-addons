@@ -13,7 +13,7 @@ CAT_TYPE_MAP = {
     "cash": "cash",
     "savings": "savingsPlans",
     "card": "card",
-    "timeline": "timeline",
+    "timeline": "timelineTransactions",
 }
 DATA_REFRESH_INTERVAL = 300
 RECONNECT_DELAY_MIN = 5.0

@@ -19,7 +19,15 @@ from browser_auth_flow import (
 )
 from core.auth import AuthHelper
 from core.cdp import CDPClient
-from core.constants import CDP_PORT, DATA_DIR, KEEP_ALIVE_INTERVAL
+from core.constants import (
+    CDP_PORT,
+    CHROME_FULL_VERSION,
+    CHROME_MAJOR_VERSION,
+    DATA_DIR,
+    KEEP_ALIVE_INTERVAL,
+    TR_DEVICE_MODEL,
+    USER_AGENT,
+)
 from core.session_manager import SessionManager
 from core.verifier import verify_tr_token
 from core.ws_keeper import TRWebSocketKeeper
@@ -92,9 +100,36 @@ class TradeRepublicBrowserService:
         return build_chromium_cmd(start_url)
 
     async def _init_cdp_session(self) -> None:
-        """Enable required CDP domains and anti-automation shim on the active target."""
+        """Enable required CDP domains, consistent Chrome UA metadata, and anti-automation shim."""
         await self.cdp.send_cmd("Page.enable")
         await self.cdp.send_cmd("Network.enable")
+        await self.cdp.send_cmd(
+            "Emulation.setUserAgentOverride",
+            {
+                "userAgent": USER_AGENT,
+                "acceptLanguage": "de-DE,de;q=0.9,en;q=0.8",
+                "platform": "Linux x86_64",
+                "userAgentMetadata": {
+                    "brands": [
+                        {"brand": "Chromium", "version": CHROME_MAJOR_VERSION},
+                        {"brand": "Google Chrome", "version": CHROME_MAJOR_VERSION},
+                        {"brand": "Not.A/Brand", "version": "99"},
+                    ],
+                    "fullVersionList": [
+                        {"brand": "Chromium", "version": CHROME_FULL_VERSION},
+                        {"brand": "Google Chrome", "version": CHROME_FULL_VERSION},
+                        {"brand": "Not.A/Brand", "version": "99.0.0.0"},
+                    ],
+                    "fullVersion": CHROME_FULL_VERSION,
+                    "platform": "Linux",
+                    "platformVersion": "6.12.0",
+                    "architecture": "x86",
+                    "model": TR_DEVICE_MODEL,
+                    "mobile": False,
+                    "bitness": "64",
+                },
+            },
+        )
         await self.cdp.send_cmd(
             "Page.addScriptToEvaluateOnNewDocument",
             {"source": "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"},
