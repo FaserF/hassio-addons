@@ -7,9 +7,15 @@
 
 ### 🐛 Bug Fixes
 
-- **traderepublic:** Add CDP renderer liveness probe, page-target recreation, and automatic Chromium restart on hung/dead renderer processes.
-- **traderepublic:** Expose `chromium_alive` and `renderer_healthy` fields on `/api/v1/status`.
+- **traderepublic:** Add CDP renderer liveness probe and auto-recovery ([c660fbc7a](https://github.com/FaserF/hassio-addons/commit/c660fbc7a))
 
+### 📚 Documentation
+
+- **companions:** Add companion pairing manifest, sync script, matrix, and callouts ([37930d9e8](https://github.com/FaserF/hassio-addons/commit/37930d9e8))
+
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([452e8c6b6](https://github.com/FaserF/hassio-addons/commit/452e8c6b6))
 ## 3.3.3 (2026-12-28)
 
 > [!CAUTION]
