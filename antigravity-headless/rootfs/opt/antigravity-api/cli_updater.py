@@ -185,7 +185,9 @@ def _reapply_free_antigravity_patch(target: Path) -> None:
     env = os.environ.copy()
     env["AGY_BIN"] = str(target)
     try:
-        proc = subprocess.run([str(helper), "--ensure-patch"], env=env, capture_output=True, text=True, timeout=90, check=False)
+        proc = subprocess.run(
+            [str(helper), "--ensure-patch"], env=env, capture_output=True, text=True, timeout=90, check=False
+        )
         if proc.returncode != 0:
             logger.warning(
                 "free-antigravity patch re-apply exited %s: %s",

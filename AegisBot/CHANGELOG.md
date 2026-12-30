@@ -15,6 +15,7 @@
 ### 🔧 Maintenance
 
 - **version:** Downgrade manual bump before automated release ([a9d77a2da](https://github.com/FaserF/hassio-addons/commit/a9d77a2da))
+
 ## 0.8.3 (2026-12-26)
 
 ### 🐛 Bug Fixes
