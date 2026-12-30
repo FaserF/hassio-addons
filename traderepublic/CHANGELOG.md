@@ -7,9 +7,11 @@
 
 ### 🐛 Bug Fixes
 
-- **traderepublic:** Set matching Linux Chrome `Emulation.setUserAgentOverride` metadata (device model `Home Assistant`, browser `Google Chrome`) so login confirmations do not appear as `Unknown device`.
-- **traderepublic:** Switch WebSocket subscription topic from deprecated `timeline` to `timelineTransactions` so recent transactions load again.
+- **traderepublic:** Set Chrome/Home Assistant UA metadata and switch timeline to timelineTransactions ([4b09dc5e0](https://github.com/FaserF/hassio-addons/commit/4b09dc5e0))
 
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([911bb3872](https://github.com/FaserF/hassio-addons/commit/911bb3872))
 ## 3.3.5 (2026-12-30)
 
 > [!CAUTION]
