@@ -7,8 +7,11 @@
 
 ### 🐛 Bug Fixes
 
-- **traderepublic:** Add 300s cooldown on automatic Chromium restarts for unresponsive renderers and increase CDP startup/liveness timeouts (45s / 5s) to prevent restart loops on heavily loaded hosts.
+- **traderepublic:** Add 300s Chromium restart cooldown and widen CDP timeouts ([ca9555280](https://github.com/FaserF/hassio-addons/commit/ca9555280))
 
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([5fe902876](https://github.com/FaserF/hassio-addons/commit/5fe902876))
 ## 3.3.4 (2026-12-30)
 
 > [!CAUTION]
