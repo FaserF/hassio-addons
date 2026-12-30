@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2026-12-30T20:53:57.167162",
+  "timestamp": "2026-12-30T21:57:48.404620",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -683,7 +683,7 @@
     },
     "cevlon": {
       "name": "Cevlon",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "description": "Unified Cevlon Hub (Web PWA, Telegram Mini App, Media Hub, Ingress :8198) and optional Wayland HDMI TV OS launcher (Companion :8765).",
       "arch": ["amd64"],
       "image": "ghcr.io/faserf/hassio-addons-cevlon-{arch}",
@@ -1049,7 +1049,7 @@
     },
     "traderepublic": {
       "name": "Trade Republic Session Keeper (Finance Hub Companion)",
-      "version": "3.3.7",
+      "version": "3.3.8",
       "description": "Active 24/7 Trade Republic WebSocket & token keeper companion for FaserF/ha-finance-hub",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-traderepublic-{arch}",
