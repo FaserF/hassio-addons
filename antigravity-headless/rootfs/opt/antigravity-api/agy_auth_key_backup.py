@@ -80,7 +80,7 @@ def _infisical_request(
     except urllib.error.HTTPError as exc:
         return exc.code, None
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
-        logger.debug("Infisical request failed (%s %s): %s", method, url, exc)
+        logger.debug("Infisical request failed (%s %s): %s", method, urllib.parse.urlsplit(url).path, type(exc).__name__)
         return 0, None
 
 

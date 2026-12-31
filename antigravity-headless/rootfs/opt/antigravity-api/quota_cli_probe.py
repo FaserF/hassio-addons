@@ -14,7 +14,19 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from token_inspector import inspect_token_health
+from token_inspector import inspect_token_health, mask_email
+
+
+def _write_private_json(path: Path, data: dict[str, Any]) -> None:
+    """Write sensitive OAuth JSON with restrictive 0o600 permissions from creation on POSIX."""
+    payload = json.dumps(data)
+    if os.name != "nt":
+        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(path, flags, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(payload)
+    else:
+        path.write_text(payload, encoding="utf-8")
 
 logger = logging.getLogger("antigravity.quota_cli_probe")
 
@@ -63,8 +75,7 @@ def refresh_local_token_file(
             cli_dir = Path(tmp_home) / ".gemini" / "antigravity-cli"
             cli_dir.mkdir(parents=True, exist_ok=True)
             oauth_dst = cli_dir / "antigravity-oauth-token"
-            oauth_dst.write_text(json.dumps(oauth_data), encoding="utf-8")
-            os.chmod(oauth_dst, 0o600)
+            _write_private_json(oauth_dst, oauth_data)
             subprocess.run(
                 [agy_bin, "models"],
                 env={**os.environ, "HOME": tmp_home},
@@ -80,10 +91,10 @@ def refresh_local_token_file(
                 write_atomic(accounts_dir / f"{email}.json", refreshed)
                 if is_active:
                     write_atomic(oauth_file, refreshed)
-                logger.info("Refreshed OAuth token locally for %s", email)
+                logger.info("Refreshed OAuth token locally for %s", mask_email(email))
                 return refreshed
     except Exception as exc:
-        logger.debug("Local token refresh skipped for %s: %s", email, exc)
+        logger.debug("Local token refresh skipped for %s (%s)", mask_email(email), type(exc).__name__)
     return oauth_data
 
 
@@ -103,8 +114,7 @@ def run_agy_usage_json(
             cli_dir = Path(tmp_home) / ".gemini" / "antigravity-cli"
             cli_dir.mkdir(parents=True, exist_ok=True)
             oauth_dst = cli_dir / "antigravity-oauth-token"
-            oauth_dst.write_text(json.dumps(oauth_data), encoding="utf-8")
-            os.chmod(oauth_dst, 0o600)
+            _write_private_json(oauth_dst, oauth_data)
             proc = subprocess.run(
                 [agy_bin, "usage", "--json"],
                 env={**os.environ, "HOME": tmp_home},

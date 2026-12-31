@@ -109,9 +109,18 @@ def _save_state(state: dict[str, Any]) -> None:
     _LAST_STATE.update(state)
     try:
         STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-        STATE_FILE.write_text(json.dumps(state, indent=2, sort_keys=True), encoding="utf-8")
+        payload = json.dumps(state, indent=2, sort_keys=True)
+        if os.name != "nt":
+            tmp = STATE_FILE.with_name(f"{STATE_FILE.name}.{os.getpid()}.tmp")
+            flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+            fd = os.open(tmp, flags, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.write(payload)
+            os.replace(tmp, STATE_FILE)
+        else:
+            STATE_FILE.write_text(payload, encoding="utf-8")
     except OSError as exc:
-        log.debug("Could not persist sync state to %s: %s", STATE_FILE, exc)
+        log.debug("Could not persist sync state (%s)", type(exc).__name__)
 
 
 def get_fleet_github_sync_status() -> dict[str, Any]:
