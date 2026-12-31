@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 API_DIR = Path(__file__).resolve().parent
 BIN_DIR = API_DIR.parents[1] / "usr" / "local" / "bin"
@@ -71,7 +72,7 @@ def test_peer_collision_detects_idle_busy_claims_and_family() -> None:
     assert "claimed@x" in get_active_claims(exclude_node="dell")
     assert "ha_claimed@x" in get_active_claims(exclude_node="dell")
 
-    quotas = {
+    quotas: dict[str, dict[str, Any]] = {
         "busy@x": {"gemini_rem": 0.9, "gemini_weekly_rem": 0.9, "tos_healthy": True, "family_group": "fam1"},
         "sib@x": {"gemini_rem": 0.9, "gemini_weekly_rem": 0.9, "tos_healthy": True, "family_group": "fam1"},
         "free@x": {"gemini_rem": 0.9, "gemini_weekly_rem": 0.9, "tos_healthy": True},
