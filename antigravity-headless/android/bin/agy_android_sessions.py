@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import shutil
 import sqlite3
@@ -16,6 +17,7 @@ from agy_android_store import cli_data_dir, read_json_file, state_dir, write_jso
 
 _SAFE_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 _RUNNING_STALE_SEC = 900.0
+_LOGGER = logging.getLogger(__name__)
 
 
 def _annotations_path() -> Path:
@@ -354,13 +356,46 @@ def _prune_session_ids(ids: list[str]) -> list[str]:
     annotations = _load_annotations()
     changed = False
     pruned: list[str] = []
+    data_dir = cli_data_dir()
+    convs_dir = data_dir / "conversations"
+    ann_dir = data_dir / "annotations"
+    db_path = _summary_db_path()
     for sid in ids:
+        if not _valid_session_id(sid):
+            continue
+        removed_any = False
         conv_dir = _brain_dir() / sid
         if conv_dir.is_dir():
             shutil.rmtree(conv_dir, ignore_errors=True)
-            pruned.append(sid)
+            removed_any = True
+        for suffix in (".db", ".db-wal", ".db-shm"):
+            db_file = convs_dir / f"{sid}{suffix}"
+            if db_file.is_file():
+                db_file.unlink(missing_ok=True)
+                removed_any = True
+        pbtxt = ann_dir / f"{sid}.pbtxt"
+        if pbtxt.is_file():
+            pbtxt.unlink(missing_ok=True)
+            removed_any = True
         if annotations.pop(sid, None) is not None:
             changed = True
+            removed_any = True
+        if removed_any:
+            pruned.append(sid)
+    if pruned and db_path.is_file():
+        try:
+            conn = sqlite3.connect(str(db_path), timeout=3.0)
+            try:
+                placeholders = ",".join("?" for _ in pruned)
+                conn.execute(
+                    f"DELETE FROM conversation_summaries WHERE conversation_id IN ({placeholders})",  # noqa: S608
+                    pruned,
+                )
+                conn.commit()
+            finally:
+                conn.close()
+        except sqlite3.Error as exc:
+            _LOGGER.warning("Failed to delete pruned rows from conversation_summaries: %s", exc)
     if changed:
         _save_annotations(annotations)
     return pruned
@@ -449,7 +484,7 @@ def handle_sessions_delete(path: str, query: dict[str, list[str]]) -> tuple[int,
         if db_row and db_row.get("is_running"):
             return 409, {"ok": False, "error": "session_running", "session_id": sid}
         conv_dir = _brain_dir() / sid
-        if not conv_dir.is_dir():
+        if not conv_dir.is_dir() and db_row is None:
             return 404, {"ok": False, "error": "session_not_found", "session_id": sid}
         _prune_session_ids([sid])
         return 200, {"ok": True, "session_id": sid, "backend": "cli"}

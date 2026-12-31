@@ -394,3 +394,24 @@ def test_db_summaries_transcript_and_running_delete_guard(api_server: tuple[str,
 
     code, data = _req(base, "POST", "/api/sessions/cleanup", {"dry_run": True, "older_than_days": 7})
     assert code == 200 and "run-1" not in data["candidates"]
+
+    # Prune db-only session removes .db*, .pbtxt, and conversation_summaries row
+    convs_dir = cli_dir / "conversations"
+    ann_dir = cli_dir / "annotations"
+    convs_dir.mkdir(parents=True, exist_ok=True)
+    ann_dir.mkdir(parents=True, exist_ok=True)
+    for ext in (".db", ".db-wal", ".db-shm"):
+        (convs_dir / f"db-only{ext}").write_bytes(b"stub")
+    (ann_dir / "db-only.pbtxt").write_text("title: db-only\n", encoding="utf-8")
+    code, data = _req(base, "DELETE", "/api/sessions/db-only")
+    assert code == 200 and data["ok"] is True
+    for ext in (".db", ".db-wal", ".db-shm"):
+        assert not (convs_dir / f"db-only{ext}").exists()
+    assert not (ann_dir / "db-only.pbtxt").exists()
+    check_conn = sqlite3.connect(str(db_path))
+    row_count = check_conn.execute(
+        "SELECT COUNT(*) FROM conversation_summaries WHERE conversation_id = ?",
+        ("db-only",),
+    ).fetchone()[0]
+    check_conn.close()
+    assert row_count == 0
