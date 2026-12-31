@@ -54,10 +54,21 @@ test('webhook gives up cleanly after maxRetries without throwing', async () => {
 test('isSharpSupported rejects x86-64 CPUs lacking sse4_2 and honors DISABLE_SHARP', () => {
   const atomCpu = 'processor\t: 0\nflags\t\t: fpu vme de pse tsc msr sse sse2 ssse3\n';
   const modernCpu = 'processor\t: 0\nflags\t\t: fpu vme sse sse2 sse4_1 sse4_2 avx2\n';
-  assert.equal(isSharpSupported({ arch: 'x64', platform: 'linux', env: {}, cpuInfo: atomCpu }), false);
-  assert.equal(isSharpSupported({ arch: 'x64', platform: 'linux', env: {}, cpuInfo: modernCpu }), true);
   assert.equal(
-    isSharpSupported({ arch: 'x64', platform: 'linux', env: { DISABLE_SHARP: '1' }, cpuInfo: modernCpu }),
+    isSharpSupported({ arch: 'x64', platform: 'linux', env: {}, cpuInfo: atomCpu }),
+    false
+  );
+  assert.equal(
+    isSharpSupported({ arch: 'x64', platform: 'linux', env: {}, cpuInfo: modernCpu }),
+    true
+  );
+  assert.equal(
+    isSharpSupported({
+      arch: 'x64',
+      platform: 'linux',
+      env: { DISABLE_SHARP: '1' },
+      cpuInfo: modernCpu,
+    }),
     false
   );
 });

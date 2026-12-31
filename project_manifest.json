@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-31T22:06:58.353878",
+  "timestamp": "2026-12-31T22:32:46.584970",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -842,6 +842,7 @@
       "test-telegram-bridge.js",
       "test-ui-render.js",
       "test-version-channel.js",
+      "test-webhook-cpu-participants.js",
       "validate-ui-scope.js"
     ],
     "whatsapp/app/tests/moderation": [
@@ -975,6 +976,7 @@
     ],
     "whatsapp/app/src/whatsapp/startup": ["missedMessages.js"],
     "whatsapp/app/src/utils": [
+      "cpuGuard.js",
       "format.js",
       "freeTranslator.js",
       "gatewayTranslator.js",
@@ -1287,6 +1289,7 @@
     "antigravity-headless/rootfs/usr/lib/bashio": ["banner.sh", "faserf_github_api.sh"],
     "antigravity-headless/rootfs/usr/share/ttyd": ["link-fix.js"],
     "antigravity-headless/rootfs/usr/local/lib": ["bashio-shim.sh"],
+    "antigravity-headless/rootfs/usr/local/lib/agy": ["log.sh"],
     "antigravity-headless/rootfs/usr/local/bin": [
       "agy_generate_api.py",
       "agy_quota_probe.py",
@@ -1346,6 +1349,7 @@
       "scrum_db.py",
       "scrum_github_mapping.py",
       "scrum_github_projects.py",
+      "scrum_github_settings.py",
       "scrum_jules.py",
       "scrum_orchestrator.py",
       "scrum_paseo.py",

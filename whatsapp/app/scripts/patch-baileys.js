@@ -72,10 +72,7 @@ if (fs.existsSync(messagesUtilFile)) {
 const mediaImageFile = path.join(BAILEYS_DIR, 'lib/Utils/media-image.js');
 if (fs.existsSync(mediaImageFile)) {
   let content = fs.readFileSync(mediaImageFile, 'utf8');
-  if (
-    content.includes("import('sharp')") &&
-    !content.includes('/* sharp-cpu-guard-patched */')
-  ) {
+  if (content.includes("import('sharp')") && !content.includes('/* sharp-cpu-guard-patched */')) {
     content = content.replace(
       "import('sharp')",
       "/* sharp-cpu-guard-patched */ (globalThis.__waAllowSharp === false ? Promise.reject(new Error('sharp disabled on this CPU')) : import('sharp'))"

@@ -15,9 +15,7 @@ export function isSharpSupported({
   if (platform !== 'linux' || arch !== 'x64') return true;
   try {
     const info = cpuInfo ?? fs.readFileSync('/proc/cpuinfo', 'utf-8');
-    const flagsLine = info
-      .split('\n')
-      .find((line) => /^flags\s*:/.test(line));
+    const flagsLine = info.split('\n').find((line) => /^flags\s*:/.test(line));
     if (!flagsLine) return true;
     const flags = new Set(flagsLine.split(':')[1].trim().split(/\s+/));
     return flags.has('sse4_2');
