@@ -86,4 +86,22 @@ if (fs.existsSync(mediaImageFile)) {
   }
 }
 
+// 4. Gracefully return an empty thumbnail when no image library is available
+const messagesMediaFile = path.join(BAILEYS_DIR, 'lib/Utils/messages-media.js');
+if (fs.existsSync(messagesMediaFile)) {
+  let content = fs.readFileSync(messagesMediaFile, 'utf8');
+  if (
+    content.includes('const lib = await getImageProcessingLibrary();') &&
+    !content.includes('/* extract-thumb-fallback-patched */')
+  ) {
+    content = content.replace(
+      'const lib = await getImageProcessingLibrary();',
+      '/* extract-thumb-fallback-patched */\n    let lib;\n    try { lib = await getImageProcessingLibrary(); } catch { return { buffer: Buffer.alloc(0), original: {} }; }'
+    );
+    fs.writeFileSync(messagesMediaFile, content, 'utf8');
+    console.log('Patched Utils/messages-media.js (empty thumbnail fallback when sharp disabled)');
+    patchedCount++;
+  }
+}
+
 console.log(`🎉 Baileys patch check complete (${patchedCount} patched).`);

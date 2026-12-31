@@ -60,6 +60,7 @@ const requiredMarkers = [
   ],
   ['lib/Socket/messages-send.js', '/* dedup-usync-devices-patched */'],
   ['lib/Utils/media-image.js', '/* sharp-cpu-guard-patched */'],
+  ['lib/Utils/messages-media.js', '/* extract-thumb-fallback-patched */'],
   ['lib/Socket/messages-recv.js', 'handleStatus'],
   ['lib/Socket/messages-recv.js', "ws.on('CB:status'"],
 ];
