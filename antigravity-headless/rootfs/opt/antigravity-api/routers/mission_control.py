@@ -10,6 +10,8 @@ from typing import Any
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
+from routers.runtime_paths import safe_workspace_dir
+
 router = APIRouter(tags=["mission-control"])
 
 
@@ -25,9 +27,9 @@ def _load_suite_module(mod_name: str) -> Any | None:
 
 
 def _resolve_cwd(cwd: str) -> str:
-    candidate = cwd.strip() or os.environ.get("AGY_WORK_DIR", "/homeassistant")
-    p = Path(candidate)
-    return str(p) if p.is_dir() else os.getcwd()
+    default_cwd = os.environ.get("AGY_WORK_DIR", "/homeassistant")
+    resolved = safe_workspace_dir((cwd or "").strip(), default_cwd)
+    return resolved if resolved is not None else os.getcwd()
 
 
 @router.get("/api/mission-control")

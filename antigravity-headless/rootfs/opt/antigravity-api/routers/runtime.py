@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-from pathlib import Path
 from typing import Any
 
 from artifacts import resolve_artifact_image
@@ -15,6 +14,8 @@ from git_ops import git_diff, git_discard, git_stage, git_status
 from prompt_runner import execute_node_prompt
 from runtime_api import handle_runtime_delete, handle_runtime_get, handle_runtime_post
 
+from routers.runtime_paths import resolve_brain_artifact_path
+from routers.runtime_paths import safe_workspace_cwd as _safe_workspace_cwd
 from routers.runtime_ws import (
     _DESTRUCTIVE_KEYWORDS,
     _build_state_sync_payload,
@@ -91,24 +92,6 @@ async def api_git_status(request: Request) -> dict[str, Any]:
     return await git_status(cwd)
 
 
-def _safe_workspace_cwd(raw_cwd: str, default_cwd: str) -> Path:
-    """Resolve a user-supplied workspace cwd and keep it inside allowed roots."""
-    roots = [str(Path.home()), "/tmp", "/var/tmp"]
-    if default_cwd and default_cwd.strip():
-        roots.append(default_cwd.strip())
-    if agy_ws := os.environ.get("AGY_WORKSPACE_ROOT", "").strip():
-        roots.append(agy_ws)
-    candidate = Path(raw_cwd or default_cwd).expanduser()
-    if not candidate.is_absolute():
-        candidate = Path(default_cwd) / candidate
-    candidate_resolved = candidate.resolve()
-    for root_raw in roots:
-        root_resolved = Path(root_raw).resolve()
-        if candidate_resolved == root_resolved or candidate_resolved.is_relative_to(root_resolved):
-            return candidate_resolved
-    raise ValueError("Path outside workspace")
-
-
 @router.get("/api/git/diff")
 async def api_git_diff(request: Request) -> dict[str, Any]:
     cwd = _safe_workspace_cwd(str(request.query_params.get("cwd") or ""), str(request.app.state.acp_client.cwd))
@@ -139,13 +122,9 @@ async def api_artifact_file(path: str = "", session_id: str = "") -> Response:
         except (ValueError, FileNotFoundError):
             return JSONResponse({"ok": False, "error": "not_found"}, status_code=404)
     else:
-        brain_root = (Path.home() / ".gemini" / "antigravity-cli" / "brain").resolve()
-        candidate = Path(path)
-        if candidate.is_symlink():
-            return JSONResponse({"ok": False, "error": "not_found"}, status_code=404)
-        resolved = candidate.resolve()
-        if not resolved.is_relative_to(brain_root):
-            return JSONResponse({"ok": False, "error": "forbidden"}, status_code=403)
+        resolved, status_code, err = resolve_brain_artifact_path(path)
+        if resolved is None:
+            return JSONResponse({"ok": False, "error": err}, status_code=status_code)
     if not resolved.is_file():
         return JSONResponse({"ok": False, "error": "not_found"}, status_code=404)
     return FileResponse(resolved)

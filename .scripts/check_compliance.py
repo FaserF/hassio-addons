@@ -1,8 +1,19 @@
 import os
 import re
 import sys
+from urllib.parse import urlparse
 
 import yaml
+
+_URL_RE = re.compile(r"https?://[^\s'\"`<>()]+")
+
+
+def _uses_github_api_url(text: str) -> bool:
+    for match in _URL_RE.finditer(text):
+        host = (urlparse(match.group(0)).hostname or "").lower()
+        if host == "api.github.com":
+            return True
+    return False
 
 
 def check_addon(addon_path):
@@ -160,7 +171,7 @@ def check_addon(addon_path):
                     try:
                         if os.path.getsize(fp) <= 512_000:
                             with open(fp, encoding="utf-8", errors="ignore") as fh:
-                                if "api.github.com" in fh.read():
+                                if _uses_github_api_url(fh.read()):
                                     uses_gh = True
                                     break
                     except OSError:
