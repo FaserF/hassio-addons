@@ -4,7 +4,7 @@ set -euo pipefail
 # Install or update devxdh/tokrim (tkr) from the newest GitHub release
 # that actually ships prebuilt SHA-256-verified assets for this architecture.
 # renovate: datasource=github-releases depName=devxdh/tokrim
-TOKRIM_PINNED_VERSION="${TOKRIM_PINNED_VERSION:-1.14.1}"
+TOKRIM_PINNED_VERSION="${TOKRIM_PINNED_VERSION:-1.35.0}"
 TOKRIM_REPO="devxdh/tokrim"
 INSTALL_DIR="${TOKRIM_INSTALL_DIR:-/usr/local/bin}"
 BIN_PATH="${INSTALL_DIR}/tkr"
