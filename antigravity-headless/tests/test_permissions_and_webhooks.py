@@ -6,6 +6,7 @@ import asyncio
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -109,7 +110,7 @@ def test_api_permissions_list_and_respond() -> None:
     )
     app_state = SimpleNamespace(acp_client=acp, recovery_engine=None)
     req_get = SimpleNamespace(app=SimpleNamespace(state=app_state))
-    resp = asyncio.run(api_list_permissions(req_get))
+    resp = asyncio.run(api_list_permissions(cast(Any, req_get)))
     assert resp.status_code == 200
     assert b"req-1" in resp.body
 
@@ -123,7 +124,60 @@ def test_api_permissions_list_and_respond() -> None:
     )
 
     with patch("account_events.list_account_events", return_value=[]):
-        fields = _collect_supervisor_fields(req_get)
+        fields = _collect_supervisor_fields(cast(Any, req_get))
     assert fields["waiting_for_user"] is True
     assert fields["pending_permissions_count"] == 1
     assert fields["waiting_session_ids"] == ["s1"]
+
+
+def test_api_permissions_ha_decision_and_reply_contract() -> None:
+    acp = SimpleNamespace(
+        list_pending_permissions=lambda: [
+            {
+                "request_id": "req-2",
+                "session_id": "s1",
+                "title": "Allow write",
+                "options": [{"optionId": "reject_once", "kind": "reject_once"}, {"optionId": "allow_always", "kind": "allow_always"}],
+            }
+        ],
+        _awaiting_input_sessions={"s2-full-id"},
+        respond_permission=AsyncMock(return_value=True),
+    )
+    app_state = SimpleNamespace(acp_client=acp, recovery_engine=None)
+
+    req_allow = MagicMock()
+    req_allow.app.state = app_state
+    req_allow.json = AsyncMock(return_value={"decision": "allow"})
+    assert asyncio.run(api_respond_permission(req_allow, "req-2")).status_code == 200
+    acp.respond_permission.assert_awaited_with("req-2", option_id="allow_always", cancelled=False, resolved_by="api")
+
+    req_deny = MagicMock()
+    req_deny.app.state = app_state
+    req_deny.json = AsyncMock(return_value={"decision": "deny"})
+    assert asyncio.run(api_respond_permission(req_deny, "req-2")).status_code == 200
+    acp.respond_permission.assert_awaited_with("req-2", option_id=None, cancelled=True, resolved_by="api")
+
+    acp.respond_permission = AsyncMock(return_value=False)
+    req_reply = MagicMock()
+    req_reply.app.state = app_state
+    req_reply.json = AsyncMock(return_value={"decision": "reply", "answer": "yes continue"})
+    with patch("routers.runtime.execute_node_prompt", AsyncMock(return_value=(200, {"ok": True}))) as mock_exec:
+        resp = asyncio.run(api_respond_permission(req_reply, "ask_s2-full"))
+    assert resp.status_code == 200
+    mock_exec.assert_awaited_once_with(app_state, {"prompt": "yes continue", "session_id": "s2-full-id"})
+    assert "s2-full-id" not in acp._awaiting_input_sessions
+
+
+def test_auth_internal_peer_allowlist_covers_ha_routes() -> None:
+    import sys
+    from pathlib import Path
+
+    api_dir = str(Path(__file__).resolve().parents[1] / "rootfs" / "opt" / "antigravity-api")
+    if api_dir not in sys.path:
+        sys.path.insert(0, api_dir)
+    import auth
+
+    for p in ("/api/permissions", "/permissions", "/api/providers/status", "/api/usage/accounts/overview", "/api/accounts/tiers", "/api/accounts/tos/recheck", "/api/recovery/action", "/api/capabilities"):
+        assert p in auth._INTERNAL_PEER_PATHS, f"Missing internal peer path: {p}"
+    for pfx in ("/api/fleet-ops/", "/api/permissions/", "/api/mission-control", "/api/logs"):
+        assert pfx in auth._INTERNAL_PEER_PREFIXES, f"Missing internal peer prefix: {pfx}"
