@@ -32,6 +32,7 @@ profile dbf flags=(attach_disconnected,mediate_deleted) {
   /app/** rwkix,
   /data/** rwk,
   /config/** rwk,
+  /homeassistant/** rwk,
   /run/** mrwkl,
   /tmp/** mrwkl,
   /var/** mrwkl,

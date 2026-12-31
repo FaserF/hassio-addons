@@ -117,7 +117,8 @@ install_integration() {
 
     if [ -d "/tmp/ha-db_infoscreen_install/custom_components/${INTEGRATION_SLUG}" ]; then
         # Stage into a temp directory for atomic swap
-        STAGING_DIR=$(mktemp -d "${HA_CONFIG_ROOT}/custom_components/.${INTEGRATION_SLUG}.XXXXXX")
+        mkdir -p "${HA_CONFIG_ROOT}/custom_components"
+        STAGING_DIR=$(mktemp -d -p "${HA_CONFIG_ROOT}/custom_components" ".${INTEGRATION_SLUG}.XXXXXX")
         cp -rf "/tmp/ha-db_infoscreen_install/custom_components/${INTEGRATION_SLUG}/." "${STAGING_DIR}/"
 
         if [ $? -ne 0 ] || [ ! -f "${STAGING_DIR}/manifest.json" ]; then
@@ -133,7 +134,6 @@ install_integration() {
             rm -rf "$INTEGRATION_DIR"
         fi
 
-        mkdir -p "${HA_CONFIG_ROOT}/custom_components"
         mv "${STAGING_DIR}" "${INTEGRATION_DIR}"
 
         if [ -d "$INTEGRATION_DIR" ]; then

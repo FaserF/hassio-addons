@@ -58,3 +58,29 @@ def test_dbf_patch_ingress_guards() -> None:
             check=False,
         )
         assert proc.returncode == 0, proc.stderr
+
+
+def test_dbf_apparmor_allows_homeassistant_config() -> None:
+    """DBF AppArmor profile must allow access to mapped /homeassistant config dir."""
+    content = (REPO_ROOT / "dbf" / "apparmor.txt").read_text(encoding="utf-8")
+    assert "/homeassistant/** rwk," in content
+
+
+def test_dbf_integration_manager_creates_custom_components_before_mktemp() -> None:
+    """DBF integration manager must create custom_components before calling mktemp -d."""
+    script_path = REPO_ROOT / "dbf" / "rootfs" / "usr" / "bin" / "dbf-integration-manager"
+    content = script_path.read_text(encoding="utf-8")
+    mkdir_idx = content.find('mkdir -p "${HA_CONFIG_ROOT}/custom_components"')
+    mktemp_idx = content.find("mktemp -d")
+    assert mkdir_idx != -1, "Expected mkdir -p for custom_components directory"
+    assert mktemp_idx != -1, "Expected mktemp -d staging directory creation"
+    assert mkdir_idx < mktemp_idx, "custom_components directory must be created before mktemp -d"
+    bash = shutil.which("bash")
+    if bash:
+        proc = subprocess.run(
+            [bash, "-n", str(script_path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert proc.returncode == 0, proc.stderr
