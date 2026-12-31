@@ -13,12 +13,12 @@
     "@faserf/pwa-core": "^12.7.4",
     "@faserf/tokens": "^12.7.4",
     "@faserf/ui-core": "^12.7.4",
-    "lucide-react": "^1.0.0",
-    "motion": "^12.0.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
     "@faserf/update-client": "^12.7.4",
-    "lit": "^3.3.0"
+    "framer-motion": "^12.43.0",
+    "lit": "^3.3.0",
+    "lucide-react": "^1.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
