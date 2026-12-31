@@ -15,6 +15,7 @@ import base64
 import hashlib
 import io
 import json
+import logging
 import tarfile
 import textwrap
 from pathlib import Path
@@ -24,7 +25,7 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ADDON_DIR = REPO_ROOT / "antigravity-headless"
-SHARED_BASE_DIR = REPO_ROOT / ".shared" / "ha_addon_base"
+SHARED_BASE_DIR = ADDON_DIR / "ha_addon_base"
 ADDON_UI_DIR = REPO_ROOT / ".shared" / "addon_ui"
 ANDROID_DIR = ADDON_DIR / "android"
 TEMPLATE_PATH = ANDROID_DIR / "agy-headless-android.template.sh"
@@ -68,8 +69,8 @@ def extract_faserf_ansi_tokens(tokens_path: Path, meta_path: Path) -> str:
                     val = dark.get(key) or dark.get(f"--faserf-{key}") or dark.get(f"color-{key}")
                     if isinstance(val, str) and val.strip().startswith("#"):
                         palette[key] = val.strip()
-        except (OSError, ValueError):
-            pass
+        except (OSError, ValueError) as exc:
+            logging.getLogger(__name__).debug("Ignoring unreadable tokens file %s: %s", tokens_path, exc)
 
     meta_ver = "5.0.0"
     if meta_path.is_file():
@@ -77,16 +78,16 @@ def extract_faserf_ansi_tokens(tokens_path: Path, meta_path: Path) -> str:
             meta = json.loads(meta_path.read_text(encoding="utf-8"))
             if isinstance(meta, dict) and meta.get("version"):
                 meta_ver = str(meta["version"])
-        except (OSError, ValueError):
-            pass
+        except (OSError, ValueError) as exc:
+            logging.getLogger(__name__).debug("Ignoring unreadable meta file %s: %s", meta_path, exc)
 
-    lines = [f'FASERF_TOKEN_VERSION="{meta_ver}"']
+    lines = [f'export FASERF_TOKEN_VERSION="{meta_ver}"']
     for key, hx in palette.items():
         rgb = _hex_to_rgb(hx)
         if rgb:
             r, g, b = rgb
-            lines.append(f'FASERF_HEX_{key.upper()}="{hx}"')
-            lines.append(f'FASERF_RGB_{key.upper()}="{r};{g};{b}"')
+            lines.append(f'export FASERF_HEX_{key.upper()}="{hx}"')
+            lines.append(f'export FASERF_RGB_{key.upper()}="{r};{g};{b}"')
     return "\n".join(lines)
 
 
@@ -103,7 +104,7 @@ def build_env_mapping_lines(cfg: dict[str, Any]) -> str:
     for key in sorted(options):
         env_key = f"AGY_OPT_{key.upper()}"
         lines.append(f'  "{key}:{env_key}"')
-    return "AGY_OPTION_KEYS=(\n" + "\n".join(lines) + "\n)"
+    return "AGY_OPTION_KEYS=(\n" + "\n".join(lines) + "\n)\n: \"${#AGY_OPTION_KEYS[@]}\""
 
 
 def build_payload_tar_gz(cfg: dict[str, Any]) -> bytes:
@@ -141,10 +142,21 @@ def build_payload_tar_gz(cfg: dict[str, Any]) -> bytes:
         _add_tree(ADDON_DIR / "rootfs" / "usr" / "local" / "lib", "lib")
         _add_tree(ANDROID_DIR / "bin", "bin")
         _add_tree(ANDROID_DIR / "systemd", "systemd")
-        for script_name in ("cluster_sync.py", "agy_quota_probe.py", "agy_watchdog.py", "quotanap-hook"):
+        for script_name in (
+            "cluster_sync.py",
+            "cluster_accounts_sync.py",
+            "cluster_claims.py",
+            "cluster_policy.py",
+            "cluster_sync_daemon.py",
+            "agy_quota_probe.py",
+            "agy_watchdog.py",
+            "quotanap-hook",
+        ):
             src = ADDON_DIR / "rootfs" / "usr" / "local" / "bin" / script_name
             if src.is_file():
                 _add_bytes(f"bin/{script_name}", src.read_bytes(), mode=0o755)
+        _add_tree(ADDON_DIR / "rootfs" / "usr" / "local" / "bin" / "_agy_quota_probe", "bin/_agy_quota_probe")
+        _add_tree(ADDON_DIR / "rootfs" / "opt" / "antigravity-api" / "faserf_update", "bin/faserf_update")
         for os_upd_src in sorted((ADDON_DIR / "rootfs" / "opt" / "antigravity-api").glob("os_updater*.py")):
             _add_bytes(f"bin/{os_upd_src.name}", os_upd_src.read_bytes(), mode=0o755)
 
@@ -193,8 +205,8 @@ def compile_release(output_dir: Path) -> tuple[Path, Path]:
     out_sh.write_bytes(out_bytes)
     try:
         out_sh.chmod(0o755)
-    except OSError:
-        pass
+    except OSError as exc:
+        logging.getLogger(__name__).debug("Could not chmod %s: %s", out_sh, exc)
 
     artifact_sha = hashlib.sha256(out_bytes).hexdigest()
     out_sha = output_dir / "agy-headless-android.sh.sha256"

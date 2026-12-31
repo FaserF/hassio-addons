@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hmac
 import json
+import logging
 import os
 import platform
 import shutil
@@ -60,8 +62,8 @@ def load_config_map() -> dict[str, str]:
                     continue
                 k, v = line.split("=", 1)
                 env[k.strip()] = v.strip().strip('"').strip("'")
-    except OSError:
-        pass
+    except OSError as exc:
+        logging.getLogger(__name__).debug("Could not read %s: %s", CONFIG_ENV, exc)
     env.update(os.environ)
     return env
 
@@ -82,8 +84,8 @@ def upsert_config_env(updates: dict[str, str]) -> None:
     tmp.write_text("\n".join(f'{k}="{v}"' for k, v in sorted(existing.items())) + "\n", encoding="utf-8")
     try:
         os.chmod(tmp, 0o600)
-    except OSError:
-        pass
+    except OSError as exc:
+        logging.getLogger(__name__).debug("Could not chmod %s: %s", tmp, exc)
     tmp.replace(CONFIG_ENV)
 
 
@@ -332,6 +334,15 @@ def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", po
             except ValueError:
                 return {}
 
+        def _is_authorized(self) -> bool:
+            env = load_config_map()
+            expected = str(env.get("AGY_API_TOKEN") or os.environ.get("AGY_API_TOKEN") or "").strip()
+            if not expected:
+                return True
+            auth_hdr = str(self.headers.get("Authorization") or "").strip()
+            token = auth_hdr[7:].strip() if auth_hdr.lower().startswith("bearer ") else ""
+            return bool(token) and hmac.compare_digest(token, expected)
+
         def do_GET(self) -> None:
             path = self.path.split("?", 1)[0]
             if path in ("/health", "/api/health"):
@@ -370,6 +381,9 @@ def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", po
             if path in ("/os-updates", "/api/os-updates"):
                 self._send_json({"ok": True, **load_cached_os_updates()})
                 return
+            if path.startswith("/api/") or path.startswith("/.well-known/"):
+                self._send_json({"ok": False, "error": "not_found"}, 404)
+                return
             st = build_status_payload(install_root, workspace_dir)
             html = (
                 f"<h1>Antigravity Headless (Android 17 AVF)</h1>"
@@ -382,6 +396,9 @@ def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", po
 
         def do_POST(self) -> None:
             path = self.path.split("?", 1)[0]
+            if not self._is_authorized():
+                self._send_json({"ok": False, "error": "unauthorized"}, 401)
+                return
             body = self._read_json()
             if path in ("/update-cli", "/api/update-cli"):
                 res = update_cli(auto_install=True)
