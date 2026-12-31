@@ -57,6 +57,39 @@ def _parse_reset_ts(raw_reset: Any) -> float | None:
     return None
 
 
+def _plan_tier_rank(info: dict[str, Any]) -> int:
+    """Rank tiers: Free (0) < Plus (1) < Pro Trial (2) < Pro (3) < Ultra (4)."""
+    raw = f"{info.get('plan_tier') or ''} {info.get('subscription') or ''}".strip().lower()
+    if "ultra" in raw:
+        return 4
+    if "trial" in raw:
+        return 2
+    if "pro" in raw:
+        return 3
+    if "plus" in raw:
+        return 1
+    return 0
+
+
+def _is_high_priority_node(quota_data: dict[str, Any]) -> bool:
+    """Match quota_ranking/cluster_sync: explicit env, cluster_summary, or primary node."""
+    import os
+
+    prio = os.environ.get("CLUSTER_NODE_PRIORITY", "").strip().lower()
+    if prio in {"low", "normal", "high"}:
+        return prio == "high"
+    csum = quota_data.get("cluster_summary")
+    if isinstance(csum, dict):
+        c_prio = str(csum.get("node_priority") or "").strip().lower()
+        if c_prio in {"low", "normal", "high"}:
+            return c_prio == "high"
+        if bool(csum.get("is_primary")):
+            return True
+    primary = os.environ.get("CLUSTER_PRIMARY_NODE", "").strip().lower()
+    node_id = os.environ.get("AGY_NODE", "").strip().lower()
+    return bool(primary and node_id and primary == node_id)
+
+
 def select_best_account(
     quota_data: dict[str, Any],
     *,
@@ -80,10 +113,13 @@ def select_best_account(
     earliest_reset: float | None = None
     now = time.time()
     dead_tokens = {"expired_no_refresh", "corrupt", "missing"}
-    import os
-
-    prio = os.environ.get("CLUSTER_NODE_PRIORITY", "").strip().lower()
-    is_high = prio == "high"
+    is_high = _is_high_priority_node(quota_data)
+    csum = quota_data.get("cluster_summary")
+    peer_active_set = {
+        str(p.get("active_account")).strip().lower()
+        for p in (csum.get("peers") or [] if isinstance(csum, dict) else [])
+        if isinstance(p, dict) and p.get("active_account")
+    }
 
     for em in emails:
         info = {**(summary_q.get(em) or {}), **(local_q.get(em) or {})}
@@ -103,9 +139,13 @@ def select_best_account(
         score = float(g_rem) if isinstance(g_rem, (int, float)) else 0.5
         if score <= 0.02:
             continue
-        peer_busy = 1 if (info.get("active_on_peers") or info.get("busy_on_peers")) else 0
-        is_ultra = 1 if "ultra" in str(info.get("plan_tier") or info.get("subscription") or "").lower() else 0
-        tier_pref = -is_ultra if is_high else is_ultra
+        peer_busy = (
+            1
+            if (info.get("active_on_peers") or info.get("busy_on_peers") or em.lower() in peer_active_set)
+            else 0
+        )
+        tier_rank = _plan_tier_rank(info)
+        tier_pref = -tier_rank if is_high else (1 if tier_rank >= 4 else 0)
         candidates.append((peer_busy, tier_pref, -score, em))
 
     if candidates:
