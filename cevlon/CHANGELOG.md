@@ -1,22 +1,5 @@
 # Changelog
 
-## 0.1.7 (2026-12-31)
-
-### Bug Fixes
-
-- **cevlon:** Sync `build.yaml` and `Dockerfile` to Cevlon `v0.12.0` (`ghcr.io/faserf/cevlon-hub:0.12.0`).
-- **cevlon:** Export `HUB_UPSTREAM_URL` instead of legacy `UPSTREAM_HUB_URL`.
-- **cevlon:** Align `MAX_HEAP_MB` runtime fallback to `256` matching `config.yaml`.
-
-### Features
-
-- **cevlon:** Add `enable_switchcraft`, `enable_morphe`, and `enable_nexscore` options and env exports.
-- **cevlon:** Complete `en`/`de` translation coverage across all 74 add-on options.
-
-### Documentation
-
-- **cevlon:** Document unified Hub/Ingress `:8198`, Companion `:8765`, headless mode, and HDMI/OOM status JSON.
-
 ## 0.1.6 (2026-12-30)
 
 ### 🐛 Bug Fixes
