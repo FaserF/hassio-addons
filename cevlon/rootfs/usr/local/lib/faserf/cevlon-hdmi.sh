@@ -20,7 +20,7 @@ cevlon_detect_drm_card() {
 	local dri_dir="${CEVLON_DRI_DIR:-/dev/dri}"
 	local conn cname
 	for conn in "${drm_dir}"/card*-HDMI-*/status "${drm_dir}"/card*-*/status; do
-		[ -r "$conn" ] && [ "$(cat "$conn" 2>/dev/null || true)" = "connected" ] || continue
+		if [ ! -r "$conn" ] || [ "$(cat "$conn" 2>/dev/null || true)" != "connected" ]; then continue; fi
 		cname="${dri_dir}/$(basename "$(dirname "$conn")" | cut -d- -f1)"
 		if (exec 3<>"$cname") 2>/dev/null; then
 			printf '%s' "$cname"
@@ -365,7 +365,7 @@ cevlon_ensure_addon_api_token() {
 		chmod 0600 "$tok_file"
 	fi
 	if [ -d /share ]; then
-		mkdir -p /share/cevlon && cp "$tok_file" /share/cevlon/.api_token && chmod 0600 /share/cevlon/.api_token || true
+		if mkdir -p /share/cevlon && cp "$tok_file" /share/cevlon/.api_token; then chmod 0600 /share/cevlon/.api_token || true; fi
 	fi
 	ADDON_API_TOKEN="$(tr -d '\r\n' <"$tok_file")"
 	export ADDON_API_TOKEN
@@ -377,7 +377,7 @@ cevlon_write_bootstrap_json() {
 		--arg hub_url "$eff_hub_url" --arg hub_token "$HUB_TOKEN" \
 		--arg ha_url "http://supervisor/core" --arg ha_token "${SUPERVISOR_TOKEN:-}" \
 		--arg preset "$PRESET" --arg language "$eff_lang" --arg log_level "$FASERF_LOG_LEVEL" \
-		--argjson skip_oobe "$skip_oobe" --argjson enable_cec "$ENABLE_CEC" \
+		--argjson skip_oobe "$skip_oobe" --argjson enable_cec "${ENABLE_CEC:-true}" \
 		--argjson idle_sleep_minutes "$IDLE_SLEEP_MINUTES" \
 		--argjson cast_only_mode "$CAST_ONLY_MODE" \
 		--argjson enable_spotify_connect "$ENABLE_SPOTIFY_CONNECT" \
