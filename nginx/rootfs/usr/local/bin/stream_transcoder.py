@@ -4,13 +4,17 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import shutil
 import subprocess
 import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import PurePosixPath
 from urllib.parse import quote, unquote, urlparse
+
+logger = logging.getLogger("stream_transcoder")
 
 HOST = os.environ.get("TRANSCODE_BIND", "127.0.0.1")
 PORT = int(os.environ.get("TRANSCODE_PORT", "8099"))
@@ -62,12 +66,15 @@ def has_vaapi() -> bool:
 
 def sanitize_rel_path(raw_path: str) -> str | None:
     rel = unquote(raw_path).lstrip("/")
-    if not rel or "\x00" in rel:
+    if not rel or any(ch in rel for ch in ("\x00", "\r", "\n", "\\")):
         return None
-    norm = os.path.normpath(rel).replace("\\", "/")
-    if norm.startswith("../") or "/../" in norm or norm == "..":
+    if rel.startswith("-"):
         return None
-    if not norm.startswith(ALLOWED_PREFIXES):
+    parts = PurePosixPath(rel).parts
+    if not parts or any(part in ("..", ".", "") for part in parts):
+        return None
+    norm = "/".join(parts)
+    if norm.startswith("-") or not norm.startswith(ALLOWED_PREFIXES):
         return None
     return norm
 
@@ -116,7 +123,14 @@ class TranscodeHandler(BaseHTTPRequestHandler):
             return
 
         src_url = f"{UPSTREAM_BASE}/{quote(rel)}"
-        if not src_url.startswith(("http://", "https://")) or any(ch.isspace() for ch in src_url):
+        upstream_parsed = urlparse(UPSTREAM_BASE)
+        src_parsed = urlparse(src_url)
+        if (
+            src_parsed.scheme not in ("http", "https")
+            or src_parsed.scheme != upstream_parsed.scheme
+            or src_parsed.netloc != upstream_parsed.netloc
+            or any(ch.isspace() or ord(ch) < 32 for ch in src_url)
+        ):
             self.send_error(HTTPStatus.FORBIDDEN, "Invalid upstream URL")
             return
         if not _TRANSCODE_SEMAPHORE.acquire(blocking=False):
@@ -159,7 +173,7 @@ class TranscodeHandler(BaseHTTPRequestHandler):
                 )
             cmd.extend(["-c:a", "aac", "-ac", "2", "-b:a", "192k", "-f", "matroska", "pipe:1"])
 
-            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, shell=False, close_fds=True)
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", "video/x-matroska")
             self.send_header("Cache-Control", "no-store")
@@ -168,15 +182,15 @@ class TranscodeHandler(BaseHTTPRequestHandler):
             try:
                 assert proc.stdout is not None
                 shutil.copyfileobj(proc.stdout, self.wfile, length=65536)
-            except (BrokenPipeError, ConnectionResetError):
-                pass
+            except (BrokenPipeError, ConnectionResetError) as exc:
+                logger.debug("Client disconnected during transcode stream: %s", type(exc).__name__)
         finally:
             if proc is not None and proc.poll() is None:
                 proc.kill()
                 try:
                     proc.wait(timeout=3)
                 except subprocess.TimeoutExpired:
-                    pass
+                    logger.warning("Timed out waiting for terminated ffmpeg process")
             _TRANSCODE_SEMAPHORE.release()
 
 
@@ -186,7 +200,7 @@ def main() -> int:
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        pass
+        logger.info("Shutting down stream transcoder")
     finally:
         server.server_close()
     return 0

@@ -25,12 +25,11 @@ def _parse_ts(val: Any) -> float | None:
             return None
         try:
             f = float(s)
-            return f / 1000.0 if f > 1e12 else f
         except ValueError:
-            pass
-        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
-        dt = dt if dt.tzinfo else dt.replace(tzinfo=UTC)
-        return dt.timestamp()
+            dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+            dt = dt if dt.tzinfo else dt.replace(tzinfo=UTC)
+            return dt.timestamp()
+        return f / 1000.0 if f > 1e12 else f
     except ValueError:
         return None
 
@@ -47,6 +46,18 @@ def _decode_jwt_payload(token: Any) -> dict[str, Any]:
         return parsed if isinstance(parsed, dict) else {}
     except (ValueError, UnicodeDecodeError, TypeError):
         return {}
+
+
+def mask_email(email: str | None) -> str:
+    """Mask an email address for safe logging (e.g. 'a***@example.com')."""
+    raw = str(email or "").strip()
+    if not raw:
+        return "<empty>"
+    if "@" not in raw:
+        return "***"
+    local, domain = raw.split("@", 1)
+    prefix = local[0] if local else "*"
+    return f"{prefix}***@{domain}"
 
 
 def extract_account_email(oauth_data: dict[str, Any] | None, fallback_stem: str = "") -> str:
