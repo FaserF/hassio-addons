@@ -168,6 +168,15 @@ class HeartbeatMutex:
             _LOGGER.error("Failed to release lock %s: %s", self.lock_path, exc)
             return False
 
+    def __enter__(self) -> Self:
+        ok, active = self.acquire()
+        if not ok:
+            raise RuntimeError(f"Lock already held at {self.lock_path}: {active}")
+        return self
+
+    def __exit__(self, _exc_type: object, _exc: object, _tb: object) -> None:
+        self.release()
+
 
 def release_all_locks(
     lock_dir: str | Path = "/run/agy/locks",
@@ -192,12 +201,3 @@ def release_all_locks(
         except (OSError, ValueError) as exc:
             _LOGGER.warning("Failed releasing lock %s: %s", lock_file, exc)
     return released
-
-    def __enter__(self) -> Self:
-        ok, active = self.acquire()
-        if not ok:
-            raise RuntimeError(f"Lock already held at {self.lock_path}: {active}")
-        return self
-
-    def __exit__(self, _exc_type: object, _exc: object, _tb: object) -> None:
-        self.release()

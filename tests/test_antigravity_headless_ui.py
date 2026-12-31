@@ -35,7 +35,7 @@ def test_config_yaml_contains_mobile_and_custom_mcp_options() -> None:
     ):
         assert key in opts, f"Missing option {key} in config.yaml"
         assert key in schema, f"Missing schema {key} in config.yaml"
-    assert opts["execution_mode"] == "auto"
+    assert opts["execution_mode"] == "turbo"
     assert opts["allow_turbo_mode"] is False
     assert opts["enable_terminal_tab"] is True
 
