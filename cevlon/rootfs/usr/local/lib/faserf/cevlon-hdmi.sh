@@ -298,10 +298,13 @@ cevlon_export_hub_env() {
 	HUB_ENABLE_FINANCE="$("$opt_reader" enable_finance "false")"
 	HUB_ENABLE_OCR="$("$opt_reader" enable_ocr "false")"
 	HUB_ENABLE_SHOP="$("$opt_reader" enable_shop "false")"
-	UPSTREAM_HUB_URL="$("$opt_reader" upstream_hub_url "")"
+	SWITCHCRAFT_ENABLED="$("$opt_reader" enable_switchcraft "false")"
+	MORPHE_ENABLED="$("$opt_reader" enable_morphe "false")"
+	NEXSCORE_ENABLED="$("$opt_reader" enable_nexscore "false")"
+	HUB_UPSTREAM_URL="$("$opt_reader" upstream_hub_url "")"
 	TELEGRAM_BOT_TOKEN="$("$opt_reader" telegram_bot_token "")"
 	TELEGRAM_ALLOWED_USER_ID="$("$opt_reader" telegram_allowed_user_id "")"
-	export HUB_ENABLE_MEDIA HUB_ENABLE_HERMES HUB_ENABLE_WEBHOOKS HUB_ENABLE_CALLS HUB_ENABLE_FINANCE HUB_ENABLE_OCR HUB_ENABLE_SHOP UPSTREAM_HUB_URL TELEGRAM_BOT_TOKEN TELEGRAM_ALLOWED_USER_ID
+	export HUB_ENABLE_MEDIA HUB_ENABLE_HERMES HUB_ENABLE_WEBHOOKS HUB_ENABLE_CALLS HUB_ENABLE_FINANCE HUB_ENABLE_OCR HUB_ENABLE_SHOP SWITCHCRAFT_ENABLED MORPHE_ENABLED NEXSCORE_ENABLED HUB_UPSTREAM_URL TELEGRAM_BOT_TOKEN TELEGRAM_ALLOWED_USER_ID
 	export LOG_LEVEL="$FASERF_LOG_LEVEL"
 	case "${FASERF_LOG_LEVEL,,}" in trace | debug) export HTTPX_LOG_LEVEL="DEBUG" ;; *) export HTTPX_LOG_LEVEL="WARNING" ;; esac
 }
