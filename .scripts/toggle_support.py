@@ -157,10 +157,10 @@ def prune_images(addon):
 
     for pkg in packages_to_check:
         url = f"https://api.github.com/orgs/{owner}/packages/container/{pkg}/versions"
-        res = requests.get(url, headers=headers)
+        res = requests.get(url, headers=headers, timeout=30)
         if res.status_code == 404:
             url = f"https://api.github.com/users/{owner}/packages/container/{pkg}/versions"
-            res = requests.get(url, headers=headers)
+            res = requests.get(url, headers=headers, timeout=30)
 
         if res.status_code != 200:
             continue
@@ -175,7 +175,7 @@ def prune_images(addon):
         for v in to_delete:
             vid = v["id"]
             print(f"   - Deleting version {vid} of {pkg}")
-            requests.delete(f"{url}/{vid}", headers=headers)
+            requests.delete(f"{url}/{vid}", headers=headers, timeout=30)
 
 
 def toggle_support(addon, action, reason="deprecated by vendor", replacement_url=""):

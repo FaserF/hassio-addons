@@ -181,7 +181,7 @@ def get_packages(package_type="container"):
     while True:
         url = f"{base_url}?package_type={package_type}&per_page={per_page}&page={page}"
         try:
-            res = requests.get(url, headers=HEADERS)
+            res = requests.get(url, headers=HEADERS, timeout=30)
             print(f"   Page {page} - Response status: {res.status_code}")
         except requests.RequestException as e:
             print(f"❌ API Request Failed: {e}")
@@ -195,7 +195,7 @@ def get_packages(package_type="container"):
                 base_url = "https://api.github.com/user/packages"
                 url = f"{base_url}?package_type={package_type}&per_page={per_page}&page={page}"
                 try:
-                    res = requests.get(url, headers=HEADERS)
+                    res = requests.get(url, headers=HEADERS, timeout=30)
                     print(f"   Page {page} - Response status: {res.status_code}")
                 except requests.RequestException as e:
                     print(f"❌ API Request Failed: {e}")
@@ -258,7 +258,7 @@ def get_packages(package_type="container"):
 def get_package_versions(package_name, package_type="container"):
     url = f"https://api.github.com/orgs/{ORG_NAME}/packages/{package_type}/{package_name}/versions"
     try:
-        res = requests.get(url, headers=HEADERS)
+        res = requests.get(url, headers=HEADERS, timeout=30)
     except requests.RequestException as e:
         print(f"❌ API Request Failed: {e}")
         return []
@@ -267,7 +267,7 @@ def get_package_versions(package_name, package_type="container"):
         # Try users endpoint
         url = f"https://api.github.com/users/{ORG_NAME}/packages/{package_type}/{package_name}/versions"
         try:
-            res = requests.get(url, headers=HEADERS)
+            res = requests.get(url, headers=HEADERS, timeout=30)
         except requests.RequestException as e:
             print(f"❌ API Request Failed: {e}")
             return []
@@ -276,7 +276,7 @@ def get_package_versions(package_name, package_type="container"):
         # Try authenticated user
         url = f"https://api.github.com/user/packages/{package_type}/{package_name}/versions"
         try:
-            res = requests.get(url, headers=HEADERS)
+            res = requests.get(url, headers=HEADERS, timeout=30)
         except requests.RequestException as e:
             print(f"❌ API Request Failed: {e}")
             return []

@@ -31,11 +31,11 @@ def retract_version(package_name, version, token, owner):
     print(f"🔍 Looking for {package_name}:{version} in {owner}'s packages...")
 
     try:
-        resp = requests.get(base_url, headers=headers)
+        resp = requests.get(base_url, headers=headers, timeout=30)
         if resp.status_code == 404:
             # Try Org
             base_url = f"{GITHUB_API}/orgs/{owner}/packages/container/{package_name}/versions"
-            resp = requests.get(base_url, headers=headers)
+            resp = requests.get(base_url, headers=headers, timeout=30)
 
         if resp.status_code != 200:
             print(f"❌ Failed to list versions: {resp.status_code} {resp.text}")
@@ -59,7 +59,7 @@ def retract_version(package_name, version, token, owner):
         # Construct delete URL (same base usually + /id)
         # /users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}
         delete_url = f"{base_url}/{version_id}"
-        del_resp = requests.delete(delete_url, headers=headers)
+        del_resp = requests.delete(delete_url, headers=headers, timeout=30)
 
         if del_resp.status_code == 204:
             print(f"✅ Successfully retracted {package_name}:{version}")
