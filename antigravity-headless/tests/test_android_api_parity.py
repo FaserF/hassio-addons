@@ -421,3 +421,21 @@ def test_db_summaries_transcript_and_running_delete_guard(api_server: tuple[str,
     ).fetchone()[0]
     check_conn.close()
     assert row_count == 0
+
+
+def test_accounts_login_rejects_invalid_cli_args(
+    api_server: tuple[str, Path, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import agy_android_accounts
+
+    base, _, _ = api_server
+    monkeypatch.setattr(agy_android_accounts.shutil, "which", lambda _cmd: "/usr/bin/agy-auth")
+
+    for field, bad_val in (
+        ("alias", "--exec=sh"),
+        ("project", "--bad-project"),
+        ("region", "us;id"),
+    ):
+        code, data = _req(base, "POST", "/api/accounts/login", {"action": "start", field: bad_val})
+        assert code == 400 and data["error"] == "invalid_argument" and data["field"] == field
