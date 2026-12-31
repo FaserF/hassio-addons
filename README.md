@@ -80,6 +80,14 @@ Add `https://github.com/FaserF/hassio-addons#edge` for pre-release builds.
 
 <!-- readme:install-end -->
 
+<!-- readme:ecosystem-start -->
+## 🌐 FaserF Ecosystem
+
+> Browse all FaserF Home Assistant Apps & integrations in the **[Unified HA Store](https://faserf.github.io/hassio-addons/store/)** or preview schemas in the **[Interactive YAML Configurator](https://faserf.github.io/hassio-addons/demo/)**.
+
+- **Optional Companion:** [HA Sentinel](https://faserf.github.io/ha-sentinel/) — privacy-first redacted issue reporting across FaserF integrations.
+<!-- readme:ecosystem-end -->
+
 <!-- readme:support-start -->
 ## ❤️ Support This Project
 
