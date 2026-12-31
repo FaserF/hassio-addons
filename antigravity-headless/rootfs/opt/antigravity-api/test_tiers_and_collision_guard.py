@@ -113,3 +113,19 @@ def test_peer_collision_detects_idle_busy_claims_and_family() -> None:
     assert res_claimed["colliding"] is True
     assert res_claimed["peer_nodes"] == ["oracle"]
     clear_all_claims()
+
+
+def test_overlay_tier_overrides_fills_missing_and_manual_wins(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("AGY_ACCOUNT_TIERS_FILE", str(tmp_path / "account_tiers.json"))
+    tier_store.save_tier_override("ultra@x", "ultra", source="manual", updated_at=100.0)
+    tier_store.save_tier_override("pro@x", "pro", source="omniroute", updated_at=100.0)
+
+    quotas: dict[str, dict[str, Any]] = {
+        "ultra@x": {"plan_tier": "pro", "subscription": "Pro"},
+        "pro@x": {"plan_tier": None, "subscription": None},
+    }
+    tier_store.overlay_tier_overrides(quotas)
+    assert quotas["ultra@x"]["plan_tier"] == "ultra"
+    assert quotas["ultra@x"]["tier_source"] == "manual"
+    assert quotas["pro@x"]["plan_tier"] == "pro"
+    assert quotas["pro@x"]["tier_source"] == "omniroute"

@@ -17,7 +17,33 @@ logger = logging.getLogger("antigravity.tos_log_watcher")
 
 _LOCK = threading.Lock()
 _RECHECK_BACKOFF_HOURS = (6.0, 12.0, 24.0)
-_EMAIL_RE = re.compile(r"applyAuthResult:\s*email=([^\s,]+)", re.IGNORECASE)
+_EMAIL_RE = re.compile(
+    r"(?:applyAuthResult:\s*email=([^\s,]+)|"
+    r'Headless auth:\s*authenticated as\s*"([^"]+@[^"]+)"|'
+    r'authenticated as\s*"([^"]+@[^"]+)")',
+    re.IGNORECASE,
+)
+
+
+def _extract_email(line: str) -> str | None:
+    m = _EMAIL_RE.search(line)
+    if not m:
+        return None
+    val = next((g for g in m.groups() if g), "")
+    return val.strip().lower() or None
+
+
+def _sniff_header_email(fp: Path, max_bytes: int = 8192) -> str | None:
+    try:
+        with fp.open("rb") as fh:
+            head = fh.read(max_bytes).decode("utf-8", errors="replace")
+    except OSError:
+        return None
+    for line in head.splitlines():
+        em = _extract_email(line)
+        if em:
+            return em
+    return None
 _CASCADE_RE = re.compile(
     r"(?:cascade_id[:=]|conversation title generation for\s+|for\s+)"
     r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
@@ -311,9 +337,9 @@ def scan_log_lines(
     events: list[dict[str, Any]] = []
     seen: set[tuple[str, str | None]] = set()
     for line in lines:
-        em_match = _EMAIL_RE.search(line)
-        if em_match:
-            cur_email = em_match.group(1).strip().lower()
+        found_em = _extract_email(line)
+        if found_em:
+            cur_email = found_em
         cid_match = _CASCADE_RE.search(line)
         if cid_match:
             last_cascade = cid_match.group(1).strip()
@@ -358,7 +384,7 @@ class TosLogWatcher:
             return []
 
         found: list[dict[str, Any]] = []
-        for fp in files:
+        for idx, fp in enumerate(files):
             try:
                 st = fp.stat()
                 key = str(fp)
@@ -373,11 +399,15 @@ class TosLogWatcher:
                     new_off = fh.tell()
                 self._offsets[key] = (st.st_ino, new_off)
                 lines = chunk.decode("utf-8", errors="replace").splitlines()
-                fallback_em = self._last_email.get(key) or active_email
+                header_em = self._last_email.get(key) or _sniff_header_email(fp)
+                if header_em:
+                    self._last_email[key] = header_em
+                # Only fall back to current active_email for the newest log file when the file header had no identity.
+                fallback_em = self._last_email.get(key) or (active_email if idx == 0 else None)
                 for line in lines:
-                    em_m = _EMAIL_RE.search(line)
-                    if em_m:
-                        self._last_email[key] = em_m.group(1).strip().lower()
+                    found_em = _extract_email(line)
+                    if found_em:
+                        self._last_email[key] = found_em
                 for ev in scan_log_lines(lines, default_email=fallback_em):
                     record_tos_ban(
                         ev["email"],

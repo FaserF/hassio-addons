@@ -85,15 +85,25 @@ async def switch_account(
     http_client: aiohttp.ClientSession,
     account: str,
     acp_client: Any = None,
+    *,
+    reason: str = "mobile_quota_recovery",
+    force: bool = False,
 ) -> dict[str, Any]:
     """Switch active Google account via status server and restart ACP."""
-    payload = {"account": account, "auto_resume": False}
+    payload = {"account": account, "auto_resume": False, "reason": reason, "force": force}
     async with http_client.post(
         f"{STATUS_SERVER_URL}/switch",
         json=payload,
         timeout=aiohttp.ClientTimeout(total=20),
     ) as resp:
         data = await resp.json()
+        if resp.status == 409:
+            return {
+                "ok": False,
+                "status_code": 409,
+                "error": data.get("error") or "account_in_use_on_peer",
+                "peer_nodes": data.get("peer_nodes") or [],
+            }
         if resp.status != 200 or not data.get("ok"):
             return {"ok": False, "error": data.get("detail") or data.get("error") or "Switch failed"}
 

@@ -91,3 +91,39 @@ def test_restart_and_verify_remote_control_mismatch_and_success(tmp_path: Path, 
     assert res_ok["ok"] is True
     assert res_ok["connected"] is True
     assert res_ok["verified_email"] == "primary@example.com"
+
+
+def test_remote_control_large_log_head_and_cli_fallback(tmp_path: Path, monkeypatch) -> None:
+    oauth = tmp_path / "oauth.json"
+    oauth.write_text(json.dumps({"id_token_email": "primary@example.com"}), encoding="utf-8")
+    log_dir = tmp_path / "log"
+    log_dir.mkdir()
+    log_file = log_dir / "cli-large.log"
+    log_file.write_text(
+        'Headless auth: authenticated as "primary@example.com"\n' + ("x" * 20000) + "\nstill starting\n",
+        encoding="utf-8",
+    )
+    now = time.time()
+    monkeypatch.setattr(remote_control_manager.shutil, "which", lambda name: "/usr/bin/agy" if name == "agy" else None)
+
+    def _fake_run(cmd, **_kw):
+        class _Done:
+            returncode = 0
+            stdout = "Status: running\nSigned in as: primary@example.com\n" if "status" in cmd else "ok"
+            stderr = ""
+
+        return _Done()
+
+    monkeypatch.setattr(remote_control_manager.subprocess, "run", _fake_run)
+    monkeypatch.setattr(remote_control_manager.time, "time", lambda: now)
+    res = remote_control_manager.restart_and_verify_remote_control(
+        "TestNode",
+        stop_first=True,
+        expected_email="primary@example.com",
+        cli_data_dir=tmp_path,
+        oauth_file=oauth,
+        verify_timeout_sec=0.6,
+    )
+    assert res["ok"] is True
+    assert res["connected"] is True
+    assert res["verified_email"] == "primary@example.com"

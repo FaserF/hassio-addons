@@ -76,13 +76,20 @@ def select_best_account(
         if s and s not in emails:
             emails.append(s)
 
-    candidates: list[tuple[float, str]] = []
+    candidates: list[tuple[int, int, float, str]] = []
     earliest_reset: float | None = None
     now = time.time()
+    dead_tokens = {"expired_no_refresh", "corrupt", "missing"}
+    import os
+
+    prio = os.environ.get("CLUSTER_NODE_PRIORITY", "").strip().lower()
+    is_high = prio == "high"
 
     for em in emails:
         info = {**(summary_q.get(em) or {}), **(local_q.get(em) or {})}
         if not bool(info.get("tos_healthy", True)):
+            continue
+        if str(info.get("token_status") or "").strip().lower() in dead_tokens:
             continue
         reset_ts = _parse_reset_ts(info.get("gemini_reset") or info.get("claude_reset"))
         if reset_ts and reset_ts > now:
@@ -90,17 +97,20 @@ def select_best_account(
 
         if exclude_account and em == exclude_account:
             continue
-        if bool(info.get("quota_exhausted", False)):
+        if bool(info.get("quota_exhausted", False)) or info.get("eligible") is False:
             continue
         g_rem = info.get("gemini_rem")
         score = float(g_rem) if isinstance(g_rem, (int, float)) else 0.5
         if score <= 0.02:
             continue
-        candidates.append((score, em))
+        peer_busy = 1 if (info.get("active_on_peers") or info.get("busy_on_peers")) else 0
+        is_ultra = 1 if "ultra" in str(info.get("plan_tier") or info.get("subscription") or "").lower() else 0
+        tier_pref = -is_ultra if is_high else is_ultra
+        candidates.append((peer_busy, tier_pref, -score, em))
 
     if candidates:
-        candidates.sort(key=lambda pair: pair[0], reverse=True)
-        return candidates[0][1], None
+        candidates.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
+        return candidates[0][3], None
 
     return None, earliest_reset or (now + 300.0)
 
@@ -108,10 +118,12 @@ def select_best_account(
 class QuotaRecoveryManager:
     """Coordinates queue cleanup, account switching, auto-resume, and queue re-submission."""
 
-    def __init__(self, scrum_store: ScrumStore, acp_client: Any) -> None:
+    def __init__(self, scrum_store: ScrumStore, acp_client: Any, *, switch_cooldown_sec: float = 60.0) -> None:
         self.scrum_store = scrum_store
         self.acp_client = acp_client
         self._recovering = False
+        self._last_switch_ts = 0.0
+        self._switch_cooldown_sec = switch_cooldown_sec
 
     async def handle_quota_exhausted(
         self,
@@ -124,6 +136,9 @@ class QuotaRecoveryManager:
         """Clean queue, switch account (or pause until reset), resume prompt, and re-enqueue."""
         if self._recovering:
             return {"ok": False, "reason": "recovery_already_running"}
+        now_ts = time.monotonic()
+        if self._last_switch_ts > 0.0 and (now_ts - self._last_switch_ts) < self._switch_cooldown_sec:
+            return {"ok": False, "reason": "recovery_cooldown"}
         self._recovering = True
         try:
             # 1. Snapshot and clean queued prompts before switching/restarting ACP
@@ -156,10 +171,17 @@ class QuotaRecoveryManager:
                 }
 
             # 3. Switch account and restart ACP cleanly
-            sw_res = await switch_account(http_client, next_acc, acp_client=self.acp_client)
+            sw_res = await switch_account(
+                http_client,
+                next_acc,
+                acp_client=self.acp_client,
+                reason="mobile_quota_recovery",
+                force=False,
+            )
             if not sw_res.get("ok"):
                 logger.warning("Account switch to %s failed: %s", next_acc, sw_res)
                 return {"ok": False, "error": sw_res.get("error", "switch_failed")}
+            self._last_switch_ts = time.monotonic()
 
             # 4. Resume interrupted prompt (preserving model/thinking if task exists)
             task = self.scrum_store.get_task(task_id) if task_id else None
@@ -207,9 +229,16 @@ class QuotaRecoveryManager:
         for task in due[:1]:  # Resume highest-priority paused task first
             active_em = quota_data.get("active_account")
             if next_acc != active_em:
-                sw_res = await switch_account(http_client, next_acc, acp_client=self.acp_client)
+                sw_res = await switch_account(
+                    http_client,
+                    next_acc,
+                    acp_client=self.acp_client,
+                    reason="mobile_quota_resume",
+                    force=False,
+                )
                 if not sw_res.get("ok"):
                     continue
+                self._last_switch_ts = time.monotonic()
             await self.acp_client.apply_model_and_thinking(
                 task.get("model") or "hydrogen",
                 task.get("thinking_level") or "medium",

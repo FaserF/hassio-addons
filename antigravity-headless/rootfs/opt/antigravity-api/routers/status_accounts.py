@@ -165,6 +165,7 @@ async def api_switch_account(request: Request) -> JSONResponse:
                     "from": prev_email,
                     "account": email,
                     "reason": reason,
+                    "caller": request.client.host if request.client else None,
                     "rc_ok": bool(rc.get("ok")),
                     "resumed_chats_count": len(resumed_ids),
                     "failed_session_ids": failed_ids,

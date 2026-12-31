@@ -70,6 +70,59 @@ def test_watcher_poll_is_incremental(tmp_path: Path, monkeypatch) -> None:
     assert watcher.poll() == []
 
 
+def test_watcher_headless_auth_and_stale_log_do_not_blame_active_email(tmp_path: Path, monkeypatch) -> None:
+    """Headless auth header identity prevents trailing 403s from blaming a newly switched active_email."""
+    import os
+
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    old_log = log_dir / "cli-20261231_161714.log"
+    new_log = log_dir / "cli-20261231_162000.log"
+    old_log.write_text(
+        'I1231 16:17:14.000 1 auth.go:1] Headless auth: authenticated as "banned@example.com"\n',
+        encoding="utf-8",
+    )
+    new_log.write_text(
+        'I1231 16:20:00.000 2 auth.go:1] Headless auth: authenticated as "innocent@example.com"\n',
+        encoding="utf-8",
+    )
+    os.utime(old_log, (1000, 1000))
+    os.utime(new_log, (2000, 2000))
+    monkeypatch.setenv("AGY_TOS_BANS_FILE", str(tmp_path / "tos_bans.json"))
+
+    watcher = tlw.TosLogWatcher(log_dir=log_dir)
+    assert watcher.poll(active_email="innocent@example.com") == []
+
+    # Trailing 403 written into old_log after switch must blame banned, never innocent.
+    with old_log.open("a", encoding="utf-8") as fh:
+        fh.write("E1231 16:17:26 transport error (PermissionDenied, HTTP 403): violation of Terms of Service.\n")
+    os.utime(old_log, (1500, 1500))
+    ev = watcher.poll(active_email="innocent@example.com")
+    assert len(ev) == 1
+    assert ev[0]["email"] == "banned@example.com"
+    assert tlw.is_account_banned("innocent@example.com") is None
+    assert tlw.is_account_banned("banned@example.com") is not None
+
+
+def test_watcher_unidentified_older_log_does_not_blame_active_email(tmp_path: Path, monkeypatch) -> None:
+    """An older log without an identity line must not blame the currently active account."""
+    import os
+
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    old_log = log_dir / "cli-old.log"
+    new_log = log_dir / "cli-new.log"
+    old_log.write_text("E1231 16:17:26 reason=tos_violation\n", encoding="utf-8")
+    new_log.write_text("I1231 16:20:00 ok\n", encoding="utf-8")
+    os.utime(old_log, (1000, 1000))
+    os.utime(new_log, (2000, 2000))
+    monkeypatch.setenv("AGY_TOS_BANS_FILE", str(tmp_path / "tos_bans.json"))
+
+    watcher = tlw.TosLogWatcher(log_dir=log_dir)
+    assert watcher.poll(active_email="innocent@example.com") == []
+    assert tlw.is_account_banned("innocent@example.com") is None
+
+
 def test_execute_acp_resume_prefers_in_place(tmp_path: Path, monkeypatch) -> None:
     """Real session_id resumes in-place instead of spawning an empty new_session()."""
     monkeypatch.setenv("AGY_RECOVERY_STATE_FILE", str(tmp_path / "rec.json"))

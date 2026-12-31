@@ -261,3 +261,21 @@ def sync_tiers_from_omniroute(
         "tiers": imported,
         "skipped_manual": skipped_manual,
     }
+
+
+def overlay_tier_overrides(account_quotas: dict[str, dict[str, Any]]) -> None:
+    """Apply persisted account_tiers.json onto snapshot entries (manual always wins; others fill missing/unknown)."""
+    tiers = load_tier_overrides()
+    if not tiers:
+        return
+    for em, info in account_quotas.items():
+        if not isinstance(info, dict):
+            continue
+        ov = tiers.get(str(em).strip().lower())
+        if not ov:
+            continue
+        cur_pt = str(info.get("plan_tier") or "").strip().lower()
+        if ov.get("source") == "manual" or not cur_pt or cur_pt == "unknown":
+            info["plan_tier"] = ov["plan_tier"]
+            info["subscription"] = ov.get("subscription") or info.get("subscription")
+            info["tier_source"] = ov.get("source") or "manual"

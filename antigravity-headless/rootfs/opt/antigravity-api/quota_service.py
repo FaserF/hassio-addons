@@ -268,6 +268,9 @@ def _assemble_snapshot(
     cache_warm: bool,
 ) -> dict[str, Any]:
     agy_auth_summary, agy_auth_meta = _get_agy_auth_overlay()
+    from _agy_quota_probe.tier_store import overlay_tier_overrides
+
+    overlay_tier_overrides(account_quotas)
     for em, info in account_quotas.items():
         if isinstance(info, dict) and em in agy_auth_meta:
             for k, v in agy_auth_meta[em].items():

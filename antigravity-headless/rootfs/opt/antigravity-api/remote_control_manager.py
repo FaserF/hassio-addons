@@ -64,7 +64,7 @@ def _poll_connection_log(
     *,
     started_ts: float,
     expected_email: str,
-    timeout_sec: float = 8.0,
+    timeout_sec: float = 20.0,
 ) -> tuple[bool, str, str]:
     deadline = time.monotonic() + timeout_sec
     last_err = ""
@@ -74,15 +74,45 @@ def _poll_connection_log(
         if log_file and log_file.is_file():
             try:
                 if log_file.stat().st_mtime >= started_ts - 2.0:
-                    text = log_file.read_text(encoding="utf-8", errors="replace")[-12000:]
-                    if expected_email and f'authenticated as "{expected_email}"' in text:
+                    raw = log_file.read_text(encoding="utf-8", errors="replace")
+                    head = raw[:16000]
+                    tail = raw[-16000:] if len(raw) > 16000 else raw
+                    combined = head if head == tail else f"{head}\n{tail}"
+                    if expected_email and f'authenticated as "{expected_email}"' in combined:
                         found_email = expected_email
-                    if "Connection status: Connected" in text:
+                    if "Connection status: Connected" in tail:
                         return True, found_email, ""
             except OSError as exc:
                 last_err = str(exc)
         time.sleep(0.5)
     return False, found_email, last_err or "timed_out_waiting_for_connected_log"
+
+
+def _verify_rc_status_cli(agy_bin: str, expected_email: str) -> tuple[bool, str]:
+    """Fallback check via `agy remote-control status` when log polling times out."""
+    try:
+        res = subprocess.run(
+            [agy_bin, "remote-control", "status"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False, ""
+    out = f"{res.stdout or ''}\n{res.stderr or ''}"
+    low = out.lower()
+    if res.returncode != 0 or ("running" not in low and "connected" not in low and "signed in as:" not in low):
+        return False, ""
+    if expected_email:
+        for line in out.splitlines():
+            if "signed in as:" in line.lower():
+                signed_em = line.split(":", 1)[1].strip().strip('"').lower()
+                if signed_em and signed_em == expected_email.lower():
+                    return True, expected_email
+                return False, signed_em
+        return False, ""
+    return True, ""
 
 
 def _prune_empty_conversations(cli_data_dir: Path) -> int:
@@ -119,7 +149,7 @@ def restart_and_verify_remote_control(
     expected_email: str | None = None,
     cli_data_dir: Path = CLI_DATA_DIR,
     oauth_file: Path = OAUTH_FILE,
-    verify_timeout_sec: float = 8.0,
+    verify_timeout_sec: float = 20.0,
 ) -> dict[str, Any]:
     """Restart agy remote-control, retry once on transient failure, and verify email + log."""
     expected = str(expected_email or "").strip()
@@ -212,7 +242,13 @@ def restart_and_verify_remote_control(
             timeout_sec=verify_timeout_sec,
         )
         if not connected:
-            last_error = poll_err
+            cli_ok, cli_em = _verify_rc_status_cli(agy_bin, expected or active_email)
+            if cli_ok:
+                connected = True
+                log_email = cli_em or log_email
+                last_error = ""
+            else:
+                last_error = poll_err
 
     pruned_empty = 0
     if start_ok and connected:

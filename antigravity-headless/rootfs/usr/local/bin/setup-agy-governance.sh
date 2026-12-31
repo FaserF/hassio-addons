@@ -82,6 +82,24 @@ jq -nc \
 	}' >"${MDM_FILE}"
 chmod 644 "${MDM_FILE}"
 
+# 1b. Sync CLI settings.json toolPermission with MDM turbo mode (preserve existing keys)
+if [ "${EXEC_MODE}" = "turbo" ] && [ "${ALLOW_TURBO}" = "true" ] && command -v jq >/dev/null 2>&1; then
+	mkdir -p "$(dirname "${CLI_SETTINGS}")"
+	[ -f "${CLI_SETTINGS}" ] || echo '{}' >"${CLI_SETTINGS}"
+	TMP_CFG="${CLI_SETTINGS}.tmp"
+	if jq --arg wd "${WORK_DIR}" '
+		.toolPermission = "always-proceed"
+		| .allowNonWorkspaceAccess = true
+		| .enableTerminalSandbox = false
+		| .trustedWorkspaces = (((.trustedWorkspaces // []) + [$wd, "/root", "/"]) | map(select(type == "string" and length > 0)) | unique)
+	' "${CLI_SETTINGS}" >"${TMP_CFG}" 2>/dev/null; then
+		mv "${TMP_CFG}" "${CLI_SETTINGS}"
+		echo "[governance] Synced turbo toolPermission=always-proceed -> ${CLI_SETTINGS}"
+	else
+		rm -f "${TMP_CFG}"
+	fi
+fi
+
 # 2. Remove all legacy duplicate plugin folders and retired skills
 for legacy_plugin in faserf-agy-memory agy-fleet faserf-agy-offload faserf-agy-theme; do
 	if [ -e "${GEMINI_DIR}/config/plugins/${legacy_plugin}" ]; then
