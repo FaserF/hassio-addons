@@ -45,6 +45,8 @@ jobs:
             --root-dir "${{ github.workspace }}"
             --exclude-path "antigravity-headless/rootfs/opt/design-skills"
             --exclude "faserf\.github\.io/hassio-addons/docs/companion-matrix"
+            --exclude "^/hassio-addons/demo/"
+            --exclude "^http://(mcphub|agx):"
             --exclude "%7B%7BREPO_NAME%7D%7D"
             --exclude "\{\{REPO_NAME\}\}"
             --exclude "/security/advisories/new"
