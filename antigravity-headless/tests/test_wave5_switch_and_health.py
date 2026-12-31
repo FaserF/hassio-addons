@@ -14,8 +14,8 @@ def test_health_exposes_terminal_port() -> None:
 
 def test_tos_recheck_respects_env_flag() -> None:
     src = (ADDON_API / "lifespan_tos.py").read_text(encoding="utf-8")
-    assert 'AGY_TOS_RECHECK_ENABLED' in src
-    assert 'return None' in src
+    assert "AGY_TOS_RECHECK_ENABLED" in src
+    assert "return None" in src
 
 
 def test_switch_forwards_auto_resume_compact_options() -> None:
