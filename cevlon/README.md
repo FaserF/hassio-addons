@@ -4,7 +4,7 @@
 
 [![Open your Home Assistant instance and show the app dashboard.](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_cevlon)
 [![Home Assistant App](https://img.shields.io/badge/home%20assistant-app-blue.svg)](https://www.home-assistant.io/apps/)
-[![Docker Image](https://img.shields.io/badge/docker-0.1.6-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-cevlon)
+[![Docker Image](https://img.shields.io/badge/docker-0.1.7-blue.svg?logo=docker&style=flat-square)](https://github.com/FaserF/hassio-addons/pkgs/container/hassio-addons-cevlon)
 ![Project Maintenance](https://img.shields.io/badge/maintainer-FaserF-blue?style=flat-square)
 
 > Unified Cevlon Hub (Web PWA, Telegram Mini App, Media Hub, Ingress :8198) and optional Wayland HDMI TV OS launcher (Companion :8765).
@@ -75,10 +75,13 @@ enable_finance: false
 enable_hermes: true
 enable_hub: true
 enable_media: true
+enable_morphe: false
+enable_nexscore: false
 enable_ocr: false
 enable_oobe: false
 enable_shop: false
 enable_spotify_connect: true
+enable_switchcraft: false
 enable_tv_os: true
 enable_webhooks: true
 enable_youtube_lounge: true

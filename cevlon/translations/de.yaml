@@ -1,11 +1,11 @@
 ---
 configuration:
   enable_hub:
-    name: Hub aktivieren
-    description: Startet das vereinheitlichte Cevlon-Hub-Backend und die Web-UI auf Port 8198.
+    name: Cevlon Hub aktivieren
+    description: Startet Cevlon Hub Backend, Web-PWA, Media Hub und Ingress auf Port 8198.
   enable_tv_os:
     name: TV OS aktivieren
-    description: Startet den optionalen Wayland-HDMI-TV-OS-Launcher und die Companion-API.
+    description: Startet den Wayland-HDMI-TV-OS-Launcher und die Companion-API auf Port 8765.
   hub_url:
     name: Hub-URL
     description: Optionale URL deines Cevlon- / Hermes-Hub-Servers.
@@ -41,175 +41,184 @@ configuration:
     description: Pausiert Rendering und schaltet HDMI nach Inaktivitaet ab (0 deaktiviert).
   cast_only_mode:
     name: Nur-Cast-Modus
-    description: Startet nur Casting-Empfaenger ohne vollstaendige TV-OS-Oberflaeche.
+    description: Startet das TV OS als Cast-Empfaenger ohne vollstaendige Launcher-Oberflaeche.
   enable_spotify_connect:
     name: Spotify Connect aktivieren
     description: Aktiviert den integrierten Spotify-Connect-Empfaenger.
   enable_youtube_lounge:
     name: YouTube Lounge aktivieren
-    description: Aktiviert den YouTube-Lounge- / Cast-Empfaenger.
+    description: Aktiviert die YouTube-TV-Lounge-Casting-Unterstuetzung.
   enable_dlna_dmr:
     name: DLNA-Empfaenger aktivieren
-    description: Aktiviert den DLNA Digital Media Renderer.
+    description: Stellt das Geraet als DLNA Digital Media Renderer bereit.
   enable_airplay:
     name: AirPlay aktivieren
-    description: Aktiviert den optionalen AirPlay-Empfaenger.
+    description: Aktiviert den AirPlay-Wiedergabeempfaenger.
   enable_media:
-    name: Medien-Modul aktivieren
-    description: Aktiviert das Media-Hub-Modul in Cevlon Hub.
+    name: Media-Modul aktivieren
+    description: Aktiviert das Media-Hub-Modul im Cevlon Hub.
   enable_hermes:
     name: Hermes-Modul aktivieren
-    description: Aktiviert das Hermes-Modul in Cevlon Hub.
+    description: Aktiviert das Hermes-Assistentenmodul im Cevlon Hub.
   enable_webhooks:
-    name: Webhooks aktivieren
-    description: Aktiviert eingehende und ausgehende Webhook-Endpunkte.
+    name: Webhooks-Modul aktivieren
+    description: Aktiviert eingehende und ausgehende Webhooks im Cevlon Hub.
   enable_calls:
     name: Anruf-Modul aktivieren
-    description: Aktiviert das Anruf-Modul in Cevlon Hub.
+    description: Aktiviert das Anruf-Modul im Cevlon Hub.
   enable_finance:
     name: Finanz-Modul aktivieren
-    description: Aktiviert das optionale Finanz-Modul.
+    description: Aktiviert das optionale Finanz-Modul im Cevlon Hub.
   enable_ocr:
     name: OCR-Modul aktivieren
-    description: Aktiviert das optionale OCR-Verarbeitungsmodul.
+    description: Aktiviert das optionale OCR-Modul im Cevlon Hub.
   enable_shop:
     name: Shop-Modul aktivieren
-    description: Aktiviert das optionale Einkaufs-Modul.
+    description: Aktiviert das optionale Shop-Modul im Cevlon Hub.
+  enable_switchcraft:
+    name: SwitchCraft-Modul aktivieren
+    description: Aktiviert das optionale SwitchCraft-Modul im Cevlon Hub.
+  enable_morphe:
+    name: Morphe-Modul aktivieren
+    description: Aktiviert das optionale Morphe-Modul im Cevlon Hub.
+  enable_nexscore:
+    name: NexScore-Modul aktivieren
+    description: Aktiviert das optionale NexScore-Modul im Cevlon Hub.
   upstream_hub_url:
     name: Upstream-Hub-URL
-    description: Optionale URL einer vorgelagerten Cevlon-Hub-Instanz.
+    description: Optionale zentrale Cevlon-Hub-URL fuer den Thin-Proxy-Modus (HUB_UPSTREAM_URL).
   telegram_bot_token:
     name: Telegram-Bot-Token
-    description: Bot-Token fuer die optionale Telegram-Mini-App und Bot-Integration.
+    description: Optionales Telegram-Bot-Token fuer Mini-App und Benachrichtigungen.
   telegram_allowed_user_id:
     name: Erlaubte Telegram-Benutzer-ID
-    description: Beschraenkt Telegram-Bot-Zugriffe auf diese numerische Benutzer-ID.
+    description: Optionale Telegram-Benutzer-ID mit Zugriff auf den Bot.
   auto_install_integration:
-    name: Integration automatisch installieren
-    description: Installiert oder aktualisiert automatisch die zugehoerige Home-Assistant-Integration.
+    name: HA-Integration automatisch installieren
+    description: Installiert die zugehoerige Home-Assistant-Integration automatisch, falls sie fehlt.
   github_token:
     name: GitHub-Token
-    description: Optionales GitHub-Token fuer private Plugins oder hoehere API-Limits.
+    description: Optionales GitHub-Token fuer Plugin-Downloads und hoehere API-Limits.
   audio_format:
     name: Audioformat
-    description: Ausgabeformat fuer Audiostreams (flac, mp3 oder pcm).
+    description: Encoding-Format fuer Audiostreams (flac, mp3 oder pcm).
   audio_bitrate:
-    name: Audiobitrate
-    description: Bitrate fuer Audiostreams (z. B. 320k).
+    name: Audio-Bitrate
+    description: Ziel-Bitrate fuer verlustbehaftete Audiostreams (z. B. 320k).
   novnc_enabled:
     name: noVNC aktivieren
-    description: Stellt eine optionale browserbasierte noVNC-Ansicht bereit.
+    description: Stellt eine optionale Browser-noVNC-Sitzung zum Debuggen bereit.
   plugin_repos:
     name: Plugin-Repositories
-    description: Zusaetzliche Git- oder Paket-Repository-URLs fuer Plugins.
+    description: Zusaetzliche Git- oder Registry-URLs fuer Cevlon-Plugins.
   auto_install_plugins:
     name: Plugins automatisch installieren
-    description: Liste von Plugin-IDs, die beim Start automatisch installiert werden.
+    description: Plugin-Kennungen, die beim Start automatisch installiert werden.
   auto_update_plugins:
     name: Plugins automatisch aktualisieren
     description: Aktualisiert installierte Plugins automatisch beim Start.
   private_plugins_dir:
     name: Verzeichnis fuer private Plugins
-    description: Dateisystempfad fuer lokale private Plugins.
+    description: Eingebundenes Verzeichnis mit lokalen privaten Plugins.
   local_cli_bridge_enabled:
     name: Lokale CLI-Bridge aktivieren
-    description: Erlaubt das Ausfuehren freigegebener lokaler CLI-Befehle ueber die Bridge.
+    description: Erlaubt den Aufruf explizit freigegebener lokaler CLI-Befehle ueber den Hub.
   allowed_cli_commands:
     name: Erlaubte CLI-Befehle
-    description: Liste erlaubter Befehlsnamen fuer die lokale CLI-Bridge.
+    description: Freigabeliste der Befehle fuer die lokale CLI-Bridge.
   public_url:
     name: Oeffentliche URL
-    description: Von aussen erreichbare Basis-URL fuer Callbacks und Links.
+    description: Externe Basis-URL fuer Weiterleitungen, Callbacks und geteilte Links.
   session_inactivity_cleanup_days:
-    name: Sitzungsbereinigung (Tage)
+    name: Sitzungs-Bereinigung (Tage)
     description: Entfernt inaktive Sitzungen nach dieser Anzahl an Tagen.
   default_deduplication_enabled:
     name: Standard-Deduplizierung
-    description: Aktiviert Medien-/Ereignis-Deduplizierung standardmaessig.
+    description: Aktiviert das Filtern von Duplikaten standardmaessig.
   database_url:
     name: Datenbank-URL
-    description: Optionale externe Datenbank-URL (sonst SQLite oder HA-MariaDB-Dienst).
+    description: Optionale URI fuer eine externe Datenbank (Standard ist lokaler Speicher).
   cache_max_mb:
     name: Max. Cache-Groesse (MiB)
-    description: Maximale Groesse des Festplatten-Caches in MiB.
+    description: Maximaler Speicherplatz fuer zwischengespeicherte Medien und Assets.
   cache_ttl_days:
-    name: Cache-Lebensdauer (Tage)
-    description: Aufbewahrungsdauer fuer Cache-Eintraege in Tagen.
+    name: Cache-Aufbewahrung (Tage)
+    description: Tage, bis zwischengespeicherte Medien ablaufen.
   allowed_spotify_accounts:
     name: Erlaubte Spotify-Konten
-    description: Liste der Spotify-Konten, die sich verbinden duerfen.
+    description: Beschraenkt Spotify Connect auf die aufgefuehrten Kontokennungen.
   allowed_youtube_accounts:
     name: Erlaubte YouTube-Konten
-    description: Liste der YouTube-Konten, die sich verbinden duerfen.
+    description: Beschraenkt YouTube Lounge auf die aufgefuehrten Kontokennungen.
   allow_guest_mode:
     name: Gastmodus erlauben
-    description: Erlaubt Gastzugriff ohne angemeldetes Benutzerkonto.
+    description: Erlaubt unauthentifizierten lokalen Gastzugriff, sofern unterstuetzt.
   oidc_enabled:
     name: OIDC-SSO aktivieren
     description: Aktiviert Single Sign-On per OpenID Connect.
   oidc_force_sso:
     name: OIDC-SSO erzwingen
-    description: Erzwingt OIDC-SSO und blendet den lokalen Passwort-Login aus.
+    description: Deaktiviert die lokale Passwortanmeldung bei aktivem OIDC.
   oidc_seamless_sso:
     name: Nahtloses OIDC-SSO
-    description: Leitet nicht angemeldete Nutzer automatisch zum OIDC-Anbieter weiter.
+    description: Leitet nicht angemeldete Benutzer direkt zum OIDC-Anbieter weiter.
   oidc_provider_name:
     name: OIDC-Anbietername
-    description: Anzeigename auf der OIDC-Anmeldeschaltflaeche.
+    description: Anzeigetext auf der OIDC-Anmeldeschaltflaeche.
   oidc_issuer_url:
     name: OIDC-Issuer-URL
-    description: OpenID-Connect-Discovery-Basis-URL des Anbieters.
+    description: Basis-Issuer-URL fuer die OpenID-Connect-Erkennung.
   oidc_client_id:
     name: OIDC-Client-ID
-    description: Beim OIDC-Anbieter registrierte Client-ID.
+    description: Beim Anbieter registrierte OAuth-/OIDC-Client-ID.
   oidc_client_secret:
     name: OIDC-Client-Secret
-    description: Beim OIDC-Anbieter registriertes Client-Secret.
+    description: Beim Anbieter registriertes OAuth-/OIDC-Client-Secret.
   oidc_redirect_uri:
     name: OIDC-Redirect-URI
-    description: Explizite OAuth-Callback-URL (wird sonst automatisch ermittelt).
+    description: Optionale explizite Callback-URI fuer die OIDC-Anmeldung.
   oidc_scopes:
     name: OIDC-Scopes
-    description: Durch Leerzeichen getrennte OIDC-Scopes.
+    description: Durch Leerzeichen getrennte OAuth-/OIDC-Scopes fuer die Anmeldung.
   oidc_allowed_emails:
     name: Erlaubte OIDC-E-Mails
-    description: Liste der E-Mail-Adressen, die sich per OIDC anmelden duerfen.
+    description: Beschraenkt die OIDC-Anmeldung auf diese E-Mail-Adressen (leer erlaubt alle).
   oidc_allowed_groups:
     name: Erlaubte OIDC-Gruppen
-    description: Liste der Gruppen-Claims, die sich per OIDC anmelden duerfen.
+    description: Beschraenkt die OIDC-Anmeldung auf Mitglieder dieser Gruppen (leer erlaubt alle).
   local_admin_password:
     name: Lokales Admin-Passwort
-    description: Optionales Passwort fuer das integrierte lokale Administratorkonto.
+    description: Optionales Passwort fuer das lokale Administratorkonto.
   mqtt_discovery_enabled:
     name: MQTT-Discovery aktivieren
-    description: Veroeffentlicht Home-Assistant-MQTT-Discovery-Nachrichten bei verfuegbarem MQTT.
+    description: Veroeffentlicht Home-Assistant-MQTT-Discovery-Entitaeten.
   mqtt_topic_prefix:
     name: MQTT-Topic-Praefix
-    description: Basis-MQTT-Praefix fuer Discovery- und Zustandsnachrichten.
+    description: Basis-Praefix fuer MQTT-Discovery- und Statusnachrichten.
   jellyfin_url:
     name: Jellyfin-URL
-    description: Optionale URL deines Jellyfin-Servers.
+    description: Optionale Basis-URL deines Jellyfin-Servers.
   jellyfin_api_key:
     name: Jellyfin-API-Schluessel
-    description: API-Schluessel fuer die Verbindung zum Jellyfin-Server.
+    description: Optionaler API-Schluessel fuer die Jellyfin-Integration.
   jellyfin_iptv_enabled:
     name: Jellyfin-IPTV aktivieren
-    description: Stellt Jellyfin-IPTV-Kanaele in Cevlon Hub bereit.
+    description: Stellt IPTV-Kanaele aus Jellyfin bereit, sofern konfiguriert.
   seerr_url:
     name: Seerr-URL
-    description: Optionale URL deines Overseerr- / Jellyseerr-Servers.
+    description: Optionale Basis-URL deiner Jellyseerr- / Overseerr- / Seerr-Instanz.
   seerr_api_key:
     name: Seerr-API-Schluessel
-    description: API-Schluessel fuer die Verbindung zum Seerr-Server.
+    description: Optionaler API-Schluessel fuer die Seerr-Anbindung.
   launcher_backup_max_count:
-    name: Launcher-Backup-Anzahl
-    description: Maximale Anzahl aufzubewahrender Launcher-Konfigurationssicherungen.
+    name: Max. Launcher-Backups
+    description: Maximale Anzahl gespeicherter Launcher-Konfigurationsbackups.
   mcp_enabled:
     name: MCP-Server aktivieren
-    description: Aktiviert den Model-Context-Protocol-Endpunkt in Cevlon Hub.
+    description: Stellt den integrierten Model-Context-Protocol-(MCP)-Endpunkt bereit.
   mcp_api_token:
     name: MCP-API-Token
-    description: Bearer-Token fuer den Zugriff auf den MCP-Endpunkt.
+    description: Bearer-Token zur Authentifizierung von MCP-Server-Anfragen.
   mcp_read_only:
     name: MCP-Schreibschutz
-    description: Beschraenkt den MCP-Endpunkt auf Lesezugriffe.
+    description: Beschraenkt den MCP-Server auf reine Lesezugriffe.
