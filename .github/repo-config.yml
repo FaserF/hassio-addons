@@ -1,5 +1,9 @@
 type: ha-addon
 profile: full
+bots:
+  issue_triage_comment: false
+  ai_lease_comment: false
+  ci_report_comment: false
 openhands:
   enabled: true
   auto_triage: true
@@ -74,6 +78,7 @@ sponsors:
   paypal: FaserF
 readme:
   managed: true
+  emojis: false
   owner: FaserF
   repo_name: hassio-addons
   docs_url: https://faserf.github.io/hassio-addons/
@@ -87,6 +92,11 @@ readme:
   show_support: true
   show_agent_commands: false
   mode: auto
+docs_quality:
+  require_heading_emojis: false
+  exclude:
+    - ".unsupported/*"
+    - ".dev/*"
 line_limit:
   exclude:
     - path: antigravity-headless/rootfs/opt/design-skills/design-taste-frontend/library/blocks.json
