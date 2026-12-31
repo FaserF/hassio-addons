@@ -16,7 +16,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
     },
   });
   if (res.status === 401) {
-    window.location.href = `${getBasePath()}login`; // @allow-window-location
+    window.location.assign(`${getBasePath()}login`);
     throw new Error("Unauthorized");
   }
   if (!res.ok) {

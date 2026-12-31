@@ -13,6 +13,7 @@
  * Run: node tests/validate-ui-scope.js
  */
 
+import { existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -52,19 +53,23 @@ const ctx = { uiDir, apiDir, error, info };
 console.log('\n🔍 WhatsApp UI Scope & Reference Validation\n');
 console.log('='.repeat(60));
 
-console.log('\n📋 Test 1: window.X = X Export Scope Validation\n');
-checkWindowExports(ctx, 'helpers.js');
-checkWindowExports(ctx, 'dashboard.js');
-checkWindowExports(ctx, 'chat.js');
+if (existsSync(uiDir)) {
+  console.log('\n📋 Test 1: window.X = X Export Scope Validation\n');
+  checkWindowExports(ctx, 'helpers.js');
+  checkWindowExports(ctx, 'dashboard.js');
+  checkWindowExports(ctx, 'chat.js');
 
-console.log('\n📋 Test 2: HTML Event Handler Reference Validation\n');
-checkHtmlHandlers(ctx);
+  console.log('\n📋 Test 2: HTML Event Handler Reference Validation\n');
+  checkHtmlHandlers(ctx);
 
-console.log('\n📋 Test 3: Syntax Balance & ES Module Keyword Validation\n');
-checkSyntax(ctx, 'helpers.js');
-checkSyntax(ctx, 'dashboard.js');
-checkSyntax(ctx, 'chat.js');
-checkNoEsModuleKeywords(ctx);
+  console.log('\n📋 Test 3: Syntax Balance & ES Module Keyword Validation\n');
+  checkSyntax(ctx, 'helpers.js');
+  checkSyntax(ctx, 'dashboard.js');
+  checkSyntax(ctx, 'chat.js');
+  checkNoEsModuleKeywords(ctx);
+} else {
+  info('Skipping legacy inline UI checks (src/routes/ui migrated to whatsapp/web)');
+}
 
 console.log('\n📋 Test 4: Duplicate Route Detection\n');
 checkDuplicateRoutes(ctx);
@@ -72,11 +77,13 @@ checkDuplicateRoutes(ctx);
 console.log('\n📋 Test 5: Home Assistant Integration Endpoint Validation\n');
 checkHAEndpoints(ctx);
 
-console.log('\n📋 Test 6: HTML View Tag Balance & DOM Structure Validation\n');
-checkHtmlViewTagBalance(ctx);
+if (existsSync(uiDir)) {
+  console.log('\n📋 Test 6: HTML View Tag Balance & DOM Structure Validation\n');
+  checkHtmlViewTagBalance(ctx);
 
-console.log('\n📋 Test 7: UI Design Standards & Modal Quality Validation\n');
-checkUiDesignStandards(ctx);
+  console.log('\n📋 Test 7: UI Design Standards & Modal Quality Validation\n');
+  checkUiDesignStandards(ctx);
+}
 
 console.log('\n' + '='.repeat(60));
 console.log(`\n📊 Results: ${errors} error(s), ${warnings} warning(s)\n`);
