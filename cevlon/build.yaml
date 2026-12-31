@@ -1,5 +1,0 @@
----
-build_from:
-  amd64: ghcr.io/faserf/cevlon-hub:0.9.0
-args:
-  CEVLON_VERSION: "0.9.0"

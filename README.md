@@ -1,3 +1,12 @@
+
+> [!CAUTION]
+> **UNSUPPORTED ADD-ON**
+>
+> This add-on is no longer maintained and has been moved to the `unsupported` branch.
+> It is provided for archival purposes only.
+> **USE AT YOUR OWN RISK.**
+>
+
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
