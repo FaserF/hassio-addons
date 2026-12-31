@@ -4,12 +4,18 @@
 
 ### 🐛 Bug Fixes
 
-- **antigravity-headless:** Persist `TosLogWatcher` byte offsets and per-file email identities in `/data/tos_watcher_state.json` so restarts never re-scan historical logs or trigger false ToS bans
-- **antigravity-headless:** Isolate `AGY_ACCOUNT_EVENTS_FILE` and `AGY_TOS_WATCHER_STATE_FILE` in `test_tos_log_watcher.py`
-- **antigravity-headless:** Trigger immediate ToS failover via `execute_switch_with_resume()` from log watcher, quota probe, and cluster sync bans (bypassing `300s` cooldown, `60s` HA deferral, and `strict_pin` with pre-switch candidate probing)
-- **antigravity-headless:** Classify `tos_violation` errors (incl. trailing telemetry lines) in `agy_watchdog.py`, expand switch-resume window to `30m` / `10` sessions incl. `ERROR`/`FAILED`/`INTERRUPTED`/`ABORTED`, wait for stale pre-switch presence locks, and pass `--dangerously-skip-permissions` when turbo mode is enabled
-- **antigravity-headless:** Harden runtime directory & file permissions (`0700` dirs, `0600` secrets/tokens/accounts/state JSONs) in `setup-agy-governance.sh`, fix stale `/data/root/.gemini/` statusLine path, unify `trustedWorkspaces`, persist `/root/.ssh` and symlink `/root/workspaces` on HA
+- **antigravity-headless:** Release 1.8.3 with persistent ToS offsets, immediate failover, turbo auto-resume, and dir/perm hardening ([32fe8cd5d](https://github.com/FaserF/hassio-addons/commit/32fe8cd5d))
+- **antigravity-headless:** Forward auto_resume_compact, gate ToS recheck, expose terminal_port ([3a4b07866](https://github.com/FaserF/hassio-addons/commit/3a4b07866))
+- **antigravity-headless:** Harden Android API auth/404 and bundle transitive modules ([f73a0853c](https://github.com/FaserF/hassio-addons/commit/f73a0853c))
+- **ha-addon-base:** Unindent HeartbeatMutex context manager and drop dup hmac import ([8ce6f1878](https://github.com/FaserF/hassio-addons/commit/8ce6f1878))
+- **antigravity-headless:** Default execution_mode=turbo and allow_turbo_mode=true everywhere ([8413801fc](https://github.com/FaserF/hassio-addons/commit/8413801fc))
+- **antigravity-headless:** Fix ToS log identity, tier overlay, rc verify, switch reason, and turbo settings ([c6aee35fa](https://github.com/FaserF/hassio-addons/commit/c6aee35fa))
+- **antigravity-headless:** Accept HA permission decision/answer payload and expand peer auth allowlist ([f7296d7f9](https://github.com/FaserF/hassio-addons/commit/f7296d7f9))
+- **antigravity-headless:** Let live Google tier override stale OmniRoute tier unless pro_trial vs pro ([bb22056cb](https://github.com/FaserF/hassio-addons/commit/bb22056cb))
 
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([68fafc1a0](https://github.com/FaserF/hassio-addons/commit/68fafc1a0))
 ## 1.8.2 (2026-12-31)
 
 ### 🐛 Bug Fixes
