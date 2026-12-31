@@ -13,7 +13,7 @@
 
 ---
 
-## About
+## 📖 About
 
 <!-- companion:start -->
 > **Paired Integration (Auto-installed companion):** [`FaserF/ha-whatsapp`](https://faserf.github.io/ha-whatsapp/) (domain `whatsapp`) — [Docs](https://faserf.github.io/ha-whatsapp/) · [Issues](https://github.com/FaserF/ha-whatsapp/issues) · [Repository](https://github.com/FaserF/ha-whatsapp) <!-- eco:keep --> · Auto-installed on startup.
@@ -86,7 +86,7 @@ services:
 
 ---
 
-## Configuration
+## ⚙️ Configuration
 
 Configure the app via the **Configuration** tab in the Home Assistant App page.
 
@@ -137,7 +137,7 @@ welcome_message_enabled: false
 
 ---
 
-## Credits & License
+## 👨‍💻 Credits & License
 
 This project is open-source and available under the MIT License.
 Maintained by **FaserF**.

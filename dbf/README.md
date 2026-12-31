@@ -13,7 +13,7 @@
 
 ---
 
-## About
+## 📖 About
 
 <!-- companion:start -->
 > **Paired Integration (Auto-installed companion):** [`FaserF/ha-db_infoscreen`](https://faserf.github.io/ha-db_infoscreen/) (domain `db_infoscreen`) — [Docs](https://faserf.github.io/ha-db_infoscreen/) · [Issues](https://github.com/FaserF/ha-db_infoscreen/issues) · [Repository](https://github.com/FaserF/ha-db_infoscreen) <!-- eco:keep --> · Auto-installed on startup.
@@ -48,7 +48,7 @@ This add-on is designed to work seamlessly with the **DB Infoscreen Integration*
 
 ---
 
-## Configuration
+## ⚙️ Configuration
 
 Configure the app via the **Configuration** tab in the Home Assistant App page.
 
@@ -70,7 +70,7 @@ workers: 2
 
 ---
 
-## Credits & License
+## 👨‍💻 Credits & License
 
 This project is open-source and available under the MIT License.
 Maintained by **FaserF**.
