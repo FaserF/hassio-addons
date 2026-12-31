@@ -34,7 +34,9 @@ def test_manual_tier_override_beats_auto_and_omniroute(tmp_path: Path, monkeypat
 
     # Non-manual updates must never clobber manual override.
     tier_store.save_tier_override("user@example.com", "pro", source="omniroute", updated_at=200.0)
-    tier_store.merge_tier_overrides({"user@example.com": {"plan_tier": "ultra", "source": "omniroute", "updated_at": 300.0}})
+    tier_store.merge_tier_overrides(
+        {"user@example.com": {"plan_tier": "ultra", "source": "omniroute", "updated_at": 300.0}}
+    )
     store_cached_tier("user@example.com", "pro", "Pro")
 
     got = lookup_cached_tier("user@example.com")

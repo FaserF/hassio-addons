@@ -88,7 +88,12 @@ async def api_switch_account(request: Request) -> JSONResponse:
             dict(snap.get("account_quotas") or {}),
             include_idle=True,
         )
-        if collision_info.get("colliding") and collision_info.get("has_free_alternative") and not force_switch and not manual_allowed:
+        if (
+            collision_info.get("colliding")
+            and collision_info.get("has_free_alternative")
+            and not force_switch
+            and not manual_allowed
+        ):
             return JSONResponse(
                 {
                     "ok": False,

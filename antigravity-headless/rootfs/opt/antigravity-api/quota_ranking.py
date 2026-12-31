@@ -226,9 +226,7 @@ def rank_accounts_with_cluster(account_quotas: dict[str, dict[str, Any]]) -> lis
 
         csum = get_cluster_summary()
         busy_set = {
-            str(p["active_account"])
-            for p in csum.get("peers", [])
-            if p.get("active_account") and p.get("busy")
+            str(p["active_account"]) for p in csum.get("peers", []) if p.get("active_account") and p.get("busy")
         }
         node_prio = str(os.environ.get("CLUSTER_NODE_PRIORITY") or "").strip().lower() or None
         return rank_accounts(
