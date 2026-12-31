@@ -136,9 +136,7 @@ def _is_private_repo(cfg: dict[str, Any], readme_cfg: dict[str, Any]) -> bool:
         return True
     if cfg.get("private") is False or readme_cfg.get("private") is False:
         return False
-    return (
-        os.environ.get("GITHUB_REPOSITORY_VISIBILITY", "").strip().lower() == "private"
-    )
+    return os.environ.get("GITHUB_REPOSITORY_VISIBILITY", "").strip().lower() == "private"
 
 
 def _detect_license_label(repo_root: Path | None) -> str:
@@ -158,10 +156,7 @@ def _detect_license_label(repo_root: Path | None) -> str:
         if not lic.is_file():
             continue
         head = lic.read_text(encoding="utf-8-sig", errors="ignore")[:800].lower()
-        if (
-            "mit license" in head
-            or "permission is hereby granted, free of charge" in head
-        ):
+        if "mit license" in head or "permission is hereby granted, free of charge" in head:
             return "MIT"
         if "apache license" in head and "version 2.0" in head:
             return "Apache-2.0"
@@ -193,7 +188,11 @@ def _detect_license_display_name(repo_root: Path | None) -> str:
 
 
 def _build_installation(
-    repo_slug: str, repo_name: str, repo_type: str, domain: str, readme_cfg: dict[str, Any],
+    repo_slug: str,
+    repo_name: str,
+    repo_type: str,
+    domain: str,
+    readme_cfg: dict[str, Any],
 ) -> str:
     if readme_cfg.get("install_section") is False:
         return ""
