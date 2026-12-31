@@ -16,7 +16,7 @@ def fetch_repos(user):
     if token:
         headers["Authorization"] = f"token {token}"
 
-    response = requests.get(url, headers=headers)
+    response = requests.get(url, headers=headers, timeout=30)
     response.raise_for_status()
     repos = response.json()
 

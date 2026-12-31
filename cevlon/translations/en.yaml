@@ -1,11 +1,11 @@
 ---
 configuration:
   enable_hub:
-    name: Enable Hub
-    description: Start the unified Cevlon Hub backend and web UI on port 8198.
+    name: Enable Cevlon Hub
+    description: Run the Cevlon Hub backend, Web PWA, Media Hub, and Ingress on port 8198.
   enable_tv_os:
     name: Enable TV OS
-    description: Start the optional Wayland HDMI TV OS launcher and Companion API.
+    description: Run the Wayland HDMI TV OS launcher and Companion API on port 8765.
   hub_url:
     name: Hub URL
     description: Optional URL of your Cevlon / Hermes Hub server.
@@ -40,176 +40,185 @@ configuration:
     name: Idle Sleep (Minutes)
     description: Pause rendering and blank HDMI output after inactivity (0 disables idle blanking).
   cast_only_mode:
-    name: Cast-Only Mode
-    description: Run only casting receivers without launching the full TV OS interface.
+    name: Cast Only Mode
+    description: Start the TV OS in cast receiver mode without the full launcher UI.
   enable_spotify_connect:
     name: Enable Spotify Connect
-    description: Enable the built-in Spotify Connect receiver.
+    description: Enable the built-in Spotify Connect playback receiver.
   enable_youtube_lounge:
     name: Enable YouTube Lounge
-    description: Enable the YouTube Lounge / Cast receiver.
+    description: Enable YouTube TV Lounge casting support.
   enable_dlna_dmr:
     name: Enable DLNA Receiver
-    description: Enable the DLNA Digital Media Renderer receiver.
+    description: Advertise the device as a DLNA Digital Media Renderer.
   enable_airplay:
     name: Enable AirPlay
-    description: Enable the optional AirPlay receiver.
+    description: Enable the AirPlay playback receiver.
   enable_media:
     name: Enable Media Module
-    description: Enable the Media Hub module inside Cevlon Hub.
+    description: Enable the Media Hub module in Cevlon Hub.
   enable_hermes:
     name: Enable Hermes Module
-    description: Enable the Hermes integration module inside Cevlon Hub.
+    description: Enable the Hermes assistant module in Cevlon Hub.
   enable_webhooks:
-    name: Enable Webhooks
-    description: Enable inbound and outbound webhook endpoints.
+    name: Enable Webhooks Module
+    description: Enable inbound and outbound webhook handling in Cevlon Hub.
   enable_calls:
     name: Enable Calls Module
-    description: Enable the calls module inside Cevlon Hub.
+    description: Enable the Calls module in Cevlon Hub.
   enable_finance:
     name: Enable Finance Module
-    description: Enable the optional finance module.
+    description: Enable the optional Finance module in Cevlon Hub.
   enable_ocr:
     name: Enable OCR Module
-    description: Enable the optional OCR processing module.
+    description: Enable the optional OCR module in Cevlon Hub.
   enable_shop:
     name: Enable Shop Module
-    description: Enable the optional shopping module.
+    description: Enable the optional Shop module in Cevlon Hub.
+  enable_switchcraft:
+    name: Enable SwitchCraft Module
+    description: Enable the optional SwitchCraft module in Cevlon Hub.
+  enable_morphe:
+    name: Enable Morphe Module
+    description: Enable the optional Morphe module in Cevlon Hub.
+  enable_nexscore:
+    name: Enable NexScore Module
+    description: Enable the optional NexScore module in Cevlon Hub.
   upstream_hub_url:
     name: Upstream Hub URL
-    description: Optional URL of an upstream Cevlon Hub instance.
+    description: Optional central Cevlon Hub URL for thin-proxy mode (HUB_UPSTREAM_URL).
   telegram_bot_token:
     name: Telegram Bot Token
-    description: Bot token for the optional Telegram Mini App and bot integration.
+    description: Optional Telegram bot token for the Mini App and notifications.
   telegram_allowed_user_id:
-    name: Allowed Telegram User ID
-    description: Restrict Telegram bot interactions to this numeric user ID.
+    name: Telegram Allowed User ID
+    description: Optional Telegram user ID permitted to interact with the bot.
   auto_install_integration:
-    name: Auto-Install Integration
-    description: Automatically install or update the paired Home Assistant integration.
+    name: Auto-Install HA Integration
+    description: Automatically install the companion Home Assistant custom integration if missing.
   github_token:
     name: GitHub Token
-    description: Optional GitHub token for private plugin downloads or higher API limits.
+    description: Optional GitHub token for plugin downloads and higher API rate limits.
   audio_format:
     name: Audio Format
-    description: Audio streaming output format (flac, mp3, or pcm).
+    description: Streaming audio encoding format (flac, mp3, or pcm).
   audio_bitrate:
     name: Audio Bitrate
-    description: Audio streaming bitrate (for example 320k).
+    description: Target bitrate for lossy audio streaming (e.g. 320k).
   novnc_enabled:
     name: Enable noVNC
-    description: Expose an optional browser-based noVNC remote display view.
+    description: Expose an optional browser-based noVNC session for debugging.
   plugin_repos:
     name: Plugin Repositories
-    description: Additional Git or package repository URLs for plugins.
+    description: Additional Git or registry URLs supplying Cevlon plugins.
   auto_install_plugins:
     name: Auto-Install Plugins
-    description: List of plugin IDs to install automatically at startup.
+    description: Plugin identifiers to install automatically on startup.
   auto_update_plugins:
     name: Auto-Update Plugins
     description: Automatically update installed plugins on startup.
   private_plugins_dir:
     name: Private Plugins Directory
-    description: Filesystem directory containing local private plugins.
+    description: Host-mapped directory containing local private plugins.
   local_cli_bridge_enabled:
     name: Enable Local CLI Bridge
-    description: Allow executing allowlisted local CLI commands via the bridge.
+    description: Allow explicitly whitelisted local CLI commands to be invoked from the Hub.
   allowed_cli_commands:
     name: Allowed CLI Commands
-    description: Allowlist of command names permitted when the local CLI bridge is enabled.
+    description: Whitelist of command names permitted by the local CLI bridge.
   public_url:
     name: Public URL
-    description: Externally reachable base URL for callbacks and links.
+    description: External base URL used for redirects, callbacks, and shared links.
   session_inactivity_cleanup_days:
-    name: Session Cleanup (Days)
+    name: Session Cleanup Days
     description: Remove inactive sessions after this many days.
   default_deduplication_enabled:
     name: Default Deduplication
-    description: Enable media/event deduplication by default.
+    description: Enable duplicate track/item filtering by default.
   database_url:
     name: Database URL
-    description: Optional external database URL (uses SQLite or HA MariaDB service if empty).
+    description: Optional external database connection URI (defaults to local storage).
   cache_max_mb:
-    name: Max Cache Size (MiB)
-    description: Maximum disk cache size in MiB.
+    name: Cache Max Size (MiB)
+    description: Maximum disk space reserved for cached media and assets.
   cache_ttl_days:
     name: Cache TTL (Days)
-    description: Retention time for cached entries in days.
+    description: Days to retain cached media items before expiration.
   allowed_spotify_accounts:
     name: Allowed Spotify Accounts
-    description: Allowlist of Spotify accounts permitted to connect.
+    description: Restrict Spotify Connect access to listed account identifiers.
   allowed_youtube_accounts:
     name: Allowed YouTube Accounts
-    description: Allowlist of YouTube accounts permitted to connect.
+    description: Restrict YouTube Lounge access to listed account identifiers.
   allow_guest_mode:
     name: Allow Guest Mode
-    description: Allow guest access without an authenticated user account.
+    description: Permit unauthenticated local guest access where supported.
   oidc_enabled:
     name: Enable OIDC SSO
     description: Enable OpenID Connect single sign-on authentication.
   oidc_force_sso:
     name: Force OIDC SSO
-    description: Require OIDC SSO and hide local password login.
+    description: Disable local password login when OIDC is enabled.
   oidc_seamless_sso:
     name: Seamless OIDC SSO
-    description: Automatically redirect unauthenticated users to the OIDC provider.
+    description: Redirect unauthenticated users directly to the OIDC provider.
   oidc_provider_name:
     name: OIDC Provider Name
-    description: Display label shown on the OIDC sign-in button.
+    description: Display label shown on the OIDC login button.
   oidc_issuer_url:
     name: OIDC Issuer URL
-    description: OpenID Connect discovery issuer base URL.
+    description: Base issuer URL for OpenID Connect discovery.
   oidc_client_id:
     name: OIDC Client ID
-    description: Client identifier registered with the OIDC provider.
+    description: OAuth/OIDC client identifier registered with your provider.
   oidc_client_secret:
     name: OIDC Client Secret
-    description: Client secret registered with the OIDC provider.
+    description: OAuth/OIDC client secret registered with your provider.
   oidc_redirect_uri:
     name: OIDC Redirect URI
-    description: Explicit OAuth callback URL (auto-derived if empty).
+    description: Optional explicit callback URI override for OIDC login.
   oidc_scopes:
     name: OIDC Scopes
-    description: Space-separated OIDC scopes to request.
+    description: Space-separated OAuth/OIDC scopes requested during login.
   oidc_allowed_emails:
-    name: Allowed OIDC Emails
-    description: Allowlist of email addresses permitted to sign in via OIDC.
+    name: OIDC Allowed Emails
+    description: Restrict OIDC sign-in to these email addresses (empty allows all).
   oidc_allowed_groups:
-    name: Allowed OIDC Groups
-    description: Allowlist of group claims permitted to sign in via OIDC.
+    name: OIDC Allowed Groups
+    description: Restrict OIDC sign-in to members of these groups (empty allows all).
   local_admin_password:
     name: Local Admin Password
-    description: Optional password for the built-in local administrator account.
+    description: Optional password for the local administrator account.
   mqtt_discovery_enabled:
     name: Enable MQTT Discovery
-    description: Publish Home Assistant MQTT discovery messages when MQTT is available.
+    description: Publish Home Assistant MQTT discovery entities.
   mqtt_topic_prefix:
     name: MQTT Topic Prefix
-    description: Base MQTT topic prefix used for discovery and state messages.
+    description: Base topic prefix used for MQTT discovery and state messages.
   jellyfin_url:
     name: Jellyfin URL
-    description: Optional URL of your Jellyfin server.
+    description: Optional base URL of your Jellyfin server.
   jellyfin_api_key:
     name: Jellyfin API Key
-    description: API key used to connect to the Jellyfin server.
+    description: Optional API key for Jellyfin integration.
   jellyfin_iptv_enabled:
     name: Enable Jellyfin IPTV
-    description: Expose Jellyfin IPTV channels inside Cevlon Hub.
+    description: Expose IPTV channels from Jellyfin when configured.
   seerr_url:
     name: Seerr URL
-    description: Optional URL of your Overseerr / Jellyseerr server.
+    description: Optional base URL of your Jellyseerr / Overseerr / Seerr instance.
   seerr_api_key:
     name: Seerr API Key
-    description: API key used to connect to the Seerr server.
+    description: Optional API key for Seerr media request integration.
   launcher_backup_max_count:
-    name: Launcher Backup Retention
-    description: Maximum number of launcher configuration backups to keep.
+    name: Launcher Backup Max Count
+    description: Maximum number of launcher configuration backups to retain.
   mcp_enabled:
     name: Enable MCP Server
-    description: Enable the Model Context Protocol endpoint inside Cevlon Hub.
+    description: Expose the built-in Model Context Protocol (MCP) server endpoint.
   mcp_api_token:
     name: MCP API Token
-    description: Bearer token required to access the MCP endpoint.
+    description: Bearer token required to authenticate MCP server requests.
   mcp_read_only:
     name: MCP Read-Only Mode
-    description: Restrict the MCP endpoint to read-only operations.
+    description: Restrict the MCP server to read-only tools and queries.
