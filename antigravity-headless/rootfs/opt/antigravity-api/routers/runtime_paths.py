@@ -36,6 +36,24 @@ def safe_workspace_cwd(raw_cwd: str, default_cwd: str) -> Path:
     raise ValueError("Path outside workspace")
 
 
+def safe_workspace_dir(raw_cwd: str, default_cwd: str) -> str | None:
+    """Resolve a user-supplied workspace directory and verify it exists inside allowed roots."""
+    if "\x00" in raw_cwd or "\x00" in default_cwd:
+        return None
+    raw = raw_cwd or default_cwd
+    expanded = os.path.expanduser(raw)
+    joined = expanded if os.path.isabs(expanded) else os.path.join(default_cwd, expanded)
+    try:
+        resolved_str = os.path.realpath(os.path.normpath(joined))
+    except OSError:
+        return None
+    for root_resolved in _allowed_workspace_roots(default_cwd):
+        root_str = str(root_resolved)
+        if (resolved_str + os.sep).startswith(root_str + os.sep):
+            return resolved_str if os.path.isdir(resolved_str) else None
+    return None
+
+
 def resolve_brain_artifact_path(path: str, *, brain_root: Path | None = None) -> tuple[Path | None, int, str]:
     """Validate an artifact path under the brain directory without following escaping symlinks."""
     if not path or "\x00" in path:

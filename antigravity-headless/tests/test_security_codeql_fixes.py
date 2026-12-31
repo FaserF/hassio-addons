@@ -105,12 +105,22 @@ def test_private_file_writes_use_0600(tmp_path: Path, monkeypatch: pytest.Monkey
 
 
 def test_mission_control_resolve_cwd_blocks_outside_root(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    from routers import mission_control
+    from routers import mission_control, runtime_paths
 
-    monkeypatch.setenv("AGY_WORK_DIR", str(tmp_path))
-    assert mission_control._resolve_cwd(str(tmp_path)) == str(tmp_path.resolve())
+    ws = tmp_path / "ws"
+    ws.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    escape_link = ws / "escape"
+    escape_link.symlink_to(outside)
+    monkeypatch.setenv("AGY_WORK_DIR", str(ws))
+    monkeypatch.setattr(runtime_paths, "_allowed_workspace_roots", lambda _default: [ws.resolve()])
+    assert runtime_paths.safe_workspace_dir(str(ws), str(ws)) == str(ws.resolve())
+    assert runtime_paths.safe_workspace_dir("../../etc", str(ws)) is None
+    assert runtime_paths.safe_workspace_dir(str(escape_link), str(ws)) is None
+    assert mission_control._resolve_cwd(str(ws)) == str(ws.resolve())
     assert mission_control._resolve_cwd("/etc") == os.getcwd()
-    assert mission_control._resolve_cwd(f"{tmp_path}\x00bad") == os.getcwd()
+    assert mission_control._resolve_cwd(f"{ws}\x00bad") == os.getcwd()
 
 
 def test_github_api_url_host_validation() -> None:
