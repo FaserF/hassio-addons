@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import sqlite3
 import time
-import uuid
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
@@ -13,6 +15,7 @@ from urllib.parse import unquote
 from agy_android_store import cli_data_dir, read_json_file, state_dir, write_json_file
 
 _SAFE_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+_RUNNING_STALE_SEC = 900.0
 
 
 def _annotations_path() -> Path:
@@ -32,48 +35,181 @@ def _brain_dir() -> Path:
     return cli_data_dir() / "brain"
 
 
+def _summary_db_path() -> Path:
+    return cli_data_dir() / "conversation_summaries.db"
+
+
 def _valid_session_id(session_id: str) -> bool:
-    return bool(session_id) and bool(_SAFE_ID_RE.match(session_id)) and ".." not in session_id
+    if not session_id or session_id in (".", "..") or ".." in session_id:
+        return False
+    return bool(_SAFE_ID_RE.match(session_id))
 
 
-def _load_session_record(conv_dir: Path, annotations: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    sid = conv_dir.name
-    meta_path = conv_dir / "metadata.json"
-    meta = read_json_file(meta_path, {}) if meta_path.is_file() else {}
+def _open_summary_db_ro() -> sqlite3.Connection | None:
+    db_path = _summary_db_path()
+    if not db_path.is_file():
+        return None
+    try:
+        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=3.0)
+        conn.row_factory = sqlite3.Row
+        return conn
+    except sqlite3.Error:
+        return None
+
+
+def _parse_ts_epoch(raw: Any) -> float | None:
+    if isinstance(raw, (int, float)):
+        return float(raw) if raw > 0 else None
+    text = str(raw or "").strip()
+    if not text or text.startswith("0001-01-01"):
+        return None
+    try:
+        return float(text)
+    except ValueError:
+        try:
+            return datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp()
+        except ValueError:
+            return None
+
+
+def _clean_project(project_id: str | None, workspace_uris: str | None) -> str:
+    pid = (project_id or "").strip()
+    if pid and pid not in ("default-cli-project", "default"):
+        return pid
+    raw_ws = (workspace_uris or "").strip()
+    if raw_ws:
+        first = ""
+        if raw_ws.startswith("["):
+            try:
+                arr = json.loads(raw_ws)
+                if isinstance(arr, list) and arr:
+                    first = str(arr[0] or "").strip()
+            except ValueError:
+                first = raw_ws.strip("[]\"' ").split(",")[0].strip()
+        else:
+            first = raw_ws.split(",")[0].strip()
+        first = first.strip("\"' ").replace("file://", "").rstrip("/")
+        if first:
+            name = Path(first).name.strip("\"' ")
+            if name:
+                return name
+    return ""
+
+
+def _read_db_summaries() -> dict[str, dict[str, Any]]:
+    conn = _open_summary_db_ro()
+    if conn is None:
+        return {}
+    out: dict[str, dict[str, Any]] = {}
+    try:
+        cols = {str(c[1]) for c in conn.execute("PRAGMA table_info(conversation_summaries)").fetchall()}
+        if "conversation_id" not in cols:
+            return {}
+        has_parent = "parent_conversation_id" in cols
+        has_non_top = "non_top_level" in cols
+        sel = (
+            "conversation_id, title, preview, step_count, last_modified_time, "
+            "workspace_uris, status, project_id, agent_name"
+            + (", parent_conversation_id" if has_parent else "")
+            + (", non_top_level" if has_non_top else "")
+        )
+        for row in conn.execute(f"SELECT {sel} FROM conversation_summaries").fetchall():
+            cid = str(row["conversation_id"] or "").strip()
+            if not _valid_session_id(cid):
+                continue
+            status_str = str(row["status"] or "")
+            ts_ep = _parse_ts_epoch(row["last_modified_time"])
+            is_running = "RUNNING" in status_str.upper() and ts_ep is not None and (time.time() - ts_ep) <= _RUNNING_STALE_SEC
+            is_sub = (has_parent and bool(str(row["parent_conversation_id"] or "").strip())) or (
+                has_non_top and bool(row["non_top_level"])
+            )
+            out[cid] = {
+                "title": str(row["title"] or "").strip() or str(row["preview"] or "").strip()[:60],
+                "project": _clean_project(row["project_id"], row["workspace_uris"]),
+                "updatedAt": str(row["last_modified_time"] or "").strip(),
+                "updated_epoch": ts_ep,
+                "step_count": int(row["step_count"] or 0),
+                "status": status_str,
+                "is_running": is_running,
+                "empty": int(row["step_count"] or 0) <= 0,
+                "subagent": is_sub,
+            }
+    except sqlite3.Error:
+        return {}
+    finally:
+        conn.close()
+    return out
+
+
+def _transcript_mtime(conv_dir: Path) -> float | None:
+    logs_dir = conv_dir / ".system_generated" / "logs"
+    mtimes: list[float] = []
+    for name in ("transcript.jsonl", "transcript_full.jsonl"):
+        fp = logs_dir / name
+        if fp.is_file():
+            try:
+                mtimes.append(fp.stat().st_mtime)
+            except OSError:
+                continue
+    return max(mtimes) if mtimes else None
+
+
+def _build_session_record(
+    sid: str,
+    conv_dir: Path | None,
+    annotations: dict[str, dict[str, Any]],
+    db_row: dict[str, Any] | None,
+) -> dict[str, Any]:
+    meta_path = conv_dir / "metadata.json" if conv_dir is not None else None
+    meta = read_json_file(meta_path, {}) if meta_path is not None and meta_path.is_file() else {}
     if not isinstance(meta, dict):
         meta = {}
     ann = annotations.get(sid) if isinstance(annotations.get(sid), dict) else {}
-    try:
-        mtime = int(conv_dir.stat().st_mtime)
-    except OSError:
-        mtime = 0
-    title = str(ann.get("title") or meta.get("title") or sid)
-    project = str(meta.get("project") or meta.get("workspace") or "")
+    db = db_row or {}
+
+    activity_ep = db.get("updated_epoch") or _parse_ts_epoch(meta.get("updatedAt"))
+    if activity_ep is None and conv_dir is not None:
+        activity_ep = _transcript_mtime(conv_dir)
+    if activity_ep is None and conv_dir is not None:
+        try:
+            activity_ep = conv_dir.stat().st_mtime
+        except OSError:
+            activity_ep = 0.0
+
+    updated_at = str(db.get("updatedAt") or meta.get("updatedAt") or int(activity_ep or 0))
+    title = str(ann.get("title") or db.get("title") or meta.get("title") or sid)
+    project = str(db.get("project") or meta.get("project") or meta.get("workspace") or "")
     return {
         "id": sid,
         "session_id": sid,
         "title": title,
         "project": project,
-        "updatedAt": str(meta.get("updatedAt") or mtime),
+        "updatedAt": updated_at,
+        "updated_epoch": float(activity_ep or 0.0),
         "pinned": bool(ann.get("pinned", meta.get("pinned", False))),
         "archived": bool(ann.get("archived", meta.get("archived", False))),
         "muted": bool(ann.get("muted", meta.get("muted", False))),
         "is_live": False,
-        "empty": bool(meta.get("empty", False)),
-        "subagent": bool(meta.get("subagent", False)),
+        "is_running": bool(db.get("is_running", False)),
+        "status": str(db.get("status") or ""),
+        "empty": bool(db.get("empty", meta.get("empty", False))),
+        "subagent": bool(db.get("subagent", meta.get("subagent", False))),
     }
 
 
 def _scan_sessions(*, include_archived: bool = False, include_empty: bool = False) -> list[dict[str, Any]]:
     brain = _brain_dir()
-    if not brain.is_dir():
-        return []
+    db_map = _read_db_summaries()
     annotations = _load_annotations()
+    ids: set[str] = set(db_map)
+    if brain.is_dir():
+        for entry in brain.iterdir():
+            if entry.is_dir() and _valid_session_id(entry.name):
+                ids.add(entry.name)
     items: list[dict[str, Any]] = []
-    for entry in sorted(brain.iterdir()):
-        if not entry.is_dir() or not _valid_session_id(entry.name):
-            continue
-        rec = _load_session_record(entry, annotations)
+    for sid in sorted(ids):
+        conv_dir = brain / sid if (brain / sid).is_dir() else None
+        rec = _build_session_record(sid, conv_dir, annotations, db_map.get(sid))
         if not include_archived and rec["archived"]:
             continue
         if not include_empty and rec["empty"]:
@@ -83,32 +219,87 @@ def _scan_sessions(*, include_archived: bool = False, include_empty: bool = Fals
     return items
 
 
-def _read_messages(conv_dir: Path, limit: int = 200) -> list[dict[str, Any]]:
-    log_path = conv_dir / ".system_generated" / "logs" / "transcript_full.jsonl"
-    if not log_path.is_file():
+def _normalize_transcript_line(ev: dict[str, Any], idx: int) -> dict[str, Any] | None:
+    role_raw = str(ev.get("role") or ev.get("type") or "").lower()
+    content_val = ev.get("text") or ev.get("content") or ev.get("message") or ""
+    if isinstance(content_val, list):
+        parts = [str(p.get("text") or "") for p in content_val if isinstance(p, dict) and p.get("text")]
+        text = "\n".join(parts).strip()
+    else:
+        text = str(content_val).strip()
+    if not text:
+        return None
+    role = "user" if ("user" in role_raw or role_raw == "human") else "assistant"
+    if "system" in role_raw:
+        role = "system"
+    ts = str(ev.get("created_at") or ev.get("timestamp") or ev.get("ts") or "").strip() or None
+    return {
+        "id": str(ev.get("id") or f"t-{idx}"),
+        "role": role,
+        "author": "You" if role == "user" else "Antigravity" if role == "assistant" else "System",
+        "text": text[:16000],
+        "content": text[:16000],
+        "timestamp": ts,
+        "status": "sent",
+    }
+
+
+def _read_fts_messages(sid: str, limit: int) -> list[dict[str, Any]]:
+    conn = _open_summary_db_ro()
+    if conn is None:
         return []
-    messages: list[dict[str, Any]] = []
+    msgs: list[dict[str, Any]] = []
     try:
-        for line in log_path.read_text(encoding="utf-8", errors="ignore").splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                obj = json.loads(line)
-                if isinstance(obj, dict):
-                    messages.append(obj)
-            except ValueError:
-                continue
-    except OSError:
+        rows = conn.execute(
+            "SELECT chunk_index, user_body, agent_body FROM conversations_fts "
+            "WHERE conversation_id = ? ORDER BY chunk_index ASC",
+            (sid,),
+        ).fetchall()
+        for row in rows:
+            idx = row["chunk_index"]
+            u_txt = str(row["user_body"] or "").strip()
+            a_txt = str(row["agent_body"] or "").strip()
+            if u_txt:
+                msgs.append({"id": f"fts-{idx}-u", "role": "user", "author": "You", "text": u_txt, "content": u_txt, "status": "sent"})
+            if a_txt:
+                msgs.append({"id": f"fts-{idx}-a", "role": "assistant", "author": "Antigravity", "text": a_txt, "content": a_txt, "status": "sent"})
+    except sqlite3.Error:
         return []
-    return messages[-max(1, limit) :]
+    finally:
+        conn.close()
+    return msgs[-max(1, limit) :]
+
+
+def _read_messages(sid: str, conv_dir: Path | None, limit: int = 200) -> list[dict[str, Any]]:
+    if conv_dir is not None:
+        logs_dir = conv_dir / ".system_generated" / "logs"
+        for name in ("transcript.jsonl", "transcript_full.jsonl"):
+            log_path = logs_dir / name
+            if not log_path.is_file():
+                continue
+            messages: list[dict[str, Any]] = []
+            try:
+                for idx, line in enumerate(log_path.read_text(encoding="utf-8", errors="ignore").splitlines()):
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        obj = json.loads(line)
+                    except ValueError:
+                        continue
+                    if isinstance(obj, dict):
+                        norm = _normalize_transcript_line(obj, idx)
+                        if norm is not None:
+                            messages.append(norm)
+            except OSError:
+                continue
+            return messages[-max(1, limit) :]
+    return _read_fts_messages(sid, limit)
 
 
 def _q_bool(query: dict[str, list[str]], key: str, default: bool = False) -> bool:
     vals = query.get(key)
-    if not vals:
-        return default
-    return vals[0].strip().lower() in ("1", "true", "yes", "on")
+    return default if not vals else vals[0].strip().lower() in ("1", "true", "yes", "on")
 
 
 def _q_int(query: dict[str, list[str]], key: str, default: int) -> int:
@@ -121,55 +312,58 @@ def _q_int(query: dict[str, list[str]], key: str, default: int) -> int:
         return default
 
 
-def handle_sessions_get(
-    path: str,
-    query: dict[str, list[str]],
-) -> tuple[int, dict[str, Any]] | None:
+def handle_sessions_get(path: str, query: dict[str, list[str]]) -> tuple[int, dict[str, Any]] | None:
     if path == "/api/projects":
-        include_empty = _q_bool(query, "include_empty", False)
-        sessions = _scan_sessions(include_archived=True, include_empty=include_empty)
+        sessions = _scan_sessions(include_archived=True, include_empty=_q_bool(query, "include_empty", False))
         counts: dict[str, int] = {}
         for s in sessions:
             proj = s["project"] or "default"
             counts[proj] = counts.get(proj, 0) + 1
-        projects = [{"name": k, "count": v} for k, v in sorted(counts.items())]
-        return 200, {"ok": True, "projects": projects}
+        return 200, {"ok": True, "projects": [{"name": k, "count": v} for k, v in sorted(counts.items())]}
 
     if path == "/api/sessions":
         q_text = (query.get("q") or [""])[0].strip().lower()
         project_filter = (query.get("project") or [""])[0].strip().lower()
-        include_empty = _q_bool(query, "include_empty", False)
-        include_archived = _q_bool(query, "include_archived", False)
         limit = max(1, min(500, _q_int(query, "limit", 120)))
         offset = max(0, _q_int(query, "offset", 0))
-        sessions = _scan_sessions(include_archived=include_archived, include_empty=include_empty)
+        sessions = _scan_sessions(
+            include_archived=_q_bool(query, "include_archived", False),
+            include_empty=_q_bool(query, "include_empty", False),
+        )
         if project_filter:
             sessions = [s for s in sessions if s["project"].lower() == project_filter]
         if q_text:
-            sessions = [
-                s for s in sessions if q_text in s["title"].lower() or q_text in s["id"].lower()
-            ]
-        total = len(sessions)
-        return 200, {
-            "ok": True,
-            "sessions": sessions[offset : offset + limit],
-            "total": total,
-            "limit": limit,
-            "offset": offset,
-        }
+            sessions = [s for s in sessions if q_text in s["title"].lower() or q_text in s["id"].lower()]
+        return 200, {"ok": True, "sessions": sessions[offset : offset + limit], "total": len(sessions), "limit": limit, "offset": offset}
 
     if path.startswith("/api/sessions/") and path.count("/") == 3:
         sid = unquote(path.removeprefix("/api/sessions/"))
         if not _valid_session_id(sid):
             return 400, {"ok": False, "error": "invalid_session_id"}
-        conv_dir = _brain_dir() / sid
-        if not conv_dir.is_dir():
+        db_row = _read_db_summaries().get(sid)
+        conv_dir = _brain_dir() / sid if (_brain_dir() / sid).is_dir() else None
+        if conv_dir is None and db_row is None:
             return 404, {"ok": False, "error": "session_not_found", "session_id": sid}
         limit = max(1, min(1000, _q_int(query, "limit", 200)))
-        rec = _load_session_record(conv_dir, _load_annotations())
-        return 200, {"ok": True, "session": rec, "messages": _read_messages(conv_dir, limit=limit)}
-
+        rec = _build_session_record(sid, conv_dir, _load_annotations(), db_row)
+        return 200, {"ok": True, "session": rec, "messages": _read_messages(sid, conv_dir, limit=limit)}
     return None
+
+
+def _prune_session_ids(ids: list[str]) -> list[str]:
+    annotations = _load_annotations()
+    changed = False
+    pruned: list[str] = []
+    for sid in ids:
+        conv_dir = _brain_dir() / sid
+        if conv_dir.is_dir():
+            shutil.rmtree(conv_dir, ignore_errors=True)
+            pruned.append(sid)
+        if annotations.pop(sid, None) is not None:
+            changed = True
+    if changed:
+        _save_annotations(annotations)
+    return pruned
 
 
 def handle_sessions_post(path: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]] | None:
@@ -177,40 +371,28 @@ def handle_sessions_post(path: str, body: dict[str, Any]) -> tuple[int, dict[str
         project_name = str(body.get("project") or "Home Assistant Chats").strip()
         keep = max(1, int(body.get("keep") or 2))
         reason = str(body.get("reason") or "").strip().lower()
-        new_sid = None if reason == "integration_reload" else f"ha-{uuid.uuid4().hex[:12]}"
-        scoped = [s for s in _scan_sessions(include_archived=True) if s["project"].lower() == project_name.lower()]
-        scoped.sort(key=lambda s: s["updatedAt"], reverse=True)
-        pruned: list[str] = []
-        for old in scoped[keep:]:
-            pruned.append(old["id"])
-        return 200, {"ok": True, "project": project_name, "session_id": new_sid, "pruned": pruned}
+        if reason != "integration_reload":
+            return 501, {"ok": False, "error": "session_rotation_requires_acp", "project": project_name}
+        scoped = [s for s in _scan_sessions(include_archived=True) if s["project"].lower() == project_name.lower() and not s["is_running"]]
+        scoped.sort(key=lambda s: s["updated_epoch"], reverse=True)
+        pruned = _prune_session_ids([old["id"] for old in scoped[keep:]])
+        return 200, {"ok": True, "project": project_name, "session_id": None, "pruned": pruned}
 
     if path == "/api/sessions/cleanup":
         dry_run = bool(body.get("dry_run", True))
+        if bool(body.get("ingest_to_pgvector", False)) or bool(body.get("require_ingest_success", False)):
+            return 501, {"ok": False, "error": "pgvector_ingest_unavailable", "deleted": []}
         older_days = max(0, int(body.get("older_than_days", 7)))
-        cutoff = time.time() - (older_days * 86400)
+        cutoff = (time.time() - (older_days * 86400)) if older_days > 0 else None
         candidates: list[str] = []
-        for s in _scan_sessions(include_archived=True, include_empty=True):
-            conv_dir = _brain_dir() / s["id"]
-            try:
-                if conv_dir.stat().st_mtime < cutoff:
+        if cutoff is not None:
+            for s in _scan_sessions(include_archived=True, include_empty=True):
+                if s["is_running"]:
+                    continue
+                if s["updated_epoch"] and s["updated_epoch"] < cutoff:
                     candidates.append(s["id"])
-            except OSError:
-                continue
-        deleted: list[str] = []
-        if not dry_run:
-            import shutil
-
-            for sid in candidates:
-                shutil.rmtree(_brain_dir() / sid, ignore_errors=True)
-                deleted.append(sid)
-        return 200, {
-            "ok": True,
-            "dry_run": dry_run,
-            "older_than_days": older_days,
-            "candidates": candidates,
-            "deleted": deleted,
-        }
+        deleted = [] if dry_run else _prune_session_ids(candidates)
+        return 200, {"ok": True, "dry_run": dry_run, "older_than_days": older_days, "candidates": candidates, "deleted": deleted}
 
     parts = path.strip("/").split("/")
     if len(parts) == 4 and parts[0] == "api" and parts[1] == "sessions":
@@ -227,21 +409,7 @@ def handle_sessions_post(path: str, body: dict[str, Any]) -> tuple[int, dict[str
                 return 400, {"ok": False, "error": "missing_target"}
             return 200, {"ok": True, "session_id": sid, "target": target, "status": "queued"}
         if action == "answer":
-            reply_parts: list[str] = []
-            if body.get("approve") is True:
-                reply_parts.append("Approved. Please proceed.")
-            elif body.get("approve") is False:
-                reply_parts.append("Rejected. Please stop and wait for updated instructions.")
-            indices = body.get("option_indices")
-            if isinstance(indices, list) and indices and not body.get("text"):
-                reply_parts.append("Selected option(s): " + ", ".join(str(i) for i in indices))
-            if body.get("text"):
-                reply_parts.append(str(body["text"]).strip())
-            reply_text = "\n".join(p for p in reply_parts if p).strip()
-            if not reply_text:
-                return 400, {"ok": False, "error": "empty_reply"}
-            return 200, {"ok": True, "session_id": sid, "backend": "android_queue", "reply": reply_text}
-
+            return 501, {"ok": False, "error": "answer_dispatch_unavailable", "session_id": sid}
     return None
 
 
@@ -253,12 +421,9 @@ def handle_sessions_patch(path: str, body: dict[str, Any]) -> tuple[int, dict[st
         return 400, {"ok": False, "error": "invalid_session_id"}
     annotations = _load_annotations()
     entry = dict(annotations.get(sid) or {})
-    if "pinned" in body:
-        entry["pinned"] = bool(body["pinned"])
-    if "archived" in body:
-        entry["archived"] = bool(body["archived"])
-    if "muted" in body:
-        entry["muted"] = bool(body["muted"])
+    for key in ("pinned", "archived", "muted"):
+        if key in body:
+            entry[key] = bool(body[key])
     if "title" in body and str(body["title"]).strip():
         entry["title"] = str(body["title"]).strip()
     annotations[sid] = entry
@@ -271,29 +436,21 @@ def handle_sessions_delete(path: str, query: dict[str, list[str]]) -> tuple[int,
     if len(parts) == 5 and parts[:3] == ["api", "sessions", "project"] and parts[4] == "prune":
         project_name = unquote(parts[3]).strip()
         keep_n = max(0, _q_int(query, "keep", 2))
-        scoped = [s for s in _scan_sessions(include_archived=True) if s["project"].lower() == project_name.lower()]
-        scoped.sort(key=lambda s: s["updatedAt"], reverse=True)
-        import shutil
-
-        pruned: list[str] = []
-        for old in scoped[keep_n:]:
-            shutil.rmtree(_brain_dir() / old["id"], ignore_errors=True)
-            pruned.append(old["id"])
+        scoped = [s for s in _scan_sessions(include_archived=True) if s["project"].lower() == project_name.lower() and not s["is_running"]]
+        scoped.sort(key=lambda s: s["updated_epoch"], reverse=True)
+        pruned = _prune_session_ids([old["id"] for old in scoped[keep_n:]])
         return 200, {"ok": True, "project": project_name, "kept": min(len(scoped), keep_n), "pruned": pruned}
 
     if path.startswith("/api/sessions/") and path.count("/") == 3:
         sid = unquote(path.removeprefix("/api/sessions/"))
         if not _valid_session_id(sid):
             return 400, {"ok": False, "error": "invalid_session_id"}
+        db_row = _read_db_summaries().get(sid)
+        if db_row and db_row.get("is_running"):
+            return 409, {"ok": False, "error": "session_running", "session_id": sid}
         conv_dir = _brain_dir() / sid
         if not conv_dir.is_dir():
             return 404, {"ok": False, "error": "session_not_found", "session_id": sid}
-        import shutil
-
-        shutil.rmtree(conv_dir, ignore_errors=True)
-        annotations = _load_annotations()
-        if annotations.pop(sid, None) is not None:
-            _save_annotations(annotations)
+        _prune_session_ids([sid])
         return 200, {"ok": True, "session_id": sid, "backend": "cli"}
-
     return None

@@ -157,39 +157,37 @@ def handle_ops_get(path: str) -> tuple[int, dict[str, Any]] | None:
 
 
 def _handle_permission_respond(request_id: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
-    decision = str(body.get("decision") or "").strip().lower()
-    option_id = body.get("option_id") or body.get("optionId")
-    cancelled = bool(body.get("cancelled", False)) or decision == "deny"
-    resolved_by = str(body.get("resolved_by") or "api").strip()
-    reply_text = str(body.get("reply_text") or body.get("answer") or "").strip()
-
+    _ = body
     items = _load_pending_permissions()
-    match_idx = next(
-        (idx for idx, it in enumerate(items) if str(it.get("request_id") or "") == request_id),
-        None,
-    )
-    if match_idx is not None:
-        item = items.pop(match_idx)
-        _save_pending_permissions(items)
-        if decision == "allow" and not option_id and not cancelled:
-            option_id = "allow_once"
-        return 200, {
-            "ok": True,
-            "request_id": request_id,
-            "kind": item.get("kind") or "permission",
-            "option_id": str(option_id) if option_id else None,
-            "cancelled": cancelled,
-            "resolved_by": resolved_by,
-        }
+    match = next((it for it in items if str(it.get("request_id") or "") == request_id), None)
+    if match is None and not request_id.startswith("ask_"):
+        return 404, {"ok": False, "error": "permission_not_found", "request_id": request_id}
+    return 501, {
+        "ok": False,
+        "error": "permission_delivery_unavailable",
+        "detail": "Android AVF HTTP API has no live ACP channel to deliver permission decisions.",
+        "request_id": request_id,
+    }
 
-    if request_id.startswith("ask_") and reply_text:
-        return 200, {
-            "ok": True,
-            "request_id": request_id,
-            "kind": "question",
-            "result": {"ok": True, "reply": reply_text},
-        }
-    return 404, {"ok": False, "error": "permission_not_found", "request_id": request_id}
+
+def _perform_restart() -> tuple[int, dict[str, Any]]:
+    systemctl = shutil.which("systemctl")
+    if systemctl:
+        try:
+            proc = subprocess.run(
+                [systemctl, "restart", "agy-headless"],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            return 500, {"ok": False, "error": str(exc)}
+        if proc.returncode != 0:
+            err = (proc.stderr or proc.stdout or f"exit {proc.returncode}").strip()[:300]
+            return 500, {"ok": False, "error": err}
+        return 200, {"ok": True, "action": "restart", "backend": "systemctl"}
+    return 501, {"ok": False, "error": "restart_unavailable"}
 
 
 def _handle_recovery_action(body: dict[str, Any], auth_fn: AuthRunner) -> tuple[int, dict[str, Any]]:
@@ -259,7 +257,7 @@ def handle_ops_post(
     if path == "/api/cleanup-orphans":
         return 200, _prune_orphans()
     if path in ("/restart", "/api/restart"):
-        return 200, {"ok": True, "action": "restart"}
+        return _perform_restart()
     if path == "/api/node/rename":
         new_name = " ".join(str(body.get("remote_name") or body.get("name") or "").strip().split())
         if not new_name:

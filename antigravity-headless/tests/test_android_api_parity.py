@@ -93,7 +93,7 @@ def api_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[tupl
             }
         if cmd == "status":
             return {"ok": True, "slot": "slot-1", "session_flag": "--session"}
-        if cmd in ("switch", "rotate", "alias", "clean", "export", "logout", "login"):
+        if cmd in ("switch", "rotate", "alias", "clean", "export", "remove", "login"):
             return {"ok": True, "cmd": cmd, "args": args}
         return {"ok": False, "error": "unsupported"}
 
@@ -200,7 +200,10 @@ def test_accounts_endpoints_parity(api_server: tuple[str, Path, Path]) -> None:
     assert code == 502 and data["ok"] is False
 
     code, data = _req(base, "POST", "/api/accounts/logout", {"email": "one@example.com"})
-    assert code == 200 and data["ok"] is True
+    assert code == 200 and data["cmd"] == "remove" and data["args"] == ["remove", "one@example.com", "--logout", "--yes"]
+
+    code, data = _req(base, "POST", "/api/accounts/logout", {})
+    assert code == 200 and data["cmd"] == "remove" and data["args"] == ["remove", "one@example.com", "--logout", "--yes"]
 
 
 def test_sessions_and_projects_parity(api_server: tuple[str, Path, Path]) -> None:
@@ -214,6 +217,9 @@ def test_sessions_and_projects_parity(api_server: tuple[str, Path, Path]) -> Non
     code, data = _req(base, "GET", "/api/sessions/sess-1")
     assert code == 200 and data["messages"][0]["content"] == "hello"
 
+    code, data = _req(base, "DELETE", "/api/sessions/%2E")
+    assert code == 400 and data["error"] == "invalid_session_id"
+
     code, data = _req(base, "PATCH", "/api/sessions/sess-1", {"pinned": True, "title": "Renamed"})
     assert code == 200 and data["annotations"]["title"] == "Renamed"
 
@@ -221,7 +227,7 @@ def test_sessions_and_projects_parity(api_server: tuple[str, Path, Path]) -> Non
     assert code == 200 and data["ok"] is True
 
     code, data = _req(base, "POST", "/api/sessions/sess-1/answer", {"text": "Proceed"})
-    assert code == 200 and data["reply"] == "Proceed"
+    assert code == 501 and data["error"] == "answer_dispatch_unavailable"
 
     code, data = _req(base, "POST", "/api/sessions/sess-1/cancel", {})
     assert code == 200 and data["ok"] is True
@@ -230,10 +236,19 @@ def test_sessions_and_projects_parity(api_server: tuple[str, Path, Path]) -> Non
     assert code == 200 and data["status"] == "queued"
 
     code, data = _req(base, "POST", "/api/sessions/ha-chat/rotate", {"project": "hassio-addons", "keep": 1})
-    assert code == 200 and data["pruned"] == ["sess-1"]
+    assert code == 501 and data["error"] == "session_rotation_requires_acp"
 
     code, data = _req(base, "POST", "/api/sessions/cleanup", {"dry_run": True, "older_than_days": 0})
-    assert code == 200 and set(data["candidates"]) == {"sess-1", "sess-2"}
+    assert code == 200 and data["candidates"] == []
+
+    code, data = _req(
+        base,
+        "POST",
+        "/api/sessions/cleanup",
+        {"dry_run": False, "older_than_days": 1, "ingest_to_pgvector": True, "require_ingest_success": True},
+    )
+    assert code == 501 and data["error"] == "pgvector_ingest_unavailable"
+    assert (cli_dir / "brain" / "sess-1").exists()
 
     code, data = _req(base, "DELETE", "/api/sessions/project/hassio-addons/prune?keep=1")
     assert code == 200 and data["kept"] == 1 and data["pruned"] == ["sess-1"]
@@ -256,13 +271,13 @@ def test_permissions_recovery_os_updates_and_capabilities(api_server: tuple[str,
     assert code == 200 and data["count"] == 1
 
     code, data = _req(base, "POST", "/api/permissions/perm-1/respond", {"decision": "allow"})
-    assert code == 200 and data["option_id"] == "allow_once"
+    assert code == 501 and data["error"] == "permission_delivery_unavailable"
 
     code, data = _req(base, "GET", "/api/permissions")
-    assert code == 200 and data["count"] == 0
+    assert code == 200 and data["count"] == 1
 
     code, data = _req(base, "POST", "/api/permissions/ask_abc/respond", {"reply_text": "yes"})
-    assert code == 200 and data["kind"] == "question"
+    assert code == 501 and data["error"] == "permission_delivery_unavailable"
 
     code, data = _req(base, "POST", "/resume", {"session_id": "sess-1"})
     assert code == 200 and data["ok"] is True
@@ -290,7 +305,7 @@ def test_permissions_recovery_os_updates_and_capabilities(api_server: tuple[str,
     assert code == 200 and data["installed"] == 2
 
     code, data = _req(base, "POST", "/api/restart", {})
-    assert code == 200 and data["action"] == "restart"
+    assert code == 501 and data["error"] == "restart_unavailable"
 
 
 def test_auth_and_invalid_json_and_sse(api_server: tuple[str, Path, Path], monkeypatch: pytest.MonkeyPatch) -> None:
@@ -301,6 +316,18 @@ def test_auth_and_invalid_json_and_sse(api_server: tuple[str, Path, Path], monke
         assert b'"type":"ready"' in resp.read()
 
     monkeypatch.setenv("AGY_API_TOKEN", "secret-token")
+    code, data = _req(base, "GET", "/api/health")
+    assert code == 200 and data["status"] == "healthy"
+
+    code, data = _req(base, "GET", "/api/sessions")
+    assert code == 401 and data["error"] == "unauthorized"
+
+    code, data = _req(base, "GET", "/api/sessions/sess-1")
+    assert code == 401 and data["error"] == "unauthorized"
+
+    code, data = _req(base, "GET", "/api/sessions", headers={"Authorization": "Bearer secret-token"})
+    assert code == 200 and data["ok"] is True
+
     code, data = _req(base, "POST", "/api/restart", {})
     assert code == 401 and data["error"] == "unauthorized"
 
@@ -311,7 +338,7 @@ def test_auth_and_invalid_json_and_sse(api_server: tuple[str, Path, Path], monke
     assert code == 401 and data["error"] == "unauthorized"
 
     code, data = _req(base, "POST", "/api/restart", {}, headers={"Authorization": "Bearer secret-token"})
-    assert code == 200 and data["ok"] is True
+    assert code == 501 and data["error"] == "restart_unavailable"
 
     req = urllib.request.Request(
         f"{base}/api/restart",
@@ -322,3 +349,48 @@ def test_auth_and_invalid_json_and_sse(api_server: tuple[str, Path, Path], monke
     with pytest.raises(urllib.error.HTTPError) as exc_info:
         urllib.request.urlopen(req, timeout=5)
     assert exc_info.value.code == 400
+
+
+def test_db_summaries_transcript_and_running_delete_guard(api_server: tuple[str, Path, Path]) -> None:
+    import os
+    import sqlite3
+    from datetime import UTC, datetime
+
+    base, _, cli_dir = api_server
+    db_path = cli_dir / "conversation_summaries.db"
+    now_iso = datetime.now(UTC).isoformat()
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "CREATE TABLE conversation_summaries ("
+        "conversation_id TEXT, title TEXT, preview TEXT, step_count INTEGER, "
+        "last_modified_time TEXT, workspace_uris TEXT, status TEXT, project_id TEXT, agent_name TEXT)"
+    )
+    conn.execute(
+        "INSERT INTO conversation_summaries VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        ("run-1", "Active Run", "running", 3, now_iso, "[]", "RUNNING", "proj-x", ""),
+    )
+    conn.execute(
+        "INSERT INTO conversation_summaries VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        ("db-only", "DB Only Chat", "preview", 2, now_iso, "[]", "IDLE", "proj-x", ""),
+    )
+    conn.commit()
+    conn.close()
+
+    run_dir = cli_dir / "brain" / "run-1" / ".system_generated" / "logs"
+    run_dir.mkdir(parents=True)
+    transcript = run_dir / "transcript.jsonl"
+    transcript.write_text(json.dumps({"role": "user", "text": "from transcript"}) + "\n", encoding="utf-8")
+    old_ts = 1_600_000_000
+    os.utime(cli_dir / "brain" / "run-1", (old_ts, old_ts))
+
+    code, data = _req(base, "GET", "/api/sessions?project=proj-x")
+    assert code == 200 and {s["id"] for s in data["sessions"]} == {"run-1", "db-only"}
+
+    code, data = _req(base, "GET", "/api/sessions/run-1")
+    assert code == 200 and data["messages"][0]["text"] == "from transcript"
+
+    code, data = _req(base, "DELETE", "/api/sessions/run-1")
+    assert code == 409 and data["error"] == "session_running"
+
+    code, data = _req(base, "POST", "/api/sessions/cleanup", {"dry_run": True, "older_than_days": 7})
+    assert code == 200 and "run-1" not in data["candidates"]

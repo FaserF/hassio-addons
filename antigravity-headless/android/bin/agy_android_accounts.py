@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
+import subprocess
+import threading
 import time
 from collections.abc import Callable
 from typing import Any
@@ -13,6 +16,12 @@ from agy_android_store import read_json_file, run_agy_auth, state_dir, write_jso
 AuthRunner = Callable[..., dict[str, Any]]
 
 _VALID_PIN_MODES = {"off", "auto_return", "strict", "sticky"}
+_OAUTH_URL_RE = re.compile(
+    r"https://(?:accounts\.google\.com/o/oauth2/[^\s\"'<>]+|[^\s\"'<>]*oauth[^\s\"'<>]+)",
+    re.IGNORECASE,
+)
+_LOGIN_LOCK = threading.Lock()
+_LOGIN_PROC: subprocess.Popen[str] | None = None
 _LOGIN_STATE: dict[str, Any] = {
     "status": "idle",
     "url": None,
@@ -168,27 +177,141 @@ def _handle_pin(body: dict[str, Any], auth_fn: AuthRunner) -> tuple[int, dict[st
     return 200, payload
 
 
+def _terminate_login_proc() -> None:
+    global _LOGIN_PROC
+    proc = _LOGIN_PROC
+    _LOGIN_PROC = None
+    if proc is None:
+        return
+    try:
+        if proc.poll() is None:
+            proc.terminate()
+            proc.wait(timeout=3)
+    except (OSError, subprocess.SubprocessError):
+        try:
+            proc.kill()
+        except OSError as exc:
+            _ = exc
+
+
 def _handle_login(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    global _LOGIN_PROC
     action = str(body.get("action") or "start").strip().lower()
-    if action == "status":
+    with _LOGIN_LOCK:
+        if action == "status":
+            return 200, {"ok": True, **_LOGIN_STATE}
+        if action == "cancel":
+            _terminate_login_proc()
+            _LOGIN_STATE.update({"status": "idle", "url": None, "updated_at": int(time.time())})
+            return 200, {"ok": True, **_LOGIN_STATE}
+        if action != "start":
+            return 400, {"ok": False, "error": "invalid_login_action"}
+
+        binary = shutil.which("agy-auth")
+        if not binary:
+            _terminate_login_proc()
+            _LOGIN_STATE.update({"status": "unavailable", "url": None, "updated_at": int(time.time())})
+            return 503, {"ok": False, "error": "agy_auth_not_found", **_LOGIN_STATE}
+
+        alias = str(body.get("alias") or "").strip() or None
+        gcp = bool(body.get("gcp", False))
+        project = str(body.get("project") or body.get("gcp_project") or "").strip() or None
+        region = str(body.get("region") or body.get("gcp_region") or "").strip() or None
+        cmd = [binary, "login", "--no-browser"]
+        if alias:
+            cmd.extend(["--alias", alias])
+        if gcp and project:
+            cmd.extend(["--gcp", "--project", project])
+            if region:
+                cmd.extend(["--region", region])
+
+        _terminate_login_proc()
+        env = os.environ.copy()
+        env.setdefault("TERM", "dumb")
+        env["BROWSER"] = "true"
+        try:
+            proc = subprocess.Popen(
+                cmd,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                env=env,
+            )
+        except OSError as exc:
+            _LOGIN_STATE.update({"status": "error", "url": None, "updated_at": int(time.time())})
+            return 500, {"ok": False, "error": str(exc), **_LOGIN_STATE}
+
+        auth_url: str | None = None
+        output_lines: list[str] = []
+        deadline = time.monotonic() + 8.0
+        while time.monotonic() < deadline and proc.stdout is not None:
+            line = proc.stdout.readline()
+            if not line:
+                if proc.poll() is not None:
+                    break
+                time.sleep(0.05)
+                continue
+            output_lines.append(line.strip())
+            m = _OAUTH_URL_RE.search(line)
+            if m:
+                auth_url = m.group(0)
+                break
+
+        if not auth_url:
+            _LOGIN_PROC = proc
+            _terminate_login_proc()
+            err = " ".join(x for x in output_lines if x)[:300] or "oauth_url_not_found"
+            _LOGIN_STATE.update({"status": "error", "url": None, "updated_at": int(time.time())})
+            return 502, {"ok": False, "error": err, **_LOGIN_STATE}
+
+        _LOGIN_PROC = proc
+        _LOGIN_STATE.update(
+            {
+                "status": "awaiting_code",
+                "url": auth_url,
+                "alias": alias,
+                "gcp": gcp,
+                "project": project,
+                "region": region,
+                "updated_at": int(time.time()),
+            }
+        )
         return 200, {"ok": True, **_LOGIN_STATE}
-    if action == "cancel":
-        _LOGIN_STATE.update({"status": "idle", "url": None, "updated_at": int(time.time())})
-        return 200, {"ok": True, **_LOGIN_STATE}
-    if action != "start":
-        return 400, {"ok": False, "error": "invalid_login_action"}
-    _LOGIN_STATE.update(
-        {
-            "status": "awaiting_code" if shutil.which("agy-auth") else "unavailable",
-            "alias": str(body.get("alias") or "").strip() or None,
-            "gcp": bool(body.get("gcp", False)),
-            "project": str(body.get("project") or body.get("gcp_project") or "").strip() or None,
-            "region": str(body.get("region") or body.get("gcp_region") or "").strip() or None,
-            "updated_at": int(time.time()),
-        }
-    )
-    ok = _LOGIN_STATE["status"] != "unavailable"
-    return (200 if ok else 503), {"ok": ok, **_LOGIN_STATE}
+
+
+def _handle_login_code(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    global _LOGIN_PROC
+    code_val = str(body.get("code") or "").strip()
+    if not code_val:
+        return 400, {"ok": False, "error": "missing_code"}
+    with _LOGIN_LOCK:
+        proc = _LOGIN_PROC
+        if _LOGIN_STATE.get("status") != "awaiting_code" or proc is None or proc.poll() is not None:
+            _terminate_login_proc()
+            _LOGIN_STATE.update({"status": "idle", "url": None, "updated_at": int(time.time())})
+            return 400, {"ok": False, "error": "no_active_login"}
+        try:
+            if proc.stdin is None:
+                return 500, {"ok": False, "error": "login_stdin_unavailable"}
+            proc.stdin.write(code_val + "\n")
+            proc.stdin.flush()
+            out, _ = proc.communicate(timeout=20)
+            ok = proc.returncode == 0
+            err = "" if ok else (out or f"exit {proc.returncode}").strip()[:300]
+        except (OSError, subprocess.SubprocessError) as exc:
+            _terminate_login_proc()
+            _LOGIN_STATE.update({"status": "error", "url": None, "updated_at": int(time.time())})
+            return 500, {"ok": False, "error": str(exc), "status": "error"}
+        _LOGIN_PROC = None
+        _LOGIN_STATE.update(
+            {"status": "idle" if ok else "error", "url": None, "updated_at": int(time.time())}
+        )
+        if not ok:
+            return 400, {"ok": False, "error": err, "status": "error"}
+        return 200, {"ok": True, "status": "idle"}
 
 
 def handle_accounts_post(
@@ -236,10 +359,16 @@ def handle_accounts_post(
         return code, {"warning": "Exported credentials are plaintext; delete after use.", **res}
     if path in ("/accounts/logout", "/api/accounts/logout"):
         email = str(body.get("account") or body.get("email") or "").strip()
-        args = ["logout"]
-        if email:
-            args.append(email)
-        res = auth_fn(args)
+        if not email:
+            listed = auth_fn(["list"])
+            if listed.get("ok"):
+                for item in listed.get("accounts") or []:
+                    if isinstance(item, dict) and item.get("active") and item.get("email"):
+                        email = str(item["email"]).strip()
+                        break
+        if not email:
+            return 400, {"ok": False, "error": "no_active_account"}
+        res = auth_fn(["remove", email, "--logout", "--yes"])
         return (200 if res.get("ok") else 400), res
     if path == "/api/accounts/tos/recheck":
         email = str(body.get("account") or body.get("email") or "").strip()
@@ -261,14 +390,7 @@ def handle_accounts_post(
     if path in ("/accounts/login", "/api/accounts/login"):
         return _handle_login(body)
     if path in ("/accounts/login/code", "/api/accounts/login/code"):
-        code_val = str(body.get("code") or "").strip()
-        if not code_val:
-            return 400, {"ok": False, "error": "missing_code"}
-        if _LOGIN_STATE.get("status") != "awaiting_code":
-            return 400, {"ok": False, "error": "no_active_login"}
-        res = auth_fn(["login", "--code", code_val])
-        _LOGIN_STATE.update({"status": "idle" if res.get("ok") else "error", "updated_at": int(time.time())})
-        return (200 if res.get("ok") else 400), {**res, "status": _LOGIN_STATE["status"]}
+        return _handle_login_code(body)
     if path == "/api/accounts/tiers":
         cur = _load_tiers()
         if isinstance(body.get("tiers"), dict):

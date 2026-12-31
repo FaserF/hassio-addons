@@ -245,6 +245,13 @@ def create_handler(install_root: Path, workspace_dir: Path) -> type[BaseHTTPRequ
                 st["status"] = "healthy"
                 self._send_json(st)
                 return
+            is_sensitive = path.startswith(("/api/", "/accounts/", "/.well-known/")) or path in (
+                "/status",
+                "/os-updates",
+            )
+            if is_sensitive and not self._is_authorized():
+                self._send_json({"ok": False, "error": "unauthorized"}, 401)
+                return
             if path in ("/status", "/api/status"):
                 self._send_json(build_status_payload(install_root, workspace_dir))
                 return
