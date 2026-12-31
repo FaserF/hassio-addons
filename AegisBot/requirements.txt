@@ -1,4 +1,4 @@
-fastapi==0.168.3
+fastapi==0.170.9
 uvicorn[standard]==0.58.0
 sqlalchemy==2.1.10
 pydantic[email]==2.14.4
@@ -11,7 +11,7 @@ httpx==0.29.0
 aiohttp>=3.10.0
 aiogram==3.34.0
 websockets==16.1.1
-python-dotenv==1.2.4
+python-dotenv==1.2.5
 psycopg[binary]>=3.2.0
 pgvector>=0.3.6
 mcp[server]>=1.0.0
@@ -25,9 +25,9 @@ webauthn==3.1.0
 PyYAML==6.0.5
 qrcode[pil]==8.3.1
 Pillow==13.0.0
-openai==3.74.1
+openai==3.77.0
 jinja2==3.1.6
-SpeechRecognition==3.18.0
+SpeechRecognition==3.19.0
 zeroconf==0.154.1
 cryptography==51.0.1
 pyOpenSSL==26.5.1

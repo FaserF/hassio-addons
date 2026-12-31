@@ -126,3 +126,25 @@ def test_family_siblings_and_ha_claims_anticollision(monkeypatch) -> None:
     by_em = {c["account"]: c for c in res["candidates"]}
     assert by_em["fam2@x"]["peer_collision"] == 2
     assert by_em["claimed_sib@x"]["peer_collision"] == 2
+
+
+def test_primary_prefers_refreshable_ultra_over_trial(monkeypatch) -> None:
+    mobile_dir = API_DIR.parent / "antigravity-mobile"
+    if str(mobile_dir) not in sys.path:
+        sys.path.insert(0, str(mobile_dir))
+    import quota_recovery as mqr
+
+    monkeypatch.delenv("CLUSTER_NODE_PRIORITY", raising=False)
+    monkeypatch.setenv("CLUSTER_PRIMARY_NODE", "dell")
+    monkeypatch.setenv("AGY_NODE", "dell")
+    quotas = {
+        "trial@x": _q("pro_trial", g5=0.82, gw=0.95, tok="valid"),
+        "ultra@x": {**_q("ultra", g5=0.78, gw=0.78, tok="expiring_soon"), "has_refresh_token": True},
+    }
+    picked, reset_ts = mqr.select_best_account({"accounts": list(quotas), "account_quotas": quotas})
+    assert picked == "ultra@x"
+    assert reset_ts is None
+    assert qr.rank_accounts(quotas, is_primary=True)[0] == "ultra@x"
+    monkeypatch.setattr(cs, "NODE_ID", "dell")
+    cs._PEER_STATES.clear()
+    assert cs.select_best_account(list(quotas), quotas)["recommended"] == "ultra@x"

@@ -1,5 +1,5 @@
-ARG BUILD_FROM=ghcr.io/hassio-addons/base:22.0.0
-ARG WIKIJS_VERSION=3.11.0
+ARG BUILD_FROM=ghcr.io/hassio-addons/base:22.0.1
+ARG WIKIJS_VERSION=3.14.0
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM} AS ha_base
 
