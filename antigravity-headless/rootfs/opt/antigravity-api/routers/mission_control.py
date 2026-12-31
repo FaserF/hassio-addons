@@ -29,10 +29,13 @@ def _load_suite_module(mod_name: str) -> Any | None:
 def _resolve_cwd(cwd: str) -> str:
     default_cwd = os.environ.get("AGY_WORK_DIR", "/homeassistant")
     try:
-        resolved = safe_workspace_cwd((cwd or "").strip(), default_cwd)
+        resolved_str = os.path.realpath(str(safe_workspace_cwd((cwd or "").strip(), default_cwd)))
     except (ValueError, OSError):
         return os.getcwd()
-    return str(resolved) if resolved.is_dir() else os.getcwd()
+    roots = (os.path.realpath(str(Path.home())), "/tmp", "/var/tmp", os.path.realpath(default_cwd))
+    if any(resolved_str == r or resolved_str.startswith(r + os.sep) for r in roots):
+        return resolved_str if os.path.isdir(resolved_str) else os.getcwd()
+    return os.getcwd()
 
 
 @router.get("/api/mission-control")
