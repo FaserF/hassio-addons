@@ -79,14 +79,8 @@ export async function handleSendImage(req, res) {
       const buf = Buffer.from(await resp.arrayBuffer());
       imagePayload = buf;
     }
-    const sentMsg = await session.sock.sendMessage(
-      jid,
-      {
-        image: imagePayload,
-        caption: caption || '',
-      },
-      options
-    );
+    const messagePayload = caption ? { image: imagePayload, caption } : { image: imagePayload };
+    const sentMsg = await session.sock.sendMessage(jid, messagePayload, options);
     trackSent(session, number, `[Image] ${caption || ''}`);
     res.json({ status: 'sent', id: sentMsg?.key?.id });
   } catch (err) {

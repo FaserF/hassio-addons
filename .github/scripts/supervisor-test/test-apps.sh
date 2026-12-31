@@ -87,7 +87,7 @@ for App in "${App_ARRAY[@]}"; do
 	# Install App
 	echo "Installing $App ($SLUG)..."
 	set +e # Don't exit on error, we'll handle it
-	INSTALL_OUTPUT=$(timeout "${App_INSTALL_TIMEOUT}s" docker exec ha-supervisor-test ha apps install "$SLUG" 2>&1)
+	INSTALL_OUTPUT=$(timeout "${App_INSTALL_TIMEOUT:-1200}s" docker exec ha-supervisor-test ha apps install "$SLUG" 2>&1)
 	INSTALL_EXIT=$?
 	set -e # Re-enable exit on error
 
@@ -181,7 +181,7 @@ for App in "${App_ARRAY[@]}"; do
 			OPTS='{"log_level": "info"}'
 		elif [ "$App" = "netboot-xyz" ]; then
 			# Netboot-xyz needs path config
-			OPTS='{"path": "/media/netboot/image", "path_config": "/media/netboot/config", "dhcp_range": "192.168.1.200", "log_level": "info"}'
+			OPTS='{"path": "/media/netboot/image", "path_config": "/media/netboot/config", "dhcp_range": "192.0.2.200", "log_level": "info"}'
 			docker exec ha-supervisor-test mkdir -p /mnt/supervisor/media/netboot/image
 			docker exec ha-supervisor-test mkdir -p /mnt/supervisor/media/netboot/config
 		elif grep -q "website_name" "$CONFIG_FILE"; then
@@ -201,7 +201,9 @@ for App in "${App_ARRAY[@]}"; do
 		if [ -n "$OPTS" ]; then
 			echo "Configuring options for $SLUG..."
 			# POST /addons/{slug}/options expects schema {"options": <dict>}
-			OPTS_PAYLOAD=$(jq -nc --argjson opts "$OPTS" '{"options": $opts}')
+			BASE_OPTS=$(docker exec ha-supervisor-test ha apps info "$SLUG" --raw-json 2>/dev/null | jq -rc '.data.options // {}' 2>/dev/null || echo '{}')
+			[ -z "$BASE_OPTS" ] && BASE_OPTS='{}'
+			OPTS_PAYLOAD=$(jq -nc --argjson base "$BASE_OPTS" --argjson opts "$OPTS" '{"options": ($base + $opts)}')
 			OPTS_RESPONSE=$(printf '%s' "$OPTS_PAYLOAD" | docker exec -i ha-supervisor-test docker exec -i hassio_cli sh -c 'curl -s -w "\n%{http_code}" -X POST -H "Authorization: Bearer $SUPERVISOR_TOKEN" -H "Content-Type: application/json" -d @- "http://supervisor/addons/'"$SLUG"'/options"' 2>&1 || echo "CURL_FAILED")
 			OPTS_HTTP_CODE=$(echo "$OPTS_RESPONSE" | tail -1)
 			OPTS_BODY=$(echo "$OPTS_RESPONSE" | head -n -1)
@@ -227,7 +229,7 @@ for App in "${App_ARRAY[@]}"; do
 		# Start App
 		echo "Starting $App..."
 		set +e # Don't exit on error
-		START_OUTPUT=$(timeout "${App_START_TIMEOUT}s" docker exec ha-supervisor-test ha apps start "$SLUG" 2>&1)
+		START_OUTPUT=$(timeout "${App_START_TIMEOUT:-1200}s" docker exec ha-supervisor-test ha apps start "$SLUG" 2>&1)
 		START_EXIT=$?
 		set -e # Re-enable exit on error
 
@@ -260,9 +262,9 @@ for App in "${App_ARRAY[@]}"; do
 				STATUS="skipped_runtime"
 			else
 				# Poll Supervisor state (wait for start; avoids false-positives from crash-looping containers)
-				echo "Waiting for App to start (up to ${App_START_TIMEOUT}s)..."
+				echo "Waiting for App to start (up to ${App_START_TIMEOUT:-1200}s)..."
 				START_TIME=$(date +%s)
-				END_TIME=$((START_TIME + App_START_TIMEOUT))
+				END_TIME=$((START_TIME + ${App_START_TIMEOUT:-1200}))
 				STATUS="unknown"
 
 				while [ "$(date +%s)" -lt "$END_TIME" ]; do
@@ -291,10 +293,10 @@ for App in "${App_ARRAY[@]}"; do
 						# Define auth header as variable to avoid colon-space YAML issues
 						AUTH_HEADER="Authorization: Bearer $SUPERVISOR_TOKEN"
 						FULL_RESPONSE=$(docker exec ha-supervisor-test curl -i -s -H "$AUTH_HEADER" "http://localhost:8123$INGRESS_URL" 2>&1 || echo "ERROR")
-						HTTP_CODE=$(echo "$FULL_RESPONSE" | grep "HTTP/" | tail -1 | awk '{print $2}')
+						HTTP_CODE=$(printf '%s\n' "$FULL_RESPONSE" | awk '/^HTTP\//{code=$2} END{print code}')
 						if [ -z "$HTTP_CODE" ] || [ "$HTTP_CODE" = "000" ]; then
 							ALT_RESPONSE=$(docker exec ha-supervisor-test curl -i -s -H "$AUTH_HEADER" "http://supervisor$INGRESS_URL" 2>&1 || echo "ERROR")
-							ALT_CODE=$(echo "$ALT_RESPONSE" | grep "HTTP/" | tail -1 | awk '{print $2}')
+							ALT_CODE=$(printf '%s\n' "$ALT_RESPONSE" | awk '/^HTTP\//{code=$2} END{print code}')
 							if [ -n "$ALT_CODE" ] && [ "$ALT_CODE" != "000" ]; then
 								FULL_RESPONSE="$ALT_RESPONSE"
 								HTTP_CODE="$ALT_CODE"

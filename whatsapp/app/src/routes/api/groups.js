@@ -3,6 +3,27 @@ import { getReqSession } from '../../session.js';
 import { getJid } from '../../utils/jid.js';
 import { ensureConnected, asyncHandler } from './helpers.js';
 
+export function normalizeGroupParticipants(participants = []) {
+  if (!Array.isArray(participants)) return [];
+  return participants.map((p) => {
+    const rawId = String(p?.id || '');
+    const jid = String(p?.jid || (rawId.endsWith('@s.whatsapp.net') ? rawId : '') || rawId);
+    const lid = p?.lid ? String(p.lid) : rawId.endsWith('@lid') ? rawId : null;
+    const phoneSource = String(p?.phoneNumber || (jid.endsWith('@s.whatsapp.net') ? jid : ''));
+    const phone = phoneSource ? phoneSource.split(':')[0].split('@')[0] : null;
+    const adminRole = p?.admin || null;
+    return {
+      id: rawId,
+      jid,
+      lid,
+      phone,
+      admin: adminRole,
+      isAdmin: adminRole === 'admin' || adminRole === 'superadmin',
+      isSuperAdmin: adminRole === 'superadmin',
+    };
+  });
+}
+
 export function registerGroupRoutes(app) {
   app.post(
     '/groups/create',
@@ -33,6 +54,32 @@ export function registerGroupRoutes(app) {
       }
     })
   );
+
+  const handleGetGroupParticipants = asyncHandler(async (req, res) => {
+    try {
+      const session = getReqSession(req);
+      const number = req.params?.jid || req.body?.number || req.query?.number || req.query?.jid;
+      if (!number) return res.status(400).json({ detail: 'Missing group number/jid' });
+
+      const connected = await ensureConnected(session);
+      if (!connected) return res.status(503).json({ detail: 'Not connected' });
+
+      const jid = getJid(number);
+      const metadata = await session.sock.groupMetadata(jid);
+      const participants = normalizeGroupParticipants(metadata?.participants);
+      res.json({
+        jid: metadata?.id || jid,
+        subject: metadata?.subject || '',
+        count: participants.length,
+        participants,
+      });
+    } catch (err) {
+      res.status(500).json({ detail: err.message });
+    }
+  });
+
+  app.get('/groups/:jid/participants', authMiddleware, handleGetGroupParticipants);
+  app.all('/groups/participants', authMiddleware, handleGetGroupParticipants);
 
   app.all(
     '/groups/info',

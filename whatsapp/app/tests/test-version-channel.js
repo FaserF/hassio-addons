@@ -58,7 +58,16 @@ const requiredMarkers = [
     'lib/Utils/messages-media.js',
     'thumbnailDirectPath: result.thumbnail_info.thumbnail_direct_path',
   ],
-  ['lib/Socket/messages-send.js', '/* dedup-usync-devices-patched */'],
+  [
+    'lib/Socket/messages-send.js',
+    [
+      '/* dedup-usync-devices-patched */',
+      // Upstreamed in Baileys 7.4.0 (sendToMissedDevices deduplicates by device.jid)
+      'new Map(current.map(device => [device.jid, device])).values()',
+    ],
+  ],
+  ['lib/Utils/media-image.js', '/* sharp-cpu-guard-patched */'],
+  ['lib/Utils/messages-media.js', '/* extract-thumb-fallback-patched */'],
   ['lib/Socket/messages-recv.js', 'handleStatus'],
   ['lib/Socket/messages-recv.js', "ws.on('CB:status'"],
 ];
@@ -67,7 +76,11 @@ for (const [relPath, marker] of requiredMarkers) {
   const fullPath = path.join(BAILEYS_DIR, relPath);
   assert.ok(fs.existsSync(fullPath), `Missing Baileys file: ${relPath}`);
   const content = fs.readFileSync(fullPath, 'utf8');
-  assert.ok(content.includes(marker), `Missing Baileys marker in ${relPath}: ${marker}`);
+  const markers = Array.isArray(marker) ? marker : [marker];
+  assert.ok(
+    markers.some((m) => content.includes(m)),
+    `Missing Baileys marker in ${relPath}: ${markers.join(' OR ')}`
+  );
 }
 
 const sendContent = fs.readFileSync(path.join(BAILEYS_DIR, 'lib/Socket/messages-send.js'), 'utf8');

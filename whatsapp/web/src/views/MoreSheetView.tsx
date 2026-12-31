@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Download, ExternalLink, FileText, Info, Terminal, Trash2 } from "lucide-react";
+import { BookOpen, Copy, Download, ExternalLink, Eye, EyeOff, FileText, Info, KeyRound, Terminal, Trash2 } from "lucide-react";
 import { AboutModal, ChangelogModal, CopyableCell, GlassCard } from "@faserf/addon-ui";
 import { apiFetch, getBasePath } from "../lib/api";
 import type { DashboardData, LogEntry } from "../lib/types";
@@ -18,6 +18,41 @@ export function MoreSheetView({ data, sessionId, onNotify, pwa, onInstallPwa, t 
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
+  const [apiToken, setApiToken] = useState<string | null>(null);
+  const [tokenVisible, setTokenVisible] = useState(false);
+
+  const loadToken = async (): Promise<string | null> => {
+    if (apiToken !== null) return apiToken;
+    try {
+      const res = await apiFetch<{ token?: string }>("api/system/token");
+      const val = res?.token || "";
+      setApiToken(val);
+      return val;
+    } catch {
+      onNotify("Could not load API token (authentication required)", true);
+      return null;
+    }
+  };
+
+  const toggleToken = async () => {
+    if (tokenVisible) {
+      setTokenVisible(false);
+      return;
+    }
+    const val = await loadToken();
+    if (val !== null) setTokenVisible(true);
+  };
+
+  const copyToken = async () => {
+    const val = await loadToken();
+    if (!val) return;
+    try {
+      await navigator.clipboard.writeText(val);
+      onNotify("API token copied");
+    } catch {
+      onNotify("Failed to copy API token", true);
+    }
+  };
 
   const loadLogs = () => {
     apiFetch<LogEntry[]>(`logs?session_id=${encodeURIComponent(sessionId)}`)
@@ -128,6 +163,34 @@ export function MoreSheetView({ data, sessionId, onNotify, pwa, onInstallPwa, t 
           )}
 
           <GlassCard className="p-3.5">
+            <div className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--secondary-text-color)]">
+              <KeyRound className="h-3.5 w-3.5" />
+              {t("shell.api_token", "Gateway API Token")}
+            </div>
+            <div className="flex items-center gap-2">
+              <code className="min-w-0 flex-1 truncate rounded-lg bg-black/30 px-2.5 py-2 font-mono text-[11px]">
+                {tokenVisible && apiToken ? apiToken : "••••••••••••••••••••••••"}
+              </code>
+              <button
+                type="button"
+                aria-label={tokenVisible ? "Hide API token" : "Reveal API token"}
+                onClick={() => void toggleToken()}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--faserf-glass-border)] bg-white/[0.05] hover:bg-white/[0.1]"
+              >
+                {tokenVisible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+              </button>
+              <button
+                type="button"
+                aria-label="Copy API token"
+                onClick={() => void copyToken()}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--faserf-glass-border)] bg-white/[0.05] hover:bg-white/[0.1]"
+              >
+                <Copy className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </GlassCard>
+
+          <GlassCard className="p-3.5">
             <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--secondary-text-color)]">
               {t("shell.system_properties", "System Properties")}
             </div>
@@ -211,9 +274,9 @@ export function MoreSheetView({ data, sessionId, onNotify, pwa, onInstallPwa, t 
           {
             version: data?.addonVersion || "Current",
             highlights: [
-              "Aligned with FaserF repo-template v3.0.0 PWA & mobile UI standards.",
-              "Added vite-plugin-pwa with HA Ingress-safe relative scope and offline banner.",
-              "Ported modular Moderation, Telegram CRUD, New Chat/Group, and message actions.",
+              "Exposed revealable Gateway API token in System settings.",
+              "Added SSE4.2 CPU guard to avoid sharp/libvips crashes on older x86-64 CPUs.",
+              "Added webhook timeout and bounded retry handling.",
             ],
           },
         ]}
