@@ -188,12 +188,15 @@ COPY rootfs/usr/local/bin/agy /usr/local/bin/agy
 COPY rootfs/usr/local/lib/agy-model-proxy /usr/local/lib/agy-model-proxy
 COPY rootfs/usr/local/bin/free-antigravity-proxy.mjs /usr/local/bin/free-antigravity-proxy.mjs
 COPY rootfs/usr/local/bin/entrypoint-helpers.sh /usr/local/bin/entrypoint-helpers.sh
+COPY rootfs/usr/local/bin/sync_omniroute_helpers.py /usr/local/bin/sync_omniroute_helpers.py
 COPY rootfs/usr/local/bin/sync_omniroute_models.py /usr/local/bin/sync_omniroute_models.py
 COPY rootfs/usr/local/bin/agy-attach /usr/local/bin/agy-attach
 COPY rootfs/usr/local/bin/agy_generate_api.py /usr/local/bin/agy_generate_api.py
 COPY rootfs/usr/local/bin/agy_quota_probe.py /usr/local/bin/agy_quota_probe.py
 COPY rootfs/usr/local/bin/_agy_quota_probe /usr/local/bin/_agy_quota_probe
 COPY rootfs/usr/local/bin/agy_watchdog.py /usr/local/bin/agy_watchdog.py
+COPY rootfs/usr/local/bin/cluster_accounts_sync.py /usr/local/bin/cluster_accounts_sync.py
+COPY rootfs/usr/local/bin/cluster_claims.py /usr/local/bin/cluster_claims.py
 COPY rootfs/usr/local/bin/cluster_policy.py /usr/local/bin/cluster_policy.py
 COPY rootfs/usr/local/bin/cluster_sync.py /usr/local/bin/cluster_sync.py
 COPY rootfs/usr/local/bin/cluster_sync_daemon.py /usr/local/bin/cluster_sync_daemon.py
