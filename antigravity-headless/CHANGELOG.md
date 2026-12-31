@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.8.3 (2026-12-31)
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Release 1.8.3 with persistent ToS offsets, immediate failover, turbo auto-resume, and dir/perm hardening ([32fe8cd5d](https://github.com/FaserF/hassio-addons/commit/32fe8cd5d))
+- **antigravity-headless:** Forward auto_resume_compact, gate ToS recheck, expose terminal_port ([3a4b07866](https://github.com/FaserF/hassio-addons/commit/3a4b07866))
+- **antigravity-headless:** Harden Android API auth/404 and bundle transitive modules ([f73a0853c](https://github.com/FaserF/hassio-addons/commit/f73a0853c))
+- **ha-addon-base:** Unindent HeartbeatMutex context manager and drop dup hmac import ([8ce6f1878](https://github.com/FaserF/hassio-addons/commit/8ce6f1878))
+- **antigravity-headless:** Default execution_mode=turbo and allow_turbo_mode=true everywhere ([8413801fc](https://github.com/FaserF/hassio-addons/commit/8413801fc))
+- **antigravity-headless:** Fix ToS log identity, tier overlay, rc verify, switch reason, and turbo settings ([c6aee35fa](https://github.com/FaserF/hassio-addons/commit/c6aee35fa))
+- **antigravity-headless:** Accept HA permission decision/answer payload and expand peer auth allowlist ([f7296d7f9](https://github.com/FaserF/hassio-addons/commit/f7296d7f9))
+- **antigravity-headless:** Let live Google tier override stale OmniRoute tier unless pro_trial vs pro ([bb22056cb](https://github.com/FaserF/hassio-addons/commit/bb22056cb))
+
+### 🔧 Maintenance
+
+- **version:** Downgrade manual bump before automated release ([68fafc1a0](https://github.com/FaserF/hassio-addons/commit/68fafc1a0))
+
 ## 1.8.2 (2026-12-31)
 
 ### 🐛 Bug Fixes

@@ -205,3 +205,72 @@ def test_recheck_account_tos_and_api_endpoint(tmp_path: Path, monkeypatch) -> No
     emitted_types = [c.args[0]["type"] for c in app.state.broadcast.await_args_list]
     assert "accounts_quota" in emitted_types
     assert "tos_recovered" in emitted_types
+
+
+def test_lifespan_tos_fails_over_on_cluster_synced_ban_without_log_events(tmp_path: Path, monkeypatch) -> None:
+    """A banned active account from cluster sync or probe triggers immediate forced failover even with no new log."""
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    import lifespan_tos as lt
+
+    monkeypatch.setenv("AGY_TOS_BANS_FILE", str(tmp_path / "tos_bans.json"))
+    monkeypatch.setenv("AGY_ACCOUNT_EVENTS_FILE", str(tmp_path / "events.json"))
+    tlw.record_tos_ban("banned@example.com", source_node="peer-oracle", reason="tos_violation")
+
+    watcher = MagicMock()
+    watcher.poll.return_value = []  # zero new log events
+    recovery = MagicMock()
+    recovery.evaluate.return_value = {"decision": "skip"}
+    audit = MagicMock()
+    broadcast = AsyncMock()
+    acp = SimpleNamespace(connected=False, restart=AsyncMock(), active_session_id=None)
+
+    snap = {
+        "active_account": "banned@example.com",
+        "tos_healthy": True,  # stale cache; tos_bans.json already has cluster-synced ban
+        "accounts": ["banned@example.com", "badcand@example.com", "healthy@example.com"],
+        "account_quotas": {
+            "banned@example.com": {"tos_healthy": False},
+            "badcand@example.com": {"tos_healthy": True, "gemini_rem": 0.9},
+            "healthy@example.com": {"tos_healthy": True, "gemini_rem": 0.8},
+        },
+    }
+
+    def _select(accts, _quotas, _cur):
+        if "badcand@example.com" in accts:
+            return {"recommended": "badcand@example.com"}
+        return {"recommended": "healthy@example.com"}
+
+    def _probe(em: str, force: bool = False):
+        assert force is True
+        if em == "badcand@example.com":
+            return {"tos_healthy": False, "quota_exhausted": True}
+        return {"tos_healthy": True, "gemini_rem": 0.8, "gemini_weekly_rem": 0.9}
+
+    exec_mock = AsyncMock(return_value=({"ok": True, "failed_session_ids": []}, {"ok": True}, ["sid-1"]))
+    with (
+        patch.object(lt, "get_cached_accounts_snapshot", return_value=snap),
+        patch.object(lt, "select_best_account", side_effect=_select),
+        patch.object(lt, "probe_single_account", side_effect=_probe),
+        patch.object(lt, "execute_switch_with_resume", exec_mock),
+        patch.object(lt, "is_auto_resume_enabled", return_value=True),
+    ):
+        asyncio.run(
+            lt.run_tos_log_watch_tick(
+                tos_watcher=watcher,
+                recovery_engine=recovery,
+                audit_log=audit,
+                acp_client=acp,
+                cli_data_dir=tmp_path,
+                broadcast=broadcast,
+            )
+        )
+
+    exec_mock.assert_awaited_once()
+    kw = exec_mock.await_args.kwargs
+    assert kw["from_email"] == "banned@example.com"
+    assert kw["target_email"] == "healthy@example.com"
+    assert kw["force"] is True
+    assert kw["auto_resume"] is True

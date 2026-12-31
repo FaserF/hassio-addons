@@ -104,6 +104,12 @@ def _prepare_log_path(sid: str, log_dir: Path | None) -> Path | None:
         return None
 
 
+def _is_turbo_mode_enabled() -> bool:
+    mode = os.environ.get("AGY_DEFAULT_MODE", "turbo").strip().lower()
+    allow = os.environ.get("AGY_ALLOW_TURBO", "true").strip().lower() not in {"0", "false", "no", "off"}
+    return mode == "turbo" and allow
+
+
 def spawn_and_verify_resume(
     agy_bin: str,
     sid: str,
@@ -111,7 +117,7 @@ def spawn_and_verify_resume(
     *,
     cwd: str | None = None,
     log_dir: Path | None = None,
-    verify_wait_sec: float = 2.0,
+    verify_wait_sec: float = 3.0,
     retries: int = 1,
     popen_fn: Any = None,
     reject_detector: Any = None,
@@ -143,7 +149,10 @@ def spawn_and_verify_resume(
             eff_model = str(
                 model_override if model_override is not None else os.environ.get("AGY_ACTIVE_MODEL_OVERRIDE") or ""
             ).strip()
-            cmd = [agy_bin, "--resume", sid]
+            cmd = [agy_bin]
+            if _is_turbo_mode_enabled():
+                cmd.append("--dangerously-skip-permissions")
+            cmd.extend(["--resume", sid])
             if eff_model:
                 cmd.extend(["--model", eff_model])
             cmd.extend(["-p", prompt])
@@ -203,7 +212,7 @@ def spawn_resume_with_compact_fallback(
     compact_prompt: str | None = None,
     cwd: str | None = None,
     log_dir: Path | None = None,
-    verify_wait_sec: float = 2.0,
+    verify_wait_sec: float = 3.0,
     retries: int = 1,
     popen_fn: Any = None,
 ) -> tuple[bool, dict[str, Any] | None, dict[str, bool]]:

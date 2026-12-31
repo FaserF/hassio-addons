@@ -104,7 +104,7 @@ def build_env_mapping_lines(cfg: dict[str, Any]) -> str:
     for key in sorted(options):
         env_key = f"AGY_OPT_{key.upper()}"
         lines.append(f'  "{key}:{env_key}"')
-    return "AGY_OPTION_KEYS=(\n" + "\n".join(lines) + "\n)\n: \"${#AGY_OPTION_KEYS[@]}\""
+    return "AGY_OPTION_KEYS=(\n" + "\n".join(lines) + '\n)\n: "${#AGY_OPTION_KEYS[@]}"'
 
 
 def build_payload_tar_gz(cfg: dict[str, Any]) -> bytes:

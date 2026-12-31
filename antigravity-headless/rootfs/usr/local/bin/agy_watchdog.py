@@ -18,6 +18,11 @@ from typing import Any
 
 LOG = logging.getLogger("agy-status-server")
 
+_TOS_ERROR_RE = re.compile(
+    r"(tos_violation|terms\s+of\s+service|service\s+has\s+been\s+disabled|http\s*403|"
+    r"PermissionDenied|account_ineligible|verification_required|verify\s+your\s+account)",
+    re.IGNORECASE,
+)
 _QUOTA_ERROR_RE = re.compile(
     r"(RESOURCE_EXHAUSTED|HTTP\s*429|429\s+too\s+many|quota\s+exceeded|"
     r"rate[\s_-]?limit[\s_-]?exceeded|too\s+many\s+requests|quota_rate_limit)",
@@ -88,6 +93,25 @@ def _extract_structured_error_text(obj: dict[str, Any], status: str) -> str:
     return " ".join(p for p in parts if p).strip()
 
 
+def _classify_structured_line(obj: dict[str, Any]) -> str | None:
+    role = str(obj.get("role") or obj.get("type") or "").lower()
+    status = str(obj.get("status") or "").lower()
+    if obj.get("error") or status in {"error", "failed", "interrupted", "cancelled"}:
+        err_text = _extract_structured_error_text(obj, status)
+        if err_text and _TOS_ERROR_RE.search(err_text):
+            return "tos_violation"
+        if err_text and _QUOTA_ERROR_RE.search(err_text):
+            return "quota_rate_limit"
+        if err_text and _TRANSIENT_ERROR_RE.search(err_text):
+            return "transient_error"
+        return "interrupted"
+    if role in {"user", "tool", "tool_result", "function"}:
+        return "pending_response"
+    if obj.get("tool_calls") or obj.get("toolUse"):
+        return "pending_tool_call"
+    return None
+
+
 def _classify_transcript_tail(fp: Path) -> str | None:
     """Return interruption reason if transcript tail indicates an unfinished turn, else None."""
     try:
@@ -99,26 +123,28 @@ def _classify_transcript_tail(fp: Path) -> str | None:
         lines = [ln.strip() for ln in tail.splitlines() if ln.strip()]
         if not lines:
             return None
-        last = lines[-1]
         try:
-            obj = json.loads(last)
+            last_obj = json.loads(lines[-1])
         except json.JSONDecodeError:
             return "incomplete_turn"
-        if not isinstance(obj, dict):
+        if not isinstance(last_obj, dict):
             return None
-        role = str(obj.get("role") or obj.get("type") or "").lower()
-        status = str(obj.get("status") or "").lower()
-        if obj.get("error") or status in {"error", "failed", "interrupted", "cancelled"}:
-            err_text = _extract_structured_error_text(obj, status)
-            if err_text and _QUOTA_ERROR_RE.search(err_text):
-                return "quota_rate_limit"
-            if err_text and _TRANSIENT_ERROR_RE.search(err_text):
-                return "transient_error"
-            return "interrupted"
-        if role in {"user", "tool", "tool_result", "function"}:
-            return "pending_response"
-        if obj.get("tool_calls") or obj.get("toolUse"):
-            return "pending_tool_call"
+        last_reason = _classify_structured_line(last_obj)
+        if last_reason is not None:
+            return last_reason
+        # If the final line is a normal assistant reply, do not resurrect older errors.
+        if str(last_obj.get("role") or last_obj.get("type") or "").lower() == "assistant":
+            return None
+        # Otherwise a trailing telemetry/shutdown record may sit after the actual error.
+        for prev in reversed(lines[-5:-1]):
+            try:
+                prev_obj = json.loads(prev)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(prev_obj, dict):
+                rsn = _classify_structured_line(prev_obj)
+                if rsn in {"tos_violation", "quota_rate_limit", "transient_error", "interrupted"}:
+                    return rsn
     except OSError as exc:
         LOG.debug("Failed inspecting transcript %s: %s", fp, exc)
     return None
@@ -190,6 +216,15 @@ def get_active_session_ids(
     return {str(sid).strip() for sid in ids if str(sid).strip()}
 
 
+def _empty_unfinished() -> dict[str, Any]:
+    return {
+        "unfinished_tasks_count": 0,
+        "unfinished_task_id": None,
+        "unfinished_task_age_minutes": None,
+        "unfinished_task_reason": None,
+    }
+
+
 def inspect_unfinished_tasks(
     cli_data_dir: Path,
     max_age_hours: int = 24,
@@ -203,19 +238,10 @@ def inspect_unfinished_tasks(
     cutoff = now - (max_age_hours * 3600)
     unfinished: list[tuple[float, str, str]] = []
     if not cli_data_dir.is_dir():
-        return {
-            "unfinished_tasks_count": 0,
-            "unfinished_task_id": None,
-            "unfinished_task_age_minutes": None,
-            "unfinished_task_reason": None,
-        }
+        return _empty_unfinished()
     skip_ids = {s.lower() for s in get_active_session_ids(cli_data_dir, active_session_ids)}
     try:
-        candidates = sorted(
-            cli_data_dir.rglob("transcript*.jsonl"),
-            key=lambda p: p.stat().st_mtime,
-            reverse=True,
-        )[:8]
+        candidates = sorted(cli_data_dir.rglob("transcript*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)[:8]
         for fp in candidates:
             mtime = fp.stat().st_mtime
             if mtime < cutoff:
@@ -227,21 +253,15 @@ def inspect_unfinished_tasks(
             if not reason:
                 continue
             age_sec = now - mtime
-            if reason in {"pending_response", "pending_tool_call"} and age_sec < min_pending_age_seconds:
-                continue
-            if age_sec < min_error_age_seconds:
+            if (
+                reason in {"pending_response", "pending_tool_call"} and age_sec < min_pending_age_seconds
+            ) or age_sec < min_error_age_seconds:
                 continue
             unfinished.append((mtime, conv_id, reason))
     except OSError as exc:
         LOG.debug("Unfinished task scan failed: %s", exc)
-
     if not unfinished:
-        return {
-            "unfinished_tasks_count": 0,
-            "unfinished_task_id": None,
-            "unfinished_task_age_minutes": None,
-            "unfinished_task_reason": None,
-        }
+        return _empty_unfinished()
     latest_mtime, latest_id, latest_reason = unfinished[0]
     return {
         "unfinished_tasks_count": len(unfinished),
@@ -393,20 +413,24 @@ def resume_conversation(
                 )
                 daemon_active = rs.returncode == 0
         rc_flag = "--remote-control " if (auto_rc and not daemon_active and allow_fallback) else ""
-        if conv_id:
-            cmd = f"agy {rc_flag}--resume {shlex.quote(conv_id)} -i {shlex.quote(msg)}"
-        else:
-            cmd = f"agy {rc_flag}--continue -i {shlex.quote(msg)}"
+        cmd = (
+            f"agy {rc_flag}--resume {shlex.quote(conv_id)} -i {shlex.quote(msg)}"
+            if conv_id
+            else f"agy {rc_flag}--continue -i {shlex.quote(msg)}"
+        )
     else:
-        if conv_id:
-            cmd = f"agy --resume {shlex.quote(conv_id)} -p {shlex.quote(msg)}"
-        else:
-            cmd = f"agy --continue -p {shlex.quote(msg)}"
+        cmd = (
+            f"agy --resume {shlex.quote(conv_id)} -p {shlex.quote(msg)}"
+            if conv_id
+            else f"agy --continue -p {shlex.quote(msg)}"
+        )
     has = subprocess.run(["tmux", "has-session", "-t", "agy"], capture_output=True, check=False)
-    if has.returncode == 0:
-        res = subprocess.run(["tmux", "respawn-pane", "-k", "-t", "agy", cmd], check=False)
-    else:
-        res = subprocess.run(["tmux", "new-session", "-d", "-s", "agy", cmd], check=False)
+    res = subprocess.run(
+        ["tmux", "respawn-pane", "-k", "-t", "agy", cmd]
+        if has.returncode == 0
+        else ["tmux", "new-session", "-d", "-s", "agy", cmd],
+        check=False,
+    )
     now_iso = datetime.now(tz=UTC).isoformat()
     with _LOCK:
         _STATE["last_resumed_task_id"] = conv_id or "latest"

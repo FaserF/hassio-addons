@@ -63,6 +63,8 @@ if [ -f /data/options.json ] && command -v jq >/dev/null 2>&1; then
 	[ -z "${AGY_ENABLE_COMPACTION_WATCH:-}" ] && ENABLE_COMPACTION_WATCH="$(opt_bool enable_compaction_watch true)"
 	[ -z "${AGY_ENABLE_THREE_LENS_REVIEW:-}" ] && ENABLE_THREE_LENS_REVIEW="$(opt_bool enable_three_lens_review true)"
 	[ -z "${AGY_ENABLE_PLUGIN_UPDATE_ALERTS:-}" ] && ENABLE_PLUGIN_UPDATE_ALERTS="$(opt_bool enable_plugin_update_alerts false)"
+	[ -z "${AGY_DEFAULT_MODE:-}" ] && EXEC_MODE="$(opt_str execution_mode turbo)"
+	[ -z "${AGY_ALLOW_TURBO:-}" ] && ALLOW_TURBO="$(opt_bool allow_turbo_mode true)"
 fi
 
 mkdir -p "${MDM_DIR}" "${THEMES_DIR}" "${GEMINI_DIR}/config/plugins"
@@ -87,16 +89,71 @@ if [ "${EXEC_MODE}" = "turbo" ] && [ "${ALLOW_TURBO}" = "true" ] && command -v j
 	mkdir -p "$(dirname "${CLI_SETTINGS}")"
 	[ -f "${CLI_SETTINGS}" ] || echo '{}' >"${CLI_SETTINGS}"
 	TMP_CFG="${CLI_SETTINGS}.tmp"
-	if jq --arg wd "${WORK_DIR}" '
+	if jq --arg wd "${WORK_DIR}" --arg gdir "${GEMINI_DIR}" '
 		.toolPermission = "always-proceed"
 		| .allowNonWorkspaceAccess = true
 		| .enableTerminalSandbox = false
-		| .trustedWorkspaces = (((.trustedWorkspaces // []) + [$wd, "/root", "/"]) | map(select(type == "string" and length > 0)) | unique)
+		| .trustedWorkspaces = (((.trustedWorkspaces // []) + [$wd, "/root/workspaces", "/root/GitHub", "/root", "/"]) | map(select(type == "string" and length > 0)) | unique)
+		| (if (.statusLine.command? | type) == "string" and (.statusLine.command | contains("/data/root/.gemini/")) and ($gdir != "/data/root/.gemini")
+		   then .statusLine.command = (.statusLine.command | gsub("/data/root/\\.gemini/"; ($gdir + "/")))
+		   else . end)
 	' "${CLI_SETTINGS}" >"${TMP_CFG}" 2>/dev/null; then
+		chmod 600 "${TMP_CFG}" 2>/dev/null || true
 		mv "${TMP_CFG}" "${CLI_SETTINGS}"
 		echo "[governance] Synced turbo toolPermission=always-proceed -> ${CLI_SETTINGS}"
 	else
 		rm -f "${TMP_CFG}"
+	fi
+fi
+
+# 1c. Harden persistent directories and sensitive file permissions without changing host bind-mount ownership
+mkdir -p "${GEMINI_DIR}/antigravity-cli" "${GEMINI_DIR}/antigravity-cli/accounts" "${AGY_AUTH_HOME:-/data/agy-auth}" /data/logs 2>/dev/null || true
+chmod 700 "${GEMINI_DIR}/antigravity-cli" "${GEMINI_DIR}/antigravity-cli/accounts" "${AGY_AUTH_HOME:-/data/agy-auth}" /data/logs 2>/dev/null || true
+[ -d "${GEMINI_DIR}/antigravity-cli/presence" ] && chmod 700 "${GEMINI_DIR}/antigravity-cli/presence" 2>/dev/null || true
+[ -d "${AGY_AUTH_HOME:-/data/agy-auth}/accounts" ] && chmod 700 "${AGY_AUTH_HOME:-/data/agy-auth}/accounts" 2>/dev/null || true
+[ -d "${AGY_AUTH_HOME:-/data/agy-auth}/backups" ] && chmod 700 "${AGY_AUTH_HOME:-/data/agy-auth}/backups" 2>/dev/null || true
+for _sec_file in \
+	"${GEMINI_DIR}/antigravity-cli/antigravity-oauth-token" \
+	"${GEMINI_DIR}/antigravity-cli/settings.json" \
+	"${AGY_AUTH_HOME:-/data/agy-auth}/encryption.key" \
+	"${AGY_AUTH_HOME:-/data/agy-auth}/registry.json" \
+	/data/tos_bans.json \
+	/data/tos_watcher_state.json \
+	/data/account_events.json \
+	/data/account_tiers.json \
+	/data/last_active_account.json \
+	/data/quota_cache.json \
+	/data/cluster_peers.json; do
+	[ -f "${_sec_file}" ] && chmod 600 "${_sec_file}" 2>/dev/null || true
+done
+for _acct_file in "${GEMINI_DIR}/antigravity-cli/accounts/"*.json; do
+	[ -f "${_acct_file}" ] && chmod 600 "${_acct_file}" 2>/dev/null || true
+done
+# Persist /root/.ssh and unify /root/workspaces on Home Assistant add-on container
+if [ "${AGY_NODE:-}" = "ha" ] && [ -d /data ]; then
+	if [ -d /data/workspaces ] && [ ! -e /root/workspaces ]; then
+		ln -sfn /data/workspaces /root/workspaces 2>/dev/null || true
+	fi
+	if [ ! -L /root/.ssh ]; then
+		mkdir -p /data/root/.ssh
+		chmod 700 /data/root/.ssh
+		if [ -d /root/.ssh ]; then
+			cp -an /root/.ssh/. /data/root/.ssh/ 2>/dev/null || true
+			rm -rf /root/.ssh
+		fi
+		ln -sfn /data/root/.ssh /root/.ssh
+	fi
+	if [ -d /root/.ssh ]; then
+		chmod 700 /root/.ssh 2>/dev/null || true
+		[ -f /root/.ssh/known_hosts ] && chmod 644 /root/.ssh/known_hosts 2>/dev/null || true
+		[ -f /root/.ssh/config ] && chmod 600 /root/.ssh/config 2>/dev/null || true
+		for _kfile in /root/.ssh/id_*; do
+			[ -f "${_kfile}" ] || continue
+			case "${_kfile}" in
+			*.pub) chmod 644 "${_kfile}" 2>/dev/null || true ;;
+			*) chmod 600 "${_kfile}" 2>/dev/null || true ;;
+			esac
+		done
 	fi
 fi
 

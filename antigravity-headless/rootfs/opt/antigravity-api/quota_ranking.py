@@ -61,7 +61,7 @@ _DEAD_TOKEN_STATUSES = frozenset({"expired_no_refresh", "corrupt", "missing"})
 def _token_health_rank(info: dict[str, Any]) -> int:
     tok = str(info.get("token_status") or "").strip().lower()
     if tok == "expiring_soon":
-        return 1
+        return 0 if info.get("has_refresh_token") is True else 1
     if tok == "expired_refreshable":
         return 2
     return 0

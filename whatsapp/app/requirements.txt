@@ -1,3 +1,3 @@
 playwright==1.66.1
-fastapi==0.168.3
+fastapi==0.170.9
 uvicorn[standard]==0.58.0

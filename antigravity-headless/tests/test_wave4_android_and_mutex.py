@@ -19,9 +19,7 @@ def _extract_bundle_members(bundle_path: Path) -> set[str]:
     idx = text.find(marker)
     assert idx != -1, "Missing payload marker"
     b64 = "".join(
-        line.removeprefix("# ").strip()
-        for line in text[idx + len(marker) :].splitlines()
-        if line.startswith("# ")
+        line.removeprefix("# ").strip() for line in text[idx + len(marker) :].splitlines() if line.startswith("# ")
     )
     raw = base64.b64decode(b64)
     with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
@@ -69,5 +67,5 @@ def test_android_bundle_sha256_and_transitive_modules() -> None:
 def test_android_api_has_404_json_and_auth_check() -> None:
     src = (ADDON_DIR / "android" / "bin" / "agy_android_api.py").read_text(encoding="utf-8")
     assert 'path.startswith("/api/")' in src
-    assert 'hmac.compare_digest' in src
+    assert "hmac.compare_digest" in src
     assert '{"ok": False, "error": "unauthorized"}, 401' in src

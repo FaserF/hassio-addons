@@ -390,7 +390,12 @@ def select_best_account(
         keep_cur = 0 if em == current_account else 1
 
         tok_st = str(q.get("token_status") or "").strip().lower()
-        tok_rank = 1 if tok_st == "expiring_soon" else (2 if tok_st == "expired_refreshable" else 0)
+        if tok_st == "expiring_soon":
+            tok_rank = 0 if q.get("has_refresh_token") is True else 1
+        elif tok_st == "expired_refreshable":
+            tok_rank = 2
+        else:
+            tok_rank = 0
         raw_tier = f"{q.get('plan_tier') or ''} {q.get('subscription') or ''}".strip().lower()
         tier_r = plan_tier_rank(q.get("plan_tier"), q.get("subscription"))
         candidates.append(

@@ -69,6 +69,14 @@ def _table_columns(conn: sqlite3.Connection, table: str) -> set[str]:
         return set()
 
 
+_RESUMABLE_STATUS_TOKENS = ("RUNNING", "ERROR", "FAILED", "INTERRUPTED", "ABORTED")
+
+
+def _is_resumable_status(raw_status: Any) -> bool:
+    st = str(raw_status or "").upper()
+    return any(tok in st for tok in _RESUMABLE_STATUS_TOKENS)
+
+
 def _load_subagent_and_running_info(
     cli_data_dir: Path,
     *,
@@ -124,7 +132,7 @@ def _load_subagent_and_running_info(
             title = str(r["title"] or "").strip()[:80] if has_title else ""
             if cwd or title:
                 meta[cid.lower()] = {"cwd": cwd, "hint": title or None}
-            if has_status and "RUNNING" in str(r["status"] or "").upper():
+            if has_status and _is_resumable_status(r["status"]):
                 ts = parse_ts_epoch(r["last_modified_time"]) if has_mtime else None
                 if ts is not None and (now - ts) <= recent_window_sec:
                     running.append((ts, cid))
@@ -139,8 +147,8 @@ def collect_resumable_session_specs_before_switch(
     cli_data_dir: Path,
     acp_client: Any = None,
     *,
-    max_sessions: int = 5,
-    recent_window_sec: float = 900.0,
+    max_sessions: int = 10,
+    recent_window_sec: float = 1800.0,
 ) -> list[dict[str, Any]]:
     """Capture top-level unfinished sessions with cwd and compact hint before switch."""
     if max_sessions <= 0:
@@ -207,8 +215,8 @@ def collect_resumable_sessions_before_switch(
     cli_data_dir: Path,
     acp_client: Any = None,
     *,
-    max_sessions: int = 5,
-    recent_window_sec: float = 900.0,
+    max_sessions: int = 10,
+    recent_window_sec: float = 1800.0,
 ) -> list[str]:
     """Capture top-level session IDs active at switch time or recently interrupted."""
     specs = collect_resumable_session_specs_before_switch(
@@ -243,10 +251,12 @@ async def resume_sessions_detailed(
     *,
     cli_data_dir: Path,
     prompt: str = DEFAULT_RESUME_PROMPT,
-    verify_wait_sec: float = 2.0,
+    verify_wait_sec: float = 3.0,
     retries: int = 1,
     auto_resume_compact: bool | None = None,
     compact_threshold_kb: int = 150,
+    pre_switch_sids: set[str] | list[str] | None = None,
+    lock_wait_sec: float = 5.0,
 ) -> tuple[list[str], list[dict[str, Any]], list[str], bool]:
     """Resume captured sessions with optional smart /compact; return (resumed, failed, compacted, compact_fallback)."""
     del acp_client  # Independent processes avoid single-session ACP contention.
@@ -256,16 +266,12 @@ async def resume_sessions_detailed(
     if not agy_bin:
         logger.warning("Cannot auto-resume after account switch: agy binary not found")
         failed = [
-            {
-                "session_id": str(s.get("session_id") if isinstance(s, dict) else s).strip(),
-                "reason": "agy_binary_not_found",
-                "exit_code": None,
-                "log_tail": "",
-            }
+            {"session_id": sid, "reason": "agy_binary_not_found", "exit_code": None, "log_tail": ""}
             for s in sessions
-            if str(s.get("session_id") if isinstance(s, dict) else s).strip()
+            if (sid := str(s.get("session_id") if isinstance(s, dict) else s).strip())
         ]
         return [], failed, [], False
+    pre_lower = {str(s).strip().lower() for s in (pre_switch_sids or ()) if str(s).strip()}
     skip_lower = {s.lower() for s in get_active_session_ids(cli_data_dir)} | {
         s.lower() for s in list_running_resume_session_ids()
     }
@@ -281,7 +287,20 @@ async def resume_sessions_detailed(
             sid, cwd, hint = str(raw.get("session_id") or "").strip(), raw.get("cwd"), raw.get("checkpoint_hint")
         else:
             sid, cwd, hint = str(raw or "").strip(), None, None
-        if not sid or sid.lower() in seen or sid.lower() in skip_lower:
+        if not sid or sid.lower() in seen:
+            continue
+        if sid.lower() in skip_lower and sid.lower() in pre_lower and lock_wait_sec > 0:
+            deadline = time.monotonic() + lock_wait_sec
+            while time.monotonic() < deadline:
+                cur_skip = {s.lower() for s in get_active_session_ids(cli_data_dir)} | {
+                    s.lower() for s in list_running_resume_session_ids()
+                }
+                if sid.lower() not in cur_skip:
+                    skip_lower.discard(sid.lower())
+                    break
+                await asyncio.sleep(0.25)
+        if sid.lower() in skip_lower:
+            logger.info("Skipping auto-resume for %s: still active/locked", sid)
             continue
         seen.add(sid.lower())
         plain_prompt = build_resume_prompt(prompt, hint)
@@ -421,6 +440,14 @@ async def execute_switch_with_resume(
             candidates = await asyncio.to_thread(
                 collect_resumable_session_specs_before_switch, cli_data_dir, acp_client
             )
+            logger.info(
+                "Pre-switch resume capture (%s -> %s): %d candidate(s) %s",
+                from_email,
+                target_email,
+                len(candidates),
+                [c.get("session_id") for c in candidates],
+            )
+        pre_switch_sids = {str(c.get("session_id") or "").strip().lower() for c in candidates if c.get("session_id")}
         res = await asyncio.to_thread(_call_switch_fn, switch_fn, target_email)
         if not res.get("ok"):
             return res, {}, []
@@ -442,6 +469,7 @@ async def execute_switch_with_resume(
                 cli_data_dir=cli_data_dir,
                 auto_resume_compact=auto_resume_compact,
                 compact_threshold_kb=compact_threshold_kb,
+                pre_switch_sids=pre_switch_sids,
             )
         failed_ids = [str(f.get("session_id") or "") for f in failed_sessions if f.get("session_id")]
         resume_err = str(failed_sessions[0].get("reason") or "")[:160] if failed_sessions else None

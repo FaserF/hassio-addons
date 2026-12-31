@@ -307,32 +307,42 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                     {"from": cur, "to": pref, "rc_ok": bool(rc_p.get("ok"))},
                 )
                 return
-        if not diag.get("enabled", True) or should_block_auto_switch(cur, policy):
-            return
+        from tos_log_watcher import is_account_banned
+
+        is_tos_ban = not state.get("tos_healthy", True) or (
+            bool(cur) and (await asyncio.to_thread(is_account_banned, cur)) is not None
+        )
+        if not is_tos_ban:
+            if not diag.get("enabled", True) or should_block_auto_switch(cur, policy):
+                return
+            sw_age = diag.get("last_switch_age_sec")
+            if sw_age is not None and float(sw_age) < 300.0:
+                return
         ha_age = diag.get("last_ha_control_age_sec")
-        sw_age = diag.get("last_switch_age_sec")
-        if sw_age is not None and float(sw_age) < 300.0:
-            return
         g5 = state.get("gemini_rem")
         gw = state.get("gemini_weekly_rem")
         hard_failure = (
-            bool(state.get("quota_exhausted"))
+            is_tos_ban
+            or bool(state.get("quota_exhausted"))
             or (isinstance(g5, (int, float)) and float(g5) <= 0.0)
             or (isinstance(gw, (int, float)) and float(gw) <= 0.0)
-            or not state.get("tos_healthy", True)
         )
         low_5h = isinstance(g5, (int, float)) and float(g5) <= 0.05
         low_wk = isinstance(gw, (int, float)) and float(gw) <= 0.02
         low_quota = low_5h or low_wk
         if not hard_failure and not (low_quota and idle_for_switch):
             return
-        if ha_age is not None and float(ha_age) < 60.0:
+        if not is_tos_ban and ha_age is not None and float(ha_age) < 60.0:
             return
         accounts_list = list(state.get("accounts") or [])
         target: str | None = None
         selection: dict[str, Any] = {}
+        excluded_lower = {cur.lower()} if cur else set()
         for _attempt in range(3):
-            selection = await asyncio.to_thread(select_best_account, accounts_list, quotas_map, cur or None)
+            filtered = [a for a in accounts_list if str(a).strip().lower() not in excluded_lower]
+            if not filtered:
+                return
+            selection = await asyncio.to_thread(select_best_account, filtered, quotas_map, cur or None)
             cand = selection.get("recommended")
             if not cand or (cur and str(cand).lower() == cur.lower()):
                 return
@@ -349,6 +359,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 )
                 if p_bad:
                     logger.info("Pre-switch probe rejected %s (exhausted/ToS); trying next candidate", cand)
+                    excluded_lower.add(str(cand).lower())
                     continue
             target = str(cand)
             break
@@ -356,7 +367,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             return
         from switch_resume import execute_switch_with_resume
 
-        reason = f"local_fallback_{selection.get('decision_reason') or 'auto'}"
+        reason = "tos_ban_auto_switch" if is_tos_ban else f"local_fallback_{selection.get('decision_reason') or 'auto'}"
         res, rc, resumed_ids = await execute_switch_with_resume(
             from_email=cur or None,
             target_email=target,
@@ -369,7 +380,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             ),
             record_switch_fn=record_local_switch,
             auto_resume=await asyncio.to_thread(is_auto_resume_enabled),
-            force=False,
+            force=is_tos_ban,
         )
         if res.get("ok") and not res.get("skipped"):
             await broadcast({"type": "accounts_quota", "data": await asyncio.to_thread(get_cached_accounts_snapshot)})
