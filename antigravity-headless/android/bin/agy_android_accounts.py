@@ -306,9 +306,7 @@ def _handle_login_code(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
             _LOGIN_STATE.update({"status": "error", "url": None, "updated_at": int(time.time())})
             return 500, {"ok": False, "error": str(exc), "status": "error"}
         _LOGIN_PROC = None
-        _LOGIN_STATE.update(
-            {"status": "idle" if ok else "error", "url": None, "updated_at": int(time.time())}
-        )
+        _LOGIN_STATE.update({"status": "idle" if ok else "error", "url": None, "updated_at": int(time.time())})
         if not ok:
             return 400, {"ok": False, "error": err, "status": "error"}
         return 200, {"ok": True, "status": "idle"}

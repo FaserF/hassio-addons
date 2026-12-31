@@ -99,7 +99,9 @@ def api_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[tupl
 
     monkeypatch.setattr(mod, "_run_agy_auth", _fake_auth)
     monkeypatch.setattr(mod, "detect_cli_version", lambda: "1.2.3")
-    monkeypatch.setattr(mod, "check_os_updates", lambda *, force=False: {"ok": True, "force": force, "pending_count": 2})
+    monkeypatch.setattr(
+        mod, "check_os_updates", lambda *, force=False: {"ok": True, "force": force, "pending_count": 2}
+    )
     monkeypatch.setattr(mod, "install_os_updates", lambda: {"ok": True, "installed": 2})
     monkeypatch.setattr(mod, "load_cached_os_updates", lambda: {"pending_count": 1, "updates": []})
     caps_cache = tmp_path / "caps.json"
@@ -200,10 +202,14 @@ def test_accounts_endpoints_parity(api_server: tuple[str, Path, Path]) -> None:
     assert code == 502 and data["ok"] is False
 
     code, data = _req(base, "POST", "/api/accounts/logout", {"email": "one@example.com"})
-    assert code == 200 and data["cmd"] == "remove" and data["args"] == ["remove", "one@example.com", "--logout", "--yes"]
+    assert (
+        code == 200 and data["cmd"] == "remove" and data["args"] == ["remove", "one@example.com", "--logout", "--yes"]
+    )
 
     code, data = _req(base, "POST", "/api/accounts/logout", {})
-    assert code == 200 and data["cmd"] == "remove" and data["args"] == ["remove", "one@example.com", "--logout", "--yes"]
+    assert (
+        code == 200 and data["cmd"] == "remove" and data["args"] == ["remove", "one@example.com", "--logout", "--yes"]
+    )
 
 
 def test_sessions_and_projects_parity(api_server: tuple[str, Path, Path]) -> None:

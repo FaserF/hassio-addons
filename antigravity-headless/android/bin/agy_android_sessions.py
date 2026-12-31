@@ -121,7 +121,9 @@ def _read_db_summaries() -> dict[str, dict[str, Any]]:
                 continue
             status_str = str(row["status"] or "")
             ts_ep = _parse_ts_epoch(row["last_modified_time"])
-            is_running = "RUNNING" in status_str.upper() and ts_ep is not None and (time.time() - ts_ep) <= _RUNNING_STALE_SEC
+            is_running = (
+                "RUNNING" in status_str.upper() and ts_ep is not None and (time.time() - ts_ep) <= _RUNNING_STALE_SEC
+            )
             is_sub = (has_parent and bool(str(row["parent_conversation_id"] or "").strip())) or (
                 has_non_top and bool(row["non_top_level"])
             )
@@ -262,9 +264,27 @@ def _read_fts_messages(sid: str, limit: int) -> list[dict[str, Any]]:
             u_txt = str(row["user_body"] or "").strip()
             a_txt = str(row["agent_body"] or "").strip()
             if u_txt:
-                msgs.append({"id": f"fts-{idx}-u", "role": "user", "author": "You", "text": u_txt, "content": u_txt, "status": "sent"})
+                msgs.append(
+                    {
+                        "id": f"fts-{idx}-u",
+                        "role": "user",
+                        "author": "You",
+                        "text": u_txt,
+                        "content": u_txt,
+                        "status": "sent",
+                    }
+                )
             if a_txt:
-                msgs.append({"id": f"fts-{idx}-a", "role": "assistant", "author": "Antigravity", "text": a_txt, "content": a_txt, "status": "sent"})
+                msgs.append(
+                    {
+                        "id": f"fts-{idx}-a",
+                        "role": "assistant",
+                        "author": "Antigravity",
+                        "text": a_txt,
+                        "content": a_txt,
+                        "status": "sent",
+                    }
+                )
     except sqlite3.Error:
         return []
     finally:
@@ -336,7 +356,13 @@ def handle_sessions_get(path: str, query: dict[str, list[str]]) -> tuple[int, di
             sessions = [s for s in sessions if s["project"].lower() == project_filter]
         if q_text:
             sessions = [s for s in sessions if q_text in s["title"].lower() or q_text in s["id"].lower()]
-        return 200, {"ok": True, "sessions": sessions[offset : offset + limit], "total": len(sessions), "limit": limit, "offset": offset}
+        return 200, {
+            "ok": True,
+            "sessions": sessions[offset : offset + limit],
+            "total": len(sessions),
+            "limit": limit,
+            "offset": offset,
+        }
 
     if path.startswith("/api/sessions/") and path.count("/") == 3:
         sid = unquote(path.removeprefix("/api/sessions/"))
@@ -408,7 +434,11 @@ def handle_sessions_post(path: str, body: dict[str, Any]) -> tuple[int, dict[str
         reason = str(body.get("reason") or "").strip().lower()
         if reason != "integration_reload":
             return 501, {"ok": False, "error": "session_rotation_requires_acp", "project": project_name}
-        scoped = [s for s in _scan_sessions(include_archived=True) if s["project"].lower() == project_name.lower() and not s["is_running"]]
+        scoped = [
+            s
+            for s in _scan_sessions(include_archived=True)
+            if s["project"].lower() == project_name.lower() and not s["is_running"]
+        ]
         scoped.sort(key=lambda s: s["updated_epoch"], reverse=True)
         pruned = _prune_session_ids([old["id"] for old in scoped[keep:]])
         return 200, {"ok": True, "project": project_name, "session_id": None, "pruned": pruned}
@@ -427,7 +457,13 @@ def handle_sessions_post(path: str, body: dict[str, Any]) -> tuple[int, dict[str
                 if s["updated_epoch"] and s["updated_epoch"] < cutoff:
                     candidates.append(s["id"])
         deleted = [] if dry_run else _prune_session_ids(candidates)
-        return 200, {"ok": True, "dry_run": dry_run, "older_than_days": older_days, "candidates": candidates, "deleted": deleted}
+        return 200, {
+            "ok": True,
+            "dry_run": dry_run,
+            "older_than_days": older_days,
+            "candidates": candidates,
+            "deleted": deleted,
+        }
 
     parts = path.strip("/").split("/")
     if len(parts) == 4 and parts[0] == "api" and parts[1] == "sessions":
@@ -471,7 +507,11 @@ def handle_sessions_delete(path: str, query: dict[str, list[str]]) -> tuple[int,
     if len(parts) == 5 and parts[:3] == ["api", "sessions", "project"] and parts[4] == "prune":
         project_name = unquote(parts[3]).strip()
         keep_n = max(0, _q_int(query, "keep", 2))
-        scoped = [s for s in _scan_sessions(include_archived=True) if s["project"].lower() == project_name.lower() and not s["is_running"]]
+        scoped = [
+            s
+            for s in _scan_sessions(include_archived=True)
+            if s["project"].lower() == project_name.lower() and not s["is_running"]
+        ]
         scoped.sort(key=lambda s: s["updated_epoch"], reverse=True)
         pruned = _prune_session_ids([old["id"] for old in scoped[keep_n:]])
         return 200, {"ok": True, "project": project_name, "kept": min(len(scoped), keep_n), "pruned": pruned}
