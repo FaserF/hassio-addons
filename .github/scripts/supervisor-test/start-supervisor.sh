@@ -47,6 +47,12 @@ for App in "${App_ARRAY[@]}"; do
 		# Strip 'image' key to force local build
 		# Use tr to remove potential carriage returns from CRLF files
 		DEST_DIR="/tmp/ha-data/apps/local/$(basename "$App")"
+		# Supervisor DinD test container lacks apparmor_parser, so remove staged
+		# apparmor.txt there; profiles are validated by tests/test_apparmor_profiles.py.
+		if [ -f "$DEST_DIR/apparmor.txt" ]; then
+			echo "Removing staged apparmor.txt from $DEST_DIR (Supervisor DinD has no apparmor_parser)..."
+			rm -f "$DEST_DIR/apparmor.txt"
+		fi
 		if [ -f "$DEST_DIR/config.yaml" ]; then
 			echo "Stripping 'image' key from $DEST_DIR/config.yaml to force local build..."
 			# Robust line removal that handles CRLF
