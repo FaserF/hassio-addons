@@ -140,9 +140,7 @@ def select_best_account(
         if score <= 0.02:
             continue
         peer_busy = (
-            1
-            if (info.get("active_on_peers") or info.get("busy_on_peers") or em.lower() in peer_active_set)
-            else 0
+            1 if (info.get("active_on_peers") or info.get("busy_on_peers") or em.lower() in peer_active_set) else 0
         )
         tier_rank = _plan_tier_rank(info)
         tier_pref = -tier_rank if is_high else (1 if tier_rank >= 4 else 0)
