@@ -468,7 +468,15 @@ async def api_respond_permission(request: Request, request_id: str) -> JSONRespo
     if decision == "allow" and not option_id and not cancelled:
         pending = acp.list_pending_permissions() if hasattr(acp, "list_pending_permissions") else []
         opts = next((p.get("options") or [] for p in pending if str(p.get("request_id")) == request_id), [])
-        option_id = next((o.get("optionId") or o.get("option_id") for o in opts if isinstance(o, dict) and (o.get("optionId") == "allow_once" or "reject" not in str(o.get("kind", "")).lower())), "allow_once")
+        option_id = next(
+            (
+                o.get("optionId") or o.get("option_id")
+                for o in opts
+                if isinstance(o, dict)
+                and (o.get("optionId") == "allow_once" or "reject" not in str(o.get("kind", "")).lower())
+            ),
+            "allow_once",
+        )
 
     if hasattr(acp, "respond_permission"):
         ok = await acp.respond_permission(

@@ -137,7 +137,10 @@ def test_api_permissions_ha_decision_and_reply_contract() -> None:
                 "request_id": "req-2",
                 "session_id": "s1",
                 "title": "Allow write",
-                "options": [{"optionId": "reject_once", "kind": "reject_once"}, {"optionId": "allow_always", "kind": "allow_always"}],
+                "options": [
+                    {"optionId": "reject_once", "kind": "reject_once"},
+                    {"optionId": "allow_always", "kind": "allow_always"},
+                ],
             }
         ],
         _awaiting_input_sessions={"s2-full-id"},
@@ -177,7 +180,16 @@ def test_auth_internal_peer_allowlist_covers_ha_routes() -> None:
         sys.path.insert(0, api_dir)
     import auth
 
-    for p in ("/api/permissions", "/permissions", "/api/providers/status", "/api/usage/accounts/overview", "/api/accounts/tiers", "/api/accounts/tos/recheck", "/api/recovery/action", "/api/capabilities"):
+    for p in (
+        "/api/permissions",
+        "/permissions",
+        "/api/providers/status",
+        "/api/usage/accounts/overview",
+        "/api/accounts/tiers",
+        "/api/accounts/tos/recheck",
+        "/api/recovery/action",
+        "/api/capabilities",
+    ):
         assert p in auth._INTERNAL_PEER_PATHS, f"Missing internal peer path: {p}"
     for pfx in ("/api/fleet-ops/", "/api/permissions/", "/api/mission-control", "/api/logs"):
         assert pfx in auth._INTERNAL_PEER_PREFIXES, f"Missing internal peer prefix: {pfx}"
