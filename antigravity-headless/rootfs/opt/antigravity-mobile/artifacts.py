@@ -86,8 +86,11 @@ _USER_REQUEST_RE = re.compile(r"<USER_REQUEST>\s*(.*?)\s*</USER_REQUEST>", re.DO
 
 
 def brain_dir_for_session(session_id: str, env: dict[str, str] | None = None) -> Path:
-    sid = (session_id or "").strip()
-    if not SESSION_ID_RE.match(sid):
+    raw_sid = session_id or ""
+    if any(ch in raw_sid for ch in ("\x00", "\n", "\r")):
+        raise ValueError("Invalid session ID")
+    sid = raw_sid.strip()
+    if not SESSION_ID_RE.fullmatch(sid):
         raise ValueError("Invalid session ID")
     home = ((env or {}).get("HOME") or os.environ.get("HOME") or str(Path.home())).strip()
     brain_root = (Path(home) / ".gemini" / "antigravity-cli" / "brain").resolve()
@@ -125,8 +128,12 @@ def safe_artifact_path(
     name: str,
     env: dict[str, str] | None = None,
 ) -> tuple[str, Path]:
-    sid = (session_id or "").strip()
-    clean_name = (name or "").strip()
+    raw_sid = session_id or ""
+    raw_name = name or ""
+    if any(ch in raw_sid for ch in ("\x00", "\n", "\r")) or any(ch in raw_name for ch in ("\x00", "\n", "\r")):
+        raise ValueError("Invalid artifact filename")
+    sid = raw_sid.strip()
+    clean_name = raw_name.strip()
     if clean_name.startswith("scratch/"):
         scope = "scratch"
         leaf = clean_name[len("scratch/") :]
@@ -134,7 +141,8 @@ def safe_artifact_path(
         scope = "artifact"
         leaf = clean_name
     if (
-        not ARTIFACT_NAME_RE.match(leaf)
+        "\x00" in leaf
+        or not ARTIFACT_NAME_RE.fullmatch(leaf)
         or "/" in leaf
         or "\\" in leaf
         or ".." in leaf
@@ -179,7 +187,7 @@ def _scan_artifact_dir(
             or leaf.endswith(".metadata.json")
             or ".resolved" in leaf
             or ".." in leaf
-            or not ARTIFACT_NAME_RE.match(leaf)
+            or not ARTIFACT_NAME_RE.fullmatch(leaf)
             or entry.is_symlink()
             or not entry.is_file()
         ):

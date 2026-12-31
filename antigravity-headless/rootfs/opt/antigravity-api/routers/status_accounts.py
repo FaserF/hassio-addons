@@ -475,7 +475,8 @@ async def api_set_account_tiers(request: Request) -> JSONResponse:
                 return JSONResponse({"ok": False, "error": "missing_email"}, status_code=400)
             await asyncio.to_thread(save_tier_override, em, body.get("plan_tier"), source="manual")
     except ValueError as exc:
-        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        logger.warning("Invalid tier override request: %s", exc)
+        return JSONResponse({"ok": False, "error": "invalid_tier_override"}, status_code=400)
     snap = await asyncio.to_thread(probe_all_accounts_quota, force=False)
     broadcast = getattr(request.app.state, "broadcast", None)
     if callable(broadcast):

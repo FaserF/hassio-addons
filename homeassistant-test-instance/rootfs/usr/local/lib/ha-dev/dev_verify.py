@@ -23,22 +23,31 @@ DOMAIN_RE = re.compile(r"^[a-z0-9_]+$")
 
 def _safe_component_dir(config_dir: Path, domain: str) -> Path:
     """Resolve the component directory for a domain, strictly inside config_dir."""
-    if not DOMAIN_RE.match(domain or ""):
+    if not domain or "\x00" in domain or not DOMAIN_RE.fullmatch(domain):
         raise ValueError("Invalid domain")
     base_resolved = config_dir.resolve()
-    comp_resolved = (base_resolved / "custom_components" / domain).resolve()
-    if not comp_resolved.is_relative_to(base_resolved):
+    components_root = (base_resolved / "custom_components").resolve()
+    if not components_root.is_relative_to(base_resolved):
+        raise ValueError("Invalid components root")
+    raw_comp = components_root / domain
+    if raw_comp.is_symlink():
+        raise ValueError("Invalid domain path")
+    comp_resolved = raw_comp.resolve()
+    if not comp_resolved.is_relative_to(components_root) or comp_resolved.parent != components_root:
         raise ValueError("Invalid domain path")
     return comp_resolved
 
 
 def _safe_backup_dir(backup_root: Path, domain: str) -> Path:
     """Resolve the backup directory for a domain, strictly inside backup_root."""
-    if not DOMAIN_RE.match(domain or ""):
+    if not domain or "\x00" in domain or not DOMAIN_RE.fullmatch(domain):
         raise ValueError("Invalid domain")
     base_resolved = backup_root.resolve()
-    dst_resolved = (base_resolved / domain).resolve()
-    if not dst_resolved.is_relative_to(base_resolved):
+    raw_dst = base_resolved / domain
+    if raw_dst.is_symlink():
+        raise ValueError("Invalid backup path")
+    dst_resolved = raw_dst.resolve()
+    if not dst_resolved.is_relative_to(base_resolved) or dst_resolved.parent != base_resolved:
         raise ValueError("Invalid backup path")
     return dst_resolved
 

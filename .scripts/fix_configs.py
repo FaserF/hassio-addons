@@ -1,6 +1,18 @@
 import json
 import os
+import re
 import sys
+from urllib.parse import urlparse
+
+_URL_RE = re.compile(r"https?://[^\s'\"`<>()]+")
+
+
+def _uses_github_api_url(text: str) -> bool:
+    for match in _URL_RE.finditer(text):
+        host = (urlparse(match.group(0)).hostname or "").lower()
+        if host == "api.github.com":
+            return True
+    return False
 
 
 def fix_config(path):
@@ -126,7 +138,7 @@ def addon_uses_github_api(addon_dir: str) -> bool:
                     txt = f.read()
             except OSError:
                 continue
-            if "api.github.com" in txt or "faserf_github_api" in txt:
+            if _uses_github_api_url(txt) or "faserf_github_api" in txt:
                 return True
     return False
 
