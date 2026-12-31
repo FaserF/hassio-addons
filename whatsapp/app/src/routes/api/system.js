@@ -16,6 +16,7 @@ import {
   purgeDisconnectedSessions,
 } from '../../session.js';
 import {
+  API_TOKEN,
   DATA_DIR,
   ADDON_VERSION,
   INTEGRATION_VERSION,
@@ -38,6 +39,12 @@ import { asyncHandler } from './helpers.js';
 import { getAvailableLanguages, getLocaleDictionary } from '../../locales/loader.js';
 
 export function registerSystemRoutes(app) {
+  // GET /api/system/token — Expose gateway API token to authenticated UI admins
+  app.get('/api/system/token', uiLimiter, uiAuthMiddleware, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ token: API_TOKEN || '' });
+  });
+
   // POST /api/system/prepare_update — Mark addon as updating before restart
   app.post('/api/system/prepare_update', apiLimiter, anyAuthMiddleware, (req, res) => {
     try {

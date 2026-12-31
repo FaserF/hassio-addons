@@ -67,4 +67,22 @@ if (fs.existsSync(messagesUtilFile)) {
   }
 }
 
+// 3. Guard dynamic sharp import on x86_64 CPUs lacking SSE4.2 (prevents SIGILL in libvips-cpp)
+const mediaUtilFile = path.join(BAILEYS_DIR, 'lib/Utils/messages-media.js');
+if (fs.existsSync(mediaUtilFile)) {
+  let content = fs.readFileSync(mediaUtilFile, 'utf8');
+  if (
+    content.includes("import('sharp')") &&
+    !content.includes('/* sharp-cpu-guard-patched */')
+  ) {
+    content = content.replace(
+      "import('sharp')",
+      "/* sharp-cpu-guard-patched */ (globalThis.__waAllowSharp === false ? Promise.reject(new Error('sharp disabled on this CPU')) : import('sharp'))"
+    );
+    fs.writeFileSync(mediaUtilFile, content, 'utf8');
+    console.log('Patched Utils/messages-media.js (sharp CPU compatibility guard)');
+    patchedCount++;
+  }
+}
+
 console.log(`🎉 Baileys patch check complete (${patchedCount} patched).`);
