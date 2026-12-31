@@ -32,9 +32,9 @@ def _resolve_cwd(cwd: str) -> str:
         resolved_str = os.path.realpath(str(safe_workspace_cwd((cwd or "").strip(), default_cwd)))
     except (ValueError, OSError):
         return os.getcwd()
-    roots = (os.path.realpath(str(Path.home())), "/tmp", "/var/tmp", os.path.realpath(default_cwd))
-    if any(resolved_str == r or resolved_str.startswith(r + os.sep) for r in roots):
-        return resolved_str if os.path.isdir(resolved_str) else os.getcwd()
+    for root in (os.path.realpath(str(Path.home())), "/tmp", "/var/tmp", os.path.realpath(default_cwd)):
+        if resolved_str == root or resolved_str.startswith(root + os.sep):
+            return resolved_str if os.path.isdir(resolved_str) else os.getcwd()
     return os.getcwd()
 
 
