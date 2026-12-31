@@ -442,7 +442,10 @@ async def execute_switch_with_resume(
             )
             logger.info(
                 "Pre-switch resume capture (%s -> %s): %d candidate(s) %s",
-                from_email, target_email, len(candidates), [c.get("session_id") for c in candidates],
+                from_email,
+                target_email,
+                len(candidates),
+                [c.get("session_id") for c in candidates],
             )
         pre_switch_sids = {str(c.get("session_id") or "").strip().lower() for c in candidates if c.get("session_id")}
         res = await asyncio.to_thread(_call_switch_fn, switch_fn, target_email)

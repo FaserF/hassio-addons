@@ -253,7 +253,9 @@ def inspect_unfinished_tasks(
             if not reason:
                 continue
             age_sec = now - mtime
-            if (reason in {"pending_response", "pending_tool_call"} and age_sec < min_pending_age_seconds) or age_sec < min_error_age_seconds:
+            if (
+                reason in {"pending_response", "pending_tool_call"} and age_sec < min_pending_age_seconds
+            ) or age_sec < min_error_age_seconds:
                 continue
             unfinished.append((mtime, conv_id, reason))
     except OSError as exc:
@@ -377,12 +379,22 @@ def resume_conversation(
     effective_dir = _effective_cli_data_dir(cli_data_dir)
     if is_presence_lock_held(effective_dir, conv_id):
         LOG.info("Skipping resume for %s: presence lock held by another app", conv_id)
-        return {"ok": False, "error": "conversation_locked_by_other_app", "conversation_id": conv_id, "trigger": trigger}
+        return {
+            "ok": False,
+            "error": "conversation_locked_by_other_app",
+            "conversation_id": conv_id,
+            "trigger": trigger,
+        }
     if conv_id and trigger != "manual_force":
         active_lower = {s.lower() for s in (active_session_ids or ())}
         if conv_id.lower() in active_lower or is_session_process_running(conv_id):
             LOG.info("Skipping resume for %s: conversation already active", conv_id)
-            return {"ok": False, "error": "conversation_active_or_locked", "conversation_id": conv_id, "trigger": trigger}
+            return {
+                "ok": False,
+                "error": "conversation_active_or_locked",
+                "conversation_id": conv_id,
+                "trigger": trigger,
+            }
     msg = (prompt or "Continue and complete the interrupted task.").strip()
     if trigger == "interactive":
         agy_bin = shutil.which("agy") or shutil.which("agy-bin")
@@ -392,21 +404,45 @@ def resume_conversation(
         if auto_rc and not daemon_active and agy_bin:
             rc_name = _resolve_remote_name()
             if rc_name:
-                rs = subprocess.run([agy_bin, "remote-control", "start", "--name", rc_name], capture_output=True, text=True, timeout=15, check=False)
+                rs = subprocess.run(
+                    [agy_bin, "remote-control", "start", "--name", rc_name],
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                    check=False,
+                )
                 daemon_active = rs.returncode == 0
         rc_flag = "--remote-control " if (auto_rc and not daemon_active and allow_fallback) else ""
-        cmd = f"agy {rc_flag}--resume {shlex.quote(conv_id)} -i {shlex.quote(msg)}" if conv_id else f"agy {rc_flag}--continue -i {shlex.quote(msg)}"
+        cmd = (
+            f"agy {rc_flag}--resume {shlex.quote(conv_id)} -i {shlex.quote(msg)}"
+            if conv_id
+            else f"agy {rc_flag}--continue -i {shlex.quote(msg)}"
+        )
     else:
-        cmd = f"agy --resume {shlex.quote(conv_id)} -p {shlex.quote(msg)}" if conv_id else f"agy --continue -p {shlex.quote(msg)}"
+        cmd = (
+            f"agy --resume {shlex.quote(conv_id)} -p {shlex.quote(msg)}"
+            if conv_id
+            else f"agy --continue -p {shlex.quote(msg)}"
+        )
     has = subprocess.run(["tmux", "has-session", "-t", "agy"], capture_output=True, check=False)
-    res = subprocess.run(["tmux", "respawn-pane", "-k", "-t", "agy", cmd] if has.returncode == 0 else ["tmux", "new-session", "-d", "-s", "agy", cmd], check=False)
+    res = subprocess.run(
+        ["tmux", "respawn-pane", "-k", "-t", "agy", cmd]
+        if has.returncode == 0
+        else ["tmux", "new-session", "-d", "-s", "agy", cmd],
+        check=False,
+    )
     now_iso = datetime.now(tz=UTC).isoformat()
     with _LOCK:
         _STATE["last_resumed_task_id"] = conv_id or "latest"
         _STATE["last_resumed_at"] = now_iso
         _STATE["last_resume_trigger"] = trigger
     LOG.info("Resumed conversation (%s, trigger=%s, rc=%s)", conv_id or "continue", trigger, res.returncode)
-    return {"ok": res.returncode == 0, "conversation_id": conv_id or "latest", "trigger": trigger, "resumed_at": now_iso}
+    return {
+        "ok": res.returncode == 0,
+        "conversation_id": conv_id or "latest",
+        "trigger": trigger,
+        "resumed_at": now_iso,
+    }
 
 
 def try_claim_resume(
@@ -463,11 +499,28 @@ def start_watchdog(
                             remote_name = _resolve_remote_name()
                             if remote_name:
                                 LOG.warning("Watchdog: restarting remote-control daemon (%s)", remote_name)
-                                subprocess.run([agy_bin, "remote-control", "start", "--name", remote_name], capture_output=True, text=True, timeout=15, check=False)
-                    if shutil.which("tmux") and subprocess.run(["tmux", "has-session", "-t", "agy"], capture_output=True, check=False).returncode != 0:
+                                subprocess.run(
+                                    [agy_bin, "remote-control", "start", "--name", remote_name],
+                                    capture_output=True,
+                                    text=True,
+                                    timeout=15,
+                                    check=False,
+                                )
+                    if (
+                        shutil.which("tmux")
+                        and subprocess.run(
+                            ["tmux", "has-session", "-t", "agy"], capture_output=True, check=False
+                        ).returncode
+                        != 0
+                    ):
                         subprocess.run(["tmux", "new-session", "-d", "-s", "agy", "bash -l"], check=False)
                         continue
-                if not is_auto_resume_enabled() or not is_authenticated_fn() or is_rate_limited_fn()[0] or agent_activity_fn()[1] > 0:
+                if (
+                    not is_auto_resume_enabled()
+                    or not is_authenticated_fn()
+                    or is_rate_limited_fn()[0]
+                    or agent_activity_fn()[1] > 0
+                ):
                     continue
                 tasks = inspect_unfinished_tasks(cli_data_dir)
                 conv_id, age_min = tasks.get("unfinished_task_id"), tasks.get("unfinished_task_age_minutes")
