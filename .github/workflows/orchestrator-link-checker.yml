@@ -37,7 +37,7 @@ jobs:
       - name: 🔍 Check Links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
         with:
-          # Exclude companion-matrix 404 until published (#1668) and vendored design-skills demos.
+          # Exclude docs-site 404s tracked in #1668, vendored design-skills demos, and local examples.
           args: >-
             --verbose --no-progress
             --accept 100..=103,200..=299,429
@@ -45,8 +45,12 @@ jobs:
             --root-dir "${{ github.workspace }}"
             --exclude-path "antigravity-headless/rootfs/opt/design-skills"
             --exclude "faserf\.github\.io/hassio-addons/docs/companion-matrix"
+            --exclude "faserf\.github\.io/ha-whatsapp/"
+            --exclude "faserf\.github\.io/hassio-addons/store/wiki\.js"
+            --exclude "^/hassio-addons/docs/"
             --exclude "^/hassio-addons/demo/"
             --exclude "^http://(mcphub|agx):"
+            --exclude "^http://ha\.local"
             --exclude "%7B%7BREPO_NAME%7D%7D"
             --exclude "\{\{REPO_NAME\}\}"
             --exclude "/security/advisories/new"
