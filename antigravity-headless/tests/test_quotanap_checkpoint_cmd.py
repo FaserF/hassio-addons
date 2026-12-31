@@ -30,9 +30,7 @@ def test_on_checkpoint_cmd_runs_argv_without_shell(tmp_path: Path) -> None:
     assert "shell" not in kwargs
 
 
-def test_on_checkpoint_cmd_malformed_logs_warning_and_skips(
-    tmp_path: Path, caplog: pytest.LogCaptureFixture
-) -> None:
+def test_on_checkpoint_cmd_malformed_logs_warning_and_skips(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
     engine = QuotaNapEngine(tmp_path)
     engine.cfg.auto_git_wip = False
     engine.cfg.on_checkpoint_cmd = 'echo "unterminated'
