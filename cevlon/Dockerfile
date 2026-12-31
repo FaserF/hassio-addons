@@ -83,6 +83,9 @@ RUN chmod +x /run.sh /usr/local/lib/faserf/cevlon-hdmi.sh && mkdir -p /etc/cevlo
 COPY logo.png /usr/share/cevlon/logo.png
 COPY icon.png /usr/share/cevlon/icon.png
 
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD ["/bin/sh", "-c", "curl -fsS \"http://127.0.0.1:${HUB_PORT:-8198}/api/health\" >/dev/null 2>&1 || curl -fsS \"http://127.0.0.1:8765/health\" >/dev/null 2>&1 || exit 1"]
+
 ENTRYPOINT ["/run.sh"]
 
 # Labels
