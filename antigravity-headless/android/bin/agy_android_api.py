@@ -1,10 +1,9 @@
-"""Lightweight socket-activatable :7681 HTTP API & LAN mDNS helper for Android nodes."""
+"""Socket-activatable :7681 HTTP API & LAN mDNS helper for Android nodes with FastAPI parity."""
 
 from __future__ import annotations
 
 import hmac
 import json
-import logging
 import os
 import platform
 import shutil
@@ -13,7 +12,36 @@ import subprocess
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
+from agy_android_accounts import (
+    build_accounts_payload as _build_android_accounts_payload,
+)
+from agy_android_accounts import (
+    handle_accounts_get,
+    handle_accounts_post,
+)
+from agy_android_ops import (
+    build_settings_payload,
+    handle_ops_get,
+    handle_ops_post,
+)
+from agy_android_sessions import (
+    handle_sessions_delete,
+    handle_sessions_get,
+    handle_sessions_patch,
+    handle_sessions_post,
+)
+from agy_android_store import (
+    CONFIG_ENV,
+    SETTINGS_JSON,
+    load_config_map,
+    resolve_name,
+    upsert_config_env,
+)
+from agy_android_store import (
+    run_agy_auth as _run_agy_auth,
+)
 from agy_android_updater import detect_cli_version, update_cli, update_headless
 
 try:
@@ -48,58 +76,20 @@ except ImportError:
         return _os_upd_unavailable()
 
 
-CONFIG_ENV = Path(os.environ.get("AGY_CONFIG_ENV", "/etc/agy-headless/config.env"))
-SETTINGS_JSON = Path.home() / ".gemini" / "antigravity-cli" / "settings.json"
-
-
-def load_config_map() -> dict[str, str]:
-    env: dict[str, str] = {}
-    try:
-        if CONFIG_ENV.is_file():
-            for line in CONFIG_ENV.read_text(encoding="utf-8", errors="ignore").splitlines():
-                line = line.strip()
-                if not line or line.startswith("#") or "=" not in line:
-                    continue
-                k, v = line.split("=", 1)
-                env[k.strip()] = v.strip().strip('"').strip("'")
-    except OSError as exc:
-        logging.getLogger(__name__).debug("Could not read %s: %s", CONFIG_ENV, exc)
-    env.update(os.environ)
-    return env
-
-
-def upsert_config_env(updates: dict[str, str]) -> None:
-    existing: dict[str, str] = {}
-    if CONFIG_ENV.is_file():
-        for line in CONFIG_ENV.read_text(encoding="utf-8", errors="ignore").splitlines():
-            line = line.strip()
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            k, v = line.split("=", 1)
-            existing[k.strip()] = v.strip().strip('"').strip("'")
-    for k, v in updates.items():
-        existing[str(k)] = str(v)
-    CONFIG_ENV.parent.mkdir(parents=True, exist_ok=True)
-    tmp = CONFIG_ENV.with_suffix(".tmp")
-    tmp.write_text("\n".join(f'{k}="{v}"' for k, v in sorted(existing.items())) + "\n", encoding="utf-8")
-    try:
-        os.chmod(tmp, 0o600)
-    except OSError as exc:
-        logging.getLogger(__name__).debug("Could not chmod %s: %s", tmp, exc)
-    tmp.replace(CONFIG_ENV)
-
-
-def resolve_name(env: dict[str, str]) -> str:
-    try:
-        from ha_addon_base.node_naming import resolve_remote_name
-
-        return resolve_remote_name(
-            remote_name=env.get("AGY_REMOTE_NAME", ""),
-            node=env.get("AGY_NODE_ID") or env.get("AGY_NODE", ""),
-            runtime_target=env.get("AGY_RUNTIME_TARGET", "android17_debian"),
-        )
-    except ImportError:
-        return env.get("AGY_REMOTE_NAME") or "Pixel Android"
+__all__ = [
+    "CONFIG_ENV",
+    "SETTINGS_JSON",
+    "_build_android_accounts_payload",
+    "_run_agy_auth",
+    "build_status_payload",
+    "create_handler",
+    "discover_ha_on_lan",
+    "load_config_map",
+    "resolve_name",
+    "serve_api",
+    "start_mdns_advertisement",
+    "upsert_config_env",
+]
 
 
 def _read_battery_info() -> dict[str, Any]:
@@ -119,26 +109,6 @@ def _read_battery_info() -> dict[str, Any]:
     except (OSError, subprocess.SubprocessError, ValueError):
         return {}
     return {}
-
-
-def _read_agy_settings() -> dict[str, Any]:
-    if not SETTINGS_JSON.is_file():
-        return {}
-    try:
-        data = json.loads(SETTINGS_JSON.read_text(encoding="utf-8"))
-        return data if isinstance(data, dict) else {}
-    except (OSError, ValueError):
-        return {}
-
-
-def _write_agy_settings(patch: dict[str, Any]) -> dict[str, Any]:
-    cur = _read_agy_settings()
-    cur.update(patch)
-    SETTINGS_JSON.parent.mkdir(parents=True, exist_ok=True)
-    tmp = SETTINGS_JSON.with_suffix(".tmp")
-    tmp.write_text(json.dumps(cur, indent=2) + "\n", encoding="utf-8")
-    tmp.replace(SETTINGS_JSON)
-    return cur
 
 
 def start_mdns_advertisement(port: int = 7681) -> subprocess.Popen[bytes] | None:
@@ -228,93 +198,7 @@ def build_status_payload(install_root: Path, workspace_dir: Path) -> dict[str, A
     }
 
 
-def _run_agy_auth(args: list[str], timeout: int = 30) -> dict[str, Any]:
-    binary = shutil.which("agy-auth")
-    if not binary:
-        return {"ok": False, "error": "agy_auth_not_found"}
-    env = os.environ.copy()
-    env.setdefault("AGY_AUTH_HOME", str(Path(os.environ.get("AGY_ETC_DIR", "/etc/agy-headless")) / "agy-auth"))
-    env.setdefault("AGY_AUTH_NO_UPDATE_CHECK", "1")
-    try:
-        proc = subprocess.run(
-            [binary, *args, "--json"],
-            env=env,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            timeout=timeout,
-            check=False,
-        )
-        payload = json.loads((proc.stdout or "{}").strip() or "{}")
-        if isinstance(payload, dict) and isinstance(payload.get("error"), dict):
-            return {
-                "ok": False,
-                "error": str(payload["error"].get("message") or "agy-auth failed"),
-                "error_code": payload["error"].get("code"),
-            }
-        if proc.returncode != 0:
-            return {"ok": False, "error": (proc.stderr or proc.stdout or f"exit {proc.returncode}").strip()[:300]}
-        data = payload.get("data") if isinstance(payload, dict) else {}
-        return {"ok": True, **(data if isinstance(data, dict) else {})}
-    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
-        return {"ok": False, "error": str(exc)}
-
-
-def _build_android_accounts_payload() -> dict[str, Any]:
-    listed = _run_agy_auth(["list"])
-    if not listed.get("ok"):
-        return {
-            "ok": True,
-            "tos_status": "ok",
-            "accounts": [],
-            "account_quotas": {},
-            "agy_auth": {"available": bool(shutil.which("agy-auth"))},
-        }
-    accounts_raw = listed.get("accounts") or []
-    account_quotas: dict[str, dict[str, Any]] = {}
-    emails: list[str] = []
-    active_email: str | None = None
-    for item in accounts_raw:
-        if not isinstance(item, dict) or not item.get("email"):
-            continue
-        em = str(item["email"]).strip()
-        emails.append(em)
-        if item.get("active"):
-            active_email = em
-        usage = item.get("usage") if isinstance(item.get("usage"), dict) else {}
-        five_h = usage.get("five_hour") if isinstance(usage.get("five_hour"), dict) else {}
-        weekly = usage.get("weekly") if isinstance(usage.get("weekly"), dict) else {}
-        account_quotas[em] = {
-            "email": em,
-            "account_id": item.get("id"),
-            "alias": item.get("alias"),
-            "auth_method": item.get("auth_method"),
-            "plan": item.get("plan"),
-            "gemini_5h_pct": five_h.get("remaining_percent"),
-            "gemini_weekly_pct": weekly.get("remaining_percent"),
-            "gemini_reset": five_h.get("resets_at"),
-            "gemini_weekly_reset": weekly.get("resets_at"),
-            "tos_healthy": True,
-            "tos_status": "ok",
-        }
-    st = _run_agy_auth(["status"], timeout=10)
-    return {
-        "ok": True,
-        "tos_status": "ok",
-        "active_account": active_email,
-        "accounts": emails,
-        "account_quotas": account_quotas,
-        "agy_auth": {
-            "available": True,
-            "slot": st.get("slot") if st.get("ok") else None,
-            "session_flag": st.get("session_flag") if st.get("ok") else None,
-        },
-    }
-
-
-def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", port: int = 7681) -> int:
-    mdns_proc = start_mdns_advertisement(port=port)
-
+def create_handler(install_root: Path, workspace_dir: Path) -> type[BaseHTTPRequestHandler]:
     class _Handler(BaseHTTPRequestHandler):
         def _send_json(self, payload: dict[str, Any], code: int = 200) -> None:
             raw = json.dumps(payload).encode("utf-8")
@@ -324,15 +208,24 @@ def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", po
             self.end_headers()
             self.wfile.write(raw)
 
-        def _read_json(self) -> dict[str, Any]:
+        def _send_sse_ready(self) -> None:
+            body = b'data: {"type":"ready","watcher":false}\n\n'
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _read_json(self) -> tuple[bool, dict[str, Any]]:
             length = int(self.headers.get("Content-Length") or "0")
             if length <= 0:
-                return {}
+                return True, {}
             try:
                 data = json.loads(self.rfile.read(length).decode("utf-8"))
-                return data if isinstance(data, dict) else {}
+                return True, data if isinstance(data, dict) else {}
             except ValueError:
-                return {}
+                return False, {}
 
         def _is_authorized(self) -> bool:
             env = load_config_map()
@@ -344,43 +237,41 @@ def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", po
             return bool(token) and hmac.compare_digest(token, expected)
 
         def do_GET(self) -> None:
-            path = self.path.split("?", 1)[0]
+            parts = urlsplit(self.path)
+            path = parts.path
+            query = parse_qs(parts.query)
             if path in ("/health", "/api/health"):
                 st = build_status_payload(install_root, workspace_dir)
                 st["status"] = "healthy"
                 self._send_json(st)
                 return
+            is_sensitive = path.startswith(("/api/", "/accounts/", "/.well-known/")) or path in (
+                "/status",
+                "/os-updates",
+            )
+            if is_sensitive and not self._is_authorized():
+                self._send_json({"ok": False, "error": "unauthorized"}, 401)
+                return
             if path in ("/status", "/api/status"):
                 self._send_json(build_status_payload(install_root, workspace_dir))
                 return
             if path == "/api/settings":
-                env = load_config_map()
-                self._send_json(
-                    {
-                        "ok": True,
-                        "remote_name": resolve_name(env),
-                        "settings": {
-                            "agy_settings": _read_agy_settings(),
-                            "addon_options": {
-                                "cluster_enabled": env.get("AGY_CLUSTER_ENABLED", "false").lower()
-                                in ("1", "true", "yes"),
-                                "power_save_on_battery": env.get("AGY_POWER_SAVE_ON_BATTERY", "true").lower()
-                                in ("1", "true", "yes"),
-                                "idle_timeout_battery_sec": int(env.get("AGY_IDLE_TIMEOUT_BATTERY_SEC", "300")),
-                                "default_workspace_repo": env.get("AGY_DEFAULT_WORKSPACE_REPO", ""),
-                            },
-                            "mcp_servers": [],
-                            "plugins": [],
-                        },
-                    }
-                )
-                return
-            if path in ("/accounts/quotas", "/api/accounts/quotas"):
-                self._send_json(_build_android_accounts_payload())
+                self._send_json(build_settings_payload())
                 return
             if path in ("/os-updates", "/api/os-updates"):
                 self._send_json({"ok": True, **load_cached_os_updates()})
                 return
+            if path == "/api/events/stream":
+                self._send_sse_ready()
+                return
+            for handler in (
+                handle_accounts_get(path, query, auth_fn=_run_agy_auth),
+                handle_sessions_get(path, query),
+                handle_ops_get(path),
+            ):
+                if handler is not None:
+                    self._send_json(handler[1], handler[0])
+                    return
             if path.startswith("/api/") or path.startswith("/.well-known/"):
                 self._send_json({"ok": False, "error": "not_found"}, 404)
                 return
@@ -395,11 +286,14 @@ def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", po
             self.wfile.write(html)
 
         def do_POST(self) -> None:
-            path = self.path.split("?", 1)[0]
+            path = urlsplit(self.path).path
             if not self._is_authorized():
                 self._send_json({"ok": False, "error": "unauthorized"}, 401)
                 return
-            body = self._read_json()
+            valid, body = self._read_json()
+            if not valid:
+                self._send_json({"ok": False, "error": "invalid_json"}, 400)
+                return
             if path in ("/update-cli", "/api/update-cli"):
                 res = update_cli(auto_install=True)
                 self._send_json(res, 200 if res.get("ok") else 500)
@@ -407,21 +301,6 @@ def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", po
             if path in ("/update-headless", "/api/update-headless", "/update"):
                 res = update_headless(install_root, apply=True)
                 self._send_json(res, 200 if res.get("ok") else 500)
-                return
-            if path in ("/switch", "/api/accounts/switch"):
-                target = str(body.get("account") or body.get("email") or "").strip()
-                if not target:
-                    self._send_json({"ok": False, "error": "missing_email"}, 400)
-                    return
-                res = _run_agy_auth(["switch", target, "--target=cli"])
-                self._send_json(res, 200 if res.get("ok") else 400)
-                return
-            if path == "/api/accounts/rotate":
-                args = ["rotate", "--target=cli"]
-                if body.get("force"):
-                    args.append("--force")
-                res = _run_agy_auth(args)
-                self._send_json(res, 200 if res.get("ok") else 400)
                 return
             if path in ("/os-updates/check", "/api/os-updates/check"):
                 res = check_os_updates(force=True)
@@ -431,39 +310,51 @@ def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", po
                 res = install_os_updates()
                 self._send_json(res, 200 if res.get("ok") else 500)
                 return
-            if path == "/api/node/rename":
-                new_name = " ".join(str(body.get("remote_name") or body.get("name") or "").strip().split())
-                if not new_name:
-                    self._send_json({"ok": False, "error": "missing_remote_name"}, 400)
+            for handler in (
+                handle_accounts_post(path, body, auth_fn=_run_agy_auth),
+                handle_sessions_post(path, body),
+                handle_ops_post(path, body, auth_fn=_run_agy_auth),
+            ):
+                if handler is not None:
+                    self._send_json(handler[1], handler[0])
                     return
-                upsert_config_env({"AGY_REMOTE_NAME": new_name})
-                os.environ["AGY_REMOTE_NAME"] = new_name
-                self._send_json({"ok": True, "remote_name": new_name})
+            self._send_json({"ok": False, "error": "not_found"}, 404)
+
+        def do_PATCH(self) -> None:
+            path = urlsplit(self.path).path
+            if not self._is_authorized():
+                self._send_json({"ok": False, "error": "unauthorized"}, 401)
                 return
-            if path == "/api/settings":
-                updates = body.get("updates") if isinstance(body.get("updates"), dict) else body
-                env_patch: dict[str, str] = {}
-                if updates.get("remote_name"):
-                    new_name = " ".join(str(updates["remote_name"]).strip().split())
-                    env_patch["AGY_REMOTE_NAME"] = new_name
-                    os.environ["AGY_REMOTE_NAME"] = new_name
-                opts = updates.get("addon_options") if isinstance(updates.get("addon_options"), dict) else {}
-                if "cluster_enabled" in opts:
-                    env_patch["AGY_CLUSTER_ENABLED"] = "true" if opts["cluster_enabled"] else "false"
-                if "power_save_on_battery" in opts:
-                    env_patch["AGY_POWER_SAVE_ON_BATTERY"] = "true" if opts["power_save_on_battery"] else "false"
-                if "idle_timeout_battery_sec" in opts:
-                    env_patch["AGY_IDLE_TIMEOUT_BATTERY_SEC"] = str(int(opts["idle_timeout_battery_sec"]))
-                if env_patch:
-                    upsert_config_env(env_patch)
-                agy_patch = updates.get("agy_settings") if isinstance(updates.get("agy_settings"), dict) else None
-                saved_agy = _write_agy_settings(agy_patch) if agy_patch else _read_agy_settings()
-                self._send_json({"ok": True, "settings": {"agy_settings": saved_agy, "env_updated": list(env_patch)}})
+            valid, body = self._read_json()
+            if not valid:
+                self._send_json({"ok": False, "error": "invalid_json"}, 400)
+                return
+            res = handle_sessions_patch(path, body)
+            if res is not None:
+                self._send_json(res[1], res[0])
+                return
+            self._send_json({"ok": False, "error": "not_found"}, 404)
+
+        def do_DELETE(self) -> None:
+            parts = urlsplit(self.path)
+            if not self._is_authorized():
+                self._send_json({"ok": False, "error": "unauthorized"}, 401)
+                return
+            res = handle_sessions_delete(parts.path, parse_qs(parts.query))
+            if res is not None:
+                self._send_json(res[1], res[0])
                 return
             self._send_json({"ok": False, "error": "not_found"}, 404)
 
         def log_message(self, format: str, *args: Any) -> None:
-            pass
+            return
+
+    return _Handler
+
+
+def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", port: int = 7681) -> int:
+    mdns_proc = start_mdns_advertisement(port=port)
+    handler_cls = create_handler(install_root, workspace_dir)
 
     class _ReusableHTTPServer(HTTPServer):
         allow_reuse_address = True
@@ -471,11 +362,11 @@ def serve_api(install_root: Path, workspace_dir: Path, host: str = "0.0.0.0", po
     listen_fds = int(os.environ.get("LISTEN_FDS") or "0")
     try:
         if listen_fds >= 1:
-            httpd = _ReusableHTTPServer((host, port), _Handler, bind_and_activate=False)
+            httpd = _ReusableHTTPServer((host, port), handler_cls, bind_and_activate=False)
             httpd.socket = socket.fromfd(3, socket.AF_INET, socket.SOCK_STREAM)
             httpd.serve_forever()
         else:
-            _ReusableHTTPServer((host, port), _Handler).serve_forever()
+            _ReusableHTTPServer((host, port), handler_cls).serve_forever()
     finally:
         if mdns_proc is not None:
             mdns_proc.terminate()
