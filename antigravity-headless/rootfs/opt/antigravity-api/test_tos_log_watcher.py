@@ -27,14 +27,14 @@ def _isolate_tos_state_files(tmp_path: Path, monkeypatch) -> None:
 def test_scan_log_lines_extracts_email_and_cascade_id() -> None:
     """Real Antigravity CLI ToS log lines must map to exact email and cascade_id."""
     lines = [
-        "I1224 22:07:08.286799 1 server_oauth.go:390] applyAuthResult: email=ftuerkiye@gmail.com, authMethod=consumer",
+        "I1224 22:07:08.286799 1 server_oauth.go:390] applyAuthResult: email=user-a@example.com, authMethod=consumer",
         "I1224 22:02:10.534612 5124 latency_breakdown.go:168] cascade_id:071491ea-7209-462b-811e-6aa6dc50f5b1 status:OK",
         "E1224 22:02:10.778177 5149 errorreport.go:271] conversation title generation for 071491ea-7209-462b-811e-6aa6dc50f5b1: transport error (PermissionDenied, HTTP 403): This service has been disabled in this account for violation of Terms of Service.",
         "I1224 22:03:10.171167 6259 auth_status_telemetry.go:83] [auth-status] ms=0 reason=tos_violation rpc=get_auth_status valid=false",
     ]
     events = tlw.scan_log_lines(lines)
     assert events
-    assert events[0]["email"] == "ftuerkiye@gmail.com"
+    assert events[0]["email"] == "user-a@example.com"
     assert events[0]["cascade_id"] == "071491ea-7209-462b-811e-6aa6dc50f5b1"
     assert events[0]["status"] == "tos_violation"
 
@@ -42,13 +42,13 @@ def test_scan_log_lines_extracts_email_and_cascade_id() -> None:
 def test_tos_ban_persists_and_merges_across_peers(tmp_path: Path, monkeypatch) -> None:
     """Confirmed bans persist atomically and union-merge from peers without losing local records."""
     monkeypatch.setenv("AGY_TOS_BANS_FILE", str(tmp_path / "tos_bans.json"))
-    rec = tlw.record_tos_ban("ftuerkiye@gmail.com", reason="HTTP 403 ToS")
-    assert rec["email"] == "ftuerkiye@gmail.com"
-    assert tlw.is_account_banned("ftuerkiye@gmail.com") is not None
+    rec = tlw.record_tos_ban("user-a@example.com", reason="HTTP 403 ToS")
+    assert rec["email"] == "user-a@example.com"
+    assert tlw.is_account_banned("user-a@example.com") is not None
 
     added = tlw.merge_tos_bans(
         {
-            "ftuerkiye@gmail.com": {"status": "tos_violation", "reason": "dup"},
+            "user-a@example.com": {"status": "tos_violation", "reason": "dup"},
             "peerban@example.com": {"status": "tos_violation", "reason": "peer"},
         }
     )
