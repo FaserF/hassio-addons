@@ -76,8 +76,11 @@ async function run() {
     console.log('\n--- 15/16 Testing Poll Vote Hex Hash Resolution ---');
     await import('./test-poll-votes.js');
 
-    console.log('\n--- 16/16 Testing Native OIDC SSO ---');
+    console.log('\n--- 16/17 Testing Native OIDC SSO ---');
     await import('./test-oidc-auth.js');
+
+    console.log('\n--- 17/17 Testing HA App Commands & Help ---');
+    await import('./test-app-commands.js');
 
     const duration = ((performance.now() - startTime) / 1000).toFixed(2);
     console.log(`\n🎉 ALL TEST SUITES PASSED IN ${duration}s!`);

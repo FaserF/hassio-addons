@@ -1,16 +1,7 @@
 import crypto from 'crypto';
 import { getAggregateVotesInPollMessage, decryptPollVote } from '@whiskeysockets/baileys';
 import { logger } from '../../logger.js';
-
-/**
- * Normalizes JID to remove device suffix and ensure it has a domain.
- */
-function normalizeJid(jid) {
-  if (!jid) return '';
-  const [userAndDevice, server] = jid.split('@');
-  const user = userAndDevice.split(':')[0];
-  return server ? `${user}@${server}` : `${user}@s.whatsapp.net`;
-}
+import { normalizeJid } from '../../utils/security.js';
 
 /**
  * Builds candidate JIDs from primary and secondary sources.

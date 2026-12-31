@@ -5,7 +5,7 @@ import { ADDON_VERSION, INTEGRATION_VERSION, BAILEYS_VERSION } from '../../confi
 import { fetchHAVersions } from '../../ha.js';
 import { formatDuration } from '../../utils/format.js';
 import { maskData } from '../../utils/security.js';
-import { reply, runDiagnostic } from '../actions.js';
+import { reply, runDiagnostic, sendWelcomeMessage } from '../actions.js';
 import { addLog, sessions, getAuthDir } from '../../session.js';
 
 export async function handleHaAppCommands({
@@ -160,18 +160,34 @@ export async function handleHaAppCommands({
           `• Failed: ${session.stats.failed}\n\n` +
           '_(Note: Hourly/Daily filtering is currently being calculated based on current session life)_';
         await reply(session, senderJid, { text: statsText });
+      } else if (body === 'ha-app-sponsor') {
+        const sponsorText =
+          `💖 *Support WhatsApp Gateway*\n\n` +
+          `If this Home Assistant App helps you, consider supporting development:\n` +
+          `• *GitHub Sponsors:* https://github.com/sponsors/FaserF\n` +
+          `• *Support & Docs:* https://faserf.github.io/ha-whatsapp/support.html\n` +
+          `• *Repository:* https://github.com/FaserF/ha-whatsapp`;
+        await reply(session, senderJid, { text: sponsorText });
+      } else if (body === 'ha-app-welcome') {
+        await sendWelcomeMessage(session, senderJid);
       } else if (body === 'ha-app-help') {
         const helpText =
-          `📖 *WhatsApp Bridge Help*\n\n` +
+          `📖 *WhatsApp Gateway Help*\n\n` +
           `*General Commands:*\n` +
           `• \`ha-app-ping\`: Check if bot is alive\n` +
           `• \`ha-app-getid\`: Get current chat ID\n` +
-          `• \`ha-app-status\`: Get system status\n` +
-          `• \`ha-app-stats\`: Get message statistics\n\n` +
+          `• \`ha-app-stats\`: Get message statistics\n` +
+          `• \`ha-app-welcome\`: Show welcome message\n` +
+          `• \`ha-app-sponsor\`: Show support & donation links\n\n` +
           `*Group Management Commands:*\n` +
-          `Enable commands in the Addon UI and use \`!help\` (or your configured prefix) in a group for moderation commands.\n\n` +
+          `Enable commands in the HA App UI and use \`!help\` (or your configured prefix) in a group for moderation commands.\n\n` +
           (isAdminUser
-            ? `*Admin Commands:*\n• \`ha-app-errors\`: Show filtered errors & warnings\n• \`ha-app-diag\`: Run diagnostics\n• \`ha-app-restart\`: Restart connection\n• \`ha-app-logs\`: View recent logs\n`
+            ? `*Admin Commands:*\n` +
+              `• \`ha-app-status\`: Get system status & versions\n` +
+              `• \`ha-app-errors\` / \`ha-app-issues\`: Show filtered errors & warnings\n` +
+              `• \`ha-app-diag\` / \`ha-app-diagnose\`: Run diagnostics\n` +
+              `• \`ha-app-logs\`: View recent connection logs\n` +
+              `• \`ha-app-restart\`: Restart connection\n`
             : '');
         await reply(session, senderJid, { text: helpText });
       } else if (isAdminUser) {

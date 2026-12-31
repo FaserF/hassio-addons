@@ -349,7 +349,7 @@ export async function sendWelcomeMessage(session, jid) {
   if (isAdminUser) {
     welcomeText += `💡 *Admin Tip:* Use \`ha-app-status\` for health checks or \`ha-app-help\` for all control commands.\n\n`;
   } else {
-    welcomeText += `💡 *Tip:* Use \`ha-app-status\` to view the integration status.\n\n`;
+    welcomeText += `💡 *Tip:* Use \`ha-app-ping\` to check connectivity or \`ha-app-help\` for available commands.\n\n`;
   }
 
   welcomeText +=
