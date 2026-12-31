@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from config import CLI_DATA_DIR, OAUTH_FILE
-from token_inspector import extract_account_email, mask_email
+from token_inspector import extract_account_email
 
 logger = logging.getLogger("antigravity.remote_control")
 
@@ -41,7 +41,7 @@ def _read_active_oauth_email(oauth_file: Path) -> str:
         data = json.loads(oauth_file.read_text(encoding="utf-8"))
         return extract_account_email(data) if isinstance(data, dict) else ""
     except (OSError, json.JSONDecodeError) as exc:
-        logger.warning("Failed reading OAuth file %s (%s)", oauth_file.name, type(exc).__name__)
+        logger.warning("Failed reading OAuth file (%s)", type(exc).__name__)
         return ""
 
 
@@ -163,11 +163,7 @@ def restart_and_verify_remote_control(
             "last_restart_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
             "error": f"oauth_email_mismatch:{active_email}!={expected}",
         }
-        logger.error(
-            "Remote-control restart aborted due to account mismatch: %s != %s",
-            mask_email(active_email),
-            mask_email(expected),
-        )
+        logger.error("Remote-control restart aborted due to account mismatch")
         with _STATE_LOCK:
             _LAST_RC_HEALTH.update(result)
         return result
@@ -267,7 +263,7 @@ def restart_and_verify_remote_control(
         "error": None if (start_ok and connected) else (last_error or "restart_failed"),
     }
     if result["ok"]:
-        logger.info("Remote-control restarted & verified connected (email=%s)", mask_email(result["verified_email"]))
+        logger.info("Remote-control restarted & verified connected")
     else:
         logger.error("Remote-control restart verification failed: %s", result["error"])
     with _STATE_LOCK:

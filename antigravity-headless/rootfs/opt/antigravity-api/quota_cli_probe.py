@@ -14,7 +14,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from token_inspector import inspect_token_health, mask_email
+from token_inspector import inspect_token_health
 
 
 def _write_private_json(path: Path, data: dict[str, Any]) -> None:
@@ -91,10 +91,10 @@ def refresh_local_token_file(
                 write_atomic(accounts_dir / f"{email}.json", refreshed)
                 if is_active:
                     write_atomic(oauth_file, refreshed)
-                logger.info("Refreshed OAuth token locally for %s", mask_email(email))
+                logger.info("Refreshed OAuth token locally")
                 return refreshed
     except Exception as exc:
-        logger.debug("Local token refresh skipped for %s (%s)", mask_email(email), type(exc).__name__)
+        logger.debug("Local token refresh skipped (%s)", type(exc).__name__)
     return oauth_data
 
 
