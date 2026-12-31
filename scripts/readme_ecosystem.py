@@ -104,7 +104,8 @@ def build_ecosystem_section(
         return ""
     slug_repo = repo_slug.split("/", 1)[1] if "/" in repo_slug else repo_name
     catalog = load_ha_ecosystem_links(repo_root)
-    hub = catalog.get("hub") if isinstance(catalog.get("hub"), dict) else {}
+    hub_raw = catalog.get("hub")
+    hub: dict[str, Any] = hub_raw if isinstance(hub_raw, dict) else {}
     store_url = str(hub.get("store_url") or HA_STORE_BASE_URL)
     sentinel_url = str(hub.get("sentinel_docs_url") or HA_SENTINEL_DOCS_URL)
 
