@@ -280,6 +280,7 @@ async def health(request: Request) -> dict[str, Any]:
         "version": os.environ.get("APP_VERSION", "1.5.1"),
         "cli_version": cli_ver,
         "port": 7681,
+        "terminal_port": 7681,
         "acp_connected": bool(getattr(acp, "connected", False)),
         "sdk_available": sdk.is_available(),
         "uptime_seconds": int(time.time() - _START_TS),

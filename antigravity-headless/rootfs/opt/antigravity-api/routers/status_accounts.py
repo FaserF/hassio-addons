@@ -58,6 +58,16 @@ async def api_switch_account(request: Request) -> JSONResponse:
         if isinstance(body, dict) and "auto_resume" in body and body["auto_resume"] is not None
         else await asyncio.to_thread(is_auto_resume_enabled)
     )
+    auto_resume_compact = (
+        bool(body["auto_resume_compact"])
+        if isinstance(body, dict) and "auto_resume_compact" in body and body["auto_resume_compact"] is not None
+        else None
+    )
+    compact_threshold_kb = (
+        max(50, min(1000, int(body["auto_resume_compact_kb"])))
+        if isinstance(body, dict) and body.get("auto_resume_compact_kb") is not None
+        else 150
+    )
     acp = request.app.state.acp_client
     prev_email = (st._LAST_QUOTAS or {}).get("active_account")
     reason = str((body or {}).get("reason") or "manual_or_ha_switch").strip() or "manual_or_ha_switch"
@@ -122,6 +132,8 @@ async def api_switch_account(request: Request) -> JSONResponse:
         ),
         record_switch_fn=st.record_local_switch,
         auto_resume=auto_resume,
+        auto_resume_compact=auto_resume_compact,
+        compact_threshold_kb=compact_threshold_kb,
         force=force_switch,
     )
     if not res.get("ok") and callable(release_local_claim):

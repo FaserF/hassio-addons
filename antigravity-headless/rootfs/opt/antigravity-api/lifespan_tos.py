@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
@@ -85,6 +86,8 @@ async def run_due_tos_recheck_tick(
     broadcast: Callable[[dict[str, Any]], Awaitable[None]],
 ) -> dict[str, Any] | None:
     """Re-check at most one overdue banned account per tick (zero API calls when none due)."""
+    if os.environ.get("AGY_TOS_RECHECK_ENABLED", "true").strip().lower() in {"0", "false", "no", "off"}:
+        return None
     due_em = await asyncio.to_thread(find_due_tos_recheck)
     if not due_em:
         return None
