@@ -75,10 +75,13 @@ enable_finance: false
 enable_hermes: true
 enable_hub: true
 enable_media: true
+enable_morphe: false
+enable_nexscore: false
 enable_ocr: false
 enable_oobe: false
 enable_shop: false
 enable_spotify_connect: true
+enable_switchcraft: false
 enable_tv_os: true
 enable_webhooks: true
 enable_youtube_lounge: true

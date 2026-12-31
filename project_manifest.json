@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-31T20:05:13.712961",
+  "timestamp": "2026-12-31T20:54:21.196209",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -1245,6 +1245,7 @@
     ],
     "antigravity-headless/tests": [
       "test_agy_watchdog_locks.py",
+      "test_android_api_parity.py",
       "test_permissions_and_webhooks.py",
       "test_setup_ssh_config.py",
       "test_wave4_android_and_mutex.py",
@@ -1252,7 +1253,14 @@
     ],
     "antigravity-headless/translations": ["de.yaml", "en.yaml"],
     "antigravity-headless/android": ["adb-onboard.sh", "agy-headless-android.template.sh"],
-    "antigravity-headless/android/bin": ["agy_android_api.py", "agy_android_updater.py"],
+    "antigravity-headless/android/bin": [
+      "agy_android_accounts.py",
+      "agy_android_api.py",
+      "agy_android_ops.py",
+      "agy_android_sessions.py",
+      "agy_android_store.py",
+      "agy_android_updater.py"
+    ],
     "antigravity-headless/dist": ["agy-headless-android.sh"],
     "antigravity-headless/scripts": ["check_zero_docker_android.py", "compile_android_release.py"],
     "antigravity-headless/ha_addon_base": [
