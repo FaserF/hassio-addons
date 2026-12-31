@@ -71,10 +71,10 @@ class ACPClient(
         cwd: str = "/homeassistant",
         command: list[str] | None = None,
         env: dict[str, str] | None = None,
-        default_mode: str = "default",
+        default_mode: str = "turbo",
         clean_command: list[str] | None = None,
         meta_path: str | Path | None = None,
-        allow_turbo: bool = False,
+        allow_turbo: bool = True,
         settings_path: str | Path | None = None,
     ) -> None:
         self.cwd = cwd

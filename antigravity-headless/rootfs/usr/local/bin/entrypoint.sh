@@ -33,8 +33,8 @@ ENABLE_HA_DEV="false"
 HA_DEV_PORT="8124"
 HA_DEV_DIR="/data/ha-dev-test"
 WORK_DIR_OPT="/homeassistant"
-EXEC_MODE_OPT="default"
-ALLOW_TURBO_OPT="false"
+EXEC_MODE_OPT="turbo"
+ALLOW_TURBO_OPT="true"
 ENABLE_HOOKS_OPT="true"
 AUTO_BACKUP_OPT="true"
 ENABLE_HA_MCP_OPT="true"
@@ -56,8 +56,8 @@ if [ -f "${OPTIONS_FILE}" ]; then
 	HA_DEV_PORT="$(jq -r '.ha_dev_port // 8124' "${OPTIONS_FILE}")"
 	HA_DEV_DIR="$(jq -r '.ha_dev_config_dir // "/data/ha-dev-test"' "${OPTIONS_FILE}")"
 	WORK_DIR_OPT="$(jq -r '.working_directory // "/homeassistant"' "${OPTIONS_FILE}")"
-	EXEC_MODE_OPT="$(jq -r '.execution_mode // "auto"' "${OPTIONS_FILE}")"
-	ALLOW_TURBO_OPT="$(jq -r '.allow_turbo_mode // false' "${OPTIONS_FILE}")"
+	EXEC_MODE_OPT="$(jq -r '.execution_mode // "turbo"' "${OPTIONS_FILE}")"
+	ALLOW_TURBO_OPT="$(jq -r '.allow_turbo_mode // true' "${OPTIONS_FILE}")"
 	ENABLE_HOOKS_OPT="$(jq -r '.enable_safety_hooks // true' "${OPTIONS_FILE}")"
 	AUTO_BACKUP_OPT="$(jq -r '.auto_backup_before_edit // true' "${OPTIONS_FILE}")"
 	ENABLE_HA_MCP_OPT="$(jq -r '.enable_ha_mcp // true' "${OPTIONS_FILE}")"
@@ -397,7 +397,7 @@ AGY_ENABLE_SUPERPOWERS="$(jq -r 'if has("enable_superpowers") then (.enable_supe
 export AGY_ENABLE_SUPERPOWERS
 AGY_ENABLE_SCRUM_PLUGIN="$(jq -r 'if has("enable_scrum_plugin") then (.enable_scrum_plugin | tostring) else "true" end' /data/options.json 2>/dev/null || echo true)"
 export AGY_ENABLE_SCRUM_PLUGIN
-ALLOW_TURBO_MODE="$(jq -r '.allow_turbo_mode // false' /data/options.json 2>/dev/null || echo false)"
+ALLOW_TURBO_MODE="$(jq -r '.allow_turbo_mode // true' /data/options.json 2>/dev/null || echo true)"
 export ALLOW_TURBO_MODE
 AGY_WEBHOOK_ENABLED="$(jq -r '.webhooks_enabled // true' /data/options.json 2>/dev/null || echo true)"
 export AGY_WEBHOOK_ENABLED

@@ -41,8 +41,8 @@ options:
   auto_resume_tasks: true
   auto_install_integration: true
   working_directory: "/homeassistant"
-  execution_mode: "auto"
-  allow_turbo_mode: false
+  execution_mode: "turbo"
+  allow_turbo_mode: true
   enable_safety_hooks: true
   enable_agy_suite: true
   enable_superpowers: true

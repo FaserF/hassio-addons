@@ -37,7 +37,7 @@ additional_packages: []
 agx_api_key: ''
 agx_url: ''
 agy_auth_home: /data/agy-auth
-allow_turbo_mode: false
+allow_turbo_mode: true
 auto_backup_before_edit: true
 auto_install_integration: true
 auto_resume_tasks: true
@@ -75,7 +75,7 @@ enable_superpowers: true
 enable_supervisor_helpers: true
 enable_terminal_tab: true
 enable_three_lens_review: true
-execution_mode: auto
+execution_mode: turbo
 fleet_github_sync_enabled: false
 fleet_github_sync_komodo_repos: ''
 fleet_github_sync_manifest_url: ''

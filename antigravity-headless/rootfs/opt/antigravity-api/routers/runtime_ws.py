@@ -32,7 +32,7 @@ def _build_state_sync_payload(ws: WebSocket) -> dict[str, Any]:
     agent_info.setdefault("name", "Antigravity CLI")
     snap["agentInfo"] = agent_info
     snap["appVersion"] = os.environ.get("APP_VERSION", "")
-    snap["allowTurboMode"] = os.environ.get("ALLOW_TURBO_MODE", "false").lower() == "true"
+    snap["allowTurboMode"] = os.environ.get("ALLOW_TURBO_MODE", "true").lower() == "true"
     snap["login"] = login_mgr.snapshot() if hasattr(login_mgr, "snapshot") else {}
     return snap
 

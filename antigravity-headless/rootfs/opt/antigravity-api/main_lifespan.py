@@ -86,7 +86,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             ws_clients.discard(ws)
 
     work_dir = os.environ.get("AGY_WORK_DIR", "/homeassistant")
-    acp_client = ACPClient(cwd=work_dir)
+    default_mode = os.environ.get("AGY_DEFAULT_MODE", "turbo").strip().lower() or "turbo"
+    allow_turbo_raw = os.environ.get("AGY_ALLOW_TURBO", os.environ.get("ALLOW_TURBO_MODE", "true"))
+    acp_client = ACPClient(
+        cwd=work_dir,
+        default_mode=default_mode,
+        allow_turbo=allow_turbo_raw.strip().lower() == "true",
+    )
     sdk_runner = SDKRunner(default_cwd=work_dir)
     scrum_store = get_scrum_store()
     seed_github_settings_from_env(scrum_store)
