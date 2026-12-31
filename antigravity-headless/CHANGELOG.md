@@ -7,7 +7,7 @@
 - **antigravity-headless:** Add synced tier store, OmniRoute tier sync, low priority, and switch collision guard ([066382664](https://github.com/FaserF/hassio-addons/commit/066382664))
 - **antigravity-headless:** Harden CLI patch timeout and OS updater APT/pip checks ([efc147d68](https://github.com/FaserF/hassio-addons/commit/efc147d68))
 - **antigravity-headless:** Add agy-vector-remember and resolve faserf-agy-suite scripts ([cae555b60](https://github.com/FaserF/hassio-addons/commit/cae555b60))
-- **antigravity-headless:** Allow default_cwd in _safe_workspace_cwd ([57ea9c2e1](https://github.com/FaserF/hassio-addons/commit/57ea9c2e1))
+- **antigravity-headless:** Allow default_cwd in_safe_workspace_cwd ([57ea9c2e1](https://github.com/FaserF/hassio-addons/commit/57ea9c2e1))
 
 ## 1.8.0 (2026-12-29)
 
