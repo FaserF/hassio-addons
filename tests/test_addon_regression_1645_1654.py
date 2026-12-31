@@ -31,8 +31,8 @@ def test_traderepublic_integration_shim_defines_and_sources_helper() -> None:
             "bash",
             "-c",
             f'source "{helper}" && declare -F ha_addon_ensure_integration >/dev/null && '
-            'AUTO_INSTALL_INTEGRATION=false INTEGRATION_REPO=FaserF/ha-finance-hub '
-            'INTEGRATION_DOMAIN=finance_hub ha_addon_ensure_integration',
+            "AUTO_INSTALL_INTEGRATION=false INTEGRATION_REPO=FaserF/ha-finance-hub "
+            "INTEGRATION_DOMAIN=finance_hub ha_addon_ensure_integration",
         ],
         capture_output=True,
         text=True,
