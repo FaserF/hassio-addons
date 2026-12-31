@@ -7,6 +7,7 @@
 - **cevlon:** Sync build.yaml, env vars, options, translations, and docs for Cevlon v0.12.0 ([#1670](https://github.com/FaserF/hassio-addons/issues/1670)) ([f434e0d91](https://github.com/FaserF/hassio-addons/commit/f434e0d91))
 
 ### 📌 Release Note
+
 - Sync Cevlon add-on with Cevlon v0.12.0, fix HUB_UPSTREAM_URL and MAX_HEAP_MB fallback, add feature flags, add Dockerfile HEALTHCHECK, and complete en/de translations
 
 ## 0.1.6 (2026-12-30)

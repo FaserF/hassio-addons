@@ -16,6 +16,8 @@ from agy_android_store import read_json_file, run_agy_auth, state_dir, write_jso
 AuthRunner = Callable[..., dict[str, Any]]
 
 _VALID_PIN_MODES = {"off", "auto_return", "strict", "sticky"}
+_SAFE_ALIAS_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._@-]{0,63}$")
+_SAFE_GCP_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 _OAUTH_URL_RE = re.compile(
     r"https://(?:accounts\.google\.com/o/oauth2/[^\s\"'<>]+|[^\s\"'<>]*oauth[^\s\"'<>]+)",
     re.IGNORECASE,
@@ -217,6 +219,12 @@ def _handle_login(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         gcp = bool(body.get("gcp", False))
         project = str(body.get("project") or body.get("gcp_project") or "").strip() or None
         region = str(body.get("region") or body.get("gcp_region") or "").strip() or None
+        if alias and not _SAFE_ALIAS_RE.fullmatch(alias):
+            return 400, {"ok": False, "error": "invalid_argument", "field": "alias"}
+        if project and not _SAFE_GCP_ID_RE.fullmatch(project):
+            return 400, {"ok": False, "error": "invalid_argument", "field": "project"}
+        if region and not _SAFE_GCP_ID_RE.fullmatch(region):
+            return 400, {"ok": False, "error": "invalid_argument", "field": "region"}
         cmd = [binary, "login", "--no-browser"]
         if alias:
             cmd.extend(["--alias", alias])
