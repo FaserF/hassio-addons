@@ -49,7 +49,7 @@ def safe_workspace_dir(raw_cwd: str, default_cwd: str) -> str | None:
         return None
     for root_resolved in _allowed_workspace_roots(default_cwd):
         root_str = str(root_resolved)
-        if (resolved_str + os.sep).startswith(root_str + os.sep):
+        if resolved_str == root_str or resolved_str.startswith(root_str + os.sep):
             return resolved_str if os.path.isdir(resolved_str) else None
     return None
 

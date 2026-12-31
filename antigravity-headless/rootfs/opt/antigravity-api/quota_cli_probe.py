@@ -18,15 +18,12 @@ from token_inspector import inspect_token_health
 
 
 def _write_private_json(path: Path, data: dict[str, Any]) -> None:
-    """Write sensitive OAuth JSON with restrictive 0o600 permissions from creation on POSIX."""
+    """Write sensitive OAuth JSON with restrictive 0o600 permissions from creation."""
     payload = json.dumps(data)
-    if os.name != "nt":
-        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
-        fd = os.open(path, flags, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write(payload)
-    else:
-        path.write_text(payload, encoding="utf-8")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(path, flags, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write(payload)
 
 
 logger = logging.getLogger("antigravity.quota_cli_probe")
