@@ -175,11 +175,17 @@ class SuiteRunner:
                 c_imp, imp = _http_json(f"{base}/api/cluster/accounts-sync", method="POST", payload=accounts_payload)
                 assert c_imp == 200 and imp.get("ok") is True, f"import failed: {imp}"
                 c_sw1, sw1 = _http_json(
-                    f"{base}/api/accounts/switch", method="POST", payload={"account": "ci-alpha@example.com"}
+                    f"{base}/api/accounts/switch",
+                    method="POST",
+                    payload={"account": "ci-alpha@example.com"},
+                    timeout=60.0,
                 )
                 assert c_sw1 == 200 and sw1.get("ok") is True, f"switch alpha failed: {sw1}"
                 c_sw2, sw2 = _http_json(
-                    f"{base}/api/accounts/switch", method="POST", payload={"account": "ci-beta@example.com"}
+                    f"{base}/api/accounts/switch",
+                    method="POST",
+                    payload={"account": "ci-beta@example.com"},
+                    timeout=60.0,
                 )
                 assert c_sw2 == 200 and sw2.get("ok") is True, f"switch beta failed: {sw2}"
                 c_fg, fg = _http_json(

@@ -2,7 +2,7 @@
   "project": "hassio-addons",
   "purpose": "Custom Home Assistant Add-on repository maintained by FaserF",
   "connections_map_reference": "project_connections.json (per-addon file mapping for AI agents)",
-  "timestamp": "2026-12-31T20:05:13.712961",
+  "timestamp": "2026-12-31T22:32:46.584970",
   "stack": {
     "runtime": "Home Assistant Supervisor (s6-overlay, Bashio)",
     "languages": "Shell (Bash), Python, YAML",
@@ -174,7 +174,7 @@
       "slug": "cevlon",
       "rel_path": "cevlon",
       "name": "Cevlon",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "description": "Unified Cevlon Hub (Web PWA, Telegram Mini App, Media Hub, Ingress :8198) and optional Wayland HDMI TV OS launcher (Companion :8765).",
       "arch": ["amd64"],
       "image": "ghcr.io/faserf/hassio-addons-cevlon-{arch}",
@@ -842,6 +842,7 @@
       "test-telegram-bridge.js",
       "test-ui-render.js",
       "test-version-channel.js",
+      "test-webhook-cpu-participants.js",
       "validate-ui-scope.js"
     ],
     "whatsapp/app/tests/moderation": [
@@ -975,6 +976,7 @@
     ],
     "whatsapp/app/src/whatsapp/startup": ["missedMessages.js"],
     "whatsapp/app/src/utils": [
+      "cpuGuard.js",
       "format.js",
       "freeTranslator.js",
       "gatewayTranslator.js",
@@ -1245,14 +1247,24 @@
     ],
     "antigravity-headless/tests": [
       "test_agy_watchdog_locks.py",
+      "test_android_api_parity.py",
       "test_permissions_and_webhooks.py",
+      "test_quotanap_checkpoint_cmd.py",
       "test_setup_ssh_config.py",
       "test_wave4_android_and_mutex.py",
       "test_wave5_switch_and_health.py"
     ],
     "antigravity-headless/translations": ["de.yaml", "en.yaml"],
     "antigravity-headless/android": ["adb-onboard.sh", "agy-headless-android.template.sh"],
-    "antigravity-headless/android/bin": ["agy_android_api.py", "agy_android_updater.py"],
+    "antigravity-headless/android/bin": [
+      "agy_android_accounts.py",
+      "agy_android_api.py",
+      "agy_android_messages.py",
+      "agy_android_ops.py",
+      "agy_android_sessions.py",
+      "agy_android_store.py",
+      "agy_android_updater.py"
+    ],
     "antigravity-headless/dist": ["agy-headless-android.sh"],
     "antigravity-headless/scripts": ["check_zero_docker_android.py", "compile_android_release.py"],
     "antigravity-headless/ha_addon_base": [
@@ -1277,6 +1289,7 @@
     "antigravity-headless/rootfs/usr/lib/bashio": ["banner.sh", "faserf_github_api.sh"],
     "antigravity-headless/rootfs/usr/share/ttyd": ["link-fix.js"],
     "antigravity-headless/rootfs/usr/local/lib": ["bashio-shim.sh"],
+    "antigravity-headless/rootfs/usr/local/lib/agy": ["log.sh"],
     "antigravity-headless/rootfs/usr/local/bin": [
       "agy_generate_api.py",
       "agy_quota_probe.py",
@@ -1336,6 +1349,7 @@
       "scrum_db.py",
       "scrum_github_mapping.py",
       "scrum_github_projects.py",
+      "scrum_github_settings.py",
       "scrum_jules.py",
       "scrum_orchestrator.py",
       "scrum_paseo.py",

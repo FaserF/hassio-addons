@@ -270,7 +270,6 @@ else
 		_opt_lvl="$(jq -r 'if .log_level != null and (.log_level | tostring) != "" then (.log_level | tostring) else "" end' "$OPTIONS_FILE" 2>/dev/null || true)"
 		[ -n "$_opt_lvl" ] && FASERF_LOG_LEVEL="$_opt_lvl"
 	fi
-	faserf_log_debug() { case "${FASERF_LOG_LEVEL,,}" in trace | debug) printf '%s [cevlon][DEBUG] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" ;; esac }
 	faserf_log_info() { printf '%s [cevlon][INFO] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*"; }
 	faserf_log_warn() { printf '%s [cevlon][WARNING] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >&2; }
 	faserf_log_error() { printf '%s [cevlon][ERROR] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >&2; }
@@ -300,7 +299,7 @@ HUB_URL="$(read_opt hub_url "")"
 HUB_TOKEN="$(read_opt hub_token "")"
 PRESET="$(read_opt preset "default")"
 HDMI_ONLY="$(read_opt hdmi_only "true")"
-MAX_HEAP_MB="$(read_opt max_heap_mb "384")"
+MAX_HEAP_MB="$(read_opt max_heap_mb "256")"
 COMPANION_PORT="$(read_opt companion_port "8765")"
 LANGUAGE="$(read_opt language "auto")"
 ENABLE_OOBE="$(read_opt enable_oobe "false")"
@@ -341,9 +340,9 @@ cleanup() {
 	SHUTTING_DOWN=1
 	faserf_log_info "Stopping Cevlon services..."
 	for pid in "$TV_PID" "$HUB_PID" "$WP_PID" "$PW_PID"; do
-		[ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && kill -TERM "$pid" 2>/dev/null || true
+		if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then kill -TERM "$pid" 2>/dev/null || true; fi
 	done
-	for pid in "$TV_PID" "$HUB_PID" "$WP_PID" "$PW_PID"; do [ -n "$pid" ] && wait "$pid" 2>/dev/null || true; done
+	for pid in "$TV_PID" "$HUB_PID" "$WP_PID" "$PW_PID"; do if [ -n "$pid" ]; then wait "$pid" 2>/dev/null || true; fi; done
 	[ "$ENABLE_TV_OS" = "true" ] && { cevlon_write_hdmi_status_json "stopped" "0" "false" "$TV_DRM_CARD" "$TV_RESTART_COUNT" "" || true; }
 }
 trap cleanup SIGTERM SIGINT EXIT
@@ -465,7 +464,7 @@ while true; do
 	if [ -n "$HUB_PID" ] && ! kill -0 "$HUB_PID" 2>/dev/null; then
 		wait "$HUB_PID"
 		EXIT_CODE=$?
-		[ "$EXIT_CODE" -eq 0 ] && faserf_log_info "Cevlon Hub exited cleanly (code 0)" || faserf_log_error "Cevlon Hub exited with code ${EXIT_CODE}"
+		if [ "$EXIT_CODE" -eq 0 ]; then faserf_log_info "Cevlon Hub exited cleanly (code 0)"; else faserf_log_error "Cevlon Hub exited with code ${EXIT_CODE}"; fi
 		break
 	fi
 	if [ -n "$TV_PID" ]; then

@@ -4,6 +4,7 @@
 
 import express from 'express';
 import { logger } from './src/logger.js';
+import { applySharpCpuGuard } from './src/utils/cpuGuard.js';
 import { PORT } from './src/config.js';
 import { ingressPrefixMiddleware, httpLoggerMiddleware } from './src/middleware.js';
 import {
@@ -32,6 +33,7 @@ import path from 'path';
 
 const app = express();
 app.set('trust proxy', true);
+applySharpCpuGuard(logger);
 
 // Suppress unhandled promise rejections from Baileys connection resets/closures
 process.on('unhandledRejection', (reason) => {

@@ -16,7 +16,7 @@ close $fh;
 
 my $hook_code = <<'EOF';
 
-	# --- Ingress Patch Start (v14: Dynamic Ingress Engine + Tx/Timeout/Hypnotoad Guard) ---
+	# --- Ingress Patch Start (v15: Dynamic Ingress Engine + Tx/Cache/Hypnotoad Guard) ---
 	# Guard Mojo::Promise::DESTROY against unhandled destroyed-transaction rejections
 	# when clients disconnect mid-request, and guard controller response methods.
 	{
@@ -25,14 +25,24 @@ my $hook_code = <<'EOF';
 		if (my $orig_destroy = Mojo::Promise->can('DESTROY')) {
 			*Mojo::Promise::DESTROY = sub {
 				my ($self) = @_;
-				local $SIG{__WARN__} = sub {
-					my $msg = shift;
-					return if defined $msg && $msg =~ /Transaction already destroyed/;
-					warn $msg;
-				};
+				if (!$self->{handled} && ($self->{status} // '') eq 'reject' && $self->{results}) {
+					my $err = "@{$self->{results}}";
+					return if $err =~ /Transaction already destroyed/;
+				}
 				return $self->$orig_destroy();
 			};
 		}
+		# Tolerate transient Cache::File "missing index entry" warnings under multi-worker purge
+		my $orig_warn = $SIG{__WARN__};
+		$SIG{__WARN__} = sub {
+			my $msg = shift;
+			if (defined $msg && $msg =~ /missing index entry for /) {
+				$self->log->debug("Ignoring transient Cache::File warning: $msg");
+				return;
+			}
+			return $orig_warn->($msg) if ref $orig_warn eq 'CODE';
+			warn $msg;
+		};
 		for my $method (qw(render redirect_to respond_to rendered finish)) {
 			my $orig = Mojolicious::Controller->can($method) or next;
 			*{"Mojolicious::Controller::$method"} = sub {
