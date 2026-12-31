@@ -1,0 +1,61 @@
+"""Regression tests for add-on AppArmor profiles and DBF runtime patches."""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+REQUIRED_S6_APPARMOR_RULES = (
+    "/init rix,",
+    "/command/** mrwix,",
+    "/package/** mrwix,",
+    "/etc/s6-overlay/** rix,",
+    "/run/s6/** mrwklix,",
+)
+
+
+def _iter_apparmor_profiles() -> list[Path]:
+    return sorted(REPO_ROOT.glob("*/apparmor.txt"))
+
+
+def test_apparmor_profiles_found() -> None:
+    profiles = _iter_apparmor_profiles()
+    assert profiles, "Expected at least one add-on apparmor.txt profile"
+    assert (REPO_ROOT / "dbf" / "apparmor.txt") in profiles
+
+
+@pytest.mark.parametrize(
+    "profile_path",
+    _iter_apparmor_profiles(),
+    ids=lambda p: p.parent.name,
+)
+def test_apparmor_allows_s6_overlay_startup(profile_path: Path) -> None:
+    """Every add-on with a custom AppArmor profile must allow s6-overlay /init startup."""
+    content = profile_path.read_text(encoding="utf-8")
+    missing = [rule for rule in REQUIRED_S6_APPARMOR_RULES if rule not in content]
+    assert not missing, (
+        f"{profile_path.relative_to(REPO_ROOT)} is missing s6-overlay AppArmor rules: "
+        f"{', '.join(missing)}"
+    )
+
+
+def test_dbf_patch_ingress_guards() -> None:
+    """DBF patch script must guard destroyed Mojo transactions and missing Cache::File entries."""
+    patch_file = REPO_ROOT / "dbf" / "patch_ingress.pl"
+    content = patch_file.read_text(encoding="utf-8")
+    assert "Transaction already destroyed" in content
+    assert "missing index entry for " in content
+    assert "size_limit" in content
+    if shutil.which("perl"):
+        proc = subprocess.run(
+            ["perl", "-c", str(patch_file)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert proc.returncode == 0, proc.stderr

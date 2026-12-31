@@ -29,6 +29,16 @@ profile nginx flags=(attach_disconnected,mediate_deleted) {
   /dev/random r,
   /dev/zero r,
 
+  # s6-overlay init and supervision
+  /init rix,
+  /command/** mrwix,
+  /package/** mrwix,
+  /etc/s6-overlay/** rix,
+  /run/s6/** mrwklix,
+  /run/s6-rc* mrwklix,
+  /run/service/** mrwklix,
+  /run/uncaught-logs/** rw,
+
   # Mount points, persistent storage, and HA shared directories
   /mnt/** rw,
   /data/** rwk,
