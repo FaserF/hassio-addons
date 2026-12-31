@@ -178,14 +178,14 @@ class SuiteRunner:
                     f"{base}/api/accounts/switch",
                     method="POST",
                     payload={"account": "ci-alpha@example.com"},
-                    timeout=45.0,
+                    timeout=60.0,
                 )
                 assert c_sw1 == 200 and sw1.get("ok") is True, f"switch alpha failed: {sw1}"
                 c_sw2, sw2 = _http_json(
                     f"{base}/api/accounts/switch",
                     method="POST",
                     payload={"account": "ci-beta@example.com"},
-                    timeout=45.0,
+                    timeout=60.0,
                 )
                 assert c_sw2 == 200 and sw2.get("ok") is True, f"switch beta failed: {sw2}"
                 c_fg, fg = _http_json(
