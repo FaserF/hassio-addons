@@ -31,7 +31,9 @@ def safe_workspace_cwd(raw_cwd: str, default_cwd: str) -> Path:
     resolved_str = os.path.realpath(os.path.normpath(joined))
     for root_resolved in _allowed_workspace_roots(default_cwd):
         root_str = str(root_resolved)
-        if resolved_str == root_str or resolved_str.startswith(root_str + os.sep):
+        if resolved_str == root_str:
+            return Path(root_str)
+        if resolved_str.startswith(root_str + os.sep):
             return Path(resolved_str)
     raise ValueError("Path outside workspace")
 
@@ -49,7 +51,9 @@ def safe_workspace_dir(raw_cwd: str, default_cwd: str) -> str | None:
         return None
     for root_resolved in _allowed_workspace_roots(default_cwd):
         root_str = str(root_resolved)
-        if resolved_str == root_str or resolved_str.startswith(root_str + os.sep):
+        if resolved_str == root_str:
+            return root_str if os.path.isdir(root_str) else None
+        if resolved_str.startswith(root_str + os.sep):
             return resolved_str if os.path.isdir(resolved_str) else None
     return None
 
