@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.2 (2026-12-31)
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Copy cluster_accounts_sync, cluster_claims, and sync_omniroute_helpers in Dockerfile-standalone ([60a7f17d8](https://github.com/FaserF/hassio-addons/commit/60a7f17d8))
+
 ## 1.8.1 (2026-12-31)
 
 ### 🐛 Bug Fixes
