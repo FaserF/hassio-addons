@@ -5,6 +5,9 @@ configuration:
   php_ini:
     name: PHP Configuration File
     description: Name of the PHP configuration file to use.
+  php_enabled:
+    name: Enable PHP-FPM
+    description: Enable the PHP-FPM service for executing PHP scripts.
   default_conf:
     name: NGINX Configuration File
     description: Name of the NGINX configuration file to use.
@@ -32,6 +35,31 @@ configuration:
   init_commands:
     name: Init Commands
     description: List of custom commands to run at startup.
+  public_microcache_proxies:
+    name: Public Microcache Proxies
+    description: Optional rate-limited reverse proxies with short-lived microcaching
+      for public upstreams.
+    listen_port:
+      name: Listen Port
+      description: TCP port on which the proxy server listens.
+    upstream_url:
+      name: Upstream URL
+      description: Target upstream URL to reverse-proxy requests to.
+    server_name:
+      name: Server Name
+      description: Optional NGINX server_name value (defaults to _).
+    cache_ttl:
+      name: Cache TTL
+      description: Microcache retention duration for valid responses (e.g. 20s).
+    cache_size:
+      name: Cache Size
+      description: Maximum disk space reserved for the microcache zone (e.g. 64m).
+    rate_limit_rps:
+      name: Rate Limit (req/s)
+      description: Allowed steady-state request rate per client IP.
+    burst:
+      name: Rate Limit Burst
+      description: Maximum burst of queued requests above the rate limit.
   log_level:
     name: Log Level
     description: Controls the verbosity of the app logs.

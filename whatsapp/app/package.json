@@ -20,11 +20,11 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",
-    "@whiskeysockets/baileys": "7.3.0",
+    "@whiskeysockets/baileys": "7.4.0",
     "bonjour-service": "^1.4.1",
     "express": "^5.2.1",
     "express-rate-limit": "^8.5.2",
-    "link-preview-js": "6.0.1",
+    "link-preview-js": "6.0.2",
     "lru-cache": "^11.5.1",
     "mime-types": "^3.0.2",
     "pino": "^10.3.1",
@@ -33,7 +33,7 @@
   },
   "overrides": {
     "css-what": ">=8.1.0",
-    "link-preview-js": "6.0.1",
+    "link-preview-js": "6.0.2",
     "protobufjs": "^8.7.1",
     "brace-expansion": "5.1.6",
     "zod": "^4.6.7",

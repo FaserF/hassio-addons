@@ -1,6 +1,6 @@
-fastapi==0.168.3
+fastapi==0.170.9
 uvicorn[standard]==0.58.0
-sqlmodel==0.0.51
+sqlmodel==0.0.69
 sqlalchemy[asyncio]==2.1.10
 greenlet==3.5.6
 aiosqlite==0.22.1
@@ -14,10 +14,10 @@ bcrypt==5.1.0
 cryptography==51.0.1
 requests==2.34.2
 APScheduler==3.11.4
-mcp[server]==2.4.0
+mcp[server]==2.4.1
 mkdocs==1.6.1
 mkdocs-material==9.8.3
-pymdown-extensions==14.0.1
+pymdown-extensions==14.1
 Pillow==13.0.0
-python-dotenv==1.2.4
+python-dotenv==1.2.5
 PyYAML==6.0.5
