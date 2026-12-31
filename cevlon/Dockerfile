@@ -7,7 +7,8 @@ ENV APP_NAME="Cevlon"
 ENV APP_SLUG="cevlon"
 ENV APP_UNSUPPORTED="false"
 
-USER root
+# hadolint ignore=DL3002
+USER 0
 
 ARG BUILD_DATE=""
 ARG CEVLON_VERSION="0.12.0"
@@ -27,27 +28,26 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update && \
     ARCH="$(dpkg --print-architecture)" && \
-    EXTRA_PKGS="" && \
-    if [ "$ARCH" = "amd64" ]; then EXTRA_PKGS="intel-media-va-driver"; fi && \
-    apt-get install -y --no-install-recommends \
-    cage \
-    wlr-randr \
-    libmpv2 \
-    ${EXTRA_PKGS} \
-    mesa-vulkan-drivers \
-    libgl1-mesa-dri \
-    cec-utils \
-    v4l-utils \
-    ffmpeg \
-    alsa-utils \
-    pipewire \
-    wireplumber \
-    bluez \
-    avahi-daemon \
-    jq \
-    curl \
-    ca-certificates \
-    fonts-dejavu-core && \
+    set -- \
+      cage \
+      wlr-randr \
+      libmpv2 \
+      mesa-vulkan-drivers \
+      libgl1-mesa-dri \
+      cec-utils \
+      v4l-utils \
+      ffmpeg \
+      alsa-utils \
+      pipewire \
+      wireplumber \
+      bluez \
+      avahi-daemon \
+      jq \
+      curl \
+      ca-certificates \
+      fonts-dejavu-core && \
+    if [ "$ARCH" = "amd64" ]; then set -- "$@" intel-media-va-driver; fi && \
+    apt-get install -y --no-install-recommends "$@" && \
     rm -rf /var/lib/apt/lists/*
 
 # Install canonical cevlon-launcher.deb (from local_debs/ override during dev/test or GitHub Releases in prod)
