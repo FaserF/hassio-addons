@@ -39,8 +39,7 @@ def test_apparmor_allows_s6_overlay_startup(profile_path: Path) -> None:
     content = profile_path.read_text(encoding="utf-8")
     missing = [rule for rule in REQUIRED_S6_APPARMOR_RULES if rule not in content]
     assert not missing, (
-        f"{profile_path.relative_to(REPO_ROOT)} is missing s6-overlay AppArmor rules: "
-        f"{', '.join(missing)}"
+        f"{profile_path.relative_to(REPO_ROOT)} is missing s6-overlay AppArmor rules: {', '.join(missing)}"
     )
 
 
