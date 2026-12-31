@@ -210,8 +210,10 @@ def probe_account_payload(
         live_plan = str(buckets.get("plan_tier") or "").lower()
         # Keep OmniRoute's pro_trial hint when Google only reports generic "pro",
         # otherwise let live Google tier (e.g. "ultra" or upgraded "pro") win.
-        if cached_plan and cached_plan != "unknown" and (
-            not live_plan or live_plan == "unknown" or (cached_plan == "pro_trial" and live_plan == "pro")
+        if (
+            cached_plan
+            and cached_plan != "unknown"
+            and (not live_plan or live_plan == "unknown" or (cached_plan == "pro_trial" and live_plan == "pro"))
         ):
             plan_tier = cached_plan
             sub_label = cached_tier.get("subscription") or sub_label
