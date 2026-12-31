@@ -59,6 +59,7 @@ const requiredMarkers = [
     'thumbnailDirectPath: result.thumbnail_info.thumbnail_direct_path',
   ],
   ['lib/Socket/messages-send.js', '/* dedup-usync-devices-patched */'],
+  ['lib/Utils/media-image.js', '/* sharp-cpu-guard-patched */'],
   ['lib/Socket/messages-recv.js', 'handleStatus'],
   ['lib/Socket/messages-recv.js', "ws.on('CB:status'"],
 ];

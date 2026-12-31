@@ -79,6 +79,9 @@ async function run() {
     console.log('\n--- 16/17 Testing Native OIDC SSO ---');
     await import('./test-oidc-auth.js');
 
+    console.log('\n--- 17/18 Testing Webhook Retries, CPU Guard & Group Participants ---');
+    await import('./test-webhook-cpu-participants.js');
+
     console.log('\n--- 17/17 Testing HA App Commands & Help ---');
     await import('./test-app-commands.js');
 
