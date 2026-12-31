@@ -199,12 +199,25 @@ def probe_account_payload(
     except Exception as exc:  # noqa: BLE001
         logger.debug("Tier cache lookup failed for %s: %s", email, exc)
         cached_tier = None
-    if cached_tier and cached_tier.get("source") in ("manual", "override", "omniroute"):
+    if cached_tier and cached_tier.get("source") in ("manual", "override"):
         cached_plan = cached_tier.get("plan_tier")
         if cached_plan and str(cached_plan).lower() != "unknown":
             plan_tier = cached_plan
             sub_label = cached_tier.get("subscription") or sub_label
             tier_source = str(cached_tier.get("source"))
+    elif cached_tier and cached_tier.get("source") == "omniroute":
+        cached_plan = str(cached_tier.get("plan_tier") or "").lower()
+        live_plan = str(buckets.get("plan_tier") or "").lower()
+        # Keep OmniRoute's pro_trial hint when Google only reports generic "pro",
+        # otherwise let live Google tier (e.g. "ultra" or upgraded "pro") win.
+        if cached_plan and cached_plan != "unknown" and (
+            not live_plan or live_plan == "unknown" or (cached_plan == "pro_trial" and live_plan == "pro")
+        ):
+            plan_tier = cached_plan
+            sub_label = cached_tier.get("subscription") or sub_label
+            tier_source = "omniroute"
+        elif live_plan and live_plan != "unknown":
+            tier_source = "auto"
     elif not sub_label or not plan_tier or str(plan_tier).lower() == "unknown":
         if cached_tier:
             cached_sub = cached_tier.get("subscription")
