@@ -12,9 +12,7 @@ from typing import Any
 __version__ = "12.7.3"
 
 
-def _detect_repo_slug(
-    repo_root: Path, repo_name: str, readme_cfg: dict[str, Any]
-) -> str:
+def _detect_repo_slug(repo_root: Path, repo_name: str, readme_cfg: dict[str, Any]) -> str:
     if readme_cfg.get("repo_slug"):
         return str(readme_cfg["repo_slug"])
     try:
@@ -40,16 +38,10 @@ def _detect_repo_slug(
     env_repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
     if env_repo and "/" in env_repo:
         env_name = env_repo.split("/", 1)[1]
-        if not (
-            env_name == "repo-template" and repo_name not in ("repo-template", "repo")
-        ):
+        if not (env_name == "repo-template" and repo_name not in ("repo-template", "repo")):
             return env_repo
     owner = str(os.environ.get("GITHUB_REPOSITORY_OWNER") or "FaserF")
-    safe_name = (
-        explicit_repo
-        or ("" if repo_name == "repo" else repo_name)
-        or repo_root.resolve().name
-    )
+    safe_name = explicit_repo or ("" if repo_name == "repo" else repo_name) or repo_root.resolve().name
     return f"{owner}/{safe_name}"
 
 
@@ -82,11 +74,7 @@ def reconcile_readme_config(
         readme_cfg = {}
         data["readme"] = readme_cfg
 
-    owner, repo_name = (
-        repo_full_name.split("/", 1)
-        if "/" in repo_full_name
-        else ("FaserF", repo_full_name)
-    )
+    owner, repo_name = repo_full_name.split("/", 1) if "/" in repo_full_name else ("FaserF", repo_full_name)
     if readme_cfg.get("owner") != owner:
         readme_cfg["owner"] = owner
         notes.append(f"set readme.owner={owner}")
@@ -127,18 +115,11 @@ def reconcile_readme_config(
 
     # Retire capsule-render banner mode centrally
     banner_cfg = readme_cfg.get("banner")
-    if (
-        isinstance(banner_cfg, dict)
-        and str(banner_cfg.get("mode") or "").lower() == "capsule"
-    ):
+    if isinstance(banner_cfg, dict) and str(banner_cfg.get("mode") or "").lower() == "capsule":
         desired_mode = "none" if is_private else "github"
         banner_cfg["mode"] = desired_mode
         notes.append(f"upgraded readme.banner.mode capsule -> {desired_mode}")
-    elif (
-        is_private
-        and isinstance(banner_cfg, dict)
-        and str(banner_cfg.get("mode") or "").lower() == "github"
-    ):
+    elif is_private and isinstance(banner_cfg, dict) and str(banner_cfg.get("mode") or "").lower() == "github":
         banner_cfg["mode"] = "none"
         notes.append("set readme.banner.mode=none for private repo")
     elif not is_private and banner_cfg is None:
