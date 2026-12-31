@@ -197,7 +197,7 @@ def probe_account_payload(
 
         cached_tier = lookup_cached_tier(email)
     except Exception as exc:  # noqa: BLE001
-        logger.debug("Tier cache lookup failed for %s: %s", email, exc)
+        logger.debug("Tier cache lookup failed (%s)", type(exc).__name__)
         cached_tier = None
     if cached_tier and cached_tier.get("source") in ("manual", "override"):
         cached_plan = cached_tier.get("plan_tier")
@@ -244,7 +244,7 @@ def probe_account_payload(
                     float(buckets.get("five_hour_budget_usd") or 0.0),
                 )
             except Exception as exc:  # noqa: BLE001
-                logger.debug("Tier cache store failed for %s: %s", email, exc)
+                logger.debug("Tier cache store failed (%s)", type(exc).__name__)
 
     raw_c_rem = buckets.get("claude_rem")
     raw_c_wk = buckets.get("claude_weekly_rem")

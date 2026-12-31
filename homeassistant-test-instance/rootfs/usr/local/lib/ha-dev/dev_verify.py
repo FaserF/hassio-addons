@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import datetime as dt
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -23,22 +24,33 @@ DOMAIN_RE = re.compile(r"^[a-z0-9_]+$")
 
 def _safe_component_dir(config_dir: Path, domain: str) -> Path:
     """Resolve the component directory for a domain, strictly inside config_dir."""
-    if not DOMAIN_RE.match(domain or ""):
+    if not domain or "\x00" in domain or not DOMAIN_RE.fullmatch(domain):
         raise ValueError("Invalid domain")
-    base_resolved = config_dir.resolve()
-    comp_resolved = (base_resolved / "custom_components" / domain).resolve()
-    if not comp_resolved.is_relative_to(base_resolved):
+    base_str = os.path.realpath(str(config_dir))
+    comp_root_str = os.path.realpath(os.path.join(base_str, "custom_components"))
+    if not comp_root_str.startswith(base_str + os.sep):
+        raise ValueError("Invalid components root")
+    raw_comp_str = os.path.normpath(os.path.join(comp_root_str, domain))
+    if not raw_comp_str.startswith(comp_root_str + os.sep):
         raise ValueError("Invalid domain path")
-    return comp_resolved
+    if os.path.islink(raw_comp_str):
+        raise ValueError("Invalid domain path")
+    comp_str = os.path.realpath(raw_comp_str)
+    if not comp_str.startswith(comp_root_str + os.sep) or os.path.dirname(comp_str) != comp_root_str:
+        raise ValueError("Invalid domain path")
+    return Path(comp_str)
 
 
 def _safe_backup_dir(backup_root: Path, domain: str) -> Path:
     """Resolve the backup directory for a domain, strictly inside backup_root."""
-    if not DOMAIN_RE.match(domain or ""):
+    if not domain or "\x00" in domain or not DOMAIN_RE.fullmatch(domain):
         raise ValueError("Invalid domain")
     base_resolved = backup_root.resolve()
-    dst_resolved = (base_resolved / domain).resolve()
-    if not dst_resolved.is_relative_to(base_resolved):
+    raw_dst = base_resolved / domain
+    if raw_dst.is_symlink():
+        raise ValueError("Invalid backup path")
+    dst_resolved = raw_dst.resolve()
+    if not dst_resolved.is_relative_to(base_resolved) or dst_resolved.parent != base_resolved:
         raise ValueError("Invalid backup path")
     return dst_resolved
 

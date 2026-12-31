@@ -173,7 +173,7 @@ def logout_active_account_impl(
             auth_client.remove([target], logout=True, yes=True)
             removed.append(target)
         except auth_client.AgyAuthError as exc:
-            logger.debug("agy-auth remove skipped/failed for %s: %s", target, exc)
+            logger.debug("agy-auth remove skipped/failed (%s)", type(exc).__name__)
 
     if oauth_file.is_file():
         active = read_json(oauth_file)

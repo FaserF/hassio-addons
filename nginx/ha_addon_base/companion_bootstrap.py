@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import logging
 import os
 from dataclasses import asdict
 from pathlib import Path
@@ -89,14 +90,24 @@ async def _bootstrap(
 
     companions = await client.discover_companions()
 
-    # Auto-register OIDC client if oidc_provider is present
+    # Auto-register OIDC client if oidc_provider is present (HA oidc_provider requires HTTPS except localhost)
     if "oidc_provider" in companions:
+        configured_redir = os.environ.get("OIDC_REDIRECT_URI", "").strip()
         host = default_addon_hostname(addon_slug)
-        async with aiohttp.ClientSession() as session:
-            await SupervisorOidcAutoConfigurator().ensure_oidc_client(
-                session,
-                client_name=addon_slug,
-                redirect_uris=[f"http://{host}:{port}/auth/oidc/callback"],
+        candidate_redir = configured_redir or f"http://{host}:{port}/auth/oidc/callback"
+        if candidate_redir.startswith("https://") or candidate_redir.startswith(
+            ("http://localhost", "http://127.0.0.1")
+        ):
+            async with aiohttp.ClientSession() as session:
+                await SupervisorOidcAutoConfigurator().ensure_oidc_client(
+                    session,
+                    client_name=addon_slug,
+                    redirect_uris=[candidate_redir],
+                )
+        else:
+            logging.getLogger(__name__).info(
+                "Skipping OIDC auto-registration for non-HTTPS redirect URI %s",
+                candidate_redir,
             )
 
     # Auto-populate MCP config if requested

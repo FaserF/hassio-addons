@@ -118,9 +118,10 @@ def reconcile_boot_account() -> dict[str, Any]:
         res = switch_active_account(prev_match)
         if isinstance(res, dict) and res.get("ok"):
             record_active_account(prev_match)
-            logger.info("Restored pre-reboot active account %s (was %s)", prev_match, cur)
+            logger.info("Restored pre-reboot active account")
             return {"action": "restored", "from": cur, "to": prev_match}
-        logger.warning("Failed restoring pre-reboot account %s (staying on %s): %s", prev_match, cur, res)
+        err_code = res.get("error") if isinstance(res, dict) else type(res).__name__
+        logger.warning("Failed restoring pre-reboot account (%s)", err_code)
 
     record_account_event(
         "account_switch",
