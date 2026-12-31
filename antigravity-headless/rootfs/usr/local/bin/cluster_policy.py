@@ -37,13 +37,16 @@ def plan_tier_rank(plan_tier: Any = None, subscription: Any = None) -> int:
     return 0
 
 
+VALID_NODE_PRIORITIES = frozenset({"low", "normal", "high"})
+
+
 def resolve_node_priority(node_priority: str | None = None, *, is_primary: bool = False) -> str:
-    """Resolve effective node priority ('high' | 'normal') from explicit arg, env, or primary role."""
+    """Resolve effective node priority ('low' | 'normal' | 'high') from explicit arg, env, or primary role."""
     explicit = str(node_priority or "").strip().lower()
-    if explicit in {"high", "normal"}:
+    if explicit in VALID_NODE_PRIORITIES:
         return explicit
     env_val = os.environ.get("CLUSTER_NODE_PRIORITY", "").strip().lower()
-    if env_val in {"high", "normal"}:
+    if env_val in VALID_NODE_PRIORITIES:
         return env_val
     return "high" if is_primary else "normal"
 
@@ -97,8 +100,7 @@ def _candidate_sort_key(
     family: str = "gemini",
 ) -> tuple[Any, ...]:
     """Build deterministic priority-smart sort key (lower tuple = preferred)."""
-    raw_col = int(c.get("peer_collision", 0))
-    eff_col = 0 if (is_primary and raw_col == 1) else raw_col
+    eff_col = int(c.get("peer_collision", 0))
     tok_rank = int(c.get("token_rank", 0))
     tier_rank = int(c.get("tier_rank", 0))
     paid_rank = int(c["paid_rank"]) if "paid_rank" in c and c["paid_rank"] is not None else (0 if tier_rank > 0 else 1)
@@ -124,7 +126,7 @@ def _candidate_sort_key(
     email = str(c.get("account") or "").lower()
     if node_priority == "high":
         return (eff_col, tok_rank, paid_rank, -tier_rank, started_7d_key, h5_reset_key, -eff_pct, email)
-    return (eff_col, tok_rank, paid_rank, is_ultra_rank, started_7d_key, h5_reset_key, -eff_pct, tier_rank, email)
+    return (eff_col, tok_rank, paid_rank, is_ultra_rank, started_7d_key, h5_reset_key, -eff_pct, -tier_rank, email)
 
 
 def _gemini_eff_pct(c: dict[str, Any]) -> float | None:
@@ -153,12 +155,23 @@ def apply_primary_policy(
     )
     primary_active = str(primary_peer.get("active_account") or "").strip().lower() if primary_peer else ""
     primary_online = bool(primary_peer) or any(pid.lower() == primary_id for pid in configured_peer_ids)
+    higher_peer_online = any(
+        str(p.get("node_priority") or ("high" if str(p.get("node_id") or "").lower() == primary_id else "normal"))
+        .strip()
+        .lower()
+        in {"high", "normal"}
+        for p in peer_list
+        if str(p.get("node_id") or "").strip().lower() != node_id.lower()
+    )
     reserved_for_primary = False
+    reserved_for_higher = False
 
     if is_primary:
         pool = list(candidates)
     elif primary_id and len(candidates) == 1 and primary_online:
         pool, reserved_for_primary = [], True
+    elif eff_priority == "low" and len(candidates) == 1 and higher_peer_online:
+        pool, reserved_for_higher = [], True
     elif primary_id:
         pool = [c for c in candidates if str(c.get("account") or "").lower() != primary_active] or list(candidates)
     else:
@@ -195,6 +208,8 @@ def apply_primary_policy(
     shared_last_survivor = bool(recommended and len(pool) == 1 and int(recommended.get("peer_collision", 0)) > 0)
     if reserved_for_primary:
         decision_reason = "reserved_for_primary"
+    elif reserved_for_higher:
+        decision_reason = "reserved_for_higher_priority"
     elif is_primary and recommended:
         decision_reason = "primary_highest_tier"
     elif not recommended:

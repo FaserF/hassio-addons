@@ -88,10 +88,10 @@ def _is_paid_tier(info: dict[str, Any]) -> int:
 
 def _resolve_node_priority(node_priority: str | None = None, *, is_primary: bool = False) -> str:
     explicit = str(node_priority or "").strip().lower()
-    if explicit in {"high", "normal"}:
+    if explicit in {"low", "normal", "high"}:
         return explicit
     env_val = os.environ.get("CLUSTER_NODE_PRIORITY", "").strip().lower()
-    if env_val in {"high", "normal"}:
+    if env_val in {"low", "normal", "high"}:
         return env_val
     return "high" if is_primary else "normal"
 
@@ -192,7 +192,7 @@ def account_rank_key(
         started_7d_key,
         h5_reset_key,
         -eff_pct,
-        tier_r,
+        -tier_r,
         email.lower(),
     )
 
@@ -217,6 +217,28 @@ def rank_accounts(
             is_primary=is_primary,
         ),
     )
+
+
+def rank_accounts_with_cluster(account_quotas: dict[str, dict[str, Any]]) -> list[str]:
+    """Rank accounts using live cluster peer busy state and node priority when available."""
+    try:
+        from cluster_sync import get_cluster_summary
+
+        csum = get_cluster_summary()
+        busy_set = {
+            str(p["active_account"])
+            for p in csum.get("peers", [])
+            if p.get("active_account") and p.get("busy")
+        }
+        node_prio = str(os.environ.get("CLUSTER_NODE_PRIORITY") or "").strip().lower() or None
+        return rank_accounts(
+            account_quotas,
+            busy_accounts=busy_set,
+            node_priority=node_prio,
+            is_primary=bool(csum.get("is_primary")),
+        )
+    except Exception:  # noqa: BLE001
+        return rank_accounts(account_quotas)
 
 
 def _present_account(info: dict[str, Any], *, now_ts: float | None = None) -> dict[str, Any]:

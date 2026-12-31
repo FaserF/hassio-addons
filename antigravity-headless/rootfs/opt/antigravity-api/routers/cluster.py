@@ -44,14 +44,33 @@ async def cluster_state() -> dict[str, Any]:
 @router.post("/cluster/sync")
 @router.post("/api/cluster/sync")
 async def cluster_sync(request: Request) -> dict[str, Any]:
+    from _agy_quota_probe.tier_store import load_tier_overrides
+    from cluster_claims import get_active_claims
+
     try:
         body = await request.json()
     except Exception:
         body = None
     state = await asyncio.to_thread(get_cached_accounts_snapshot)
-    if isinstance(body, dict) and body.get("node_id"):
-        await asyncio.to_thread(record_peer_snapshot, body)
-        return {"ok": True, "node_id": os.environ.get("AGY_NODE", "standalone"), "port": PORT, **state}
+    if isinstance(body, dict) and (body.get("node_id") or body.get("ha_claims") or body.get("account_tiers")):
+        if body.get("node_id"):
+            await asyncio.to_thread(record_peer_snapshot, body)
+        else:
+            from _agy_quota_probe.tier_store import merge_tier_overrides
+            from cluster_claims import record_ha_claims
+
+            if isinstance(body.get("ha_claims"), dict):
+                record_ha_claims(body["ha_claims"])
+            if isinstance(body.get("account_tiers"), dict):
+                await asyncio.to_thread(merge_tier_overrides, body["account_tiers"])
+        return {
+            "ok": True,
+            "node_id": os.environ.get("AGY_NODE", "standalone"),
+            "port": PORT,
+            "claims": get_active_claims(),
+            "account_tiers": await asyncio.to_thread(load_tier_overrides),
+            **state,
+        }
     res = await asyncio.to_thread(
         sync_with_peers, {"node": os.environ.get("AGY_NODE", "standalone"), "port": PORT, **state}
     )
@@ -61,13 +80,14 @@ async def cluster_sync(request: Request) -> dict[str, Any]:
 
 @router.get("/cluster/select")
 @router.post("/cluster/select")
-async def cluster_select() -> dict[str, Any]:
+async def cluster_select(node_priority: str | None = None) -> dict[str, Any]:
     state = await asyncio.to_thread(get_cached_accounts_snapshot)
     return await asyncio.to_thread(
         select_best_account,
         list(state.get("accounts") or []),
         dict(state.get("account_quotas") or {}),
         state.get("active_account"),
+        node_priority=node_priority,
     )
 
 
@@ -81,6 +101,11 @@ async def cluster_rebalance(request: Request) -> dict[str, Any]:
 
     from routers.status import _get_remote_name, _schedule_quota_refresh, record_local_switch
 
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    req_prio = str((body or {}).get("node_priority") or "").strip().lower() or None if isinstance(body, dict) else None
     state = await asyncio.to_thread(get_cached_accounts_snapshot)
     cur = state.get("active_account")
     selection = await asyncio.to_thread(
@@ -88,6 +113,7 @@ async def cluster_rebalance(request: Request) -> dict[str, Any]:
         list(state.get("accounts") or []),
         dict(state.get("account_quotas") or {}),
         cur,
+        node_priority=req_prio,
     )
     target = selection.get("recommended")
     if not target or (cur and str(target).lower() == str(cur).lower()):

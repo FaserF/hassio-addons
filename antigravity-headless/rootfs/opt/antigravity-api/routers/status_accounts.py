@@ -73,6 +73,38 @@ async def api_switch_account(request: Request) -> JSONResponse:
     from remote_control_manager import restart_and_verify_remote_control
     from switch_resume import execute_switch_with_resume
 
+    manual_allowed = reason in {"manual_select", "pin_switch", "preferred_account_return"}
+    collision_info: dict[str, Any] = {}
+    node_id = os.environ.get("AGY_NODE", "standalone")
+    try:
+        from cluster_claims import claim_local_account, release_local_claim
+        from cluster_sync import find_peer_collision
+
+        snap = await asyncio.to_thread(get_cached_accounts_snapshot)
+        collision_info = await asyncio.to_thread(
+            find_peer_collision,
+            email,
+            list(snap.get("accounts") or []),
+            dict(snap.get("account_quotas") or {}),
+            include_idle=True,
+        )
+        if collision_info.get("colliding") and collision_info.get("has_free_alternative") and not force_switch and not manual_allowed:
+            return JSONResponse(
+                {
+                    "ok": False,
+                    "error": "account_in_use_on_peer",
+                    "peer_nodes": collision_info.get("peer_nodes") or [],
+                    "family_members": collision_info.get("family_members") or [],
+                    "hint": "Use force=true or pick a free account.",
+                },
+                status_code=409,
+            )
+        claim_local_account(email, node_id, ttl=300.0)
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("Pre-switch collision check skipped: %s", exc)
+        claim_local_account = None  # type: ignore[assignment]
+        release_local_claim = None  # type: ignore[assignment]
+
     res, rc, resumed_ids = await execute_switch_with_resume(
         from_email=prev_email,
         target_email=email,
@@ -87,6 +119,10 @@ async def api_switch_account(request: Request) -> JSONResponse:
         auto_resume=auto_resume,
         force=force_switch,
     )
+    if not res.get("ok") and callable(release_local_claim):
+        release_local_claim(node_id)
+    if res.get("ok") and collision_info.get("colliding"):
+        res["collision_warning"] = collision_info.get("peer_nodes") or []
     if res.get("ok") and not res.get("skipped"):
         res["remote_control"] = rc
         res["remote_control_restarted"] = bool(rc.get("ok"))
@@ -393,3 +429,50 @@ async def api_login_account_code(request: Request) -> JSONResponse:
 
     res = await mgr.submit_code(code, broadcast, on_success=_on_login_success)
     return JSONResponse({"ok": res.get("status") != "error", **res})
+
+
+@router.get("/api/accounts/tiers")
+async def api_get_account_tiers() -> dict[str, Any]:
+    from _agy_quota_probe.tier_store import load_tier_overrides
+
+    return {"ok": True, "tiers": await asyncio.to_thread(load_tier_overrides)}
+
+
+@router.post("/api/accounts/tiers")
+async def api_set_account_tiers(request: Request) -> JSONResponse:
+    from _agy_quota_probe.tier_store import load_tier_overrides, save_bulk_tier_overrides, save_tier_override
+
+    try:
+        body = await request.json()
+    except (ValueError, TypeError):
+        return JSONResponse({"ok": False, "error": "invalid_json"}, status_code=400)
+    if not isinstance(body, dict):
+        return JSONResponse({"ok": False, "error": "invalid_payload"}, status_code=400)
+    try:
+        if isinstance(body.get("tiers"), dict):
+            await asyncio.to_thread(save_bulk_tier_overrides, body["tiers"], source="manual")
+        else:
+            em = str(body.get("email") or body.get("account") or "").strip()
+            if not em:
+                return JSONResponse({"ok": False, "error": "missing_email"}, status_code=400)
+            await asyncio.to_thread(save_tier_override, em, body.get("plan_tier"), source="manual")
+    except ValueError as exc:
+        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+    snap = await asyncio.to_thread(probe_all_accounts_quota, force=False)
+    broadcast = getattr(request.app.state, "broadcast", None)
+    if callable(broadcast):
+        await broadcast({"type": "accounts_quota", "data": snap})
+    return JSONResponse({"ok": True, "tiers": await asyncio.to_thread(load_tier_overrides)})
+
+
+@router.post("/api/accounts/tiers/sync-omniroute")
+async def api_sync_tiers_omniroute(request: Request) -> JSONResponse:
+    from _agy_quota_probe.tier_store import sync_tiers_from_omniroute
+
+    res = await asyncio.to_thread(sync_tiers_from_omniroute)
+    if res.get("ok"):
+        snap = await asyncio.to_thread(probe_all_accounts_quota, force=False)
+        broadcast = getattr(request.app.state, "broadcast", None)
+        if callable(broadcast):
+            await broadcast({"type": "accounts_quota", "data": snap})
+    return JSONResponse(res, status_code=200 if res.get("ok") else 502)

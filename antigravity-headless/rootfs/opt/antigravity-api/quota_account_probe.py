@@ -191,23 +191,33 @@ def probe_account_payload(
 
     sub_label = buckets.get("subscription") or prev_info.get("subscription")
     plan_tier = buckets.get("plan_tier") or prev_info.get("plan_tier")
-    if not sub_label or not plan_tier or str(plan_tier).lower() == "unknown":
-        try:
-            from agy_quota_probe import lookup_cached_tier
+    tier_source: str | None = prev_info.get("tier_source")
+    try:
+        from agy_quota_probe import lookup_cached_tier
 
-            cached_tier = lookup_cached_tier(email)
-            if cached_tier:
-                cached_sub = cached_tier.get("subscription")
-                cached_plan = cached_tier.get("plan_tier")
-                if cached_plan and str(cached_plan).lower() != "unknown":
-                    plan_tier = cached_plan
-                    sub_label = cached_sub or sub_label
-                else:
-                    sub_label = sub_label or cached_sub
-        except Exception as exc:
-            logger.debug("Tier cache lookup failed for %s: %s", email, exc)
+        cached_tier = lookup_cached_tier(email)
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("Tier cache lookup failed for %s: %s", email, exc)
+        cached_tier = None
+    if cached_tier and cached_tier.get("source") in ("manual", "override", "omniroute"):
+        cached_plan = cached_tier.get("plan_tier")
+        if cached_plan and str(cached_plan).lower() != "unknown":
+            plan_tier = cached_plan
+            sub_label = cached_tier.get("subscription") or sub_label
+            tier_source = str(cached_tier.get("source"))
+    elif not sub_label or not plan_tier or str(plan_tier).lower() == "unknown":
+        if cached_tier:
+            cached_sub = cached_tier.get("subscription")
+            cached_plan = cached_tier.get("plan_tier")
+            if cached_plan and str(cached_plan).lower() != "unknown":
+                plan_tier = cached_plan
+                sub_label = cached_sub or sub_label
+                tier_source = str(cached_tier.get("source") or "auto")
+            else:
+                sub_label = sub_label or cached_sub
     else:
         if plan_tier and str(plan_tier).lower() != "unknown":
+            tier_source = tier_source or "auto"
             try:
                 from agy_quota_probe import store_cached_tier
 
@@ -218,7 +228,7 @@ def probe_account_payload(
                     float(buckets.get("weekly_budget_usd") or 0.0),
                     float(buckets.get("five_hour_budget_usd") or 0.0),
                 )
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 logger.debug("Tier cache store failed for %s: %s", email, exc)
 
     raw_c_rem = buckets.get("claude_rem")
@@ -261,6 +271,7 @@ def probe_account_payload(
         "eligible": tos_ok and not exhausted,
         "subscription": sub_label,
         "plan_tier": plan_tier,
+        "tier_source": tier_source,
         "last_checked": int(now),
         "quota_source": "local",
         "stale": False,

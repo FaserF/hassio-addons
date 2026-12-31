@@ -13,6 +13,23 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from cluster_accounts_sync import (
+    _is_token_newer as _is_token_newer,
+)
+from cluster_accounts_sync import (
+    export_local_accounts as export_local_accounts,
+)
+from cluster_accounts_sync import (
+    import_accounts_map as import_accounts_map,
+)
+from cluster_accounts_sync import (
+    sync_accounts_from_peers_list,
+)
+from cluster_claims import (
+    check_peer_collision,
+    get_active_claims,
+    record_ha_claims,
+)
 from cluster_policy import apply_primary_policy, parse_iso_epoch, plan_tier_rank, resolve_node_priority
 from cluster_sync_daemon import run_daemon
 
@@ -142,6 +159,16 @@ def record_peer_snapshot(snapshot: dict[str, Any]) -> None:
             merge_tos_bans(peer_bans)
         except ImportError:
             LOG.debug("tos_log_watcher unavailable; tos_bans sync skipped")
+    if isinstance(snapshot.get("ha_claims"), dict):
+        record_ha_claims(snapshot["ha_claims"])
+    peer_tiers = snapshot.get("account_tiers")
+    if isinstance(peer_tiers, dict) and peer_tiers:
+        try:
+            from _agy_quota_probe.tier_store import merge_tier_overrides
+
+            merge_tier_overrides(peer_tiers)
+        except ImportError:
+            LOG.debug("tier_store unavailable; account_tiers sync skipped")
 
 
 def _get_primary_node() -> str:
@@ -200,9 +227,18 @@ def sync_with_peers(local_state: dict[str, Any]) -> dict[str, Any]:
         "node_id": NODE_ID,
         "primary_node": _get_primary_node() or None,
         "is_primary": _is_primary_node(),
+        "node_priority": resolve_node_priority(is_primary=_is_primary_node()),
+        "claims": get_active_claims(),
         "ts": int(time.time()),
         **local_state,
     }
+    if "account_tiers" not in outbound:
+        try:
+            from _agy_quota_probe.tier_store import load_tier_overrides
+
+            outbound["account_tiers"] = load_tier_overrides()
+        except ImportError:
+            LOG.debug("tier_store unavailable; skipping outbound account_tiers")
     if "account_events" not in outbound:
         try:
             from account_events import list_account_events
@@ -278,12 +314,13 @@ def select_best_account(
     busy_families = {fg for em in busy_accounts if (fg := _fam_of(em))}
     idle_families = {fg for em in idle_accounts if (fg := _fam_of(em))}
     claimed_accounts = {
-        str(c_em).strip()
+        str(c_em).strip().lower()
         for p in peer_list
-        if isinstance(p.get("ha_claims"), dict)
-        for c_em, c_node in p["ha_claims"].items()
+        for cmap_key in ("ha_claims", "claims")
+        if isinstance(p.get(cmap_key), dict)
+        for c_em, c_node in p[cmap_key].items()
         if str(c_node or "").strip() not in ("", NODE_ID)
-    }
+    } | {em.lower() for em in get_active_claims(exclude_node=NODE_ID)}
     claimed_families = {fg for em in claimed_accounts if (fg := _fam_of(em))}
 
     candidates: list[dict[str, Any]] = []
@@ -343,7 +380,7 @@ def select_best_account(
         q_fg = q.get("family_group")
         fam_busy = isinstance(q_fg, str) and q_fg in busy_families
         fam_idle = isinstance(q_fg, str) and q_fg in idle_families
-        is_claimed = em in claimed_accounts or (isinstance(q_fg, str) and q_fg in claimed_families)
+        is_claimed = em.lower() in claimed_accounts or (isinstance(q_fg, str) and q_fg in claimed_families)
         if peers_busy or fam_busy or is_claimed:
             peer_collision = 2
         elif peers_idle or fam_idle:
@@ -410,100 +447,30 @@ def select_best_account(
     }
 
 
-def export_local_accounts(accounts_dir: Path) -> dict[str, dict[str, Any]]:
-    """Export local OAuth JSON tokens keyed by account email for authenticated cluster peers."""
-    exported: dict[str, dict[str, Any]] = {}
-    if not accounts_dir.is_dir():
-        return exported
-    for p in sorted(accounts_dir.glob("*.json")):
-        try:
-            data = json.loads(p.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                em = str(data.get("id_token_email") or p.stem).strip()
-                if em:
-                    exported[em] = data
-        except (OSError, json.JSONDecodeError) as exc:
-            LOG.debug("Skipping unreadable account file %s: %s", p, exc)
-    return exported
-
-
-def _is_token_newer(existing: dict[str, Any] | None, incoming: dict[str, Any]) -> bool:
-    try:
-        from token_inspector import is_incoming_token_newer
-
-        return is_incoming_token_newer(existing, incoming)
-    except ImportError:
-        return existing is None
-
-
-def import_accounts_map(accounts_dir: Path, accounts_map: dict[str, Any], oauth_file: Path | None = None) -> list[str]:
-    """Import missing or strictly fresher OAuth account JSONs from a peer (chmod 0600)."""
-    imported: list[str] = []
-    if not isinstance(accounts_map, dict):
-        return imported
-    accounts_dir.mkdir(parents=True, exist_ok=True)
-    active_path = oauth_file or (accounts_dir.parent / "antigravity-oauth-token")
-    active_data: dict[str, Any] | None = None
-    active_email = ""
-    if active_path.is_file():
-        try:
-            loaded = json.loads(active_path.read_text(encoding="utf-8"))
-            if isinstance(loaded, dict):
-                active_data = loaded
-                active_email = str(loaded.get("id_token_email") or "").strip()
-        except (OSError, json.JSONDecodeError) as exc:
-            LOG.debug("Active OAuth file unreadable during sync: %s", exc)
-
-    for em, data in accounts_map.items():
-        email = str(em or "").strip()
-        if not email or not isinstance(data, dict):
-            continue
-        target = accounts_dir / f"{email}.json"
-        existing: dict[str, Any] | None = None
-        if target.is_file():
-            try:
-                loaded_ex = json.loads(target.read_text(encoding="utf-8"))
-                if isinstance(loaded_ex, dict):
-                    existing = loaded_ex
-            except (OSError, json.JSONDecodeError) as exc:
-                LOG.debug("Existing account file %s unreadable; replacing: %s", target, exc)
-        if existing is not None and not _is_token_newer(existing, data):
-            continue
-        try:
-            tmp_path = target.with_suffix(".json.tmp")
-            tmp_path.write_text(json.dumps(data), encoding="utf-8")
-            os.chmod(tmp_path, 0o600)
-            os.replace(str(tmp_path), str(target))
-            imported.append(email)
-            if active_email and email.lower() == active_email.lower() and _is_token_newer(active_data, data):
-                act_tmp = active_path.with_suffix(".tmp")
-                act_tmp.write_text(json.dumps(data), encoding="utf-8")
-                os.chmod(act_tmp, 0o600)
-                os.replace(str(act_tmp), str(active_path))
-                LOG.info("Updated active OAuth token from fresher peer copy for %s", email)
-        except OSError as exc:
-            LOG.debug("Failed writing synced account %s: %s", email, exc)
-    return imported
+def find_peer_collision(
+    target_email: str,
+    local_accounts: list[str],
+    account_quotas: dict[str, dict[str, Any]],
+    *,
+    include_idle: bool = True,
+) -> dict[str, Any]:
+    """Check whether target_email collides with active or claimed peer accounts."""
+    now = time.time()
+    with _LOCK:
+        peer_list = [st for st in _PEER_STATES.values() if now - int(st.get("received_at") or 0) < 900]
+    return check_peer_collision(
+        target_email,
+        self_node_id=NODE_ID,
+        peer_list=peer_list,
+        account_quotas=account_quotas,
+        local_accounts=local_accounts,
+        include_idle=include_idle,
+    )
 
 
 def sync_accounts_from_peers(accounts_dir: Path) -> dict[str, Any]:
     """Pull missing OAuth account tokens from all configured cluster peers."""
-    peers = _load_peers()
-    imported_all: list[str] = []
-    errors: dict[str, str] = {}
-    for peer in peers:
-        headers = {"Accept": "application/json"}
-        if peer.get("api_token"):
-            headers["Authorization"] = f"Bearer {peer['api_token']}"
-        req = urllib.request.Request(f"{peer['url']}/cluster/accounts-sync", headers=headers, method="GET")
-        try:
-            with urllib.request.urlopen(req, timeout=8) as resp:
-                payload = json.loads(resp.read().decode("utf-8", errors="replace"))
-                if isinstance(payload, dict) and isinstance(payload.get("accounts"), dict):
-                    imported_all.extend(import_accounts_map(accounts_dir, payload["accounts"]))
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
-            errors[peer["id"]] = str(exc)
-    return {"ok": True, "imported": imported_all, "errors": errors}
+    return sync_accounts_from_peers_list(accounts_dir, _load_peers())
 
 
 if __name__ == "__main__":

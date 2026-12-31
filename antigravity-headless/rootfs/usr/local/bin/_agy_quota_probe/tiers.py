@@ -86,10 +86,18 @@ def _tier_cache_path() -> Path:
 
 
 def lookup_cached_tier(email: str, max_age_secs: float = 86400.0) -> dict[str, Any] | None:
-    """Return cached subscription tier for email if fresher than max_age_secs."""
+    """Return tier for email: manual override > AGY_TIER_OVERRIDES > auto tier_cache."""
     em = email.strip().lower()
     if not em:
         return None
+    try:
+        from _agy_quota_probe.tier_store import load_tier_overrides
+
+        ov_entry = load_tier_overrides().get(em)
+        if ov_entry:
+            return dict(ov_entry)
+    except Exception as exc:  # noqa: BLE001
+        LOG.debug("Persistent tier store lookup failed: %s", exc)
     env_override = os.environ.get("AGY_TIER_OVERRIDES", "").strip()
     if env_override:
         try:
@@ -112,17 +120,24 @@ def lookup_cached_tier(email: str, max_age_secs: float = 86400.0) -> dict[str, A
         data = json.loads(cp.read_text(encoding="utf-8"))
         entry = data.get(em) if isinstance(data, dict) else None
         if isinstance(entry, dict) and (time.time() - float(entry.get("ts") or 0)) < max_age_secs:
-            return entry
+            return {**entry, "source": str(entry.get("source") or "auto")}
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         LOG.debug("Tier cache read failed: %s", exc)
     return None
 
 
 def store_cached_tier(email: str, plan_tier: str, subscription: str, wk_usd: float = 0.0, fh_usd: float = 0.0) -> None:
-    """Persist subscription tier metadata to local 24h cache."""
+    """Persist subscription tier metadata to local 24h cache (never overwriting manual overrides)."""
     em = email.strip().lower()
     if not em or not plan_tier or plan_tier == "unknown":
         return
+    try:
+        from _agy_quota_probe.tier_store import load_tier_overrides
+
+        if load_tier_overrides().get(em, {}).get("source") == "manual":
+            return
+    except Exception as exc:  # noqa: BLE001
+        LOG.debug("Persistent tier store check skipped: %s", exc)
     cp = _tier_cache_path()
     try:
         existing: dict[str, Any] = {}

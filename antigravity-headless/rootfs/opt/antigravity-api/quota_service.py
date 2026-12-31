@@ -54,6 +54,7 @@ from quota_ranking import (
     _present_account,
     account_rank_key,
     rank_accounts,
+    rank_accounts_with_cluster,
 )
 from token_inspector import extract_account_email, inspect_token_health
 
@@ -278,7 +279,7 @@ def _assemble_snapshot(
             info["gemini_weekly_rem"] = 0.0
     family_groups = reconcile_family_accounts(account_quotas)
     presented = {em: _present_account(info) for em, info in account_quotas.items()}
-    ranked = rank_accounts(presented)
+    ranked = rank_accounts_with_cluster(presented)
     for idx, em in enumerate(ranked, start=1):
         presented[em]["priority_rank"] = idx
     active_info = presented.get(active_email, {}) if active_email else {}

@@ -38,7 +38,7 @@ def test_primary_gets_highest_tier(monkeypatch) -> None:
     cs._PEER_STATES.clear()
     cs._PEER_STATES["oracle"] = {
         "node_id": "oracle",
-        "active_account": "ultra@x",
+        "active_account": "other@x",
         "busy": False,
         "received_at": int(time.time()),
     }
@@ -83,8 +83,46 @@ def test_non_primary_yields_top_tier_to_primary(monkeypatch) -> None:
         "received_at": int(time.time()),
     }
     res = cs.select_best_account(
-        ["plus@x", "pro@x", "ultra@x"],
-        {"plus@x": _q("plus", 0.9), "pro@x": _q("pro", 0.9), "ultra@x": _q("ultra", 0.9)},
+        ["plus@x", "trial@x", "pro@x", "ultra@x"],
+        {
+            "plus@x": _q("plus", 0.9),
+            "trial@x": _q("pro_trial", 0.9),
+            "pro@x": _q("pro", 0.9),
+            "ultra@x": _q("ultra", 0.9),
+        },
     )
-    assert res["recommended"] == "plus@x"
+    assert res["recommended"] == "pro@x"
     assert res["reserved_for_primary"] is False
+
+
+def test_primary_avoids_idle_peer_when_free_account_exists(monkeypatch) -> None:
+    monkeypatch.setenv("CLUSTER_PRIMARY_NODE", "dell")
+    monkeypatch.setattr(cs, "NODE_ID", "dell")
+    cs._PEER_STATES.clear()
+    cs._PEER_STATES["oracle"] = {
+        "node_id": "oracle",
+        "active_account": "ultra@x",
+        "busy": False,
+        "received_at": int(time.time()),
+    }
+    res = cs.select_best_account(
+        ["pro@x", "ultra@x"],
+        {"pro@x": _q("pro", 0.9), "ultra@x": _q("ultra", 0.95)},
+    )
+    assert res["recommended"] == "pro@x"
+
+
+def test_low_priority_yields_sole_account_to_normal_peer(monkeypatch) -> None:
+    monkeypatch.delenv("CLUSTER_PRIMARY_NODE", raising=False)
+    monkeypatch.setattr(cs, "NODE_ID", "ha")
+    cs._PEER_STATES.clear()
+    cs._PEER_STATES["oracle"] = {
+        "node_id": "oracle",
+        "active_account": "solo@x",
+        "node_priority": "normal",
+        "busy": False,
+        "received_at": int(time.time()),
+    }
+    res = cs.select_best_account(["solo@x"], {"solo@x": _q("pro", 0.9)}, node_priority="low")
+    assert res["recommended"] is None
+    assert res["decision_reason"] == "reserved_for_higher_priority"
