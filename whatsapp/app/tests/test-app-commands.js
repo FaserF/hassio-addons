@@ -115,7 +115,10 @@ test('ha-app-welcome and ha-app-sponsor respond instead of Unknown Command', asy
 
   assert.equal(sent.length, 2);
   assert.ok(sent[0].payload.text.includes('Welcome to the Home Assistant WhatsApp Bridge'));
-  assert.ok(!sent[0].payload.text.includes('ha-app-status'), 'standard user welcome must not suggest admin-only status');
+  assert.ok(
+    !sent[0].payload.text.includes('ha-app-status'),
+    'standard user welcome must not suggest admin-only status'
+  );
   assert.ok(sent[0].payload.text.includes('ha-app-ping'));
   assert.ok(sent[0].payload.text.includes('ha-app-help'));
   assert.ok(sent[1].payload.text.includes('GitHub Sponsors'));
