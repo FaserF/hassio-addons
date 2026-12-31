@@ -27,7 +27,7 @@ Curated Home Assistant Supervisor Add-ons — browse the full catalog of all int
 
 > Explore the documentation at **[https://faserf.github.io/hassio-addons/](https://faserf.github.io/hassio-addons/)** — configuration guides, usage examples, and troubleshooting.
 
-[🚀 Live Demo](https://faserf.github.io/hassio-addons/demo/) · [🛡️ Security](https://faserf.github.io/hassio-addons/docs/security/) · [📄 Companion Matrix](https://faserf.github.io/hassio-addons/docs/companion-matrix/) · [📄 Requests](https://faserf.github.io/hassio-addons/docs/requests/) · [📄 Support](https://faserf.github.io/hassio-addons/docs/support/)
+[🚀 Live Demo](https://faserf.github.io/hassio-addons/demo/) · [🛡️ Security](https://faserf.github.io/hassio-addons/docs/security/) · Companion Matrix · [📄 Requests](https://faserf.github.io/hassio-addons/docs/requests/) · [📄 Support](https://faserf.github.io/hassio-addons/docs/support/)
 <!-- readme:docs-end -->
 
 <!-- readme:auto-start -->

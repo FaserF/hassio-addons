@@ -155,7 +155,7 @@ def install_latest_cli() -> dict[str, object]:
             target.parent.mkdir(parents=True, exist_ok=True)
             staged = target.with_name(f"{target.name}.tmp")
             shutil.copy2(candidates[0], staged)
-            os.chmod(staged, 0o755)
+            os.chmod(staged, 0o755)  # nosec B103  # executable binary, must be runnable
             os.replace(staged, target)
         invalidate_cli_version_cache()
         _reapply_free_antigravity_patch(target)

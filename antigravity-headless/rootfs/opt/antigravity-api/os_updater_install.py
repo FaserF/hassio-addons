@@ -41,7 +41,7 @@ def _download_atomic_binary(
             src = match
         staged = target.with_name(f"{target.name}.tmp")
         shutil.copy2(src, staged)
-        os.chmod(staged, 0o755)
+        os.chmod(staged, 0o755)  # nosec B103  # executable binary, must be runnable
         os.replace(staged, target)
 
 
