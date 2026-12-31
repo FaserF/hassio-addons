@@ -11,8 +11,17 @@ API_DIR = Path(__file__).resolve().parent
 if str(API_DIR) not in sys.path:
     sys.path.insert(0, str(API_DIR))
 
+import pytest  # noqa: E402
 import recovery_engine as rec_mod  # noqa: E402
 import tos_log_watcher as tlw  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _isolate_tos_state_files(tmp_path: Path, monkeypatch) -> None:
+    """Never let unit tests write to live /data/account_events.json or /data/tos_watcher_state.json."""
+    monkeypatch.setenv("AGY_ACCOUNT_EVENTS_FILE", str(tmp_path / "account_events.json"))
+    monkeypatch.setenv("AGY_TOS_WATCHER_STATE_FILE", str(tmp_path / "tos_watcher_state.json"))
+    monkeypatch.setenv("AGY_TOS_BANS_FILE", str(tmp_path / "tos_bans.json"))
 
 
 def test_scan_log_lines_extracts_email_and_cascade_id() -> None:
@@ -121,6 +130,37 @@ def test_watcher_unidentified_older_log_does_not_blame_active_email(tmp_path: Pa
     watcher = tlw.TosLogWatcher(log_dir=log_dir)
     assert watcher.poll(active_email="innocent@example.com") == []
     assert tlw.is_account_banned("innocent@example.com") is None
+
+
+def test_watcher_persists_offsets_across_restart_without_reban(tmp_path: Path, monkeypatch) -> None:
+    """A restarted TosLogWatcher must resume from persisted offsets and not re-ban historical lines."""
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    log_file = log_dir / "cli-20261231_180000.log"
+    log_file.write_text(
+        'I1231 18:00:00 1 auth.go:1] Headless auth: authenticated as "old@example.com"\n'
+        "I1231 18:00:05 1 auth_status.go:1] [auth-status] ms=0 reason=tos_violation valid=false\n",
+        encoding="utf-8",
+    )
+    state_file = tmp_path / "tos_watcher_state.json"
+    monkeypatch.setenv("AGY_TOS_WATCHER_STATE_FILE", str(state_file))
+
+    w1 = tlw.TosLogWatcher(log_dir=log_dir)
+    ev1 = w1.poll(active_email="active@example.com")
+    assert len(ev1) == 1 and ev1[0]["email"] == "old@example.com"
+    assert state_file.is_file()
+
+    # Clear ban and instantiate a fresh watcher simulating container restart.
+    assert tlw.clear_tos_ban("old@example.com") is True
+    w2 = tlw.TosLogWatcher(log_dir=log_dir)
+    assert w2.poll(active_email="active@example.com") == []
+    assert tlw.is_account_banned("old@example.com") is None
+
+    # Only newly appended bytes after restart should be scanned.
+    with log_file.open("a", encoding="utf-8") as fh:
+        fh.write("I1231 18:05:00 1 auth_status.go:1] [auth-status] ms=0 reason=tos_violation valid=false\n")
+    ev2 = w2.poll(active_email="active@example.com")
+    assert len(ev2) == 1 and ev2[0]["email"] == "old@example.com"
 
 
 def test_execute_acp_resume_prefers_in_place(tmp_path: Path, monkeypatch) -> None:

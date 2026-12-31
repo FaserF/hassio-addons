@@ -114,8 +114,8 @@ async def test_resume_sessions_after_switch_spawns_independently_and_skips_activ
 
     assert resumed == ["sess-aaaa-1111", "sess-bbbb-2222"]
     assert len(spawned) == 2
-    assert spawned[0][:3] == ["/usr/local/bin/agy", "--resume", "sess-aaaa-1111"]
-    assert spawned[1][:3] == ["/usr/local/bin/agy", "--resume", "sess-bbbb-2222"]
+    assert spawned[0][:4] == ["/usr/local/bin/agy", "--dangerously-skip-permissions", "--resume", "sess-aaaa-1111"]
+    assert spawned[1][:4] == ["/usr/local/bin/agy", "--dangerously-skip-permissions", "--resume", "sess-bbbb-2222"]
 
 
 @pytest.mark.asyncio
@@ -279,3 +279,76 @@ async def test_execute_switch_concurrent_calls_serialize_and_coalesce(tmp_path: 
     assert len(calls) == 1
     skipped = [r for r in (r1, r2) if r.get("skipped") == "switch_cooldown"]
     assert len(skipped) == 1
+
+
+def test_collect_resumable_includes_error_and_tos_tail_within_30m(tmp_path: Path) -> None:
+    import os
+
+    from agy_watchdog import _classify_transcript_tail
+
+    now_iso = time.strftime("%Y-%m-%d %H:%M:%S+00:00", time.gmtime(time.time() - 1200))  # 20m ago
+    _create_summaries_db(
+        tmp_path,
+        [
+            ("top-err-20m", "CASCADE_RUN_STATUS_ERROR", "", 0, now_iso),
+            ("top-fail-20m", "CASCADE_RUN_STATUS_FAILED", "", 0, now_iso),
+        ],
+    )
+    tos_sid = "33333333-3333-3333-3333-333333333333"
+    tx_dir = tmp_path / "brain" / tos_sid / ".system_generated" / "logs"
+    tx_dir.mkdir(parents=True)
+    tx_fp = tx_dir / "transcript.jsonl"
+    tx_fp.write_text(
+        json.dumps({"status": "error", "error": {"message": "PermissionDenied HTTP 403 violation of Terms of Service"}})
+        + "\n"
+        + json.dumps({"type": "telemetry", "event": "shutdown"})
+        + "\n",
+        encoding="utf-8",
+    )
+    os.utime(tx_fp, (time.time() - 1200, time.time() - 1200))
+    assert _classify_transcript_tail(tx_fp) == "tos_violation"
+
+    with patch("switch_resume.get_active_session_ids", return_value=set()):
+        found = collect_resumable_sessions_before_switch(tmp_path, None)
+    assert "top-err-20m" in found
+    assert "top-fail-20m" in found
+    assert tos_sid in found
+
+
+@pytest.mark.asyncio
+async def test_resume_waits_for_preswitch_lock_and_passes_turbo_flag(tmp_path: Path, monkeypatch) -> None:
+    from switch_resume import resume_sessions_detailed
+
+    monkeypatch.setenv("AGY_DEFAULT_MODE", "turbo")
+    monkeypatch.setenv("AGY_ALLOW_TURBO", "true")
+    lock_checks = {"n": 0}
+
+    def _active_ids(_dir: Path) -> set[str]:
+        lock_checks["n"] += 1
+        return {"sess-lock-1111"} if lock_checks["n"] <= 2 else set()
+
+    spawned: list[list[str]] = []
+
+    def _fake_popen(cmd: list[str], **_kwargs: object) -> MagicMock:
+        spawned.append(cmd)
+        proc = MagicMock()
+        proc.wait.return_value = 0
+        return proc
+
+    with (
+        patch("switch_resume.shutil.which", return_value="/usr/local/bin/agy"),
+        patch("switch_resume.get_active_session_ids", side_effect=_active_ids),
+        patch("switch_resume.list_running_resume_session_ids", return_value=[]),
+        patch("switch_resume.subprocess.Popen", side_effect=_fake_popen),
+    ):
+        resumed, failed, _, _ = await resume_sessions_detailed(
+            ["sess-lock-1111"],
+            cli_data_dir=tmp_path,
+            verify_wait_sec=0.01,
+            pre_switch_sids={"sess-lock-1111"},
+            lock_wait_sec=2.0,
+        )
+
+    assert resumed == ["sess-lock-1111"]
+    assert failed == []
+    assert "--dangerously-skip-permissions" in spawned[0]

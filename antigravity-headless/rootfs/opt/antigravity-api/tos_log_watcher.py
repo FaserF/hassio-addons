@@ -63,6 +63,10 @@ def _bans_path() -> Path:
     return Path(os.environ.get("AGY_TOS_BANS_FILE", "/data/tos_bans.json"))
 
 
+def _watcher_state_path() -> Path:
+    return Path(os.environ.get("AGY_TOS_WATCHER_STATE_FILE", "/data/tos_watcher_state.json"))
+
+
 def _now_iso() -> str:
     return datetime.now(UTC).isoformat().replace("+00:00", "Z")
 
@@ -365,10 +369,57 @@ def scan_log_lines(
 class TosLogWatcher:
     """Incremental byte-offset/inode watcher over Antigravity CLI log files."""
 
+    _MAX_STATE_FILES = 20
+
     def __init__(self, log_dir: Path | None = None) -> None:
         self._log_dir = log_dir
         self._offsets: dict[str, tuple[int, int]] = {}
         self._last_email: dict[str, str] = {}
+        self._load_state()
+
+    def _load_state(self) -> None:
+        fp = _watcher_state_path()
+        if not fp.is_file():
+            return
+        try:
+            raw = json.loads(fp.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            logger.debug("Failed loading tos_watcher_state.json: %s", exc)
+            return
+        if not isinstance(raw, dict):
+            return
+        offsets = raw.get("offsets")
+        if isinstance(offsets, dict):
+            for k, val in offsets.items():
+                if isinstance(val, (list, tuple)) and len(val) == 2:
+                    try:
+                        self._offsets[str(k)] = (int(val[0]), int(val[1]))
+                    except (TypeError, ValueError):
+                        continue
+        emails = raw.get("last_email")
+        if isinstance(emails, dict):
+            for k, val in emails.items():
+                em = str(val or "").strip().lower()
+                if em:
+                    self._last_email[str(k)] = em
+
+    def _save_state(self) -> None:
+        fp = _watcher_state_path()
+        # Keep only the most recent entries so state stays bounded across log rotations.
+        keys = list(self._offsets.keys())[-self._MAX_STATE_FILES :]
+        payload = {
+            "offsets": {k: [self._offsets[k][0], self._offsets[k][1]] for k in keys},
+            "last_email": {k: self._last_email[k] for k in keys if k in self._last_email},
+        }
+        try:
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile("w", dir=str(fp.parent), delete=False, encoding="utf-8") as tmp:
+                json.dump(payload, tmp, indent=2, sort_keys=True)
+                tmp_path = Path(tmp.name)
+            os.chmod(tmp_path, 0o600)
+            os.replace(str(tmp_path), str(fp))
+        except OSError as exc:
+            logger.debug("Failed persisting tos_watcher_state.json: %s", exc)
 
     def _resolve_log_dir(self) -> Path:
         if self._log_dir is not None:
@@ -386,6 +437,7 @@ class TosLogWatcher:
             return []
 
         found: list[dict[str, Any]] = []
+        state_dirty = False
         for idx, fp in enumerate(files):
             try:
                 st = fp.stat()
@@ -399,7 +451,10 @@ class TosLogWatcher:
                     fh.seek(prev_off)
                     chunk = fh.read(131072)
                     new_off = fh.tell()
+                # Re-insert key so recency pruning retains active log files.
+                self._offsets.pop(key, None)
                 self._offsets[key] = (st.st_ino, new_off)
+                state_dirty = True
                 lines = chunk.decode("utf-8", errors="replace").splitlines()
                 header_em = self._last_email.get(key) or _sniff_header_email(fp)
                 if header_em:
@@ -420,4 +475,6 @@ class TosLogWatcher:
                     found.append(ev)
             except OSError as exc:
                 logger.debug("ToS log watch skipped %s: %s", fp, exc)
+        if state_dirty:
+            self._save_state()
         return found

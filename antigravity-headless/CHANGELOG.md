@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.3 (2026-12-31)
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Persist `TosLogWatcher` byte offsets and per-file email identities in `/data/tos_watcher_state.json` so restarts never re-scan historical logs or trigger false ToS bans
+- **antigravity-headless:** Isolate `AGY_ACCOUNT_EVENTS_FILE` and `AGY_TOS_WATCHER_STATE_FILE` in `test_tos_log_watcher.py`
+- **antigravity-headless:** Trigger immediate ToS failover via `execute_switch_with_resume()` from log watcher, quota probe, and cluster sync bans (bypassing `300s` cooldown, `60s` HA deferral, and `strict_pin` with pre-switch candidate probing)
+- **antigravity-headless:** Classify `tos_violation` errors (incl. trailing telemetry lines) in `agy_watchdog.py`, expand switch-resume window to `30m` / `10` sessions incl. `ERROR`/`FAILED`/`INTERRUPTED`/`ABORTED`, wait for stale pre-switch presence locks, and pass `--dangerously-skip-permissions` when turbo mode is enabled
+- **antigravity-headless:** Harden runtime directory & file permissions (`0700` dirs, `0600` secrets/tokens/accounts/state JSONs) in `setup-agy-governance.sh`, fix stale `/data/root/.gemini/` statusLine path, unify `trustedWorkspaces`, persist `/root/.ssh` and symlink `/root/workspaces` on HA
+
 ## 1.8.2 (2026-12-31)
 
 ### 🐛 Bug Fixes
