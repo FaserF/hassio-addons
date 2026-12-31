@@ -186,6 +186,7 @@ COPY rootfs/opt/design-skills /opt/design-skills
 COPY rootfs/usr/share/ttyd/link-fix.js /usr/share/ttyd/link-fix.js
 COPY rootfs/usr/local/bin/agy /usr/local/bin/agy
 COPY rootfs/usr/local/lib/agy-model-proxy /usr/local/lib/agy-model-proxy
+COPY rootfs/usr/local/lib/agy/log.sh /usr/local/lib/agy/log.sh
 COPY rootfs/usr/local/bin/free-antigravity-proxy.mjs /usr/local/bin/free-antigravity-proxy.mjs
 COPY rootfs/usr/local/bin/entrypoint-helpers.sh /usr/local/bin/entrypoint-helpers.sh
 COPY rootfs/usr/local/bin/sync_omniroute_helpers.py /usr/local/bin/sync_omniroute_helpers.py

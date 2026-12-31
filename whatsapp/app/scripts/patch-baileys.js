@@ -67,4 +67,38 @@ if (fs.existsSync(messagesUtilFile)) {
   }
 }
 
+// 3. Guard dynamic sharp import in lib/Utils/media-image.js on x86_64 CPUs lacking SSE4.2
+// (prevents SIGILL crashes inside libvips-cpp.so on older CPUs such as Intel Atom D2700)
+const mediaImageFile = path.join(BAILEYS_DIR, 'lib/Utils/media-image.js');
+if (fs.existsSync(mediaImageFile)) {
+  let content = fs.readFileSync(mediaImageFile, 'utf8');
+  if (content.includes("import('sharp')") && !content.includes('/* sharp-cpu-guard-patched */')) {
+    content = content.replace(
+      "import('sharp')",
+      "/* sharp-cpu-guard-patched */ (globalThis.__waAllowSharp === false ? Promise.reject(new Error('sharp disabled on this CPU')) : import('sharp'))"
+    );
+    fs.writeFileSync(mediaImageFile, content, 'utf8');
+    console.log('Patched Utils/media-image.js (sharp CPU compatibility guard)');
+    patchedCount++;
+  }
+}
+
+// 4. Gracefully return an empty thumbnail when no image library is available
+const messagesMediaFile = path.join(BAILEYS_DIR, 'lib/Utils/messages-media.js');
+if (fs.existsSync(messagesMediaFile)) {
+  let content = fs.readFileSync(messagesMediaFile, 'utf8');
+  if (
+    content.includes('const lib = await getImageProcessingLibrary();') &&
+    !content.includes('/* extract-thumb-fallback-patched */')
+  ) {
+    content = content.replace(
+      'const lib = await getImageProcessingLibrary();',
+      '/* extract-thumb-fallback-patched */\n    let lib;\n    try { lib = await getImageProcessingLibrary(); } catch { return { buffer: Buffer.alloc(0), original: {} }; }'
+    );
+    fs.writeFileSync(messagesMediaFile, content, 'utf8');
+    console.log('Patched Utils/messages-media.js (empty thumbnail fallback when sharp disabled)');
+    patchedCount++;
+  }
+}
+
 console.log(`🎉 Baileys patch check complete (${patchedCount} patched).`);

@@ -127,36 +127,9 @@ if [ -f "${OPTIONS_FILE}" ]; then
 	done
 fi
 
-level_num() {
-	case "$1" in
-	trace) echo 0 ;;
-	debug) echo 1 ;;
-	info) echo 2 ;;
-	notice) echo 3 ;;
-	warning) echo 4 ;;
-	error) echo 5 ;;
-	fatal) echo 6 ;;
-	*) echo 2 ;;
-	esac
-}
-
-CUR_LVL="$(level_num "${LOG_LEVEL}")"
-log_debug() { [ "${CUR_LVL}" -le 1 ] && echo "[$(date '+%H:%M:%S')] [DEBUG] $*" || true; }
-log_info() { [ "${CUR_LVL}" -le 2 ] && echo "[$(date '+%H:%M:%S')] [INFO] $*" || true; }
-log_warn() { [ "${CUR_LVL}" -le 4 ] && echo "[$(date '+%H:%M:%S')] [WARN] $*" >&2 || true; }
-
-case "${LOG_LEVEL}" in
-trace | debug) TTYD_LOG_LEVEL="7" ;;
-info | notice) TTYD_LOG_LEVEL="3" ;;
-*) TTYD_LOG_LEVEL="1" ;;
-esac
-
-case "${LOG_LEVEL}" in
-notice) UVICORN_LOG_LEVEL="info" ;;
-fatal) UVICORN_LOG_LEVEL="critical" ;;
-trace | debug | info | warning | error) UVICORN_LOG_LEVEL="${LOG_LEVEL}" ;;
-*) UVICORN_LOG_LEVEL="info" ;;
-esac
+# shellcheck source=/usr/local/lib/agy/log.sh
+source /usr/local/lib/agy/log.sh
+agy_configure_log_levels "${LOG_LEVEL}"
 
 export AGY_LOG_LEVEL="${LOG_LEVEL}"
 export CHECK_UPDATE_ON_START
@@ -474,9 +447,9 @@ cleanup_children() {
 	if [ "${AUTO_RC}" = "true" ]; then
 		timeout 10 agy remote-control stop >/dev/null 2>&1 || true
 	fi
-	[ -n "${UVICORN_PID}" ] && kill -TERM "${UVICORN_PID}" 2>/dev/null || true
-	[ -n "${HUB_LOOP_PID}" ] && kill -TERM "${HUB_LOOP_PID}" 2>/dev/null || true
-	[ -n "${TTYD_LOOP_PID}" ] && kill -TERM "${TTYD_LOOP_PID}" 2>/dev/null || true
+	if [ -n "${UVICORN_PID}" ]; then kill -TERM "${UVICORN_PID}" 2>/dev/null || true; fi
+	if [ -n "${HUB_LOOP_PID}" ]; then kill -TERM "${HUB_LOOP_PID}" 2>/dev/null || true; fi
+	if [ -n "${TTYD_LOOP_PID}" ]; then kill -TERM "${TTYD_LOOP_PID}" 2>/dev/null || true; fi
 	pkill -TERM -f "agy --hub" 2>/dev/null || true
 	pkill -TERM -x ttyd 2>/dev/null || true
 	wait 2>/dev/null || true
