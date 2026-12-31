@@ -13,7 +13,7 @@
 
 ---
 
-## 📖 About
+## About
 
 <!-- companion:start -->
 > **Paired Integration (Auto-installed companion):** [`FaserF/ha-db_infoscreen`](https://faserf.github.io/ha-db_infoscreen/) (domain `db_infoscreen`) — [Docs](https://faserf.github.io/ha-db_infoscreen/) · [Issues](https://github.com/FaserF/ha-db_infoscreen/issues) · [Repository](https://github.com/FaserF/ha-db_infoscreen) <!-- eco:keep --> · Auto-installed on startup.
@@ -23,7 +23,7 @@
 
 This add-on brings the powerful `db-infoscreen` software to Home Assistant, allowing you to have a professional departure board in your smart home.
 
-## 🚀 Features
+## Features
 
 - 🚉 **Real-time Departures**: Accurate information from various backends (IRIS, HAFAS).
 - 🕒 **Delay Tracking**: See actual delays and reasons.
@@ -32,14 +32,14 @@ This add-on brings the powerful `db-infoscreen` software to Home Assistant, allo
 - 🔒 **Privacy First**: Self-hosted and privacy-focused.
 - 🧩 **Automatic Integration**: Automatically installs and updates the [DB Infoscreen Integration](https://faserf.github.io/ha-db_infoscreen/).
 
-## 🧩 Home Assistant Integration
+## Home Assistant Integration
 
 This add-on is designed to work seamlessly with the **DB Infoscreen Integration**.
 
 - **Auto-Installation**: When you start this add-on, it will automatically check if the integration is installed in your `custom_components` folder. If missing or outdated, it will dynamically fetch and install the latest release directly from GitHub.
 - **Manual Control**: You can also find the source code and report issues for the integration at: [github.com/FaserF/ha-db_infoscreen](https://faserf.github.io/ha-db_infoscreen/).
 
-## 📦 Installation
+## Installation
 
 1. Add this repository to your Home Assistant Supervisor.
 2. Search for "DBF" in the Add-on Store.
@@ -48,7 +48,7 @@ This add-on is designed to work seamlessly with the **DB Infoscreen Integration*
 
 ---
 
-## ⚙️ Configuration
+## Configuration
 
 Configure the app via the **Configuration** tab in the Home Assistant App page.
 
@@ -70,7 +70,7 @@ workers: 2
 
 ---
 
-## 👨‍💻 Credits & License
+## Credits & License
 
 This project is open-source and available under the MIT License.
 Maintained by **FaserF**.

@@ -13,7 +13,7 @@
 
 ---
 
-## 📖 About
+## About
 
 <!-- companion:start -->
 > **Paired Integration (Auto-installed companion):** [`FaserF/ha-whatsapp`](https://faserf.github.io/ha-whatsapp/) (domain `whatsapp`) — [Docs](https://faserf.github.io/ha-whatsapp/) · [Issues](https://github.com/FaserF/ha-whatsapp/issues) · [Repository](https://github.com/FaserF/ha-whatsapp) <!-- eco:keep --> · Auto-installed on startup.
@@ -21,7 +21,7 @@
 
 Home Assistant WhatsApp App (Baileys/Node.js).
 
-### 🗝️ Native Control Commands
+### Native Control Commands
 
 Control your addon via WhatsApp!
 
@@ -41,7 +41,7 @@ Control your addon via WhatsApp!
 - `ha-app-logs`: See recent connection events.
 - `ha-app-restart`: Restart the WhatsApp connection.
 
-### 🛡️ Group Moderation & Defender Commands
+### Group Moderation & Defender Commands
 
 Full-featured group moderation, anti-raid shield, and bot command engine (Rose & AegisBot style).
 
@@ -49,7 +49,7 @@ Full-featured group moderation, anti-raid shield, and bot command engine (Rose &
 - **Content Locks**: Lock images, videos, voice, docs, stickers, URLs, invites, polls, contacts, locations, forwarded messages, or RTL text (`!lock`, `!unlock`).
 - **Automation & AI**: Captchas (Private DM / Group resolution & Web UI status overview), welcome/goodbye greetings with departure reasons, configurable user name addressing priorities, word blacklists, anti-flood, anti-raid, Multi-AI provider support (OpenAI & Gemini), AI FAQ responder, AI Intent & Scam Detection (phishing/crypto protection), AI rules interpreter (`!rules <question>`), AI sentiment toxicity moderation, and AI translation (`!translate`).
 
-## ⚠️ Anti-Ban & Safety Guidelines
+## Anti-Ban & Safety Guidelines
 
 Since this addon uses an unofficial WhatsApp API library (Baileys), WhatsApp's automated anti-spam systems may flag and temporarily/permanently suspend accounts that show spam-like behavior. Follow these rules to keep your account safe:
 
@@ -59,7 +59,7 @@ Since this addon uses an unofficial WhatsApp API library (Baileys), WhatsApp's a
 - **Use Delays**: When sending consecutive messages via Home Assistant automations, always insert delay actions (e.g. 5–10 seconds) between messages.
 - **Simulate Typing**: The addon automatically simulates typing presence (`composing...`) for 1–2.5s before every message to emulate human behavior.
 
-## 🐳 Standalone Docker Support (Docker Only)
+## Standalone Docker Support (Docker Only)
 
 If you are running Home Assistant in a container (without Supervisor/HAOS), you can run the WhatsApp Gateway as a standalone Docker container.
 
@@ -86,7 +86,7 @@ services:
 
 ---
 
-## ⚙️ Configuration
+## Configuration
 
 Configure the app via the **Configuration** tab in the Home Assistant App page.
 
@@ -137,7 +137,7 @@ welcome_message_enabled: false
 
 ---
 
-## 👨‍💻 Credits & License
+## Credits & License
 
 This project is open-source and available under the MIT License.
 Maintained by **FaserF**.
