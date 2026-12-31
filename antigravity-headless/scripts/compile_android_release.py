@@ -150,6 +150,7 @@ def build_payload_tar_gz(cfg: dict[str, Any]) -> bytes:
             "cluster_sync_daemon.py",
             "agy_quota_probe.py",
             "agy_watchdog.py",
+            "agy_watchdog_helpers.py",
             "quotanap-hook",
         ):
             src = ADDON_DIR / "rootfs" / "usr" / "local" / "bin" / script_name

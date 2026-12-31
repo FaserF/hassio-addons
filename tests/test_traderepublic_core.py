@@ -378,17 +378,29 @@ def test_ws_parsers_uses_timeline_transactions_topic():
     assert CAT_TYPE_MAP["timeline"] == "timelineTransactions"
 
 
-def test_build_chromium_cmd_prefers_headless_shell():
+def test_build_chromium_cmd_prefers_headless_shell(tmp_path):
     """Use chromium-headless-shell without --headless=new when present, else fall back."""
-    from browser_auth_flow import build_chromium_cmd
+    import browser_auth_flow
 
-    with patch("browser_auth_flow.os.path.exists", return_value=True):
-        cmd = build_chromium_cmd("about:blank")
+    def _exists_true(path: str) -> bool:
+        return path == "/usr/bin/chromium-headless-shell"
+
+    def _exists_false(path: str) -> bool:
+        return False
+
+    with (
+        patch.object(browser_auth_flow, "DATA_DIR", str(tmp_path)),
+        patch("browser_auth_flow.os.path.exists", side_effect=_exists_true),
+    ):
+        cmd = browser_auth_flow.build_chromium_cmd("about:blank")
     assert cmd[0] == "/usr/bin/chromium-headless-shell"
     assert "--headless=new" not in cmd
 
-    with patch("browser_auth_flow.os.path.exists", return_value=False):
-        cmd_fb = build_chromium_cmd("about:blank")
+    with (
+        patch.object(browser_auth_flow, "DATA_DIR", str(tmp_path)),
+        patch("browser_auth_flow.os.path.exists", side_effect=_exists_false),
+    ):
+        cmd_fb = browser_auth_flow.build_chromium_cmd("about:blank")
     assert cmd_fb[0] == "/usr/bin/chromium-browser"
     assert "--headless=new" in cmd_fb
 
