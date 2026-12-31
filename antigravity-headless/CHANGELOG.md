@@ -96,13 +96,13 @@
 > [!CAUTION]
 > **This release contains breaking changes. Please review before updating.**
 >
-> - ****antigravity-headless:** Emit hierarchical <os>.<kind>.<tool> update keys** ([c8d2a6f7a](https://github.com/FaserF/hassio-addons/commit/c8d2a6f7a))
+> - ****antigravity-headless:** Emit hierarchical `<os>.<kind>.<tool>` update keys** ([c8d2a6f7a](https://github.com/FaserF/hassio-addons/commit/c8d2a6f7a))
 
 ### ✨ New Features
 
 - **antigravity-headless:** Align Scrum statuses, canonical labels, and internal-only guard ([5e4c562ec](https://github.com/FaserF/hassio-addons/commit/5e4c562ec))
 - **antigravity-headless:** Bundle obra/superpowers plugin and disable duplicate design skills by default ([d75683ba0](https://github.com/FaserF/hassio-addons/commit/d75683ba0))
-- **antigravity-headless:** Emit hierarchical <os>.<kind>.<tool> update keys ([c8d2a6f7a](https://github.com/FaserF/hassio-addons/commit/c8d2a6f7a))
+- **antigravity-headless:** Emit hierarchical `<os>.<kind>.<tool>` update keys ([c8d2a6f7a](https://github.com/FaserF/hassio-addons/commit/c8d2a6f7a))
 - **scrum:** Add Paseo/AGY router, internal/external comments, Swarm handoffs, and opt-out plugin access ([36a387de5](https://github.com/FaserF/hassio-addons/commit/36a387de5))
 
 ### 🐛 Bug Fixes
