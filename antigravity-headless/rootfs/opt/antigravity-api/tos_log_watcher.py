@@ -44,6 +44,8 @@ def _sniff_header_email(fp: Path, max_bytes: int = 8192) -> str | None:
         if em:
             return em
     return None
+
+
 _CASCADE_RE = re.compile(
     r"(?:cascade_id[:=]|conversation title generation for\s+|for\s+)"
     r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
