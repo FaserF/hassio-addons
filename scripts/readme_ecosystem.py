@@ -43,9 +43,7 @@ def load_ha_ecosystem_links(repo_root: Path | None = None) -> dict[str, Any]:
     return {}
 
 
-def resolve_integration_entry(
-    catalog: dict[str, Any], repo_name: str
-) -> dict[str, Any] | None:
+def resolve_integration_entry(catalog: dict[str, Any], repo_name: str) -> dict[str, Any] | None:
     """Resolve an integration entry by canonical name or renamed legacy alias."""
     integrations = catalog.get("integrations")
     if not isinstance(integrations, dict):
@@ -77,7 +75,9 @@ def _build_companion_rows(companions: list[dict[str, Any]]) -> list[str]:
             if demo:
                 parts.append(f"[YAML Configurator]({demo})")
             if slug:
-                my_url = f"https://my.home-assistant.io/redirect/supervisor_addon/?addon={HA_SUPERVISOR_REPO_HASH}_{slug}"
+                my_url = (
+                    f"https://my.home-assistant.io/redirect/supervisor_addon/?addon={HA_SUPERVISOR_REPO_HASH}_{slug}"
+                )
                 parts.append(f"[Open in HA]({my_url})")
             badge = "HA App (Add-on)"
         else:
@@ -128,9 +128,7 @@ def build_ecosystem_section(
         lines.append("<!-- readme:ecosystem-end -->")
         return "\n".join(lines)
 
-    entry = resolve_integration_entry(catalog, slug_repo) or resolve_integration_entry(
-        catalog, repo_name
-    )
+    entry = resolve_integration_entry(catalog, slug_repo) or resolve_integration_entry(catalog, repo_name)
     store_slug = str((entry or {}).get("store_slug") or slug_repo.lower())
     entry_store_url = str((entry or {}).get("store_url") or f"{store_url}{store_slug}/")
     companions = (entry or {}).get("companions") or []
