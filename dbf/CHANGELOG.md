@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.1.20 (2026-12-31)
+
+### ✨ New Features
+
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+
+### 🐛 Bug Fixes
+
+- **security:** Add request timeouts, drop shell=True, fix dead doc links ([#1667](https://github.com/FaserF/hassio-addons/issues/1667)) ([a3c0ee0fb](https://github.com/FaserF/hassio-addons/commit/a3c0ee0fb))
+- **dbf:** Harden Hypnotoad timeouts, promise destroy guard, and fast startup (1.1.20) ([56c323df8](https://github.com/FaserF/hassio-addons/commit/56c323df8))
+
+### 📚 Documentation
+
+- **companions:** Add companion pairing manifest, sync script, matrix, and callouts ([37930d9e8](https://github.com/FaserF/hassio-addons/commit/37930d9e8))
+- **docs:** Unify FaserF ecosystem store links and add-on metadata ([032d52654](https://github.com/FaserF/hassio-addons/commit/032d52654))
+
+### 🔧 Maintenance
+
+- Drop emoji headings, quiet bot comments, fix docs quality ([#1673](https://github.com/FaserF/hassio-addons/issues/1673)) ([4b40a7c65](https://github.com/FaserF/hassio-addons/commit/4b40a7c65))
+- **deps:** Update all non-major dependencies ([#1655](https://github.com/FaserF/hassio-addons/issues/1655)) ([ba1c8b631](https://github.com/FaserF/hassio-addons/commit/ba1c8b631))
+- **version:** Downgrade manual bump before automated release ([a115cb5c7](https://github.com/FaserF/hassio-addons/commit/a115cb5c7))
+
 ## 1.1.19 (2026-12-23)
 
 ### 🐛 Bug Fixes
