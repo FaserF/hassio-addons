@@ -10,7 +10,7 @@ python-multipart==0.0.37
 httpx==0.29.0
 aiohttp>=3.10.0
 aiogram==3.34.0
-websockets==16.1.1
+websockets==17.4
 python-dotenv==1.2.5
 psycopg[binary]>=3.2.0
 pgvector>=0.3.6
