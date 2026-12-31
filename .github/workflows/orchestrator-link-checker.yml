@@ -49,6 +49,8 @@ jobs:
             --exclude "faserf\.github\.io/hassio-addons/store/wiki\.js"
             --exclude "/hassio-addons/docs/"
             --exclude "/hassio-addons/demo"
+            --exclude "^https?://(www\.)?npmjs\.com/"
+            --exclude "^https?://192\.0\.2\."
             --exclude "^http://(mcphub|agx):"
             --exclude "^http://ha\.local"
             --exclude "%7B%7BREPO_NAME%7D%7D"
