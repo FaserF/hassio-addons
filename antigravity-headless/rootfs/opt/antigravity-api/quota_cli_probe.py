@@ -28,6 +28,7 @@ def _write_private_json(path: Path, data: dict[str, Any]) -> None:
     else:
         path.write_text(payload, encoding="utf-8")
 
+
 logger = logging.getLogger("antigravity.quota_cli_probe")
 
 
