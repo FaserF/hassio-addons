@@ -91,7 +91,7 @@ Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo
 
 - Deprecate tado_aa, openssl, and standardize traderepublic deprecation -> ha-fints ([5ca41c369](https://github.com/FaserF/hassio-addons/commit/5ca41c369))
 - ⬆️ Update Add-on base images ([#1427](https://github.com/FaserF/hassio-addons/issues/1427)) ([9b4466750](https://github.com/FaserF/hassio-addons/commit/9b4466750))
-- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) ([#1405](https://github.com/FaserF/hassio-addons/issues/1405)) ([2756ef60b](https://github.com/FaserF/hassio-addons/commit/2756ef60b))
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) ([#1405](https://github.com/FaserF/hassio-addons/pull/1405)) ([2756ef60b](https://github.com/FaserF/hassio-addons/commit/2756ef60b))
 
 ## 2.4.9 (2026-12-09)
 

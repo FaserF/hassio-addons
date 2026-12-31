@@ -362,8 +362,8 @@ def _write_json(path: str, data: dict, key_exclude: str = "", *, compact_addons:
             if existing_cmp == new_cmp:
                 print(f"  → {path}: no changes (skipping write).")
                 return
-        except Exception:
-            pass
+        except Exception as err:
+            print(f"  → {path}: could not read existing file ({err}); rewriting.")
 
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         if compact_addons:
@@ -378,12 +378,11 @@ def _write_json(path: str, data: dict, key_exclude: str = "", *, compact_addons:
         subprocess.run(
             ["npx", "prettier", "--write", path],
             check=False,
-            shell=True,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
-    except Exception:
-        pass
+    except Exception as err:
+        print(f"  → {path}: prettier formatting skipped ({err}).")
 
 
 # ---------------------------------------------------------------------------

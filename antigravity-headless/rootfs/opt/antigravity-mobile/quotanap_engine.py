@@ -9,6 +9,7 @@ import asyncio
 import json
 import logging
 import os
+import shlex
 import subprocess
 import time
 from dataclasses import dataclass, field
@@ -371,15 +372,20 @@ class QuotaNapEngine:
                 "QUOTANAP_REPO_DIR": str(self.workspace),
             }
             try:
-                subprocess.Popen(
-                    self.cfg.on_checkpoint_cmd,
-                    shell=True,
-                    cwd=str(self.workspace),
-                    env=env,
-                    start_new_session=True,
-                )
-            except OSError as err:
-                logger.warning("on_checkpoint_cmd failed: %s", err)
+                argv = shlex.split(self.cfg.on_checkpoint_cmd)
+            except ValueError as err:
+                logger.warning("on_checkpoint_cmd could not be parsed: %s", err)
+                argv = []
+            if argv:
+                try:
+                    subprocess.Popen(
+                        argv,
+                        cwd=str(self.workspace),
+                        env=env,
+                        start_new_session=True,
+                    )
+                except OSError as err:
+                    logger.warning("on_checkpoint_cmd failed: %s", err)
         self.state.checkpoint_written = True
         self.state.checkpoint_armed = False
         return {"handoff_path": str(handoff_path), "wip_branch": wip_branch, "task_id": task_id}

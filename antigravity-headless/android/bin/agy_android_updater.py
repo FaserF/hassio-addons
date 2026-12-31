@@ -155,7 +155,7 @@ def update_cli(
                 return result
             staged = dst.with_suffix(".new")
             shutil.copy2(cand, staged)
-            os.chmod(staged, 0o755)
+            os.chmod(staged, 0o755)  # nosec B103  # executable binary, must be runnable
             staged.replace(dst)
         new_ver = detect_cli_version() or latest
         result["installed_cli_version"] = new_ver
@@ -261,7 +261,7 @@ def update_headless(
                     out["ok"] = False
                     out["error"] = "sha256_mismatch"
                     return out
-            os.chmod(installer, 0o755)
+            os.chmod(installer, 0o755)  # nosec B103  # executable binary, must be runnable
             proc = subprocess.run(
                 ["bash", str(installer), "--json-logs"],
                 capture_output=True,
@@ -292,8 +292,8 @@ def update_headless(
             try:
                 cur_link.unlink(missing_ok=True)
                 cur_link.symlink_to(prev_target)
-            except OSError:
-                pass
+            except OSError as rb_exc:
+                out["rollback_error"] = str(rb_exc)
         out["ok"] = False
         out["error"] = f"ota_apply_failed: {exc}"
         out["rolled_back"] = bool(prev_target)

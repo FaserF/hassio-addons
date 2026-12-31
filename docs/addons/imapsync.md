@@ -52,13 +52,6 @@ Welcome to the definitive guide for the Home Assistant Imapsync Add-on. This too
    - [Gmail](#gmail)
    - [Yahoo Mail](#yahoo-mail)
    - [Outlook / Office 365](#outlook--office-365)
-   - [iCloud](#icloud)
-   - [GMX / Web.de](#gmx--webde)
-   - [Fastmail](#fastmail)
-7. [Advanced CLI Flags](#advanced-cli-flags)
-8. [Performance & Large Migrations](#performance--large-migrations)
-9. [Troubleshooting & FAQ](#troubleshooting--faq)
-10. [Security Best Practices](#security-best-practices)
 
 ---
 
@@ -198,7 +191,7 @@ Most issues arise from provider security settings. Follow these steps exactly.
 ### 🔧 Maintenance
 
 - ⬆️ Update Add-on base images ([#1427](https://github.com/FaserF/hassio-addons/issues/1427)) ([9b446675](https://github.com/FaserF/hassio-addons/commit/9b446675))
-- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) ([#1405](https://github.com/FaserF/hassio-addons/issues/1405)) ([2756ef60](https://github.com/FaserF/hassio-addons/commit/2756ef60))
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v[21.0.12](https://github.com/hassio-addons/addon-base/releases/tag/21.0.12) ([#1405](https://github.com/FaserF/hassio-addons/pull/1405)) ([2756ef60](https://github.com/FaserF/hassio-addons/commit/2756ef60))
 
 ## 0.4.8 (2026-11-12)
 
