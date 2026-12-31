@@ -9,8 +9,8 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
-import hmac
 import json
+import logging
 import os
 import secrets
 import time
@@ -103,8 +103,8 @@ class AddonAuthManager:
         try:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(generated, encoding="utf-8")
-        except OSError:
-            pass
+        except OSError as exc:
+            logging.getLogger(__name__).debug("Could not persist session secret to %s: %s", p, exc)
         self._secret_cache = generated.encode("utf-8")
         return self._secret_cache
 
