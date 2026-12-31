@@ -25,13 +25,14 @@ def safe_workspace_cwd(raw_cwd: str, default_cwd: str) -> Path:
     """Resolve a user-supplied workspace cwd and keep it inside allowed roots."""
     if "\x00" in raw_cwd or "\x00" in default_cwd:
         raise ValueError("Invalid path")
-    candidate = Path(raw_cwd or default_cwd).expanduser()
-    if not candidate.is_absolute():
-        candidate = Path(default_cwd) / candidate
-    candidate_resolved = candidate.resolve()
+    raw = raw_cwd or default_cwd
+    expanded = os.path.expanduser(raw)
+    joined = expanded if os.path.isabs(expanded) else os.path.join(default_cwd, expanded)
+    resolved_str = os.path.realpath(os.path.normpath(joined))
     for root_resolved in _allowed_workspace_roots(default_cwd):
-        if candidate_resolved == root_resolved or candidate_resolved.is_relative_to(root_resolved):
-            return candidate_resolved
+        root_str = str(root_resolved)
+        if resolved_str == root_str or resolved_str.startswith(root_str + os.sep):
+            return Path(resolved_str)
     raise ValueError("Path outside workspace")
 
 
@@ -39,17 +40,16 @@ def resolve_brain_artifact_path(path: str, *, brain_root: Path | None = None) ->
     """Validate an artifact path under the brain directory without following escaping symlinks."""
     if not path or "\x00" in path:
         return None, 404, "not_found"
-    root = (brain_root or (Path.home() / ".gemini" / "antigravity-cli" / "brain")).resolve()
-    raw = Path(path)
-    if ".." in raw.parts:
+    root_str = os.path.realpath(str(brain_root or (Path.home() / ".gemini" / "antigravity-cli" / "brain")))
+    if ".." in Path(path).parts:
         return None, 403, "forbidden"
-    candidate = raw if raw.is_absolute() else root / raw
-    try:
-        resolved = candidate.resolve()
-    except OSError:
-        return None, 404, "not_found"
-    if not resolved.is_relative_to(root):
+    joined = path if os.path.isabs(path) else os.path.join(root_str, path)
+    normalized = os.path.normpath(joined)
+    if not normalized.startswith(root_str + os.sep):
         return None, 403, "forbidden"
-    if candidate.is_symlink() or not resolved.is_file():
+    resolved_str = os.path.realpath(normalized)
+    if not resolved_str.startswith(root_str + os.sep):
+        return None, 403, "forbidden"
+    if os.path.islink(normalized) or not os.path.isfile(resolved_str):
         return None, 404, "not_found"
-    return resolved, 200, ""
+    return Path(resolved_str), 200, ""

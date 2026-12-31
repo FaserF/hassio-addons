@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import datetime as dt
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -25,17 +26,19 @@ def _safe_component_dir(config_dir: Path, domain: str) -> Path:
     """Resolve the component directory for a domain, strictly inside config_dir."""
     if not domain or "\x00" in domain or not DOMAIN_RE.fullmatch(domain):
         raise ValueError("Invalid domain")
-    base_resolved = config_dir.resolve()
-    components_root = (base_resolved / "custom_components").resolve()
-    if not components_root.is_relative_to(base_resolved):
+    base_str = os.path.realpath(str(config_dir))
+    comp_root_str = os.path.realpath(os.path.join(base_str, "custom_components"))
+    if not comp_root_str.startswith(base_str + os.sep):
         raise ValueError("Invalid components root")
-    raw_comp = components_root / domain
-    if raw_comp.is_symlink():
+    raw_comp_str = os.path.normpath(os.path.join(comp_root_str, domain))
+    if not raw_comp_str.startswith(comp_root_str + os.sep):
         raise ValueError("Invalid domain path")
-    comp_resolved = raw_comp.resolve()
-    if not comp_resolved.is_relative_to(components_root) or comp_resolved.parent != components_root:
+    if os.path.islink(raw_comp_str):
         raise ValueError("Invalid domain path")
-    return comp_resolved
+    comp_str = os.path.realpath(raw_comp_str)
+    if not comp_str.startswith(comp_root_str + os.sep) or os.path.dirname(comp_str) != comp_root_str:
+        raise ValueError("Invalid domain path")
+    return Path(comp_str)
 
 
 def _safe_backup_dir(backup_root: Path, domain: str) -> Path:
