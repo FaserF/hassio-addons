@@ -11,10 +11,12 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 REQUIRED_S6_APPARMOR_RULES = (
+    "/ r,",
+    "/dev/tty rw,",
     "/init rix,",
     "/command/** mrwix,",
     "/package/** mrwix,",
-    "/etc/s6-overlay/** rix,",
+    "/run/{,**} mrwkl,",
     "/run/s6/** mrwklix,",
 )
 
@@ -38,6 +40,8 @@ def test_apparmor_allows_s6_overlay_startup(profile_path: Path) -> None:
     """Every add-on with a custom AppArmor profile must allow s6-overlay /init startup."""
     content = profile_path.read_text(encoding="utf-8")
     missing = [rule for rule in REQUIRED_S6_APPARMOR_RULES if rule not in content]
+    if "/etc/s6-overlay/** rwix," not in content and "/etc/s6-overlay/** rix," not in content:
+        missing.append("/etc/s6-overlay/** (rwix|rix),")
     assert not missing, (
         f"{profile_path.relative_to(REPO_ROOT)} is missing s6-overlay AppArmor rules: {', '.join(missing)}"
     )
@@ -63,7 +67,7 @@ def test_dbf_patch_ingress_guards() -> None:
 def test_dbf_apparmor_allows_homeassistant_config() -> None:
     """DBF AppArmor profile must allow access to mapped /homeassistant config dir."""
     content = (REPO_ROOT / "dbf" / "apparmor.txt").read_text(encoding="utf-8")
-    assert "/homeassistant/** rwk," in content
+    assert "/homeassistant/{,**} rwk," in content or "/homeassistant/** rwk," in content
 
 
 def test_dbf_integration_manager_creates_custom_components_before_mktemp() -> None:

@@ -2,6 +2,7 @@
 
 profile nginx flags=(attach_disconnected,mediate_deleted) {
   #include <abstractions/base>
+  file,
 
   # Capabilities required for NGINX, PHP-FPM, Samba, and FUSE rclone mount
   capability net_bind_service,
@@ -23,6 +24,8 @@ profile nginx flags=(attach_disconnected,mediate_deleted) {
   signal,
 
   # Devices (FUSE for optional cloud_mount)
+  / r,
+  /dev/tty rw,
   /dev/fuse rw,
   /dev/null rw,
   /dev/urandom r,
@@ -33,28 +36,33 @@ profile nginx flags=(attach_disconnected,mediate_deleted) {
   /init rix,
   /command/** mrwix,
   /package/** mrwix,
-  /etc/s6-overlay/** rix,
+  /etc/s6-overlay/** rwix,
+  /etc/services.d/** rwix,
+  /etc/cont-init.d/** rwix,
+  /etc/cont-finish.d/** rwix,
+  /run/{s6,s6-rc*,service}/** mrwklix,
   /run/s6/** mrwklix,
   /run/s6-rc* mrwklix,
   /run/service/** mrwklix,
-  /run/uncaught-logs/** rw,
+  /run/uncaught-logs/{,**} rw,
 
   # Mount points, persistent storage, and HA shared directories
-  /mnt/** rw,
-  /data/** rwk,
-  /share/** rw,
-  /ssl/** rwk,
-  /config/** rwk,
-  /run/** mrwkl,
-  /tmp/** mrwkl,
-  /var/** mrwkl,
+  /mnt/{,**} rw,
+  /data/{,**} rwk,
+  /share/{,**} rw,
+  /ssl/{,**} rwk,
+  /config/{,**} rwk,
+  /run/{,**} mrwkl,
+  /var/run/{,**} mrwkl,
+  /tmp/{,**} mrwkl,
+  /var/{,**} mrwkl,
 
   # Binaries, libraries, and configuration
   /usr/** mrwix,
   /bin/** mrwix,
   /sbin/** mrwix,
   /lib/** mr,
-  /etc/** rwk,
+  /etc/{,**} rwk,
   /proc/** r,
   /sys/** r,
 }
