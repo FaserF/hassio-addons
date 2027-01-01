@@ -1,5 +1,5 @@
 name: NGINX
-version: 0.5.5
+version: 0.5.6
 slug: nginx
 description: Open Source Webserver with PHP and MariaDB (with optional OIDC SSO, Rclone
   Cloud Mount, and Media Stream Gateway).
