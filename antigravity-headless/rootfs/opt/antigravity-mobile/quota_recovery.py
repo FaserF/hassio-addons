@@ -90,6 +90,53 @@ def _is_high_priority_node(quota_data: dict[str, Any]) -> bool:
     return bool(primary and node_id and primary == node_id)
 
 
+_DEAD_TOKEN_STATUSES = frozenset({"expired_no_refresh", "corrupt", "missing"})
+
+
+def _to_fraction(val: Any) -> float | None:
+    """Normalize a remaining quota value (0..1 fraction or 0..100 percent) into 0.0..1.0."""
+    if not isinstance(val, (int, float)) or isinstance(val, bool):
+        return None
+    f = float(val)
+    return max(0.0, min(1.0, f / 100.0 if f > 1.0 else f))
+
+
+def _is_account_healthy(info: dict[str, Any], *, min_rem: float = 0.05) -> bool:
+    """Return True if an account is ToS-healthy, has a usable token, and has remaining quota above min_rem."""
+    if not info:
+        return False
+    if not bool(info.get("tos_healthy", True)):
+        return False
+    if str(info.get("token_status") or "").strip().lower() in _DEAD_TOKEN_STATUSES:
+        return False
+    if bool(info.get("quota_exhausted", False)) or info.get("eligible") is False:
+        return False
+    frac = _to_fraction(info.get("gemini_rem"))
+    if frac is not None and frac <= min_rem:
+        return False
+    return True
+
+
+def _lookup_account_info(quota_data: dict[str, Any], email: str) -> dict[str, Any]:
+    """Merge summary + local quota info for email (case-insensitive lookup)."""
+    target = email.strip().lower()
+    if not target:
+        return {}
+    merged: dict[str, Any] = {}
+    for key in ("accounts_summary", "account_quotas"):
+        bucket = quota_data.get(key)
+        if not isinstance(bucket, dict):
+            continue
+        if email in bucket and isinstance(bucket[email], dict):
+            merged.update(bucket[email])
+            continue
+        for k, v in bucket.items():
+            if str(k).strip().lower() == target and isinstance(v, dict):
+                merged.update(v)
+                break
+    return merged
+
+
 def select_best_account(
     quota_data: dict[str, Any],
     *,
@@ -135,8 +182,8 @@ def select_best_account(
             continue
         if bool(info.get("quota_exhausted", False)) or info.get("eligible") is False:
             continue
-        g_rem = info.get("gemini_rem")
-        score = float(g_rem) if isinstance(g_rem, (int, float)) else 0.5
+        g_frac = _to_fraction(info.get("gemini_rem"))
+        score = g_frac if g_frac is not None else 0.5
         if score <= 0.02:
             continue
         peer_busy = (
@@ -259,14 +306,22 @@ class QuotaRecoveryManager:
         if not due or self._recovering:
             return 0
         quota_data = await fetch_accounts_quota(http_client, force=True)
-        next_acc, _ = select_best_account(quota_data)
+        active_em = str(quota_data.get("active_account") or "").strip()
+        active_info = _lookup_account_info(quota_data, active_em)
+        active_healthy = bool(active_em) and _is_account_healthy(active_info)
+        next_acc: str | None = active_em if active_healthy else None
+        if next_acc is None:
+            next_acc, _ = select_best_account(quota_data, exclude_account=active_em or None)
         if not next_acc:
             return 0
 
         resumed = 0
         for task in due[:1]:  # Resume highest-priority paused task first
-            active_em = quota_data.get("active_account")
-            if next_acc != active_em:
+            if next_acc.lower() != active_em.lower():
+                now_ts = time.monotonic()
+                if self._last_switch_ts > 0.0 and (now_ts - self._last_switch_ts) < self._switch_cooldown_sec:
+                    logger.debug("Skipping paused-task account switch: cooldown active")
+                    return 0
                 sw_res = await switch_account(
                     http_client,
                     next_acc,

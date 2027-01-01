@@ -106,6 +106,19 @@ class ScrumOrchestrator:
             return "green"
         return str(getattr(getattr(self.quotanap_engine, "state", None), "traffic_light", "green") or "green").lower()
 
+    def _quotanap_blocks_agy(self) -> bool:
+        if self.quotanap_engine is None or self.quotanap_light() != "red":
+            return False
+        st = getattr(self.quotanap_engine, "state", None)
+        cfg = getattr(self.quotanap_engine, "cfg", None)
+        rem5 = getattr(st, "remaining_5h_pct", None)
+        yellow = float(getattr(cfg, "yellow_pct", 25.0) or 25.0)
+        reason = str(getattr(st, "breaker_reason", "") or "")
+        tokens = [t.split("(", 1)[0].strip() for t in reason.split(",") if t.strip()]
+        if tokens == ["turn_spike"] and isinstance(rem5, (int, float)) and float(rem5) > yellow:
+            return False
+        return True
+
     def local_node(self) -> str:
         return str(os.environ.get("AGY_NODE") or "standalone").strip().lower()
 
@@ -326,7 +339,7 @@ class ScrumOrchestrator:
             return {"ok": False, "executor": "paseo", "error": p_res.get("error")}
 
         # AGY path: QuotaNap red gate
-        if settings.get("quotanap_gate_enabled", True) and light == "red" and self.quotanap_engine is not None:
+        if settings.get("quotanap_gate_enabled", True) and self._quotanap_blocks_agy():
             qn_state = getattr(self.quotanap_engine, "state", None)
             resume_ts = (
                 getattr(qn_state, "next_wake_ts", None)
@@ -426,11 +439,7 @@ class ScrumOrchestrator:
         self._dispatch_lock = True
         try:
             settings = self.store.get_settings()
-            if (
-                settings.get("quotanap_gate_enabled", True)
-                and self.quotanap_light() == "red"
-                and self.quotanap_engine is not None
-            ):
+            if settings.get("quotanap_gate_enabled", True) and self._quotanap_blocks_agy():
                 running = self.store.list_tasks(status="running")
                 for rtask in running:
                     if rtask.get("resolved_executor") != "paseo":
