@@ -22,7 +22,8 @@ COPY --chown=node:node web/ ./web/
 COPY --chown=node:node README.md ./
 
 # Build React Add-on UI and install npm dependencies
-RUN cd web && npm install --no-audit --no-fund && npm run build && cd .. && \
+RUN --mount=type=secret,id=NODE_AUTH_TOKEN \
+    cd web && NODE_AUTH_TOKEN="$(cat /run/secrets/NODE_AUTH_TOKEN 2>/dev/null || true)" npm install --no-audit --no-fund --legacy-peer-deps && npm run build && cd .. && \
     rm -rf web package-lock.json node_modules && \
     npm install --no-audit --no-fund --legacy-peer-deps
 
