@@ -9,7 +9,7 @@
 
 > The most powerful and extensible open source Wiki software (Wiki.js v3 with PostgreSQL)
 
-📖 [Documentation](https://faserf.github.io/hassio-addons/store/wiki.js/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/wiki.js/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
+📖 [Documentation](https://faserf.github.io/hassio-addons/store/wikijs/) | 📝 [Changelog](https://github.com/FaserF/hassio-addons/blob/master/wiki.js/CHANGELOG.md) | 🐛 [Report Issue](https://github.com/FaserF/hassio-addons/issues)
 
 ---
 

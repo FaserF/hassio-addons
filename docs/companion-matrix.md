@@ -5,7 +5,7 @@ description: 'Bidirectional matrix linking Home Assistant Apps (Add-ons) with th
 
 # Paired Integrations & Add-ons
 
-Generated from [`docs/companion_pairs.yml`](companion_pairs.yml) by `.scripts/sync_companion_pairs.py`. Each paired add-on's `DOCS.md`, `README.md`, and `docs/addons/<slug>.md` page carries a synchronized companion callout block.
+Generated from [`docs/companion_pairs.yml`](https://github.com/FaserF/hassio-addons/blob/master/docs/companion_pairs.yml) by `.scripts/sync_companion_pairs.py`. Each paired add-on's `DOCS.md`, `README.md`, and `docs/addons/<slug>.md` page carries a synchronized companion callout block.
 
 ## Active Pairs
 

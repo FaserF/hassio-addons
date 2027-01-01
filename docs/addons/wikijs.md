@@ -7,7 +7,7 @@ description: 'The most powerful and extensible open source Wiki software (Wiki.j
 
 > The most powerful and extensible open source Wiki software (Wiki.js v3 with PostgreSQL)
 
-[Store Page](https://faserf.github.io/hassio-addons/store/wiki.js/) | [YAML Configurator](/hassio-addons/demo/?addon=wiki.js) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_wiki.js) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=wiki.js) | [Source](https://github.com/FaserF/hassio-addons/tree/master/wiki.js)
+[Store Page](https://faserf.github.io/hassio-addons/store/wikijs/) | [YAML Configurator](/hassio-addons/demo/?addon=wiki.js) | [Install in Home Assistant](https://my.home-assistant.io/redirect/supervisor_addon/?addon=605cee21_wiki.js) | [Issues](https://github.com/FaserF/hassio-addons/issues?q=wiki.js) | [Source](https://github.com/FaserF/hassio-addons/tree/master/wiki.js)
 
 ## Overview & Runtime Metadata
 
