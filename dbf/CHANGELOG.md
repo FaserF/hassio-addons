@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.21 (2027-01-01)
+
+- Manual release via Orchestrator
+
 ## 1.1.20 (2026-12-31)
 
 ### ✨ New Features
