@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.5 (2027-01-01)
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Stop QuotaNap cross-account switch loop ([#1684](https://github.com/FaserF/hassio-addons/issues/1684)) ([85f9c6aa3](https://github.com/FaserF/hassio-addons/commit/85f9c6aa3))
+
 ## 1.8.4 (2027-01-01)
 
 ### ✨ New Features
