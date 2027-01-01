@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.5.5 (2027-01-01)
+
+### ✨ New Features
+
+- **nginx:** Add microcache proxies, php_enabled toggle, http2 fix, and hardening (0.5.5) ([c36acd036](https://github.com/FaserF/hassio-addons/commit/c36acd036))
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+
+### 🐛 Bug Fixes
+
+- **security:** Address CodeQL alerts and bump minimatch to 11.0.31 ([#1664](https://github.com/FaserF/hassio-addons/issues/1664)) ([644d2564f](https://github.com/FaserF/hassio-addons/commit/644d2564f))
+- **security:** Remediate CodeQL alerts ([10e7d84f9](https://github.com/FaserF/hassio-addons/commit/10e7d84f9))
+- **update:** Sync bash version normalizer fix from repo-template ([9218cea18](https://github.com/FaserF/hassio-addons/commit/9218cea18))
+- **update:** Source-safe integration installer honouring HA_CONFIG_ROOT ([7f977c526](https://github.com/FaserF/hassio-addons/commit/7f977c526))
+- **nginx:** Replace invalid AppArmor flag mediate_delegation with mediate_deleted ([8cf40bff7](https://github.com/FaserF/hassio-addons/commit/8cf40bff7))
+
+### 🎨 UI / Translations
+
+- **ui:** Migrate addons to @faserf v10.0.0 tokens, remove legacy UI & duplicates ([8cf03097b](https://github.com/FaserF/hassio-addons/commit/8cf03097b))
+
+### 📚 Documentation
+
+- **companions:** Add companion pairing manifest, sync script, matrix, and callouts ([37930d9e8](https://github.com/FaserF/hassio-addons/commit/37930d9e8))
+- **docs:** Unify FaserF ecosystem store links and add-on metadata ([032d52654](https://github.com/FaserF/hassio-addons/commit/032d52654))
+
+### ♻️ Code Improvements
+
+- **update:** Unify companion integration installer and release cache ([9e70ce66b](https://github.com/FaserF/hassio-addons/commit/9e70ce66b))
+
+### 🔧 Maintenance
+
+- **deps:** Update all non-major dependencies ([#1655](https://github.com/FaserF/hassio-addons/issues/1655)) ([ba1c8b631](https://github.com/FaserF/hassio-addons/commit/ba1c8b631))
+- **ha-addon-base:** Sync heartbeat_mutex and align execution_mode test ([e223d7a02](https://github.com/FaserF/hassio-addons/commit/e223d7a02))
+- **version:** Downgrade manual bump before automated release ([a115cb5c7](https://github.com/FaserF/hassio-addons/commit/a115cb5c7))
+
 ## 0.5.4 (2026-12-23)
 
 ### ✨ New Features
