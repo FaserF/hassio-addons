@@ -1,5 +1,50 @@
 # Changelog
 
+## 2.3.4 (2027-01-01)
+
+### ✨ New Features
+
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+- **media-hub:** Add offline sync outbox, extension bundle manifest, and android-tv deprecation ([#1623](https://github.com/FaserF/hassio-addons/issues/1623)) ([5ce6bead6](https://github.com/FaserF/hassio-addons/commit/5ce6bead6))
+
+### 🐛 Bug Fixes
+
+- **security:** Address CodeQL alerts and bump minimatch to 11.0.31 ([#1664](https://github.com/FaserF/hassio-addons/issues/1664)) ([644d2564f](https://github.com/FaserF/hassio-addons/commit/644d2564f))
+- **whatsapp:** Webhook retries, sharp CPU guard, API token endpoint/UI, group participants ([#1662](https://github.com/FaserF/hassio-addons/issues/1662)) ([f9eb30e6a](https://github.com/FaserF/hassio-addons/commit/f9eb30e6a))
+- **whatsapp:** Implement ha-app-welcome/sponsor, update help, dedupe normalizeJid (2.3.4) ([17061983c](https://github.com/FaserF/hassio-addons/commit/17061983c))
+- **security:** Remediate whatsapp npm & CodeQL alerts and support alert-backed Scrum cards ([24d1620dd](https://github.com/FaserF/hassio-addons/commit/24d1620dd))
+- **ci,lint:** Bump template_ref to v12, silence SC2329 & UX allow-markers, fix AGENTS.md case & wiki.js Dockerfile version ([02083aa04](https://github.com/FaserF/hassio-addons/commit/02083aa04))
+- **fleet:** Fix supervisor URLs, add hassio_api/boot_loop_lock, scrub private URLs, tighten privileges ([0b333704b](https://github.com/FaserF/hassio-addons/commit/0b333704b))
+- **update:** Sync bash version normalizer fix from repo-template ([9218cea18](https://github.com/FaserF/hassio-addons/commit/9218cea18))
+- **whatsapp:** Add lit peer dependency for @faserf/ui-core web build ([aab0e6db8](https://github.com/FaserF/hassio-addons/commit/aab0e6db8))
+- **whatsapp:** Add @faserf/update-client dependency for web build ([06da8f138](https://github.com/FaserF/hassio-addons/commit/06da8f138))
+- **privacy:** Remove private tailnet IP/domain from whatsapp/app/tests/test-oidc-auth.js ([9a7ec9be4](https://github.com/FaserF/hassio-addons/commit/9a7ec9be4))
+- **update:** Source-safe integration installer honouring HA_CONFIG_ROOT ([7f977c526](https://github.com/FaserF/hassio-addons/commit/7f977c526))
+
+### 🎨 UI / Translations
+
+- **ui:** Migrate addons to @faserf v10.0.0 tokens, remove legacy UI & duplicates ([8cf03097b](https://github.com/FaserF/hassio-addons/commit/8cf03097b))
+- **ui:** Migrate media-hub/web and whatsapp/web off vendored.shared to @faserf/* packages ([76e9e86ef](https://github.com/FaserF/hassio-addons/commit/76e9e86ef))
+
+### 📚 Documentation
+
+- **companions:** Add companion pairing manifest, sync script, matrix, and callouts ([37930d9e8](https://github.com/FaserF/hassio-addons/commit/37930d9e8))
+- **docs:** Unify FaserF ecosystem store links and add-on metadata ([032d52654](https://github.com/FaserF/hassio-addons/commit/032d52654))
+
+### ♻️ Code Improvements
+
+- **update:** Unify companion integration installer and release cache ([9e70ce66b](https://github.com/FaserF/hassio-addons/commit/9e70ce66b))
+
+### 🔧 Maintenance
+
+- **whatsapp:** Replace unused motion with framer-motion peer dep ([#1674](https://github.com/FaserF/hassio-addons/issues/1674)) ([6a541634f](https://github.com/FaserF/hassio-addons/commit/6a541634f))
+- Drop emoji headings, quiet bot comments, fix docs quality ([#1673](https://github.com/FaserF/hassio-addons/issues/1673)) ([4b40a7c65](https://github.com/FaserF/hassio-addons/commit/4b40a7c65))
+- **deps:** Update all non-major dependencies ([#1655](https://github.com/FaserF/hassio-addons/issues/1655)) ([ba1c8b631](https://github.com/FaserF/hassio-addons/commit/ba1c8b631))
+- **deps:** Lock file maintenance ([#1657](https://github.com/FaserF/hassio-addons/issues/1657)) ([596538e29](https://github.com/FaserF/hassio-addons/commit/596538e29))
+- **version:** Downgrade manual bump before automated release ([7d04706ab](https://github.com/FaserF/hassio-addons/commit/7d04706ab), [a115cb5c7](https://github.com/FaserF/hassio-addons/commit/a115cb5c7))
+- **deps:** Update ghcr.io/hassio-addons/base docker tag to v22 ([#1597](https://github.com/FaserF/hassio-addons/issues/1597)) ([7ac59f742](https://github.com/FaserF/hassio-addons/commit/7ac59f742))
+- **deps:** Replace dependency framer-motion with motion ^12.0.0 ([#1585](https://github.com/FaserF/hassio-addons/issues/1585)) ([a9d0ef361](https://github.com/FaserF/hassio-addons/commit/a9d0ef361))
+
 ## 2.3.3 (2026-12-22)
 
 ### 🐛 Bug Fixes
