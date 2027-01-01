@@ -163,7 +163,9 @@ jobs:
           build-args: |
             BUILD_ARCH=amd64
             REQUIRE_PREBUILT=${{ steps.upstream.outputs.needs_token == 'true' && 'true' || 'false' }}
-          secrets: ${{ steps.upstream_token.outputs.token != '' && format('github_token={0}', steps.upstream_token.outputs.token) || '' }}
+          secrets: |
+            NODE_AUTH_TOKEN=${{ secrets.GH_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+            ${{ steps.upstream_token.outputs.token != '' && format('github_token={0}', steps.upstream_token.outputs.token) || '' }}
           cache-from: type=gha,scope=${{ matrix.App }}
           cache-to: type=gha,mode=max,scope=${{ matrix.App }},ignore-error=true
   release:
@@ -273,7 +275,9 @@ jobs:
           build-args: |
             BUILD_ARCH=${{ matrix.App }}
             REQUIRE_PREBUILT=${{ steps.upstream.outputs.needs_token == 'true' && 'true' || 'false' }}
-          secrets: ${{ steps.upstream_token.outputs.token != '' && format('github_token={0}', steps.upstream_token.outputs.token) || '' }}
+          secrets: |
+            NODE_AUTH_TOKEN=${{ secrets.GH_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+            ${{ steps.upstream_token.outputs.token != '' && format('github_token={0}', steps.upstream_token.outputs.token) || '' }}
           cache-from: type=gha,scope=${{ matrix.App }}
           cache-to: type=gha,mode=max,scope=${{ matrix.App }},ignore-error=true
       - name: 🔎 Verify Published GHCR Manifests (amd64 + aarch64)
@@ -325,6 +329,7 @@ jobs:
           annotations: ${{ steps.meta-standalone.outputs.annotations }}
           platforms: linux/amd64
           build-args: BUILD_DATE=${{ steps.date.outputs.date }}
+          secrets: NODE_AUTH_TOKEN=${{ secrets.GH_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
       - name: 📅 Get BUILD_DATE for Standalone Antigravity Headless
         if: matrix.App == 'antigravity-headless'
         id: date-agy
