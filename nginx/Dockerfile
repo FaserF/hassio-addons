@@ -96,7 +96,9 @@ RUN sed -i 's|access_log /var/log/nginx/access.log;|access_log /dev/stdout;|g' /
  && sed -i 's|error_log /var/log/nginx/error.log;|error_log /dev/stderr;|g' /etc/nginx/nginx.conf \
  && sed -i 's|user nginx;|user www-data;|g' /etc/nginx/nginx.conf \
  && (addgroup -S www-data || true) \
- && (adduser -S -G www-data www-data || true)
+ && (adduser -S -G www-data www-data || true) \
+ && mkdir -p /var/lib/nginx/html \
+ && chmod 755 /var/lib/nginx /var/lib/nginx/html
 
 # Copy data for add-on
 COPY ha_addon_base /usr/lib/python3/dist-packages/ha_addon_base
