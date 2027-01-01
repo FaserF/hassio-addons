@@ -18,7 +18,7 @@ Curated, production-grade Home Assistant Apps (**31 active add-ons**, **23 stabl
 <!-- companion-matrix:end -->
 
 - [Support & Sponsors](support.md)
-- [Security Policy](security/)
+- [Security Policy](https://faserf.github.io/hassio-addons/docs/security/)
 - [Log Level Best Practices](https://github.com/FaserF/hassio-addons/blob/master/.docs/log_level_best_practices.md) <!-- eco:keep -->
 
 ## Available Home Assistant Apps
