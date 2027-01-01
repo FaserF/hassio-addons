@@ -1,4 +1,4 @@
-ARG BUILD_FROM=ghcr.io/faserf/cevlon-hub:0.12.0
+ARG BUILD_FROM=ghcr.io/faserf/cevlon-hub:0.13.0
 FROM ${BUILD_FROM}
 # hadolint ignore=DL3002
 
@@ -11,7 +11,7 @@ ENV APP_UNSUPPORTED="false"
 USER 0
 
 ARG BUILD_DATE=""
-ARG CEVLON_VERSION="0.12.0"
+ARG CEVLON_VERSION="0.13.0"
 ARG LOCAL_DEB=""
 ARG CEVLON_REPO="FaserF/Cevlon"
 

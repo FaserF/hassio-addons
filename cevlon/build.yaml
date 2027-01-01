@@ -1,5 +1,5 @@
 ---
 build_from:
-  amd64: ghcr.io/faserf/cevlon-hub:0.12.0
+  amd64: ghcr.io/faserf/cevlon-hub:0.13.0
 args:
-  CEVLON_VERSION: "0.12.0"
+  CEVLON_VERSION: "0.13.0"
