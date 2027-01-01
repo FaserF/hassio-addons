@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.8.4 (2027-01-01)
+
+### ✨ New Features
+
+- **antigravity-headless:** Full FastAPI parity for Android AVF HTTP API ([#1660](https://github.com/FaserF/hassio-addons/issues/1660)) ([928a3f913](https://github.com/FaserF/hassio-addons/commit/928a3f913))
+
+### 🐛 Bug Fixes
+
+- **security:** Address CodeQL alerts and bump minimatch to 11.0.31 ([#1664](https://github.com/FaserF/hassio-addons/issues/1664)) ([644d2564f](https://github.com/FaserF/hassio-addons/commit/644d2564f))
+- **security:** Add request timeouts, drop shell=True, fix dead doc links ([#1667](https://github.com/FaserF/hassio-addons/issues/1667)) ([a3c0ee0fb](https://github.com/FaserF/hassio-addons/commit/a3c0ee0fb))
+- **antigravity-headless:** Prefer refreshable ultra on primary/high priority nodes ([3adf1476e](https://github.com/FaserF/hassio-addons/commit/3adf1476e))
+
+### ♻️ Code Improvements
+
+- **antigravity-headless:** Split log and github settings helpers under 500 lines ([#1671](https://github.com/FaserF/hassio-addons/issues/1671)) ([528b1dd4f](https://github.com/FaserF/hassio-addons/commit/528b1dd4f))
+
+### 🔧 Maintenance
+
+- **deps:** Update all non-major dependencies ([#1655](https://github.com/FaserF/hassio-addons/issues/1655)) ([ba1c8b631](https://github.com/FaserF/hassio-addons/commit/ba1c8b631))
+
 ## 1.8.3 (2026-12-31)
 
 ### 🐛 Bug Fixes
