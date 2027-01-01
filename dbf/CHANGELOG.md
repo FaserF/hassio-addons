@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.22 (2027-01-01)
+
+- Manual release via Orchestrator
+
 ## 1.1.21 (2027-01-01)
 
 - Manual release via Orchestrator
