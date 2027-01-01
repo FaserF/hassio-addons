@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.3.9 (2027-01-01)
+
+> [!CAUTION]
+> **RE-AUTHENTICATION REQUIRED:** After every add-on update or restart, you MUST re-authenticate in the Trade Republic Web UI to sync your session.
+
+### 🐛 Bug Fixes
+
+- **security:** Add request timeouts, drop shell=True, fix dead doc links ([#1667](https://github.com/FaserF/hassio-addons/issues/1667)) ([a3c0ee0fb](https://github.com/FaserF/hassio-addons/commit/a3c0ee0fb))
+
+### 🔧 Maintenance
+
+- **deps:** Update all non-major dependencies ([#1655](https://github.com/FaserF/hassio-addons/issues/1655)) ([ba1c8b631](https://github.com/FaserF/hassio-addons/commit/ba1c8b631))
+
 ## 3.3.8 (2026-12-30)
 
 > [!CAUTION]
