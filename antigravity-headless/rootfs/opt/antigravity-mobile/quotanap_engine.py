@@ -58,6 +58,7 @@ class BurnSample:
 @dataclass
 class QuotaNapState:
     traffic_light: str = "green"  # green | yellow | red | poll_err
+    active_account: str = ""
     remaining_5h_pct: float | None = None
     remaining_weekly_pct: float | None = None
     session_weekly_burned_pct: float = 0.0
@@ -203,11 +204,30 @@ class QuotaNapEngine:
         low = (model_name or "").lower()
         self.state.is_carbon_model = any(k in low for k in CARBON_MODEL_KEYWORDS)
 
+    def reset_account_baseline(self, account: str = "") -> None:
+        """Reset rolling burn/spike state when switching active accounts."""
+        self.state.active_account = account.strip().lower()
+        self.state.remaining_5h_pct = None
+        self.state.remaining_weekly_pct = None
+        self.state.samples.clear()
+        self._baseline_weekly = None
+        self.state.session_weekly_burned_pct = 0.0
+        self.state.burn_rate_pct_per_hr = 0.0
+        self.state.last_turn_delta_pct = 0.0
+        self.state.dynamic_red_floor_pct = self.cfg.static_red_pct
+        self.state.warned_yellow = False
+        self.state.checkpoint_armed = False
+        self.state.checkpoint_written = False
+        self.state.red_grace_remaining = self.cfg.red_grace_turns
+        self.state.breaker_reason = ""
+        self.state.traffic_light = "green"
+
     def record_quota_sample(
         self,
         *,
         remaining_5h_pct: float | None,
         remaining_weekly_pct: float | None = None,
+        account: str | None = None,
         reset_at_ts: float | None = None,
         now: float | None = None,
     ) -> QuotaNapState:
@@ -217,6 +237,12 @@ class QuotaNapEngine:
         self.state.poll_errors = 0
         self.state.next_poll_ts = ts + max(self.cfg.min_poll_floor_secs, self.cfg.poll_secs)
         self.state.reset_at_ts = reset_at_ts
+        norm_acc = str(account or "").strip().lower()
+        if norm_acc:
+            if self.state.active_account and norm_acc != self.state.active_account:
+                self.reset_account_baseline(norm_acc)
+            else:
+                self.state.active_account = norm_acc
 
         if remaining_5h_pct is None:
             return self.state
@@ -230,13 +256,7 @@ class QuotaNapEngine:
 
         # Detect quota reset (jump upwards >= 15%) -> reset rolling burn state
         if self.state.remaining_5h_pct is not None and rem5 - self.state.remaining_5h_pct >= 15.0:
-            self.state.samples.clear()
-            self.state.last_turn_delta_pct = 0.0
-            self.state.warned_yellow = False
-            self.state.checkpoint_armed = False
-            self.state.checkpoint_written = False
-            self.state.red_grace_remaining = self.cfg.red_grace_turns
-            self.state.breaker_reason = ""
+            self.reset_account_baseline(self.state.active_account)
 
         if self._baseline_weekly is None:
             self._baseline_weekly = remw
@@ -244,8 +264,8 @@ class QuotaNapEngine:
             self._baseline_weekly = remw
         self.state.session_weekly_burned_pct = max(0.0, round(self._baseline_weekly - remw, 2))
 
-        if self.state.remaining_5h_pct is not None and rem5 < self.state.remaining_5h_pct:
-            self.state.last_turn_delta_pct = round(self.state.remaining_5h_pct - rem5, 2)
+        if self.state.remaining_5h_pct is not None:
+            self.state.last_turn_delta_pct = round(max(0.0, self.state.remaining_5h_pct - rem5), 2)
 
         self.state.remaining_5h_pct = rem5
         self.state.remaining_weekly_pct = remw
@@ -416,6 +436,7 @@ class QuotaNapEngine:
         return {
             "enabled": self.cfg.enabled,
             "traffic_light": self.state.traffic_light,
+            "active_account": self.state.active_account,
             "remaining_5h_pct": self.state.remaining_5h_pct,
             "remaining_weekly_pct": self.state.remaining_weekly_pct,
             "session_weekly_burned_pct": self.state.session_weekly_burned_pct,

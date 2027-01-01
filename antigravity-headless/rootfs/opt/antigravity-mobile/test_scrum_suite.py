@@ -139,3 +139,99 @@ def test_weekly_zero_caps_5h_and_family_tos_ban_zeroes_quota(tmp_path: Path) -> 
     imported = import_accounts_map(dst_dir, exported)
     assert imported == ["a@example.com"]
     assert (dst_dir / "a@example.com.json").is_file()
+
+
+def test_select_best_account_normalizes_mixed_scales() -> None:
+    quota_data = {
+        "active_account": "a@example.com",
+        "accounts": ["a@example.com", "b@example.com", "c@example.com"],
+        "account_quotas": {
+            "a@example.com": {"gemini_rem": 0.91, "quota_exhausted": False, "tos_healthy": True},
+            "b@example.com": {"gemini_rem": 90.0, "quota_exhausted": False, "tos_healthy": True},
+            "c@example.com": {"gemini_rem": 0.95, "quota_exhausted": False, "tos_healthy": True},
+        },
+    }
+    best, _ = select_best_account(quota_data, exclude_account="a@example.com")
+    assert best == "c@example.com"
+
+
+def test_check_and_resume_paused_keeps_healthy_active_and_respects_cooldown(tmp_path: Path) -> None:
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, patch
+
+    import quota_recovery as qr
+
+    store = ScrumStore(sqlite_path=tmp_path / "resume.db", force_sqlite=True)
+    task = store.upsert_task(
+        {"title": "Paused", "prompt": "continue work", "status": "paused_quota", "resume_after": 0.0}
+    )
+    acp = SimpleNamespace(
+        active_session_id="sid-1",
+        apply_model_and_thinking=AsyncMock(),
+        send_prompt=AsyncMock(return_value={"id": "q1"}),
+    )
+    mgr = qr.QuotaRecoveryManager(store, acp, switch_cooldown_sec=120.0)
+    healthy_quota = {
+        "active_account": "a@example.com",
+        "accounts": ["a@example.com", "b@example.com"],
+        "account_quotas": {
+            "a@example.com": {"gemini_rem": 0.80, "quota_exhausted": False, "tos_healthy": True},
+            "b@example.com": {"gemini_rem": 0.98, "quota_exhausted": False, "tos_healthy": True},
+        },
+    }
+    sw_mock = AsyncMock(return_value={"ok": True})
+    with (
+        patch.object(qr, "fetch_accounts_quota", AsyncMock(return_value=healthy_quota)),
+        patch.object(qr, "switch_account", sw_mock),
+    ):
+        resumed = asyncio.run(mgr.check_and_resume_paused(None))  # type: ignore[arg-type]
+    assert resumed == 1
+    assert sw_mock.await_count == 0
+    assert (store.get_task(task["task_id"]) or {}).get("status") == "running"
+
+    # Exhausted active account DOES switch, then cooldown prevents an immediate second switch.
+    store.upsert_task({"task_id": task["task_id"], "status": "paused_quota", "resume_after": 0.0})
+    exhausted_quota = {
+        "active_account": "a@example.com",
+        "accounts": ["a@example.com", "b@example.com"],
+        "account_quotas": {
+            "a@example.com": {"gemini_rem": 0.0, "quota_exhausted": True, "tos_healthy": True},
+            "b@example.com": {"gemini_rem": 0.90, "quota_exhausted": False, "tos_healthy": True},
+        },
+    }
+    with (
+        patch.object(qr, "fetch_accounts_quota", AsyncMock(return_value=exhausted_quota)),
+        patch.object(qr, "switch_account", sw_mock),
+    ):
+        assert asyncio.run(mgr.check_and_resume_paused(None)) == 1  # type: ignore[arg-type]
+        assert sw_mock.await_count == 1
+        store.upsert_task({"task_id": task["task_id"], "status": "paused_quota", "resume_after": 0.0})
+        assert asyncio.run(mgr.check_and_resume_paused(None)) == 0  # type: ignore[arg-type]
+        assert sw_mock.await_count == 1
+
+
+def test_scrum_orchestrator_ignores_transient_turn_spike_above_yellow(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    from quotanap_engine import QuotaNapEngine
+    from scrum_orchestrator import ScrumOrchestrator
+
+    eng = QuotaNapEngine(tmp_path)
+    eng.record_quota_sample(remaining_5h_pct=91.0, remaining_weekly_pct=95.0, account="a@example.com", now=100.0)
+    eng.record_quota_sample(remaining_5h_pct=82.5, remaining_weekly_pct=94.0, account="a@example.com", now=120.0)
+    assert eng.state.traffic_light == "red"
+    assert "turn_spike" in eng.state.breaker_reason
+
+    acp = SimpleNamespace(add_turn_callback=lambda _cb: None)
+    orch = ScrumOrchestrator(
+        ScrumStore(sqlite_path=tmp_path / "orch.db", force_sqlite=True),
+        acp,
+        None,  # type: ignore[arg-type]
+        lambda _msg: None,  # type: ignore[arg-type]
+        quotanap_engine=eng,
+    )
+    assert orch._quotanap_blocks_agy() is False
+    # Real 5h floor breach DOES block AGY.
+    eng.record_quota_sample(remaining_5h_pct=8.0, remaining_weekly_pct=90.0, account="a@example.com", now=140.0)
+    assert orch._quotanap_blocks_agy() is True

@@ -383,6 +383,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             force=is_tos_ban,
         )
         if res.get("ok") and not res.get("skipped"):
+            quotanap_engine.reset_account_baseline(target)
             await broadcast({"type": "accounts_quota", "data": await asyncio.to_thread(get_cached_accounts_snapshot)})
             audit_log.record(
                 "local_auto_switch",
@@ -402,8 +403,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         quotanap_engine.record_quota_sample(
             remaining_5h_pct=float(g5) * 100.0 if isinstance(g5, (int, float)) else None,
             remaining_weekly_pct=float(gw) * 100.0 if isinstance(gw, (int, float)) else None,
+            account=str(state.get("active_account") or "") or None,
         )
-        if quotanap_engine.state.traffic_light == "red" and getattr(quotanap_engine.cfg, "auto_git_wip", False):
+        if (
+            quotanap_engine.state.traffic_light == "red"
+            and not quotanap_engine.state.checkpoint_written
+            and getattr(quotanap_engine.cfg, "auto_git_wip", False)
+        ):
             quotanap_engine.trigger_checkpoint(
                 current_phase="quotanap_red_floor",
                 next_action="Auto-switch to highest priority healthy account",

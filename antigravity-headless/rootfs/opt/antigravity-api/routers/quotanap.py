@@ -58,7 +58,11 @@ async def quotanap_poll(request: Request) -> dict[str, Any]:
     gw = quotas.get("gemini_weekly_rem")
     rem_5h = float(g5) * 100.0 if isinstance(g5, (int, float)) else None
     rem_wk = float(gw) * 100.0 if isinstance(gw, (int, float)) else None
-    engine.record_quota_sample(remaining_5h_pct=rem_5h, remaining_weekly_pct=rem_wk)
+    engine.record_quota_sample(
+        remaining_5h_pct=rem_5h,
+        remaining_weekly_pct=rem_wk,
+        account=str(quotas.get("active_account") or "") or None,
+    )
     return {"ok": True, "status": engine.to_status_dict()}
 
 

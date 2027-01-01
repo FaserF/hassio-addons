@@ -141,6 +141,8 @@ async def api_switch_account(request: Request) -> JSONResponse:
     if res.get("ok") and collision_info.get("colliding"):
         res["collision_warning"] = collision_info.get("peer_nodes") or []
     if res.get("ok") and not res.get("skipped"):
+        if qn := getattr(request.app.state, "quotanap_engine", None):
+            qn.reset_account_baseline(email)
         res["remote_control"] = rc
         res["remote_control_restarted"] = bool(rc.get("ok"))
         res["resumed_chats_count"] = len(resumed_ids)

@@ -388,6 +388,7 @@ def build_agy_addon_mcp_core(app_state_getter: Any) -> McpServerCore:
             engine.record_quota_sample(
                 remaining_5h_pct=float(g5) * 100.0 if isinstance(g5, (int, float)) else None,
                 remaining_weekly_pct=float(gw) * 100.0 if isinstance(gw, (int, float)) else None,
+                account=str(quotas.get("active_account") or "") or None,
             )
             return {"ok": True, "status": engine.to_status_dict()}
         return {"ok": False, "error": f"unsupported_action:{action}"}

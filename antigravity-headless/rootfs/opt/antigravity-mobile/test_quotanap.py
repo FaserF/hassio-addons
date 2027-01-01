@@ -72,3 +72,35 @@ def test_quotanap_dynamic_floor_clamped_to_100(tmp_path: Path) -> None:
     eng.record_quota_sample(remaining_5h_pct=100.0, remaining_weekly_pct=100.0, now=100.0)
     s = eng.record_quota_sample(remaining_5h_pct=0.0, remaining_weekly_pct=0.0, now=200.0)
     assert s.dynamic_red_floor_pct == 100.0
+
+
+def test_quotanap_account_switch_resets_baseline_no_phantom_spike(tmp_path: Path) -> None:
+    eng = QuotaNapEngine(tmp_path)
+    s1 = eng.record_quota_sample(remaining_5h_pct=91.0, remaining_weekly_pct=96.0, account="a@example.com", now=100.0)
+    assert s1.traffic_light == "green"
+    assert s1.active_account == "a@example.com"
+
+    # Switching to an account with lower remaining quota must NOT trigger turn_spike or weekly burn.
+    s2 = eng.record_quota_sample(remaining_5h_pct=82.7, remaining_weekly_pct=85.0, account="B@Example.com", now=120.0)
+    assert s2.active_account == "b@example.com"
+    assert s2.traffic_light == "green"
+    assert s2.last_turn_delta_pct == 0.0
+    assert s2.session_weekly_burned_pct == 0.0
+    assert s2.dynamic_red_floor_pct == eng.cfg.static_red_pct
+
+
+def test_quotanap_turn_spike_clears_on_steady_samples(tmp_path: Path) -> None:
+    eng = QuotaNapEngine(tmp_path)
+    eng.record_quota_sample(remaining_5h_pct=90.0, remaining_weekly_pct=95.0, account="a@example.com", now=100.0)
+    s_spike = eng.record_quota_sample(
+        remaining_5h_pct=81.0, remaining_weekly_pct=94.0, account="a@example.com", now=120.0
+    )
+    assert s_spike.traffic_light == "red"
+    assert "turn_spike" in s_spike.breaker_reason
+
+    s_steady = eng.record_quota_sample(
+        remaining_5h_pct=80.5, remaining_weekly_pct=94.0, account="a@example.com", now=140.0
+    )
+    assert s_steady.last_turn_delta_pct == 0.5
+    assert s_steady.traffic_light == "green"
+    assert s_steady.breaker_reason == ""
