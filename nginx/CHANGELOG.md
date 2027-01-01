@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.7 (2027-01-01)
+
+- Manual release via Orchestrator
+
 ## 0.5.6 (2027-01-01)
 
 - Manual release via Orchestrator
