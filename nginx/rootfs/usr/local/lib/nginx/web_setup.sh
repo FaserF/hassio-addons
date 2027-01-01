@@ -44,6 +44,11 @@ EOF
 		fi
 	fi
 
+	# Ensure www-data workers can traverse Alpine's /var/lib/nginx (packaged 0750 root:nginx)
+	if [ -d /var/lib/nginx ]; then
+		chmod 755 /var/lib/nginx
+	fi
+
 	if [ "$phpini" != "default" ]; then
 		if [ -f "$phpini" ]; then
 			echo "Your custom php.ini at $phpini will be used."

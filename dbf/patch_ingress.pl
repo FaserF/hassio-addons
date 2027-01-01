@@ -80,6 +80,11 @@ my $hook_code = <<'EOF';
 		proxy              => 1,
 	};
 
+	# Configure persistent Mojolicious session secret to avoid default passphrase warning
+	if (defined $ENV{DBF_MOJO_SECRET} && length $ENV{DBF_MOJO_SECRET}) {
+		$self->secrets([$ENV{DBF_MOJO_SECRET}]);
+	}
+
 	# Bound default UserAgent timeouts to avoid stalled upstream connections
 	$self->ua->connect_timeout(5);
 	$self->ua->inactivity_timeout(15);

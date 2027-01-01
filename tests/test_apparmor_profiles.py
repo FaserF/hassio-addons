@@ -88,3 +88,25 @@ def test_dbf_integration_manager_creates_custom_components_before_mktemp() -> No
             check=False,
         )
         assert proc.returncode == 0, proc.stderr
+
+
+def test_dbf_persists_mojo_secret() -> None:
+    """DBF must persist a random Mojolicious secret and load it in patch_ingress.pl."""
+    run_content = (REPO_ROOT / "dbf" / "rootfs" / "etc" / "s6-overlay" / "s6-rc.d" / "dbf" / "run").read_text(
+        encoding="utf-8"
+    )
+    patch_content = (REPO_ROOT / "dbf" / "patch_ingress.pl").read_text(encoding="utf-8")
+    assert "/data/.mojo_secret" in run_content
+    assert 'chmod 600 "$MOJO_SECRET_FILE"' in run_content
+    assert "export DBF_MOJO_SECRET" in run_content
+    assert "$self->secrets([$ENV{DBF_MOJO_SECRET}])" in patch_content
+
+
+def test_nginx_var_lib_permissions() -> None:
+    """NGINX must keep /var/lib/nginx world-traversable for www-data workers."""
+    dockerfile = (REPO_ROOT / "nginx" / "Dockerfile").read_text(encoding="utf-8")
+    web_setup = (REPO_ROOT / "nginx" / "rootfs" / "usr" / "local" / "lib" / "nginx" / "web_setup.sh").read_text(
+        encoding="utf-8"
+    )
+    assert "chmod 755 /var/lib/nginx /var/lib/nginx/html" in dockerfile
+    assert "chmod 755 /var/lib/nginx" in web_setup

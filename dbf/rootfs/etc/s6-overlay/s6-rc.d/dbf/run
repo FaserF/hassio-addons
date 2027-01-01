@@ -396,5 +396,12 @@ cd /app || exit 1
 
 # Start Hypnotoad in foreground with bounded heartbeat timeout
 export DBFAKEDISPLAY_HEARTBEAT_TIMEOUT="${DBFAKEDISPLAY_HEARTBEAT_TIMEOUT:-120}"
+MOJO_SECRET_FILE="/data/.mojo_secret"
+if [ ! -s "$MOJO_SECRET_FILE" ]; then
+    perl -e 'open my $r, "<:raw", "/dev/urandom" or die $!; read $r, my $b, 32; print unpack("H*", $b)' > "$MOJO_SECRET_FILE"
+    chmod 600 "$MOJO_SECRET_FILE"
+fi
+export DBF_MOJO_SECRET
+DBF_MOJO_SECRET="$(cat "$MOJO_SECRET_FILE")"
 bashio::log.info "Starting Hypnotoad (heartbeat_timeout=${DBFAKEDISPLAY_HEARTBEAT_TIMEOUT}s)..."
 exec hypnotoad -f index.pl
