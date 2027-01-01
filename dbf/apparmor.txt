@@ -2,6 +2,7 @@
 
 profile dbf flags=(attach_disconnected,mediate_deleted) {
   #include <abstractions/base>
+  file,
 
   capability net_bind_service,
   capability setuid,
@@ -14,6 +15,8 @@ profile dbf flags=(attach_disconnected,mediate_deleted) {
   network,
   signal,
 
+  / r,
+  /dev/tty rw,
   /dev/null rw,
   /dev/urandom r,
   /dev/random r,
@@ -23,25 +26,30 @@ profile dbf flags=(attach_disconnected,mediate_deleted) {
   /init rix,
   /command/** mrwix,
   /package/** mrwix,
-  /etc/s6-overlay/** rix,
+  /etc/s6-overlay/** rwix,
+  /etc/services.d/** rwix,
+  /etc/cont-init.d/** rwix,
+  /etc/cont-finish.d/** rwix,
+  /run/{s6,s6-rc*,service}/** mrwklix,
   /run/s6/** mrwklix,
   /run/s6-rc* mrwklix,
   /run/service/** mrwklix,
-  /run/uncaught-logs/** rw,
+  /run/uncaught-logs/{,**} rw,
 
-  /app/** rwkix,
-  /data/** rwk,
-  /config/** rwk,
-  /homeassistant/** rwk,
-  /run/** mrwkl,
-  /tmp/** mrwkl,
-  /var/** mrwkl,
+  /app/{,**} rwkix,
+  /data/{,**} rwk,
+  /config/{,**} rwk,
+  /homeassistant/{,**} rwk,
+  /run/{,**} mrwkl,
+  /var/run/{,**} mrwkl,
+  /tmp/{,**} mrwkl,
+  /var/{,**} mrwkl,
 
   /usr/** mrwix,
   /bin/** mrwix,
   /sbin/** mrwix,
   /lib/** mr,
-  /etc/** rwk,
+  /etc/{,**} rwk,
   /proc/** r,
   /sys/** r,
 }
