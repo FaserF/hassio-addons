@@ -84,7 +84,7 @@ Configure interactively in the [App Store YAML Configurator](/hassio-addons/demo
 ## Documentation
 
 > [!TIP]
-> **Rocket.Chat & Webhook Support**: Did you know? You can bridge WhatsApp to **Rocket.Chat** or use **Webhooks** for custom integrations. See the **[Rocket.Chat Guide](https://faserf.github.io/ha-whatsapp/rocketchat/)** and **[Webhook Guide](https://faserf.github.io/ha-whatsapp/webhooks/)** for more.
+> **Rocket.Chat & Webhook Support**: Did you know? You can bridge WhatsApp to **Rocket.Chat** or use **Webhooks** for custom integrations. See the **[Rocket.Chat Guide](https://faserf.github.io/ha-whatsapp/docs/rocketchat/)** and **[Webhook Guide](https://faserf.github.io/ha-whatsapp/docs/webhooks/)** for more.
 
 ---
 
@@ -126,10 +126,10 @@ To enable password protection or native OIDC SSO for the Web UI:
 
 Once the App and integration are configured, check out the following resources to start building:
 
-- [Installation](https://faserf.github.io/ha-whatsapp/installation/)
-- [Automations](https://faserf.github.io/ha-whatsapp/automations/)
-- [Rocket.Chat Integration](https://faserf.github.io/ha-whatsapp/rocketchat/)
-- [API Reference](https://faserf.github.io/ha-whatsapp/services/)
+- [Installation](https://faserf.github.io/ha-whatsapp/docs/installation/)
+- [Automations](https://faserf.github.io/ha-whatsapp/docs/automations/)
+- [Rocket.Chat Integration](https://faserf.github.io/ha-whatsapp/docs/rocketchat/)
+- [API Reference](https://faserf.github.io/ha-whatsapp/docs/services/)
 
 ### Reacting to Polls (Poll Updates)
 

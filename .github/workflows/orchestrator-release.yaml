@@ -11,11 +11,7 @@ on:
         required: true
         default: "patch"
         type: choice
-        options:
-          - patch
-          - minor
-          - major
-          - hotfix
+        options: [patch, minor, major, hotfix]
       custom_version:
         description: "Specific target version (e.g. 1.2.3). Overrides 'version' input."
         required: false
@@ -496,5 +492,6 @@ jobs:
     uses: FaserF/repo-template/.github/workflows/reusable-ha-dev-live-test.yml@v12
     with:
       target_type: addon
+      addon_slug: ${{ join(fromJson(needs.detect.outputs.Apps), ',') }}
       ref: master
     secrets: inherit
