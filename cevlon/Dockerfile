@@ -3,7 +3,7 @@ FROM ${BUILD_FROM}
 # hadolint ignore=DL3002
 
 # App metadata (injected by CI)
-ENV APP_VERSION="0.1.7"
+ENV APP_VERSION="0.1.8"
 ENV APP_NAME="Cevlon"
 ENV APP_SLUG="cevlon"
 ENV APP_UNSUPPORTED="false"
