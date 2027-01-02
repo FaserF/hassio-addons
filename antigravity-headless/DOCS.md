@@ -159,7 +159,7 @@ See also [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Optional OIDC SSO
 
-HA Ingress remains authenticated by Supervisor. For external subdomain exposure, set `oidc_enabled: true`, `oidc_force_sso: false`, `oidc_seamless_sso: true`, `oidc_issuer_url`, `oidc_client_id`, `oidc_client_secret`, and optionally `local_admin_password` for break-glass access (`/login?local=1`).
+HA Ingress remains authenticated by Supervisor. For external subdomain exposure, set `ui_auth_mode: oidc`, `oidc_force_sso: false`, `oidc_seamless_sso: true`, `oidc_issuer_url`, `oidc_client_id`, `oidc_client_secret`, and optionally `local_admin_password` for break-glass access (`/login?local=1`).
 
 ## Home Assistant Automation Example: First Account Quota Recovered (> 6h Outage)
 
