@@ -1,15 +1,14 @@
 homeassistant_api: true
-name: "Home Assistant Test Instance"
-version: "1.5.0"
+name: "Home Assistant Test Instance (Edge)"
+version: "1.5.1-dev-20261231-2311-644d256"
 slug: "ha_test_instance"
-image: ghcr.io/faserf/hassio-addons-homeassistant-test-instance-{arch}
 description: "A standalone Home Assistant Core instance (beta-ready) with isolated prod-to-dev sync, MariaDB support, and dev control API."
 url: "https://github.com/home-assistant/home-assistant"
 arch:
   - aarch64
   - amd64
 ports:
-  8123/tcp: 8124
+  8123/tcp: 18124
   8125/tcp: null
 ports_description:
   8123/tcp: "Web interface"
@@ -129,3 +128,4 @@ schema:
   sentinel_notify_services:
     - str?
   sentinel_rclone_offload_enabled: bool?
+stage: experimental

@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.1.1-dev-20261227-1347-ff4270d (2027-01-02)
+
+> [!CAUTION]
+> **DEPRECATED / END OF LIFE:** This add-on is no longer maintained and will receive no further updates.
+> **AUTOMATIC MIGRATION:** Updating to this release will **AUTOMATICALLY** install the native replacement integration, migrate your existing configuration/data, register it in **Home Assistant Marketplace**, and stop this add-on.
+> Replacement repository: [https://faserf.github.io/ha-tado-aa/](https://faserf.github.io/ha-tado-aa/)
+
+> 🚀 **Latest Edge Update Trigger:** **Auto-fix (shfmt,ruff,prettier,markdownlint) + update project manifests** ([`73f4e4e8d`](https://github.com/FaserF/hassio-addons/commit/73f4e4e8d))
+
+### ✨ New Features
+
+- **github-api:** Centralize GitHub API helper, optional token, and HA Sentinel proxy ([3c0cb8412](https://github.com/FaserF/hassio-addons/commit/3c0cb8412))
+
+### 📚 Documentation
+
+- **companions:** Add companion pairing manifest, sync script, matrix, and callouts ([37930d9e8](https://github.com/FaserF/hassio-addons/commit/37930d9e8))
+- **docs:** Unify FaserF ecosystem store links and add-on metadata ([032d52654](https://github.com/FaserF/hassio-addons/commit/032d52654))
+
 ## 3.1.0 (2026-12-17)
 
 > [!CAUTION]

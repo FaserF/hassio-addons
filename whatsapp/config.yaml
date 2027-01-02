@@ -1,7 +1,6 @@
-name: WhatsApp Gateway
-version: 2.3.4
+name: WhatsApp Gateway (Edge)
+version: 2.3.5-dev-20270101-0107-feda471
 slug: whatsapp
-image: ghcr.io/faserf/hassio-addons-whatsapp-{arch}
 description: Home Assistant WhatsApp App (Baileys/Node.js).
 url: https://faserf.github.io/hassio-addons/store/whatsapp/
 arch:
@@ -100,9 +99,10 @@ schema:
   auto_install_integration: bool
   github_token: str?
 ports:
-  8066/tcp: 8066
+  8066/tcp: 18066
 hassio_api: true
 ingress: true
 ingress_port: 8066
 ingress_entry: /
 homeassistant_api: true
+stage: experimental

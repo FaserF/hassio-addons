@@ -1,11 +1,10 @@
-name: Switch LAN Play Server
-version: 2.5.0
+name: Switch LAN Play Server (Edge)
+version: 2.5.1-dev-20261231-1941-ba1c8b6
 slug: switch-lan-play-server
 description: Nintendo Switch Lan Play -Server
 url: https://faserf.github.io/hassio-addons/store/switch-lan-play-server/
 arch:
 - amd64
-image: ghcr.io/faserf/hassio-addons-switch-lan-play-server-{arch}
 panel_icon: mdi:local-area-network
 init: false
 startup: system
@@ -22,3 +21,4 @@ ports:
 ports_description:
   11451/tcp: SLP Server Port
 homeassistant_api: true
+stage: experimental

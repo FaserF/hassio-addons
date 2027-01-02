@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.8.5-dev-20270102-1244-3d8f58e (2027-01-02)
+
+> 🚀 **Latest Edge Update Trigger:** **deps: Update dependency pillow to v13.1.0 [security] ([#1685](https://github.com/FaserF/hassio-addons/issues/1685))** ([`3d8f58e4f`](https://github.com/FaserF/hassio-addons/commit/3d8f58e4f))
+
+### 🐛 Bug Fixes
+
+- **security:** Add request timeouts, drop shell=True, fix dead doc links ([#1667](https://github.com/FaserF/hassio-addons/issues/1667)) ([a3c0ee0fb](https://github.com/FaserF/hassio-addons/commit/a3c0ee0fb))
+
+### 🔧 Maintenance
+
+- **deps:** Update dependency pillow to v13.1.0 [security] ([#1685](https://github.com/FaserF/hassio-addons/issues/1685)) ([3d8f58e4f](https://github.com/FaserF/hassio-addons/commit/3d8f58e4f))
+- **deps:** Update dependency websockets to v17 ([#1596](https://github.com/FaserF/hassio-addons/issues/1596)) ([03992322a](https://github.com/FaserF/hassio-addons/commit/03992322a))
+- **deps:** Update all non-major dependencies ([#1655](https://github.com/FaserF/hassio-addons/issues/1655)) ([ba1c8b631](https://github.com/FaserF/hassio-addons/commit/ba1c8b631))
+
 ## 0.8.4 (2026-12-29)
 
 ### 🐛 Bug Fixes

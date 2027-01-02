@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.5-dev-20270101-0107-feda471 (2027-01-02)
+
+> 🚀 **Latest Edge Update Trigger:** **Auto-update documentation standards** ([`fdc84f163`](https://github.com/FaserF/hassio-addons/commit/fdc84f163))
+
+### 🐛 Bug Fixes
+
+- **docs,ci:** Fix [#1668](https://github.com/FaserF/hassio-addons/issues/1668) docs links, drop link-checker workarounds, pass addon_slug to live test ([#1678](https://github.com/FaserF/hassio-addons/issues/1678)) ([ed2c65555](https://github.com/FaserF/hassio-addons/commit/ed2c65555))
+
 ## 2.3.4 (2027-01-01)
 
 ### ✨ New Features

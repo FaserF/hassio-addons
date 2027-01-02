@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.6-dev-20270102-0638-e0b8725 (2027-01-02)
+
+> 🚀 **Latest Edge Update Trigger:** **Auto-fix (shfmt,ruff,prettier,markdownlint) + update project manifests** ([`2a358ac63`](https://github.com/FaserF/hassio-addons/commit/2a358ac63))
+
+### 🐛 Bug Fixes
+
+- **antigravity-headless:** Sync Dockerfile-standalone with Dockerfile and fix DOCS.md oidc option ([e0b87258b](https://github.com/FaserF/hassio-addons/commit/e0b87258b))
+
 ## 1.8.5 (2027-01-01)
 
 ### 🐛 Bug Fixes

@@ -1,5 +1,5 @@
-name: DBF (DB-Infoscreen)
-version: 1.1.22
+name: DBF (DB-Infoscreen) (Edge)
+version: 1.1.23-dev-20270101-0624-fbb1f5a
 slug: dbf
 description: Railway departure display (formerly db-fakescreen) as a Home Assistant
   App.
@@ -19,7 +19,7 @@ discovery:
 map:
   - homeassistant_config:rw
 ports:
-  8092/tcp: 8092
+  8092/tcp: 18092
 ports_description:
   8092/tcp: Web Interface (Required for HA App integration, not needed for Ingress)
 options:
@@ -46,6 +46,6 @@ schema:
   privacy_policy_url: str?
   auto_install_integration: bool?
   github_token: password?
-image: ghcr.io/faserf/hassio-addons-dbf-{arch}
 homeassistant_api: true
 hassio_api: true
+stage: experimental

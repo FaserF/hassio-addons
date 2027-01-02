@@ -1,6 +1,6 @@
 ---
-name: "Antigravity Headless"
-version: "1.8.5"
+name: "Antigravity Headless (Edge)"
+version: "1.8.6-dev-20270102-0638-e0b8725"
 slug: "antigravity-headless"
 description: "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress."
 url: "https://faserf.github.io/hassio-addons/store/antigravity-headless/"
@@ -24,8 +24,8 @@ map:
   - all_app_configs:rw
   - backup:rw
 ports:
-  7681/tcp: 7681
-  8124/tcp: 8124
+  7681/tcp: 17681
+  8124/tcp: 18124
 ports_description:
   7681/tcp: "Unified FastAPI, Web UI & Cluster Sync API"
   8124/tcp: "Optional Integrated Home Assistant Dev Test Instance"
@@ -324,4 +324,4 @@ schema:
   github_runner_remote_worker_mac: "str?"
   github_runner_remote_wol_url: "str?"
   github_runner_remote_max: "int(1,16)?"
-image: "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}"
+stage: experimental
