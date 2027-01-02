@@ -1,7 +1,11 @@
-@import "tailwindcss";
+@import "@faserf/addon-ui/tailwind.css";
 @import "@faserf/tokens/tokens.css";
 @import "@faserf/tokens/themes.css";
 @import "@faserf/tokens/base.css";
+
+dialog:not([open]) {
+  display: none;
+}
 
 :root,
 [data-faserf-theme="dark"] {
