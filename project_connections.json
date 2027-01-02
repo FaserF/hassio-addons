@@ -1,7 +1,7 @@
 {
   "project": "hassio-addons",
   "description": "Per-addon file connection map for AI agents",
-  "timestamp": "2027-01-01T18:39:56.095474",
+  "timestamp": "2027-01-02T06:39:17.166657",
   "connections": {
     "AegisBot": {
       "name": "AegisBot",
@@ -111,7 +111,7 @@
     },
     "antigravity-headless": {
       "name": "Antigravity Headless",
-      "version": "1.8.4",
+      "version": "1.8.5",
       "description": "Headless Google Antigravity CLI (agy) on HA Trixie base with pre-installed HA integration/addon dev tools, optional integrated HA dev test instance, and ttyd Ingress.",
       "arch": ["aarch64", "amd64"],
       "image": "ghcr.io/faserf/hassio-addons-antigravity-headless-{arch}",
@@ -691,7 +691,7 @@
     },
     "cevlon": {
       "name": "Cevlon",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "description": "Unified Cevlon Hub (Web PWA, Telegram Mini App, Media Hub, Ingress :8198) and optional Wayland HDMI TV OS launcher (Companion :8765).",
       "arch": ["amd64"],
       "image": "ghcr.io/faserf/hassio-addons-cevlon-{arch}",
